@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Text } from '@/components/ui';
 import type { SitterProfile } from '@/domain/types';
+import { DEMO_SITTER_PHOTOS } from '@/features/sitters/demoSitterPhotos';
 import { palette } from '@/theme';
 
 /** Initials avatars stay within the brand palette (terracotta dominant, other tones for variety). */
@@ -14,8 +15,16 @@ const TONES = [
 ] as const;
 
 export function SitterAvatar({ sitter, size }: { sitter: SitterProfile; size: number }) {
-  if (sitter.photoUri) {
-    return <Image source={{ uri: sitter.photoUri }} style={{ width: size, height: size, borderRadius: size / 2 }} />;
+  const source = sitter.photoUri ? { uri: sitter.photoUri } : DEMO_SITTER_PHOTOS[sitter.id];
+  if (source) {
+    return (
+      <Image
+        source={source}
+        style={[styles.photo, { width: size, height: size, borderRadius: size / 2 }]}
+        contentFit="cover"
+        accessibilityLabel={`Photo de ${sitter.firstName}`}
+      />
+    );
   }
   const [bg, fg] = TONES[sitter.avatarSeed % TONES.length];
   return (
@@ -27,4 +36,7 @@ export function SitterAvatar({ sitter, size }: { sitter: SitterProfile; size: nu
   );
 }
 
-const styles = StyleSheet.create({ circle: { alignItems: 'center', justifyContent: 'center' } });
+const styles = StyleSheet.create({
+  circle: { alignItems: 'center', justifyContent: 'center' },
+  photo: { backgroundColor: palette.sand[300] },
+});
