@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { colors, spacing } from '@/theme';
+import { colors, layout, radius, spacing } from '@/theme';
 
 import { Text } from './Text';
 
@@ -9,10 +9,34 @@ type Props<T extends string> = {
   value: T;
   onChange: (value: T) => void;
   scrollable?: boolean;
+  /** 'pills': rounded chips in a horizontal scroll, so every section is visibly reachable. */
+  variant?: 'underline' | 'pills';
 };
 
 /** Underlined text tabs (marketplace style): active tab in brand green with a 2 px indicator. */
-export function SegmentedTabs<T extends string>({ options, value, onChange, scrollable }: Props<T>) {
+export function SegmentedTabs<T extends string>({ options, value, onChange, scrollable, variant = 'underline' }: Props<T>) {
+  if (variant === 'pills') {
+    return (
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pillsBleed} contentContainerStyle={styles.pills}>
+        {options.map((o) => {
+          const active = o.value === value;
+          return (
+            <Pressable
+              key={o.value}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={o.label}
+              onPress={() => onChange(o.value)}
+              style={[styles.pill, active ? styles.pillActive : null]}>
+              <Text variant="callout" color={active ? 'selectedText' : 'text'} numberOfLines={1}>
+                {o.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+    );
+  }
   const items = options.map((o) => {
     const active = o.value === value;
     return (
@@ -55,4 +79,16 @@ const styles = StyleSheet.create({
   },
   itemFlex: { flex: 1 },
   active: { borderBottomColor: colors.action },
+  // Runs edge to edge inside a padded screen so the next pill visibly peeks out.
+  pillsBleed: { marginHorizontal: -layout.screenPadding },
+  pills: { gap: spacing.sm, paddingVertical: spacing.xxs, paddingHorizontal: layout.screenPadding },
+  pill: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  pillActive: { backgroundColor: colors.selected, borderColor: colors.selectedBorder },
 });

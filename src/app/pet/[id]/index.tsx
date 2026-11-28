@@ -33,6 +33,80 @@ const TABS = [
   { value: 'care', label: 'Soins' },
 ] as const;
 
+type Step = { key: string; label: string; done: boolean; section?: Exclude<Tab, 'gallery'> };
+
+/** What makes a profile useful to a Pet Sitter, in the order an owner usually fills it. */
+function checklistSteps(pet: PetProfile, photoCount: number): Step[] {
+  const p = pet.personality;
+  const r = pet.routine;
+  return [
+    { key: 'photos', label: 'Ajouter des photos', done: photoCount > 0 },
+    { key: 'personality', label: 'Décrire sa personnalité', done: p.traits.length > 0 || !!p.energy, section: 'personality' },
+    { key: 'routine', label: 'Noter sa routine', done: !!(r.feeding || r.walks || r.sleep), section: 'routine' },
+    { key: 'care', label: 'Renseigner ses soins', done: !!(pet.care.vetName || pet.care.medications.length), section: 'care' },
+  ];
+}
+
+function ProfileChecklist({
+  pet,
+  photoCount,
+  justCreated,
+  onAddPhotos,
+  onDismiss,
+}: {
+  pet: PetProfile;
+  photoCount: number;
+  justCreated: boolean;
+  onAddPhotos: () => void;
+  onDismiss: () => void;
+}) {
+  const steps = checklistSteps(pet, photoCount);
+  const done = steps.filter((st) => st.done).length;
+  return (
+    <Card style={styles.checklist} testID="profile-checklist">
+      <View style={styles.row}>
+        <View style={styles.flex}>
+          <Text variant="title">{justCreated ? `Le profil de ${pet.name} est prêt` : `Complétez le profil de ${pet.name}`}</Text>
+          <Text variant="caption" color="textMuted">
+            Plus il est complet, mieux son Pet Sitter s’occupera de lui.
+          </Text>
+        </View>
+        <Text variant="bodyStrong" color="primary">
+          {done}/{steps.length}
+        </Text>
+      </View>
+      <View style={styles.progressTrack}>
+        <View style={[styles.progressFill, { width: `${(done / steps.length) * 100}%` }]} />
+      </View>
+      <View>
+        {steps.map((st) => (
+          <Pressable
+            key={st.key}
+            accessibilityRole="button"
+            accessibilityState={{ checked: st.done }}
+            disabled={st.done}
+            onPress={() =>
+              st.section ? router.push({ pathname: '/pet/[id]/edit', params: { id: pet.id, section: st.section } }) : onAddPhotos()
+            }
+            style={styles.step}>
+            <Icon name={st.done ? 'check-circle' : 'circle'} size={20} color={st.done ? 'success' : 'textSubtle'} />
+            <Text variant="callout" color={st.done ? 'textMuted' : 'text'} style={[styles.flex, st.done ? styles.stepDone : null]}>
+              {st.label}
+            </Text>
+            {st.done ? null : <Icon name="chevron-right" size={18} color="textSubtle" />}
+          </Pressable>
+        ))}
+      </View>
+      <View style={styles.row}>
+        {justCreated ? (
+          <Button label="Trouver un Pet Sitter" size="sm" fullWidth={false} onPress={() => router.replace('/search')} testID="created-search" />
+        ) : null}
+        <Button label="Plus tard" size="sm" variant="ghost" fullWidth={false} onPress={onDismiss} />
+      </View>
+    </Card>
+  );
+}
+
 function Stat({ value, label }: { value: string; label: string }) {
   return (
     <View style={styles.stat}>
@@ -142,6 +216,7 @@ export default function PetProfileScreen() {
   const [tab, setTab] = useState<Tab>('gallery');
   const [sheet, setSheet] = useState(false);
   const [showCreated, setShowCreated] = useState(created === '1');
+  const [checklistHidden, setChecklistHidden] = useState(false);
   const picker = usePhotoPicker(id);
 
   if (!pet) {
@@ -155,6 +230,7 @@ export default function PetProfileScreen() {
   }
 
   const age = formatAge(pet);
+  const showChecklist = !checklistHidden && (showCreated || checklistSteps(pet, photos.length).some((st) => !st.done));
   const breed = getBreed(pet.breedId);
   const openViewer = (index: number) => router.push({ pathname: '/pet/[id]/photo', params: { id: pet.id, index: String(index) } });
 
@@ -173,17 +249,17 @@ export default function PetProfileScreen() {
         </Pressable>
       }>
       <View style={styles.padded}>
-        {showCreated ? (
-          <Card tone="accentSoft" style={styles.created}>
-            <Text variant="bodyStrong">Le profil de {pet.name} est prêt 🐾</Text>
-            <Text variant="callout" color="textMuted">
-              Ajoutez ses premières photos et complétez sa personnalité, sa routine et ses soins : son futur Pet Sitter saura tout de lui.
-            </Text>
-            <View style={styles.row}>
-              <Button label="Trouver un Pet Sitter" size="sm" fullWidth={false} onPress={() => router.replace('/search')} testID="created-search" />
-              <Button label="Plus tard" size="sm" variant="ghost" fullWidth={false} onPress={() => setShowCreated(false)} />
-            </View>
-          </Card>
+        {showChecklist ? (
+          <ProfileChecklist
+            pet={pet}
+            photoCount={photos.length}
+            justCreated={showCreated}
+            onAddPhotos={() => setSheet(true)}
+            onDismiss={() => {
+              setShowCreated(false);
+              setChecklistHidden(true);
+            }}
+          />
         ) : null}
 
         <View style={styles.header}>
@@ -225,7 +301,7 @@ export default function PetProfileScreen() {
             {picker.error}
           </Text>
         ) : null}
-        <SegmentedTabs options={TABS} value={tab} onChange={setTab} scrollable />
+        <SegmentedTabs options={TABS} value={tab} onChange={setTab} variant="pills" />
       </View>
 
       {tab === 'gallery' ? (
@@ -269,7 +345,11 @@ export default function PetProfileScreen() {
 
 const styles = StyleSheet.create({
   padded: { paddingHorizontal: layout.screenPadding, gap: spacing.lg },
-  created: { gap: spacing.sm },
+  checklist: { gap: spacing.md },
+  progressTrack: { height: 6, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted, overflow: 'hidden' },
+  progressFill: { height: '100%', borderRadius: radius.pill, backgroundColor: colors.success },
+  step: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
+  stepDone: { textDecorationLine: 'line-through' },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xl, paddingTop: spacing.sm },
   avatarBadge: {
     position: 'absolute',
