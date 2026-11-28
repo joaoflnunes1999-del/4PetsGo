@@ -22,10 +22,7 @@ export default function MissionsTab() {
   const visible = isSitter ? requests.filter((r) => r.threads.some((t) => t.sitterId === mySitter?.id)) : requests;
 
   return (
-    <Screen>
-      <Text variant="displayL" style={styles.title}>
-        {isSitter ? 'Demandes' : 'Missions'}
-      </Text>
+    <Screen hero={{ title: isSitter ? 'Demandes' : 'Missions' }}>
       {visible.length === 0 ? (
         isSitter ? (
           <EmptyState
@@ -87,7 +84,6 @@ export default function MissionsTab() {
 }
 
 const styles = StyleSheet.create({
-  title: { paddingTop: spacing.md },
   card: { gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },

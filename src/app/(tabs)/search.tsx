@@ -52,10 +52,7 @@ export default function SearchTab() {
 
   if (pets.length === 0) {
     return (
-      <Screen>
-        <Text variant="displayL" style={styles.title}>
-          Rechercher
-        </Text>
+      <Screen hero={{ title: 'Rechercher' }}>
         <EmptyState icon="mci:paw" title="Commencez par votre animal" body="Le profil de votre animal permet de trouver des Pet Sitters compatibles et de calculer le bon tarif.">
           <Button label="Créer son profil" onPress={() => router.push('/pet/new')} />
         </EmptyState>
@@ -70,6 +67,7 @@ export default function SearchTab() {
 
   return (
     <Screen
+      hero={{ title: 'Rechercher' }}
       footer={
         selectedSitterIds.length ? (
           <Button
@@ -82,9 +80,6 @@ export default function SearchTab() {
           />
         ) : undefined
       }>
-      <Text variant="displayL" style={styles.title}>
-        Rechercher
-      </Text>
       <View style={styles.serviceRow}>
         {SERVICE_TABS.map((t) => (
           <Chip
@@ -171,7 +166,6 @@ export default function SearchTab() {
 }
 
 const styles = StyleSheet.create({
-  title: { paddingTop: spacing.md },
   block: { gap: spacing.sm },
   serviceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

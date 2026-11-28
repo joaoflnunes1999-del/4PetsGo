@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, layout, spacing } from '@/theme';
@@ -20,17 +20,53 @@ type Props = {
   padded?: boolean;
   /** Respect the top safe area (false inside tab screens that already render a large title). */
   edgeTop?: boolean;
+  /**
+   * Brand header of the main tabs: large title (and optional subtitle) on a sage band whose bottom edge
+   * curves like the cream arc of the welcome screen.
+   */
+  hero?: { title: string; subtitle?: string; right?: ReactNode };
 };
 
-export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true }: Props) {
+/** Depth of the hero's bottom curve. */
+const HERO_CURVE = 28;
+
+function Hero({ title, subtitle, right, topInset }: NonNullable<Props['hero']> & { topInset: number }) {
+  const { width } = useWindowDimensions();
+  const arc = width * 2.4;
+  return (
+    <View style={styles.hero}>
+      <View style={[styles.heroInner, { paddingTop: topInset + spacing.lg }]}>
+        <View style={styles.flex}>
+          <Text variant="displayL" accessibilityRole="header">
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text variant="callout" style={styles.heroSubtitle}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
+        {right}
+      </View>
+      <View style={styles.heroCurve}>
+        <View style={[styles.heroArc, { width: arc, height: arc, borderRadius: arc / 2, left: (width - arc) / 2 }]} />
+      </View>
+    </View>
+  );
+}
+
+export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero }: Props) {
   const insets = useSafeAreaInsets();
   const hasHeader = !!title || back || !!headerRight;
   const body = (
-    <View style={[styles.inner, padded ? styles.padded : null]}>{children}</View>
+    <>
+      {hero ? <Hero {...hero} topInset={insets.top} /> : null}
+      <View style={[styles.inner, padded ? styles.padded : null]}>{children}</View>
+    </>
   );
   return (
     <KeyboardAvoidingView
-      style={[styles.root, { paddingTop: edgeTop ? insets.top : 0 }]}
+      style={[styles.root, { paddingTop: edgeTop && !hero ? insets.top : 0 }]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {hasHeader ? (
         <View style={styles.header}>
@@ -83,6 +119,20 @@ const styles = StyleSheet.create({
   headerRight: { justifyContent: 'flex-end', paddingRight: spacing.sm },
   headerTitle: { flex: 1, textAlign: 'center' },
   backButton: { padding: spacing.sm },
+  hero: { backgroundColor: colors.welcomeBackground, marginBottom: spacing.sm },
+  heroInner: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    gap: spacing.md,
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: layout.screenPadding,
+    paddingBottom: spacing.md,
+  },
+  heroSubtitle: { color: colors.wordmark },
+  heroCurve: { height: HERO_CURVE, overflow: 'hidden' },
+  heroArc: { position: 'absolute', top: 0, backgroundColor: colors.background },
   scrollContent: { flexGrow: 1 },
   inner: { flex: 1, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
   padded: { paddingHorizontal: layout.screenPadding, gap: layout.sectionGap },

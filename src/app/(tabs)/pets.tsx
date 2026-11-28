@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { AddPetTile, PetTile } from '@/components/pets/PetTile';
-import { Button, EmptyState, Screen, Text } from '@/components/ui';
+import { Button, EmptyState, Screen } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { layout, spacing } from '@/theme';
 
@@ -14,13 +14,7 @@ export default function PetsTab() {
   const tile = (content - layout.gridGap) / 2;
 
   return (
-    <Screen>
-      <View style={styles.header}>
-        <Text variant="displayL">Mes animaux</Text>
-        <Text variant="callout" color="textMuted">
-          Bonjour {owner?.firstName ?? ''} 👋
-        </Text>
-      </View>
+    <Screen hero={{ title: 'Mes animaux', subtitle: owner?.firstName ? `Bonjour ${owner.firstName}` : undefined }}>
       {pets.length === 0 ? (
         <EmptyState icon="mci:paw" title="Aucun animal pour l’instant" body="Créez le profil de votre compagnon : photo, personnalité, routine et soins.">
           <Button label="Ajouter un animal" icon="plus" onPress={() => router.push('/pet/new')} testID="add-pet-empty" />
@@ -38,6 +32,5 @@ export default function PetsTab() {
 }
 
 const styles = StyleSheet.create({
-  header: { gap: spacing.xxs, paddingTop: spacing.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.xl },
 });

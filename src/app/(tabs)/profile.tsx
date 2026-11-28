@@ -29,10 +29,7 @@ export default function ProfileTab() {
   const city = cityId ? getCity(cityId) : undefined;
 
   return (
-    <Screen>
-      <Text variant="displayL" style={styles.title}>
-        Profil
-      </Text>
+    <Screen hero={{ title: 'Profil' }}>
       <Card style={styles.gap}>
         <View style={styles.row}>
           {role === 'sitter' && mySitter ? (
@@ -160,7 +157,6 @@ export default function ProfileTab() {
 }
 
 const styles = StyleSheet.create({
-  title: { paddingTop: spacing.md },
   gap: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
