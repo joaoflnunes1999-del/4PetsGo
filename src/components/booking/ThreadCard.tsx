@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Badge, Button, Card, Icon, Text } from '@/components/ui';
@@ -43,6 +43,7 @@ type Props = {
 export function ThreadCard({ request, thread, sitter, viewer, floorCents, onAction, demo }: Props) {
   const [counterFor, setCounterFor] = useState<OfferParty>();
   const [error, setError] = useState<string>();
+  const [historyOpen, setHistoryOpen] = useState(false);
   const offer = currentOffer(thread);
   const turn = turnOf(thread);
   const cur = request.currency;
@@ -99,39 +100,63 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
   return (
     <Card style={[styles.card, thread.status === 'agreed' ? styles.agreed : null]}>
       <View style={styles.head}>
-        <SitterAvatar sitter={sitter} size={44} />
+        <SitterAvatar sitter={sitter} size={48} />
         <View style={styles.flex}>
           <Text variant="title">{sitter.firstName}</Text>
-          {offer ? (
-            <Text variant="caption" color="textMuted">
-              Dernière offre : {formatMoney(offer.priceCents, cur)}
-            </Text>
-          ) : null}
+          <Text variant="caption" color="textMuted">
+            {thread.offers.length} proposition{thread.offers.length > 1 ? 's' : ''}
+          </Text>
         </View>
         <Badge label={THREAD_BADGE[thread.status].label} tone={THREAD_BADGE[thread.status].tone} />
       </View>
 
-      <View style={styles.timeline}>
-        {thread.offers.map((o, i) => (
-          <View key={o.id} style={styles.offer}>
-            <View style={[styles.dot, o.status === 'accepted' ? styles.dotOn : null]} />
-            <View style={styles.flex}>
-              <Text variant="callout">
-                <Text variant="bodyStrong">{label(o.by)}</Text>
-                {i === 0 ? ' · demande initiale' : ' · contre-proposition'} · {formatMoney(o.priceCents, cur)}
-              </Text>
-              <Text variant="caption" color="textMuted">
-                {formatDateTime(o.createdAt)} · {o.status === 'pending' ? formatTimeLeft(o.expiresAt) : OFFER_STATUS[o.status]}
-              </Text>
-              {o.message ? (
-                <Text variant="caption" color="textMuted" numberOfLines={3}>
-                  « {o.message} »
+      {offer ? (
+        <View style={styles.price} testID={`thread-price-${sitter.id}`}>
+          <Text variant="displayM" style={thread.status === 'agreed' ? styles.priceAgreed : null}>
+            {formatMoney(offer.priceCents, cur)}
+          </Text>
+          <Text variant="caption" color="textMuted">
+            {thread.status === 'agreed' ? 'Prix convenu' : `Proposé par ${label(offer.by) === 'Vous' ? 'vous' : label(offer.by)}`}
+            {offer.status === 'pending' ? ` · ${formatTimeLeft(offer.expiresAt)}` : ''}
+          </Text>
+        </View>
+      ) : null}
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: historyOpen }}
+        onPress={() => setHistoryOpen((v) => !v)}
+        style={styles.historyToggle}
+        testID={`thread-history-${sitter.id}`}>
+        <Text variant="callout" color="primary">
+          {historyOpen ? 'Masquer l’historique' : `Voir l’historique (${thread.offers.length})`}
+        </Text>
+        <Icon name={historyOpen ? 'chevron-up' : 'chevron-down'} size={16} color="primary" />
+      </Pressable>
+
+      {historyOpen ? (
+        <View style={styles.timeline}>
+          {thread.offers.map((o, i) => (
+            <View key={o.id} style={styles.offer}>
+              <View style={[styles.dot, o.status === 'accepted' ? styles.dotOn : null]} />
+              <View style={styles.flex}>
+                <Text variant="callout">
+                  <Text variant="bodyStrong">{label(o.by)}</Text>
+                  {i === 0 ? ' · demande initiale' : ' · contre-proposition'} · {formatMoney(o.priceCents, cur)}
                 </Text>
-              ) : null}
+                <Text variant="caption" color="textMuted">
+                  {formatDateTime(o.createdAt)} · {o.status === 'pending' ? formatTimeLeft(o.expiresAt) : OFFER_STATUS[o.status]}
+                </Text>
+                {o.message ? (
+                  <Text variant="caption" color="textMuted" numberOfLines={3}>
+                    « {o.message} »
+                  </Text>
+                ) : null}
+              </View>
             </View>
-          </View>
-        ))}
-      </View>
+          ))}
+        </View>
+      ) : null}
 
       {turn === viewer && offer ? actionsFor(viewer, false) : null}
       {turn && turn !== viewer && offer ? (
@@ -168,6 +193,9 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
   row: { flexDirection: 'row', gap: spacing.sm },
+  price: { gap: spacing.xxs, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
+  priceAgreed: { color: colors.success },
+  historyToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start' },
   timeline: { gap: spacing.md, paddingLeft: spacing.xs },
   offer: { flexDirection: 'row', gap: spacing.md },
   dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.border, marginTop: 6 },
