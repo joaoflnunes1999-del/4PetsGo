@@ -91,8 +91,8 @@ export default function SitterProfileScreen() {
         </Text>
         <View style={styles.badges}>
           <LevelBadge pawPoints={sitter.pawPoints} />
-          {boosted ? <Badge label="NOUVEAU" tone="accent" icon="zap" /> : null}
-          {sitter.identityVerified ? <Badge label="Identité vérifiée" tone="success" icon="check" textColor="text" sentenceCase /> : null}
+          {boosted ? <Badge label="Nouveau" tone="accent" icon="zap" /> : null}
+          {sitter.identityVerified ? <Badge label="Identité vérifiée" tone="success" icon="check" textColor="text" /> : null}
         </View>
         <Rating sitter={sitter} />
       </View>
@@ -172,7 +172,7 @@ export default function SitterProfileScreen() {
                 {c.name} ({c.country === 'FR' ? 'France' : 'Suisse'})
               </Text>
               <Badge
-                label={c.status === 'verified' ? 'VÉRIFIÉ' : c.status === 'pending' ? 'EN ATTENTE' : 'NON VALIDÉ'}
+                label={c.status === 'verified' ? 'Vérifié' : c.status === 'pending' ? 'En attente' : 'Non validé'}
                 tone={c.status === 'verified' ? 'success' : c.status === 'pending' ? 'warning' : 'muted'}
               />
             </View>

@@ -63,7 +63,7 @@ export default function RequestDetail() {
       <View style={styles.idRow}>
         <View style={styles.flex}>
           <Text variant="label" color="textMuted">
-            IDENTIFIANT DE MISSION
+            Identifiant de mission
           </Text>
           <Text variant="displayS" selectable testID="mission-id">
             {request.id}

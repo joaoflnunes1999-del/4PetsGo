@@ -12,11 +12,11 @@ import { colors, radius, spacing } from '@/theme';
 import { CounterOfferSheet } from './CounterOfferSheet';
 
 const THREAD_BADGE: Record<ThreadStatus, { label: string; tone: 'primary' | 'success' | 'muted' | 'warning' | 'danger' }> = {
-  negotiating: { label: 'EN NÉGOCIATION', tone: 'primary' },
-  agreed: { label: 'ACCORD', tone: 'success' },
-  declined: { label: 'REFUSÉE', tone: 'danger' },
-  expired: { label: 'EXPIRÉE', tone: 'warning' },
-  closed: { label: 'CLÔTURÉE', tone: 'muted' },
+  negotiating: { label: 'En négociation', tone: 'primary' },
+  agreed: { label: 'Accord', tone: 'success' },
+  declined: { label: 'Refusée', tone: 'danger' },
+  expired: { label: 'Expirée', tone: 'warning' },
+  closed: { label: 'Clôturée', tone: 'muted' },
 };
 
 const OFFER_STATUS: Record<OfferStatus, string> = {
@@ -59,7 +59,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
         <View style={styles.demoHead}>
           <Icon name="tool" size={14} color="info" />
           <Text variant="label" color="info">
-            MODE DÉMO · RÉPONDRE EN TANT QUE {sitter.firstName.toUpperCase()}
+            Mode démo · Répondre en tant que {sitter.firstName}
           </Text>
         </View>
       ) : null}

@@ -75,27 +75,25 @@ const badgeTone: Record<BadgeTone, { bg: string; fg: keyof typeof colors }> = {
 
 /**
  * Status tag. `textColor` overrides the tone's text/icon colour (e.g. charcoal on a sage tag);
- * `sentenceCase` uses the non-spaced badge style for labels like "Identité vérifiée".
+ * Labels are always sentence case ("Identité vérifiée", "En négociation"), bold, in a small pill.
  */
 export function Badge({
   label,
   tone = 'primary',
   icon,
   textColor,
-  sentenceCase,
 }: {
   label: string;
   tone?: BadgeTone;
   icon?: IconName;
   textColor?: keyof typeof colors;
-  sentenceCase?: boolean;
 }) {
   const t = badgeTone[tone];
   const fg = textColor ?? t.fg;
   return (
     <View style={[styles.badge, { backgroundColor: t.bg }]}>
       {icon ? <Icon name={icon} size={12} color={fg} /> : null}
-      <Text variant={sentenceCase ? 'badge' : 'label'} color={fg}>
+      <Text variant="badge" color={fg}>
         {label}
       </Text>
     </View>
@@ -122,9 +120,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xxs + 2,
-    paddingHorizontal: spacing.sm - 2,
-    paddingVertical: spacing.xxs + 1,
-    borderRadius: radius.xs,
+    paddingHorizontal: spacing.sm + 2,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
     alignSelf: 'flex-start',
   },
 });

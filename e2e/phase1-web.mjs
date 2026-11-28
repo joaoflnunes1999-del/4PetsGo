@@ -88,7 +88,7 @@ try {
     await page.getByText('Première balade au parc').first().waitFor();
     await id('viewer-menu').click();
     await id('viewer-set-main').click();
-    await page.getByText('PHOTO PRINCIPALE').waitFor();
+    await page.getByText('Photo principale').waitFor();
     await shot('viewer');
     await id('viewer-close').click();
   });
@@ -169,9 +169,9 @@ try {
   await step('accepting locks the mission; other sitter can no longer accept', async () => {
     await id('me-accept-sitter-ines').click();
     await id('locked-card').waitFor();
-    await page.getByText('MISSION VERROUILLÉE').first().waitFor();
+    await page.getByText('Mission verrouillée').first().waitFor();
     if (await id('demo-accept-sitter-marc').count()) throw new Error('Marc can still accept');
-    await page.getByText('CLÔTURÉE', { exact: true }).waitFor();
+    await page.getByText('Clôturée', { exact: true }).waitFor();
     await shot('mission-locked');
   });
   await step('owner: confirm mission → chat opens, no First Night Update before the hand-over', async () => {

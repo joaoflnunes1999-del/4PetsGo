@@ -122,7 +122,7 @@ export default function MissionChatScreen() {
       {__DEV__ ? (
         <View style={styles.viewBar}>
           <Text variant="label" color="info">
-            MODE DÉMO · VUE
+            Mode démo · Vue
           </Text>
           {(['owner', 'sitter'] as const).map((v) => (
             <Pressable

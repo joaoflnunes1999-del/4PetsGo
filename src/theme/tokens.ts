@@ -152,7 +152,8 @@ export const typography = {
   bodyStrong: { fontFamily: fontFamily.bodySemiBold, fontSize: 15, lineHeight: 22 },
   callout: { fontFamily: fontFamily.bodyMedium, fontSize: 14, lineHeight: 20 },
   caption: { fontFamily: fontFamily.body, fontSize: 13, lineHeight: 18 },
-  label: { fontFamily: fontFamily.bodySemiBold, fontSize: 12, lineHeight: 16, letterSpacing: 0.4 },
+  /** Field and section labels — sentence case, never all caps. */
+  label: { fontFamily: fontFamily.bodySemiBold, fontSize: 13, lineHeight: 18, letterSpacing: 0 },
   /** Sentence-case badges ("Expert", "Identité vérifiée") — bold. */
   badge: { fontFamily: fontFamily.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 0 },
   /** Numbers inside badges (Paw Points). */

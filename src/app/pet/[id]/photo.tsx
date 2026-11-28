@@ -81,7 +81,7 @@ export default function PhotoViewer() {
           <View style={styles.mainTag}>
             <Icon name="star" size={12} color="accent" />
             <Text variant="label" color="accent">
-              PHOTO PRINCIPALE
+              Photo principale
             </Text>
           </View>
         ) : null}

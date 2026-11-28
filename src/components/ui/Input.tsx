@@ -13,7 +13,7 @@ export function Input({ label, helper, error, suffix, multiline, style, ...rest 
     <View style={styles.wrap}>
       {label ? (
         <Text variant="label" color="textMuted" style={styles.label}>
-          {label.toUpperCase()}
+          {label}
         </Text>
       ) : null}
       <View

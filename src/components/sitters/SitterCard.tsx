@@ -29,7 +29,7 @@ export function SitterCard({ sitter, distanceKm, boosted, selected, onToggle, on
         <View style={styles.body}>
           <View style={styles.nameRow}>
             <Text variant="title">{sitter.firstName}</Text>
-            {boosted ? <Badge label="NOUVEAU" tone="accent" icon="zap" /> : null}
+            {boosted ? <Badge label="Nouveau" tone="accent" icon="zap" /> : null}
           </View>
           <Text variant="caption" color="textMuted">
             {getCity(sitter.cityId).name} · {formatDistance(distanceKm)}

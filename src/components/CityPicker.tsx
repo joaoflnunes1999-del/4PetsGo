@@ -13,7 +13,7 @@ export function CityPicker({ value, onChange }: { value?: string; onChange: (id:
       {(['FR', 'CH'] as const).map((country) => (
         <View key={country} style={styles.group}>
           <Text variant="label" color="textMuted">
-            {LABEL[country].toUpperCase()}
+            {LABEL[country]}
           </Text>
           <View style={styles.chips}>
             {CITIES.filter((c) => c.country === country).map((c) => (

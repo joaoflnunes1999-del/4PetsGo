@@ -112,7 +112,7 @@ export default function ProfileTab() {
         <Card tone="muted" style={styles.demo}>
           <View style={styles.flex}>
             <Text variant="label" color="info">
-              MODE DÉMO
+              Mode démo
             </Text>
             <Text variant="callout">Simuler l’abonnement Owner Club</Text>
           </View>

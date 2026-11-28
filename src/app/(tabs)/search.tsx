@@ -103,7 +103,7 @@ export default function SearchTab() {
 
       <View style={styles.block}>
         <Text variant="label" color="textMuted">
-          POUR
+          Pour
         </Text>
         <View style={styles.chips}>
           {eligiblePets.map((p) => (
@@ -126,7 +126,7 @@ export default function SearchTab() {
 
       <View style={styles.block}>
         <Text variant="label" color="textMuted">
-          À PARTIR DU
+          À partir du
         </Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dateRow}>
           {days30.map((d) => (
