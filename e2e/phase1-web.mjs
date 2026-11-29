@@ -121,6 +121,9 @@ try {
     await shot('share-profile');
     await id('share-close').click();
     await id('pet-handle').waitFor({ state: 'detached' });
+    // "Présentation" (species, breed, birth, sex, weight) is only in the edit screen, not on the profile.
+    if (await page.getByRole('tab', { name: 'Présentation' }).count()) throw new Error('Présentation must not be on the profile');
+    if (await page.getByText('Espèce', { exact: true }).count()) throw new Error('species/breed/weight card must not be on the profile');
     // "Soins" is no longer a section of the profile (edited from the pencil).
     if (await page.getByRole('tab', { name: 'Soins' }).count()) throw new Error('care tab must not be on the profile');
     await page.getByRole('button', { name: 'Modifier le profil' }).click();

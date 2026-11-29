@@ -29,11 +29,12 @@ import { useAppStore } from '@/store/useAppStore';
 import { colors, layout, radius, spacing } from '@/theme';
 
 type Tab = 'about' | 'personality' | 'routine' | 'care';
+// "Présentation" (species, breed, birth, sex, weight) and "Soins" are filled in from the pencil only,
+// they are not shown on the profile (founder, 30/11/2026).
 const TABS = [
-  { value: 'about', label: 'Présentation' },
   { value: 'personality', label: 'Personnalité' },
   { value: 'routine', label: 'Routine' },
-] as const; // "Soins" is edited from the pencil, not shown on the profile (founder, 30/11/2026)
+] as const;
 
 type Step = { key: string; label: string; done: boolean; section?: Tab };
 
@@ -250,7 +251,7 @@ export default function PetProfileScreen() {
     () => allPhotos.filter((p) => p.petId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     [allPhotos, id],
   );
-  const [tab, setTab] = useState<Tab>('about');
+  const [tab, setTab] = useState<Tab>('personality');
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const owner = useAppStore((s) => s.owner);
