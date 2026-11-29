@@ -121,6 +121,14 @@ try {
     await shot('share-profile');
     await id('share-close').click();
     await id('pet-handle').waitFor({ state: 'detached' });
+    // No section tabs on the profile: a single "À propos" entry opens everything about the animal.
+    for (const t of ['Personnalité', 'Routine']) if (await page.getByRole('tab', { name: t }).count()) throw new Error(`${t} tab must be gone`);
+    await id('pet-about').click();
+    for (const s of ['about', 'personality', 'routine', 'care']) await id(`about-${s}`).waitFor();
+    await page.getByText('Informations sensibles', { exact: false }).first().waitFor();
+    await shot('pet-about');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await id('pet-about').waitFor();
     // "Présentation" (species, breed, birth, sex, weight) is only in the edit screen, not on the profile.
     if (await page.getByRole('tab', { name: 'Présentation' }).count()) throw new Error('Présentation must not be on the profile');
     if (await page.getByText('Espèce', { exact: true }).count()) throw new Error('species/breed/weight card must not be on the profile');

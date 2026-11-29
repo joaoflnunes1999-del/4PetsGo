@@ -8,35 +8,25 @@ import { PetAvatar } from '@/components/pets/PetAvatar';
 import { usePhotoPicker } from '@/components/pets/usePhotoPicker';
 import {
   ActionSheet,
-  Badge,
   Button,
   Card,
   EmptyState,
   Icon,
-  InfoRow,
   Screen,
-  SegmentedTabs,
   Sheet,
   Tappable,
   Text,
 } from '@/components/ui';
 import type { PetProfile } from '@/domain/types';
 import { petHandle } from '@/features/owners/handle';
-import { formatAge, isoToFrench } from '@/features/pets/age';
+import { formatAge } from '@/features/pets/age';
 import { getBreed } from '@/features/pets/breeds';
-import { ENERGY } from '@/features/pets/labels';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, layout, radius, spacing } from '@/theme';
+import type { PetSection } from '@/components/pets/PetInfoSection';
 
-type Tab = 'about' | 'personality' | 'routine' | 'care';
-// "Présentation" (species, breed, birth, sex, weight) and "Soins" are filled in from the pencil only,
-// they are not shown on the profile (founder, 30/11/2026).
-const TABS = [
-  { value: 'personality', label: 'Personnalité' },
-  { value: 'routine', label: 'Routine' },
-] as const;
 
-type Step = { key: string; label: string; done: boolean; section?: Tab };
+type Step = { key: string; label: string; done: boolean; section?: PetSection };
 
 
 /** What makes a profile useful to a Pet Sitter, in the order an owner usually fills it. */
@@ -148,98 +138,6 @@ function Stat({ value, label }: { value: string; label: string }) {
   );
 }
 
-function Section({ pet, tab }: { pet: PetProfile; tab: Tab }) {
-  const edit = () =>
-    router.push({
-      pathname: '/pet/[id]/edit',
-      params: { id: pet.id, section: tab },
-    });
-  const p = pet.personality;
-  const r = pet.routine;
-  const c = pet.care;
-  const content = {
-    about: (
-      <>
-        <InfoRow icon="tag" label="Espèce" value={pet.species === 'dog' ? 'Chien' : 'Chat'} />
-        <InfoRow icon="award" label="Race" value={getBreed(pet.breedId).name} />
-        <InfoRow
-          icon="gift"
-          label={pet.birthDate ? 'Naissance' : 'Âge estimé'}
-          value={pet.birthDate ? isoToFrench(pet.birthDate) : formatAge(pet)}
-        />
-        <InfoRow icon="heart" label="Sexe" value={pet.sex ? (pet.sex === 'male' ? 'Mâle' : 'Femelle') : undefined} />
-        <InfoRow icon="activity" label="Poids" value={pet.weightKg ? `${String(pet.weightKg).replace('.', ',')} kg` : undefined} />
-      </>
-    ),
-    personality: (
-      <>
-        {p.traits.length ? (
-          <View style={styles.traits}>
-            {p.traits.map((t) => (
-              <Badge key={t} label={t} tone="accent" />
-            ))}
-          </View>
-        ) : null}
-        <InfoRow icon="zap" label="Énergie" value={p.energy ? ENERGY[p.energy] : undefined} />
-        <InfoRow icon="mci:dog-side" label="Avec les animaux" value={p.withAnimals} />
-        <InfoRow icon="smile" label="Avec les enfants" value={p.withChildren} />
-        <InfoRow icon="users" label="Socialisation" value={p.socialization} />
-        <InfoRow icon="alert-circle" label="Peurs, anxiétés" value={p.fears} />
-        <InfoRow icon="volume-2" label="Commandes connues" value={p.commands} />
-        <InfoRow icon="edit-3" label="À savoir" value={p.notes} />
-      </>
-    ),
-    routine: (
-      <>
-        <InfoRow icon="coffee" label="Alimentation" value={r.feeding} />
-        <InfoRow icon="mci:walk" label="Promenades" value={r.walks} />
-        <InfoRow icon="moon" label="Sommeil" value={r.sleep} />
-        <InfoRow icon="sun" label="Activités" value={r.activities} />
-        <InfoRow icon="mci:toy-brick-outline" label="Jouets favoris" value={r.toys} />
-        <InfoRow icon="list" label="Autres habitudes" value={r.other} />
-      </>
-    ),
-    care: (
-      <>
-        <Card tone="primarySoft" style={styles.notice}>
-          <Icon name="lock" size={16} color="primary" />
-          <Text variant="caption" color="primary" style={styles.flex}>
-            Informations sensibles : jamais publiques. Visibles uniquement par vous et par le Pet Sitter d’une mission confirmée, pendant la
-            mission.
-          </Text>
-        </Card>
-        <InfoRow icon="user" label="Vétérinaire" value={c.vetName} />
-        <InfoRow icon="phone" label="Téléphone" value={c.vetPhone} />
-        <InfoRow icon="map-pin" label="Adresse" value={c.vetAddress} />
-        <InfoRow icon="cpu" label="Puce électronique" value={c.microchip} />
-        <Text variant="title" style={styles.subTitle}>
-          Médicaments
-        </Text>
-        {c.medications.length === 0 ? (
-          <Text variant="callout" color="textMuted">
-            Aucun traitement en cours.
-          </Text>
-        ) : (
-          c.medications.map((m) => (
-            <Card key={m.id} tone="muted" style={styles.med}>
-              <Text variant="bodyStrong">{m.name}</Text>
-              <Text variant="caption" color="textMuted">
-                {[m.dosage, m.route, m.frequency, m.schedule].filter(Boolean).join(' · ')}
-              </Text>
-            </Card>
-          ))
-        )}
-      </>
-    ),
-  }[tab];
-  return (
-    <Card style={styles.section}>
-      {content}
-      <Button label="Modifier" icon="edit-2" variant="ghost" size="sm" fullWidth={false} onPress={edit} />
-    </Card>
-  );
-}
-
 export default function PetProfileScreen() {
   const { id, created } = useLocalSearchParams<{
     id: string;
@@ -251,7 +149,6 @@ export default function PetProfileScreen() {
     () => allPhotos.filter((p) => p.petId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     [allPhotos, id],
   );
-  const [tab, setTab] = useState<Tab>('personality');
   const [shareOpen, setShareOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const owner = useAppStore((s) => s.owner);
@@ -351,8 +248,23 @@ export default function PetProfileScreen() {
           {pet.bio ? <Text variant="body">{pet.bio}</Text> : null}
         </View>
 
-        <SegmentedTabs options={TABS} value={tab} onChange={setTab} variant="pills" />
-        <Section pet={pet} tab={tab} />
+        {/* One "À propos" entry instead of section tabs (founder, 30/11/2026): it opens everything about the animal. */}
+        <Card
+          onPress={() => router.push({ pathname: '/pet/[id]/about', params: { id: pet.id } })}
+          style={styles.aboutRow}
+          accessibilityLabel={`À propos de ${pet.name}`}
+          testID="pet-about">
+          <View style={styles.aboutIcon}>
+            <Icon name="info" size={20} color="primary" />
+          </View>
+          <View style={styles.flex}>
+            <Text variant="title">À propos</Text>
+            <Text variant="caption" color="textMuted">
+              Présentation, personnalité, routine et soins
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={20} color="textSubtle" />
+        </Card>
 
         <Button
           label="Ajouter des photos"
@@ -439,6 +351,8 @@ export default function PetProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  aboutRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  aboutIcon: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   headerIcons: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   padded: { paddingHorizontal: layout.screenPadding, gap: spacing.lg },
   checklist: { gap: spacing.md },
@@ -480,19 +394,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   visRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  section: { gap: spacing.sm },
-  traits: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: spacing.xs,
-    marginBottom: spacing.xs,
-  },
-  notice: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    alignItems: 'flex-start',
-    padding: spacing.md,
-  },
-  subTitle: { marginTop: spacing.sm },
-  med: { gap: spacing.xxs, padding: spacing.md },
 });

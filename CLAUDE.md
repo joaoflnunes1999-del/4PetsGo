@@ -51,7 +51,7 @@ src/
     index.tsx              # Redirection : onboarding ou onglets
     welcome.tsx, onboarding/*
     (tabs)/                # Onglets : Mes animaux · Rechercher · Missions · Profil
-    pet/                   # Création et profil d'un animal, galerie, visionneuse
+    pet/                   # Création, profil, « À propos », modification, visionneuse
     sitter/[id].tsx        # Profil public d'un Pet Sitter
     request/               # Nouvelle demande, détail et négociation
   theme/                   # DESIGN SYSTEM — tokens.ts (couleurs, typo, espacements, rayons, ombres)
@@ -111,7 +111,7 @@ docs/                      # PRD, roadmap
     - **Profil de l'animal** (corrections du fondateur du 30/11/2026) :
       - En-tête : icône **Partager** (feuille avec l'identifiant), puis le **crayon** (modifier). Il n'y a plus de bouton « Partager le profil » en bas.
       - Contenu, de haut en bas : la carte « étapes à compléter », puis la photo et les statistiques (photo non modifiable ici). Viennent ensuite le nom, la race et la description si elle existe (lecture seule).
-      - Les sections en pilules : **Personnalité, Routine**. « Présentation » (espèce, race, naissance, sexe, poids) et « Soins » ne sont pas affichées sur le profil : elles se remplissent depuis le crayon.
+      - Plus aucune section en onglets : une seule ligne **« À propos »** (Présentation, personnalité, routine et soins) ouvre `app/pet/[id]/about.tsx`. Cette page regroupe tout sur l'animal en lecture (description, puis les 4 blocs `PetInfoSection`, chacun avec « Modifier »). La saisie se fait toujours depuis le crayon.
       - Enfin « Ajouter des photos » et la galerie, toujours visible, en carrés identiques.
       - **Écran de modification** (crayon) : en haut, la photo de profil avec « Ajouter / Changer la photo de profil » (une photo carrée enregistrée tout de suite, qui rejoint la galerie). En dessous, « Description (facultative) », 150 caractères au plus. Puis les sections Présentation, Personnalité, Routine et **Soins**.
     - **Pet Sitters de démonstration** : portraits réels sous licence Unsplash (`assets/images/sitters`, `DEMO_SITTER_PHOTOS`, crédits dans `CREDITS.md`), retirés avec les données de démo en phase 2.
