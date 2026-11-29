@@ -25,10 +25,10 @@ export function SitterCard({ sitter, distanceKm, boosted, selected, onToggle, on
   return (
     <Card onPress={onPress} style={[styles.card, selected ? styles.selected : null]} testID={`sitter-card-${sitter.id}`} accessibilityLabel={`Profil de ${sitter.firstName}`}>
       <View style={styles.row}>
-        <SitterAvatar sitter={sitter} size={56} />
+        <SitterAvatar sitter={sitter} size={64} />
         <View style={styles.body}>
           <View style={styles.nameRow}>
-            <Text variant="title">{sitter.firstName}</Text>
+            <Text variant="displayS">{sitter.firstName}</Text>
             {boosted ? <Badge label="Nouveau" tone="accent" icon="zap" /> : null}
           </View>
           <Text variant="caption" color="textMuted">
@@ -56,6 +56,7 @@ export function SitterCard({ sitter, distanceKm, boosted, selected, onToggle, on
           </View>
         ))}
       </View>
+      <View style={styles.divider} />
       <View style={styles.footer}>
         <LevelBadge pawPoints={sitter.pawPoints} />
         <View style={styles.services}>
@@ -86,6 +87,7 @@ const styles = StyleSheet.create({
   checkOn: { backgroundColor: colors.action, borderColor: colors.action },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   tag: { backgroundColor: colors.surfaceMuted, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   services: { flexDirection: 'row', gap: spacing.sm },
 });

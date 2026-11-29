@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, layout, spacing } from '@/theme';
+import { colors, layout, radius, spacing } from '@/theme';
 
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -27,29 +27,21 @@ type Props = {
   hero?: { title: string; subtitle?: string; right?: ReactNode };
 };
 
-/** Depth of the hero's bottom curve. */
-const HERO_CURVE = 28;
-
 function Hero({ title, subtitle, right, topInset }: NonNullable<Props['hero']> & { topInset: number }) {
-  const { width } = useWindowDimensions();
-  const arc = width * 2.4;
   return (
     <View style={styles.hero}>
-      <View style={[styles.heroInner, { paddingTop: topInset + spacing.lg }]}>
+      <View style={[styles.heroInner, { paddingTop: topInset + spacing.xl }]}>
         <View style={styles.flex}>
-          <Text variant="displayL" accessibilityRole="header">
-            {title}
-          </Text>
           {subtitle ? (
             <Text variant="callout" style={styles.heroSubtitle}>
               {subtitle}
             </Text>
           ) : null}
+          <Text variant="displayL" accessibilityRole="header">
+            {title}
+          </Text>
         </View>
         {right}
-      </View>
-      <View style={styles.heroCurve}>
-        <View style={[styles.heroArc, { width: arc, height: arc, borderRadius: arc / 2, left: (width - arc) / 2 }]} />
       </View>
     </View>
   );
@@ -119,7 +111,12 @@ const styles = StyleSheet.create({
   headerRight: { justifyContent: 'flex-end', paddingRight: spacing.sm },
   headerTitle: { flex: 1, textAlign: 'center' },
   backButton: { padding: spacing.sm },
-  hero: { backgroundColor: colors.welcomeBackground, marginBottom: spacing.sm },
+  hero: {
+    backgroundColor: colors.welcomeBackground,
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
+    marginBottom: spacing.lg,
+  },
   heroInner: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -128,11 +125,9 @@ const styles = StyleSheet.create({
     maxWidth: layout.maxContentWidth,
     alignSelf: 'center',
     paddingHorizontal: layout.screenPadding,
-    paddingBottom: spacing.md,
+    paddingBottom: spacing.xl,
   },
-  heroSubtitle: { color: colors.wordmark },
-  heroCurve: { height: HERO_CURVE, overflow: 'hidden' },
-  heroArc: { position: 'absolute', top: 0, backgroundColor: colors.background },
+  heroSubtitle: { color: colors.wordmark, opacity: 0.8 },
   scrollContent: { flexGrow: 1 },
   inner: { flex: 1, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
   padded: { paddingHorizontal: layout.screenPadding, gap: layout.sectionGap },

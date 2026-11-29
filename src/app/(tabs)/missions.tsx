@@ -2,13 +2,14 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Badge, Button, Card, EmptyState, Icon, Screen, Text } from '@/components/ui';
 import { REQUEST_BADGE } from '@/features/booking/labels';
 import { agreedOffer, currentOffer, turnOf } from '@/features/booking/negotiation';
 import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
 import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
-import { spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 export default function MissionsTab() {
   const role = useAppStore((s) => s.role);
@@ -48,24 +49,32 @@ export default function MissionsTab() {
             .sort((a, b) => a!.priceCents - b!.priceCents)[0];
           return (
             <Card key={r.id} onPress={() => router.push({ pathname: '/request/[id]', params: { id: r.id } })} style={styles.card} testID={`mission-${r.id}`}>
-              <View style={styles.row}>
-                <Text variant="label" color="textMuted" style={styles.flex}>
-                  {r.id}
-                </Text>
+              <View style={styles.top}>
+                <View style={styles.flex}>
+                  <Text variant="title">{names}</Text>
+                  <Text variant="caption" color="textMuted">
+                    {SERVICE_LABELS[r.service]}
+                  </Text>
+                </View>
                 <Badge label={badge.label} tone={badge.tone} />
               </View>
-              <Text variant="title">
-                {SERVICE_LABELS[r.service]} · {names}
-              </Text>
-              <Text variant="caption" color="textMuted">
-                {formatRange(r.startDate, r.service === 'dogWalking' ? 1 : r.days)}
-              </Text>
+              <View style={styles.row}>
+                <Icon name="calendar" size={14} color="textMuted" />
+                <Text variant="callout" color="textMuted">
+                  {formatRange(r.startDate, r.service === 'dogWalking' ? 1 : r.days)}
+                </Text>
+              </View>
+              <View style={styles.divider} />
               {locked && agreed ? (
                 <View style={styles.row}>
-                  <Icon name="lock" size={14} color="success" />
-                  <Text variant="callout">
-                    Avec {locked.firstName} · {formatMoney(agreed.priceCents, r.currency)}
-                  </Text>
+                  <SitterAvatar sitter={locked} size={36} />
+                  <View style={styles.flex}>
+                    <Text variant="bodyStrong">Avec {locked.firstName}</Text>
+                    <Text variant="caption" color="textMuted">
+                      {r.id}
+                    </Text>
+                  </View>
+                  <Text variant="displayS">{formatMoney(agreed.priceCents, r.currency)}</Text>
                 </View>
               ) : r.status === 'open' ? (
                 <Text variant="callout" color={waitingOnMe ? 'accentStrong' : 'textMuted'}>
@@ -84,7 +93,9 @@ export default function MissionsTab() {
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.xs },
+  card: { gap: spacing.sm },
+  top: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
 });

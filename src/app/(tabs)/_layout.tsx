@@ -2,7 +2,7 @@ import { Tabs } from 'expo-router';
 
 import { Icon, type IconName } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, fontFamily } from '@/theme';
+import { colors, fontFamily, radius, shadow } from '@/theme';
 
 const icon = (name: IconName) =>
   function TabIcon({ color }: { color: unknown }) {
@@ -18,8 +18,16 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.action,
         tabBarInactiveTintColor: colors.textSubtle,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 84, paddingTop: 6 },
-        tabBarLabelStyle: { fontFamily: fontFamily.bodyMedium, fontSize: 11 },
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopWidth: 0,
+          borderTopLeftRadius: radius.xl,
+          borderTopRightRadius: radius.xl,
+          height: 86,
+          paddingTop: 8,
+          ...shadow.floating,
+        },
+        tabBarLabelStyle: { fontFamily: fontFamily.bodySemiBold, fontSize: 11 },
         sceneStyle: { backgroundColor: colors.background },
       }}>
       <Tabs.Screen name="pets" options={{ title: 'Mes animaux', tabBarIcon: icon('mci:paw'), href: isOwner ? undefined : null }} />
