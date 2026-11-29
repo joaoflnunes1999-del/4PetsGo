@@ -57,7 +57,14 @@ export default function NewPet() {
 
   if (step === 'species') {
     return (
-      <Screen back={!onboarding}>
+      <Screen
+        back={!onboarding}
+        footer={
+          onboarding ? (
+            // Never a dead end after sign-up: the pet can be added later from the home screen.
+            <Button label="Plus tard, aller à l’accueil" variant="ghost" onPress={() => router.replace('/pets')} testID="pet-skip" />
+          ) : undefined
+        }>
         <Text variant="displayM">Votre compagnon est…</Text>
         <View style={styles.speciesRow}>
           {(['dog', 'cat'] as const).map((sp) => (
