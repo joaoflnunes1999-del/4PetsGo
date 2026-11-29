@@ -95,6 +95,7 @@ docs/                      # PRD, roadmap
     - Le bandeau vert « Votre animal entre de bonnes pattes ! », avec la photo d'un golden retriever (Unsplash, voir `CREDITS.md`).
     - « Nos pet sitters près de chez vous » : les 3 plus proches dans le pays de l'Owner, avec photo, note, ville et distance, et un **cœur favori** (`favoriteSitterIds`, store v5). « Voir tout » ouvre la Recherche.
     - Enfin « Mes animaux ».
+  - **Profil (Owner)** : une section « Mes animaux » liste chaque animal comme un sous-profil (photo, nom, race ; l'identifiant reste privé jusqu'au partage). Chaque ligne ouvre le profil de l'animal, et « Ajouter un animal » ouvre la création.
   - **Noms d'utilisateur des Pet Sitters** : `handle` (prénom suivi de l'âge pour les Pet Sitters de démo, par exemple `ines41` ; prénom suivi de 2 chiffres pour un nouveau compte). Il est affiché en vert sous le prénom, sur le profil public.
   - **Interaction et accessibilité** (29/11/2026, audit avec le skill `ui-ux-pro-max`, github.com/nextlevelbuilder/ui-ux-pro-max-skill ; son système de design proposé, « claymorphism » orange et bleu, a été écarté au profit de la v5 validée) :
     - Tout élément tactile passe par `Tappable` (`components/ui/Tappable.tsx`), jamais directement par le `Pressable` de react-native. Il donne un retour visuel au toucher (opacité `motion.pressedOpacity`, sans décaler la mise en page) et une zone tactile élargie (`hitSlop`) jusqu'à environ 44 pt. Un style sous forme de fonction gère lui-même l'état `pressed`.

@@ -6,10 +6,12 @@ import { CityPicker } from '@/components/CityPicker';
 import { LevelIcon } from '@/components/levels/LevelIcon';
 import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
+import { PetAvatar } from '@/components/pets/PetAvatar';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Button, Card, ConfirmSheet, Icon, InfoRow, Screen, Sheet, Text, Tappable } from '@/components/ui';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
+import { getBreed } from '@/features/pets/breeds';
 import { getCity } from '@/features/sitters/cities';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
@@ -53,6 +55,45 @@ export default function ProfileTab() {
         <InfoRow icon="map-pin" label="Ville" value={city ? `${city.name} (${city.country === 'FR' ? 'France' : 'Suisse'})` : undefined} />
         {role === 'owner' ? <Button label="Changer de ville" variant="ghost" size="sm" fullWidth={false} onPress={() => setCityOpen(true)} /> : null}
       </Card>
+
+      {role === 'owner' && owner ? (
+        // The owner's pets, each one a sub-profile (founder's request, 30/11/2026).
+        <View style={styles.gap}>
+          <Text variant="title">Mes animaux</Text>
+          <Card padded={false} style={styles.petList} testID="profile-pets">
+            {pets.map((p, i) => (
+              <Tappable
+                key={p.id}
+                accessibilityRole="button"
+                accessibilityLabel={`Profil de ${p.name}`}
+                onPress={() => router.push({ pathname: '/pet/[id]', params: { id: p.id } })}
+                style={[styles.petRow, i > 0 ? styles.petDivider : null]}
+                testID={`profile-pet-${p.name}`}>
+                <PetAvatar pet={p} size={48} />
+                <View style={styles.flex}>
+                  <Text variant="bodyStrong">{p.name}</Text>
+                  <Text variant="caption" color="textMuted">
+                    {getBreed(p.breedId).name}
+                  </Text>
+                </View>
+                <Icon name="chevron-right" size={18} color="textSubtle" />
+              </Tappable>
+            ))}
+            <Tappable
+              accessibilityRole="button"
+              onPress={() => router.push('/pet/new')}
+              style={[styles.petRow, pets.length ? styles.petDivider : null]}
+              testID="profile-add-pet">
+              <View style={styles.addCircle}>
+                <Icon name="plus" size={22} color="primary" />
+              </View>
+              <Text variant="bodyStrong" color="primary" style={styles.flex}>
+                Ajouter un animal
+              </Text>
+            </Tappable>
+          </Card>
+        </View>
+      ) : null}
 
       {role === 'sitter' && mySitter ? (
         <>
@@ -158,6 +199,10 @@ export default function ProfileTab() {
 }
 
 const styles = StyleSheet.create({
+  petList: { overflow: 'hidden' },
+  petRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  petDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  addCircle: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   gap: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },

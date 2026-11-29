@@ -348,6 +348,15 @@ try {
   });
   await step('Owner Club skin: crown on the owner avatar (demo toggle)', async () => {
     await page.getByRole('tab', { name: /Profil/ }).click();
+    // Pet sub-profiles are listed in the owner's profile (handle stays private until shared).
+    await id('profile-pet-Pistache').waitFor();
+    await id('profile-add-pet').waitFor();
+    if (await id('profile-pets').getByText(/@Pistache/).count()) throw new Error('handle must not be listed');
+    await shot('profile-pets');
+    await id('profile-pet-Pistache').click();
+    await page.getByText('Golden retriever').first().waitFor();
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await id('profile-pets').waitFor();
     if (await id('owner-club-crown').count()) throw new Error('crown must be hidden without Owner Club');
     await id('demo-owner-club').click();
     await id('owner-club-crown').waitFor();
