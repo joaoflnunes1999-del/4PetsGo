@@ -19,6 +19,7 @@ import type { ChatParty } from '@/features/chat/types';
 import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, layout, radius, spacing } from '@/theme';
+import { DEMO_MODE } from '@/config/demo';
 
 const ALLOWED_FILES = [
   'application/pdf',
@@ -119,7 +120,7 @@ export default function MissionChatScreen() {
         </Pressable>
       </View>
 
-      {__DEV__ ? (
+      {DEMO_MODE ? (
         <View style={styles.viewBar}>
           <Text variant="label" color="info">
             Mode démo · Vue

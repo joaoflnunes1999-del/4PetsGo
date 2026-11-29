@@ -17,6 +17,7 @@ import { getCity } from '@/features/sitters/cities';
 import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
+import { DEMO_MODE } from '@/config/demo';
 
 
 export default function RequestDetail() {
@@ -143,7 +144,7 @@ export default function RequestDetail() {
             sitter={sitter}
             viewer={viewer}
             floorCents={floor}
-            demo={__DEV__ && viewer === 'owner' && sitter.id !== mySitter?.id}
+            demo={DEMO_MODE && viewer === 'owner' && sitter.id !== mySitter?.id}
             onAction={(party, action) => {
               const res = respondToOffer({ requestId: request.id, sitterId: t.sitterId, party, action, floorCents: floor });
               return res.ok ? undefined : res.error;

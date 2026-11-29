@@ -13,6 +13,7 @@ import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getCity } from '@/features/sitters/cities';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
+import { DEMO_MODE } from '@/config/demo';
 
 export default function ProfileTab() {
   const role = useAppStore((s) => s.role);
@@ -105,7 +106,7 @@ export default function ProfileTab() {
         </>
       ) : null}
 
-      {__DEV__ && role === 'owner' && owner ? (
+      {DEMO_MODE && role === 'owner' && owner ? (
         <Card tone="muted" style={styles.demo}>
           <View style={styles.flex}>
             <Text variant="label" color="info">

@@ -122,6 +122,7 @@ docs/                      # PRD, roadmap
 - **Bibliothèque de races** dans `src/features/pets/breeds.ts`, avec un champ `image`. Elle deviendra une table `breeds` et un bucket Storage administrable en phase 2. Tant qu'aucune photo studio sous licence n'est disponible, une image générique chien ou chat sur fond blanc est utilisée.
 - **Sélecteurs de test** : chaque élément interactif clé porte un `testID` (devient `data-testid` sur le web). Argent et Playwright s'appuient dessus.
 - **Feuilles modales** : utiliser `Sheet`, `ActionSheet` ou `ConfirmSheet` (basées sur `Modal`), jamais `Alert.alert` avec des boutons (sans effet sur le web).
+- **Aperçu web pour le fondateur** : `EXPO_PUBLIC_DEMO=1 npx expo export -p web` active les outils de démo (`DEMO_MODE`, `src/config/demo.ts`) dans un build de production. L'export est publié sur une page claude.ai privée, après avoir rendu les chemins relatifs (dossier `_expo` renommé `bundle`).
 - **Mode démo** (phase 1 uniquement) : sur l'écran d'une demande, un panneau « Répondre en tant que Pet Sitter » simule les réponses des Pet Sitters de démonstration. Il sera retiré en phase 2.
 - **Interprétations encore à valider** (voir PRD §9) :
   - les frais Owner et la commission s'appliquent aussi aux frais kilométriques du Dog Walking ;
