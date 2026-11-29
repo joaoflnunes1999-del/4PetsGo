@@ -10,6 +10,7 @@ import {
   ActionSheet,
   Button,
   Card,
+  ConfirmSheet,
   EmptyState,
   Icon,
   Screen,
@@ -150,6 +151,9 @@ export default function PetProfileScreen() {
     [allPhotos, id],
   );
   const [shareOpen, setShareOpen] = useState(false);
+  const [selecting, setSelecting] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [copied, setCopied] = useState(false);
   const owner = useAppStore((s) => s.owner);
   const [sheet, setSheet] = useState(false);
@@ -195,6 +199,18 @@ export default function PetProfileScreen() {
       back
       title={pet.name}
       padded={false}
+      footer={
+        selecting ? (
+          <Button
+            label={selectedIds.length ? `Supprimer (${selectedIds.length})` : 'Sélectionnez des photos'}
+            icon="trash-2"
+            variant="danger"
+            disabled={!selectedIds.length}
+            onPress={() => setConfirmDelete(true)}
+            testID="delete-selected"
+          />
+        ) : undefined
+      }
       headerRight={
         <View style={styles.headerIcons}>
           <Tappable
@@ -279,6 +295,19 @@ export default function PetProfileScreen() {
           <Text variant="caption" color="textMuted" style={styles.flex}>
             Photos visibles par les membres de 4PetsGo qui consultent le profil de {pet.name}
           </Text>
+          {photos.length ? (
+            <Tappable
+              accessibilityRole="button"
+              onPress={() => {
+                setSelecting((v) => !v);
+                setSelectedIds([]);
+              }}
+              testID="gallery-select">
+              <Text variant="bodyStrong" color="primary">
+                {selecting ? 'Annuler' : 'Sélectionner'}
+              </Text>
+            </Tappable>
+          ) : null}
         </View>
       </View>
 
@@ -289,9 +318,30 @@ export default function PetProfileScreen() {
             <EmptyState icon="image" title="Pas encore de photos" body="Importez plusieurs photos d’un coup ou prenez-en une maintenant." />
           </View>
         ) : (
-          <GalleryGrid photos={photos} onOpen={openViewer} />
+          <GalleryGrid
+            photos={photos}
+            onOpen={openViewer}
+            selecting={selecting}
+            selectedIds={selectedIds}
+            onToggle={(pid) => setSelectedIds((ids) => (ids.includes(pid) ? ids.filter((x) => x !== pid) : [...ids, pid]))}
+          />
         )}
       </View>
+
+      <ConfirmSheet
+        visible={confirmDelete}
+        onClose={() => setConfirmDelete(false)}
+        title={selectedIds.length > 1 ? `Supprimer ${selectedIds.length} photos ?` : 'Supprimer cette photo ?'}
+        message={`${selectedIds.length > 1 ? 'Elles seront retirées' : 'Elle sera retirée'} du profil de ${pet.name}. Cette action est définitive.`}
+        confirmLabel="Supprimer"
+        destructive
+        onConfirm={() => {
+          const del = useAppStore.getState().deletePhoto;
+          selectedIds.forEach((pid) => del(pid));
+          setSelectedIds([]);
+          setSelecting(false);
+        }}
+      />
 
       <Sheet visible={shareOpen} onClose={() => setShareOpen(false)} title={`Partager le profil de ${pet.name}`}>
         <View style={styles.handleBox}>

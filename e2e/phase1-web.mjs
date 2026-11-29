@@ -140,6 +140,18 @@ try {
     await shot('pet-edit-care');
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('share-profile').waitFor();
+    // Select photos, then delete them in one go.
+    await id('gallery-select').click();
+    await id('gallery-photo-0').click();
+    await id('gallery-photo-1').click();
+    await id('gallery-photo-1').click(); // unselect
+    await page.getByText('Supprimer (1)').waitFor();
+    await shot('gallery-select');
+    await id('delete-selected').click();
+    await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+    await id('gallery-photo-2').waitFor({ state: 'detached' });
+    await id('gallery-photo-1').waitFor();
+    if (await id('delete-selected').count()) throw new Error('selection mode must end after deleting');
   });
   await step('search: ranked eligible sitters for a 28 kg dog in Paris', async () => {
     await id('created-search').click();
