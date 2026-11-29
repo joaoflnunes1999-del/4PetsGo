@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, Text } from '@/components/ui';
 import type { OwnerProfile } from '@/domain/types';
 import { crownPlacement } from '@/features/owners/crown';
-import { colors } from '@/theme';
+import { colors, motion } from '@/theme';
 
 type Props = { owner: Pick<OwnerProfile, 'firstName' | 'ownerClub'> & { photoUri?: string }; size: number };
 
@@ -17,7 +17,7 @@ export function OwnerAvatar({ owner, size }: Props) {
   return (
     <View style={{ width: size, height: size }} accessibilityLabel={owner.ownerClub ? `${owner.firstName}, membre Owner Club` : owner.firstName}>
       {owner.photoUri ? (
-        <Image source={{ uri: owner.photoUri }} style={{ width: size, height: size, borderRadius: size / 2 }} />
+        <Image transition={motion.imageFade} source={{ uri: owner.photoUri }} style={{ width: size, height: size, borderRadius: size / 2 }} />
       ) : (
         <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2 }]}>
           <Text variant="displayS" color="primary" style={{ fontSize: size * 0.42, lineHeight: size * 0.5 }}>

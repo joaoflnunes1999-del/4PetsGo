@@ -7,7 +7,7 @@ import { Button, Chip, Icon, Input, Text } from '@/components/ui';
 import { formatTime } from '@/features/chat/format';
 import { FIRST_NIGHT_REWARD, countWords, firstNightReward } from '@/features/levels/levels';
 import { MORNING_LABELS, NIGHT_LABELS, type FirstNightUpdate, type MorningAnswer, type NightAnswer } from '@/features/chat/types';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing, motion } from '@/theme';
 
 type Props = {
   update: FirstNightUpdate;
@@ -70,7 +70,7 @@ export function FirstNightCard({ update, petName, sitterName, viewer, onAnswer }
                 « {update.comment} »
               </Text>
             ) : null}
-            {update.photo ? <Image source={{ uri: update.photo.uri }} style={styles.photo} contentFit="cover" /> : null}
+            {update.photo ? <Image transition={motion.imageFade} source={{ uri: update.photo.uri }} style={styles.photo} contentFit="cover" /> : null}
             <Text variant="caption" color="textMuted" align="right">
               Envoyé par {sitterName} à {formatTime(update.answeredAt!)}
             </Text>

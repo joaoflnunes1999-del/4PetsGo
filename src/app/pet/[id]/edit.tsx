@@ -1,8 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Chip, ConfirmSheet, Icon, Input, Screen, SegmentedTabs, Text } from '@/components/ui';
+import { Button, Card, Chip, ConfirmSheet, Icon, Input, Screen, SegmentedTabs, Text, Tappable } from '@/components/ui';
 import type { Medication, PetProfile } from '@/domain/types';
 import { isoToFrench, parseFrenchDate } from '@/features/pets/age';
 import { ENERGY, PERSONALITY_TRAITS } from '@/features/pets/labels';
@@ -152,12 +152,12 @@ export default function EditPet() {
                 <Text variant="bodyStrong" style={styles.flex}>
                   Traitement {i + 1}
                 </Text>
-                <Pressable
+                <Tappable
                   accessibilityRole="button"
                   accessibilityLabel={`Retirer le traitement ${i + 1}`}
                   onPress={() => setC({ medications: draft.care.medications.filter((x) => x.id !== m.id) })}>
                   <Icon name="x" color="textMuted" />
-                </Pressable>
+                </Tappable>
               </View>
               <Input label="Nom du médicament" value={m.name} onChangeText={(t) => setMed(m.id, { name: t })} />
               <Input label="Dosage" value={m.dosage} onChangeText={(t) => setMed(m.id, { dosage: t })} placeholder="Ex. 1/2 comprimé" />

@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon } from '@/components/ui';
+import { Icon, Tappable } from '@/components/ui';
 import { colors, radius, spacing, typography } from '@/theme';
 
 type Props = { onSend: (text: string) => void; onAttach: () => void; onCamera: () => void };
@@ -15,9 +15,9 @@ export function ChatInputBar({ onSend, onAttach, onCamera }: Props) {
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
       <View style={styles.field}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Joindre un fichier" onPress={onAttach} hitSlop={8} testID="chat-attach">
+        <Tappable accessibilityRole="button" accessibilityLabel="Joindre un fichier" onPress={onAttach} hitSlop={8} testID="chat-attach">
           <Icon name="paperclip" size={20} color="textMuted" />
-        </Pressable>
+        </Tappable>
         <TextInput
           value={text}
           onChangeText={setText}
@@ -28,11 +28,11 @@ export function ChatInputBar({ onSend, onAttach, onCamera }: Props) {
           accessibilityLabel="Message"
           testID="chat-input"
         />
-        <Pressable accessibilityRole="button" accessibilityLabel="Prendre une photo" onPress={onCamera} hitSlop={8}>
+        <Tappable accessibilityRole="button" accessibilityLabel="Prendre une photo" onPress={onCamera} hitSlop={8}>
           <Icon name="camera" size={20} color="textMuted" />
-        </Pressable>
+        </Tappable>
       </View>
-      <Pressable
+      <Tappable
         accessibilityRole="button"
         accessibilityLabel="Envoyer"
         disabled={!canSend}
@@ -43,7 +43,7 @@ export function ChatInputBar({ onSend, onAttach, onCamera }: Props) {
         style={[styles.send, !canSend ? styles.sendIdle : null]}
         testID="chat-send">
         <Icon name="send" size={18} color="textInverse" />
-      </Pressable>
+      </Tappable>
     </View>
   );
 }

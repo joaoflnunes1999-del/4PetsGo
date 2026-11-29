@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
 import { CityPicker } from '@/components/CityPicker';
 import { LevelIcon } from '@/components/levels/LevelIcon';
@@ -8,7 +8,7 @@ import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, Card, ConfirmSheet, Icon, InfoRow, Screen, Sheet, Text } from '@/components/ui';
+import { Button, Card, ConfirmSheet, Icon, InfoRow, Screen, Sheet, Text, Tappable } from '@/components/ui';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getCity } from '@/features/sitters/cities';
 import { useAppStore } from '@/store/useAppStore';
@@ -89,7 +89,7 @@ export default function ProfileTab() {
                 </View>
               ))}
             </View>
-            <Pressable
+            <Tappable
               accessibilityRole="button"
               accessibilityLabel="Avantages de chaque niveau"
               onPress={() => setLevelsInfo(true)}
@@ -99,7 +99,7 @@ export default function ProfileTab() {
               <Text variant="callout" color="primary">
                 Avantages de chaque niveau
               </Text>
-            </Pressable>
+            </Tappable>
           </Card>
           <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={levelProgress(mySitter.pawPoints).level.id} />
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />

@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { Tappable } from './Tappable';
 
 type Props = {
   label: string;
@@ -16,7 +17,7 @@ type Props = {
 export function Chip({ label, selected, onPress, icon, testID }: Props) {
   const fg = selected ? 'selectedText' : 'text';
   return (
-    <Pressable
+    <Tappable
       testID={testID}
       accessibilityRole={onPress ? 'button' : 'text'}
       accessibilityState={{ selected: !!selected }}
@@ -32,7 +33,7 @@ export function Chip({ label, selected, onPress, icon, testID }: Props) {
       <Text variant="callout" color={fg}>
         {label}
       </Text>
-    </Pressable>
+    </Tappable>
   );
 }
 

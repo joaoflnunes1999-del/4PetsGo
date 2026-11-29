@@ -1,12 +1,13 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, layout, spacing } from '@/theme';
 
 import { Icon } from './Icon';
 import { Text } from './Text';
+import { Tappable } from './Tappable';
 
 type Props = {
   children: ReactNode;
@@ -64,14 +65,14 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
         <View style={styles.header}>
           <View style={styles.headerSide}>
             {back ? (
-              <Pressable
+              <Tappable
                 accessibilityRole="button"
                 accessibilityLabel="Retour"
                 hitSlop={layout.hitSlop}
                 onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))}
                 style={styles.backButton}>
                 <Icon name="chevron-left" size={24} />
-              </Pressable>
+              </Tappable>
             ) : null}
           </View>
           <Text variant="title" numberOfLines={1} style={styles.headerTitle}>

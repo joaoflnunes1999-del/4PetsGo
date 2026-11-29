@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { colors, radius, spacing, typography } from '@/theme';
 
@@ -66,7 +66,8 @@ const styles = StyleSheet.create({
     minHeight: 48,
     paddingHorizontal: spacing.lg,
     borderRadius: radius.md,
-    borderWidth: 1,
+    // 2 pt border always (same colour as the field at rest) so focus never shifts the layout.
+    borderWidth: 2,
     borderColor: colors.field,
     backgroundColor: colors.field,
     gap: spacing.sm,
@@ -74,6 +75,13 @@ const styles = StyleSheet.create({
   multiline: { alignItems: 'flex-start', paddingVertical: spacing.md },
   focused: { borderColor: colors.primary },
   errored: { borderColor: colors.danger },
-  input: { flex: 1, ...typography.body, color: colors.text, paddingVertical: spacing.sm },
+  input: {
+    flex: 1,
+    ...typography.body,
+    color: colors.text,
+    paddingVertical: spacing.sm,
+    // Web: the field's own border shows focus (2 pt green), so drop the browser's inner outline.
+    ...(Platform.OS === 'web' ? ({ outlineWidth: 0, outlineStyle: 'none' } as object) : null),
+  },
   inputMultiline: { minHeight: 84, textAlignVertical: 'top', paddingVertical: 0 },
 });

@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import type { PetPhoto } from '@/domain/types';
-import { colors, layout } from '@/theme';
+import { colors, layout, motion } from '@/theme';
+import { Tappable } from '@/components/ui';
 
 type Props = { photos: PetPhoto[]; onOpen: (index: number) => void; mainPhotoId?: string };
 
@@ -15,7 +16,7 @@ export function GalleryGrid({ photos, onOpen }: Props) {
   return (
     <View style={[styles.grid, { gap: layout.galleryGap, width: contentWidth }]}>
       {photos.map((p, i) => (
-        <Pressable
+        <Tappable
           key={p.id}
           testID={`gallery-photo-${i}`}
           accessibilityRole="imagebutton"
@@ -25,10 +26,10 @@ export function GalleryGrid({ photos, onOpen }: Props) {
             source={{ uri: p.uri }}
             style={{ width: size, height: size, backgroundColor: colors.surfaceMuted }}
             contentFit="cover"
-            transition={150}
+            transition={motion.imageFade}
             recyclingKey={p.id}
           />
-        </Pressable>
+        </Tappable>
       ))}
     </View>
   );

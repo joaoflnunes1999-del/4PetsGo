@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, View, type ViewProps } from 'react-native';
+import { StyleSheet, View, type ViewProps } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
+import { Tappable } from './Tappable';
 
 type Props = ViewProps & { onPress?: () => void; padded?: boolean; tone?: 'surface' | 'muted' | 'primarySoft' | 'accentSoft' };
 
@@ -14,13 +15,13 @@ export function Card({ onPress, padded = true, tone = 'surface', style, children
   const content = [styles.base, toneStyle, padded ? styles.padded : null, style];
   if (onPress) {
     return (
-      <Pressable
+      <Tappable
         accessibilityRole="button"
         onPress={onPress}
         style={({ pressed }) => [content, pressed ? styles.pressed : null]}
         {...rest}>
         {children}
-      </Pressable>
+      </Tappable>
     );
   }
   return (

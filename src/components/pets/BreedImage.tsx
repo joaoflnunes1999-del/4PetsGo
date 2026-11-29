@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/ui';
 import type { Species } from '@/domain/types';
 import { getBreed } from '@/features/pets/breeds';
-import { colors } from '@/theme';
+import { colors, motion } from '@/theme';
 
 type Props = { breedId: string; species: Species; size: number; rounded?: number };
 
@@ -17,6 +17,7 @@ export function BreedImage({ breedId, species, size, rounded = 0 }: Props) {
   if (breed.image) {
     return (
       <Image
+            transition={motion.imageFade}
         source={breed.image}
         style={{ width: size, height: size, borderRadius: rounded, backgroundColor: colors.photoBackdrop }}
         contentFit="contain"

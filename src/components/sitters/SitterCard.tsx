@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Badge, Card, Icon, Text } from '@/components/ui';
+import { Badge, Card, Icon, Text, Tappable } from '@/components/ui';
 import type { SitterProfile } from '@/domain/types';
 import { getCity } from '@/features/sitters/cities';
 import { SERVICE_NAMES, sitterHighlights } from '@/features/sitters/facts';
@@ -36,7 +36,7 @@ export function SitterCard({ sitter, distanceKm, boosted, selected, onToggle, on
           </Text>
           <Rating sitter={sitter} />
         </View>
-        <Pressable
+        <Tappable
           testID={`select-${sitter.id}`}
           accessibilityRole="checkbox"
           accessibilityState={{ checked: selected }}
@@ -45,7 +45,7 @@ export function SitterCard({ sitter, distanceKm, boosted, selected, onToggle, on
           onPress={onToggle}
           style={[styles.check, selected ? styles.checkOn : null]}>
           {selected ? <Icon name="check" size={18} color="textInverse" /> : null}
-        </Pressable>
+        </Tappable>
       </View>
       <View style={styles.tags}>
         {sitterHighlights(sitter).map((h) => (

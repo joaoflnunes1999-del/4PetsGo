@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Badge, Button, Card, Icon, Text } from '@/components/ui';
+import { Badge, Button, Card, Icon, Text, Tappable } from '@/components/ui';
 import type { BookingRequest, NegotiationThread, OfferParty, OfferStatus, SitterProfile, ThreadStatus } from '@/domain/types';
 import { currentOffer, offersLeft, turnOf, type NegotiationAction } from '@/features/booking/negotiation';
 import { formatMoney } from '@/features/pricing/pricing';
@@ -122,7 +122,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
         </View>
       ) : null}
 
-      <Pressable
+      <Tappable
         accessibilityRole="button"
         accessibilityState={{ expanded: historyOpen }}
         onPress={() => setHistoryOpen((v) => !v)}
@@ -132,7 +132,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
           {historyOpen ? 'Masquer l’historique' : `Voir l’historique (${thread.offers.length})`}
         </Text>
         <Icon name={historyOpen ? 'chevron-up' : 'chevron-down'} size={16} color="primary" />
-      </Pressable>
+      </Tappable>
 
       {historyOpen ? (
         <View style={styles.timeline}>

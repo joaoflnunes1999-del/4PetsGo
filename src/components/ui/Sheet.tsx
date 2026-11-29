@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, layout, radius, spacing } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { Tappable } from './Tappable';
 
 type Props = { visible: boolean; onClose: () => void; title?: string; children: ReactNode };
 
@@ -14,7 +15,7 @@ export function Sheet({ visible, onClose, title, children }: Props) {
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Fermer" />
+      <Tappable style={() => styles.backdrop} onPress={onClose} accessibilityLabel="Fermer" />
       <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
         <View style={styles.handle} />
         {title ? (
@@ -45,7 +46,7 @@ export function ActionSheet({
     <Sheet visible={visible} onClose={onClose} title={title}>
       <View style={styles.actions}>
         {actions.map((a) => (
-          <Pressable
+          <Tappable
             key={a.label}
             testID={a.testID}
             accessibilityRole="button"
@@ -59,13 +60,13 @@ export function ActionSheet({
             <Text variant="bodyStrong" color={a.destructive ? 'danger' : 'text'}>
               {a.label}
             </Text>
-          </Pressable>
+          </Tappable>
         ))}
-        <Pressable accessibilityRole="button" onPress={onClose} style={[styles.action, styles.cancel]}>
+        <Tappable accessibilityRole="button" onPress={onClose} style={[styles.action, styles.cancel]}>
           <Text variant="bodyStrong" color="textMuted">
             Annuler
           </Text>
-        </Pressable>
+        </Tappable>
       </View>
     </Sheet>
   );

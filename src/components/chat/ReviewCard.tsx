@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Icon, Input, Text } from '@/components/ui';
+import { Button, Icon, Input, Text, Tappable } from '@/components/ui';
 import type { ChatParty, MissionChat } from '@/features/chat/types';
 import { REVIEW_CRITERIA, REVIEW_PUBLISH_DAYS } from '@/features/reviews/criteria';
 import { colors, radius, shadow, spacing } from '@/theme';
@@ -91,7 +91,7 @@ export function ReviewForm({ role, otherName, onSubmit }: { role: ChatParty; oth
           </Text>
           <View style={styles.stars}>
             {[1, 2, 3, 4, 5].map((i) => (
-              <Pressable
+              <Tappable
                 key={i}
                 accessibilityRole="button"
                 accessibilityLabel={`${c.label} : ${i} sur 5`}
@@ -99,7 +99,7 @@ export function ReviewForm({ role, otherName, onSubmit }: { role: ChatParty; oth
                 onPress={() => setCriteria({ ...criteria, [c.key]: i })}
                 testID={`review-${c.key}-${i}`}>
                 <Icon name={i <= (criteria[c.key] ?? 0) ? 'mci:star' : 'mci:star-outline'} size={28} color="accent" />
-              </Pressable>
+              </Tappable>
             ))}
           </View>
         </View>

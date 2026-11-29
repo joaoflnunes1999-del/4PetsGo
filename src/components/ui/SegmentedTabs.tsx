@@ -1,8 +1,9 @@
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { colors, layout, radius, spacing } from '@/theme';
 
 import { Text } from './Text';
+import { Tappable } from './Tappable';
 
 type Props<T extends string> = {
   options: readonly { value: T; label: string }[];
@@ -21,7 +22,7 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, scro
         {options.map((o) => {
           const active = o.value === value;
           return (
-            <Pressable
+            <Tappable
               key={o.value}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}
@@ -31,7 +32,7 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, scro
               <Text variant="callout" color={active ? 'selectedText' : 'text'} numberOfLines={1}>
                 {o.label}
               </Text>
-            </Pressable>
+            </Tappable>
           );
         })}
       </ScrollView>
@@ -40,7 +41,7 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, scro
   const items = options.map((o) => {
     const active = o.value === value;
     return (
-      <Pressable
+      <Tappable
         key={o.value}
         accessibilityRole="tab"
         accessibilityState={{ selected: active }}
@@ -50,7 +51,7 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, scro
         <Text variant={active ? 'bodyStrong' : 'callout'} color={active ? 'primary' : 'textMuted'} numberOfLines={1}>
           {o.label}
         </Text>
-      </Pressable>
+      </Tappable>
     );
   });
   if (scrollable) {

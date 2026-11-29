@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Icon, Text } from '@/components/ui';
+import { Icon, Text, Tappable } from '@/components/ui';
 import { isImage } from '@/features/chat/format';
 import { currentPhotoSlot, photoSchedule } from '@/features/chat/photoSchedule';
 import type { ChatParty, MissionChat } from '@/features/chat/types';
@@ -62,11 +62,11 @@ export function PhotoReminderBanner({ chat, days, me, sitterName, onSendPhoto }:
         </View>
       </View>
       {me === 'sitter' && (tone === 'due' || tone === 'late') ? (
-        <Pressable accessibilityRole="button" onPress={onSendPhoto} style={styles.cta} testID="photo-banner-send">
+        <Tappable accessibilityRole="button" onPress={onSendPhoto} style={styles.cta} testID="photo-banner-send">
           <Text variant="badge" color="textInverse">
             Envoyer
           </Text>
-        </Pressable>
+        </Tappable>
       ) : null}
     </View>
   );

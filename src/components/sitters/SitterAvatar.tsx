@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '@/components/ui';
 import type { SitterProfile } from '@/domain/types';
 import { DEMO_SITTER_PHOTOS } from '@/features/sitters/demoSitterPhotos';
-import { palette } from '@/theme';
+import { palette, motion } from '@/theme';
 
 /** Initials avatars (when there is no photo) stay within the brand palette. */
 const TONES = [
@@ -18,6 +18,7 @@ export function SitterAvatar({ sitter, size }: { sitter: SitterProfile; size: nu
   if (source) {
     return (
       <Image
+            transition={motion.imageFade}
         source={source}
         style={[styles.photo, { width: size, height: size, borderRadius: size / 2 }]}
         contentFit="cover"

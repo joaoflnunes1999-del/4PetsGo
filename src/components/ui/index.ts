@@ -10,3 +10,4 @@ export { Stepper } from './Stepper';
 export { Text } from './Text';
 export { ActionSheet, Sheet, type SheetAction } from './Sheet';
 export { ConfirmSheet } from './ConfirmSheet';
+export { Tappable } from './Tappable';

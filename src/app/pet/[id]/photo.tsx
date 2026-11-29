@@ -1,10 +1,10 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
-import { FlatList, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ActionSheet, Button, ConfirmSheet, Icon, Input, Sheet, Text } from '@/components/ui';
+import { ActionSheet, Button, ConfirmSheet, Icon, Input, Sheet, Text, Tappable } from '@/components/ui';
 import type { PetPhoto } from '@/domain/types';
 import { formatDateTime } from '@/lib/dates';
 import { useAppStore } from '@/store/useAppStore';
@@ -65,15 +65,15 @@ export default function PhotoViewer() {
       />
 
       <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Fermer" hitSlop={layout.hitSlop} onPress={() => router.back()} testID="viewer-close">
+        <Tappable accessibilityRole="button" accessibilityLabel="Fermer" hitSlop={layout.hitSlop} onPress={() => router.back()} testID="viewer-close">
           <Icon name="x" size={26} color="textInverse" />
-        </Pressable>
+        </Tappable>
         <Text variant="callout" color="textInverse">
           {current + 1} / {photos.length}
         </Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Options de la photo" hitSlop={layout.hitSlop} onPress={() => setMenu(true)} testID="viewer-menu">
+        <Tappable accessibilityRole="button" accessibilityLabel="Options de la photo" hitSlop={layout.hitSlop} onPress={() => setMenu(true)} testID="viewer-menu">
           <Icon name="more-horizontal" size={26} color="textInverse" />
-        </Pressable>
+        </Tappable>
       </View>
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + spacing.lg }]}>

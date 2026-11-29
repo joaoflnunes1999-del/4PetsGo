@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
 
 import { Icon } from './Icon';
 import { Text } from './Text';
+import { Tappable } from './Tappable';
 
 type Props = { label: string; value: number; onChange: (v: number) => void; min?: number; max?: number; unit?: string };
 
@@ -13,26 +14,26 @@ export function Stepper({ label, value, onChange, min = 1, max = 60, unit }: Pro
       <Text variant="bodyStrong" style={styles.label}>
         {label}
       </Text>
-      <Pressable
+      <Tappable
         accessibilityRole="button"
         accessibilityLabel={`Diminuer ${label}`}
         disabled={value <= min}
         onPress={() => onChange(Math.max(min, value - 1))}
         style={[styles.btn, value <= min ? styles.off : null]}>
         <Icon name="minus" size={18} />
-      </Pressable>
+      </Tappable>
       <Text variant="number" style={styles.value}>
         {value}
         {unit ? ` ${unit}` : ''}
       </Text>
-      <Pressable
+      <Tappable
         accessibilityRole="button"
         accessibilityLabel={`Augmenter ${label}`}
         disabled={value >= max}
         onPress={() => onChange(Math.min(max, value + 1))}
         style={[styles.btn, value >= max ? styles.off : null]}>
         <Icon name="plus" size={18} />
-      </Pressable>
+      </Tappable>
     </View>
   );
 }

@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { GalleryGrid } from '@/components/pets/GalleryGrid';
 import { PetAvatar } from '@/components/pets/PetAvatar';
@@ -15,6 +15,7 @@ import {
   InfoRow,
   Screen,
   SegmentedTabs,
+  Tappable,
   Text,
 } from '@/components/ui';
 import type { PetProfile } from '@/domain/types';
@@ -80,7 +81,7 @@ function ProfileChecklist({
       </View>
       <View>
         {steps.map((st) => (
-          <Pressable
+          <Tappable
             key={st.key}
             accessibilityRole="button"
             accessibilityState={{ checked: st.done }}
@@ -94,7 +95,7 @@ function ProfileChecklist({
               {st.label}
             </Text>
             {st.done ? null : <Icon name="chevron-right" size={18} color="textSubtle" />}
-          </Pressable>
+          </Tappable>
         ))}
       </View>
       <View style={styles.row}>
@@ -240,13 +241,13 @@ export default function PetProfileScreen() {
       title={pet.name}
       padded={false}
       headerRight={
-        <Pressable
+        <Tappable
           accessibilityRole="button"
           accessibilityLabel="Modifier le profil"
           hitSlop={layout.hitSlop}
           onPress={() => router.push({ pathname: '/pet/[id]/edit', params: { id: pet.id, section: 'about' } })}>
           <Icon name="edit-2" size={20} />
-        </Pressable>
+        </Tappable>
       }>
       <View style={styles.padded}>
         {showChecklist ? (
@@ -263,7 +264,7 @@ export default function PetProfileScreen() {
         ) : null}
 
         <View style={styles.header}>
-          <Pressable
+          <Tappable
             accessibilityRole="button"
             accessibilityLabel="Changer la photo principale"
             onPress={() => setSheet(true)}>
@@ -271,7 +272,7 @@ export default function PetProfileScreen() {
             <View style={styles.avatarBadge}>
               <Icon name="camera" size={13} color="textInverse" />
             </View>
-          </Pressable>
+          </Tappable>
           <View style={styles.stats}>
             <Stat value={String(photos.length)} label={photos.length > 1 ? 'photos' : 'photo'} />
             <Stat value={age ?? '—'} label="âge" />

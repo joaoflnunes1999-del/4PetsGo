@@ -3,10 +3,10 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Text } from '@/components/ui';
+import { Button, Text, Tappable } from '@/components/ui';
 import { colors, fontFamily, layout, spacing } from '@/theme';
 
 const LOGO_RATIO = 711 / 800;
@@ -49,9 +49,9 @@ export default function Welcome() {
         </View>
         <View style={[styles.actions, { width: Math.min(w * 0.76, layout.maxContentWidth) }]}>
           <Button label="Se connecter" onPress={() => router.push('/auth/sign-in')} testID="welcome-sign-in" />
-          <Pressable accessibilityRole="button" onPress={() => router.push('/onboarding/role')} style={styles.link} testID="welcome-start">
+          <Tappable accessibilityRole="button" onPress={() => router.push('/onboarding/role')} style={styles.link} testID="welcome-start">
             <Text variant="bodyStrong">Créer un compte</Text>
-          </Pressable>
+          </Tappable>
         </View>
       </View>
     </View>

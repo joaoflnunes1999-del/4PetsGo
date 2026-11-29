@@ -177,6 +177,16 @@ export const shadow = {
   },
 } as const;
 
+/** Interaction tokens: immediate, subtle feedback (no layout shift). */
+export const motion = {
+  pressedOpacity: 0.55,
+  /** Image fade-in, ms (expo-image `transition`). */
+  imageFade: 180,
+} as const;
+
+/** Icon sizes: one scale for the whole app. */
+export const iconSize = { sm: 16, md: 20, lg: 24, xl: 28 } as const;
+
 export const layout = {
   screenPadding: 16,
   /** Vertical rhythm between blocks of a screen (generous spacing). */

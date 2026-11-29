@@ -2,7 +2,7 @@ import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatBubble, SystemChip } from '@/components/chat/ChatBubble';
@@ -13,7 +13,7 @@ import { ReviewCard, ReviewForm } from '@/components/chat/ReviewCard';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { FirstNightCard, FirstNightForm } from '@/components/chat/FirstNightCard';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, EmptyState, Icon, Screen, Sheet, Text } from '@/components/ui';
+import { Button, EmptyState, Icon, Screen, Sheet, Text, Tappable } from '@/components/ui';
 import { dayLabel } from '@/features/chat/format';
 import type { ChatParty } from '@/features/chat/types';
 import { formatRange } from '@/lib/dates';
@@ -100,9 +100,9 @@ export default function MissionChatScreen() {
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <View style={[styles.header, { paddingTop: insets.top + spacing.xs }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Retour" hitSlop={layout.hitSlop} onPress={() => router.back()}>
+        <Tappable accessibilityRole="button" accessibilityLabel="Retour" hitSlop={layout.hitSlop} onPress={() => router.back()}>
           <Icon name="chevron-left" size={26} />
-        </Pressable>
+        </Tappable>
         {me === 'owner' ? <SitterAvatar sitter={sitter} size={38} /> : owner ? <OwnerAvatar owner={owner} size={38} /> : null}
         <View style={styles.flex}>
           <Text variant="title" numberOfLines={1}>
@@ -112,12 +112,12 @@ export default function MissionChatScreen() {
             {request.id} · {formatRange(request.startDate, request.service === 'dogWalking' ? 1 : request.days)}
           </Text>
         </View>
-        <Pressable accessibilityRole="button" accessibilityLabel="Codes de remise" onPress={() => setCodesOpen(true)} style={styles.codesBtn} testID="chat-codes">
+        <Tappable accessibilityRole="button" accessibilityLabel="Codes de remise" onPress={() => setCodesOpen(true)} style={styles.codesBtn} testID="chat-codes">
           <Icon name="key" size={18} color="primary" />
           <Text variant="badge" color="primary">
             Codes
           </Text>
-        </Pressable>
+        </Tappable>
       </View>
 
       {DEMO_MODE ? (
@@ -126,23 +126,24 @@ export default function MissionChatScreen() {
             Mode démo · Vue
           </Text>
           {(['owner', 'sitter'] as const).map((v) => (
-            <Pressable
+            <Tappable
               key={v}
               onPress={() => setViewAs(v)}
               style={[styles.viewChip, me === v ? styles.viewChipOn : null]}
               testID={`view-${v}`}
-              accessibilityRole="button">
+              accessibilityRole="button"
+              accessibilityState={{ selected: me === v }}>
               <Text variant="badge" color={me === v ? 'textInverse' : 'info'}>
                 {v === 'owner' ? `Owner (${ownerName})` : `Pet Sitter (${sitter.firstName})`}
               </Text>
-            </Pressable>
+            </Tappable>
           ))}
           {chat.status === 'in_progress' ? (
-            <Pressable onPress={() => useAppStore.getState().advanceDemoClock(id, 24)} style={styles.viewChip} testID="demo-advance" accessibilityRole="button">
+            <Tappable onPress={() => useAppStore.getState().advanceDemoClock(id, 24)} style={styles.viewChip} testID="demo-advance" accessibilityRole="button">
               <Text variant="badge" color="info">
                 +24 h
               </Text>
-            </Pressable>
+            </Tappable>
           ) : null}
         </View>
       ) : null}

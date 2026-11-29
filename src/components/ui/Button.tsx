@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
-import { ActivityIndicator, Platform, Pressable, StyleSheet, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { colors, radius, spacing } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { Tappable } from './Tappable';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger';
 
@@ -46,7 +47,7 @@ export function Button({
   const v = styleByVariant[variant];
   const inactive = disabled || loading;
   return (
-    <Pressable
+    <Tappable
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -76,7 +77,7 @@ export function Button({
           </Text>
         </View>
       )}
-    </Pressable>
+    </Tappable>
   );
 }
 

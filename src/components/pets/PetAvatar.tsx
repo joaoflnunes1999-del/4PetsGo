@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 
 import type { PetProfile } from '@/domain/types';
 import { useAppStore } from '@/store/useAppStore';
-import { colors } from '@/theme';
+import { colors, motion } from '@/theme';
 
 import { BreedImage } from './BreedImage';
 
@@ -15,6 +15,7 @@ export function PetAvatar({ pet, size, rounded }: Props) {
   if (photo) {
     return (
       <Image
+            transition={motion.imageFade}
         source={{ uri: photo.uri }}
         style={{ width: size, height: size, borderRadius: r, backgroundColor: colors.surfaceMuted }}
         contentFit="cover"

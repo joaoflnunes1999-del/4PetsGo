@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { BreedImage } from '@/components/pets/BreedImage';
-import { Button, Card, Chip, Icon, Input, Screen, SegmentedTabs, Text } from '@/components/ui';
+import { Button, Card, Chip, Icon, Input, Screen, SegmentedTabs, Text, Tappable } from '@/components/ui';
 import type { Sex, Species } from '@/domain/types';
 import { parseFrenchDate } from '@/features/pets/age';
 import { getBreed, searchBreeds } from '@/features/pets/breeds';
@@ -61,7 +61,7 @@ export default function NewPet() {
         <Text variant="displayM">Votre compagnon est…</Text>
         <View style={styles.speciesRow}>
           {(['dog', 'cat'] as const).map((sp) => (
-            <Pressable
+            <Tappable
               key={sp}
               testID={`species-${sp}`}
               accessibilityRole="button"
@@ -75,7 +75,7 @@ export default function NewPet() {
               style={({ pressed }) => [styles.speciesCard, pressed ? styles.pressed : null]}>
               <BreedImage breedId={sp === 'dog' ? 'dog-mixed' : 'cat-mixed'} species={sp} size={120} rounded={60} />
               <Text variant="displayS">{sp === 'dog' ? 'Un chien' : 'Un chat'}</Text>
-            </Pressable>
+            </Tappable>
           ))}
         </View>
       </Screen>
@@ -90,12 +90,12 @@ export default function NewPet() {
         footer={
           <Button label="Continuer" disabled={!breedId} onPress={() => setStep('details')} testID="breed-continue" />
         }>
-        <Pressable accessibilityRole="button" onPress={() => setStep('species')} style={styles.backLink}>
+        <Tappable accessibilityRole="button" onPress={() => setStep('species')} style={styles.backLink}>
           <Icon name="chevron-left" size={18} color="primary" />
           <Text variant="callout" color="primary">
             {species === 'dog' ? 'Chien' : 'Chat'}
           </Text>
-        </Pressable>
+        </Tappable>
         <Text variant="displayM">Quelle est sa race ?</Text>
         {breedId ? (
           <Card style={styles.preview}>
@@ -113,7 +113,7 @@ export default function NewPet() {
           {breeds.map((b) => {
             const selected = b.id === breedId;
             return (
-              <Pressable
+              <Tappable
                 key={b.id}
                 testID={`breed-${b.id}`}
                 accessibilityRole="button"
@@ -126,7 +126,7 @@ export default function NewPet() {
                   {b.name}
                 </Text>
                 {selected ? <Icon name="check" color="primary" /> : null}
-              </Pressable>
+              </Tappable>
             );
           })}
           {breeds.length === 0 ? (
@@ -141,12 +141,12 @@ export default function NewPet() {
 
   return (
     <Screen footer={<Button label="Créer son profil" disabled={!valid} onPress={create} testID="pet-create" />}>
-      <Pressable accessibilityRole="button" onPress={() => setStep('breed')} style={styles.backLink}>
+      <Tappable accessibilityRole="button" onPress={() => setStep('breed')} style={styles.backLink}>
         <Icon name="chevron-left" size={18} color="primary" />
         <Text variant="callout" color="primary">
           {getBreed(breedId!).name}
         </Text>
-      </Pressable>
+      </Tappable>
       <View style={styles.center}>
         <BreedImage breedId={breedId!} species={species} size={140} rounded={70} />
       </View>

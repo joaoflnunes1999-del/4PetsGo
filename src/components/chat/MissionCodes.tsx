@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Button, Icon, Text } from '@/components/ui';
+import { Button, Icon, Text, Tappable } from '@/components/ui';
 import { PICKUP_REASON_LABELS, type ChatParty, type MissionChat, type PickupReason } from '@/features/chat/types';
 import { colors, radius, spacing } from '@/theme';
 
@@ -109,7 +109,7 @@ export function MissionCodes({ chat, me, sitterName, ownerName, petName, isLastD
               La mission n’est pas encore terminée. Pourquoi se termine-t-elle plus tôt ?
             </Text>
             {(['early_owner', 'early_sitter'] as const).map((r) => (
-              <Pressable
+              <Tappable
                 key={r}
                 accessibilityRole="radio"
                 accessibilityState={{ checked: reason === r }}
@@ -120,7 +120,7 @@ export function MissionCodes({ chat, me, sitterName, ownerName, petName, isLastD
                 <Text variant="caption" color="textMuted">
                   {EARLY_CONSEQUENCE[r]}
                 </Text>
-              </Pressable>
+              </Tappable>
             ))}
           </>
         )}

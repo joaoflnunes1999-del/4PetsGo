@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Icon, Text } from '@/components/ui';
+import { Icon, Text, Tappable } from '@/components/ui';
 import type { PetProfile } from '@/domain/types';
 import { formatAge } from '@/features/pets/age';
 import { getBreed } from '@/features/pets/breeds';
@@ -15,7 +15,7 @@ export function PetTile({ pet, size, onPress }: { pet: PetProfile; size: number;
   const age = formatAge(pet);
   const photo = Math.min(size - spacing.xl, 150);
   return (
-    <Pressable
+    <Tappable
       testID={`pet-card-${pet.name}`}
       accessibilityRole="button"
       accessibilityLabel={`Profil de ${pet.name}`}
@@ -38,14 +38,14 @@ export function PetTile({ pet, size, onPress }: { pet: PetProfile; size: number;
           </Text>
         </View>
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 
 export function AddPetTile({ size, onPress }: { size: number; onPress: () => void }) {
   const photo = Math.min(size - spacing.xl, 150);
   return (
-    <Pressable
+    <Tappable
       testID="add-pet"
       accessibilityRole="button"
       accessibilityLabel="Ajouter un animal"
@@ -59,7 +59,7 @@ export function AddPetTile({ size, onPress }: { size: number; onPress: () => voi
           Ajouter un animal
         </Text>
       </View>
-    </Pressable>
+    </Tappable>
   );
 }
 

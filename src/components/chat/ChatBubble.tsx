@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, Text } from '@/components/ui';
 import { formatFileSize, formatTime, isImage } from '@/features/chat/format';
 import type { ChatMessage } from '@/features/chat/types';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, motion } from '@/theme';
 
 /** WhatsApp-like bubble: own messages on the right (terracotta tint), the other party on the left (white). */
 export function ChatBubble({ message, mine }: { message: ChatMessage; mine: boolean }) {
@@ -16,7 +16,7 @@ export function ChatBubble({ message, mine }: { message: ChatMessage; mine: bool
         style={[styles.bubble, mine ? styles.mine : styles.other, image ? styles.imageBubble : null]}
         testID={`chat-msg-${message.kind}`}>
         {image ? (
-          <Image source={{ uri: file.uri }} style={styles.image} contentFit="cover" accessibilityLabel={file.name} />
+          <Image transition={motion.imageFade} source={{ uri: file.uri }} style={styles.image} contentFit="cover" accessibilityLabel={file.name} />
         ) : file ? (
           <View style={styles.file}>
             <View style={styles.fileIcon}>
