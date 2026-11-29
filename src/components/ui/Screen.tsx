@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     marginBottom: spacing.sm,
   },
-  headerSide: { width: 72, flexDirection: 'row', alignItems: 'center' },
+  headerSide: { minWidth: 72, flexDirection: 'row', alignItems: 'center' },
   headerRight: { justifyContent: 'flex-end', paddingRight: spacing.sm },
   headerTitle: { flex: 1, textAlign: 'center' },
   backButton: { padding: spacing.sm },

@@ -199,6 +199,14 @@ export default function PetProfileScreen() {
         <View style={styles.headerIcons}>
           <Tappable
             accessibilityRole="button"
+            accessibilityLabel="Ajouter des photos"
+            hitSlop={layout.hitSlop}
+            onPress={() => setSheet(true)}
+            testID="add-photos">
+            <Icon name="plus" size={24} />
+          </Tappable>
+          <Tappable
+            accessibilityRole="button"
             accessibilityLabel="Partager le profil"
             hitSlop={layout.hitSlop}
             onPress={() => {
@@ -254,26 +262,13 @@ export default function PetProfileScreen() {
           style={styles.aboutRow}
           accessibilityLabel={`À propos de ${pet.name}`}
           testID="pet-about">
-          <View style={styles.aboutIcon}>
-            <Icon name="info" size={20} color="primary" />
-          </View>
-          <View style={styles.flex}>
-            <Text variant="title">À propos</Text>
-            <Text variant="caption" color="textMuted">
-              Présentation, personnalité, routine et soins
-            </Text>
-          </View>
-          <Icon name="chevron-right" size={20} color="textSubtle" />
+          <Icon name="info" size={18} color="primary" />
+          <Text variant="bodyStrong" style={styles.flex}>
+            À propos
+          </Text>
+          <Icon name="chevron-right" size={18} color="textSubtle" />
         </Card>
 
-        <Button
-          label="Ajouter des photos"
-          icon="plus"
-          variant="secondary"
-          onPress={() => setSheet(true)}
-          loading={picker.busy}
-          testID="add-photos"
-        />
         {picker.error ? (
           <Text variant="caption" color="danger">
             {picker.error}
@@ -351,9 +346,8 @@ export default function PetProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  aboutRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  aboutIcon: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  headerIcons: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  aboutRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
+  headerIcons: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   padded: { paddingHorizontal: layout.screenPadding, gap: spacing.lg },
   checklist: { gap: spacing.md },
   progressTrack: {
