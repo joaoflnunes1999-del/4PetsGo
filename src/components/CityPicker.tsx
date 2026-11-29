@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Chip, Icon, Text } from '@/components/ui';
 import type { Country } from '@/domain/types';
 import { CITIES } from '@/features/sitters/cities';
+import { deviceCountries } from '@/lib/deviceRegion';
 import { spacing } from '@/theme';
 
 const LABEL: Record<Country, string> = { FR: 'France', CH: 'Suisse' };
@@ -10,7 +11,8 @@ const LABEL: Record<Country, string> = { FR: 'France', CH: 'Suisse' };
 export function CityPicker({ value, onChange }: { value?: string; onChange: (id: string) => void }) {
   return (
     <View style={styles.wrap}>
-      {(['FR', 'CH'] as const).map((country) => (
+      {/* The device's country (system region setting) comes first. */}
+      {deviceCountries().map((country) => (
         <View key={country} style={styles.group}>
           <View style={styles.country}>
             <Icon name="map-pin" size={14} color="textMuted" />

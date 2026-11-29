@@ -10,6 +10,7 @@ import { SERVICE_LABELS, SIZE_LABELS, currencyFor, formatMoney, parseMoneyInput 
 import { getCity } from '@/features/sitters/cities';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
+import { deviceCountry } from '@/lib/deviceRegion';
 
 const SERVICES: ServiceType[] = ['boarding', 'homeVisits', 'dogWalking'];
 const DOG_SIZES: SizeCategory[] = ['dogSmall', 'dogMedium', 'dogLarge', 'dogXL'];
@@ -55,7 +56,8 @@ export default function SitterOnboarding() {
   });
   const [surface, setSurface] = useState('50');
 
-  const country = cityId ? getCity(cityId).country : 'FR';
+  // Before a city is picked, the device's region (system settings) decides the country and currency.
+  const country = cityId ? getCity(cityId).country : deviceCountry();
   const currency = currencyFor(country);
   const sizes: SizeCategory[] = useMemo(
     () => [...(species.includes('cat') ? (['cat'] as const) : []), ...(species.includes('dog') ? dogSizes : [])],

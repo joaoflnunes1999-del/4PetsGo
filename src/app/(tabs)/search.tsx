@@ -11,6 +11,7 @@ import { formatDay, nextDays } from '@/lib/dates';
 import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { spacing } from '@/theme';
+import { deviceCountry } from '@/lib/deviceRegion';
 
 const SERVICE_TABS = [
   { value: 'boarding', label: 'Garde', icon: 'home' },
@@ -36,7 +37,7 @@ export default function SearchTab() {
   const effectiveIds = chosenIds.length ? chosenIds : eligiblePets.slice(0, 1).map((p) => p.id);
   const chosen = pets.filter((p) => effectiveIds.includes(p.id));
   const city = owner ? getCity(owner.cityId) : undefined;
-  const country = city?.country ?? 'FR';
+  const country = city?.country ?? deviceCountry();
 
   // React Compiler memoizes this computation.
   const results =
