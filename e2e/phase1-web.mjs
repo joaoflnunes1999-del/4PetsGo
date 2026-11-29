@@ -109,12 +109,8 @@ try {
     await id('edit-bio').waitFor({ state: 'detached' }); // edit screen fully closed
     await page.getByText('Golden au grand cœur').first().waitFor();
     await page.getByText(/Photos visibles par les membres de 4PetsGo/).waitFor();
-    // Short description editable right under the breed.
-    await id('pet-bio').click();
-    await id('bio-input').fill('Golden au grand cœur, fan de balles de tennis et de siestes.');
-    await id('bio-save').click();
-    await id('bio-input').waitFor({ state: 'detached' });
-    await page.getByText(/fan de balles de tennis et de siestes/).first().waitFor();
+    // Profile photo and description are only editable from the pencil, not on the profile.
+    for (const t of ['profile-photo', 'add-bio', 'pet-bio']) if (await id(t).count()) throw new Error(`${t} must not be on the profile`);
     // No more "Galerie" tab: the photos are always on the profile.
     if (await page.getByRole('tab', { name: 'Galerie' }).count()) throw new Error('gallery tab must be gone');
     // Personal handle, shown only in the share sheet.
@@ -125,9 +121,14 @@ try {
     await shot('share-profile');
     await id('share-close').click();
     await id('pet-handle').waitFor({ state: 'detached' });
+    // "Soins" is no longer a section of the profile (edited from the pencil).
+    if (await page.getByRole('tab', { name: 'Soins' }).count()) throw new Error('care tab must not be on the profile');
+    await page.getByRole('button', { name: 'Modifier le profil' }).click();
+    await id('edit-profile-photo').waitFor();
     await page.getByRole('tab', { name: 'Soins' }).click();
-    await page.getByText('Informations sensibles').waitFor();
-    await shot('pet-care-tab');
+    await shot('pet-edit-care');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await id('share-profile').waitFor();
   });
   await step('search: ranked eligible sitters for a 28 kg dog in Paris', async () => {
     await id('created-search').click();
@@ -354,7 +355,7 @@ try {
     if (await id('profile-pets').getByText(/@Pistache/).count()) throw new Error('handle must not be listed');
     await shot('profile-pets');
     await id('profile-pet-Pistache').click();
-    await page.getByText('Golden retriever').first().waitFor();
+    await id('share-profile').waitFor(); // the pet's own profile is open
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('profile-pets').waitFor();
     if (await id('owner-club-crown').count()) throw new Error('crown must be hidden without Owner Club');

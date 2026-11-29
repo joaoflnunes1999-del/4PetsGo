@@ -108,15 +108,12 @@ docs/                      # PRD, roadmap
     - **Cartes Missions** : nom de l'animal et service, dates avec icône, puis un filet et la ligne « Avec Inès » (photo du Pet Sitter, identifiant de mission) avec le prix convenu à droite.
     - **Libellés** : jamais en capitales (« Prénom », « En négociation », « Identifiant de mission »). Variante `label` sans espacement. Les `Badge` sont toujours en gras, en petite pilule.
     - **Négociation** (`ThreadCard`) : le prix actuel en grand (`displayM`), puis « Proposé par … · il reste … ». L'historique est replié derrière « Voir l'historique (n) ».
-    - **Profil de l'animal** (corrections du fondateur du 30/11/2026), de haut en bas :
-      - la carte « étapes à compléter » (photos, personnalité, routine, soins), avec une barre de progression ;
-      - la photo et les statistiques ;
-      - le nom, puis la race ;
-      - **sous la race**, « Ajouter / Changer la photo de profil » (une photo carrée, qui rejoint la galerie et devient la photo principale) et « Ajouter une description », une description courte et facultative de 150 caractères au plus, modifiable d'un appui ;
-      - les sections en pilules défilantes : Présentation, Personnalité, Routine, Soins. **Il n'y a plus d'onglet « Galerie »** ;
-      - **sous les sections**, le bouton « Ajouter des photos » ;
-      - la galerie, toujours affichée, en grille de carrés identiques ;
-      - en dernier, le bouton **« Partager le profil »**.
+    - **Profil de l'animal** (corrections du fondateur du 30/11/2026) :
+      - En-tête : icône **Partager** (feuille avec l'identifiant), puis le **crayon** (modifier). Il n'y a plus de bouton « Partager le profil » en bas.
+      - Contenu, de haut en bas : la carte « étapes à compléter », puis la photo et les statistiques (photo non modifiable ici). Viennent ensuite le nom, la race et la description si elle existe (lecture seule).
+      - Les sections en pilules : **Présentation, Personnalité, Routine**. « Soins » n'est pas affiché sur le profil, il se remplit depuis le crayon.
+      - Enfin « Ajouter des photos » et la galerie, toujours visible, en carrés identiques.
+      - **Écran de modification** (crayon) : en haut, la photo de profil avec « Ajouter / Changer la photo de profil » (une photo carrée enregistrée tout de suite, qui rejoint la galerie). En dessous, « Description (facultative) », 150 caractères au plus. Puis les sections Présentation, Personnalité, Routine et **Soins**.
     - **Pet Sitters de démonstration** : portraits réels sous licence Unsplash (`assets/images/sitters`, `DEMO_SITTER_PHOTOS`, crédits dans `CREDITS.md`), retirés avec les données de démo en phase 2.
     - **Pas d'emoji dans l'interface** (sauf le 👋 de l'Accueil) : seulement des icônes Feather ou MCI.
   - Toutes les variantes sont dans `palette` (`src/theme/tokens.ts`). Les écrans n'utilisent que `colors.*`, et aucune couleur n'est écrite en dur ailleurs.
