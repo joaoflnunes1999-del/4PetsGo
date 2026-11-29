@@ -128,6 +128,8 @@ export type SitterProfile = {
 export type OwnerProfile = {
   id: string;
   firstName: string;
+  /** Personal handle without "@", e.g. "julie77" (see features/owners/handle.ts). */
+  handle: string;
   cityId: string;
   ownerClub: boolean;
 };

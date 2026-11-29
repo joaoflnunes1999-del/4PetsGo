@@ -98,7 +98,15 @@ docs/                      # PRD, roadmap
     - **Cartes Missions** : nom de l'animal et service, dates avec icône, puis un filet et la ligne « Avec Inès » (photo du Pet Sitter, identifiant de mission) avec le prix convenu à droite.
     - **Libellés** : jamais en capitales (« Prénom », « En négociation », « Identifiant de mission »). Variante `label` sans espacement. Les `Badge` sont toujours en gras, en petite pilule.
     - **Négociation** (`ThreadCard`) : le prix actuel en grand (`displayM`), puis « Proposé par … · il reste … ». L'historique est replié derrière « Voir l'historique (n) ».
-    - **Profil de l'animal** : une carte « étapes à compléter » (photos, personnalité, routine, soins), avec une barre de progression, remplace le bandeau jaune. Les sections passent en pilules défilantes (`SegmentedTabs variant="pills"`).
+    - **Profil de l'animal** (corrections du fondateur du 30/11/2026), de haut en bas :
+      - la carte « étapes à compléter » (photos, personnalité, routine, soins), avec une barre de progression ;
+      - la photo et les statistiques ;
+      - le nom, puis la race ;
+      - **sous la race**, « Ajouter / Changer la photo de profil » (une photo carrée, qui rejoint la galerie et devient la photo principale) et « Ajouter une description », une description courte et facultative de 150 caractères au plus, modifiable d'un appui ;
+      - les sections en pilules défilantes : Présentation, Personnalité, Routine, Soins. **Il n'y a plus d'onglet « Galerie »** ;
+      - **sous les sections**, le bouton « Ajouter des photos » ;
+      - la galerie, toujours affichée, en grille de carrés identiques ;
+      - en dernier, le bouton **« Partager le profil »**.
     - **Pet Sitters de démonstration** : portraits réels sous licence Unsplash (`assets/images/sitters`, `DEMO_SITTER_PHOTOS`, crédits dans `CREDITS.md`), retirés avec les données de démo en phase 2.
     - **Pas d'emoji dans l'interface** : seulement des icônes Feather ou MCI. « Mes animaux » se termine par une carte « prochaine étape » (rechercher un Pet Sitter, ou suivre la demande en cours).
   - Toutes les variantes sont dans `palette` (`src/theme/tokens.ts`). Les écrans n'utilisent que `colors.*`, et aucune couleur n'est écrite en dur ailleurs.
@@ -122,6 +130,10 @@ docs/                      # PRD, roadmap
   - **Photos toutes les 48 h** : le créneau k tombe à remise + k × 48 h (tant que c'est avant la fin du séjour). Il est validé par **une** photo du Pet Sitter envoyée dans sa fenêtre (jusqu'à 6 h après l'échéance), et une même photo ne compte jamais pour deux créneaux. Le rappel s'affiche 12 h avant l'échéance. Côté app : `photoSchedule` et le bandeau `PhotoReminderBanner` sous l'en-tête du chat (J2, J4, J6, puis bouton « Envoyer » pour le Pet Sitter, et « Prochaine photo de … » pour l'Owner). Côté serveur : `private.photo_reminders_due()`, exécuté toutes les heures, poste les événements `photo_due` et `photo_late`. En développement, le bouton « +24 h » de la barre de démo avance l'horloge du chat.
   - **Écran d'avis** : quand la mission est terminée, la carte `ReviewCard` apparaît dans le chat (« Donner mon avis » → 4 critères en étoiles et un commentaire). Elle affiche ensuite « Votre avis est enregistré… », puis « Avis publiés » une fois que les deux parties ont évalué.
   - Les codes vivent dans `mission_codes`, sans aucune policy (accès uniquement par RPC), avec 5 essais maximum. Ils n'apparaissent jamais dans les messages ni dans les notifications.
+- **Identifiants personnels** (décision du 30/11/2026, `features/owners/handle.ts`, testé) :
+  - L'Owner reçoit un identifiant à l'inscription : son prénom sans accents ni signes, suivi de deux chiffres, par exemple `julie77`. La migration v3 du store en donne un aux comptes qui existaient déjà.
+  - Chaque animal a l'identifiant `@Pistache.julie77`, qui **n'apparaît qu'au moment de partager** son profil : feuille « Partager le profil », avec le partage du système et « Copier l'identifiant ».
+  - L'unicité sera garantie par le serveur en phase 2.
 - **Langue, pays et monnaie** (décision du 29/11/2026) : l'interface est **entièrement en français**, quelle que soit la langue du système. Le pays de départ vient de la **région des réglages du système** (`expo-localization`, `src/lib/deviceRegion.ts`, règle pure `features/locale/region.ts`) : CH ou LI → Suisse et **CHF**, toute autre région → France et **EUR**. Aucune autorisation de localisation n'est demandée. Le pays de l'appareil apparaît en premier dans le choix de la ville, et il fixe la monnaie tant qu'aucune ville n'est choisie. Ensuite, la ville choisie fait foi (prix minimums et monnaie du pays).
 - **Argent en centimes entiers** (`number` en centimes), arrondi au centime à chaque étape. Devise : EUR pour la France, CHF pour la Suisse, selon le pays de l'Owner.
 - **La logique métier est pure et testée** (pricing, négociation, classement). Les écrans ne font qu'appeler ces fonctions. En phase 2, le verrouillage et les règles de négociation seront ré-implémentés **côté serveur** (fonction Postgres transactionnelle et RLS), et les fonctions TypeScript serviront à l'affichage.

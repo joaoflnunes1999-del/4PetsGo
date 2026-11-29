@@ -30,6 +30,7 @@ import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
 
 import { newId } from './ids';
 import { deletePhotoFile, persistPhoto } from './photoStorage';
+import { ownerHandle, randomHandleSuffix } from '@/features/owners/handle';
 
 export type Result = { ok: true } | { ok: false; error: string };
 
@@ -108,7 +109,16 @@ export const useAppStore = create<State & Actions>()(
       ...initial,
 
       completeOwnerOnboarding: ({ firstName, cityId }) =>
-        set({ role: 'owner', owner: { id: newId('owner'), firstName: firstName.trim(), cityId, ownerClub: false } }),
+        set({
+          role: 'owner',
+          owner: {
+            id: newId('owner'),
+            firstName: firstName.trim(),
+            handle: ownerHandle(firstName, randomHandleSuffix()),
+            cityId,
+            ownerClub: false,
+          },
+        }),
 
       completeSitterOnboarding: (profile) => set({ role: 'sitter', mySitter: profile }),
 
@@ -389,9 +399,15 @@ export const useAppStore = create<State & Actions>()(
     }),
     {
       name: '4petsgo-local-v1',
-      version: 2,
-      // v2 adds mission chats.
-      migrate: (persisted) => ({ chats: {}, ...(persisted as object) }) as State & Actions,
+      version: 3,
+      // v2 adds mission chats; v3 gives existing owners a personal handle.
+      migrate: (persisted) => {
+        const state = { chats: {}, ...(persisted as object) } as State & Actions;
+        if (state.owner && !state.owner.handle) {
+          state.owner = { ...state.owner, handle: ownerHandle(state.owner.firstName, randomHandleSuffix()) };
+        }
+        return state;
+      },
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),

@@ -109,6 +109,22 @@ try {
     await id('edit-bio').waitFor({ state: 'detached' }); // edit screen fully closed
     await page.getByText('Golden au grand cœur').first().waitFor();
     await page.getByText(/Photos visibles par les membres de 4PetsGo/).waitFor();
+    // Short description editable right under the breed.
+    await id('pet-bio').click();
+    await id('bio-input').fill('Golden au grand cœur, fan de balles de tennis et de siestes.');
+    await id('bio-save').click();
+    await id('bio-input').waitFor({ state: 'detached' });
+    await page.getByText(/fan de balles de tennis et de siestes/).first().waitFor();
+    // No more "Galerie" tab: the photos are always on the profile.
+    if (await page.getByRole('tab', { name: 'Galerie' }).count()) throw new Error('gallery tab must be gone');
+    // Personal handle, shown only in the share sheet.
+    if (await page.getByText(/@Pistache\./).count()) throw new Error('handle must only appear when sharing');
+    await id('share-profile').click();
+    await id('pet-handle').getByText(/^@Pistache\.julie\d{2}$/).waitFor();
+    await page.waitForTimeout(400);
+    await shot('share-profile');
+    await id('share-close').click();
+    await id('pet-handle').waitFor({ state: 'detached' });
     await page.getByRole('tab', { name: 'Soins' }).click();
     await page.getByText('Informations sensibles').waitFor();
     await shot('pet-care-tab');

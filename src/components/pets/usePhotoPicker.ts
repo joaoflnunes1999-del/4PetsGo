@@ -22,7 +22,8 @@ export function usePhotoPicker(petId: string) {
     }
   };
 
-  const fromLibrary = async () => {
+  /** `single`: one square photo (used for the profile photo). */
+  const fromLibrary = async (opts?: { single?: boolean }) => {
     setError(undefined);
     const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!perm.granted) {
@@ -32,22 +33,28 @@ export function usePhotoPicker(petId: string) {
     return handle(
       await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ['images'],
-        allowsMultipleSelection: true,
-        selectionLimit: 20,
         quality: 0.7,
-        orderedSelection: true,
+        ...(opts?.single
+          ? { allowsEditing: true, aspect: [1, 1] as [number, number] }
+          : { allowsMultipleSelection: true, selectionLimit: 20, orderedSelection: true }),
       }),
     );
   };
 
-  const fromCamera = async () => {
+  const fromCamera = async (opts?: { single?: boolean }) => {
     setError(undefined);
     const perm = await ImagePicker.requestCameraPermissionsAsync();
     if (!perm.granted) {
       setError('Autorisez l’accès à l’appareil photo dans les Réglages pour photographier votre animal.');
       return [];
     }
-    return handle(await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7 }));
+    return handle(
+      await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        quality: 0.7,
+        ...(opts?.single ? { allowsEditing: true, aspect: [1, 1] as [number, number] } : null),
+      }),
+    );
   };
 
   return { fromLibrary, fromCamera, error, busy };
