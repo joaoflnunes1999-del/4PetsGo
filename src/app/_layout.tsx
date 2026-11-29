@@ -1,4 +1,3 @@
-import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -6,14 +5,13 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useHydrated } from '@/store/useAppStore';
-import { colors, fontAssets } from '@/theme';
+import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const [fontsLoaded, fontError] = useFonts(fontAssets);
-  const hydrated = useHydrated();
-  const ready = (fontsLoaded || !!fontError) && hydrated;
+  // System font (San Francisco): nothing to load, only the persisted store.
+  const ready = useHydrated();
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync().catch(() => {});

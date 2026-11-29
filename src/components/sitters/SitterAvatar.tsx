@@ -6,12 +6,11 @@ import type { SitterProfile } from '@/domain/types';
 import { DEMO_SITTER_PHOTOS } from '@/features/sitters/demoSitterPhotos';
 import { palette } from '@/theme';
 
-/** Initials avatars stay within the brand palette (terracotta dominant, other tones for variety). */
+/** Initials avatars (when there is no photo) stay within the brand palette. */
 const TONES = [
-  [palette.forest[100], palette.forest[700]],
-  [palette.terracotta[100], palette.terracotta[700]],
+  [palette.green[50], palette.green[700]],
+  [palette.ink[100], palette.ink[900]],
   [palette.gold[100], palette.gold[700]],
-  [palette.sand[300], palette.charcoal[900]],
 ] as const;
 
 export function SitterAvatar({ sitter, size }: { sitter: SitterProfile; size: number }) {
@@ -38,5 +37,5 @@ export function SitterAvatar({ sitter, size }: { sitter: SitterProfile; size: nu
 
 const styles = StyleSheet.create({
   circle: { alignItems: 'center', justifyContent: 'center' },
-  photo: { backgroundColor: palette.sand[300] },
+  photo: { backgroundColor: palette.ink[100] },
 });

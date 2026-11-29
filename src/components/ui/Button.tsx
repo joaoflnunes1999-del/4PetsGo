@@ -25,7 +25,7 @@ type Props = {
 const styleByVariant: Record<Variant, { bg: string; bgPressed: string; fg: keyof typeof colors; border?: string }> = {
   primary: { bg: colors.action, bgPressed: colors.actionPressed, fg: 'textInverse' },
   accent: { bg: colors.accent, bgPressed: colors.accentStrong, fg: 'text' },
-  secondary: { bg: 'transparent', bgPressed: colors.brandTint, fg: 'primary', border: colors.primary },
+  secondary: { bg: colors.surfaceMuted, bgPressed: colors.border, fg: 'text' },
   ghost: { bg: 'transparent', bgPressed: colors.surfaceMuted, fg: 'primary' },
   danger: { bg: colors.dangerSoft, bgPressed: colors.dangerSoft, fg: 'danger' },
 };
@@ -71,7 +71,7 @@ export function Button({
       ) : (
         <View style={styles.content}>
           {icon ? <Icon name={icon} size={size === 'sm' ? 16 : 18} color={v.fg} /> : null}
-          <Text variant={size === 'sm' ? 'callout' : 'button'} color={v.fg}>
+          <Text variant={size === 'sm' ? 'label' : 'button'} color={v.fg} style={size === 'sm' ? styles.smLabel : null}>
             {label}
           </Text>
         </View>
@@ -81,11 +81,12 @@ export function Button({
 }
 
 const styles = StyleSheet.create({
-  base: { borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  md: { minHeight: 54, paddingHorizontal: spacing.xl },
-  sm: { minHeight: 36, paddingHorizontal: spacing.md },
+  base: { borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
+  md: { minHeight: 52, paddingHorizontal: spacing.xl },
+  sm: { minHeight: 40, paddingHorizontal: spacing.lg, borderRadius: radius.pill },
   full: { alignSelf: 'stretch' },
   auto: { alignSelf: 'flex-start' },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  disabled: { opacity: 0.45 },
+  disabled: { opacity: 0.35 },
+  smLabel: { fontSize: 15, lineHeight: 20 },
 });

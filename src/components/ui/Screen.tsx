@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { colors, layout, radius, spacing } from '@/theme';
+import { colors, layout, spacing } from '@/theme';
 
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -30,7 +30,7 @@ type Props = {
 function Hero({ title, subtitle, right, topInset }: NonNullable<Props['hero']> & { topInset: number }) {
   return (
     <View style={styles.hero}>
-      <View style={[styles.heroInner, { paddingTop: topInset + spacing.xl }]}>
+      <View style={[styles.heroInner, { paddingTop: topInset + spacing.md }]}>
         <View style={styles.flex}>
           {subtitle ? (
             <Text variant="callout" style={styles.heroSubtitle}>
@@ -111,12 +111,8 @@ const styles = StyleSheet.create({
   headerRight: { justifyContent: 'flex-end', paddingRight: spacing.sm },
   headerTitle: { flex: 1, textAlign: 'center' },
   backButton: { padding: spacing.sm },
-  hero: {
-    backgroundColor: colors.welcomeBackground,
-    borderBottomLeftRadius: radius.xl,
-    borderBottomRightRadius: radius.xl,
-    marginBottom: spacing.lg,
-  },
+  // iOS large title on the white canvas (Instagram / Uber): no coloured band.
+  hero: { backgroundColor: colors.background, marginBottom: spacing.sm },
   heroInner: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -125,9 +121,9 @@ const styles = StyleSheet.create({
     maxWidth: layout.maxContentWidth,
     alignSelf: 'center',
     paddingHorizontal: layout.screenPadding,
-    paddingBottom: spacing.xl,
+    paddingBottom: spacing.sm,
   },
-  heroSubtitle: { color: colors.wordmark, opacity: 0.8 },
+  heroSubtitle: { color: colors.textMuted },
   scrollContent: { flexGrow: 1 },
   inner: { flex: 1, width: '100%', maxWidth: layout.maxContentWidth, alignSelf: 'center' },
   padded: { paddingHorizontal: layout.screenPadding, gap: layout.sectionGap },

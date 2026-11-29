@@ -36,7 +36,7 @@ EXPO_OFFLINE=1 npx expo install <pkg>   # ajouter une dépendance compatible ave
 
 - Expo SDK 58, React Native 0.88, React 19.3, Expo Router (routes typées), TypeScript strict, React Compiler activé.
 - État local : **Zustand** + `persist` (AsyncStorage). Ce stockage sera remplacé par Supabase en phase 2.
-- Polices : Poppins (titres) et Inter (texte), via `@expo-google-fonts/poppins` et `@expo-google-fonts/inter`.
+- Police : police système (San Francisco sur iOS), aucune police embarquée.
 - Icônes : `@expo/vector-icons` (Feather et MaterialCommunityIcons).
 - Images : `expo-image` pour l'affichage, `expo-image-picker` pour la caméra et la photothèque.
 - Tests : Jest (`jest-expo`) pour la logique pure, dans `src/features/**/__tests__`. Le parcours E2E Playwright sur Expo Web est dans `e2e/phase1-web.mjs` (onboarding → animal → galerie → recherche → négociation → verrouillage → Pet Sitter).
@@ -70,36 +70,37 @@ docs/                      # PRD, roadmap
 ## Décisions techniques
 
 - **Design system** : toute couleur, taille, espacement ou rayon vient de `@/theme`. Pas de valeur en dur dans les écrans.
-- **Identité visuelle v4** (27/11/2026, inspirée de la maquete de référence du fondateur, remplace les versions précédentes) :
+- **Identité visuelle v5** (29/11/2026, refonte complète demandée par le fondateur, revue selon les Human Interface Guidelines d'Apple avec le skill `apple-design` (github.com/dickwu/apple-design-skill) ; inspirations : Uber, Vinted, Instagram, et WhatsApp pour le chat ; remplace la v4) :
 
   | Rôle | Couleur | Token |
   |---|---|---|
-  | **Actions uniquement** : boutons principaux, onglet actif, filtre actif | Terracotta `#B9674E` | `colors.action`, `colors.selected` |
-  | Couleur naturelle de la marque : icônes, liens, coche « vérifié », bouton d'envoi du chat, états positifs | Vert forêt `#3F6A4F` | `colors.primary`, `colors.success`, `colors.sendButton` |
-  | Grandes surfaces calmes : accueil, bandeau du profil Pet Sitter, mes bulles de chat, « Confirmée » | Vert sauge clair `#DFE9D8` | `colors.brandSurface`, `colors.bubbleOwn`, `colors.successSoft` |
-  | Fond de l'app | Crème `#F6F1EA` | `colors.background` |
-  | Cartes (sans contour, ombre chaude légère `shadow.card`) | Blanc crème `#FFFDFA` | `colors.surface` |
-  | Étiquettes, zones secondaires | Sable `#F1E9DF` | `colors.surfaceMuted` |
-  | Récompenses, Paw Points, étoiles, Owner Club | Or doux `#D5AD79` / `#FBEFD6` | `colors.accent*` |
-  | Textes et titres | Charbon `#2F2B28` | `colors.text` |
+  | Fond de l'app, cartes (plates, filet `colors.border`, sans ombre) | Blanc `#FFFFFF` | `colors.background`, `colors.surface` |
+  | Fond groupé iOS, champs, filtres au repos, étiquettes | Gris `#F2F2F7` | `colors.groupedBackground`, `colors.field`, `colors.surfaceMuted` |
+  | **La** action principale de l'écran, filtre et onglet actifs (comme Uber) | Noir `#111111` | `colors.action`, `colors.selected` |
+  | Vert de la marque : liens, coche « vérifié », succès, bouton d'envoi du chat | Vert `#11704F` | `colors.primary`, `colors.success`, `colors.sendButton` |
+  | Surfaces douces de la marque (bandeau du profil Pet Sitter, « Confirmée ») | Vert pâle `#EAF6F0` | `colors.brandSurface`, `colors.successSoft` |
+  | Récompenses, Paw Points, étoiles | Jaune `#F2A900` / `#FFF3DC` | `colors.accent*` |
+  | Texte, texte secondaire | `#111111`, `#6B6B70` | `colors.text`, `colors.textMuted` |
+  | Chat (à la WhatsApp) : fond beige, mes bulles vertes, les autres blanches | `#EFEAE2`, `#D7F5CC` | `colors.chatBackground`, `colors.bubbleOwn` |
+  | Écran d'entrée uniquement (accordé au logo vert) | Sauge `#CDD8C4` | `colors.welcomeBackground` |
 
-  - **Écran d'entrée** (`app/welcome.tsx`), reproduit de la maquette du fondateur du 27/11/2026 : fond sauge `colors.welcomeBackground`, **logo complet en vert** (`assets/images/logo-welcome.png`, version du 28/11/2026 tirée du logo officiel : maison, cheminée, arc et « 4Pets » en vert forêt `#3C5D47`, intérieur de la maison transparent (couleur du fond), patte et « Go » en blanc, petits traits orange au-dessus du toit droit, comme sur la maquette), slogan sur deux lignes, puis un grand arc crème symétrique (sans photo d'animal depuis le 28/11/2026), en dégradé du beige `colors.background` vers le sauge du fond en bas de l'écran (`expo-linear-gradient`), qui porte, comme sur la maquette, un bouton principal **« Se connecter »** en pilule centrée (76 % de la largeur, → `app/auth/sign-in.tsx`) et, en dessous, le lien **« Créer un compte »** (→ choix du rôle, `testID="welcome-start"`). Écran de connexion : « Se connecter avec Apple » (iOS uniquement, `expo-apple-authentication` → `signInWithIdToken`) et code à 6 chiffres envoyé par e-mail (`signInWithOtp` → `verifyOtp`), via `src/lib/supabase.ts`. Seules les valeurs publiques sont dans l'app (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, voir `.env.example`) ; tant qu'elles manquent, l'écran affiche un message clair au lieu d'échouer en silence.
-  - **Passe de design du 28/11/2026** :
-    - **En-tête de marque** : les quatre onglets (`Screen hero={{ title, subtitle }}`) ont une bande sauge `colors.welcomeBackground` aux coins inférieurs arrondis (`radius.xl`), avec le sous-titre (« Bonjour Julie ») au-dessus du titre. Barre d'onglets blanche sans trait, coins supérieurs arrondis et ombre douce (`shadow.floating`).
+  - **Typographie** : **police système** (San Francisco sur iOS), plus aucune police embarquée. Échelle iOS à la taille Dynamic Type par défaut : Large Title 34 (`displayL`), Title 2 22 (`displayM`), Title 3 20 (`displayS`), Headline 17 semibold (`title`), Body **17** (`body`), Subheadline 15 (`callout`), Footnote 13 (`caption`).
+  - **Formes** : boutons principaux en rectangle arrondi de 12 pt et 52 pt de haut, noirs. Les petits boutons, les filtres et les pilules de section sont des capsules grises (noires une fois sélectionnées, comme Vinted). Cartes de 16 pt, plates, avec un filet. Au plus un ou deux boutons noirs par écran ; les autres actions sont grises (`secondary`) ou en texte vert (`ghost`).
+  - **Navigation** : grand titre iOS aligné à gauche sur fond blanc (`Screen hero`), sans bandeau coloré. Barre d'onglets blanche avec un filet, monochrome : onglet actif en noir avec une icône pleine, les autres en gris avec une icône au trait.
+  - **Contraste sur blanc** : noir 18,9:1, texte secondaire 5,0:1, vert 6,1:1, rouge 5,6:1. Le gris `#8E8E93` (3,3:1) est réservé aux placeholders et aux icônes.
+  - **Écran d'entrée** (`app/welcome.tsx`), reproduit de la maquette du fondateur du 27/11/2026 : fond sauge `colors.welcomeBackground`, **logo complet en vert** (`assets/images/logo-welcome.png`, version du 28/11/2026 tirée du logo officiel : maison, cheminée, arc et « 4Pets » en vert forêt `#3C5D47`, intérieur de la maison transparent (couleur du fond), patte et « Go » en blanc, petits traits orange au-dessus du toit droit, comme sur la maquette), slogan sur deux lignes, puis un grand arc symétrique (sans photo d'animal depuis le 28/11/2026), en dégradé du blanc `colors.background` vers le sauge du fond en bas de l'écran (`expo-linear-gradient`), qui porte, comme sur la maquette, un bouton principal noir **« Se connecter »** centré (76 % de la largeur, → `app/auth/sign-in.tsx`) et, en dessous, le lien **« Créer un compte »** (→ choix du rôle, `testID="welcome-start"`). Écran de connexion : « Se connecter avec Apple » (iOS uniquement, `expo-apple-authentication` → `signInWithIdToken`) et code à 6 chiffres envoyé par e-mail (`signInWithOtp` → `verifyOtp`), via `src/lib/supabase.ts`. Seules les valeurs publiques sont dans l'app (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`, voir `.env.example`) ; tant qu'elles manquent, l'écran affiche un message clair au lieu d'échouer en silence.
+  - **Passe de design du 28/11/2026** (toujours valable sous la v5) :
     - **Cartes Missions** : nom de l'animal et service, dates avec icône, puis un filet et la ligne « Avec Inès » (photo du Pet Sitter, identifiant de mission) avec le prix convenu à droite.
     - **Libellés** : jamais en capitales (« Prénom », « En négociation », « Identifiant de mission »). Variante `label` sans espacement. Les `Badge` sont toujours en gras, en petite pilule.
     - **Négociation** (`ThreadCard`) : le prix actuel en grand (`displayM`), puis « Proposé par … · il reste … ». L'historique est replié derrière « Voir l'historique (n) ».
     - **Profil de l'animal** : une carte « étapes à compléter » (photos, personnalité, routine, soins), avec une barre de progression, remplace le bandeau jaune. Les sections passent en pilules défilantes (`SegmentedTabs variant="pills"`).
     - **Pet Sitters de démonstration** : portraits réels sous licence Unsplash (`assets/images/sitters`, `DEMO_SITTER_PHOTOS`, crédits dans `CREDITS.md`), retirés avec les données de démo en phase 2.
     - **Pas d'emoji dans l'interface** : seulement des icônes Feather ou MCI. « Mes animaux » se termine par une carte « prochaine étape » (rechercher un Pet Sitter, ou suivre la demande en cours).
-  - **Typographie** : **Poppins** (SemiBold, Bold), géométrique et arrondie, pour les titres, les noms, les montants et les libellés de boutons, avec une interlignage serré (`displayXL` 44, `displayL` 28, `displayM` 22, `title` 16). **Inter** pour le texte courant.
-  - **Formes** : boutons et filtres en **pilule** (`radius.pill`), cartes arrondies à 20 px (`radius.lg`), étiquettes en petites pilules sable, icônes Feather au trait fin. Barre d'onglets blanche, onglet actif en terracotta.
   - Toutes les variantes sont dans `palette` (`src/theme/tokens.ts`). Les écrans n'utilisent que `colors.*`, et aucune couleur n'est écrite en dur ailleurs.
-  - **Contraste** : blanc sur terracotta 4,1:1, uniquement pour des libellés gras de 16 px ou plus. Blanc sur vert forêt 6,2:1. Vert forêt sur crème 5,5:1.
-  - **Badges de niveau et de confiance** : écrits avec une majuscule initiale (« Expert », « Identité vérifiée »), jamais en capitales, **en gras**, en charbon (variante `badge`). Les étoiles d'avis sont **pleines**, en Muted Gold (`colors.accent`).
+  - **Badges de niveau et de confiance** : écrits avec une majuscule initiale (« Expert », « Identité vérifiée »), jamais en capitales, **en gras**, en charbon (variante `badge`). Les étoiles d'avis sont **pleines**, en jaune (`colors.accent`).
   - **Niveaux** : chaque niveau a son emblème, une patte numérotée de 1 à 5 (`assets/images/levels/*.png`, composant `LevelIcon`, au moins 24 px pour que le chiffre reste lisible). **Unité Paw Points** : la pièce `assets/images/paw-coin.png` (composant `PawCoin`). On n'utilise plus d'icône de patte générique pour les Paw Points.
   - **Commission** : elle n'apparaît pas sur le profil du Pet Sitter. Elle n'est expliquée que dans la feuille d'information des niveaux (bouton « i » sous les 5 pattes, `LevelsInfoSheet`), avec des valeurs lues dans `pricing/config.ts`.
-  - **Skin Owner Club** : couronne `mci:crown` pleine en Muted Gold, sur le cercle de la photo de l'Owner, à environ 20° dans le sens horaire et inclinée de 20° (`OwnerAvatar`, calcul dans `features/owners/crown.ts`). En phase 1, un interrupteur « Mode démo », visible seulement en développement dans l'onglet Profil, simule l'abonnement. Le vrai achat arrive avec Superwall en phase 3.
+  - **Skin Owner Club** : couronne `mci:crown` pleine en jaune `colors.accent`, sur le cercle de la photo de l'Owner, à environ 20° dans le sens horaire et inclinée de 20° (`OwnerAvatar`, calcul dans `features/owners/crown.ts`). En phase 1, un interrupteur « Mode démo », visible seulement en développement dans l'onglet Profil, simule l'abonnement. Le vrai achat arrive avec Superwall en phase 3.
   - Photos de profil parfaitement circulaires, pour les utilisateurs comme pour les animaux. Les photos de la galerie restent carrées.
   - **Logo officiel** (fourni le 24/11/2026) : maison et patte en terracotta, « 4Pets » en charbon, « Go » en sauge, sur fond ivoire. Il sert d'icône d'app, de splash, de favicon et d'icône Android, avec le fond en Warm Ivory. Dans l'app, il passe par le composant `Logo` (`logo-mark.png`).
 - **Profil Pet Sitter** : en haut, prénom, âge, ville et distance, puis **4 tuiles compactes** (`KeyTiles`, environ 10 % de l'écran, icône et valeur courte, sans libellé) : logement (icône maison ou immeuble, avec la surface), extérieur, enfants, animaux au foyer. Pour un Pet Sitter sans garde : rayon, expérience, missions, nombre de chiens. Ensuite la présentation, puis les services. **Aucun tarif sur le profil ni sur les cartes de résultats** : le prix apparaît seulement dans la demande, où il est négocié.

@@ -1,12 +1,12 @@
 import { Pressable, StyleSheet, View, type ViewProps } from 'react-native';
 
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
 
 type Props = ViewProps & { onPress?: () => void; padded?: boolean; tone?: 'surface' | 'muted' | 'primarySoft' | 'accentSoft' };
 
 export function Card({ onPress, padded = true, tone = 'surface', style, children, ...rest }: Props) {
   const toneStyle = {
-    surface: { backgroundColor: colors.surface, ...shadow.card },
+    surface: { backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
     muted: { backgroundColor: colors.surfaceMuted },
     primarySoft: { backgroundColor: colors.primarySoft },
     accentSoft: { backgroundColor: colors.accentSoft },
@@ -33,5 +33,5 @@ export function Card({ onPress, padded = true, tone = 'surface', style, children
 const styles = StyleSheet.create({
   base: { borderRadius: radius.lg },
   padded: { padding: spacing.lg },
-  pressed: { opacity: 0.8 },
+  pressed: { opacity: 0.7 },
 });

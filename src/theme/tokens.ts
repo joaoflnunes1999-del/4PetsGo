@@ -4,107 +4,101 @@
  */
 
 /**
- * Brand palette — v4 (27/11/2026), inspired by the founder's reference mock-up:
- * terracotta for ACTIONS only, forest/sage green as the brand's natural colour (icons, positive states,
- * large calm surfaces), warm cream backgrounds, soft cream cards with a light shadow, muted gold for rewards.
- * Every colour and its variants live here; screens only use the semantic `colors` below.
+ * Brand palette — v5 (29/11/2026): Apple-native redesign, reviewed against Apple's Human Interface
+ * Guidelines (apple-design skill). Inspirations: Uber (black primary actions, white space, bold type),
+ * Vinted (soft grey pill filters, clean listings), Instagram (white canvas, profile and grid),
+ * WhatsApp (chat wallpaper and bubbles).
+ * - White canvas and iOS grouped greys; content is the colour.
+ * - Black for the ONE primary action per screen and the selected filter/tab.
+ * - Pet-care green as the brand accent: links, verified, success, send button.
+ * - Warm yellow only for rewards and stars.
  *
- * Contrast: white on terracotta 500 = 4.1:1 (bold labels ≥ 16 px only); white on forest 700 = 6.2:1;
- * forest 700 on cream = 5.5:1; charcoal on sage 100 = 11:1.
+ * Contrast on white: ink 900 18.9:1 · ink 500 (secondary text) 5.0:1 · green 700 6.1:1 · red 500 5.6:1.
+ * White on ink 900 18.9:1, white on green 700 6.1:1. Ink 400 (3.3:1) is for placeholders and icons only.
  */
 export const palette = {
-  terracotta: {
-    50: '#FBF3EF',
-    100: '#F4E1D8',
-    200: '#E8C3B3',
-    500: '#B9674E', // CTA buttons, active tab, active filter
-    600: '#A35A43', // pressed
-    700: '#9C553F', // terracotta text & small icons
-  },
-  forest: {
-    50: '#F0F5ED',
-    100: '#DFE9D8', // sage surfaces: welcome, banners, own chat bubbles, "confirmed" pills
-    150: '#CDD8C4', // welcome / sign-in background (reference mock-up)
-    200: '#C5D6BE',
-    500: '#5E8467',
-    700: '#3F6A4F', // brand green: icons, send button, verified check, positive text
-    800: '#2F5340',
-    900: '#1C2E2B', // wordmark on the welcome screen
-  },
-  cream: '#F6F1EA', // app background
-  card: '#FFFDFA', // cards (soft cream white)
-  sand: {
-    100: '#F1E9DF', // tags, secondary zones
-    300: '#E9DDCF',
-    400: '#DED1C2', // borders
-  },
-  gold: {
-    100: '#FBEFD6', // Owner Club card, reward backgrounds
-    500: '#D5AD79', // rewards, Paw Points, stars
-    700: '#80602F',
-  },
-  charcoal: {
-    900: '#2F2B28', // titles and main text
-    600: '#6A625B', // secondary text
-    400: '#9C938B', // placeholders, inactive tab icons
+  ink: {
+    900: '#111111', // text, primary buttons, selected filter, active tab
+    700: '#2C2C2E', // pressed primary
+    500: '#6B6B70', // secondary text
+    400: '#8E8E93', // placeholders, inactive icons
+    300: '#C7C7CC',
+    200: '#E5E5EA', // separators, borders
+    100: '#F2F2F7', // grouped background, fields, idle chips
+    50: '#F9F9FB',
   },
   white: '#FFFFFF',
-  line: '#EAE1D6',
-  /** Logo green from the supplied logo file (app icon only). */
-  logoLeaf: '#209C40',
-  danger: '#A83A2F',
-  dangerSoft: '#F6DEDA',
+  green: {
+    50: '#EAF6F0', // soft brand surfaces
+    100: '#D3EDE0',
+    500: '#1E8A63',
+    700: '#11704F', // brand green: links, verified, success, send
+    800: '#0B5A3F',
+  },
+  gold: {
+    100: '#FFF3DC',
+    500: '#F2A900', // stars, Paw Points
+    700: '#8A5A00', // text on gold surfaces
+  },
+  red: { 50: '#FDECEC', 500: '#C8102E' },
+  /** Welcome screen ground, tuned to the green welcome logo (white paw and "Go"). */
+  sage: '#CDD8C4',
+  chat: {
+    wallpaper: '#EFEAE2', // warm chat background, WhatsApp-style
+    own: '#D7F5CC', // my bubbles
+  },
 } as const;
 
 export const colors = {
-  background: palette.cream,
-  surface: palette.card,
-  surfaceMuted: palette.sand[100],
-  field: palette.white,
-  border: palette.line,
-  text: palette.charcoal[900],
-  textMuted: palette.charcoal[600],
-  textSubtle: palette.charcoal[400],
+  background: palette.white,
+  /** iOS grouped background: behind inset cards and lists. */
+  groupedBackground: palette.ink[100],
+  surface: palette.white,
+  surfaceMuted: palette.ink[100],
+  field: palette.ink[100],
+  border: palette.ink[200],
+  text: palette.ink[900],
+  textMuted: palette.ink[500],
+  textSubtle: palette.ink[400],
   textInverse: palette.white,
-  /** Actions only (Burnt Terracotta): primary buttons, active tab and filter. */
-  action: palette.terracotta[500],
-  actionPressed: palette.terracotta[600],
-  /** Brand green: icons, links, positive emphasis. */
-  primary: palette.forest[700],
-  primaryPressed: palette.forest[800],
-  primarySoft: palette.forest[100],
-  secondary: palette.terracotta[700],
-  brand: palette.terracotta[500],
-  brandText: palette.terracotta[700],
-  brandTint: palette.terracotta[50],
-  /** Calm brand surfaces (banners, sitter hero). */
-  brandSurface: palette.forest[100],
+  /** The one primary action per screen (black, Uber-style). */
+  action: palette.ink[900],
+  actionPressed: palette.ink[700],
+  /** Brand green: links, icons that carry meaning, positive states. */
+  primary: palette.green[700],
+  primaryPressed: palette.green[800],
+  primarySoft: palette.green[50],
+  secondary: palette.green[700],
+  brand: palette.green[700],
+  brandText: palette.green[700],
+  brandTint: palette.green[50],
+  brandSurface: palette.green[50],
   /** Welcome / sign-in screen. */
-  welcomeBackground: palette.forest[150],
-  wordmark: palette.forest[900],
-  /** Active filter chip: filled terracotta, white label. */
-  selected: palette.terracotta[500],
-  selectedBorder: palette.terracotta[500],
+  welcomeBackground: palette.sage,
+  wordmark: palette.ink[900],
+  /** Selected filter chip and segmented pill: black, white label. */
+  selected: palette.ink[900],
+  selectedBorder: palette.ink[900],
   selectedText: palette.white,
   accent: palette.gold[500],
   accentStrong: palette.gold[700],
   accentSoft: palette.gold[100],
-  success: palette.forest[700],
-  successSoft: palette.forest[100],
+  success: palette.green[700],
+  successSoft: palette.green[50],
   warning: palette.gold[700],
   warningSoft: palette.gold[100],
-  danger: palette.danger,
-  dangerSoft: palette.dangerSoft,
-  info: palette.forest[700],
-  infoSoft: palette.forest[50],
-  /** Chat */
-  chatBackground: palette.cream,
-  bubbleOwn: palette.forest[100],
-  bubbleOther: palette.card,
-  readTicks: palette.forest[500],
-  sendButton: palette.forest[700],
-  overlay: 'rgba(30, 24, 20, 0.95)',
-  scrim: 'rgba(30, 24, 20, 0.35)',
+  danger: palette.red[500],
+  dangerSoft: palette.red[50],
+  info: palette.green[700],
+  infoSoft: palette.green[50],
+  /** Chat (WhatsApp-like) */
+  chatBackground: palette.chat.wallpaper,
+  bubbleOwn: palette.chat.own,
+  bubbleOther: palette.white,
+  readTicks: palette.green[500],
+  sendButton: palette.green[700],
+  overlay: 'rgba(0, 0, 0, 0.92)',
+  scrim: 'rgba(0, 0, 0, 0.35)',
   photoBackdrop: palette.white,
 } as const;
 
@@ -120,71 +114,71 @@ export const spacing = {
   xxxl: 48,
 } as const;
 
-/** Soft, friendly shapes: pill buttons and filters, 20 px cards, circles for profile photos. */
+/** iOS-like shapes: 12 pt controls, 16 pt cards, capsule filters, circles for profile photos. */
 export const radius = {
   xs: 4,
   sm: 8,
   md: 12,
-  lg: 20,
-  xl: 28,
+  lg: 16,
+  xl: 24,
   pill: 999,
 } as const;
 
-/** Poppins (geometric, rounded, bold) for titles; Inter for reading text. */
+/**
+ * System font (San Francisco on iOS, system-ui on the web): Apple recommends it over embedded fonts.
+ * Keys kept for compatibility; weights carry the hierarchy.
+ */
 export const fontFamily = {
-  display: 'Poppins_700Bold',
-  displayBold: 'Poppins_700Bold',
-  heading: 'Poppins_600SemiBold',
-  body: 'Inter_400Regular',
-  bodyMedium: 'Inter_500Medium',
-  bodySemiBold: 'Inter_600SemiBold',
-  bodyBold: 'Inter_700Bold',
+  display: 'System',
+  displayBold: 'System',
+  heading: 'System',
+  body: 'System',
+  bodyMedium: 'System',
+  bodySemiBold: 'System',
+  bodyBold: 'System',
 } as const;
 
-/** Type scale — Poppins titles with tight leading, Inter body text. */
+/** Apple's iOS type ramp at the default Dynamic Type size (body 17 pt). */
 export const typography = {
-  displayXL: { fontFamily: fontFamily.display, fontSize: 44, lineHeight: 50, letterSpacing: -1 },
-  displayL: { fontFamily: fontFamily.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.5 },
-  displayM: { fontFamily: fontFamily.display, fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
-  displayS: { fontFamily: fontFamily.heading, fontSize: 18, lineHeight: 24, letterSpacing: -0.2 },
-  title: { fontFamily: fontFamily.heading, fontSize: 16, lineHeight: 22 },
-  body: { fontFamily: fontFamily.body, fontSize: 15, lineHeight: 22 },
-  bodyStrong: { fontFamily: fontFamily.bodySemiBold, fontSize: 15, lineHeight: 22 },
-  callout: { fontFamily: fontFamily.bodyMedium, fontSize: 14, lineHeight: 20 },
-  caption: { fontFamily: fontFamily.body, fontSize: 13, lineHeight: 18 },
+  displayXL: { fontFamily: fontFamily.display, fontWeight: '800', fontSize: 40, lineHeight: 46, letterSpacing: -0.8 },
+  /** Large Title. */
+  displayL: { fontFamily: fontFamily.display, fontWeight: '700', fontSize: 34, lineHeight: 41, letterSpacing: -0.5 },
+  /** Title 2. */
+  displayM: { fontFamily: fontFamily.display, fontWeight: '700', fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
+  /** Title 3. */
+  displayS: { fontFamily: fontFamily.heading, fontWeight: '600', fontSize: 20, lineHeight: 25, letterSpacing: -0.2 },
+  /** Headline. */
+  title: { fontFamily: fontFamily.heading, fontWeight: '600', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
+  body: { fontFamily: fontFamily.body, fontWeight: '400', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
+  bodyStrong: { fontFamily: fontFamily.bodySemiBold, fontWeight: '600', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
+  /** Subheadline. */
+  callout: { fontFamily: fontFamily.bodyMedium, fontWeight: '400', fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
+  /** Footnote. */
+  caption: { fontFamily: fontFamily.body, fontWeight: '400', fontSize: 13, lineHeight: 18 },
   /** Field and section labels — sentence case, never all caps. */
-  label: { fontFamily: fontFamily.bodySemiBold, fontSize: 13, lineHeight: 18, letterSpacing: 0 },
-  /** Sentence-case badges ("Expert", "Identité vérifiée") — bold. */
-  badge: { fontFamily: fontFamily.bodyBold, fontSize: 12, lineHeight: 16, letterSpacing: 0 },
-  /** Numbers inside badges (Paw Points). */
-  badgeValue: { fontFamily: fontFamily.bodySemiBold, fontSize: 12, lineHeight: 16, letterSpacing: 0 },
-  number: { fontFamily: fontFamily.heading, fontSize: 17, lineHeight: 22 },
-  /** Button labels: bold to keep white-on-terracotta legible. */
-  button: { fontFamily: fontFamily.heading, fontSize: 16, lineHeight: 22, letterSpacing: 0.1 },
+  label: { fontFamily: fontFamily.bodySemiBold, fontWeight: '600', fontSize: 13, lineHeight: 18 },
+  badge: { fontFamily: fontFamily.bodyBold, fontWeight: '600', fontSize: 12, lineHeight: 16 },
+  badgeValue: { fontFamily: fontFamily.bodySemiBold, fontWeight: '600', fontSize: 12, lineHeight: 16 },
+  number: { fontFamily: fontFamily.heading, fontWeight: '600', fontSize: 17, lineHeight: 22 },
+  button: { fontFamily: fontFamily.heading, fontWeight: '600', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
 } as const;
 
 export type TypographyVariant = keyof typeof typography;
 
-/** Cards float on the cream background with a soft warm shadow (no outline). */
+/** Flat, Instagram-like surfaces: cards use a hairline, not a shadow. Floating = sheets and menus only. */
 export const shadow = {
-  card: {
-    shadowColor: '#5A4636',
-    shadowOpacity: 0.08,
-    shadowRadius: 14,
-    shadowOffset: { width: 0, height: 4 },
-    elevation: 2,
-  },
+  card: {},
   floating: {
-    shadowColor: '#3A2C22',
+    shadowColor: '#000000',
     shadowOpacity: 0.12,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 6,
+    shadowRadius: 20,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
   },
 } as const;
 
 export const layout = {
-  screenPadding: 20,
+  screenPadding: 16,
   /** Vertical rhythm between blocks of a screen (generous spacing). */
   sectionGap: 20,
   maxContentWidth: 560,

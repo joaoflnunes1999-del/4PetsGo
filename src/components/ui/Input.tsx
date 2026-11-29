@@ -67,7 +67,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: radius.md,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.field,
     backgroundColor: colors.field,
     gap: spacing.sm,
   },

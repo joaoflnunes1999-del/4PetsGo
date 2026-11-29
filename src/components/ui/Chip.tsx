@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: 1,
   },
-  idle: { backgroundColor: colors.field, borderColor: colors.border },
+  idle: { backgroundColor: colors.surfaceMuted, borderColor: colors.surfaceMuted },
   selected: { backgroundColor: colors.selected, borderColor: colors.selectedBorder },
   pressed: { opacity: 0.8 },
 });

@@ -290,6 +290,7 @@ export default function PetProfileScreen() {
           <Button
             label="Ajouter des photos"
             icon="plus"
+            variant="secondary"
             onPress={() => setSheet(true)}
             loading={picker.busy}
             style={styles.flex}
