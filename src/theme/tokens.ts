@@ -43,6 +43,12 @@ export const palette = {
   red: { 50: '#FDECEC', 500: '#C8102E' },
   /** Welcome screen ground, tuned to the green welcome logo (white paw and "Go"). */
   sage: '#CDD8C4',
+  /** Home screen, from the founder's mock-up (30/11/2026): warm cream ground, terracotta accents. */
+  cream: '#F6F1EA',
+  terracotta: '#B9674E',
+  /** Home banner green (white bold text 4.0:1). */
+  leaf: '#5F8A63',
+  leafSoft: '#A9C2A5',
   chat: {
     wallpaper: '#EFEAE2', // warm chat background, WhatsApp-style
     own: '#D7F5CC', // my bubbles
@@ -91,6 +97,12 @@ export const colors = {
   dangerSoft: palette.red[50],
   info: palette.green[700],
   infoSoft: palette.green[50],
+  /** Home screen (founder's mock-up): cream ground, white cards, green banner, terracotta active tab and favourites. */
+  homeBackground: palette.cream,
+  homeBanner: palette.leaf,
+  homeBannerAccent: palette.leafSoft,
+  tabActive: palette.terracotta,
+  favorite: palette.terracotta,
   /** Chat (WhatsApp-like) */
   chatBackground: palette.chat.wallpaper,
   bubbleOwn: palette.chat.own,

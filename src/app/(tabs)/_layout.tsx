@@ -17,15 +17,15 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.text,
+        tabBarActiveTintColor: colors.tabActive,
         tabBarInactiveTintColor: colors.textSubtle,
         // iOS tab bar: white, hairline separator, monochrome with the active tab in black.
         tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 84, paddingTop: 6 },
         tabBarLabelStyle: { fontFamily: fontFamily.bodyMedium, fontWeight: '500', fontSize: 10 },
         sceneStyle: { backgroundColor: colors.background },
       }}>
-      <Tabs.Screen name="pets" options={{ title: 'Mes animaux', tabBarIcon: icon('mci:paw-outline', 'mci:paw'), href: isOwner ? undefined : null }} />
-      <Tabs.Screen name="search" options={{ title: 'Rechercher', tabBarIcon: icon('mci:magnify', 'mci:text-search'), href: isOwner ? undefined : null }} />
+      <Tabs.Screen name="pets" options={{ title: 'Accueil', tabBarIcon: icon('mci:home-outline', 'mci:home'), href: isOwner ? undefined : null }} />
+      <Tabs.Screen name="search" options={{ title: 'Recherche', tabBarIcon: icon('mci:magnify', 'mci:text-search'), href: isOwner ? undefined : null }} />
       <Tabs.Screen name="missions" options={{ title: isOwner ? 'Missions' : 'Demandes', tabBarIcon: icon('mci:calendar-blank-outline', 'mci:calendar-blank') }} />
       <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: icon('mci:account-outline', 'mci:account') }} />
     </Tabs>

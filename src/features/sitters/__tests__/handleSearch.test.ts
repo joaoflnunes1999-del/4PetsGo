@@ -1,0 +1,24 @@
+import { DEMO_SITTERS } from '../demoSitters';
+import { searchSittersByHandle } from '../handleSearch';
+
+describe('search sitters by username', () => {
+  it('gives every demo sitter a stable, unique handle', () => {
+    const handles = DEMO_SITTERS.map((s) => s.handle);
+    expect(new Set(handles).size).toBe(handles.length);
+    expect(DEMO_SITTERS.find((s) => s.id === 'sitter-ines')?.handle).toBe('ines41');
+  });
+  it('ignores "@", case and accents', () => {
+    for (const q of ['@ines', 'Inès', 'INES41', 'ines4']) {
+      expect(searchSittersByHandle(DEMO_SITTERS, q).map((s) => s.id)).toContain('sitter-ines');
+    }
+  });
+  it('returns nothing for an empty query', () => {
+    expect(searchSittersByHandle(DEMO_SITTERS, '  @ ')).toEqual([]);
+  });
+  it('ranks handles that start with the query first', () => {
+    const res = searchSittersByHandle(DEMO_SITTERS, 'a');
+    const firstNonPrefix = res.findIndex((s) => !s.handle.startsWith('a'));
+    const lastPrefix = res.map((s) => s.handle.startsWith('a')).lastIndexOf(true);
+    if (firstNonPrefix !== -1) expect(lastPrefix).toBeLessThan(firstNonPrefix);
+  });
+});

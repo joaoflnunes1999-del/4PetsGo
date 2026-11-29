@@ -316,10 +316,29 @@ try {
     await page.getByText(missionId).waitFor();
     await page.getByText(/Avec Inès/).waitFor();
     await shot('missions-tab');
-    await page.getByRole('tab', { name: /Mes animaux/ }).click();
+    await page.getByRole('tab', { name: /Accueil/ }).click();
     await id('pet-card-Pistache').waitFor();
     await id('add-pet').waitFor();
     await shot('pets-grid');
+    // Home: greeting, then search Pet Sitters by username.
+    await page.getByText('Bonjour Julie 👋').waitFor();
+    await page.getByText(/Prêt pour une nouvelle aventure/).waitFor();
+    const nearby = page.locator('[data-testid^="home-sitter-"]');
+    await nearby.first().waitFor(); // nearest sitters in the owner's country
+    if ((await nearby.count()) !== 3) throw new Error('expected 3 nearby sitters');
+    const heart = nearby.first().locator('[data-testid^="favorite-"]');
+    await heart.click();
+    await nearby.first().getByRole('button', { name: /Retirer .* des favoris/ }).waitFor();
+    await shot('home');
+    await id('home-search').fill('@INÈS');
+    await id('home-result-sitter-ines').getByText('@ines41').waitFor();
+    await shot('home-search');
+    await id('home-result-sitter-ines').click();
+    await id('sitter-handle').getByText('@ines41').waitFor();
+    await page.goBack();
+    await id('home-search').fill('zzz');
+    await page.getByText('Aucun Pet Sitter avec ce nom d’utilisateur.').waitFor();
+    await id('home-search').fill('');
   });
   await step('persistence after reload', async () => {
     await page.reload();

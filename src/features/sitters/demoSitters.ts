@@ -2,6 +2,7 @@ import type { HomeDetails, SitterProfile, SizeCategory } from '@/domain/types';
 import { MIN_DAILY_PRICE } from '@/features/pricing/config';
 
 import { getCity } from './cities';
+import { ownerHandle } from '@/features/owners/handle';
 
 /**
  * Demo Pet Sitters for phase 1 (local data only). Removed in phase 2 when real sitters sign up.
@@ -41,7 +42,7 @@ const house = (m2: number, extra: Partial<HomeDetails> = {}): HomeDetails => ({
   ...extra,
 });
 
-type Seed = Omit<SitterProfile, 'location' | 'avatarSeed' | 'certifications' | 'unavailableDates'> &
+type Seed = Omit<SitterProfile, 'location' | 'avatarSeed' | 'certifications' | 'unavailableDates' | 'handle'> &
   Partial<Pick<SitterProfile, 'certifications' | 'unavailableDates'>> & { offset: [number, number] };
 
 const seeds: Seed[] = [
@@ -319,5 +320,7 @@ export const DEMO_SITTERS: SitterProfile[] = seeds.map(({ offset, ...s }, i) => 
   unavailableDates: [],
   ...s,
   avatarSeed: i,
+  // Stable demo usernames: first name + age (e.g. "ines41").
+  handle: ownerHandle(s.firstName, s.age),
   location: near(s.cityId, offset[0], offset[1]),
 }));

@@ -85,6 +85,9 @@ export default function SitterProfileScreen() {
             </View>
           ) : null}
         </View>
+        <Text variant="callout" color="primary" selectable testID="sitter-handle">
+          @{sitter.handle}
+        </Text>
         <Text variant="callout" color="textMuted">
           {sitter.age} ans · {city.name}
           {dist != null ? ` · ${formatDistance(dist)}` : ''}

@@ -102,7 +102,7 @@ export default function SitterOnboarding() {
       type === 'dogWalking' ? { type, walkPrice: walkCents, walkDurationsMin: [30, 60], maxDogs: 2 } : { type, dailyRates },
     );
     const city = getCity(cityId!);
-    const profile: SitterProfile = {
+    const profile: Omit<SitterProfile, 'handle'> = {
       id: 'sitter-me',
       firstName: firstName.trim(),
       age,

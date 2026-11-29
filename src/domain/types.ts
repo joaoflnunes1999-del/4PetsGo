@@ -101,6 +101,8 @@ export type SitterService = {
 export type SitterProfile = {
   id: string;
   firstName: string;
+  /** Username without "@", e.g. "ines41": searchable from the home screen. */
+  handle: string;
   /** Age in years (shown on the public profile). */
   age: number;
   photoUri?: string;

@@ -1,0 +1,59 @@
+import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+
+import { colors, radius, spacing, typography } from '@/theme';
+
+import { Icon } from './Icon';
+import { Tappable } from './Tappable';
+
+type Props = Omit<TextInputProps, 'style'> & {
+  value: string;
+  onChangeText: (text: string) => void;
+  /** 'card': white field with a hairline, for cream grounds (home). */
+  variant?: 'filled' | 'card';
+};
+
+/** iOS-style search field: grey capsule, magnifier, clear button once something is typed. */
+export function SearchField({ value, onChangeText, variant = 'filled', ...rest }: Props) {
+  return (
+    <View style={[styles.field, variant === 'card' ? styles.card : null]}>
+      <Icon name="search" size={18} color="textSubtle" />
+      <TextInput
+        value={value}
+        onChangeText={onChangeText}
+        placeholderTextColor={colors.textSubtle}
+        autoCapitalize="none"
+        autoCorrect={false}
+        returnKeyType="search"
+        clearButtonMode="never"
+        accessibilityRole="search"
+        style={styles.input}
+        {...rest}
+      />
+      {value ? (
+        <Tappable accessibilityRole="button" accessibilityLabel="Effacer la recherche" onPress={() => onChangeText('')}>
+          <Icon name="x-circle" size={18} color="textSubtle" />
+        </Tappable>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  field: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 44,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.field,
+  },
+  card: { backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, minHeight: 52, borderRadius: radius.lg },
+  input: {
+    flex: 1,
+    ...typography.body,
+    color: colors.text,
+    paddingVertical: spacing.sm,
+    ...(Platform.OS === 'web' ? ({ outlineWidth: 0, outlineStyle: 'none' } as object) : null),
+  },
+});

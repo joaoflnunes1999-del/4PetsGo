@@ -44,14 +44,16 @@ type State = {
   requests: BookingRequest[];
   /** Mission chats keyed by request id (local demo until Supabase is connected). */
   chats: Record<string, MissionChat>;
+  favoriteSitterIds: string[];
 };
 
 type Actions = {
   completeOwnerOnboarding: (input: { firstName: string; cityId: string }) => void;
-  completeSitterOnboarding: (profile: SitterProfile) => void;
+  completeSitterOnboarding: (profile: Omit<SitterProfile, 'handle'>) => void;
   updateMySitter: (patch: Partial<SitterProfile>) => void;
   /** Phase 1 demo only (dev builds): Owner Club purchase arrives with Superwall in phase 3. */
   setOwnerClubDemo: (value: boolean) => void;
+  toggleFavoriteSitter: (sitterId: string) => void;
   addPet: (pet: Omit<PetProfile, 'id' | 'ownerId' | 'createdAt'>) => string;
   updatePet: (id: string, patch: Partial<PetProfile>) => void;
   deletePet: (id: string) => void;
@@ -98,7 +100,7 @@ type Actions = {
 /** Chat clock (real time, shifted by the dev-only demo offset). */
 const chatNow = (chat: MissionChat) => new Date(Date.now() + (chat.demoOffsetHours ?? 0) * 3600_000).toISOString();
 
-const initial: State = { pets: [], photos: [], requests: [], chats: {} };
+const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [] };
 
 const toMessage = (e: unknown) =>
   e instanceof NegotiationError ? NEGOTIATION_ERROR_MESSAGES[e.code] : 'Une erreur inattendue est survenue.';
@@ -120,11 +122,19 @@ export const useAppStore = create<State & Actions>()(
           },
         }),
 
-      completeSitterOnboarding: (profile) => set({ role: 'sitter', mySitter: profile }),
+      completeSitterOnboarding: (profile) =>
+        set({ role: 'sitter', mySitter: { ...profile, handle: ownerHandle(profile.firstName, randomHandleSuffix()) } }),
 
       updateMySitter: (patch) => set((s) => (s.mySitter ? { mySitter: { ...s.mySitter, ...patch } } : s)),
 
       setOwnerClubDemo: (value) => set((s) => (s.owner ? { owner: { ...s.owner, ownerClub: value } } : s)),
+
+      toggleFavoriteSitter: (sitterId) =>
+        set((s) => ({
+          favoriteSitterIds: s.favoriteSitterIds.includes(sitterId)
+            ? s.favoriteSitterIds.filter((id) => id !== sitterId)
+            : [...s.favoriteSitterIds, sitterId],
+        })),
 
       addPet: (pet) => {
         const id = newId('pet');
@@ -394,15 +404,18 @@ export const useAppStore = create<State & Actions>()(
 
       resetAll: () => {
         get().photos.forEach((ph) => deletePhotoFile(ph.uri));
-        set({ ...initial, chats: {}, role: undefined, owner: undefined, mySitter: undefined });
+        set({ ...initial, chats: {}, favoriteSitterIds: [], role: undefined, owner: undefined, mySitter: undefined });
       },
     }),
     {
       name: '4petsgo-local-v1',
-      version: 3,
-      // v2 adds mission chats; v3 gives existing owners a personal handle.
+      version: 5,
+      // v2 adds mission chats; v3 gives existing owners a personal handle; v4 the same for sitters; v5 favourites.
       migrate: (persisted) => {
-        const state = { chats: {}, ...(persisted as object) } as State & Actions;
+        const state = { chats: {}, favoriteSitterIds: [], ...(persisted as object) } as unknown as State & Actions;
+        if (state.mySitter && !state.mySitter.handle) {
+          state.mySitter = { ...state.mySitter, handle: ownerHandle(state.mySitter.firstName, randomHandleSuffix()) };
+        }
         if (state.owner && !state.owner.handle) {
           state.owner = { ...state.owner, handle: ownerHandle(state.owner.firstName, randomHandleSuffix()) };
         }

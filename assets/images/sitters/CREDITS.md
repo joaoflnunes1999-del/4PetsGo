@@ -14,3 +14,7 @@ Free photos under the [Unsplash License](https://unsplash.com/license) (commerci
 - `hugo.jpg`: https://images.unsplash.com/photo-1500648767791-00dcc994a43e
 - `luca.jpg`: https://images.unsplash.com/photo-1506794778202-cad84cf45f1d
 - `julien.jpg`: https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d
+
+## Home banner
+
+- `../home-golden.png` (golden retriever, cropped with a left fade): https://images.unsplash.com/photo-1633722715463-d30f4f325e24

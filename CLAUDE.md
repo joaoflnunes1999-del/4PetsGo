@@ -86,7 +86,16 @@ docs/                      # PRD, roadmap
 
   - **Typographie** : **police système** (San Francisco sur iOS), plus aucune police embarquée. Échelle iOS à la taille Dynamic Type par défaut : Large Title 34 (`displayL`), Title 2 22 (`displayM`), Title 3 20 (`displayS`), Headline 17 semibold (`title`), Body **17** (`body`), Subheadline 15 (`callout`), Footnote 13 (`caption`).
   - **Formes** : boutons principaux en rectangle arrondi de 12 pt et 52 pt de haut, noirs. Les petits boutons, les filtres et les pilules de section sont des capsules grises (noires une fois sélectionnées, comme Vinted). Cartes de 16 pt, plates, avec un filet. Au plus un ou deux boutons noirs par écran ; les autres actions sont grises (`secondary`) ou en texte vert (`ghost`).
-  - **Navigation** : grand titre iOS aligné à gauche sur fond blanc (`Screen hero`), sans bandeau coloré. Barre d'onglets blanche avec un filet, monochrome : onglet actif en noir avec une icône pleine, les autres en gris avec une icône au trait.
+  - **Navigation** : grand titre iOS aligné à gauche sur fond blanc (`Screen hero`), sans bandeau coloré. La barre d'onglets compte **4 onglets : Accueil · Recherche · Missions · Profil** (décision du 30/11/2026). Elle est blanche avec un filet ; l'onglet actif est en **terracotta** (`colors.tabActive`) avec une icône pleine, comme sur la maquette d'accueil, et les autres sont en gris avec une icône au trait.
+  - **Accueil** (`app/(tabs)/pets.tsx`), reproduit de la maquette du fondateur du 30/11/2026, sur fond crème `colors.homeBackground`, de haut en bas :
+    - « Bonjour Julie 👋 ». C'est le **seul emoji autorisé**, à la demande du fondateur. À droite, une cloche (feuille de notifications : propositions qui attendent la réponse de l'Owner, avec un point terracotta).
+    - Le grand titre « Prêt pour une nouvelle aventure ? » avec une grande patte vert pâle à droite.
+    - Un champ blanc « Rechercher un pet sitter… », qui cherche **par nom d'utilisateur** (`searchSittersByHandle` : « @ines », « Inès » ou « INES41 » trouvent `ines41`).
+    - 3 tuiles de service (Garde à domicile, Visite à domicile, Promenade), qui ouvrent la Recherche avec ce service.
+    - Le bandeau vert « Votre animal entre de bonnes pattes ! », avec la photo d'un golden retriever (Unsplash, voir `CREDITS.md`).
+    - « Nos pet sitters près de chez vous » : les 3 plus proches dans le pays de l'Owner, avec photo, note, ville et distance, et un **cœur favori** (`favoriteSitterIds`, store v5). « Voir tout » ouvre la Recherche.
+    - Enfin « Mes animaux ».
+  - **Noms d'utilisateur des Pet Sitters** : `handle` (prénom suivi de l'âge pour les Pet Sitters de démo, par exemple `ines41` ; prénom suivi de 2 chiffres pour un nouveau compte). Il est affiché en vert sous le prénom, sur le profil public.
   - **Interaction et accessibilité** (29/11/2026, audit avec le skill `ui-ux-pro-max`, github.com/nextlevelbuilder/ui-ux-pro-max-skill ; son système de design proposé, « claymorphism » orange et bleu, a été écarté au profit de la v5 validée) :
     - Tout élément tactile passe par `Tappable` (`components/ui/Tappable.tsx`), jamais directement par le `Pressable` de react-native. Il donne un retour visuel au toucher (opacité `motion.pressedOpacity`, sans décaler la mise en page) et une zone tactile élargie (`hitSlop`) jusqu'à environ 44 pt. Un style sous forme de fonction gère lui-même l'état `pressed`.
     - Les icônes (`Icon`) sont **décoratives par défaut** et masquées pour VoiceOver. Il faut passer `accessibilityLabel` quand une icône porte seule une information.
@@ -108,7 +117,7 @@ docs/                      # PRD, roadmap
       - la galerie, toujours affichée, en grille de carrés identiques ;
       - en dernier, le bouton **« Partager le profil »**.
     - **Pet Sitters de démonstration** : portraits réels sous licence Unsplash (`assets/images/sitters`, `DEMO_SITTER_PHOTOS`, crédits dans `CREDITS.md`), retirés avec les données de démo en phase 2.
-    - **Pas d'emoji dans l'interface** : seulement des icônes Feather ou MCI. « Mes animaux » se termine par une carte « prochaine étape » (rechercher un Pet Sitter, ou suivre la demande en cours).
+    - **Pas d'emoji dans l'interface** (sauf le 👋 de l'Accueil) : seulement des icônes Feather ou MCI.
   - Toutes les variantes sont dans `palette` (`src/theme/tokens.ts`). Les écrans n'utilisent que `colors.*`, et aucune couleur n'est écrite en dur ailleurs.
   - **Badges de niveau et de confiance** : écrits avec une majuscule initiale (« Expert », « Identité vérifiée »), jamais en capitales, **en gras**, en charbon (variante `badge`). Les étoiles d'avis sont **pleines**, en jaune (`colors.accent`).
   - **Niveaux** : chaque niveau a son emblème, une patte numérotée de 1 à 5 (`assets/images/levels/*.png`, composant `LevelIcon`, au moins 24 px pour que le chiffre reste lisible). **Unité Paw Points** : la pièce `assets/images/paw-coin.png` (composant `PawCoin`). On n'utilise plus d'icône de patte générique pour les Paw Points.

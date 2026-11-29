@@ -25,10 +25,12 @@ type Props = {
    * Brand header of the main tabs: large title (and optional subtitle) on a sage band whose bottom edge
    * curves like the cream arc of the welcome screen.
    */
-  hero?: { title: string; subtitle?: string; right?: ReactNode };
+  /** Screen ground (defaults to white). */
+  background?: string;
+  hero?: { title: string; subtitle?: string; right?: ReactNode; titleVariant?: 'displayL' | 'displayM' };
 };
 
-function Hero({ title, subtitle, right, topInset }: NonNullable<Props['hero']> & { topInset: number }) {
+function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset }: NonNullable<Props['hero']> & { topInset: number }) {
   return (
     <View style={styles.hero}>
       <View style={[styles.heroInner, { paddingTop: topInset + spacing.md }]}>
@@ -38,7 +40,7 @@ function Hero({ title, subtitle, right, topInset }: NonNullable<Props['hero']> &
               {subtitle}
             </Text>
           ) : null}
-          <Text variant="displayL" accessibilityRole="header">
+          <Text variant={titleVariant} accessibilityRole="header">
             {title}
           </Text>
         </View>
@@ -48,7 +50,7 @@ function Hero({ title, subtitle, right, topInset }: NonNullable<Props['hero']> &
   );
 }
 
-export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero }: Props) {
+export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background }: Props) {
   const insets = useSafeAreaInsets();
   const hasHeader = !!title || back || !!headerRight;
   const body = (
@@ -59,7 +61,7 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
   );
   return (
     <KeyboardAvoidingView
-      style={[styles.root, { paddingTop: edgeTop && !hero ? insets.top : 0 }]}
+      style={[styles.root, { paddingTop: edgeTop && !hero ? insets.top : 0 }, background ? { backgroundColor: background } : null]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {hasHeader ? (
         <View style={styles.header}>
