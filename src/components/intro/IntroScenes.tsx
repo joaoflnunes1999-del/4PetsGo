@@ -65,6 +65,89 @@ const popIn = (p: number) => {
 };
 
 // ---------------------------------------------------------------------------
+// 0 · The pain: you are leaving… and your pet? The worries pile up around him.
+// ---------------------------------------------------------------------------
+
+const WORRIES = [
+  { icon: 'mci:home-alert', text: 'Pension bruyante et stressante' },
+  { icon: 'mci:account-question', text: 'Proches pas toujours disponibles' },
+  { icon: 'mci:cellphone-off', text: 'Aucune nouvelle pendant le séjour' },
+  { icon: 'mci:cash-remove', text: 'Prix flous, mauvaises surprises' },
+] as const;
+
+function Worry({ t, index, icon, text }: { t: SharedValue<number>; index: number; icon: (typeof WORRIES)[number]['icon']; text: string }) {
+  const from = 0.22 + index * 0.11;
+  const side = index % 2 ? 1 : -1;
+  const style = useAnimatedStyle(() => {
+    const p = step(t.value, from, from + 0.12);
+    return {
+      opacity: interpolate(p, [0, 0.4], [0, 1], 'clamp') * loopFade(t.value),
+      transform: [
+        { translateX: interpolate(p, [0, 0.75, 1], [side * 70, -side * 4, 0]) },
+        { rotate: `${interpolate(p, [0, 1], [side * 6, side * 1.2])}deg` },
+      ],
+    };
+  });
+  return (
+    <Animated.View style={[styles.worry, style]}>
+      <View style={styles.worryIcon}>
+        <Icon name={icon} size={18} color={colors.danger} />
+      </View>
+      <Text variant="callout" numberOfLines={1} style={styles.flex}>
+        {text}
+      </Text>
+    </Animated.View>
+  );
+}
+
+export function PainScene({ active, width, height }: SceneProps) {
+  const t = useTimeline(active, 6400, 0.9);
+  const photoSize = Math.min(104, height * 0.26);
+  // The pet looks up, a little worried: a slow wobble; the plane crosses the sky as you leave.
+  const pet = useAnimatedStyle(() => ({
+    opacity: step(t.value, 0, 0.08),
+    transform: [{ rotate: `${Math.sin(t.value * Math.PI * 6) * 3}deg` }, { scale: interpolate(step(t.value, 0, 0.1), [0, 1], [0.85, 1]) }],
+  }));
+  const plane = useAnimatedStyle(() => {
+    const p = step(t.value, 0.04, 0.4);
+    return {
+      opacity: interpolate(p, [0, 0.1, 0.85, 1], [0, 1, 1, 0]),
+      transform: [{ translateX: interpolate(p, [0, 1], [-40, width + 10]) }, { translateY: interpolate(p, [0, 1], [26, -6]) }, { rotate: '-12deg' }],
+    };
+  });
+  const question = useAnimatedStyle(() => {
+    const p = popIn(step(t.value, 0.14, 0.24));
+    return { ...p, opacity: p.opacity * loopFade(t.value), transform: [...p.transform, { translateY: Math.sin(t.value * Math.PI * 8) * 3 }] };
+  });
+
+  return (
+    <View style={[styles.stage, { width, height }]} pointerEvents="none">
+      <Animated.View style={[styles.plane, plane]}>
+        <Icon name="mci:airplane-takeoff" size={26} color={colors.textMuted} />
+      </Animated.View>
+      <View style={[styles.petWrap, { top: height * 0.04, left: (width - photoSize) / 2, width: photoSize, height: photoSize }]}>
+        <Animated.View style={[styles.petPhoto, { borderRadius: photoSize / 2 }, pet]}>
+          <Image source={GOLDEN} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" />
+        </Animated.View>
+        <View style={styles.suitcase}>
+          <Icon name="mci:bag-suitcase" size={18} color={colors.text} />
+        </View>
+        <Animated.View style={[styles.question, question]}>
+          <Text variant="title" color="textInverse">
+            ?
+          </Text>
+        </Animated.View>
+      </View>
+      <View style={[styles.worries, { top: height * 0.04 + photoSize + spacing.md }]}>
+        {WORRIES.map((w, i) => (
+          <Worry key={w.text} t={t} index={i} icon={w.icon} text={w.text} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // 1 · Trusted sitters nearby: paw pins land around you on a map.
 // ---------------------------------------------------------------------------
 
@@ -354,4 +437,43 @@ const styles = StyleSheet.create({
   },
   reportIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   heart: { position: 'absolute' },
+  plane: { position: 'absolute', top: 4, left: 0 },
+  petWrap: { position: 'absolute' },
+  petPhoto: { width: '100%', height: '100%', overflow: 'hidden', borderWidth: 4, borderColor: colors.surface, ...shadow.floating },
+  suitcase: {
+    position: 'absolute',
+    right: -6,
+    bottom: 2,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.floating,
+  },
+  question: {
+    position: 'absolute',
+    left: -14,
+    top: -6,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.action,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  worries: { position: 'absolute', left: spacing.sm, right: spacing.sm, gap: spacing.xs + 2 },
+  worry: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs + 2,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+  },
+  worryIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.dangerSoft, alignItems: 'center', justifyContent: 'center' },
 });

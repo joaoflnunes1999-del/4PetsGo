@@ -31,6 +31,13 @@ export const PT: Dictionary = {
 
   // Welcome, sign-in, onboarding
   'Passer': 'Saltar',
+  'Vous partez… et lui ?': 'Vai partir… e ele?',
+  'Chaque départ pose la même question : qui va s’occuper de lui, et comment savoir qu’il va bien ?':
+    'Cada partida traz a mesma pergunta: quem vai cuidar dele e como saber que está bem?',
+  'Pension bruyante et stressante': 'Hotel canino barulhento e stressante',
+  'Proches pas toujours disponibles': 'Família e amigos nem sempre disponíveis',
+  'Aucune nouvelle pendant le séjour': 'Nenhuma notícia durante a estadia',
+  'Prix flous, mauvaises surprises': 'Preços pouco claros, más surpresas',
   'Suivant': 'Seguinte',
   'Commencer': 'Começar',
   'Des Pet Sitters de confiance, près de chez vous': 'Pet Sitters de confiança, perto de si',

@@ -15,7 +15,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { NewsScene, PriceScene, TrustScene } from '@/components/intro/IntroScenes';
+import { NewsScene, PainScene, PriceScene, TrustScene } from '@/components/intro/IntroScenes';
 import { Logo } from '@/components/Logo';
 import { Button, Tappable, Text } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
@@ -23,6 +23,13 @@ import { colors, layout, radius, spacing } from '@/theme';
 
 /** Showcase pages shown before the sign-in screen (founder's request, 01/12/2026). */
 const PAGES = [
+  {
+    // The pain first (founder's request, 01/12/2026): why people turn to pet sitting.
+    key: 'pain',
+    Scene: PainScene,
+    title: 'Vous partez… et lui ?',
+    body: 'Chaque départ pose la même question : qui va s’occuper de lui, et comment savoir qu’il va bien ?',
+  },
   {
     key: 'trust',
     Scene: TrustScene,
@@ -43,7 +50,7 @@ const PAGES = [
   },
 ] as const;
 
-const GROUNDS = [colors.introSage, colors.introCream, colors.introMint];
+const GROUNDS = [colors.introMist, colors.introSage, colors.introCream, colors.introMint];
 
 /** Title and text slide a little slower than the page, so the scene and the words separate (parallax). */
 function PageText({ x, index, width, title, body }: { x: SharedValue<number>; index: number; width: number; title: string; body: string }) {

@@ -38,7 +38,11 @@ const step = async (name, fn) => {
 try {
   await page.goto(BASE);
   await step('showcase pages before sign-in (motion scenes)', async () => {
-    await id('intro-page-trust').waitFor();
+    await id('intro-page-pain').waitFor(); // the pain page comes first
+    await page.waitForTimeout(3400); // the four worries have landed
+    await shot('intro-pain');
+    await id('intro-next').click();
+    await page.getByText('Des Pet Sitters de confiance, près de chez vous').waitFor();
     await page.waitForTimeout(1600); // let the pins land
     await shot('intro-trust');
     await id('intro-next').click();

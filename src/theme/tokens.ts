@@ -45,6 +45,8 @@ export const palette = {
   sage: '#CDD8C4',
   /** Home screen, from the founder's mock-up (30/11/2026): warm cream ground, terracotta accents. */
   cream: '#F6F1EA',
+  /** Showcase "pain" page: a quieter, slightly greyed warm ground before the brand colours arrive. */
+  mist: '#E9E5E0',
   terracotta: '#B9674E',
   /** Home banner green (white bold text 4.0:1). */
   leaf: '#5F8A63',
@@ -114,6 +116,7 @@ export const colors = {
   mapWater: '#BFD9EA',
   meDot: '#2F80ED',
   /** Showcase pages before sign-in (01/12/2026): the ground glides from sage to cream to mint while swiping. */
+  introMist: palette.mist,
   introSage: palette.sage,
   introCream: palette.cream,
   introMint: palette.green[50],
