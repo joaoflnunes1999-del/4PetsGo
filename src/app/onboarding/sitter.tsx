@@ -1,16 +1,22 @@
+import * as ImagePicker from 'expo-image-picker';
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { CityPicker } from '@/components/CityPicker';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
-import { Button, Card, Chip, Input, Stepper, Text } from '@/components/ui';
+import { ActionSheet, Button, Card, Chip, Icon, Input, Stepper, Tappable, Text } from '@/components/ui';
+import { ageOn, birthDateError, DIAL_CODES, dialFor, formatBirthInput, handleStatus, parseBirthDate, passwordError, seededRandom, toE164 } from '@/features/account/signup';
+import { uniqueHandle } from '@/features/owners/handle';
+import { isValidEmail, signUpWithPassword } from '@/lib/supabase';
+import { persistPhoto } from '@/store/photoStorage';
 import type { HomeDetails, ServiceType, SitterProfile, SitterService, SizeCategory, Species } from '@/domain/types';
 import { MIN_DAILY_PRICE } from '@/features/pricing/config';
 import { SERVICE_LABELS, SIZE_LABELS, currencyFor, formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
-import { useAppStore } from '@/store/useAppStore';
-import { colors, spacing } from '@/theme';
+import { takenHandles, useAppStore } from '@/store/useAppStore';
+import { colors, motion, spacing } from '@/theme';
 import { deviceCountry } from '@/lib/deviceRegion';
 
 const SERVICES: ServiceType[] = ['boarding', 'homeVisits', 'dogWalking'];
@@ -37,7 +43,25 @@ function ToggleRow({ label, value, onChange }: { label: string; value: boolean; 
 export default function SitterOnboarding() {
   const complete = useAppStore((s) => s.completeSitterOnboarding);
   const [firstName, setFirstName] = useState('');
-  const [ageText, setAgeText] = useState('');
+  const [lastName, setLastName] = useState('');
+  // Username: suggested from the first name until edited by hand; free whatever the case (founder, 01/12/2026).
+  const [handleSeed] = useState(() => Math.random());
+  const [handleTyped, setHandleTyped] = useState<string>();
+  const [email, setEmail] = useState('');
+  const [birth, setBirth] = useState('');
+  const [dialIso, setDialIso] = useState(() => (deviceCountry() === 'CH' ? 'CH' : 'FR'));
+  const [dialOpen, setDialOpen] = useState(false);
+  const [phone, setPhone] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirm, setConfirm] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [photoUri, setPhotoUri] = useState<string>();
+  const [photoOpen, setPhotoOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string>();
+  const owner = useAppStore((s) => s.owner);
+  const mySitter = useAppStore((s) => s.mySitter);
+  const taken = takenHandles({ owner, mySitter });
   const [cityId, setCityId] = useState<string>();
   const [bio, setBio] = useState('');
   const [experience, setExperience] = useState(1);
@@ -78,12 +102,31 @@ export default function SitterOnboarding() {
     }
   }
   const walkCents = parseMoneyInput(walkPrice);
-  const age = Number(ageText);
-  const ageError = ageText && (!Number.isInteger(age) || age < 18 || age > 99) ? 'Vous devez avoir au moins 18 ans' : undefined;
-  const valid =
+  const suggested = firstName.trim() ? uniqueHandle(firstName, taken, seededRandom(handleSeed)) : '';
+  const handle = (handleTyped ?? suggested).replace(/^@/, '').trim();
+  const hStatus = handleStatus(handle, taken);
+  const birthIso = parseBirthDate(birth);
+  const birthError = birthDateError(birth);
+  const age = birthIso ? ageOn(birthIso) : 0;
+  const dial = dialFor(dialIso);
+  const phoneE164 = toE164(dial, phone);
+  const phoneError = phone.replace(/\D/g, '').length >= 6 && !phoneE164 ? 'Numéro incomplet ou trop long pour ce pays' : undefined;
+  const pwError = passwordError(password);
+  const confirmError = confirm && confirm !== password ? 'Les mots de passe ne correspondent pas' : undefined;
+  const emailError = email.trim() && !isValidEmail(email) ? 'Adresse e-mail invalide' : undefined;
+  const personalValid =
     firstName.trim().length >= 2 &&
-    !!ageText &&
-    !ageError &&
+    lastName.trim().length >= 1 &&
+    hStatus === 'free' &&
+    isValidEmail(email) &&
+    !!birthIso &&
+    !birthError &&
+    !!phoneE164 &&
+    !!password &&
+    !pwError &&
+    confirm === password;
+  const valid =
+    personalValid &&
     !!cityId &&
     services.length > 0 &&
     sizes.length > 0 &&
@@ -93,7 +136,26 @@ export default function SitterOnboarding() {
 
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
-  const submit = () => {
+  const pickPhoto = async (source: 'camera' | 'library') => {
+    setPhotoOpen(false);
+    const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) return;
+    const opts = { mediaTypes: ['images'] as ImagePicker.MediaType[], quality: 0.7, allowsEditing: true, aspect: [1, 1] as [number, number] };
+    const res = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+    if (!res.canceled && res.assets?.length) setPhotoUri(res.assets[0].uri);
+  };
+
+  const submit = async () => {
+    setSubmitting(true);
+    setSubmitError(undefined);
+    // The password goes to Supabase Auth only (once the project exists); it is never kept on the device.
+    const authError = await signUpWithPassword(email, password);
+    if (authError) {
+      setSubmitting(false);
+      setSubmitError(authError);
+      return;
+    }
+    const storedPhoto = photoUri ? await persistPhoto(photoUri, `sitter-${Date.now()}`) : undefined;
     const dailyRates: Partial<Record<SizeCategory, number>> = {};
     for (const s of sizes) {
       const c = parseMoneyInput(rates[s] ?? '');
@@ -103,10 +165,12 @@ export default function SitterOnboarding() {
       type === 'dogWalking' ? { type, walkPrice: walkCents, walkDurationsMin: [30, 60], maxDogs: 2 } : { type, dailyRates },
     );
     const city = getCity(cityId!);
-    const profile: Omit<SitterProfile, 'handle'> = {
+    const profile: Omit<SitterProfile, 'handle'> & { handle: string } = {
       id: 'sitter-me',
       firstName: firstName.trim(),
+      handle,
       age,
+      photoUri: storedPhoto,
       avatarSeed: 1,
       cityId: city.id,
       location: { lat: city.lat, lng: city.lng },
@@ -125,7 +189,8 @@ export default function SitterOnboarding() {
       unavailableDates: [],
       joinedAt: new Date().toISOString().slice(0, 10),
     };
-    complete(profile);
+    complete(profile, { lastName: lastName.trim(), email: email.trim().toLowerCase(), birthDate: birthIso!, phone: phoneE164! });
+    setSubmitting(false);
     router.replace('/missions');
   };
 
@@ -135,9 +200,139 @@ export default function SitterOnboarding() {
       steps={2}
       title="Votre profil Pet Sitter"
       subtitle="Quelques minutes pour vous présenter : les propriétaires vous trouveront sur la carte."
-      footer={<Button label="Publier mon profil" disabled={!valid} onPress={submit} testID="sitter-submit" />}>
-      <Input label="Prénom" value={firstName} onChangeText={setFirstName} autoCapitalize="words" testID="sitter-firstname" />
-      <Input label="Âge" value={ageText} onChangeText={setAgeText} keyboardType="number-pad" suffix="ans" error={ageError} testID="sitter-age" />
+      footer={
+        <>
+          {submitError ? (
+            <Text variant="caption" color="danger" align="center">
+              {submitError}
+            </Text>
+          ) : null}
+          <Button label="Publier mon profil" disabled={!valid || submitting} loading={submitting} onPress={submit} testID="sitter-submit" />
+        </>
+      }>
+      <Text variant="title">Vos informations personnelles</Text>
+      <View style={styles.photoRow}>
+        <Tappable accessibilityRole="button" accessibilityLabel="Ajouter une photo de profil" onPress={() => setPhotoOpen(true)} testID="sitter-photo">
+          {photoUri ? (
+            <Image source={{ uri: photoUri }} style={styles.photo} contentFit="cover" transition={motion.imageFade} />
+          ) : (
+            <View style={[styles.photo, styles.photoEmpty]}>
+              <Icon name="camera" size={26} color="textMuted" />
+            </View>
+          )}
+        </Tappable>
+        <Button
+          label={photoUri ? 'Changer la photo de profil' : 'Ajouter une photo de profil'}
+          variant="ghost"
+          size="sm"
+          fullWidth={false}
+          onPress={() => setPhotoOpen(true)}
+        />
+      </View>
+      <Input label="Prénom *" value={firstName} onChangeText={setFirstName} autoCapitalize="words" autoComplete="given-name" testID="sitter-firstname" />
+      <Input label="Nom *" value={lastName} onChangeText={setLastName} autoCapitalize="words" autoComplete="family-name" testID="sitter-lastname" />
+      <Input
+        label="Nom d’utilisateur *"
+        value={handle}
+        onChangeText={(t) => setHandleTyped(t.replace(/\s/g, ''))}
+        autoCapitalize="none"
+        autoCorrect={false}
+        leading={
+          <Text variant="body" color="textMuted">
+            @
+          </Text>
+        }
+        error={hStatus === 'taken' ? 'Ce nom d’utilisateur est déjà pris.' : hStatus === 'invalid' ? '3 à 24 lettres ou chiffres, en commençant par une lettre.' : undefined}
+        helper={hStatus === 'free' ? 'Ce nom d’utilisateur est disponible. Il ne pourra plus être modifié.' : 'Proposé à partir de votre prénom, vous pouvez le modifier.'}
+        helperColor={hStatus === 'free' ? 'success' : 'textMuted'}
+        testID="sitter-handle"
+      />
+      <Input
+        label="Email *"
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        placeholder="votre.email@exemple.com"
+        error={emailError}
+        testID="sitter-email"
+      />
+      <Input
+        label="Date de naissance *"
+        value={birth}
+        onChangeText={(t) => setBirth(formatBirthInput(t))}
+        keyboardType="number-pad"
+        placeholder="jj/mm/aaaa"
+        maxLength={10}
+        error={birthError}
+        testID="sitter-birth"
+      />
+      <Input
+        label="Téléphone principal *"
+        value={phone}
+        onChangeText={setPhone}
+        keyboardType="phone-pad"
+        autoComplete="tel"
+        placeholder="6 12 34 56 78"
+        error={phoneError}
+        leading={
+          <Tappable accessibilityRole="button" accessibilityLabel="Indicatif du pays" onPress={() => setDialOpen(true)} style={styles.dial} testID="sitter-dial">
+            <Text variant="bodyStrong">{dial.dial}</Text>
+            <Icon name="chevron-down" size={14} color="textMuted" />
+          </Tappable>
+        }
+        testID="sitter-phone"
+      />
+      <Input
+        label="Mot de passe *"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry={!showPassword}
+        autoCapitalize="none"
+        autoComplete="new-password"
+        placeholder="Votre mot de passe"
+        error={pwError}
+        helper="Au moins 8 caractères, dont une lettre et un chiffre"
+        trailing={
+          <Tappable accessibilityRole="button" accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => setShowPassword(!showPassword)}>
+            <Icon name={showPassword ? 'eye-off' : 'eye'} size={20} color="textMuted" />
+          </Tappable>
+        }
+        testID="sitter-password"
+      />
+      <Input
+        label="Confirmation du mot de passe *"
+        value={confirm}
+        onChangeText={setConfirm}
+        secureTextEntry={!showPassword}
+        autoCapitalize="none"
+        autoComplete="new-password"
+        placeholder="Confirmer votre mot de passe"
+        error={confirmError}
+        testID="sitter-password-confirm"
+      />
+      <ActionSheet
+        visible={dialOpen}
+        onClose={() => setDialOpen(false)}
+        title="Indicatif du pays"
+        actions={DIAL_CODES.map((c) => ({
+          label: `${c.country} (${c.dial})`,
+          icon: c.iso === dialIso ? ('check' as const) : undefined,
+          onPress: () => setDialIso(c.iso),
+          testID: `dial-${c.iso}`,
+        }))}
+      />
+      <ActionSheet
+        visible={photoOpen}
+        onClose={() => setPhotoOpen(false)}
+        title="Photo de profil"
+        actions={[
+          { label: 'Prendre une photo', icon: 'camera', onPress: () => pickPhoto('camera') },
+          { label: 'Choisir dans la photothèque', icon: 'image', onPress: () => pickPhoto('library'), testID: 'sitter-photo-library' },
+        ]}
+      />
+      <Text variant="title">Votre activité</Text>
       <Text variant="title">Ville</Text>
       <CityPicker value={cityId} onChange={setCityId} />
       <Input
@@ -243,6 +438,10 @@ export default function SitterOnboarding() {
 }
 
 const styles = StyleSheet.create({
+  photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  photo: { width: 84, height: 84, borderRadius: 42 },
+  photoEmpty: { backgroundColor: colors.field, alignItems: 'center', justifyContent: 'center' },
+  dial: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: spacing.sm, marginRight: spacing.xs, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.border },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   gap: { gap: spacing.md },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

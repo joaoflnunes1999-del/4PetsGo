@@ -8,6 +8,7 @@ import type {
   OfferParty,
   OwnerLocation,
   OwnerProfile,
+  PersonalDetails,
   PetPhoto,
   PetProfile,
   Role,
@@ -32,6 +33,7 @@ import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
 
 import { newId } from './ids';
 import { deletePhotoFile, persistPhoto } from './photoStorage';
+import { handleStatus } from '@/features/account/signup';
 import { uniqueHandle } from '@/features/owners/handle';
 
 export type Result = { ok: true } | { ok: false; error: string };
@@ -53,11 +55,14 @@ type State = {
   language?: 'fr' | 'pt';
   /** The showcase pages before sign-in have been seen (shown again after "Supprimer mes données"). */
   introSeen?: boolean;
+  /** Private personal details from the sign-up (never the password). */
+  personal?: PersonalDetails;
 };
 
 type Actions = {
   completeOwnerOnboarding: (input: { firstName: string; cityId: string }) => void;
-  completeSitterOnboarding: (profile: Omit<SitterProfile, 'handle'>) => void;
+  /** `handle` is the username chosen at sign-up when it is free; otherwise one is suggested. */
+  completeSitterOnboarding: (profile: Omit<SitterProfile, 'handle'> & { handle?: string }, personal?: PersonalDetails) => void;
   updateMySitter: (patch: Partial<SitterProfile>) => void;
   /** Phase 1 demo only (dev builds): Owner Club purchase arrives with Superwall in phase 3. */
   setOwnerClubDemo: (value: boolean) => void;
@@ -116,7 +121,7 @@ type Actions = {
 };
 
 /** Usernames already used locally (demo sitters and this device's profiles): a new one must differ. */
-const takenHandles = (s: Pick<State, 'owner' | 'mySitter'>) =>
+export const takenHandles = (s: Pick<State, 'owner' | 'mySitter'>) =>
   [...DEMO_SITTERS.map((x) => x.handle), s.owner?.handle, s.mySitter?.handle].filter((h): h is string => !!h);
 
 /** Chat clock (real time, shifted by the dev-only demo offset). */
@@ -144,8 +149,12 @@ export const useAppStore = create<State & Actions>()(
           },
         }),
 
-      completeSitterOnboarding: (profile) =>
-        set((s) => ({ role: 'sitter', mySitter: { ...profile, handle: uniqueHandle(profile.firstName, takenHandles(s)) } })),
+      completeSitterOnboarding: (profile, personal) =>
+        set((s) => {
+          const taken = takenHandles(s);
+          const chosen = profile.handle && handleStatus(profile.handle, taken) === 'free' ? profile.handle.replace(/^@/, '') : undefined;
+          return { role: 'sitter', personal: personal ?? s.personal, mySitter: { ...profile, handle: chosen ?? uniqueHandle(profile.firstName, taken) } };
+        }),
 
       updateMySitter: (patch) => set((s) => (s.mySitter ? { mySitter: { ...s.mySitter, ...patch } } : s)),
 
@@ -461,7 +470,7 @@ export const useAppStore = create<State & Actions>()(
         Object.values(get().directChats).forEach((c) => c.messages.forEach((m) => m.file && deletePhotoFile(m.file.uri)));
         const ownerPhoto = get().owner?.photoUri;
         if (ownerPhoto) deletePhotoFile(ownerPhoto);
-        set({ ...initial, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, introSeen: false });
+        set({ ...initial, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, introSeen: false });
       },
     }),
     {

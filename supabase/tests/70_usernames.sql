@@ -10,10 +10,10 @@ begin
   assert (select handle from public.profiles where id = '00000000-0000-0000-0000-0000000000a1') ~ '^Alice[0-9]{2}$', 'Alice + 2 digits';
   assert private.handle_base('Zoé-Anne') = 'Zoeanne', 'accents and symbols removed, capitalised';
 
-  -- Two members called Julie sign up: two different names; the one sent by the app is ignored.
+  -- Two members called Julie sign up without choosing a name: the server suggests two different ones.
   insert into auth.users (id) values ('00000000-0000-0000-0000-00000000d101'), ('00000000-0000-0000-0000-00000000d102');
   perform pg_temp.act('00000000-0000-0000-0000-00000000d101'); set local role authenticated;
-  insert into public.profiles (id, role, first_name, city_id, country, handle) values ('00000000-0000-0000-0000-00000000d101', 'owner', 'Julie', 'paris', 'FR', 'Admin');
+  insert into public.profiles (id, role, first_name, city_id, country) values ('00000000-0000-0000-0000-00000000d101', 'owner', 'Julie', 'paris', 'FR');
   reset role; perform pg_temp.act('00000000-0000-0000-0000-00000000d102'); set local role authenticated;
   insert into public.profiles (id, role, first_name, city_id, country) values ('00000000-0000-0000-0000-00000000d102', 'owner', 'Julie', 'paris', 'FR');
   reset role;
@@ -28,7 +28,7 @@ begin
     insert into public.profiles (id, role, first_name, city_id, country, handle)
     values ('00000000-0000-0000-0000-00000000d103', 'owner', 'Julie', 'paris', 'FR', upper(v_h1));
     v_ok := false;
-  exception when unique_violation then v_ok := true;
+  exception when others then v_ok := sqlstate = '23505' or sqlerrm = 'HANDLE_TAKEN';
   end;
   assert v_ok, 'case-insensitive uniqueness';
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
 import { tr, useLanguage } from '@/i18n';
@@ -6,9 +6,20 @@ import { colors, radius, spacing, typography } from '@/theme';
 
 import { Text } from './Text';
 
-type Props = TextInputProps & { label?: string; helper?: string; error?: string; suffix?: string };
+type Props = TextInputProps & {
+  label?: string;
+  helper?: string;
+  error?: string;
+  suffix?: string;
+  /** Element inside the field, before the text (e.g. a dialling code). */
+  leading?: ReactNode;
+  /** Element inside the field, after the text (e.g. show / hide the password). */
+  trailing?: ReactNode;
+  /** Colour of the helper line (green for « disponible »). */
+  helperColor?: 'textMuted' | 'success';
+};
 
-export function Input({ label, helper, error, suffix, multiline, style, ...rest }: Props) {
+export function Input({ label, helper, error, suffix, leading, trailing, helperColor = 'textMuted', multiline, style, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
   const lang = useLanguage();
   return (
@@ -25,6 +36,7 @@ export function Input({ label, helper, error, suffix, multiline, style, ...rest 
           focused ? styles.focused : null,
           error ? styles.errored : null,
         ]}>
+        {leading}
         <TextInput
           accessibilityLabel={label ? tr(label, lang) : undefined}
           placeholderTextColor={colors.textSubtle}
@@ -46,13 +58,14 @@ export function Input({ label, helper, error, suffix, multiline, style, ...rest 
             {suffix}
           </Text>
         ) : null}
+        {trailing}
       </View>
       {error ? (
         <Text variant="caption" color="danger">
           {error}
         </Text>
       ) : helper ? (
-        <Text variant="caption" color="textMuted">
+        <Text variant="caption" color={helperColor}>
           {helper}
         </Text>
       ) : null}

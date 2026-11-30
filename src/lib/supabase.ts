@@ -43,3 +43,21 @@ export async function signInWithAppleToken(identityToken: string): Promise<strin
   const { error } = await supabase.auth.signInWithIdToken({ provider: 'apple', token: identityToken });
   return error ? 'La connexion avec Apple a échoué.' : undefined;
 }
+
+/** Returns true when the username is free (any case), checked by the server; undefined without a Supabase project. */
+export async function isHandleAvailable(handle: string): Promise<boolean | undefined> {
+  if (!supabase) return undefined;
+  const { data, error } = await supabase.rpc('handle_available', { p_handle: handle });
+  return error ? undefined : Boolean(data);
+}
+
+/**
+ * Creates the account with e-mail and password (Supabase Auth). The password goes straight to Supabase over
+ * HTTPS and is never stored on the device. Without a Supabase project yet, nothing is sent (local demo).
+ */
+export async function signUpWithPassword(email: string, password: string): Promise<string | undefined> {
+  if (!supabase) return undefined;
+  const { error } = await supabase.auth.signUp({ email: email.trim().toLowerCase(), password });
+  if (!error) return undefined;
+  return /already/i.test(error.message) ? 'Un compte existe déjà avec cette adresse e-mail.' : 'La création du compte a échoué. Réessayez.';
+}

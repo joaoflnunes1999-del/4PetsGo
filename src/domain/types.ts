@@ -135,6 +135,12 @@ export type OwnerLocation = GeoPoint & { source: 'gps' | 'address'; label: strin
 /** A finished stay, used for the sitter's average price per animal type (map card). */
 export type StayRecord = { service: ServiceType; size: SizeCategory; unitPriceCents: number; endedAt: string };
 
+/**
+ * Private personal details given at sign-up (mirrors public.personal_details: only the member reads them).
+ * The password is never part of it: it goes to Supabase Auth and is never stored on the device.
+ */
+export type PersonalDetails = { lastName: string; email: string; birthDate: string; phone: string };
+
 export type OwnerProfile = {
   id: string;
   firstName: string;

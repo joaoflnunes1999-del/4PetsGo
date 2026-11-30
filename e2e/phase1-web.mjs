@@ -627,8 +627,27 @@ try {
   await step('sitter onboarding: floor validation + dynamic home section', async () => {
     await id('welcome-start').click();
     await id('role-sitter').click();
+    // Personal information: username suggested from the first name, editable when free (any case).
     await id('sitter-firstname').fill('Alex');
-    await id('sitter-age').fill('29');
+    await id('sitter-lastname').fill('Martin');
+    const suggested = await id('sitter-handle').inputValue();
+    if (!/^Alex\d{2}$/.test(suggested)) throw new Error(`username should be suggested from the first name, got "${suggested}"`);
+    await id('sitter-handle').fill('ines41');
+    await page.getByText('Ce nom d’utilisateur est déjà pris.').waitFor();
+    await id('sitter-handle').fill('Alex2026');
+    await page.getByText(/Ce nom d’utilisateur est disponible/).waitFor();
+    await id('sitter-email').fill('alex@exemple.ch');
+    await id('sitter-birth').fill('15031997');
+    if ((await id('sitter-birth').inputValue()) !== '15/03/1997') throw new Error('the birth date gets its slashes by itself');
+    await id('sitter-dial').click();
+    await id('dial-CH').click();
+    await id('sitter-dial').getByText('+41').waitFor();
+    await id('sitter-phone').fill('079 123 45 67');
+    await id('sitter-password').fill('chien2026');
+    await id('sitter-password-confirm').fill('chien2027');
+    await page.getByText('Les mots de passe ne correspondent pas').waitFor();
+    await id('sitter-password-confirm').fill('chien2026');
+    await shot('sitter-personal');
     await id('city-geneve').click();
     await id('svc-boarding').click();
     await page.getByText('My Home & Environment').waitFor();
@@ -642,6 +661,7 @@ try {
     await page.getByText('Aucune demande pour l’instant').waitFor();
     await page.getByRole('tab', { name: /Profil/ }).click();
     await page.getByText('Niveau 1 · Beginner').waitFor();
+    await id('profile-name').getByText('Alex2026').waitFor(); // the username chosen at sign-up
     if (await page.getByText(/commission/i).count()) throw new Error('commission must not be shown on the profile tab');
     await shot('sitter-profile-tab');
     await id('levels-info').click();

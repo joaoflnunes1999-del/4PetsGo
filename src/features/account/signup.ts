@@ -1,0 +1,113 @@
+/**
+ * Sign-up rules for personal details (Pet Sitter profile, founder's request of 01/12/2026). Pure and tested;
+ * the server applies the same rules (supabase/migrations/20261202090000_signup_details.sql).
+ */
+
+// ---------------------------------------------------------------------------
+// Birth date: typed as digits only, slashes appear by themselves ("15031990" → "15/03/1990").
+// ---------------------------------------------------------------------------
+
+export function formatBirthInput(raw: string): string {
+  const d = raw.replace(/\D/g, '').slice(0, 8);
+  if (d.length <= 2) return d;
+  if (d.length <= 4) return `${d.slice(0, 2)}/${d.slice(2)}`;
+  return `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}`;
+}
+
+/** "15/03/1990" → "1990-03-15" when the date exists and is in the past. */
+export function parseBirthDate(text: string, now = new Date()): string | undefined {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim());
+  if (!m) return undefined;
+  const iso = `${m[3]}-${m[2]}-${m[1]}`;
+  const date = new Date(`${iso}T12:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== iso || date.getTime() > now.getTime()) return undefined;
+  return iso;
+}
+
+export function ageOn(isoBirth: string, now = new Date()): number {
+  const [y, m, d] = isoBirth.split('-').map(Number);
+  let age = now.getFullYear() - y;
+  if (now.getMonth() + 1 < m || (now.getMonth() + 1 === m && now.getDate() < d)) age--;
+  return age;
+}
+
+export const MIN_SITTER_AGE = 18;
+
+/** Error for the birth date field, or undefined when it is fine (or still being typed). */
+export function birthDateError(text: string, now = new Date()): string | undefined {
+  if (text.replace(/\D/g, '').length < 8) return undefined;
+  const iso = parseBirthDate(text, now);
+  if (!iso) return 'Date invalide';
+  const age = ageOn(iso, now);
+  if (age < MIN_SITTER_AGE) return 'Vous devez avoir au moins 18 ans';
+  if (age > 110) return 'Date invalide';
+  return undefined;
+}
+
+// ---------------------------------------------------------------------------
+// Phone: international dialling code + national number, stored in E.164 ("+33612345678").
+// ---------------------------------------------------------------------------
+
+export type DialCode = { iso: string; dial: string; country: string; lengths: readonly number[] };
+
+/** Countries served first (France, Switzerland, Liechtenstein), then neighbours and Portugal. */
+export const DIAL_CODES: readonly DialCode[] = [
+  { iso: 'FR', dial: '+33', country: 'France', lengths: [9] },
+  { iso: 'CH', dial: '+41', country: 'Suisse', lengths: [9] },
+  { iso: 'LI', dial: '+423', country: 'Liechtenstein', lengths: [7] },
+  { iso: 'BE', dial: '+32', country: 'Belgique', lengths: [8, 9] },
+  { iso: 'LU', dial: '+352', country: 'Luxembourg', lengths: [6, 7, 8, 9] },
+  { iso: 'MC', dial: '+377', country: 'Monaco', lengths: [8, 9] },
+  { iso: 'DE', dial: '+49', country: 'Allemagne', lengths: [10, 11] },
+  { iso: 'IT', dial: '+39', country: 'Italie', lengths: [9, 10] },
+  { iso: 'ES', dial: '+34', country: 'Espagne', lengths: [9] },
+  { iso: 'PT', dial: '+351', country: 'Portugal', lengths: [9] },
+  { iso: 'GB', dial: '+44', country: 'Royaume-Uni', lengths: [10] },
+];
+
+export const dialFor = (iso: string): DialCode => DIAL_CODES.find((c) => c.iso === iso) ?? DIAL_CODES[0];
+
+/** National number as typed ("06 12 34 56 78") → E.164, or undefined when its length does not fit the country. */
+export function toE164(code: DialCode, typed: string): string | undefined {
+  let digits = typed.replace(/\D/g, '');
+  // The national trunk "0" is dropped, except in Italy where it is part of the number.
+  if (code.iso !== 'IT' && digits.startsWith('0')) digits = digits.slice(1);
+  return code.lengths.includes(digits.length) ? `${code.dial}${digits}` : undefined;
+}
+
+// ---------------------------------------------------------------------------
+// Password: at least 8 characters, a letter and a digit; the confirmation must match.
+// ---------------------------------------------------------------------------
+
+export function passwordError(pw: string): string | undefined {
+  if (!pw) return undefined;
+  if (pw.length < 8 || !/\p{L}/u.test(pw) || !/\d/.test(pw)) return 'Au moins 8 caractères, dont une lettre et un chiffre';
+  return undefined;
+}
+
+// ---------------------------------------------------------------------------
+// Username: suggested from the first name, editable at sign-up if the name is free (whatever the case).
+// ---------------------------------------------------------------------------
+
+export const HANDLE_RE = /^[A-Za-z][A-Za-z0-9]{2,23}$/;
+
+export type HandleStatus = 'empty' | 'invalid' | 'taken' | 'free';
+
+export function handleStatus(input: string, taken: Iterable<string>): HandleStatus {
+  const h = input.trim().replace(/^@/, '');
+  if (!h) return 'empty';
+  if (!HANDLE_RE.test(h)) return 'invalid';
+  const used = new Set([...taken].map((x) => x.replace(/^@/, '').toLowerCase()));
+  return used.has(h.toLowerCase()) ? 'taken' : 'free';
+}
+
+/** Small seeded generator, so the suggested username stays the same while the first name is typed. */
+export function seededRandom(seed: number): () => number {
+  let a = Math.floor(seed * 2 ** 31) || 1;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
