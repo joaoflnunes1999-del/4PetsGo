@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Button, Icon, Tappable, Text } from '@/components/ui';
@@ -37,6 +38,10 @@ export function SitterMapCard({ sitter, distanceKm, service, averageCents, curre
               {getCity(sitter.cityId).name} · {formatDistance(distanceKm)}
             </Text>
           </View>
+          {/* Every sitter shows their level and Paw Points in search (founder's request, 01/12/2026). */}
+          <View testID="map-card-level">
+            <LevelBadge pawPoints={sitter.pawPoints} />
+          </View>
         </View>
         <Tappable
           accessibilityRole="button"
@@ -54,7 +59,7 @@ export function SitterMapCard({ sitter, distanceKm, service, averageCents, curre
             {formatMoney(averageCents, currency)} / {PRICE_UNIT[service]}
           </Text>
           <Text variant="caption" color="textMuted">
-            Prix moyen de ses dernières gardes pour ce type d’animal
+            Prix moyen
           </Text>
         </View>
       ) : (

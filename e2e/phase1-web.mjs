@@ -207,6 +207,9 @@ try {
     await id('pin-sitter-ines').click();
     await id('map-card').getByText('Inès').waitFor();
     await id('map-card-price').getByText(/€ \/ nuit/).waitFor(); // average of her latest stays for the same animal type
+    await id('map-card-price').getByText('Prix moyen', { exact: true }).waitFor();
+    await id('map-card-level').getByText('Expert').waitFor(); // level and Paw Points on every sitter in search
+    await id('map-card-level').getByText('1 720').waitFor();
     await shot('map-card');
     await id('search-view-list').click();
     await page.getByText(/Pet Sitters? disponibles? près de Paris/).waitFor();
