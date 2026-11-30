@@ -6,6 +6,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type {
   BookingRequest,
   OfferParty,
+  OwnerLocation,
   OwnerProfile,
   PetPhoto,
   PetProfile,
@@ -54,6 +55,8 @@ type Actions = {
   /** Phase 1 demo only (dev builds): Owner Club purchase arrives with Superwall in phase 3. */
   setOwnerClubDemo: (value: boolean) => void;
   toggleFavoriteSitter: (sitterId: string) => void;
+  /** Owner's search position (GPS or typed address); the city follows so country and currency stay right. */
+  setOwnerLocation: (location: OwnerLocation, cityId: string) => void;
   addPet: (pet: Omit<PetProfile, 'id' | 'ownerId' | 'createdAt'>) => string;
   updatePet: (id: string, patch: Partial<PetProfile>) => void;
   deletePet: (id: string) => void;
@@ -128,6 +131,8 @@ export const useAppStore = create<State & Actions>()(
       updateMySitter: (patch) => set((s) => (s.mySitter ? { mySitter: { ...s.mySitter, ...patch } } : s)),
 
       setOwnerClubDemo: (value) => set((s) => (s.owner ? { owner: { ...s.owner, ownerClub: value } } : s)),
+
+      setOwnerLocation: (location, cityId) => set((s) => (s.owner ? { owner: { ...s.owner, location, cityId } } : s)),
 
       toggleFavoriteSitter: (sitterId) =>
         set((s) => ({

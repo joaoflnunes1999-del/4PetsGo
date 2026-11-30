@@ -103,6 +103,8 @@ export type SitterProfile = {
   firstName: string;
   /** Username without "@", e.g. "ines41": searchable from the home screen. */
   handle: string;
+  /** Most recent completed stays (newest first), for the average price shown on the map. */
+  recentStays?: StayRecord[];
   /** Age in years (shown on the public profile). */
   age: number;
   photoUri?: string;
@@ -127,6 +129,12 @@ export type SitterProfile = {
   joinedAt: string;
 };
 
+/** Where the owner searches from: device position (GPS) or the address they typed. Never shown publicly. */
+export type OwnerLocation = GeoPoint & { source: 'gps' | 'address'; label: string };
+
+/** A finished stay, used for the sitter's average price per animal type (map card). */
+export type StayRecord = { service: ServiceType; size: SizeCategory; unitPriceCents: number; endedAt: string };
+
 export type OwnerProfile = {
   id: string;
   firstName: string;
@@ -134,6 +142,7 @@ export type OwnerProfile = {
   handle: string;
   cityId: string;
   ownerClub: boolean;
+  location?: OwnerLocation;
 };
 
 export type OfferParty = 'owner' | 'sitter';

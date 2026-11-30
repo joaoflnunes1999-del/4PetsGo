@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, layout, radius, spacing } from '@/theme';
@@ -23,7 +23,10 @@ export function Sheet({ visible, onClose, title, children }: Props) {
             {title}
           </Text>
         ) : null}
-        {children}
+        {/* Long sheets (forms, city lists) scroll instead of overflowing the screen. */}
+        <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bounces={false}>
+          {children}
+        </ScrollView>
       </View>
     </Modal>
   );
@@ -83,8 +86,11 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     width: '100%',
     maxWidth: layout.maxContentWidth + 40,
+    maxHeight: '90%',
     alignSelf: 'center',
   },
+  scroll: { flexGrow: 0 },
+  content: { gap: spacing.md },
   handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border },
   title: { marginBottom: spacing.xs },
   actions: { gap: spacing.xs },

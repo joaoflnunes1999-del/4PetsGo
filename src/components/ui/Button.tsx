@@ -7,7 +7,7 @@ import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger' | 'warm';
 
 type Props = {
   label: string;
@@ -29,6 +29,8 @@ const styleByVariant: Record<Variant, { bg: string; bgPressed: string; fg: keyof
   secondary: { bg: colors.surfaceMuted, bgPressed: colors.border, fg: 'text' },
   ghost: { bg: 'transparent', bgPressed: colors.surfaceMuted, fg: 'primary' },
   danger: { bg: colors.dangerSoft, bgPressed: colors.dangerSoft, fg: 'danger' },
+  /** Terracotta, from the founder's mock-ups (home and search map). */
+  warm: { bg: colors.mapAction, bgPressed: colors.mapAction, fg: 'textInverse' },
 };
 
 export function Button({

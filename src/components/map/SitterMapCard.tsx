@@ -1,0 +1,76 @@
+import { StyleSheet, View } from 'react-native';
+
+import { Rating } from '@/components/sitters/Rating';
+import { SitterAvatar } from '@/components/sitters/SitterAvatar';
+import { Button, Icon, Tappable, Text } from '@/components/ui';
+import type { Currency, ServiceType, SitterProfile } from '@/domain/types';
+import { formatMoney } from '@/features/pricing/pricing';
+import { PRICE_UNIT } from '@/features/sitters/averagePrice';
+import { getCity } from '@/features/sitters/cities';
+import { formatDistance } from '@/features/sitters/geo';
+import { colors, radius, shadow, spacing } from '@/theme';
+
+type Props = {
+  sitter: SitterProfile;
+  distanceKm: number;
+  service: ServiceType;
+  /** Average of the sitter's latest stays for the same animal type (cents), if any. */
+  averageCents?: number;
+  currency: Currency;
+  favorite: boolean;
+  onToggleFavorite: () => void;
+  onOpen: () => void;
+};
+
+/** Bottom card shown when a pin is tapped (founder's mock-up of 30/11/2026). */
+export function SitterMapCard({ sitter, distanceKm, service, averageCents, currency, favorite, onToggleFavorite, onOpen }: Props) {
+  return (
+    <View style={styles.card} testID="map-card">
+      <View style={styles.row}>
+        <SitterAvatar sitter={sitter} size={72} />
+        <View style={styles.flex}>
+          <Text variant="displayS">{sitter.firstName}</Text>
+          <Rating sitter={sitter} />
+          <View style={styles.place}>
+            <Icon name="map-pin" size={14} color="textMuted" />
+            <Text variant="caption" color="textMuted">
+              {getCity(sitter.cityId).name} · {formatDistance(distanceKm)}
+            </Text>
+          </View>
+        </View>
+        <Tappable
+          accessibilityRole="button"
+          accessibilityLabel={favorite ? `Retirer ${sitter.firstName} des favoris` : `Ajouter ${sitter.firstName} aux favoris`}
+          accessibilityState={{ selected: favorite }}
+          onPress={onToggleFavorite}
+          style={styles.heart}
+          testID="map-card-favorite">
+          <Icon name={favorite ? 'mci:heart' : 'mci:heart-outline'} size={26} color={colors.favorite} />
+        </Tappable>
+      </View>
+      {averageCents != null ? (
+        <View testID="map-card-price">
+          <Text variant="title">
+            {formatMoney(averageCents, currency)} / {PRICE_UNIT[service]}
+          </Text>
+          <Text variant="caption" color="textMuted">
+            Prix moyen de ses dernières gardes pour ce type d’animal
+          </Text>
+        </View>
+      ) : (
+        <Text variant="caption" color="textMuted" testID="map-card-price">
+          Pas encore de garde pour ce type d’animal : prix à négocier dans la demande.
+        </Text>
+      )}
+      <Button label="Voir le profil" variant="warm" onPress={onOpen} testID="map-card-open" />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md, ...shadow.floating },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  flex: { flex: 1, gap: spacing.xxs },
+  place: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  heart: { alignSelf: 'flex-start', padding: spacing.xxs },
+});

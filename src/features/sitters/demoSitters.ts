@@ -1,4 +1,4 @@
-import type { HomeDetails, SitterProfile, SizeCategory } from '@/domain/types';
+import type { HomeDetails, SitterProfile, SitterService, SizeCategory, StayRecord } from '@/domain/types';
 import { MIN_DAILY_PRICE } from '@/features/pricing/config';
 
 import { getCity } from './cities';
@@ -20,6 +20,29 @@ function rates(cityId: string, markup: number, sizes: SizeCategory[] = ALL_SIZES
 function near(cityId: string, dLatKm: number, dLngKm: number) {
   const c = getCity(cityId);
   return { lat: c.lat + dLatKm * 0.009, lng: c.lng + dLngKm * 0.013 };
+}
+
+/**
+ * Deterministic demo history: for each service and accepted size, `completedMissions`-based count of past
+ * stays (max 6) priced around the sitter's own rate (−5 % … +15 %), one every ~9 days back from 15/11/2026.
+ */
+function demoStays(services: SitterService[], missions: number, seed: number): StayRecord[] {
+  const out: StayRecord[] = [];
+  const count = Math.min(6, missions);
+  services.forEach((svc, si) => {
+    const units: [SizeCategory, number][] =
+      svc.type === 'dogWalking'
+        ? (['dogSmall', 'dogMedium', 'dogLarge', 'dogXL'] as SizeCategory[]).map((z) => [z, svc.walkPrice ?? 0])
+        : (Object.entries(svc.dailyRates ?? {}) as [SizeCategory, number][]);
+    units.forEach(([size, base], zi) => {
+      for (let k = 0; k < count; k++) {
+        const wobble = ((seed * 7 + si * 5 + zi * 3 + k * 11) % 21) / 100 - 0.05; // −5 % … +15 %
+        const day = new Date(Date.UTC(2026, 10, 15) - (k * 9 + zi + si) * 86_400_000);
+        out.push({ service: svc.type, size, unitPriceCents: Math.round((base * (1 + wobble)) / 10) * 10, endedAt: day.toISOString().slice(0, 10) });
+      }
+    });
+  });
+  return out;
 }
 
 const apartment = (m2: number, extra: Partial<HomeDetails> = {}): HomeDetails => ({
@@ -322,5 +345,6 @@ export const DEMO_SITTERS: SitterProfile[] = seeds.map(({ offset, ...s }, i) => 
   avatarSeed: i,
   // Stable demo usernames: first name + age (e.g. "ines41").
   handle: ownerHandle(s.firstName, s.age),
+  recentStays: demoStays(s.services, s.completedMissions, i),
   location: near(s.cityId, offset[0], offset[1]),
 }));

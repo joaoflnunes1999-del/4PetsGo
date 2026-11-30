@@ -47,7 +47,13 @@
       ],
       "expo-font",
       "expo-apple-authentication",
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "4PetsGo utilise votre position pour afficher les Pet Sitters autour de vous. Elle n’est jamais partagée ni affichée publiquement."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

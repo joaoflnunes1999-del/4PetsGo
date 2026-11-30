@@ -102,6 +102,17 @@ export const colors = {
   homeBanner: palette.leaf,
   homeBannerAccent: palette.leafSoft,
   tabActive: palette.terracotta,
+  /** Search map (founder's mock-up): forest pins, terracotta selected pin and "Voir le profil". */
+  mapPin: palette.green[700],
+  mapPinSelected: palette.terracotta,
+  mapAction: palette.terracotta,
+  /** Schematic web map: land, blocks and roads. */
+  mapLand: '#EFEBE3',
+  mapBlock: '#E5E0D6',
+  mapRoad: '#FFFFFF',
+  mapPark: '#D9E6CF',
+  mapWater: '#BFD9EA',
+  meDot: '#2F80ED',
   favorite: palette.terracotta,
   /** Chat (WhatsApp-like) */
   chatBackground: palette.chat.wallpaper,

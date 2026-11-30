@@ -159,6 +159,19 @@ try {
   });
   await step('search: ranked eligible sitters for a 28 kg dog in Paris', async () => {
     await id('created-search').click();
+    // Map first: blurred until the owner gives a position or an address.
+    await id('map-gate').waitFor();
+    await shot('map-gate');
+    await id('map-add-address').click();
+    await id('location-street').fill('12 rue des Lilas');
+    await id('location-save').click();
+    await id('map-gate').waitFor({ state: 'detached' });
+    await id('search-location').getByText('12 rue des Lilas, Paris').waitFor();
+    await id('pin-sitter-ines').click();
+    await id('map-card').getByText('Inès').waitFor();
+    await id('map-card-price').getByText(/€ \/ nuit/).waitFor(); // average of her latest stays for the same animal type
+    await shot('map-card');
+    await id('search-view-list').click();
     await page.getByText(/Pet Sitters? disponibles? près de Paris/).waitFor();
     for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Augmenter Nombre de jours' }).click(); // 7-day stay
     await id('sitter-card-sitter-ines').waitFor();

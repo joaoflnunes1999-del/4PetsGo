@@ -1,17 +1,27 @@
+import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
+import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { LocationSheet } from '@/components/map/LocationSheet';
+import { SitterMap } from '@/components/map/SitterMap';
+import { SitterMapCard } from '@/components/map/SitterMapCard';
 import { SitterCard } from '@/components/sitters/SitterCard';
-import { Button, Chip, EmptyState, Screen, Stepper, Text } from '@/components/ui';
+import { Button, Chip, EmptyState, Icon, Screen, Sheet, Stepper, Tappable, Text } from '@/components/ui';
 import type { ServiceType } from '@/domain/types';
 import { petSizes } from '@/features/booking/requestPricing';
+import { currencyFor } from '@/features/pricing/pricing';
+import { averageRecentPrice } from '@/features/sitters/averagePrice';
 import { getCity } from '@/features/sitters/cities';
+import { formatDistance } from '@/features/sitters/geo';
 import { datesCovered, rankSitters } from '@/features/sitters/ranking';
 import { formatDay, nextDays } from '@/lib/dates';
+import { deviceCountry } from '@/lib/deviceRegion';
+import { locateWithGps } from '@/lib/ownerLocation';
 import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { spacing } from '@/theme';
-import { deviceCountry } from '@/lib/deviceRegion';
+import { colors, layout, radius, shadow, spacing } from '@/theme';
 
 const SERVICE_TABS = [
   { value: 'boarding', label: 'Garde', icon: 'home' },
@@ -25,11 +35,24 @@ const SERVICE_HINT: Record<ServiceType, string> = {
   dogWalking: 'Promenades : frais de déplacement calculés automatiquement, prix négociable.',
 };
 
+/**
+ * Search: a map of nearby Pet Sitters by default (founder's mock-up of 30/11/2026), or the ranked list
+ * used to send one request to several sitters. The map needs the owner's position (GPS) or address;
+ * until then it is blurred behind a prompt.
+ */
 export default function SearchTab() {
+  const insets = useSafeAreaInsets();
   const owner = useAppStore((s) => s.owner);
   const pets = useAppStore((s) => s.pets);
   const mySitter = useAppStore((s) => s.mySitter);
+  const favorites = useAppStore((s) => s.favoriteSitterIds);
   const { service, petIds, startDate, days, selectedSitterIds, set, toggleSitter } = useSearchStore();
+  const [view, setView] = useState<'map' | 'list'>('map');
+  const [selectedId, setSelectedId] = useState<string>();
+  const [locationOpen, setLocationOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [gpsBusy, setGpsBusy] = useState(false);
+  const [gpsError, setGpsError] = useState<string>();
   const days30 = nextDays(30);
 
   const eligiblePets = pets.filter((p) => service !== 'dogWalking' || p.species === 'dog');
@@ -38,17 +61,18 @@ export default function SearchTab() {
   const chosen = pets.filter((p) => effectiveIds.includes(p.id));
   const city = owner ? getCity(owner.cityId) : undefined;
   const country = city?.country ?? deviceCountry();
+  const origin = owner?.location ?? city;
 
   // React Compiler memoizes this computation.
   const results =
-    !city || chosen.length === 0
+    !origin || chosen.length === 0
       ? []
       : rankSitters(allSitters(mySitter), {
           service,
           species: [...new Set(chosen.map((p) => p.species))],
           sizes: petSizes(chosen),
           dates: datesCovered(startDate, days),
-          origin: city,
+          origin,
         }).filter((r) => getCity(r.sitter.cityId).country === country);
 
   if (pets.length === 0) {
@@ -65,38 +89,31 @@ export default function SearchTab() {
     const next = effectiveIds.includes(id) ? effectiveIds.filter((x) => x !== id) : [...effectiveIds, id];
     if (next.length) set({ petIds: next });
   };
+  const openProfile = (id: string) => {
+    useSearchStore.setState({ petIds: effectiveIds });
+    router.push({ pathname: '/sitter/[id]', params: { id } });
+  };
 
-  return (
-    <Screen
-      hero={{ title: 'Rechercher' }}
-      footer={
-        selectedSitterIds.length ? (
-          <Button
-            testID="send-request"
-            label={`Envoyer ma demande à ${selectedSitterIds.length} Pet Sitter${selectedSitterIds.length > 1 ? 's' : ''}`}
-            onPress={() => {
-              useSearchStore.setState({ petIds: effectiveIds });
-              router.push('/request/new');
-            }}
-          />
-        ) : undefined
-      }>
-      <View style={styles.serviceRow}>
-        {SERVICE_TABS.map((t) => (
-          <Chip
-            key={t.value}
-            label={t.label}
-            icon={t.icon}
-            selected={service === t.value}
-            onPress={() => set({ service: t.value })}
-            testID={`search-service-${t.value}`}
-          />
-        ))}
-      </View>
-      <Text variant="caption" color="textMuted">
-        {SERVICE_HINT[service]}
-      </Text>
+  const serviceChips = (
+    <View style={styles.serviceRow}>
+      {SERVICE_TABS.map((t) => (
+        <Chip
+          key={t.value}
+          label={t.label}
+          icon={t.icon}
+          selected={service === t.value}
+          onPress={() => {
+            set({ service: t.value });
+            setSelectedId(undefined);
+          }}
+          testID={`search-service-${t.value}`}
+        />
+      ))}
+    </View>
+  );
 
+  const criteria = (
+    <>
       <View style={styles.block}>
         <Text variant="label" color="textMuted">
           Pour
@@ -119,7 +136,6 @@ export default function SearchTab() {
           </Text>
         ) : null}
       </View>
-
       <View style={styles.block}>
         <Text variant="label" color="textMuted">
           À partir du
@@ -137,39 +153,203 @@ export default function SearchTab() {
         min={1}
         max={30}
       />
+    </>
+  );
 
-      <Text variant="title" style={styles.resultsTitle}>
-        {results.length} Pet Sitter{results.length > 1 ? 's' : ''} disponible{results.length > 1 ? 's' : ''} près de {city?.name}
-      </Text>
-      {results.length > 0 ? (
+  const sheets = (
+    <>
+      <LocationSheet visible={locationOpen} onClose={() => setLocationOpen(false)} />
+      <Sheet visible={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filtres">
+        {criteria}
+        <Button label={`Voir ${results.length} Pet Sitter${results.length > 1 ? 's' : ''}`} onPress={() => setFiltersOpen(false)} testID="filters-apply" />
+      </Sheet>
+    </>
+  );
+
+  if (view === 'list') {
+    return (
+      <Screen
+        hero={{
+          title: 'Rechercher',
+          right: (
+            <Tappable accessibilityRole="button" onPress={() => setView('map')} style={styles.viewToggle} testID="search-view-map">
+              <Icon name="map" size={18} />
+              <Text variant="label">Carte</Text>
+            </Tappable>
+          ),
+        }}
+        footer={
+          selectedSitterIds.length ? (
+            <Button
+              testID="send-request"
+              label={`Envoyer ma demande à ${selectedSitterIds.length} Pet Sitter${selectedSitterIds.length > 1 ? 's' : ''}`}
+              onPress={() => {
+                useSearchStore.setState({ petIds: effectiveIds });
+                router.push('/request/new');
+              }}
+            />
+          ) : undefined
+        }>
+        {serviceChips}
         <Text variant="caption" color="textMuted">
-          Sélectionnez un ou plusieurs profils pour envoyer une seule demande.
+          {SERVICE_HINT[service]}
         </Text>
-      ) : (
-        <EmptyState icon="calendar" title="Personne pour ces critères" body="Essayez d’autres dates, un autre service ou une durée plus courte." />
-      )}
-      {results.map((r) => (
-        <SitterCard
-          key={r.sitter.id}
-          sitter={r.sitter}
-          distanceKm={r.distanceKm}
-          boosted={r.boosted}
-          selected={selectedSitterIds.includes(r.sitter.id)}
-          onToggle={() => toggleSitter(r.sitter.id)}
-          onPress={() => {
-            useSearchStore.setState({ petIds: effectiveIds });
-            router.push({ pathname: '/sitter/[id]', params: { id: r.sitter.id } });
-          }}
+        {criteria}
+        <Text variant="title" style={styles.resultsTitle}>
+          {results.length} Pet Sitter{results.length > 1 ? 's' : ''} disponible{results.length > 1 ? 's' : ''} près de {city?.name}
+        </Text>
+        {results.length > 0 ? (
+          <Text variant="caption" color="textMuted">
+            Sélectionnez un ou plusieurs profils pour envoyer une seule demande.
+          </Text>
+        ) : (
+          <EmptyState icon="calendar" title="Personne pour ces critères" body="Essayez d’autres dates, un autre service ou une durée plus courte." />
+        )}
+        {results.map((r) => (
+          <SitterCard
+            key={r.sitter.id}
+            sitter={r.sitter}
+            distanceKm={r.distanceKm}
+            boosted={r.boosted}
+            selected={selectedSitterIds.includes(r.sitter.id)}
+            onToggle={() => toggleSitter(r.sitter.id)}
+            onPress={() => openProfile(r.sitter.id)}
+          />
+        ))}
+        {sheets}
+      </Screen>
+    );
+  }
+
+  const located = !!owner?.location;
+  const selected = results.find((r) => r.sitter.id === selectedId);
+  const size = petSizes(chosen)[0];
+
+  return (
+    <View style={styles.mapRoot}>
+      {origin ? (
+        <SitterMap
+          me={owner?.location}
+          center={origin}
+          centerLabel={city?.name ?? ''}
+          pins={results.map((r) => ({ id: r.sitter.id, location: r.sitter.location, label: `${r.sitter.firstName}, ${formatDistance(r.distanceKm)}` }))}
+          selectedId={selectedId}
+          onSelect={setSelectedId}
         />
-      ))}
-    </Screen>
+      ) : null}
+
+      {!located ? (
+        <>
+          <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
+          <View style={styles.gate} testID="map-gate">
+            <View style={styles.gateCard}>
+              <View style={styles.gateIcon}>
+                <Icon name="map-pin" size={24} color="primary" />
+              </View>
+              <Text variant="title" align="center">
+                Où cherchez-vous ?
+              </Text>
+              <Text variant="callout" color="textMuted" align="center">
+                Autorisez la géolocalisation ou ajoutez votre adresse pour voir les Pet Sitters autour de vous.
+              </Text>
+              {gpsError ? (
+                <Text variant="caption" color="danger" align="center" testID="map-gate-error">
+                  {gpsError}
+                </Text>
+              ) : null}
+              <Button
+                label="Autoriser la géolocalisation"
+                icon="navigation"
+                loading={gpsBusy}
+                onPress={async () => {
+                  setGpsBusy(true);
+                  setGpsError(undefined);
+                  const r = await locateWithGps();
+                  setGpsBusy(false);
+                  if (r.ok) useAppStore.getState().setOwnerLocation(r.location, r.cityId);
+                  else setGpsError(r.error);
+                }}
+                testID="map-allow-location"
+              />
+              <Button label="Ajouter mon adresse" variant="secondary" onPress={() => setLocationOpen(true)} testID="map-add-address" />
+            </View>
+          </View>
+        </>
+      ) : null}
+
+      <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]} pointerEvents="box-none">
+        <View style={styles.topRow}>
+          <Tappable accessibilityRole="button" accessibilityLabel="Changer de lieu de recherche" onPress={() => setLocationOpen(true)} style={styles.searchPill} testID="search-location">
+            <Icon name="search" size={18} color="textSubtle" />
+            <Text variant="body" color={located ? 'text' : 'textSubtle'} numberOfLines={1} style={styles.flex}>
+              {owner?.location?.label ?? 'Où chercher ?'}
+            </Text>
+            <Icon name="navigation" size={16} color="textSubtle" />
+          </Tappable>
+          <Tappable accessibilityRole="button" accessibilityLabel="Filtres" onPress={() => setFiltersOpen(true)} style={styles.roundButton} testID="search-filters">
+            <Icon name="sliders" size={20} />
+          </Tappable>
+          <Tappable accessibilityRole="button" accessibilityLabel="Afficher la liste" onPress={() => setView('list')} style={styles.roundButton} testID="search-view-list">
+            <Icon name="list" size={20} />
+          </Tappable>
+        </View>
+        {serviceChips}
+      </View>
+
+      {selected && located ? (
+        <View style={styles.bottom} pointerEvents="box-none">
+          <SitterMapCard
+            sitter={selected.sitter}
+            distanceKm={selected.distanceKm}
+            service={service}
+            averageCents={size ? averageRecentPrice(selected.sitter, service, size) : undefined}
+            currency={currencyFor(country)}
+            favorite={favorites.includes(selected.sitter.id)}
+            onToggleFavorite={() => useAppStore.getState().toggleFavoriteSitter(selected.sitter.id)}
+            onOpen={() => openProfile(selected.sitter.id)}
+          />
+        </View>
+      ) : null}
+      {sheets}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  flex: { flex: 1 },
   block: { gap: spacing.sm },
   serviceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   dateRow: { flexDirection: 'row', gap: spacing.sm },
   resultsTitle: { marginTop: spacing.md },
+  viewToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted },
+  mapRoot: { flex: 1, backgroundColor: colors.mapLand },
+  top: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: layout.screenPadding, gap: spacing.md },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  searchPill: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 48,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    ...shadow.floating,
+    shadowOpacity: 0.08,
+  },
+  roundButton: {
+    width: 48,
+    height: 48,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    ...shadow.floating,
+    shadowOpacity: 0.08,
+  },
+  gate: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', paddingHorizontal: layout.screenPadding },
+  gateCard: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.xl, gap: spacing.md, ...shadow.floating },
+  gateIcon: { alignSelf: 'center', width: 52, height: 52, borderRadius: radius.pill, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  bottom: { position: 'absolute', left: layout.screenPadding, right: layout.screenPadding, bottom: spacing.lg },
 });
