@@ -5,16 +5,16 @@ import { StyleSheet, View } from 'react-native';
 
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { BreedImage } from '@/components/pets/BreedImage';
-import { Button, Card, Chip, Icon, Input, Screen, SegmentedTabs, Text, Tappable } from '@/components/ui';
+import { Button, Chip, Icon, Input, Screen, Sheet, Text, Tappable } from '@/components/ui';
 import type { Sex, Species } from '@/domain/types';
-import { parseFrenchDate } from '@/features/pets/age';
 import { getBreed, searchBreeds } from '@/features/pets/breeds';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, motion, radius, spacing } from '@/theme';
 
 const SPECIES_PHOTO = { dog: require('@/assets/images/welcome/beagle.jpg'), cat: require('@/assets/images/welcome/cat.jpg') } as const;
 
-type Step = 'species' | 'breed' | 'details';
+/** Founder's request (04/12/2026): no separate breed page; the breed is asked on « Parlez-nous de lui ». */
+type Step = 'species' | 'details';
 
 /**
  * During sign-up (step 3 of 3), the pet steps use the sign-up frame (sage ground, progress, white panel);
@@ -58,32 +58,29 @@ export default function NewPet() {
   const [query, setQuery] = useState('');
   const [breedId, setBreedId] = useState<string>();
   const [name, setName] = useState('');
-  const [ageMode, setAgeMode] = useState<'birth' | 'estimate'>('birth');
-  const [birth, setBirth] = useState('');
-  const [estimate, setEstimate] = useState('');
+  const [breedOpen, setBreedOpen] = useState(false);
+  // Only the age (founder's request, 04/12/2026): no birth date to look up.
+  const [age, setAge] = useState('');
   const [sex, setSex] = useState<Sex>();
   const [weight, setWeight] = useState('');
 
   const breeds = useMemo(() => searchBreeds(species, query), [species, query]);
-  const birthIso = birth ? parseFrenchDate(birth) : undefined;
   const weightKg = weight ? Number(weight.replace(',', '.')) : undefined;
-  const estimateYears = estimate ? Number(estimate.replace(',', '.')) : undefined;
+  const ageYears = age ? Number(age.replace(',', '.')) : undefined;
   const errors = {
-    birth: birth && !birthIso ? 'Format JJ/MM/AAAA, date passée' : undefined,
     weight: weight && (!Number.isFinite(weightKg) || weightKg! <= 0 || weightKg! > 120) ? 'Poids invalide' : undefined,
-    estimate: estimate && (!Number.isFinite(estimateYears) || estimateYears! < 0 || estimateYears! > 30) ? 'Âge invalide' : undefined,
+    age: age && (!Number.isFinite(ageYears) || ageYears! < 0 || ageYears! > 30) ? 'Âge invalide' : undefined,
   };
   // A dog's weight is mandatory (it drives the minimum price — never explained to owners, to avoid under-declaring).
   const weightMissing = species === 'dog' && !weight.trim();
-  const valid = name.trim().length >= 1 && !!breedId && !weightMissing && !errors.birth && !errors.weight && !errors.estimate;
+  const valid = name.trim().length >= 1 && !!breedId && !weightMissing && !errors.weight && !errors.age;
 
   const create = () => {
     const id = addPet({
       name: name.trim(),
       species,
       breedId: breedId!,
-      birthDate: ageMode === 'birth' ? birthIso : undefined,
-      estimatedAgeYears: ageMode === 'estimate' ? estimateYears : undefined,
+      estimatedAgeYears: ageYears,
       sex,
       weightKg,
       personality: { traits: [] },
@@ -122,7 +119,7 @@ export default function NewPet() {
                 setSpecies(sp);
                 setBreedId(undefined);
                 setQuery('');
-                setStep('breed');
+                setStep('details');
               }}
               style={({ pressed }) => [styles.speciesCard, pressed ? styles.pressed : null]}>
               {/* Happy real pets (same photos as the entry screen) rather than generic icons. */}
@@ -135,33 +132,74 @@ export default function NewPet() {
     );
   }
 
-  if (step === 'breed') {
-    return (
-      <Frame
-        onboarding={!!onboarding}
-        title="Quelle est sa race ?"
-        back={false}
-        onBack={() => setStep('species')}
-        footer={<Button label="Continuer" disabled={!breedId} onPress={() => setStep('details')} testID="breed-continue" />}>
-        {!onboarding ? (
-          <Tappable accessibilityRole="button" onPress={() => setStep('species')} style={styles.backLink}>
-            <Icon name="chevron-left" size={18} color="primary" />
-            <Text variant="callout" color="primary">
-              {species === 'dog' ? 'Chien' : 'Chat'}
-            </Text>
-          </Tappable>
-        ) : null}
+  return (
+    <Frame
+      onboarding={!!onboarding}
+      title="Parlez-nous de lui"
+      onBack={() => setStep('species')}
+      footer={<Button label="Créer son profil" disabled={!valid} onPress={create} testID="pet-create" />}>
+      {!onboarding ? (
+        <Tappable accessibilityRole="button" onPress={() => setStep('species')} style={styles.backLink}>
+          <Icon name="chevron-left" size={18} color="primary" />
+          <Text variant="callout" color="primary">
+            {species === 'dog' ? 'Chien' : 'Chat'}
+          </Text>
+        </Tappable>
+      ) : null}
+      <View style={styles.center}>
         {breedId ? (
-          <Card style={styles.preview}>
-            <BreedImage breedId={breedId} species={species} size={96} rounded={48} />
-            <View style={styles.flex}>
-              <Text variant="bodyStrong">{getBreed(breedId).name}</Text>
-              <Text variant="caption" color="textMuted">
-                Cette image sera sa photo de profil par défaut. Vous pourrez la remplacer à tout moment par une de vos photos.
-              </Text>
-            </View>
-          </Card>
+          <BreedImage breedId={breedId} species={species} size={120} rounded={60} />
+        ) : (
+          <Image source={SPECIES_PHOTO[species]} style={styles.speciesPhoto} contentFit="cover" transition={motion.imageFade} />
+        )}
+      </View>
+      <Input label="Nom" value={name} onChangeText={setName} placeholder="Ex. Pistache" autoCapitalize="words" testID="pet-name" />
+
+      <View style={styles.field}>
+        <Text variant="label" color="textMuted" style={styles.fieldLabel}>
+          Race
+        </Text>
+        <Tappable
+          accessibilityRole="button"
+          accessibilityLabel="Choisir sa race"
+          onPress={() => setBreedOpen(true)}
+          style={({ pressed }) => [styles.picker, pressed ? styles.pressed : null]}
+          testID="pet-breed">
+          {breedId ? (
+            <Text variant="body" style={styles.flex}>
+              {getBreed(breedId).name}
+            </Text>
+          ) : (
+            <Text variant="body" color="textSubtle" style={styles.flex}>
+              Choisir sa race
+            </Text>
+          )}
+          <Icon name="chevron-down" size={20} color="textMuted" />
+        </Tappable>
+        {breedId ? (
+          <Text variant="caption" color="textMuted" style={styles.fieldLabel}>
+            Cette image sera sa photo de profil par défaut. Vous pourrez la remplacer à tout moment par une de vos photos.
+          </Text>
         ) : null}
+      </View>
+
+      <Input label="Âge" value={age} onChangeText={setAge} placeholder="Ex. 4" keyboardType="decimal-pad" suffix="ans" error={errors.age} testID="pet-age" />
+      <Text variant="title">Sexe</Text>
+      <View style={styles.chips}>
+        <Chip label="Mâle" selected={sex === 'male'} onPress={() => setSex('male')} />
+        <Chip label="Femelle" selected={sex === 'female'} onPress={() => setSex('female')} />
+      </View>
+      <Input
+        label={species === 'dog' ? 'Poids (obligatoire)' : 'Poids'}
+        value={weight}
+        onChangeText={setWeight}
+        keyboardType="decimal-pad"
+        suffix="kg"
+        error={errors.weight}
+        testID="pet-weight"
+      />
+
+      <Sheet visible={breedOpen} onClose={() => setBreedOpen(false)} title="Quelle est sa race ?">
         <Input value={query} onChangeText={setQuery} placeholder="Rechercher une race" autoCorrect={false} testID="breed-search" />
         <View style={styles.list}>
           {breeds.map((b) => {
@@ -173,7 +211,10 @@ export default function NewPet() {
                 accessibilityRole="button"
                 accessibilityState={{ selected }}
                 accessibilityLabel={b.name}
-                onPress={() => setBreedId(b.id)}
+                onPress={() => {
+                  setBreedId(b.id);
+                  setBreedOpen(false);
+                }}
                 style={[styles.breedRow, selected ? styles.breedSelected : null]}>
                 <BreedImage breedId={b.id} species={species} size={44} rounded={22} />
                 <Text variant="body" style={styles.flex}>
@@ -189,56 +230,7 @@ export default function NewPet() {
             </Text>
           ) : null}
         </View>
-      </Frame>
-    );
-  }
-
-  return (
-    <Frame
-        onboarding={!!onboarding}
-      title={onboarding ? 'Parlez-nous de lui' : undefined}
-      onBack={() => setStep('breed')}
-      footer={<Button label="Créer son profil" disabled={!valid} onPress={create} testID="pet-create" />}>
-      {!onboarding ? (
-        <Tappable accessibilityRole="button" onPress={() => setStep('breed')} style={styles.backLink}>
-          <Icon name="chevron-left" size={18} color="primary" />
-          <Text variant="callout" color="primary">
-            {getBreed(breedId!).name}
-          </Text>
-        </Tappable>
-      ) : null}
-      <View style={styles.center}>
-        <BreedImage breedId={breedId!} species={species} size={140} rounded={70} />
-      </View>
-      <Input label="Nom" value={name} onChangeText={setName} placeholder="Ex. Pistache" autoCapitalize="words" testID="pet-name" />
-      <Text variant="title">Âge</Text>
-      <SegmentedTabs
-        options={[
-          { value: 'birth', label: 'Date de naissance' },
-          { value: 'estimate', label: 'Âge estimé' },
-        ]}
-        value={ageMode}
-        onChange={setAgeMode}
-      />
-      {ageMode === 'birth' ? (
-        <Input value={birth} onChangeText={setBirth} placeholder="JJ/MM/AAAA" keyboardType="numbers-and-punctuation" error={errors.birth} />
-      ) : (
-        <Input value={estimate} onChangeText={setEstimate} placeholder="Ex. 4" keyboardType="decimal-pad" suffix="ans" error={errors.estimate} />
-      )}
-      <Text variant="title">Sexe</Text>
-      <View style={styles.chips}>
-        <Chip label="Mâle" selected={sex === 'male'} onPress={() => setSex('male')} />
-        <Chip label="Femelle" selected={sex === 'female'} onPress={() => setSex('female')} />
-      </View>
-      <Input
-        label={species === 'dog' ? 'Poids (obligatoire)' : 'Poids'}
-        value={weight}
-        onChangeText={setWeight}
-        keyboardType="decimal-pad"
-        suffix="kg"
-        error={errors.weight}
-        testID="pet-weight"
-      />
+      </Sheet>
     </Frame>
   );
 }
@@ -258,7 +250,6 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.85 },
   backLink: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, paddingTop: spacing.md },
-  preview: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
   list: { gap: spacing.xs },
   breedRow: {
     flexDirection: 'row',
@@ -270,5 +261,18 @@ const styles = StyleSheet.create({
   breedSelected: { backgroundColor: colors.primarySoft },
   flex: { flex: 1, gap: spacing.xxs },
   center: { alignItems: 'center', paddingVertical: spacing.sm },
+  field: { gap: spacing.xs },
+  fieldLabel: { marginLeft: spacing.xxs },
+  picker: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 48,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.md,
+    borderWidth: 2,
+    borderColor: colors.field,
+    backgroundColor: colors.field,
+  },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

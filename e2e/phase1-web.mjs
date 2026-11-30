@@ -96,14 +96,17 @@ try {
     await shot('owner-onboarding');
     await id('owner-continue').click();
   });
-  await step('create pet: species → breed → auto image → details', async () => {
+  await step('create pet: species → « Parlez-nous de lui » (breed, age, weight)', async () => {
     await id('species-dog').click();
+    // No separate breed page: the breed is picked from a sheet on the details page.
+    await id('pet-name').fill('Pistache');
+    if (await page.getByText('Date de naissance').count()) throw new Error('only the age is asked, no birth date');
+    await id('pet-breed').click();
     await id('breed-search').fill('golden');
     await id('breed-dog-golden-retriever').click();
     await page.getByText('Cette image sera sa photo de profil par défaut').waitFor();
+    await id('pet-age').fill('4');
     await shot('breed-selected');
-    await id('breed-continue').click();
-    await id('pet-name').fill('Pistache');
     if (!(await id('pet-create').isDisabled())) throw new Error('a dog cannot be created without its weight');
     await id('pet-weight').fill('28');
     if (await page.getByText(/tarif|Catégorie/).count()) throw new Error('the weight field must not mention pricing');

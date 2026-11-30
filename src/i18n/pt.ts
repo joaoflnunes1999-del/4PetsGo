@@ -31,6 +31,7 @@ export const PT: Dictionary = {
 
   // Welcome, sign-in, onboarding
   'Passer': 'Saltar',
+  'Choisir sa race': 'Escolher a raça',
   'Votre adresse': 'A sua morada',
   'Code postal *': 'Código postal *',
   'Valider l’adresse': 'Validar a morada',
