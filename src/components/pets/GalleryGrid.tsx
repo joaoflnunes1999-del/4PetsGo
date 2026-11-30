@@ -13,13 +13,15 @@ type Props = {
   selecting?: boolean;
   selectedIds?: string[];
   onToggle?: (id: string) => void;
+  /** Long press: start selecting from this photo. */
+  onLongPress?: (id: string) => void;
 };
 
 /**
  * Square grid, 3 per row (4 on wide screens), newest first. The tile size comes from the grid's own
  * measured width (not the window), so the rows stay centred and edge to edge in any container.
  */
-export function GalleryGrid({ photos, onOpen, selecting, selectedIds = [], onToggle }: Props) {
+export function GalleryGrid({ photos, onOpen, selecting, selectedIds = [], onToggle, onLongPress }: Props) {
   const [width, setWidth] = useState(0);
   const columns = width > 700 ? 4 : layout.galleryColumns;
   const size = width ? Math.floor((width - layout.galleryGap * (columns - 1)) / columns) : 0;
@@ -38,6 +40,8 @@ export function GalleryGrid({ photos, onOpen, selecting, selectedIds = [], onTog
                 accessibilityState={selecting ? { checked: selected } : undefined}
                 accessibilityLabel={p.caption ? `Photo : ${p.caption}` : `Photo ${i + 1}`}
                 onPress={() => (selecting ? onToggle?.(p.id) : onOpen(i))}
+                onLongPress={onLongPress ? () => onLongPress(p.id) : undefined}
+                accessibilityHint={selecting ? undefined : 'Appui long pour sélectionner'}
                 style={{ marginRight: (i + 1) % columns === 0 ? 0 : gap, marginBottom: gap }}>
                 <Image
                   source={{ uri: p.uri }}

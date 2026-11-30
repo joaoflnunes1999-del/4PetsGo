@@ -141,8 +141,12 @@ try {
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('share-profile').waitFor();
     // Select photos, then delete them in one go.
-    await id('gallery-select').click();
-    await id('gallery-photo-0').click();
+    if (await id('gallery-select').count()) throw new Error('no "Sélectionner" link any more');
+    await id('gallery-photo-0').click({ delay: 900 }); // long press starts the selection with this photo
+    await page.getByText('Supprimer (1)').waitFor();
+    await id('select-cancel').click(); // cancel leaves the gallery untouched
+    await id('delete-selected').waitFor({ state: 'detached' });
+    await id('gallery-photo-0').click({ delay: 900 });
     await id('gallery-photo-1').click();
     await id('gallery-photo-1').click(); // unselect
     await page.getByText('Supprimer (1)').waitFor();

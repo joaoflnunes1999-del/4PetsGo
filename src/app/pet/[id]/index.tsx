@@ -201,14 +201,28 @@ export default function PetProfileScreen() {
       padded={false}
       footer={
         selecting ? (
-          <Button
-            label={selectedIds.length ? `Supprimer (${selectedIds.length})` : 'Sélectionnez des photos'}
-            icon="trash-2"
-            variant="danger"
-            disabled={!selectedIds.length}
-            onPress={() => setConfirmDelete(true)}
-            testID="delete-selected"
-          />
+          <View style={styles.selectBar}>
+            <Button
+              label="Annuler"
+              variant="secondary"
+              fullWidth={false}
+              onPress={() => {
+                setSelecting(false);
+                setSelectedIds([]);
+              }}
+              style={styles.flex}
+              testID="select-cancel"
+            />
+            <Button
+              label={selectedIds.length ? `Supprimer (${selectedIds.length})` : 'Supprimer'}
+              variant="danger"
+              fullWidth={false}
+              disabled={!selectedIds.length}
+              onPress={() => setConfirmDelete(true)}
+              style={styles.flex}
+              testID="delete-selected"
+            />
+          </View>
         ) : undefined
       }
       headerRight={
@@ -273,17 +287,15 @@ export default function PetProfileScreen() {
         </View>
 
         {/* One "À propos" entry instead of section tabs (founder, 30/11/2026): it opens everything about the animal. */}
-        <Card
-          onPress={() => router.push({ pathname: '/pet/[id]/about', params: { id: pet.id } })}
-          style={styles.aboutRow}
+        <Tappable
+          accessibilityRole="button"
           accessibilityLabel={`À propos de ${pet.name}`}
+          onPress={() => router.push({ pathname: '/pet/[id]/about', params: { id: pet.id } })}
+          style={styles.aboutPill}
           testID="pet-about">
-          <Icon name="info" size={18} color="primary" />
-          <Text variant="bodyStrong" style={styles.flex}>
-            À propos
-          </Text>
-          <Icon name="chevron-right" size={18} color="textSubtle" />
-        </Card>
+          <Icon name="info" size={16} color="primary" />
+          <Text variant="label">À propos</Text>
+        </Tappable>
 
         {picker.error ? (
           <Text variant="caption" color="danger">
@@ -295,19 +307,6 @@ export default function PetProfileScreen() {
           <Text variant="caption" color="textMuted" style={styles.flex}>
             Photos visibles par les membres de 4PetsGo qui consultent le profil de {pet.name}
           </Text>
-          {photos.length ? (
-            <Tappable
-              accessibilityRole="button"
-              onPress={() => {
-                setSelecting((v) => !v);
-                setSelectedIds([]);
-              }}
-              testID="gallery-select">
-              <Text variant="bodyStrong" color="primary">
-                {selecting ? 'Annuler' : 'Sélectionner'}
-              </Text>
-            </Tappable>
-          ) : null}
         </View>
       </View>
 
@@ -323,6 +322,11 @@ export default function PetProfileScreen() {
             onOpen={openViewer}
             selecting={selecting}
             selectedIds={selectedIds}
+            onLongPress={(pid) => {
+              // Long press on a photo starts the selection (iOS Photos style).
+              setSelecting(true);
+              setSelectedIds((ids) => (ids.includes(pid) ? ids : [...ids, pid]));
+            }}
             onToggle={(pid) => setSelectedIds((ids) => (ids.includes(pid) ? ids.filter((x) => x !== pid) : [...ids, pid]))}
           />
         )}
@@ -396,7 +400,17 @@ export default function PetProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  aboutRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.md, paddingHorizontal: spacing.lg },
+  selectBar: { flexDirection: 'row', gap: spacing.sm },
+  aboutPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    alignSelf: 'flex-start',
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+  },
   headerIcons: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   padded: { paddingHorizontal: layout.screenPadding, gap: spacing.lg },
   checklist: { gap: spacing.md },
