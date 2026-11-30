@@ -61,6 +61,15 @@ try {
     await shot('welcome');
     await page.waitForTimeout(1600); // entrance animation: logo, tagline, arc, buttons
     await shot('welcome-animated');
+    // Language right on the entry screen: switch to Portuguese and back.
+    await id('welcome-language').getByText('FR').waitFor();
+    await id('welcome-language').click();
+    await id('welcome-language-pt').click();
+    await page.getByText('Continuar com e-mail').waitFor();
+    await shot('welcome-pt');
+    await id('welcome-language').click();
+    await id('welcome-language-fr').click();
+    await page.getByText('Continuer avec un e-mail').waitFor();
     // Quick sign-in right on the entry screen: e-mail then 6-digit code, no separate screen.
     await id('welcome-email').click();
     await id('signin-email').fill('julie@exemple.fr');
