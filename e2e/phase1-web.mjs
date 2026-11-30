@@ -168,6 +168,7 @@ try {
     await id('location-postal').fill('99999');
     await id('location-save').click();
     await page.getByText('Code postal introuvable.').waitFor(); // unknown postal code
+    await shot('postal-code');
     await id('location-postal').fill('75011');
     await id('location-save').click();
     await id('map-gate').waitFor({ state: 'detached' });
@@ -176,6 +177,7 @@ try {
     await id('search-filters').click();
     await id('filter-verified').click();
     await id('filter-km-5').click();
+    await shot('map-filters');
     await id('filters-apply').click();
     await id('search-filters').getByText('2').waitFor();
     await id('search-filters').click();
@@ -192,6 +194,8 @@ try {
       await page.waitForTimeout(30);
     }
     await page.mouse.up();
+    await id('search-this-area').waitFor();
+    await shot('search-this-area');
     await id('search-this-area').click();
     await id('search-this-area').waitFor({ state: 'detached' });
     await shot('map-area');
