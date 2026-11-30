@@ -115,7 +115,7 @@ export default function SettingsScreen() {
         {handle ? (
           <Row
             icon="at-sign"
-            label="Identifiant"
+            label="Nom d’utilisateur"
             value={copied ? 'Copié' : `@${handle}`}
             onPress={async () => {
               await Clipboard.setStringAsync(`@${handle}`);

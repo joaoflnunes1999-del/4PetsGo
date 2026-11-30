@@ -71,7 +71,7 @@ export default function EditOwnerProfile() {
       </View>
       <Input label="Prénom" value={firstName} onChangeText={setFirstName} maxLength={40} autoComplete="given-name" testID="owner-edit-firstname" />
       <Text variant="caption" color="textMuted">
-        Votre identifiant @{owner.handle} ne change pas.
+        Votre nom d’utilisateur, {owner.handle}, est unique et ne change pas.
       </Text>
       <ActionSheet
         visible={pickerOpen}

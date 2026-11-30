@@ -32,7 +32,7 @@ import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
 
 import { newId } from './ids';
 import { deletePhotoFile, persistPhoto } from './photoStorage';
-import { ownerHandle, randomHandleSuffix } from '@/features/owners/handle';
+import { uniqueHandle } from '@/features/owners/handle';
 
 export type Result = { ok: true } | { ok: false; error: string };
 
@@ -112,6 +112,10 @@ type Actions = {
   resetAll: () => void;
 };
 
+/** Usernames already used locally (demo sitters and this device's profiles): a new one must differ. */
+const takenHandles = (s: Pick<State, 'owner' | 'mySitter'>) =>
+  [...DEMO_SITTERS.map((x) => x.handle), s.owner?.handle, s.mySitter?.handle].filter((h): h is string => !!h);
+
 /** Chat clock (real time, shifted by the dev-only demo offset). */
 const chatNow = (chat: MissionChat) => new Date(Date.now() + (chat.demoOffsetHours ?? 0) * 3600_000).toISOString();
 
@@ -131,14 +135,14 @@ export const useAppStore = create<State & Actions>()(
           owner: {
             id: newId('owner'),
             firstName: firstName.trim(),
-            handle: ownerHandle(firstName, randomHandleSuffix()),
+            handle: uniqueHandle(firstName, takenHandles(get())),
             cityId,
             ownerClub: false,
           },
         }),
 
       completeSitterOnboarding: (profile) =>
-        set({ role: 'sitter', mySitter: { ...profile, handle: ownerHandle(profile.firstName, randomHandleSuffix()) } }),
+        set((s) => ({ role: 'sitter', mySitter: { ...profile, handle: uniqueHandle(profile.firstName, takenHandles(s)) } })),
 
       updateMySitter: (patch) => set((s) => (s.mySitter ? { mySitter: { ...s.mySitter, ...patch } } : s)),
 
@@ -458,16 +462,21 @@ export const useAppStore = create<State & Actions>()(
     }),
     {
       name: '4petsgo-local-v1',
-      version: 6,
-      // v2 adds mission chats; v3 gives existing owners a personal handle; v4 the same for sitters; v5 favourites; v6 direct messages.
+      version: 7,
+      // v2 adds mission chats; v3 gives existing owners a personal handle; v4 the same for sitters; v5 favourites;
+      // v6 direct messages; v7 capitalised usernames.
       migrate: (persisted) => {
         const state = { chats: {}, favoriteSitterIds: [], directChats: {}, ...(persisted as object) } as unknown as State & Actions;
         if (state.mySitter && !state.mySitter.handle) {
-          state.mySitter = { ...state.mySitter, handle: ownerHandle(state.mySitter.firstName, randomHandleSuffix()) };
+          state.mySitter = { ...state.mySitter, handle: uniqueHandle(state.mySitter.firstName, takenHandles(state)) };
         }
         if (state.owner && !state.owner.handle) {
-          state.owner = { ...state.owner, handle: ownerHandle(state.owner.firstName, randomHandleSuffix()) };
+          state.owner = { ...state.owner, handle: uniqueHandle(state.owner.firstName, takenHandles(state)) };
         }
+        // v7: usernames start with a capital ("julie41" → "Julie41"), the name shown on the profile.
+        const cap = (h: string) => h.charAt(0).toUpperCase() + h.slice(1);
+        if (state.owner) state.owner = { ...state.owner, handle: cap(state.owner.handle) };
+        if (state.mySitter) state.mySitter = { ...state.mySitter, handle: cap(state.mySitter.handle) };
         return state;
       },
       storage: createJSONStorage(() => AsyncStorage),

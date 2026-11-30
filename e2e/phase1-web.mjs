@@ -117,7 +117,7 @@ try {
     // Personal handle, shown only in the share sheet.
     if (await page.getByText(/@Pistache\./).count()) throw new Error('handle must only appear when sharing');
     await id('share-profile').click();
-    await id('pet-handle').getByText(/^@Pistache\.julie\d{2}$/).waitFor();
+    await id('pet-handle').getByText(/^@Pistache\.Julie\d{2}$/).waitFor();
     await page.waitForTimeout(400);
     await shot('share-profile');
     await id('share-close').click();
@@ -442,10 +442,10 @@ try {
     await shot('favorites');
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('home-search').fill('@INÈS');
-    await id('home-result-sitter-ines').getByText('@ines41').waitFor();
+    await id('home-result-sitter-ines').getByText('@Ines41').waitFor();
     await shot('home-search');
     await id('home-result-sitter-ines').click();
-    await id('sitter-handle').getByText('@ines41').waitFor();
+    await id('sitter-handle').getByText('@Ines41').waitFor();
     // Direct message from the sitter's profile, then the conversation is listed in Messages.
     await id('sitter-message').click();
     await id('chat-input').fill('Bonjour Inès, êtes-vous disponible à Noël ?');
@@ -511,6 +511,9 @@ try {
     await page.getByRole('tab', { name: /Profil/ }).click();
     for (const t of ['Ville', 'Changer de ville']) if (await page.getByText(t, { exact: true }).count()) throw new Error(`"${t}" must be gone`);
     await id('profile-city').getByText('Paris').waitFor();
+    // The profile shows the username made at sign-up ("Julie" + 2 digits), the same as in the settings.
+    const username = (await id('profile-name').innerText()).trim();
+    if (!/^Julie\d{2}$/.test(username)) throw new Error(`profile should show the username, got "${username}"`);
     await id('profile-edit').click();
     await id('owner-edit-photo').click();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), id('owner-edit-library').click()]);
@@ -519,9 +522,12 @@ try {
     await id('owner-edit-firstname').fill('Juliette');
     await shot('owner-edit');
     await id('owner-edit-save').click();
-    await page.getByText('Juliette', { exact: true }).waitFor();
+    await id('profile-edit').waitFor();
+    if ((await id('profile-name').innerText()).trim() !== username) throw new Error('the username never changes');
     await id('profile-settings').click();
     await id('settings-language').getByText('Français').waitFor();
+    await id('settings-handle').getByText(`@${username}`).waitFor();
+    await page.getByText('Nom d’utilisateur', { exact: true }).waitFor();
     await id('settings-country-FR').waitFor();
     await shot('settings');
     await id('settings-country-CH').click();
@@ -551,7 +557,10 @@ try {
     await id('map-gate').waitFor(); // the country switch to Switzerland cleared the position
     await grab('map-gate');
     await page.getByRole('tab', { name: /Início/ }).click();
-    await id('home-search').fill('ines');
+    for (let i = 0; i < 3 && !(await id('home-result-sitter-ines').isVisible()); i++) {
+      await id('home-search').fill('ines');
+      await id('home-result-sitter-ines').waitFor({ timeout: 4000 }).catch(() => {});
+    }
     await id('home-result-sitter-ines').click();
     await id('sitter-reviews').waitFor();
     await grab('sitter-profile');
@@ -560,7 +569,7 @@ try {
     await page.getByRole('tab', { name: /Missões/ }).click();
     await grab('missions');
     await page.locator('[data-testid^="mission-4PG-"]').filter({ visible: true }).first().click();
-    await page.getByText('Identificador da missão').waitFor();
+    await page.getByText('Referência da missão').waitFor();
     await grab('request');
     await page.getByRole('button', { name: 'Voltar' }).first().click();
     await page.getByRole('tab', { name: /Perfil/ }).click();

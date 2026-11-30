@@ -351,7 +351,7 @@ export default function PetProfileScreen() {
       <Sheet visible={shareOpen} onClose={() => setShareOpen(false)} title={`Partager le profil de ${pet.name}`}>
         <View style={styles.handleBox}>
           <Text variant="caption" color="textMuted">
-            Identifiant de {pet.name}
+            Nom d’utilisateur de {pet.name}
           </Text>
           <Text variant="displayS" selectable testID="pet-handle">
             {handle}
@@ -359,7 +359,7 @@ export default function PetProfileScreen() {
         </View>
         <Button label="Partager" icon="share" onPress={share} testID="share-system" />
         <Button
-          label={copied ? 'Identifiant copié' : 'Copier l’identifiant'}
+          label={copied ? 'Nom d’utilisateur copié' : 'Copier le nom d’utilisateur'}
           icon={copied ? 'check' : 'copy'}
           variant="secondary"
           onPress={copy}

@@ -23,7 +23,8 @@ export default function ProfileTab() {
   const pets = useAppStore((s) => s.pets);
   const [levelsInfo, setLevelsInfo] = useState(false);
 
-  const name = role === 'sitter' ? mySitter?.firstName : owner?.firstName;
+  // The profile shows the member's username, e.g. "Julie41" (founder's decision, 01/12/2026).
+  const name = role === 'sitter' ? mySitter?.handle : owner?.handle;
   const cityId = role === 'sitter' ? mySitter?.cityId : owner?.cityId;
   const city = cityId ? getCity(cityId) : undefined;
 
@@ -41,7 +42,9 @@ export default function ProfileTab() {
             owner ? <OwnerAvatar owner={owner} size={64} /> : null
           )}
           <View style={styles.flex}>
-            <Text variant="displayS">{name}</Text>
+            <Text variant="displayS" raw testID="profile-name">
+              {name}
+            </Text>
             <Text variant="callout" color="textMuted">
               {role === 'sitter' ? 'Pet Sitter' : `Propriétaire · ${pets.length} ${pets.length > 1 ? 'animaux' : 'animal'}`}
             </Text>

@@ -3,9 +3,9 @@ import { searchSittersByHandle } from '../handleSearch';
 
 describe('search sitters by username', () => {
   it('gives every demo sitter a stable, unique handle', () => {
-    const handles = DEMO_SITTERS.map((s) => s.handle);
+    const handles = DEMO_SITTERS.map((s) => s.handle.toLowerCase());
     expect(new Set(handles).size).toBe(handles.length);
-    expect(DEMO_SITTERS.find((s) => s.id === 'sitter-ines')?.handle).toBe('ines41');
+    expect(DEMO_SITTERS.find((s) => s.id === 'sitter-ines')?.handle).toBe('Ines41');
   });
   it('ignores "@", case and accents', () => {
     for (const q of ['@ines', 'Inès', 'INES41', 'ines4']) {
@@ -17,8 +17,9 @@ describe('search sitters by username', () => {
   });
   it('ranks handles that start with the query first', () => {
     const res = searchSittersByHandle(DEMO_SITTERS, 'a');
-    const firstNonPrefix = res.findIndex((s) => !s.handle.startsWith('a'));
-    const lastPrefix = res.map((s) => s.handle.startsWith('a')).lastIndexOf(true);
+    const starts = res.map((s) => s.handle.toLowerCase().startsWith('a'));
+    const firstNonPrefix = starts.indexOf(false);
+    const lastPrefix = starts.lastIndexOf(true);
     if (firstNonPrefix !== -1) expect(lastPrefix).toBeLessThan(firstNonPrefix);
   });
 });
