@@ -1,8 +1,15 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated, {
+  Easing,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+  type SharedValue,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { step as window } from '@/components/intro/timeline';
@@ -23,6 +30,8 @@ type Props = {
   footer?: ReactNode;
   /** Back button action (defaults to the previous screen). */
   onBack?: () => void;
+  /** The whole page rises from the bottom (swipe up), as the native "slide from bottom" transition on iPhone. */
+  riseIn?: boolean;
 };
 
 function ProgressDot({ active, done }: { active: boolean; done: boolean }) {
@@ -34,13 +43,18 @@ function ProgressDot({ active, done }: { active: boolean; done: boolean }) {
  * a round back button, the progress dots and the language pill on top, a title that rises in, then a white
  * rounded panel coming up from below with the form; the main action stays at the bottom of the panel.
  */
-export function OnboardingShell({ step, steps, title, subtitle, hero, children, footer, onBack }: Props) {
+export function OnboardingShell({ step, steps, title, subtitle, hero, children, footer, onBack, riseIn }: Props) {
   const insets = useSafeAreaInsets();
   const enter = useSharedValue(0);
   const reduced = useReducedMotion();
+  const { height } = useWindowDimensions();
+  // On iPhone the stack slides the page up; on the web (no stack animation) the page does it itself.
+  const rise = useSharedValue(riseIn && Platform.OS === 'web' && !reduced ? 1 : 0);
   useEffect(() => {
     enter.value = reduced ? 1 : withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) });
-  }, [enter, reduced]);
+    rise.value = withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) });
+  }, [enter, rise, reduced]);
+  const page = useAnimatedStyle(() => ({ transform: [{ translateY: rise.value * height }] }));
   const head = useAnimatedStyle(() => {
     const p = window(enter.value, 0.1, 0.6);
     return { opacity: p, transform: [{ translateY: (1 - p) * 16 }] };
@@ -52,41 +66,43 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <StatusBar style="dark" />
-      <View style={[styles.bar, { paddingTop: insets.top + spacing.sm }]}>
-        <Tappable
-          accessibilityRole="button"
-          accessibilityLabel="Retour"
-          onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/welcome')))}
-          style={styles.back}
-          testID="onboarding-back">
-          <Icon name="chevron-left" size={22} />
-        </Tappable>
-        <View style={styles.dots} accessibilityLabel={`Étape ${step} sur ${steps}`}>
-          {Array.from({ length: steps }, (_, i) => (
-            <ProgressDot key={i} active={i + 1 === step} done={i + 1 < step} />
-          ))}
+      <Animated.View style={[styles.page, page]}>
+        <StatusBar style="dark" />
+        <View style={[styles.bar, { paddingTop: insets.top + spacing.sm }]}>
+          <Tappable
+            accessibilityRole="button"
+            accessibilityLabel="Retour"
+            onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/welcome')))}
+            style={styles.back}
+            testID="onboarding-back">
+            <Icon name="chevron-left" size={22} />
+          </Tappable>
+          <View style={styles.dots} accessibilityLabel={`Étape ${step} sur ${steps}`}>
+            {Array.from({ length: steps }, (_, i) => (
+              <ProgressDot key={i} active={i + 1 === step} done={i + 1 < step} />
+            ))}
+          </View>
+          <LanguagePill />
         </View>
-        <LanguagePill />
-      </View>
 
-      {hero ? <View style={styles.hero}>{hero(enter)}</View> : null}
-      <Animated.View style={[styles.head, head]}>
-        <Text variant="displayM" accessibilityRole="header">
-          {title}
-        </Text>
-        {subtitle ? (
-          <Text variant="callout" color="textMuted">
-            {subtitle}
+        {hero ? <View style={styles.hero}>{hero(enter)}</View> : null}
+        <Animated.View style={[styles.head, head]}>
+          <Text variant="displayM" accessibilityRole="header">
+            {title}
           </Text>
-        ) : null}
-      </Animated.View>
+          {subtitle ? (
+            <Text variant="callout" color="textMuted">
+              {subtitle}
+            </Text>
+          ) : null}
+        </Animated.View>
 
-      <Animated.View style={[styles.panel, panel]}>
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          {children}
-        </ScrollView>
-        {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>{footer}</View> : null}
+        <Animated.View style={[styles.panel, panel]}>
+          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            {children}
+          </ScrollView>
+          {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>{footer}</View> : null}
+        </Animated.View>
       </Animated.View>
     </KeyboardAvoidingView>
   );
@@ -94,14 +110,36 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.welcomeBackground },
-  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: layout.screenPadding, gap: spacing.md },
-  back: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  page: { flex: 1 },
+  bar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: layout.screenPadding,
+    gap: spacing.md,
+  },
+  back: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   dots: { flexDirection: 'row', gap: spacing.xs },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.surface, opacity: 0.7 },
   dotActive: { width: 24, backgroundColor: colors.action, opacity: 1 },
   dotDone: { backgroundColor: colors.action, opacity: 0.35 },
   hero: { alignItems: 'center', marginTop: spacing.md },
-  head: { gap: spacing.xs, paddingHorizontal: layout.screenPadding, paddingTop: spacing.lg, paddingBottom: spacing.xl, maxWidth: layout.maxContentWidth, width: '100%', alignSelf: 'center' },
+  head: {
+    gap: spacing.xs,
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.xl,
+    maxWidth: layout.maxContentWidth,
+    width: '100%',
+    alignSelf: 'center',
+  },
   panel: {
     flex: 1,
     backgroundColor: colors.background,
@@ -110,6 +148,20 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     ...shadow.floating,
   },
-  content: { gap: spacing.lg, padding: layout.screenPadding, paddingTop: spacing.xl, maxWidth: layout.maxContentWidth + layout.screenPadding * 2, width: '100%', alignSelf: 'center' },
-  footer: { gap: spacing.sm, paddingHorizontal: layout.screenPadding, paddingTop: spacing.md, maxWidth: layout.maxContentWidth + layout.screenPadding * 2, width: '100%', alignSelf: 'center' },
+  content: {
+    gap: spacing.lg,
+    padding: layout.screenPadding,
+    paddingTop: spacing.xl,
+    maxWidth: layout.maxContentWidth + layout.screenPadding * 2,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  footer: {
+    gap: spacing.sm,
+    paddingHorizontal: layout.screenPadding,
+    paddingTop: spacing.md,
+    maxWidth: layout.maxContentWidth + layout.screenPadding * 2,
+    width: '100%',
+    alignSelf: 'center',
+  },
 });

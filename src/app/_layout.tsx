@@ -24,6 +24,8 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="pet/[id]/photo" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+        {/* "Créer un compte" rises from the bottom of the entry screen (swipe up). */}
+        <Stack.Screen name="onboarding/role" options={{ animation: 'slide_from_bottom' }} />
       </Stack>
     </GestureHandlerRootView>
   );

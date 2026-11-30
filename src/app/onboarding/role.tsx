@@ -11,11 +11,7 @@ import { colors, radius, shadow, spacing } from '@/theme';
 const FRENCHIE = require('@/assets/images/signup/frenchie.jpg');
 const WHITE_CAT = require('@/assets/images/signup/white-cat.jpg');
 const SITTER = require('@/assets/images/signup/sitter-woman.jpg');
-const HEADER = [
-  require('@/assets/images/signup/hug-golden.jpg'),
-  require('@/assets/images/signup/aussie-puppy.jpg'),
-  require('@/assets/images/signup/tabby.jpg'),
-] as const;
+
 
 function Bubble({ source, size, style }: { source: number; size: number; style?: object }) {
   return <Image source={source} style={[styles.bubble, { width: size, height: size, borderRadius: size / 2 }, style]} contentFit="cover" />;
@@ -45,11 +41,13 @@ function RoleCard({ photos, badge, title, body, onPress, testID }: { photos: Rea
 export default function RoleScreen() {
   return (
     <OnboardingShell
+      riseIn
       step={1}
       steps={3}
       title="Comment allez-vous utiliser 4PetsGo ?"
       subtitle="Vous pourrez proposer vos services plus tard depuis le même compte."
-      hero={(enter) => <HappyPets width={340} enter={enter} photos={HEADER} />}
+      // Same bubbles as the entry screen (beagle, waving cat, Australian shepherd): the page continues it.
+      hero={(enter) => <HappyPets width={340} enter={enter} />}
       footer={
         <Tappable accessibilityRole="button" onPress={() => router.replace('/welcome')} style={styles.signIn} testID="role-sign-in">
           <Text variant="callout" color="textMuted">
