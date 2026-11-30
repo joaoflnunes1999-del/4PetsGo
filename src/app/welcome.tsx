@@ -18,6 +18,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSignIn } from '@/components/auth/useSignIn';
+import { HappyPets } from '@/components/intro/HappyPets';
 import { step as window } from '@/components/intro/timeline';
 import { Button, Icon, Input, Tappable, Text } from '@/components/ui';
 import { colors, fontFamily, layout, radius, spacing } from '@/theme';
@@ -76,7 +77,7 @@ export default function Welcome() {
   const [size, setSize] = useState({ width: Math.min(width, layout.maxContentWidth + 40), height });
   const w = Math.min(size.width, layout.maxContentWidth + 40);
   // On short screens the logo shrinks so the accent strokes never touch the top edge.
-  const logoWidth = Math.min(w * 0.72, (size.height - insets.top) * 0.34);
+  const logoWidth = Math.min(w * 0.62, (size.height - insets.top) * 0.27);
   const arc = w * 1.9;
   const [arcAreaHeight, setArcAreaHeight] = useState(0);
   const s = useSignIn();
@@ -132,6 +133,13 @@ export default function Welcome() {
         </Animated.View>
         <PawTrail width={Math.min(w * 0.7, 300)} active={s.step === 'choices'} />
       </View>
+
+      {/* Happy pets peeking over the arc (hidden while typing an e-mail or a code, to keep room for the keyboard). */}
+      {s.step === 'choices' ? (
+        <View style={[styles.pets, { marginBottom: -(spacing.xxxl + spacing.md) * 0.55 }]}>
+          <HappyPets width={Math.min(w * 0.86, 360)} enter={enter} />
+        </View>
+      ) : null}
 
       {/* Cream arc rising from below, carrying the sign-in, as in the mock-up. */}
       <Animated.View
@@ -233,7 +241,8 @@ const styles = StyleSheet.create({
   tagline: { fontFamily: fontFamily.bodyMedium, fontSize: 20, lineHeight: 27, color: colors.wordmark, textAlign: 'center' },
   trail: { height: 32, marginTop: spacing.md },
   trailPaw: { position: 'absolute' },
-  arcWrap: { width: '100%', paddingTop: spacing.xxxl + spacing.md, overflow: 'hidden' },
+  arcWrap: { width: '100%', paddingTop: spacing.xxxl + spacing.md, overflow: 'hidden', zIndex: 1 },
+  pets: { zIndex: 2 },
   arc: { position: 'absolute', top: 0, overflow: 'hidden' },
   actions: { alignSelf: 'center', gap: spacing.md },
   apple: { height: 52, width: '100%' },

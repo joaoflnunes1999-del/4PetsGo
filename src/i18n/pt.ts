@@ -31,6 +31,7 @@ export const PT: Dictionary = {
 
   // Welcome, sign-in, onboarding
   'Passer': 'Saltar',
+  'Coucou !': 'Olá!',
   'Continuer avec un e-mail': 'Continuar com e-mail',
   'Pas encore de compte ?': 'Ainda não tem conta?',
   'Autres options': 'Outras opções',
