@@ -231,11 +231,22 @@ try {
     if (!(factsBox.y < servicesBox.y)) throw new Error('facts must appear before services');
     await page.getByText(/41 ans · Paris/).waitFor();
     if (await page.getByText(/€ \/ jour/).count()) throw new Error('prices must not be shown on the profile');
+    // Reviews window right on the profile, the heart instead of "Ajouter à ma sélection".
+    if (await id('sitter-toggle').count()) throw new Error('"Ajouter à ma sélection" must be gone');
+    await id('sitter-reviews').locator('[data-testid^="review-"]').first().waitFor();
     await shot('sitter-profile');
-    await id('sitter-toggle').click();
+    await id('sitter-reviews-all').click();
+    await page.getByText('Les 10 avis les plus récents').waitFor();
+    await shot('sitter-reviews');
+    await id('sitter-reviews-close').click();
+    await page.getByText('Les 10 avis les plus récents').waitFor({ state: 'hidden' });
+    await id('sitter-favorite').click();
+    await id('sitter-favorite').and(page.getByRole('button', { name: /Retirer Inès des favoris/ })).waitFor();
+    await id('sitter-favorite').click(); // back to not favourite (the home step checks favourites itself)
     await page.getByRole('button', { name: 'Retour' }).click();
   });
   await step('multi-sitter request', async () => {
+    await id('select-sitter-ines').click();
     await id('select-sitter-marc').click();
     await id('send-request').click();
     await page.getByText('Pet Sitters contactés').waitFor();

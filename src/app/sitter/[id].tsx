@@ -5,6 +5,8 @@ import { LevelIcon } from '@/components/levels/LevelIcon';
 import { KeyTiles } from '@/components/sitters/KeyTiles';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { Rating } from '@/components/sitters/Rating';
+import { ReviewsWindow } from '@/components/sitters/ReviewsWindow';
+import { sitterReviews } from '@/features/reviews/sitterReviews';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Badge, Button, Card, Chip, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
 import { levelProgress } from '@/features/levels/levels';
@@ -28,6 +30,9 @@ export default function SitterProfileScreen() {
   const owner = useAppStore((s) => s.owner);
   const role = useAppStore((s) => s.role);
   const sitter = findSitter(id, mySitter);
+  const favorite = useAppStore((s) => s.favoriteSitterIds.includes(id));
+  const requests = useAppStore((s) => s.requests);
+  const chats = useAppStore((s) => s.chats);
   const { service, selectedSitterIds, toggleSitter } = useSearchStore();
 
   if (!sitter) {
@@ -46,42 +51,48 @@ export default function SitterProfileScreen() {
   const offersService = sitter.services.some((s) => s.type === service);
   const selected = selectedSitterIds.includes(sitter.id);
   const isOwner = role === 'owner';
+  const reviews = sitterReviews(
+    sitter,
+    requests.flatMap((r) => (chats[r.id] ? [{ sitterId: r.lockedSitterId, chat: chats[r.id] }] : [])),
+    owner?.firstName ?? 'Vous',
+  );
 
   return (
     <Screen
       back
       headerRight={
         isOwner ? (
-          <Tappable
-            accessibilityRole="button"
-            accessibilityLabel={`Envoyer un message à ${sitter.firstName}`}
-            onPress={() => router.push({ pathname: '/messages/[id]', params: { id: sitter.id } })}
-            style={styles.messageButton}
-            testID="sitter-message">
-            <Icon name="message-circle" size={22} />
-          </Tappable>
+          <View style={styles.headerActions}>
+            <Tappable
+              accessibilityRole="button"
+              accessibilityLabel={favorite ? `Retirer ${sitter.firstName} des favoris` : `Ajouter ${sitter.firstName} aux favoris`}
+              accessibilityState={{ selected: favorite }}
+              onPress={() => useAppStore.getState().toggleFavoriteSitter(sitter.id)}
+              style={styles.messageButton}
+              testID="sitter-favorite">
+              <Icon name={favorite ? 'mci:heart' : 'mci:heart-outline'} size={24} color={colors.favorite} />
+            </Tappable>
+            <Tappable
+              accessibilityRole="button"
+              accessibilityLabel={`Envoyer un message à ${sitter.firstName}`}
+              onPress={() => router.push({ pathname: '/messages/[id]', params: { id: sitter.id } })}
+              style={styles.messageButton}
+              testID="sitter-message">
+              <Icon name="message-circle" size={22} />
+            </Tappable>
+          </View>
         ) : undefined
       }
       footer={
         isOwner && offersService ? (
-          <>
-            <Button
-              label="Envoyer une demande"
-              onPress={() => {
-                if (!selected) toggleSitter(sitter.id);
-                router.push('/request/new');
-              }}
-              testID="sitter-request"
-            />
-            <Button
-              label={selected ? 'Retirer de ma sélection' : 'Ajouter à ma sélection'}
-              variant="ghost"
-              size="sm"
-              icon={selected ? 'check' : 'plus'}
-              onPress={() => toggleSitter(sitter.id)}
-              testID="sitter-toggle"
-            />
-          </>
+          <Button
+            label="Envoyer une demande"
+            onPress={() => {
+              if (!selected) toggleSitter(sitter.id);
+              router.push('/request/new');
+            }}
+            testID="sitter-request"
+          />
         ) : undefined
       }>
       <View style={styles.hero}>
@@ -113,6 +124,9 @@ export default function SitterProfileScreen() {
       </View>
 
       <KeyTiles tiles={sitterKeyTiles(sitter)} />
+
+      {/* Reviews right away when the profile opens (founder's request, 01/12/2026). */}
+      <ReviewsWindow sitter={sitter} reviews={reviews} />
 
       {sitter.bio ? (
         <View style={styles.section}>
@@ -204,6 +218,7 @@ export default function SitterProfileScreen() {
 
 const styles = StyleSheet.create({
   messageButton: { padding: spacing.xs },
+  headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   hero: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xl },
   heroBand: {
     position: 'absolute',
