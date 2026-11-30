@@ -60,6 +60,11 @@ export const gradients = {
   brand: ['#A9D7A1', '#6FAA6E', '#4C8A58'] as const,
   /** Entry screen and sign-up ground (top → bottom). */
   welcome: ['#E4F3DE', '#CFE7C7', '#AFD6A7'] as const,
+  /**
+   * Entry screen ground (top → bottom), the green of the logo's own ground so its cream house and "Go" read
+   * as on the founder's file (03/12/2026). The showcase pages hand over to it.
+   */
+  logoGround: ['#CFE7C6', '#A9D2A1', '#8CBE86'] as const,
   /** Home ground (top → bottom): a breath of mint melting into cream-white. */
   home: ['#E6F3E0', '#F6FAF2', '#FBFCF8'] as const,
   /** Rewards: Paw Points, levels. */
@@ -126,10 +131,11 @@ export const colors = {
   mapWater: '#BFD9EA',
   meDot: '#2F80ED',
   /** Showcase pages before sign-in: the ground glides from mist to mint to cream to pale green while swiping. */
-  introMist: palette.mist,
-  introSage: palette.green[100],
-  introCream: palette.cream,
-  introMint: palette.green[50],
+  // Green enough for the cream logo at the top of every page (03/12/2026).
+  introMist: '#CAD7C5',
+  introSage: '#BCDCB3',
+  introCream: '#C6E1BC',
+  introMint: '#B3D7AB',
   favorite: palette.gold[500],
   /** Chat (WhatsApp-like) */
   chatBackground: palette.chat.wallpaper,

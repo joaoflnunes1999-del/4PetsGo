@@ -1,7 +1,7 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -9,6 +9,7 @@ import Animated, {
   Easing,
   interpolate,
   useAnimatedStyle,
+  useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withDelay,
@@ -19,15 +20,17 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSignIn } from '@/components/auth/useSignIn';
+import { ARRIVE_MS, BRAND_LOGO, BRAND_LOGO_RATIO, welcomeLogoWidth } from '@/components/intro/brandLogo';
 import { HappyPets } from '@/components/intro/HappyPets';
+import { PawTrail } from '@/components/intro/PawTrail';
 import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
 import { Button, Icon, Input, Tappable, Text } from '@/components/ui';
-import { colors, fontFamily, gradients, layout, radius, shadow, spacing } from '@/theme';
+import { colors, fontFamily, gradients, layout, radius, spacing } from '@/theme';
 
-/** v6 (02/12/2026): the official logo tile (square, rounded corners). */
-const LOGO_RATIO = 1;
 const ENTRANCE_MS = 1400;
+/** After the entrance, a loop: paw prints cross behind the logo, then the logo hops. */
+const CYCLE_MS = 7000;
 
 /** Fade and rise of one element during the entrance (0 → 1 between `from` and `to`). */
 function useRise(enter: SharedValue<number>, from: number, to: number, distance = 18) {
@@ -45,10 +48,20 @@ function useRise(enter: SharedValue<number>, from: number, to: number, distance 
 export default function Welcome() {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const [size, setSize] = useState({ width: Math.min(width, layout.maxContentWidth + 40), height });
+  const [size, setSize] = useState({
+    width: Math.min(width, layout.maxContentWidth + 40),
+    height,
+  });
   const w = Math.min(size.width, layout.maxContentWidth + 40);
-  // On short screens the logo shrinks so the accent strokes never touch the top edge.
-  const logoWidth = Math.min(w * 0.44, (size.height - insets.top) * 0.24);
+  const logoWidth = welcomeLogoWidth(size.width, size.height, insets.top);
+  const logoHeight = logoWidth * BRAND_LOGO_RATIO;
+  // Coming from the showcase pages, the logo starts at the centre of the screen (where they left it) and glides
+  // to its place before the rest comes in (founder's request, 03/12/2026).
+  const fromIntro = useLocalSearchParams<{ from?: string }>().from === 'intro';
+  const [topY, setTopY] = useState<number>();
+  const [logoY, setLogoY] = useState<number>();
+  const slotKnown = topY !== undefined && logoY !== undefined;
+  const centreOffset = slotKnown ? size.height / 2 - (topY + logoY + logoHeight / 2) : 0;
   const arc = w * 1.9;
   const [arcAreaHeight, setArcAreaHeight] = useState(0);
   const s = useSignIn();
@@ -58,19 +71,49 @@ export default function Welcome() {
 
   // Entrance: logo (with a small overshoot), tagline, arc rising from below, then the buttons one by one.
   const enter = useSharedValue(0);
-  const hop = useSharedValue(1);
+  const cycle = useSharedValue(0);
   const reduced = useReducedMotion();
+  const handoff = fromIntro && !reduced;
+  const arrive = useSharedValue(handoff ? 0 : 1);
+  const ready = !handoff || slotKnown;
   useEffect(() => {
-    enter.value = reduced ? 1 : withTiming(1, { duration: ENTRANCE_MS, easing: Easing.out(Easing.cubic) });
-    if (!reduced) {
-      hop.value = 0;
-      hop.value = withDelay(ENTRANCE_MS, withRepeat(withTiming(1, { duration: 3800, easing: Easing.linear }), -1, false));
+    if (!ready) return;
+    if (reduced) {
+      enter.value = 1;
+      arrive.value = 1;
+      return;
     }
-  }, [enter, hop, reduced]);
+    const lead = handoff ? ARRIVE_MS + 120 : 0;
+    if (handoff)
+      arrive.value = withDelay(
+        120,
+        withTiming(1, {
+          duration: ARRIVE_MS,
+          easing: Easing.inOut(Easing.cubic),
+        }),
+      );
+    enter.value = withDelay(
+      lead,
+      withTiming(1, {
+        duration: ENTRANCE_MS,
+        easing: Easing.out(Easing.cubic),
+      }),
+    );
+    // Right after the logo is in place: paw prints cross behind it, then (later in the loop) it hops.
+    cycle.value = withDelay(
+      lead + (handoff ? 200 : ENTRANCE_MS * 0.5),
+      withRepeat(withTiming(1, { duration: CYCLE_MS, easing: Easing.linear }), -1, false),
+    );
+  }, [ready, reduced, handoff, enter, arrive, cycle]);
+  const paws = useDerivedValue(() => window(cycle.value, 0, 0.5));
+  const arrival = useAnimatedStyle(() => ({
+    opacity: ready ? 1 : 0,
+    transform: [{ translateY: (1 - arrive.value) * centreOffset }],
+  }));
   const logo = useAnimatedStyle(() => {
-    const p = window(enter.value, 0, 0.45);
-    // After the entrance, a happy hop every few seconds: crouch, jump, land with a squash, then a little wag.
-    const h = hop.value;
+    const p = handoff ? 1 : window(enter.value, 0, 0.45);
+    // In the loop, after the paw prints: a happy hop (crouch, jump, land with a squash, then a little wag).
+    const h = window(cycle.value, 0.6, 0.95);
     const jump = -16 * Math.sin(Math.PI * window(h, 0.1, 0.32));
     const squash = interpolate(h, [0, 0.08, 0.12, 0.3, 0.36, 0.44, 1], [0, 1, 0, 0, 1, 0, 0], 'clamp');
     const wag = Math.sin(window(h, 0.48, 0.72) * Math.PI * 4) * 3 * (1 - window(h, 0.6, 0.72));
@@ -86,7 +129,9 @@ export default function Welcome() {
     };
   });
   const tagline = useRise(enter, 0.25, 0.6);
-  const arcStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - window(enter.value, 0.3, 0.75)) * 160 }] }));
+  const arcStyle = useAnimatedStyle(() => ({
+    transform: [{ translateY: (1 - window(enter.value, 0.3, 0.75)) * 160 }],
+  }));
   const first = useRise(enter, 0.55, 0.85, 24);
   const second = useRise(enter, 0.65, 0.95, 24);
   const third = useRise(enter, 0.75, 1, 24);
@@ -96,9 +141,15 @@ export default function Welcome() {
   useEffect(() => {
     if (reduced) return;
     swap.value = 0;
-    swap.value = withTiming(1, { duration: 260, easing: Easing.out(Easing.quad) });
+    swap.value = withTiming(1, {
+      duration: 260,
+      easing: Easing.out(Easing.quad),
+    });
   }, [s.step, reduced, swap]);
-  const swapStyle = useAnimatedStyle(() => ({ opacity: swap.value, transform: [{ translateY: (1 - swap.value) * 12 }] }));
+  const swapStyle = useAnimatedStyle(() => ({
+    opacity: swap.value,
+    transform: [{ translateY: (1 - swap.value) * 12 }],
+  }));
 
   const actionsWidth = Math.min(w * 0.8, layout.maxContentWidth);
 
@@ -106,20 +157,28 @@ export default function Welcome() {
     <KeyboardAvoidingView
       style={styles.root}
       behavior={ios ? 'padding' : undefined}
-      onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
+      onLayout={(e) =>
+        setSize({
+          width: e.nativeEvent.layout.width,
+          height: e.nativeEvent.layout.height,
+        })
+      }>
       <StatusBar style="dark" />
-      <LinearGradient colors={gradients.welcome} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      <LinearGradient colors={gradients.logoGround} style={StyleSheet.absoluteFill} pointerEvents="none" />
       {/* Language right away, before any account (founder's request, 01/12/2026). */}
       <LanguagePill style={[styles.language, { top: insets.top + spacing.sm }]} />
-      <View style={[styles.top, { paddingTop: insets.top + spacing.xl }]}>
-        <Animated.View style={[logo, styles.logoTile, { borderRadius: logoWidth * 0.235 }]}>
-          <Image
-            source={require('@/assets/images/logo-welcome.png')}
-            style={{ width: logoWidth, height: logoWidth * LOGO_RATIO }}
-            contentFit="contain"
-            accessibilityRole="header"
-            accessibilityLabel="4PetsGo"
-          />
+      <View style={[styles.top, { paddingTop: insets.top + spacing.xl }]} onLayout={(e) => setTopY(e.nativeEvent.layout.y)}>
+        <Animated.View style={[styles.logoSlot, arrival]} onLayout={(e) => setLogoY(e.nativeEvent.layout.y)}>
+          <PawTrail progress={paws} size={logoWidth} />
+          <Animated.View style={logo}>
+            <Image
+              source={BRAND_LOGO}
+              style={{ width: logoWidth, height: logoHeight }}
+              contentFit="contain"
+              accessibilityRole="header"
+              accessibilityLabel="4PetsGo"
+            />
+          </Animated.View>
         </Animated.View>
         <Animated.View style={tagline}>
           <Text style={styles.tagline}>Your Pet, their care,{'\n'}one place!</Text>
@@ -137,10 +196,19 @@ export default function Welcome() {
       <Animated.View
         style={[styles.arcWrap, { paddingBottom: Math.max(insets.bottom, spacing.lg) }, arcStyle]}
         onLayout={(e) => setArcAreaHeight(e.nativeEvent.layout.height)}>
-        <View style={[styles.arc, { width: arc, height: arc, borderRadius: arc / 2, left: (size.width - arc) / 2 }]}>
+        <View
+          style={[
+            styles.arc,
+            {
+              width: arc,
+              height: arc,
+              borderRadius: arc / 2,
+              left: (size.width - arc) / 2,
+            },
+          ]}>
           {/* Beige at the top of the arc, melting back into the sage background at the bottom of the screen. */}
           <LinearGradient
-            colors={[colors.background, colors.background, gradients.welcome[2]]}
+            colors={[colors.background, colors.background, gradients.logoGround[2]]}
             locations={[0, 0.3, 1]}
             style={{ width: arc, height: arcAreaHeight }}
           />
@@ -210,7 +278,15 @@ export default function Welcome() {
                   <Text variant="callout">
                     Un code à 6 chiffres a été envoyé à <Text variant="bodyStrong">{s.email.trim()}</Text>.
                   </Text>
-                  <Input value={s.code} onChangeText={s.setCode} keyboardType="number-pad" maxLength={6} autoFocus={autoFocus} placeholder="000000" testID="signin-code" />
+                  <Input
+                    value={s.code}
+                    onChangeText={s.setCode}
+                    keyboardType="number-pad"
+                    maxLength={6}
+                    autoFocus={autoFocus}
+                    placeholder="000000"
+                    testID="signin-code"
+                  />
                   <Button label="Se connecter" disabled={s.code.trim().length !== 6} loading={s.busy} onPress={s.verify} testID="signin-verify" />
                 </>
               )}
@@ -228,16 +304,44 @@ export default function Welcome() {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.welcomeBackground },
+  root: { flex: 1, backgroundColor: gradients.logoGround[2] },
   language: { position: 'absolute', right: layout.screenPadding, zIndex: 3 },
-  top: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: layout.screenPadding },
-  logoTile: { ...shadow.floating, backgroundColor: colors.welcomeBackground },
-  tagline: { fontFamily: fontFamily.bodyMedium, fontSize: 20, lineHeight: 27, color: colors.wordmark, textAlign: 'center' },
-  arcWrap: { width: '100%', paddingTop: spacing.xxxl + spacing.md, overflow: 'hidden', zIndex: 1 },
+  top: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: layout.screenPadding,
+  },
+  logoSlot: { alignItems: 'center', justifyContent: 'center' },
+  tagline: {
+    fontFamily: fontFamily.bodyMedium,
+    fontSize: 20,
+    lineHeight: 27,
+    color: colors.wordmark,
+    textAlign: 'center',
+  },
+  arcWrap: {
+    width: '100%',
+    paddingTop: spacing.xxxl + spacing.md,
+    overflow: 'hidden',
+    zIndex: 1,
+  },
   pets: { zIndex: 2 },
   arc: { position: 'absolute', top: 0, overflow: 'hidden' },
   actions: { alignSelf: 'center', gap: spacing.md },
   apple: { height: 52, width: '100%' },
-  link: { alignSelf: 'center', alignItems: 'center', paddingVertical: spacing.sm, gap: 2 },
-  back: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, alignSelf: 'flex-start', paddingVertical: spacing.xxs },
+  link: {
+    alignSelf: 'center',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    gap: 2,
+  },
+  back: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xxs,
+    alignSelf: 'flex-start',
+    paddingVertical: spacing.xxs,
+  },
 });

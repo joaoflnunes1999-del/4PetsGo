@@ -26,6 +26,8 @@ export default function RootLayout() {
         <Stack.Screen name="pet/[id]/photo" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         {/* "Créer un compte" rises from the bottom of the entry screen (swipe up). */}
         <Stack.Screen name="onboarding/role" options={{ animation: 'slide_from_bottom' }} />
+        {/* The showcase pages hand the logo over to the entry screen: a fade keeps it in place. */}
+        <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
       </Stack>
     </GestureHandlerRootView>
   );
