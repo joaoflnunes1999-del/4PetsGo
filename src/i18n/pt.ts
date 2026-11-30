@@ -31,6 +31,10 @@ export const PT: Dictionary = {
 
   // Welcome, sign-in, onboarding
   'Passer': 'Saltar',
+  'Déjà un compte ?': 'Já tem conta?',
+  'Parlez-nous de lui': 'Fale-nos dele',
+  'Étape {0} sur {1}': 'Passo {0} de {1}',
+  'Quelques minutes pour vous présenter : les propriétaires vous trouveront sur la carte.': 'Alguns minutos para se apresentar: os donos vão encontrá-lo no mapa.',
   'Coucou !': 'Olá!',
   'Continuer avec un e-mail': 'Continuar com e-mail',
   'Pas encore de compte ?': 'Ainda não tem conta?',

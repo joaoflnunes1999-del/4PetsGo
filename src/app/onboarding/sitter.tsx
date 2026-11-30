@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { CityPicker } from '@/components/CityPicker';
-import { Button, Card, Chip, Input, Screen, Stepper, Text } from '@/components/ui';
+import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { Button, Card, Chip, Input, Stepper, Text } from '@/components/ui';
 import type { HomeDetails, ServiceType, SitterProfile, SitterService, SizeCategory, Species } from '@/domain/types';
 import { MIN_DAILY_PRICE } from '@/features/pricing/config';
 import { SERVICE_LABELS, SIZE_LABELS, currencyFor, formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
@@ -129,8 +130,12 @@ export default function SitterOnboarding() {
   };
 
   return (
-    <Screen back footer={<Button label="Publier mon profil" disabled={!valid} onPress={submit} testID="sitter-submit" />}>
-      <Text variant="displayM">Votre profil Pet Sitter</Text>
+    <OnboardingShell
+      step={2}
+      steps={2}
+      title="Votre profil Pet Sitter"
+      subtitle="Quelques minutes pour vous présenter : les propriétaires vous trouveront sur la carte."
+      footer={<Button label="Publier mon profil" disabled={!valid} onPress={submit} testID="sitter-submit" />}>
       <Input label="Prénom" value={firstName} onChangeText={setFirstName} autoCapitalize="words" testID="sitter-firstname" />
       <Input label="Âge" value={ageText} onChangeText={setAgeText} keyboardType="number-pad" suffix="ans" error={ageError} testID="sitter-age" />
       <Text variant="title">Ville</Text>
@@ -233,7 +238,7 @@ export default function SitterOnboarding() {
           />
         </Card>
       ) : null}
-    </Screen>
+    </OnboardingShell>
   );
 }
 

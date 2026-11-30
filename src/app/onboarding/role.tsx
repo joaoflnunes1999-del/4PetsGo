@@ -1,63 +1,111 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Icon, Screen, Text, type IconName } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme';
+import { HappyPets } from '@/components/intro/HappyPets';
+import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { Icon, Tappable, Text } from '@/components/ui';
+import { DEMO_SITTER_PHOTOS } from '@/features/sitters/demoSitterPhotos';
+import { colors, radius, shadow, spacing } from '@/theme';
 
-function RoleCard({ icon, title, body, onPress, testID }: { icon: IconName; title: string; body: string; onPress: () => void; testID: string }) {
+const BEAGLE = require('@/assets/images/welcome/beagle.jpg');
+const CAT = require('@/assets/images/welcome/cat.jpg');
+
+function Bubble({ source, size, style }: { source: number; size: number; style?: object }) {
+  return <Image source={source} style={[styles.bubble, { width: size, height: size, borderRadius: size / 2 }, style]} contentFit="cover" />;
+}
+
+function RoleCard({ photos, badge, title, body, onPress, testID }: { photos: React.ReactNode; badge: 'mci:paw' | 'mci:hand-heart'; title: string; body: string; onPress: () => void; testID: string }) {
   return (
-    <Card onPress={onPress} style={styles.card} testID={testID} accessibilityLabel={title}>
-      <View style={styles.icon}>
-        <Icon name={icon} size={30} color="primary" />
+    <Tappable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={styles.card} testID={testID}>
+      <View style={styles.photos}>
+        {photos}
+        <View style={styles.badge}>
+          <Icon name={badge} size={14} color={colors.textInverse} />
+        </View>
       </View>
       <View style={styles.text}>
-        <Text variant="displayS">{title}</Text>
+        <Text variant="title">{title}</Text>
         <Text variant="callout" color="textMuted">
           {body}
         </Text>
       </View>
       <Icon name="chevron-right" color="textSubtle" />
-    </Card>
+    </Tappable>
   );
 }
 
+/** "Créer un compte": choose how you will use 4PetsGo, in the design of the entry screen (01/12/2026). */
 export default function RoleScreen() {
   return (
-    <Screen back>
-      <Text variant="displayM">Comment allez-vous utiliser 4PetsGo ?</Text>
-      <Text variant="body" color="textMuted">
-        Vous pourrez proposer vos services plus tard depuis le même compte.
-      </Text>
-      <View style={styles.list}>
-        <RoleCard
-          testID="role-owner"
-          icon="mci:dog"
-          title="J’ai un animal"
-          body="Créez le profil de votre compagnon et trouvez le bon Pet Sitter."
-          onPress={() => router.push('/onboarding/owner')}
-        />
-        <RoleCard
-          testID="role-sitter"
-          icon="mci:hand-heart"
-          title="Je suis Pet Sitter"
-          body="Proposez la garde, les visites ou la promenade, et progressez de Beginner à Master."
-          onPress={() => router.push('/onboarding/sitter')}
-        />
-      </View>
-    </Screen>
+    <OnboardingShell
+      step={1}
+      steps={3}
+      title="Comment allez-vous utiliser 4PetsGo ?"
+      subtitle="Vous pourrez proposer vos services plus tard depuis le même compte."
+      hero={(enter) => <HappyPets width={300} enter={enter} />}
+      footer={
+        <Tappable accessibilityRole="button" onPress={() => router.replace('/welcome')} style={styles.signIn} testID="role-sign-in">
+          <Text variant="callout" color="textMuted">
+            Déjà un compte ?
+          </Text>
+          <Text variant="bodyStrong">Se connecter</Text>
+        </Tappable>
+      }>
+      <RoleCard
+        testID="role-owner"
+        badge="mci:paw"
+        photos={
+          <>
+            <Bubble source={BEAGLE} size={56} />
+            <Bubble source={CAT} size={44} style={styles.second} />
+          </>
+        }
+        title="J’ai un animal"
+        body="Créez le profil de votre compagnon et trouvez le bon Pet Sitter."
+        onPress={() => router.push('/onboarding/owner')}
+      />
+      <RoleCard
+        testID="role-sitter"
+        badge="mci:hand-heart"
+        photos={<Bubble source={DEMO_SITTER_PHOTOS['sitter-ines']} size={56} />}
+        title="Je suis Pet Sitter"
+        body="Proposez la garde, les visites ou la promenade, et progressez de Beginner à Master."
+        onPress={() => router.push('/onboarding/sitter')}
+      />
+    </OnboardingShell>
   );
 }
 
 const styles = StyleSheet.create({
-  list: { gap: spacing.md, marginTop: spacing.md },
-  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg, paddingVertical: spacing.xl },
-  icon: {
-    width: 60,
-    height: 60,
-    borderRadius: radius.lg,
-    backgroundColor: colors.primarySoft,
+  card: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+    padding: spacing.lg,
+    borderRadius: radius.xl,
+    backgroundColor: colors.surface,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.border,
+    ...shadow.floating,
+    shadowOpacity: 0.06,
+  },
+  photos: { width: 84, height: 64, justifyContent: 'center' },
+  bubble: { borderWidth: 3, borderColor: colors.surface, backgroundColor: colors.surface },
+  second: { position: 'absolute', left: 36, bottom: 0 },
+  badge: {
+    position: 'absolute',
+    left: 34,
+    top: 0,
+    width: 24,
+    height: 24,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primary,
+    borderWidth: 2,
+    borderColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
   text: { flex: 1, gap: spacing.xs },
+  signIn: { alignSelf: 'center', alignItems: 'center', paddingVertical: spacing.xs, gap: 2 },
 });

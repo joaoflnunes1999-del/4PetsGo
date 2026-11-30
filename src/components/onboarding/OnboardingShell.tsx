@@ -1,0 +1,115 @@
+import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { step as window } from '@/components/intro/timeline';
+import { Icon, Tappable, Text } from '@/components/ui';
+import { colors, layout, radius, shadow, spacing } from '@/theme';
+
+import { LanguagePill } from './LanguagePill';
+
+type Props = {
+  /** Current step (1-based) and total number of steps of the sign-up. */
+  step: number;
+  steps: number;
+  title: string;
+  subtitle?: string;
+  /** Optional illustration above the title; receives the entrance progress (0 → 1) to animate with the page. */
+  hero?: (enter: SharedValue<number>) => ReactNode;
+  children: ReactNode;
+  footer?: ReactNode;
+  /** Back button action (defaults to the previous screen). */
+  onBack?: () => void;
+};
+
+function ProgressDot({ active, done }: { active: boolean; done: boolean }) {
+  return <View style={[styles.dot, active ? styles.dotActive : done ? styles.dotDone : null]} />;
+}
+
+/**
+ * Sign-up frame, in the design of the entry screen and the showcase pages (01/12/2026): sage ground,
+ * a round back button, the progress dots and the language pill on top, a title that rises in, then a white
+ * rounded panel coming up from below with the form; the main action stays at the bottom of the panel.
+ */
+export function OnboardingShell({ step, steps, title, subtitle, hero, children, footer, onBack }: Props) {
+  const insets = useSafeAreaInsets();
+  const enter = useSharedValue(0);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    enter.value = reduced ? 1 : withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) });
+  }, [enter, reduced]);
+  const head = useAnimatedStyle(() => {
+    const p = window(enter.value, 0.1, 0.6);
+    return { opacity: p, transform: [{ translateY: (1 - p) * 16 }] };
+  });
+  const panel = useAnimatedStyle(() => {
+    const p = window(enter.value, 0.25, 1);
+    return { opacity: Math.min(1, p * 1.6), transform: [{ translateY: (1 - p) * 80 }] };
+  });
+
+  return (
+    <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <StatusBar style="dark" />
+      <View style={[styles.bar, { paddingTop: insets.top + spacing.sm }]}>
+        <Tappable
+          accessibilityRole="button"
+          accessibilityLabel="Retour"
+          onPress={onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/welcome')))}
+          style={styles.back}
+          testID="onboarding-back">
+          <Icon name="chevron-left" size={22} />
+        </Tappable>
+        <View style={styles.dots} accessibilityLabel={`Étape ${step} sur ${steps}`}>
+          {Array.from({ length: steps }, (_, i) => (
+            <ProgressDot key={i} active={i + 1 === step} done={i + 1 < step} />
+          ))}
+        </View>
+        <LanguagePill />
+      </View>
+
+      {hero ? <View style={styles.hero}>{hero(enter)}</View> : null}
+      <Animated.View style={[styles.head, head]}>
+        <Text variant="displayM" accessibilityRole="header">
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text variant="callout" color="textMuted">
+            {subtitle}
+          </Text>
+        ) : null}
+      </Animated.View>
+
+      <Animated.View style={[styles.panel, panel]}>
+        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          {children}
+        </ScrollView>
+        {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>{footer}</View> : null}
+      </Animated.View>
+    </KeyboardAvoidingView>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1, backgroundColor: colors.welcomeBackground },
+  bar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: layout.screenPadding, gap: spacing.md },
+  back: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  dots: { flexDirection: 'row', gap: spacing.xs },
+  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.surface, opacity: 0.7 },
+  dotActive: { width: 24, backgroundColor: colors.action, opacity: 1 },
+  dotDone: { backgroundColor: colors.action, opacity: 0.35 },
+  hero: { alignItems: 'center', marginTop: spacing.md },
+  head: { gap: spacing.xs, paddingHorizontal: layout.screenPadding, paddingTop: spacing.lg, paddingBottom: spacing.xl, maxWidth: layout.maxContentWidth, width: '100%', alignSelf: 'center' },
+  panel: {
+    flex: 1,
+    backgroundColor: colors.background,
+    borderTopLeftRadius: radius.xl + spacing.sm,
+    borderTopRightRadius: radius.xl + spacing.sm,
+    overflow: 'hidden',
+    ...shadow.floating,
+  },
+  content: { gap: spacing.lg, padding: layout.screenPadding, paddingTop: spacing.xl, maxWidth: layout.maxContentWidth + layout.screenPadding * 2, width: '100%', alignSelf: 'center' },
+  footer: { gap: spacing.sm, paddingHorizontal: layout.screenPadding, paddingTop: spacing.md, maxWidth: layout.maxContentWidth + layout.screenPadding * 2, width: '100%', alignSelf: 'center' },
+});

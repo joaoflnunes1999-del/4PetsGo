@@ -1,16 +1,54 @@
+import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { BreedImage } from '@/components/pets/BreedImage';
 import { Button, Card, Chip, Icon, Input, Screen, SegmentedTabs, Text, Tappable } from '@/components/ui';
 import type { Sex, Species } from '@/domain/types';
 import { parseFrenchDate } from '@/features/pets/age';
 import { getBreed, searchBreeds } from '@/features/pets/breeds';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, motion, radius, spacing } from '@/theme';
+
+const SPECIES_PHOTO = { dog: require('@/assets/images/welcome/beagle.jpg'), cat: require('@/assets/images/welcome/cat.jpg') } as const;
 
 type Step = 'species' | 'breed' | 'details';
+
+/**
+ * During sign-up (step 3 of 3), the pet steps use the sign-up frame (sage ground, progress, white panel);
+ * from the Profile tab they stay a regular screen.
+ */
+function Frame({
+  onboarding,
+  title,
+  back = true,
+  onBack,
+  footer,
+  children,
+}: {
+  onboarding: boolean;
+  title?: string;
+  back?: boolean;
+  onBack?: () => void;
+  footer?: ReactNode;
+  children: ReactNode;
+}) {
+  if (onboarding) {
+    return (
+      <OnboardingShell step={3} steps={3} title={title ?? ''} onBack={onBack} footer={footer}>
+        {children}
+      </OnboardingShell>
+    );
+  }
+  return (
+    <Screen back={back} footer={footer}>
+      {title ? <Text variant="displayM">{title}</Text> : null}
+      {children}
+    </Screen>
+  );
+}
 
 export default function NewPet() {
   const { onboarding } = useLocalSearchParams<{ onboarding?: string }>();
@@ -63,7 +101,9 @@ export default function NewPet() {
 
   if (step === 'species') {
     return (
-      <Screen
+      <Frame
+        onboarding={!!onboarding}
+        title="Votre compagnon est…"
         back={!onboarding}
         footer={
           onboarding ? (
@@ -71,7 +111,6 @@ export default function NewPet() {
             <Button label="Plus tard, aller à l’accueil" variant="ghost" onPress={() => router.replace('/pets')} testID="pet-skip" />
           ) : undefined
         }>
-        <Text variant="displayM">Votre compagnon est…</Text>
         <View style={styles.speciesRow}>
           {(['dog', 'cat'] as const).map((sp) => (
             <Tappable
@@ -86,30 +125,32 @@ export default function NewPet() {
                 setStep('breed');
               }}
               style={({ pressed }) => [styles.speciesCard, pressed ? styles.pressed : null]}>
-              <BreedImage breedId={sp === 'dog' ? 'dog-mixed' : 'cat-mixed'} species={sp} size={120} rounded={60} />
+              {/* Happy real pets (same photos as the entry screen) rather than generic icons. */}
+              <Image source={SPECIES_PHOTO[sp]} style={styles.speciesPhoto} contentFit="cover" transition={motion.imageFade} />
               <Text variant="displayS">{sp === 'dog' ? 'Un chien' : 'Un chat'}</Text>
             </Tappable>
           ))}
         </View>
-      </Screen>
+      </Frame>
     );
   }
 
   if (step === 'breed') {
     return (
-      <Screen
+      <Frame
+        onboarding={!!onboarding}
+        title="Quelle est sa race ?"
         back={false}
-        headerRight={null}
-        footer={
-          <Button label="Continuer" disabled={!breedId} onPress={() => setStep('details')} testID="breed-continue" />
-        }>
-        <Tappable accessibilityRole="button" onPress={() => setStep('species')} style={styles.backLink}>
-          <Icon name="chevron-left" size={18} color="primary" />
-          <Text variant="callout" color="primary">
-            {species === 'dog' ? 'Chien' : 'Chat'}
-          </Text>
-        </Tappable>
-        <Text variant="displayM">Quelle est sa race ?</Text>
+        onBack={() => setStep('species')}
+        footer={<Button label="Continuer" disabled={!breedId} onPress={() => setStep('details')} testID="breed-continue" />}>
+        {!onboarding ? (
+          <Tappable accessibilityRole="button" onPress={() => setStep('species')} style={styles.backLink}>
+            <Icon name="chevron-left" size={18} color="primary" />
+            <Text variant="callout" color="primary">
+              {species === 'dog' ? 'Chien' : 'Chat'}
+            </Text>
+          </Tappable>
+        ) : null}
         {breedId ? (
           <Card style={styles.preview}>
             <BreedImage breedId={breedId} species={species} size={96} rounded={48} />
@@ -148,18 +189,24 @@ export default function NewPet() {
             </Text>
           ) : null}
         </View>
-      </Screen>
+      </Frame>
     );
   }
 
   return (
-    <Screen footer={<Button label="Créer son profil" disabled={!valid} onPress={create} testID="pet-create" />}>
-      <Tappable accessibilityRole="button" onPress={() => setStep('breed')} style={styles.backLink}>
-        <Icon name="chevron-left" size={18} color="primary" />
-        <Text variant="callout" color="primary">
-          {getBreed(breedId!).name}
-        </Text>
-      </Tappable>
+    <Frame
+        onboarding={!!onboarding}
+      title={onboarding ? 'Parlez-nous de lui' : undefined}
+      onBack={() => setStep('breed')}
+      footer={<Button label="Créer son profil" disabled={!valid} onPress={create} testID="pet-create" />}>
+      {!onboarding ? (
+        <Tappable accessibilityRole="button" onPress={() => setStep('breed')} style={styles.backLink}>
+          <Icon name="chevron-left" size={18} color="primary" />
+          <Text variant="callout" color="primary">
+            {getBreed(breedId!).name}
+          </Text>
+        </Tappable>
+      ) : null}
       <View style={styles.center}>
         <BreedImage breedId={breedId!} species={species} size={140} rounded={70} />
       </View>
@@ -192,11 +239,12 @@ export default function NewPet() {
         error={errors.weight}
         testID="pet-weight"
       />
-    </Screen>
+    </Frame>
   );
 }
 
 const styles = StyleSheet.create({
+  speciesPhoto: { width: 120, height: 120, borderRadius: 60, borderWidth: 4, borderColor: colors.surface },
   speciesRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
   speciesCard: {
     flex: 1,

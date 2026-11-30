@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { CityPicker } from '@/components/CityPicker';
-import { Button, Input, Screen, Text } from '@/components/ui';
+import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { Button, Input, Text } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 
 export default function OwnerOnboarding() {
@@ -12,8 +13,11 @@ export default function OwnerOnboarding() {
   const valid = firstName.trim().length >= 2 && !!cityId;
 
   return (
-    <Screen
-      back
+    <OnboardingShell
+      step={2}
+      steps={3}
+      title="Faisons connaissance"
+      subtitle="Votre ville sert à trouver des Pet Sitters près de chez vous. Votre adresse exacte n’est jamais affichée publiquement."
       footer={
         <Button
           testID="owner-continue"
@@ -25,13 +29,9 @@ export default function OwnerOnboarding() {
           }}
         />
       }>
-      <Text variant="displayM">Faisons connaissance</Text>
-      <Text variant="body" color="textMuted">
-        Votre ville sert à trouver des Pet Sitters près de chez vous. Votre adresse exacte n’est jamais affichée publiquement.
-      </Text>
       <Input label="Prénom" value={firstName} onChangeText={setFirstName} placeholder="Ex. Julie" autoCapitalize="words" testID="owner-firstname" />
       <Text variant="title">Votre ville</Text>
       <CityPicker value={cityId} onChange={setCityId} />
-    </Screen>
+    </OnboardingShell>
   );
 }

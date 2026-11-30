@@ -21,9 +21,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSignIn } from '@/components/auth/useSignIn';
 import { HappyPets } from '@/components/intro/HappyPets';
 import { step as window } from '@/components/intro/timeline';
-import { ActionSheet, Button, Icon, Input, Tappable, Text } from '@/components/ui';
-import { LANGUAGES, useLanguage } from '@/i18n';
-import { useAppStore } from '@/store/useAppStore';
+import { LanguagePill } from '@/components/onboarding/LanguagePill';
+import { Button, Icon, Input, Tappable, Text } from '@/components/ui';
 import { colors, fontFamily, layout, radius, spacing } from '@/theme';
 
 const LOGO_RATIO = 711 / 800;
@@ -52,8 +51,6 @@ export default function Welcome() {
   const arc = w * 1.9;
   const [arcAreaHeight, setArcAreaHeight] = useState(0);
   const s = useSignIn();
-  const language = useLanguage();
-  const [languageOpen, setLanguageOpen] = useState(false);
   const ios = Platform.OS === 'ios';
   // On the web, focusing a field scrolls the clipped arc out of place: only open the keyboard by itself on phones.
   const autoFocus = Platform.OS !== 'web';
@@ -111,26 +108,7 @@ export default function Welcome() {
       onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
       <StatusBar style="dark" />
       {/* Language right away, before any account (founder's request, 01/12/2026). */}
-      <Tappable
-        accessibilityRole="button"
-        accessibilityLabel="Langue"
-        onPress={() => setLanguageOpen(true)}
-        style={[styles.language, { top: insets.top + spacing.sm }]}
-        testID="welcome-language">
-        <Icon name="globe" size={18} />
-        <Text variant="badge">{language.toUpperCase()}</Text>
-      </Tappable>
-      <ActionSheet
-        visible={languageOpen}
-        onClose={() => setLanguageOpen(false)}
-        title="Langue"
-        actions={LANGUAGES.map((l) => ({
-          label: l.label,
-          icon: l.id === language ? ('check' as const) : ('globe' as const),
-          onPress: () => useAppStore.getState().setLanguage(l.id),
-          testID: `welcome-language-${l.id}`,
-        }))}
-      />
+      <LanguagePill style={[styles.language, { top: insets.top + spacing.sm }]} />
       <View style={[styles.top, { paddingTop: insets.top + spacing.xl }]}>
         <Animated.View style={logo}>
           <Image
@@ -249,18 +227,7 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.welcomeBackground },
-  language: {
-    position: 'absolute',
-    right: layout.screenPadding,
-    zIndex: 3,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 2,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-  },
+  language: { position: 'absolute', right: layout.screenPadding, zIndex: 3 },
   top: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: layout.screenPadding },
   tagline: { fontFamily: fontFamily.bodyMedium, fontSize: 20, lineHeight: 27, color: colors.wordmark, textAlign: 'center' },
   arcWrap: { width: '100%', paddingTop: spacing.xxxl + spacing.md, overflow: 'hidden', zIndex: 1 },
