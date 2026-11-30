@@ -143,6 +143,8 @@ export type OwnerProfile = {
   cityId: string;
   ownerClub: boolean;
   location?: OwnerLocation;
+  /** Circular profile photo (edited from the profile's pencil). */
+  photoUri?: string;
 };
 
 export type OfferParty = 'owner' | 'sitter';

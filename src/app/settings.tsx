@@ -1,0 +1,167 @@
+import * as Clipboard from 'expo-clipboard';
+import Constants from 'expo-constants';
+import { router } from 'expo-router';
+import { useState, type ReactNode } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Card, Chip, ConfirmSheet, Icon, type IconName, Screen, Tappable, Text } from '@/components/ui';
+import { getCity } from '@/features/sitters/cities';
+import { useAppStore } from '@/store/useAppStore';
+import { colors, spacing } from '@/theme';
+
+function Row({ icon, label, value, onPress, children, testID }: { icon: IconName; label: string; value?: string; onPress?: () => void; children?: ReactNode; testID?: string }) {
+  const body = (
+    <>
+      <View style={styles.rowTop}>
+        <Icon name={icon} size={20} color="textMuted" />
+        <Text variant="body" style={styles.flex}>
+          {label}
+        </Text>
+        {value ? (
+          <Text variant="callout" color="textMuted" numberOfLines={1} style={styles.value}>
+            {value}
+          </Text>
+        ) : null}
+        {onPress ? <Icon name="chevron-right" size={18} color="textSubtle" /> : null}
+      </View>
+      {children}
+    </>
+  );
+  return onPress ? (
+    <Tappable accessibilityRole="button" onPress={onPress} style={styles.row} testID={testID}>
+      {body}
+    </Tappable>
+  ) : (
+    <View style={styles.row} testID={testID}>
+      {body}
+    </View>
+  );
+}
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <Text variant="label" color="textMuted" style={styles.sectionTitle}>
+        {title}
+      </Text>
+      <Card padded={false} style={styles.card}>
+        {children}
+      </Card>
+    </View>
+  );
+}
+
+/** App settings (gear on the Profil tab): language, country and currency, search position, account. */
+export default function SettingsScreen() {
+  const role = useAppStore((s) => s.role);
+  const owner = useAppStore((s) => s.owner);
+  const mySitter = useAppStore((s) => s.mySitter);
+  const favorites = useAppStore((s) => s.favoriteSitterIds);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const cityId = role === 'sitter' ? mySitter?.cityId : owner?.cityId;
+  const country = cityId ? getCity(cityId).country : 'FR';
+  const handle = role === 'sitter' ? mySitter?.handle : owner?.handle;
+
+  return (
+    <Screen back title="Réglages">
+      <Section title="Général">
+        <Row icon="globe" label="Langue" value="Français" testID="settings-language" />
+        <Row icon="credit-card" label="Pays et monnaie" testID="settings-country">
+          {role === 'owner' ? (
+            <>
+              <View style={styles.chips}>
+                <Chip label="France · €" selected={country === 'FR'} onPress={() => useAppStore.getState().setOwnerCountry('FR')} testID="settings-country-FR" />
+                <Chip label="Suisse · CHF" selected={country === 'CH'} onPress={() => useAppStore.getState().setOwnerCountry('CH')} testID="settings-country-CH" />
+              </View>
+              <Text variant="caption" color="textMuted">
+                Fixe la monnaie et les prix minimums. Changer de pays efface votre position de recherche.
+              </Text>
+            </>
+          ) : (
+            <Text variant="caption" color="textMuted">
+              {country === 'CH' ? 'Suisse · CHF' : 'France · €'}, selon la ville de votre profil.
+            </Text>
+          )}
+        </Row>
+      </Section>
+
+      {role === 'owner' && owner ? (
+        <Section title="Recherche">
+          <Row icon="map-pin" label="Ma position" value={owner.location ? owner.location.label : 'Non définie'} testID="settings-location">
+            {owner.location ? (
+              <Tappable accessibilityRole="button" onPress={() => useAppStore.getState().clearOwnerLocation()} style={styles.inlineAction} testID="settings-clear-location">
+                <Text variant="callout" color="primary">
+                  Effacer ma position
+                </Text>
+              </Tappable>
+            ) : null}
+          </Row>
+          <View style={styles.divider} />
+          <Row icon="heart" label="Mes favoris" value={String(favorites.length)} onPress={() => router.push('/favorites')} testID="settings-favorites" />
+        </Section>
+      ) : null}
+
+      <Section title="Compte">
+        {handle ? (
+          <Row
+            icon="at-sign"
+            label="Identifiant"
+            value={copied ? 'Copié' : `@${handle}`}
+            onPress={async () => {
+              await Clipboard.setStringAsync(`@${handle}`);
+              setCopied(true);
+            }}
+            testID="settings-handle"
+          />
+        ) : null}
+        <View style={styles.divider} />
+        <Tappable accessibilityRole="button" onPress={() => setConfirmReset(true)} style={styles.row} testID="reset">
+          <View style={styles.rowTop}>
+            <Icon name="trash-2" size={20} color="danger" />
+            <Text variant="body" color="danger" style={styles.flex}>
+              Supprimer mon compte et mes données
+            </Text>
+          </View>
+        </Tappable>
+      </Section>
+      <Text variant="caption" color="textMuted" style={styles.note}>
+        Vos profils, photos et messages sont pour l’instant enregistrés uniquement sur cet appareil.
+      </Text>
+
+      <Section title="À propos">
+        <Row icon="info" label="Version" value={Constants.expoConfig?.version ?? '—'} />
+      </Section>
+
+      <ConfirmSheet
+        visible={confirmReset}
+        onClose={() => setConfirmReset(false)}
+        title="Tout supprimer ?"
+        message="Profil, animaux, photos, demandes et messages seront supprimés de cet appareil. Cette action est définitive."
+        confirmLabel="Tout effacer"
+        destructive
+        onConfirm={() => {
+          useAppStore.getState().resetAll();
+          // Settings sits above the tabs: go back to the bottom of the stack, then swap it for the entry screen.
+          if (router.canDismiss()) router.dismissAll();
+          router.replace('/welcome');
+        }}
+      />
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  value: { flexShrink: 1, maxWidth: '55%' },
+  section: { gap: spacing.xs },
+  sectionTitle: { paddingHorizontal: spacing.xs },
+  card: { overflow: 'hidden' },
+  row: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
+  rowTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: spacing.lg },
+  inlineAction: { alignSelf: 'flex-start', paddingVertical: spacing.xxs },
+  note: { marginTop: -spacing.sm, paddingHorizontal: spacing.xs },
+});

@@ -6,7 +6,7 @@ import { KeyTiles } from '@/components/sitters/KeyTiles';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Badge, Button, Card, Chip, EmptyState, Icon, Screen, Text } from '@/components/ui';
+import { Badge, Button, Card, Chip, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
 import { levelProgress } from '@/features/levels/levels';
 import { SERVICE_LABELS, SIZE_LABELS } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
@@ -50,6 +50,18 @@ export default function SitterProfileScreen() {
   return (
     <Screen
       back
+      headerRight={
+        isOwner ? (
+          <Tappable
+            accessibilityRole="button"
+            accessibilityLabel={`Envoyer un message à ${sitter.firstName}`}
+            onPress={() => router.push({ pathname: '/messages/[id]', params: { id: sitter.id } })}
+            style={styles.messageButton}
+            testID="sitter-message">
+            <Icon name="message-circle" size={22} />
+          </Tappable>
+        ) : undefined
+      }
       footer={
         isOwner && offersService ? (
           <>
@@ -191,6 +203,7 @@ export default function SitterProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  messageButton: { padding: spacing.xs },
   hero: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xl },
   heroBand: {
     position: 'absolute',

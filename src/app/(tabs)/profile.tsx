@@ -2,14 +2,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
-import { CityPicker } from '@/components/CityPicker';
 import { LevelIcon } from '@/components/levels/LevelIcon';
 import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, Card, ConfirmSheet, Icon, InfoRow, Screen, Sheet, Text, Tappable } from '@/components/ui';
+import { Button, Card, Icon, IconButton, Screen, Text, Tappable } from '@/components/ui';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getBreed } from '@/features/pets/breeds';
 import { getCity } from '@/features/sitters/cities';
@@ -22,9 +21,6 @@ export default function ProfileTab() {
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
   const pets = useAppStore((s) => s.pets);
-  const resetAll = useAppStore((s) => s.resetAll);
-  const [confirmReset, setConfirmReset] = useState(false);
-  const [cityOpen, setCityOpen] = useState(false);
   const [levelsInfo, setLevelsInfo] = useState(false);
 
   const name = role === 'sitter' ? mySitter?.firstName : owner?.firstName;
@@ -32,7 +28,11 @@ export default function ProfileTab() {
   const city = cityId ? getCity(cityId) : undefined;
 
   return (
-    <Screen hero={{ title: 'Profil' }}>
+    <Screen
+      hero={{
+        title: 'Profil',
+        right: <IconButton icon="settings" accessibilityLabel="Réglages" onPress={() => router.push('/settings')} testID="profile-settings" />,
+      }}>
       <Card style={styles.gap}>
         <View style={styles.row}>
           {role === 'sitter' && mySitter ? (
@@ -51,9 +51,20 @@ export default function ProfileTab() {
               </Text>
             ) : null}
           </View>
+          {role === 'owner' ? (
+            <Tappable accessibilityRole="button" accessibilityLabel="Modifier le profil" onPress={() => router.push('/profile/edit')} style={styles.edit} testID="profile-edit">
+              <Icon name="edit-2" size={20} />
+            </Tappable>
+          ) : null}
         </View>
-        <InfoRow icon="map-pin" label="Ville" value={city ? `${city.name} (${city.country === 'FR' ? 'France' : 'Suisse'})` : undefined} />
-        {role === 'owner' ? <Button label="Changer de ville" variant="ghost" size="sm" fullWidth={false} onPress={() => setCityOpen(true)} /> : null}
+        {city ? (
+          <View style={styles.city} testID="profile-city">
+            <Icon name="map-pin" size={16} color="textMuted" />
+            <Text variant="callout" color="textMuted">
+              {city.name}
+            </Text>
+          </View>
+        ) : null}
       </Card>
 
       {role === 'owner' && owner ? (
@@ -165,35 +176,6 @@ export default function ProfileTab() {
         </Card>
       ) : null}
 
-      <Card tone="muted" style={styles.gap}>
-        <Text variant="bodyStrong">Données de cet appareil</Text>
-        <Text variant="caption" color="textMuted">
-          Vos profils, photos et demandes sont enregistrés uniquement sur cet appareil.
-        </Text>
-        <Button label="Effacer mes données" variant="danger" icon="trash-2" onPress={() => setConfirmReset(true)} testID="reset" />
-      </Card>
-
-      <ConfirmSheet
-        visible={confirmReset}
-        onClose={() => setConfirmReset(false)}
-        title="Tout effacer ?"
-        message="Profils, animaux, photos et demandes seront supprimés de cet appareil. Cette action est définitive."
-        confirmLabel="Tout effacer"
-        destructive
-        onConfirm={() => {
-          resetAll();
-          router.replace('/welcome');
-        }}
-      />
-      <Sheet visible={cityOpen} onClose={() => setCityOpen(false)} title="Votre ville">
-        <CityPicker
-          value={owner?.cityId}
-          onChange={(id) => {
-            useAppStore.setState((s) => (s.owner ? { owner: { ...s.owner, cityId: id } } : s));
-            setCityOpen(false);
-          }}
-        />
-      </Sheet>
     </Screen>
   );
 }
@@ -205,6 +187,8 @@ const styles = StyleSheet.create({
   addCircle: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   gap: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  edit: { alignSelf: 'flex-start', padding: spacing.xs },
+  city: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   flex: { flex: 1 },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceMuted, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4, backgroundColor: colors.accent },

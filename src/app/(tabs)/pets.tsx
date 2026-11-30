@@ -1,12 +1,11 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AddPetTile, PetTile } from '@/components/pets/PetTile';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, Card, EmptyState, Icon, type IconName, Screen, SearchField, Sheet, Tappable, Text } from '@/components/ui';
+import { Button, Card, Icon, IconButton, type IconName, Screen, SearchField, Sheet, Tappable, Text } from '@/components/ui';
 import type { ServiceType } from '@/domain/types';
 import { turnOf } from '@/features/booking/negotiation';
 import { getCity } from '@/features/sitters/cities';
@@ -14,7 +13,7 @@ import { distanceKm, formatDistance } from '@/features/sitters/geo';
 import { searchSittersByHandle } from '@/features/sitters/handleSearch';
 import { allSitters, findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { colors, layout, motion, radius, shadow, spacing } from '@/theme';
+import { colors, motion, radius, spacing } from '@/theme';
 
 /** Shortcuts to the three services (founder's mock-up of 30/11/2026). */
 const SERVICES: { type: ServiceType; label: string; icon: IconName }[] = [
@@ -27,16 +26,12 @@ const NEARBY_COUNT = 3;
 
 /** Home tab ("Accueil"), reproduced from the founder's mock-up of 30/11/2026. */
 export default function HomeTab() {
-  const pets = useAppStore((s) => s.pets);
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
   const requests = useAppStore((s) => s.requests);
   const favorites = useAppStore((s) => s.favoriteSitterIds);
   const [query, setQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
-  const { width } = useWindowDimensions();
-  const content = Math.min(width, layout.maxContentWidth) - layout.screenPadding * 2;
-  const tile = (content - layout.gridGap) / 2;
 
   const sitters = useMemo(() => allSitters(mySitter), [mySitter]);
   const results = useMemo(() => searchSittersByHandle(sitters, query), [sitters, query]);
@@ -78,15 +73,18 @@ export default function HomeTab() {
         <Text variant="body" style={styles.flex}>
           Bonjour {owner?.firstName ?? ''} 👋
         </Text>
-        <Tappable
-          accessibilityRole="button"
-          accessibilityLabel={notifications.length ? `Notifications, ${notifications.length} à traiter` : 'Notifications'}
-          onPress={() => setNotifOpen(true)}
-          style={styles.bell}
-          testID="home-notifications">
-          <Icon name="bell" size={20} />
-          {notifications.length ? <View style={styles.bellDot} /> : null}
-        </Tappable>
+        {/* Founder's order (01/12/2026): messages, favourites, then notifications. */}
+        <View style={styles.actions}>
+          <IconButton icon="message-circle" accessibilityLabel="Messages" onPress={() => router.push('/messages')} testID="home-messages" />
+          <IconButton icon="heart" accessibilityLabel="Favoris" onPress={() => router.push('/favorites')} testID="home-favorites" />
+          <IconButton
+            icon="bell"
+            accessibilityLabel={notifications.length ? `Notifications, ${notifications.length} à traiter` : 'Notifications'}
+            onPress={() => setNotifOpen(true)}
+            dot={notifications.length > 0}
+            testID="home-notifications"
+          />
+        </View>
       </View>
 
       <View style={styles.titleRow}>
@@ -229,23 +227,6 @@ export default function HomeTab() {
         })}
       </View>
 
-      <Text variant="title">Mes animaux</Text>
-      {pets.length === 0 ? (
-        <EmptyState
-          icon="mci:paw"
-          title="Aucun animal pour l’instant"
-          body="Créez le profil de votre compagnon : photo, personnalité, routine et soins.">
-          <Button label="Ajouter un animal" icon="plus" onPress={() => router.push('/pet/new')} testID="add-pet-empty" />
-        </EmptyState>
-      ) : (
-        <View style={[styles.grid, { gap: layout.gridGap }]}>
-          {pets.map((p) => (
-            <PetTile key={p.id} pet={p} size={tile} onPress={() => router.push({ pathname: '/pet/[id]', params: { id: p.id } })} />
-          ))}
-          <AddPetTile size={tile} onPress={() => router.push('/pet/new')} />
-        </View>
-      )}
-
       <Sheet visible={notifOpen} onClose={() => setNotifOpen(false)} title="Notifications">
         {notifications.length === 0 ? (
           <Text variant="callout" color="textMuted" align="center">
@@ -285,27 +266,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: spacing.sm,
   },
-  bell: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    ...shadow.floating,
-    shadowOpacity: 0.06,
-  },
-  bellDot: {
-    position: 'absolute',
-    top: 10,
-    right: 11,
-    width: 9,
-    height: 9,
-    borderRadius: radius.pill,
-    backgroundColor: colors.favorite,
-    borderWidth: 1.5,
-    borderColor: colors.surface,
-  },
+  actions: { flexDirection: 'row', gap: spacing.sm },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -390,7 +351,6 @@ const styles = StyleSheet.create({
   },
   place: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   heart: { padding: spacing.xs, alignSelf: 'flex-start' },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: spacing.xl },
   notif: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -395,9 +395,9 @@ try {
     await page.getByText(/Avec Inès/).waitFor();
     await shot('missions-tab');
     await page.getByRole('tab', { name: /Accueil/ }).click();
-    await id('pet-card-Pistache').waitFor();
-    await id('add-pet').waitFor();
-    await shot('pets-grid');
+    // Home: no pets section any more (they live in Profil); messages, favourites, notifications at the top.
+    await id('home-messages').waitFor();
+    if (await page.getByText('Mes animaux').count()) throw new Error('pets must not be listed on the home screen');
     // Home: greeting, then search Pet Sitters by username.
     await page.getByText('Bonjour Julie 👋').waitFor();
     await page.getByText(/Prêt pour une nouvelle aventure/).waitFor();
@@ -408,19 +408,35 @@ try {
     await heart.click();
     await nearby.first().getByRole('button', { name: /Retirer .* des favoris/ }).waitFor();
     await shot('home');
+    await id('home-favorites').click();
+    await id('favorites-list').locator('[data-testid^="favorites-sitter-"]').first().waitFor();
+    await shot('favorites');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('home-search').fill('@INÈS');
     await id('home-result-sitter-ines').getByText('@ines41').waitFor();
     await shot('home-search');
     await id('home-result-sitter-ines').click();
     await id('sitter-handle').getByText('@ines41').waitFor();
-    await page.goBack();
+    // Direct message from the sitter's profile, then the conversation is listed in Messages.
+    await id('sitter-message').click();
+    await id('chat-input').fill('Bonjour Inès, êtes-vous disponible à Noël ?');
+    await id('chat-send').click();
+    await page.getByText('Bonjour Inès, êtes-vous disponible à Noël ?').waitFor();
+    await shot('direct-message');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await id('home-messages').click();
+    await id('messages-direct-sitter-ines').getByText(/disponible à Noël/).waitFor();
+    await page.locator('[data-testid^="messages-mission-"]').first().waitFor(); // the mission chat is listed too
+    await shot('messages');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('home-search').fill('zzz');
     await page.getByText('Aucun Pet Sitter avec ce nom d’utilisateur.').waitFor();
     await id('home-search').fill('');
   });
   await step('persistence after reload', async () => {
     await page.reload();
-    await id('pet-card-Pistache').waitFor();
+    await id('home-messages').waitFor();
     await page.getByRole('tab', { name: /Missions/ }).click();
     await page.getByText(missionId).waitFor();
   });
@@ -441,10 +457,35 @@ try {
     await page.getByText('Membre Owner Club').waitFor();
     await shot('owner-club-crown');
   });
-  await step('reset local data', async () => {
+  await step('owner profile: edit (photo + first name) and settings', async () => {
     await page.getByRole('tab', { name: /Profil/ }).click();
+    for (const t of ['Ville', 'Changer de ville']) if (await page.getByText(t, { exact: true }).count()) throw new Error(`"${t}" must be gone`);
+    await id('profile-city').getByText('Paris').waitFor();
+    await id('profile-edit').click();
+    await id('owner-edit-photo').click();
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), id('owner-edit-library').click()]);
+    await chooser.setFiles(path.join(fixtures, 'pet1.jpg'));
+    await page.getByText('Changer la photo de profil').waitFor();
+    await id('owner-edit-firstname').fill('Juliette');
+    await shot('owner-edit');
+    await id('owner-edit-save').click();
+    await page.getByText('Juliette', { exact: true }).waitFor();
+    await id('profile-settings').click();
+    await id('settings-language').getByText('Français').waitFor();
+    await id('settings-country-FR').waitFor();
+    await shot('settings');
+    await id('settings-country-CH').click();
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await id('profile-city').getByText('Genève').waitFor(); // country switch moves the owner to Switzerland
+    await id('profile-settings').click();
+  });
+  await step('reset local data', async () => {
     await id('reset').click();
     await page.getByRole('button', { name: 'Tout effacer' }).click();
+    // react-navigation on web keeps inactive screens hidden in the DOM: check the visible one only.
+    await id('welcome-start').filter({ visible: true }).waitFor();
+    if ((await page.getByRole('tablist').filter({ visible: true }).count()) !== 0) throw new Error('tabs must be gone after reset');
+    await page.goto(BASE); // fresh page, as after relaunching the app
     await id('welcome-start').waitFor();
   });
   await step('sitter onboarding: floor validation + dynamic home section', async () => {

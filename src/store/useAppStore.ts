@@ -26,7 +26,8 @@ import {
 import { PICKUP_REASON_LABELS, type ChatFile, type ChatMessage, type ChatParty, type FirstNightUpdate, type LocalReview, type MissionChat, type PickupReason } from '@/features/chat/types';
 import { firstNightReward } from '@/features/levels/levels';
 import { reviewRating } from '@/features/reviews/criteria';
-import { getCity } from '@/features/sitters/cities';
+import type { DirectChat, PeerKind } from '@/features/messages/inbox';
+import { CITIES, getCity } from '@/features/sitters/cities';
 import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
 
 import { newId } from './ids';
@@ -46,6 +47,8 @@ type State = {
   /** Mission chats keyed by request id (local demo until Supabase is connected). */
   chats: Record<string, MissionChat>;
   favoriteSitterIds: string[];
+  /** Direct conversations outside missions, keyed by the other member's id (local until Supabase). */
+  directChats: Record<string, DirectChat>;
 };
 
 type Actions = {
@@ -57,6 +60,12 @@ type Actions = {
   toggleFavoriteSitter: (sitterId: string) => void;
   /** Owner's search position (GPS or typed address); the city follows so country and currency stay right. */
   setOwnerLocation: (location: OwnerLocation, cityId: string) => void;
+  clearOwnerLocation: () => void;
+  /** Settings: country (and so currency and minimum prices). A position in the other country is cleared. */
+  setOwnerCountry: (country: 'FR' | 'CH') => void;
+  /** Profile pencil: first name and profile photo. */
+  updateOwner: (patch: { firstName?: string; photoUri?: string }) => Promise<void>;
+  sendDirectMessage: (peerId: string, peerKind: PeerKind, message: { body?: string; file?: ChatFile }) => void;
   addPet: (pet: Omit<PetProfile, 'id' | 'ownerId' | 'createdAt'>) => string;
   updatePet: (id: string, patch: Partial<PetProfile>) => void;
   deletePet: (id: string) => void;
@@ -103,7 +112,7 @@ type Actions = {
 /** Chat clock (real time, shifted by the dev-only demo offset). */
 const chatNow = (chat: MissionChat) => new Date(Date.now() + (chat.demoOffsetHours ?? 0) * 3600_000).toISOString();
 
-const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [] };
+const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [], directChats: {} };
 
 const toMessage = (e: unknown) =>
   e instanceof NegotiationError ? NEGOTIATION_ERROR_MESSAGES[e.code] : 'Une erreur inattendue est survenue.';
@@ -133,6 +142,34 @@ export const useAppStore = create<State & Actions>()(
       setOwnerClubDemo: (value) => set((s) => (s.owner ? { owner: { ...s.owner, ownerClub: value } } : s)),
 
       setOwnerLocation: (location, cityId) => set((s) => (s.owner ? { owner: { ...s.owner, location, cityId } } : s)),
+      clearOwnerLocation: () => set((s) => (s.owner ? { owner: { ...s.owner, location: undefined } } : s)),
+      setOwnerCountry: (country) =>
+        set((s) => {
+          if (!s.owner || getCity(s.owner.cityId).country === country) return s;
+          const cityId = CITIES.find((c) => c.country === country)!.id;
+          return { owner: { ...s.owner, cityId, location: undefined } };
+        }),
+      updateOwner: async ({ firstName, photoUri }) => {
+        const owner = get().owner;
+        if (!owner) return;
+        let uri = owner.photoUri;
+        if (photoUri && photoUri !== owner.photoUri) {
+          uri = await persistPhoto(photoUri, newId('avatar'));
+          if (owner.photoUri) deletePhotoFile(owner.photoUri);
+        }
+        const name = firstName?.trim();
+        set((s) => (s.owner ? { owner: { ...s.owner, firstName: name || s.owner.firstName, photoUri: uri } } : s));
+      },
+      sendDirectMessage: (peerId, peerKind, { body, file }) => {
+        const text = body?.trim();
+        if (!text && !file) return;
+        const from: ChatParty = get().role === 'sitter' ? 'sitter' : 'owner';
+        const m: ChatMessage = { id: newId('dm'), from, kind: file ? 'file' : 'text', body: text || undefined, file, createdAt: new Date().toISOString() };
+        set((s) => {
+          const chat = s.directChats[peerId] ?? { peerId, peerKind, messages: [] };
+          return { directChats: { ...s.directChats, [peerId]: { ...chat, messages: [...chat.messages, m] } } };
+        });
+      },
 
       toggleFavoriteSitter: (sitterId) =>
         set((s) => ({
@@ -409,15 +446,18 @@ export const useAppStore = create<State & Actions>()(
 
       resetAll: () => {
         get().photos.forEach((ph) => deletePhotoFile(ph.uri));
-        set({ ...initial, chats: {}, favoriteSitterIds: [], role: undefined, owner: undefined, mySitter: undefined });
+        Object.values(get().directChats).forEach((c) => c.messages.forEach((m) => m.file && deletePhotoFile(m.file.uri)));
+        const ownerPhoto = get().owner?.photoUri;
+        if (ownerPhoto) deletePhotoFile(ownerPhoto);
+        set({ ...initial, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined });
       },
     }),
     {
       name: '4petsgo-local-v1',
-      version: 5,
-      // v2 adds mission chats; v3 gives existing owners a personal handle; v4 the same for sitters; v5 favourites.
+      version: 6,
+      // v2 adds mission chats; v3 gives existing owners a personal handle; v4 the same for sitters; v5 favourites; v6 direct messages.
       migrate: (persisted) => {
-        const state = { chats: {}, favoriteSitterIds: [], ...(persisted as object) } as unknown as State & Actions;
+        const state = { chats: {}, favoriteSitterIds: [], directChats: {}, ...(persisted as object) } as unknown as State & Actions;
         if (state.mySitter && !state.mySitter.handle) {
           state.mySitter = { ...state.mySitter, handle: ownerHandle(state.mySitter.firstName, randomHandleSuffix()) };
         }
