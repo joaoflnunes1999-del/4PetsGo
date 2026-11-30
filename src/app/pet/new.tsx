@@ -52,7 +52,13 @@ export default function NewPet() {
       routine: {},
       care: { medications: [] },
     });
-    router.replace({ pathname: '/pet/[id]', params: { id, created: '1' } });
+    if (onboarding) {
+      // Sign-up: the stack still holds the welcome and role screens. Start over from the app (Profile tab)
+      // so "Retour" and the tab bar lead to the owner's profile, not back to the role picker.
+      if (router.canDismiss()) router.dismissAll();
+      router.replace('/profile');
+      router.push({ pathname: '/pet/[id]', params: { id, created: '1' } });
+    } else router.replace({ pathname: '/pet/[id]', params: { id, created: '1' } });
   };
 
   if (step === 'species') {

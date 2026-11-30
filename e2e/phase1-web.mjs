@@ -37,6 +37,21 @@ const step = async (name, fn) => {
 
 try {
   await page.goto(BASE);
+  await step('showcase pages before sign-in (motion scenes)', async () => {
+    await id('intro-page-trust').waitFor();
+    await page.waitForTimeout(1600); // let the pins land
+    await shot('intro-trust');
+    await id('intro-next').click();
+    await page.getByText('Le juste prix, fixé ensemble').waitFor();
+    await page.waitForTimeout(3200); // the agreement pill appears around 2.6 s
+    await shot('intro-price');
+    await id('intro-next').click();
+    await page.getByText('Des nouvelles à chaque étape').waitFor();
+    await page.waitForTimeout(3300);
+    await shot('intro-news');
+    if (await id('intro-skip').count()) throw new Error('"Passer" is gone on the last page');
+    await id('intro-start').click();
+  });
   await step('welcome screen', async () => {
     await page.getByText('Your Pet, their care, one place!').waitFor();
     await shot('welcome');
@@ -589,6 +604,7 @@ try {
     await id('welcome-start').filter({ visible: true }).waitFor();
     if ((await page.getByRole('tablist').filter({ visible: true }).count()) !== 0) throw new Error('tabs must be gone after reset');
     await page.goto(BASE); // fresh page, as after relaunching the app
+    await id('intro-skip').click(); // the showcase pages come back after a reset
     await id('welcome-start').waitFor();
   });
   await step('sitter onboarding: floor validation + dynamic home section', async () => {

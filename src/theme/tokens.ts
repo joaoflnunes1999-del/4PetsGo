@@ -113,6 +113,10 @@ export const colors = {
   mapPark: '#D9E6CF',
   mapWater: '#BFD9EA',
   meDot: '#2F80ED',
+  /** Showcase pages before sign-in (01/12/2026): the ground glides from sage to cream to mint while swiping. */
+  introSage: palette.sage,
+  introCream: palette.cream,
+  introMint: palette.green[50],
   favorite: palette.terracotta,
   /** Chat (WhatsApp-like) */
   chatBackground: palette.chat.wallpaper,

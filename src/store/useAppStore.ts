@@ -51,6 +51,8 @@ type State = {
   directChats: Record<string, DirectChat>;
   /** Interface language chosen in the settings (device language until then). */
   language?: 'fr' | 'pt';
+  /** The showcase pages before sign-in have been seen (shown again after "Supprimer mes données"). */
+  introSeen?: boolean;
 };
 
 type Actions = {
@@ -64,6 +66,7 @@ type Actions = {
   setOwnerLocation: (location: OwnerLocation, cityId: string) => void;
   clearOwnerLocation: () => void;
   setLanguage: (language: 'fr' | 'pt') => void;
+  markIntroSeen: () => void;
   /** Settings: country (and so currency and minimum prices). A position in the other country is cleared. */
   setOwnerCountry: (country: 'FR' | 'CH') => void;
   /** Profile pencil: first name and profile photo. */
@@ -150,6 +153,7 @@ export const useAppStore = create<State & Actions>()(
 
       setOwnerLocation: (location, cityId) => set((s) => (s.owner ? { owner: { ...s.owner, location, cityId } } : s)),
       setLanguage: (language) => set({ language }),
+      markIntroSeen: () => set({ introSeen: true }),
       clearOwnerLocation: () => set((s) => (s.owner ? { owner: { ...s.owner, location: undefined } } : s)),
       setOwnerCountry: (country) =>
         set((s) => {
@@ -457,7 +461,7 @@ export const useAppStore = create<State & Actions>()(
         Object.values(get().directChats).forEach((c) => c.messages.forEach((m) => m.file && deletePhotoFile(m.file.uri)));
         const ownerPhoto = get().owner?.photoUri;
         if (ownerPhoto) deletePhotoFile(ownerPhoto);
-        set({ ...initial, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined });
+        set({ ...initial, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, introSeen: false });
       },
     }),
     {

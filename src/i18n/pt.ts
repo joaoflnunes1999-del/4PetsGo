@@ -30,6 +30,24 @@ export const PT: Dictionary = {
   'vous': 'si',
 
   // Welcome, sign-in, onboarding
+  'Passer': 'Saltar',
+  'Suivant': 'Seguinte',
+  'Commencer': 'Começar',
+  'Des Pet Sitters de confiance, près de chez vous': 'Pet Sitters de confiança, perto de si',
+  'Identité vérifiée, avis des propriétaires et niveaux Paw Points : choisissez en toute sérénité.':
+    'Identidade verificada, avaliações dos donos e níveis Paw Points: escolha com toda a tranquilidade.',
+  'Le juste prix, fixé ensemble': 'O preço justo, definido em conjunto',
+  'Proposez votre prix, le Pet Sitter vous répond. Dès que vous êtes d’accord, la mission est réservée.':
+    'Proponha o seu preço e o Pet Sitter responde. Assim que estiverem de acordo, a missão fica reservada.',
+  'Des nouvelles à chaque étape': 'Notícias em cada etapa',
+  'Le récit de sa première nuit, une photo toutes les 48 h et un chat rien que pour vous deux.':
+    'O relato da primeira noite, uma fotografia a cada 48 h e um chat só para vocês os dois.',
+  'Votre offre': 'A sua oferta',
+  'Contre-proposition': 'Contraproposta',
+  'Accord · {0}': 'Acordo · {0}',
+  'Première nuit': 'Primeira noite',
+  'Pistache a bien dormi': 'O Pistache dormiu bem',
+  '+{0} Paw Points': '+{0} Paw Points',
   'Se connecter': 'Iniciar sessão',
   'Créer un compte': 'Criar conta',
   'Pas encore de compte ? Créer un compte': 'Ainda não tem conta? Criar conta',
