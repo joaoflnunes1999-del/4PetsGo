@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, type IconName, TabBarSpaceContext } from '@/components/ui';
+import { useT } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, fontFamily, layout, radius, shadow, spacing } from '@/theme';
 
@@ -14,6 +15,7 @@ const icon = (outline: IconName, filled: IconName) =>
 export default function TabsLayout() {
   const role = useAppStore((s) => s.role);
   const insets = useSafeAreaInsets();
+  const t = useT();
   const isOwner = role !== 'sitter';
   // Floating island fixed above the home indicator (founder's request, 01/12/2026).
   const bottom = Math.max(insets.bottom, layout.tabBarInset);
@@ -42,10 +44,10 @@ export default function TabsLayout() {
           tabBarLabelStyle: { fontFamily: fontFamily.bodyMedium, fontWeight: '500', fontSize: 10 },
           sceneStyle: { backgroundColor: colors.background },
         }}>
-        <Tabs.Screen name="pets" options={{ title: 'Accueil', tabBarIcon: icon('mci:home-outline', 'mci:home'), href: isOwner ? undefined : null }} />
-        <Tabs.Screen name="search" options={{ title: 'Recherche', tabBarIcon: icon('mci:magnify', 'mci:text-search'), href: isOwner ? undefined : null }} />
-        <Tabs.Screen name="missions" options={{ title: isOwner ? 'Missions' : 'Demandes', tabBarIcon: icon('mci:calendar-blank-outline', 'mci:calendar-blank') }} />
-        <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: icon('mci:account-outline', 'mci:account') }} />
+        <Tabs.Screen name="pets" options={{ title: t('Accueil'), tabBarIcon: icon('mci:home-outline', 'mci:home'), href: isOwner ? undefined : null }} />
+        <Tabs.Screen name="search" options={{ title: t('Recherche'), tabBarIcon: icon('mci:magnify', 'mci:text-search'), href: isOwner ? undefined : null }} />
+        <Tabs.Screen name="missions" options={{ title: t(isOwner ? 'Missions' : 'Demandes'), tabBarIcon: icon('mci:calendar-blank-outline', 'mci:calendar-blank') }} />
+        <Tabs.Screen name="profile" options={{ title: t('Profil'), tabBarIcon: icon('mci:account-outline', 'mci:account') }} />
       </Tabs>
     </TabBarSpaceContext.Provider>
   );

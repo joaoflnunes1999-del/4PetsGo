@@ -1,5 +1,6 @@
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
+import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import { Icon } from './Icon';
@@ -14,6 +15,7 @@ type Props = Omit<TextInputProps, 'style'> & {
 
 /** iOS-style search field: grey capsule, magnifier, clear button once something is typed. */
 export function SearchField({ value, onChangeText, variant = 'filled', ...rest }: Props) {
+  const lang = useLanguage();
   return (
     <View style={[styles.field, variant === 'card' ? styles.card : null]}>
       <Icon name="search" size={18} color="textSubtle" />
@@ -28,6 +30,8 @@ export function SearchField({ value, onChangeText, variant = 'filled', ...rest }
         accessibilityRole="search"
         style={styles.input}
         {...rest}
+        placeholder={rest.placeholder ? tr(rest.placeholder, lang) : undefined}
+        accessibilityLabel={rest.accessibilityLabel ? tr(rest.accessibilityLabel, lang) : undefined}
       />
       {value ? (
         <Tappable accessibilityRole="button" accessibilityLabel="Effacer la recherche" onPress={() => onChangeText('')}>

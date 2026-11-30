@@ -43,7 +43,7 @@ export default function ProfileTab() {
           <View style={styles.flex}>
             <Text variant="displayS">{name}</Text>
             <Text variant="callout" color="textMuted">
-              {role === 'sitter' ? 'Pet Sitter' : `Propriétaire · ${pets.length} animal${pets.length > 1 ? 'aux' : ''}`}
+              {role === 'sitter' ? 'Pet Sitter' : `Propriétaire · ${pets.length} ${pets.length > 1 ? 'animaux' : 'animal'}`}
             </Text>
             {role === 'owner' && owner?.ownerClub ? (
               <Text variant="caption" color="accentStrong">

@@ -6,6 +6,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { tr, useLanguage } from '@/i18n';
 import { layout, motion } from '@/theme';
 
 type Props = PressableProps & { style?: StyleProp<ViewStyle> | ((state: PressableStateCallbackType) => StyleProp<ViewStyle>) };
@@ -16,10 +17,12 @@ type Props = PressableProps & { style?: StyleProp<ViewStyle> | ((state: Pressabl
  * - a minimum hit area of 44 pt via `hitSlop` for small targets.
  * Use it instead of react-native's Pressable everywhere in the app.
  */
-export function Tappable({ style, hitSlop = layout.hitSlop, ...rest }: Props) {
+export function Tappable({ style, hitSlop = layout.hitSlop, accessibilityLabel, ...rest }: Props) {
+  const lang = useLanguage();
   return (
     <Pressable
       hitSlop={hitSlop}
+      accessibilityLabel={accessibilityLabel ? tr(accessibilityLabel, lang) : undefined}
       style={(state) =>
         typeof style === 'function' ? style(state) : [style, state.pressed ? { opacity: motion.pressedOpacity } : null]
       }

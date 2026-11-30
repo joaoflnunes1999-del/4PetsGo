@@ -32,7 +32,7 @@ export function ChatBubble({ message, mine }: { message: ChatMessage; mine: bool
             </View>
           </View>
         ) : null}
-        {message.body ? <Text variant="body">{message.body}</Text> : null}
+        {message.body ? <Text variant="body" raw>{message.body}</Text> : null}
         <View style={[styles.meta, image ? styles.metaOnImage : null]}>
           <Text variant="caption" style={[styles.time, image ? styles.timeOnImage : null]}>
             {formatTime(message.createdAt)}

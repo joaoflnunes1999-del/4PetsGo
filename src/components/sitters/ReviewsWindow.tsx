@@ -37,7 +37,7 @@ function ReviewItem({ review, lines }: { review: PublicReview; lines?: number })
         <Stars rating={review.rating} />
       </View>
       {review.comment ? (
-        <Text variant="callout" numberOfLines={lines}>
+        <Text variant="callout" numberOfLines={lines} raw>
           {review.comment}
         </Text>
       ) : null}

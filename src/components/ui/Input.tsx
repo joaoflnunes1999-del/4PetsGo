@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
+import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import { Text } from './Text';
@@ -9,6 +10,7 @@ type Props = TextInputProps & { label?: string; helper?: string; error?: string;
 
 export function Input({ label, helper, error, suffix, multiline, style, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
+  const lang = useLanguage();
   return (
     <View style={styles.wrap}>
       {label ? (
@@ -24,10 +26,11 @@ export function Input({ label, helper, error, suffix, multiline, style, ...rest 
           error ? styles.errored : null,
         ]}>
         <TextInput
-          accessibilityLabel={label}
+          accessibilityLabel={label ? tr(label, lang) : undefined}
           placeholderTextColor={colors.textSubtle}
           multiline={multiline}
           {...rest}
+          placeholder={rest.placeholder ? tr(rest.placeholder, lang) : undefined}
           onFocus={(e) => {
             setFocused(true);
             rest.onFocus?.(e);

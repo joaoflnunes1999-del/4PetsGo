@@ -49,6 +49,8 @@ type State = {
   favoriteSitterIds: string[];
   /** Direct conversations outside missions, keyed by the other member's id (local until Supabase). */
   directChats: Record<string, DirectChat>;
+  /** Interface language chosen in the settings (device language until then). */
+  language?: 'fr' | 'pt';
 };
 
 type Actions = {
@@ -61,6 +63,7 @@ type Actions = {
   /** Owner's search position (GPS or typed address); the city follows so country and currency stay right. */
   setOwnerLocation: (location: OwnerLocation, cityId: string) => void;
   clearOwnerLocation: () => void;
+  setLanguage: (language: 'fr' | 'pt') => void;
   /** Settings: country (and so currency and minimum prices). A position in the other country is cleared. */
   setOwnerCountry: (country: 'FR' | 'CH') => void;
   /** Profile pencil: first name and profile photo. */
@@ -142,6 +145,7 @@ export const useAppStore = create<State & Actions>()(
       setOwnerClubDemo: (value) => set((s) => (s.owner ? { owner: { ...s.owner, ownerClub: value } } : s)),
 
       setOwnerLocation: (location, cityId) => set((s) => (s.owner ? { owner: { ...s.owner, location, cityId } } : s)),
+      setLanguage: (language) => set({ language }),
       clearOwnerLocation: () => set((s) => (s.owner ? { owner: { ...s.owner, location: undefined } } : s)),
       setOwnerCountry: (country) =>
         set((s) => {

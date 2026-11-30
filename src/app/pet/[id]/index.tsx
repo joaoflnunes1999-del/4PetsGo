@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { currentLanguage, tr } from '@/i18n';
 import * as Clipboard from 'expo-clipboard';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Share, StyleSheet, View } from 'react-native';
@@ -182,7 +183,7 @@ export default function PetProfileScreen() {
   const share = async () => {
     try {
       await Share.share({
-        message: `Découvrez ${pet.name} sur 4PetsGo : ${handle}`,
+        message: tr(`Découvrez ${pet.name} sur 4PetsGo : ${handle}`, currentLanguage()),
       });
     } catch {
       await copy(); // no system share sheet (e.g. some browsers): the handle is copied instead

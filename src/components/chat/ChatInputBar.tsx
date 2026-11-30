@@ -3,6 +3,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Tappable } from '@/components/ui';
+import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing, typography } from '@/theme';
 
 type Props = { onSend: (text: string) => void; onAttach: () => void; onCamera: () => void };
@@ -11,6 +12,7 @@ type Props = { onSend: (text: string) => void; onAttach: () => void; onCamera: (
 export function ChatInputBar({ onSend, onAttach, onCamera }: Props) {
   const insets = useSafeAreaInsets();
   const [text, setText] = useState('');
+  const lang = useLanguage();
   const canSend = text.trim().length > 0;
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
@@ -21,7 +23,7 @@ export function ChatInputBar({ onSend, onAttach, onCamera }: Props) {
         <TextInput
           value={text}
           onChangeText={setText}
-          placeholder="Message"
+          placeholder={tr('Message', lang)}
           placeholderTextColor={colors.textSubtle}
           multiline
           style={styles.input}

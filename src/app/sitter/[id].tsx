@@ -131,7 +131,9 @@ export default function SitterProfileScreen() {
       {sitter.bio ? (
         <View style={styles.section}>
           <Text variant="title">À propos de {sitter.firstName}</Text>
-          <Text variant="body">{sitter.bio}</Text>
+          <Text variant="body" raw>
+            {sitter.bio}
+          </Text>
         </View>
       ) : null}
 

@@ -8,6 +8,7 @@ import { createRequire } from 'node:module';
 
 // Uses the globally installed Playwright (require resolves via NODE_PATH, ESM imports do not).
 const { chromium } = createRequire(import.meta.url)('playwright');
+import fs from 'node:fs';
 import path from 'node:path';
 
 const [fixtures, shots] = process.argv.slice(2);
@@ -470,7 +471,11 @@ try {
   });
   await step('request from a sitter profile opened from home: pet chosen, dates editable', async () => {
     await page.getByRole('tab', { name: /Accueil/ }).click();
-    await id('home-search').fill('ines');
+    // Right after the reload the field can still be settling: type again until the result shows.
+    for (let i = 0; i < 3 && !(await id('home-result-sitter-ines').isVisible()); i++) {
+      await id('home-search').fill('ines');
+      await id('home-result-sitter-ines').waitFor({ timeout: 4000 }).catch(() => {});
+    }
     await id('home-result-sitter-ines').click();
     await id('sitter-request').click();
     await page.getByText('Pet Sitters contactés').waitFor();
@@ -523,6 +528,50 @@ try {
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('profile-city').getByText('Genève').waitFor(); // country switch moves the owner to Switzerland
     await id('profile-settings').click();
+  });
+  await step('Portuguese interface from the settings', async () => {
+    const seen = [];
+    const grab = async (name) => {
+      await page.waitForTimeout(400);
+      seen.push(`### ${name}\n${await page.evaluate(() => document.body.innerText)}`);
+      await shot(`pt-${name}`);
+    };
+    await id('settings-language-pt').click();
+    await page.getByText('Definições', { exact: true }).waitFor();
+    await page.getByText('Idioma', { exact: true }).waitFor();
+    await grab('settings');
+    await page.getByRole('button', { name: 'Voltar' }).first().click();
+    await page.getByRole('tab', { name: /Início/ }).click();
+    await page.getByText('Pronto para uma nova aventura?').waitFor();
+    await grab('home');
+    await page.getByRole('tab', { name: /Pesquisa/ }).click();
+    await id('search-view-list').click();
+    await grab('search-list');
+    await id('search-view-map').click();
+    await id('map-gate').waitFor(); // the country switch to Switzerland cleared the position
+    await grab('map-gate');
+    await page.getByRole('tab', { name: /Início/ }).click();
+    await id('home-search').fill('ines');
+    await id('home-result-sitter-ines').click();
+    await id('sitter-reviews').waitFor();
+    await grab('sitter-profile');
+    await page.getByRole('button', { name: 'Voltar' }).first().click();
+    await id('home-search').fill('');
+    await page.getByRole('tab', { name: /Missões/ }).click();
+    await grab('missions');
+    await page.locator('[data-testid^="mission-4PG-"]').filter({ visible: true }).first().click();
+    await page.getByText('Identificador da missão').waitFor();
+    await grab('request');
+    await page.getByRole('button', { name: 'Voltar' }).first().click();
+    await page.getByRole('tab', { name: /Perfil/ }).click();
+    await grab('profile');
+    await id('profile-pet-Pistache').click();
+    await grab('pet-profile');
+    await page.getByRole('button', { name: 'Voltar' }).first().click();
+    fs.writeFileSync(path.join(shots, 'pt-texts.txt'), seen.join('\n\n'));
+    await id('profile-settings').click();
+    await id('settings-language-fr').click();
+    await page.getByText('Réglages', { exact: true }).waitFor();
   });
   await step('reset local data', async () => {
     await id('reset').click();

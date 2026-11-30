@@ -6,6 +6,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Card, Chip, ConfirmSheet, Icon, type IconName, Screen, Tappable, Text } from '@/components/ui';
 import { getCity } from '@/features/sitters/cities';
+import { LANGUAGES, useLanguage } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 
@@ -57,6 +58,7 @@ export default function SettingsScreen() {
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
   const favorites = useAppStore((s) => s.favoriteSitterIds);
+  const language = useLanguage();
   const [confirmReset, setConfirmReset] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -67,7 +69,13 @@ export default function SettingsScreen() {
   return (
     <Screen back title="Réglages">
       <Section title="Général">
-        <Row icon="globe" label="Langue" value="Français" testID="settings-language" />
+        <Row icon="globe" label="Langue" testID="settings-language">
+          <View style={styles.chips}>
+            {LANGUAGES.map((l) => (
+              <Chip key={l.id} label={l.label} selected={language === l.id} onPress={() => useAppStore.getState().setLanguage(l.id)} testID={`settings-language-${l.id}`} />
+            ))}
+          </View>
+        </Row>
         <Row icon="credit-card" label="Pays et monnaie" testID="settings-country">
           {role === 'owner' ? (
             <>
