@@ -6,10 +6,13 @@ import { colors } from '@/theme';
 
 import { step as window } from './timeline';
 
-const PRINTS = 9;
-/** Diagonal from bottom-left to top-right of the logo, in logo widths from its centre. */
-const FROM = { x: -0.78, y: 0.6 };
-const TO = { x: 0.78, y: -0.6 };
+const PRINTS = 7;
+/**
+ * In logo widths from its centre: a diagonal walk above the logo, on its left side (founder's request,
+ * 04/12/2026), from beside the house up towards the top, clear of the spark on the right.
+ */
+const FROM = { x: -0.9, y: 0.05 };
+const TO = { x: -0.12, y: -0.78 };
 const ANGLE = Math.atan2(TO.y - FROM.y, TO.x - FROM.x);
 /** A paw icon points up (-90°): turn it towards the direction of travel. */
 const ROTATE = `${(ANGLE * 180) / Math.PI + 90}deg`;
@@ -39,8 +42,8 @@ function Print({ progress, index, size }: { progress: SharedValue<number>; index
 }
 
 /**
- * Paw prints crossing the logo diagonally, behind it, each one fading as the walk goes on
- * (founder's request, 03/12/2026). `progress` runs from 0 to 1 for one crossing.
+ * Paw prints walking diagonally above the logo, on its left side, each one fading as the walk goes on
+ * (founder's requests of 03/12 and 04/12/2026). `progress` runs from 0 to 1 for one crossing.
  */
 export function PawTrail({ progress, size }: { progress: SharedValue<number>; size: number }) {
   return (
