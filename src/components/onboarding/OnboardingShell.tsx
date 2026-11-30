@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
@@ -14,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { step as window } from '@/components/intro/timeline';
 import { Icon, Tappable, Text } from '@/components/ui';
-import { colors, layout, radius, shadow, spacing } from '@/theme';
+import { colors, layout, radius, shadow, spacing, gradients } from '@/theme';
 
 import { LanguagePill } from './LanguagePill';
 
@@ -66,6 +67,7 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <LinearGradient colors={gradients.welcome} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <Animated.View style={[styles.page, page]}>
         <StatusBar style="dark" />
         <View style={[styles.bar, { paddingTop: insets.top + spacing.sm }]}>

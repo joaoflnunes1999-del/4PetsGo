@@ -4,57 +4,66 @@
  */
 
 /**
- * Brand palette — v5 (29/11/2026): Apple-native redesign, reviewed against Apple's Human Interface
- * Guidelines (apple-design skill). Inspirations: Uber (black primary actions, white space, bold type),
- * Vinted (soft grey pill filters, clean listings), Instagram (white canvas, profile and grid),
- * WhatsApp (chat wallpaper and bubbles).
- * - White canvas and iOS grouped greys; content is the colour.
- * - Black for the ONE primary action per screen and the selected filter/tab.
- * - Pet-care green as the brand accent: links, verified, success, send button.
- * - Warm yellow only for rewards and stars.
+ * Brand palette — v6 (02/12/2026): premium redesign around the new official logo (founder's request):
+ * a mint-to-leaf gradient tile, a cream house and paw, "4Pets" in deep forest, "Go" in cream and a
+ * small orange spark. The app follows it:
+ * - Deep forest green replaces black for the ONE primary action, the selected filter and the active tab,
+ *   drawn as a forest gradient (`gradients.action`).
+ * - Mint gradients for brand grounds (entry screen, sign-up, banners), cream for warm surfaces.
+ * - Warm gold from the logo's spark for rewards, stars and favourites.
  *
- * Contrast on white: ink 900 18.9:1 · ink 500 (secondary text) 5.0:1 · green 700 6.1:1 · red 500 5.6:1.
- * White on ink 900 18.9:1, white on green 700 6.1:1. Ink 400 (3.3:1) is for placeholders and icons only.
+ * Contrast on white: ink 900 16.3:1 · ink 500 (secondary text) 5.6:1 · forest 700 8.4:1 · red 500 5.6:1.
+ * Cream on forest 700 7.9:1. Ink 400 (3.3:1) is for placeholders and icons only.
  */
 export const palette = {
   ink: {
-    900: '#111111', // text, primary buttons, selected filter, active tab
-    700: '#2C2C2E', // pressed primary
-    500: '#6B6B70', // secondary text
-    400: '#8E8E93', // placeholders, inactive icons
-    300: '#C7C7CC',
-    200: '#E5E5EA', // separators, borders
-    100: '#F2F2F7', // grouped background, fields, idle chips
-    50: '#F9F9FB',
+    900: '#14231A', // text (green-tinted near black)
+    700: '#2A3A30',
+    500: '#5E6B62', // secondary text
+    400: '#8E978F', // placeholders, inactive icons
+    300: '#C5CCC4',
+    200: '#E3E8E1', // separators, borders
+    100: '#F1F4EF', // grouped background, fields, idle chips
+    50: '#F8FAF6',
   },
   white: '#FFFFFF',
   green: {
-    50: '#EAF6F0', // soft brand surfaces
-    100: '#D3EDE0',
-    500: '#1E8A63',
-    700: '#11704F', // brand green: links, verified, success, send
-    800: '#0B5A3F',
+    50: '#EAF4E6', // soft brand surfaces
+    100: '#D5EBCF',
+    200: '#BFE0B7', // mint, top of the logo tile
+    400: '#8DBF87', // leaf, bottom of the logo tile
+    500: '#3E7A50',
+    700: '#24573A', // forest: primary actions, links, verified, success, send
+    800: '#1A4029', // pressed / deepest stop of the action gradient
+    900: '#12301F',
   },
+  cream: '#FEF7EA', // the house, paw and "Go" of the logo
   gold: {
-    100: '#FFF3DC',
-    500: '#F2A900', // stars, Paw Points
+    100: '#FFF1DA',
+    500: '#EFA43A', // stars, Paw Points, favourites (the logo's spark)
     700: '#8A5A00', // text on gold surfaces
   },
   red: { 50: '#FDECEC', 500: '#C8102E' },
-  /** Welcome screen ground, tuned to the green welcome logo (white paw and "Go"). */
-  sage: '#CDD8C4',
-  /** Home screen, from the founder's mock-up (30/11/2026): warm cream ground, terracotta accents. */
-  cream: '#F6F1EA',
   /** Showcase "pain" page: a quieter, slightly greyed warm ground before the brand colours arrive. */
-  mist: '#E9E5E0',
-  terracotta: '#B9674E',
-  /** Home banner green (white bold text 4.0:1). */
-  leaf: '#5F8A63',
-  leafSoft: '#A9C2A5',
+  mist: '#E9E7E1',
   chat: {
-    wallpaper: '#EFEAE2', // warm chat background, WhatsApp-style
-    own: '#D7F5CC', // my bubbles
+    wallpaper: '#EEEBE2', // warm chat background, WhatsApp-style
+    own: '#D9F0CF', // my bubbles
   },
+} as const;
+
+/** Gradients (expo-linear-gradient), top-left → bottom-right unless stated. */
+export const gradients = {
+  /** The one primary action per screen: deep forest. */
+  action: ['#3A7A52', palette.green[700], palette.green[800]] as const,
+  /** Mint → leaf, as the logo tile: hero banners, brand badges. */
+  brand: ['#A9D7A1', '#6FAA6E', '#4C8A58'] as const,
+  /** Entry screen and sign-up ground (top → bottom). */
+  welcome: ['#E4F3DE', '#CFE7C7', '#AFD6A7'] as const,
+  /** Home ground (top → bottom): a breath of mint melting into cream-white. */
+  home: ['#E6F3E0', '#F6FAF2', '#FBFCF8'] as const,
+  /** Rewards: Paw Points, levels. */
+  gold: ['#F8C46C', palette.gold[500]] as const,
 } as const;
 
 export const colors = {
@@ -69,9 +78,9 @@ export const colors = {
   textMuted: palette.ink[500],
   textSubtle: palette.ink[400],
   textInverse: palette.white,
-  /** The one primary action per screen (black, Uber-style). */
-  action: palette.ink[900],
-  actionPressed: palette.ink[700],
+  /** The one primary action per screen (solid fallback of `gradients.action`). */
+  action: palette.green[700],
+  actionPressed: palette.green[800],
   /** Brand green: links, icons that carry meaning, positive states. */
   primary: palette.green[700],
   primaryPressed: palette.green[800],
@@ -81,12 +90,13 @@ export const colors = {
   brandText: palette.green[700],
   brandTint: palette.green[50],
   brandSurface: palette.green[50],
-  /** Welcome / sign-in screen. */
-  welcomeBackground: palette.sage,
-  wordmark: palette.ink[900],
-  /** Selected filter chip and segmented pill: black, white label. */
-  selected: palette.ink[900],
-  selectedBorder: palette.ink[900],
+  cream: palette.cream,
+  /** Welcome / sign-in screen (solid fallback of `gradients.welcome`). */
+  welcomeBackground: palette.green[100],
+  wordmark: palette.green[700],
+  /** Selected filter chip and segmented pill: forest, white label. */
+  selected: palette.green[700],
+  selectedBorder: palette.green[700],
   selectedText: palette.white,
   accent: palette.gold[500],
   accentStrong: palette.gold[700],
@@ -99,28 +109,28 @@ export const colors = {
   dangerSoft: palette.red[50],
   info: palette.green[700],
   infoSoft: palette.green[50],
-  /** Home screen (founder's mock-up): cream ground, white cards, green banner, terracotta active tab and favourites. */
-  homeBackground: palette.cream,
-  homeBanner: palette.leaf,
-  homeBannerAccent: palette.leafSoft,
-  tabActive: palette.terracotta,
-  /** Search map (founder's mock-up): forest pins, terracotta selected pin and "Voir le profil". */
-  mapPin: palette.green[700],
-  mapPinSelected: palette.terracotta,
-  mapAction: palette.terracotta,
+  /** Home screen: mint-to-cream ground, white cards, leaf banner, forest active tab, gold favourites. */
+  homeBackground: palette.ink[50],
+  homeBanner: palette.green[500],
+  homeBannerAccent: palette.green[200],
+  tabActive: palette.green[700],
+  /** Search map: leaf pins, gold selected pin, forest "Voir le profil". */
+  mapPin: palette.green[500],
+  mapPinSelected: palette.gold[500],
+  mapAction: palette.green[700],
   /** Schematic web map: land, blocks and roads. */
-  mapLand: '#EFEBE3',
-  mapBlock: '#E5E0D6',
+  mapLand: '#EEF1E8',
+  mapBlock: '#E2E7DB',
   mapRoad: '#FFFFFF',
-  mapPark: '#D9E6CF',
+  mapPark: '#D3E8CB',
   mapWater: '#BFD9EA',
   meDot: '#2F80ED',
-  /** Showcase pages before sign-in (01/12/2026): the ground glides from sage to cream to mint while swiping. */
+  /** Showcase pages before sign-in: the ground glides from mist to mint to cream to pale green while swiping. */
   introMist: palette.mist,
-  introSage: palette.sage,
+  introSage: palette.green[100],
   introCream: palette.cream,
   introMint: palette.green[50],
-  favorite: palette.terracotta,
+  favorite: palette.gold[500],
   /** Chat (WhatsApp-like) */
   chatBackground: palette.chat.wallpaper,
   bubbleOwn: palette.chat.own,
@@ -128,7 +138,7 @@ export const colors = {
   readTicks: palette.green[500],
   sendButton: palette.green[700],
   overlay: 'rgba(0, 0, 0, 0.92)',
-  scrim: 'rgba(0, 0, 0, 0.35)',
+  scrim: 'rgba(10, 30, 18, 0.38)',
   photoBackdrop: palette.white,
 } as const;
 
@@ -195,15 +205,29 @@ export const typography = {
 
 export type TypographyVariant = keyof typeof typography;
 
-/** Flat, Instagram-like surfaces: cards use a hairline, not a shadow. Floating = sheets and menus only. */
+/** v6 premium: cards float on a soft forest-tinted shadow (plus their hairline); floating = sheets, menus, map card. */
 export const shadow = {
-  card: {},
+  card: {
+    shadowColor: '#12301F',
+    shadowOpacity: 0.07,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 2,
+  },
   floating: {
-    shadowColor: '#000000',
-    shadowOpacity: 0.12,
-    shadowRadius: 20,
-    shadowOffset: { width: 0, height: 8 },
+    shadowColor: '#12301F',
+    shadowOpacity: 0.14,
+    shadowRadius: 22,
+    shadowOffset: { width: 0, height: 10 },
     elevation: 8,
+  },
+  /** Glow under the forest-gradient primary button. */
+  action: {
+    shadowColor: '#1A4029',
+    shadowOpacity: 0.28,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
   },
 } as const;
 

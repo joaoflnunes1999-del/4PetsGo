@@ -23,9 +23,10 @@ import { HappyPets } from '@/components/intro/HappyPets';
 import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
 import { Button, Icon, Input, Tappable, Text } from '@/components/ui';
-import { colors, fontFamily, layout, radius, spacing } from '@/theme';
+import { colors, fontFamily, gradients, layout, radius, shadow, spacing } from '@/theme';
 
-const LOGO_RATIO = 711 / 800;
+/** v6 (02/12/2026): the official logo tile (square, rounded corners). */
+const LOGO_RATIO = 1;
 const ENTRANCE_MS = 1400;
 
 /** Fade and rise of one element during the entrance (0 → 1 between `from` and `to`). */
@@ -47,7 +48,7 @@ export default function Welcome() {
   const [size, setSize] = useState({ width: Math.min(width, layout.maxContentWidth + 40), height });
   const w = Math.min(size.width, layout.maxContentWidth + 40);
   // On short screens the logo shrinks so the accent strokes never touch the top edge.
-  const logoWidth = Math.min(w * 0.62, (size.height - insets.top) * 0.27);
+  const logoWidth = Math.min(w * 0.44, (size.height - insets.top) * 0.24);
   const arc = w * 1.9;
   const [arcAreaHeight, setArcAreaHeight] = useState(0);
   const s = useSignIn();
@@ -107,10 +108,11 @@ export default function Welcome() {
       behavior={ios ? 'padding' : undefined}
       onLayout={(e) => setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
       <StatusBar style="dark" />
+      <LinearGradient colors={gradients.welcome} style={StyleSheet.absoluteFill} pointerEvents="none" />
       {/* Language right away, before any account (founder's request, 01/12/2026). */}
       <LanguagePill style={[styles.language, { top: insets.top + spacing.sm }]} />
       <View style={[styles.top, { paddingTop: insets.top + spacing.xl }]}>
-        <Animated.View style={logo}>
+        <Animated.View style={[logo, styles.logoTile, { borderRadius: logoWidth * 0.235 }]}>
           <Image
             source={require('@/assets/images/logo-welcome.png')}
             style={{ width: logoWidth, height: logoWidth * LOGO_RATIO }}
@@ -138,7 +140,7 @@ export default function Welcome() {
         <View style={[styles.arc, { width: arc, height: arc, borderRadius: arc / 2, left: (size.width - arc) / 2 }]}>
           {/* Beige at the top of the arc, melting back into the sage background at the bottom of the screen. */}
           <LinearGradient
-            colors={[colors.background, colors.background, colors.welcomeBackground]}
+            colors={[colors.background, colors.background, gradients.welcome[2]]}
             locations={[0, 0.3, 1]}
             style={{ width: arc, height: arcAreaHeight }}
           />
@@ -229,6 +231,7 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.welcomeBackground },
   language: { position: 'absolute', right: layout.screenPadding, zIndex: 3 },
   top: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: layout.screenPadding },
+  logoTile: { ...shadow.floating, backgroundColor: colors.welcomeBackground },
   tagline: { fontFamily: fontFamily.bodyMedium, fontSize: 20, lineHeight: 27, color: colors.wordmark, textAlign: 'center' },
   arcWrap: { width: '100%', paddingTop: spacing.xxxl + spacing.md, overflow: 'hidden', zIndex: 1 },
   pets: { zIndex: 2 },

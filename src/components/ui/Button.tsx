@@ -1,7 +1,8 @@
 import * as Haptics from 'expo-haptics';
+import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, gradients, radius, shadow, spacing } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -29,8 +30,8 @@ const styleByVariant: Record<Variant, { bg: string; bgPressed: string; fg: keyof
   secondary: { bg: colors.surfaceMuted, bgPressed: colors.border, fg: 'text' },
   ghost: { bg: 'transparent', bgPressed: colors.surfaceMuted, fg: 'primary' },
   danger: { bg: colors.dangerSoft, bgPressed: colors.dangerSoft, fg: 'danger' },
-  /** Terracotta, from the founder's mock-ups (home and search map). */
-  warm: { bg: colors.mapAction, bgPressed: colors.mapAction, fg: 'textInverse' },
+  /** Map card action (v6: same forest gradient as primary). */
+  warm: { bg: colors.mapAction, bgPressed: colors.actionPressed, fg: 'textInverse' },
 };
 
 export function Button({
@@ -48,6 +49,8 @@ export function Button({
 }: Props) {
   const v = styleByVariant[variant];
   const inactive = disabled || loading;
+  // v6 premium: the primary action is a forest gradient with a soft glow.
+  const gradient = variant === 'primary' || variant === 'warm';
   return (
     <Tappable
       testID={testID}
@@ -63,12 +66,15 @@ export function Button({
       style={({ pressed }) => [
         styles.base,
         size === 'sm' ? styles.sm : styles.md,
-        { backgroundColor: pressed ? v.bgPressed : v.bg },
+        gradient ? [styles.gradientBase, inactive ? null : shadow.action] : { backgroundColor: pressed ? v.bgPressed : v.bg },
         v.border ? { borderWidth: 1, borderColor: v.border } : null,
         fullWidth ? styles.full : styles.auto,
         inactive ? styles.disabled : null,
         style,
       ]}>
+      {gradient ? (
+        <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.gradientFill, size === 'sm' ? styles.pill : null]} />
+      ) : null}
       {loading ? (
         <ActivityIndicator color={colors[v.fg]} />
       ) : (
@@ -91,5 +97,8 @@ const styles = StyleSheet.create({
   auto: { alignSelf: 'flex-start' },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   disabled: { opacity: 0.35 },
+  gradientBase: { backgroundColor: colors.action },
+  gradientFill: { borderRadius: radius.md },
+  pill: { borderRadius: radius.pill },
   smLabel: { fontSize: 15, lineHeight: 20 },
 });

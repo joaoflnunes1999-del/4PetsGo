@@ -1,13 +1,13 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, shadow, spacing } from '@/theme';
 import { Tappable } from './Tappable';
 
 type Props = ViewProps & { onPress?: () => void; padded?: boolean; tone?: 'surface' | 'muted' | 'primarySoft' | 'accentSoft' };
 
 export function Card({ onPress, padded = true, tone = 'surface', style, children, ...rest }: Props) {
   const toneStyle = {
-    surface: { backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+    surface: { backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, ...shadow.card },
     muted: { backgroundColor: colors.surfaceMuted },
     primarySoft: { backgroundColor: colors.primarySoft },
     accentSoft: { backgroundColor: colors.accentSoft },

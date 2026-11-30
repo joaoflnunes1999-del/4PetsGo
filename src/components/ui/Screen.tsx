@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
+import { LinearGradient } from 'expo-linear-gradient';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -28,6 +29,8 @@ type Props = {
    */
   /** Screen ground (defaults to white). */
   background?: string;
+  /** v6: a top → bottom gradient ground (three stops), drawn under the content. */
+  backgroundGradient?: readonly [string, string, string];
   hero?: { title: string; subtitle?: string; right?: ReactNode; titleVariant?: 'displayL' | 'displayM' };
 };
 
@@ -51,7 +54,7 @@ function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset }: N
   );
 }
 
-export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background }: Props) {
+export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background, backgroundGradient }: Props) {
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
   const hasHeader = !!title || back || !!headerRight;
@@ -65,6 +68,9 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
     <KeyboardAvoidingView
       style={[styles.root, { paddingTop: edgeTop && !hero ? insets.top : 0 }, background ? { backgroundColor: background } : null]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      {backgroundGradient ? (
+        <LinearGradient colors={backgroundGradient} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+      ) : null}
       {hasHeader ? (
         <View style={styles.header}>
           <View style={styles.headerSide}>

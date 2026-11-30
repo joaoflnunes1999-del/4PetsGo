@@ -70,7 +70,12 @@ docs/                      # PRD, roadmap
 ## Décisions techniques
 
 - **Design system** : toute couleur, taille, espacement ou rayon vient de `@/theme`. Pas de valeur en dur dans les écrans.
-- **Identité visuelle v5** (29/11/2026, refonte complète demandée par le fondateur, revue selon les Human Interface Guidelines d'Apple avec le skill `apple-design` (github.com/dickwu/apple-design-skill) ; inspirations : Uber, Vinted, Instagram, et WhatsApp pour le chat ; remplace la v4) :
+- **Palette v6 « premium »** (02/12/2026, demande du fondateur, **remplace les couleurs de la v5** ; formes, typographie et mises en page de la v5 restent valables) : tout part du **nouveau logo officiel** (tuile arrondie en dégradé menthe → feuille, maison et patte crème, « 4Pets » vert forêt, « Go » crème, petite étincelle orange). Fichiers tirés de l'image du fondateur : `icon.png` (plein cadre), `splash-icon.png` et `logo-welcome.png` (tuile aux coins transparents), `logo-mark.png` (composant `Logo`, qui affiche la tuile entière), `favicon.png`, icônes Android ; fond du splash `#D5EBCF`.
+  - **Vert forêt `#24573A`** (`colors.action`, `primary`, `selected`, `tabActive`) remplace le noir : l'action principale est un **dégradé forêt** (`gradients.action`) avec un léger halo (`shadow.action`) dans `Button` (`primary`, et `warm` pour « Voir le profil » de la carte). Texte `#14231A`, texte secondaire `#5E6B62`, gris légèrement verts.
+  - **Dégradés** (`gradients` dans `tokens.ts`, `expo-linear-gradient`) : `welcome` (écran d'entrée et inscription, `OnboardingShell`), `home` (fond de l'Accueil, prop `backgroundGradient` de `Screen`), `brand` (bandeau de l'Accueil), `gold`.
+  - **Or `#EFA43A`** (l'étincelle du logo) pour les étoiles, les Paw Points, les favoris (cœurs) et le pin sélectionné de la carte ; plus de terracotta.
+  - Cartes : filet **et** ombre douce teintée de vert (`shadow.card`).
+- **Identité visuelle v5** (29/11/2026- **Identité visuelle v5** (29/11/2026, refonte complète demandée par le fondateur, revue selon les Human Interface Guidelines d'Apple avec le skill `apple-design` (github.com/dickwu/apple-design-skill) ; inspirations : Uber, Vinted, Instagram, et WhatsApp pour le chat ; remplace la v4) :
 
   | Rôle | Couleur | Token |
   |---|---|---|

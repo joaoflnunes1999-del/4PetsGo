@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
@@ -13,7 +14,7 @@ import { distanceKm, formatDistance } from '@/features/sitters/geo';
 import { searchSittersByHandle } from '@/features/sitters/handleSearch';
 import { allSitters, findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { colors, motion, radius, spacing } from '@/theme';
+import { colors, gradients, motion, radius, shadow, spacing } from '@/theme';
 
 /** Shortcuts to the three services (founder's mock-up of 30/11/2026). */
 const SERVICES: { type: ServiceType; label: string; icon: IconName }[] = [
@@ -67,7 +68,7 @@ export default function HomeTab() {
   };
 
   return (
-    <Screen background={colors.homeBackground}>
+    <Screen background={colors.homeBackground} backgroundGradient={gradients.home}>
       <View style={styles.topRow}>
         {/* Founder's wording, including the waving hand: the one emoji allowed in the interface. */}
         <Text variant="body" style={styles.flex}>
@@ -156,6 +157,7 @@ export default function HomeTab() {
       </View>
 
       <View style={styles.banner}>
+        <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         <View style={styles.bannerText}>
           <Text variant="displayS" color="textInverse" style={styles.bannerTitle}>
             Votre animal entre de bonnes pattes{' '}!
@@ -307,6 +309,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.homeBanner,
     overflow: 'hidden',
+    ...shadow.card,
   },
   bannerText: {
     flex: 1,
