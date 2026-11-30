@@ -11,6 +11,7 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
+  withDelay,
   withRepeat,
   withTiming,
   type SharedValue,
@@ -34,38 +35,6 @@ function useRise(enter: SharedValue<number>, from: number, to: number, distance 
   });
 }
 
-/** A trail of small paws crossing the sage ground, one after the other (a quiet, looping signature). */
-function PawTrail({ width, active }: { width: number; active: boolean }) {
-  const t = useSharedValue(0);
-  const reduced = useReducedMotion();
-  useEffect(() => {
-    if (active && !reduced) t.value = withRepeat(withTiming(1, { duration: 5200, easing: Easing.linear }), -1, false);
-  }, [active, reduced, t]);
-  const steps = 6;
-  return (
-    <View style={[styles.trail, { width }]} pointerEvents="none">
-      {Array.from({ length: steps }, (_, i) => (
-        <TrailPaw key={i} t={t} index={i} steps={steps} width={width} />
-      ))}
-    </View>
-  );
-}
-
-function TrailPaw({ t, index, steps, width }: { t: SharedValue<number>; index: number; steps: number; width: number }) {
-  const from = 0.08 + index * 0.09;
-  const style = useAnimatedStyle(() => {
-    const p = window(t.value, from, from + 0.42);
-    return { opacity: interpolate(p, [0, 0.12, 0.6, 1], [0, 0.85, 0.85, 0]) };
-  });
-  const x = (width / (steps + 1)) * (index + 1) - 9;
-  const y = index % 2 ? 0 : 12;
-  return (
-    <Animated.View style={[styles.trailPaw, { left: x, top: y, transform: [{ rotate: '90deg' }] }, style]}>
-      <Icon name="mci:paw" size={20} color={colors.textInverse} />
-    </Animated.View>
-  );
-}
-
 /**
  * Entry screen (founder's mock-up of 27/11/2026, animated and with quick sign-in on 01/12/2026): the logo,
  * the tagline and the cream arc come in one after the other; on the arc, "Continuer avec Apple" (iPhone) and
@@ -87,13 +56,32 @@ export default function Welcome() {
 
   // Entrance: logo (with a small overshoot), tagline, arc rising from below, then the buttons one by one.
   const enter = useSharedValue(0);
+  const hop = useSharedValue(1);
   const reduced = useReducedMotion();
   useEffect(() => {
     enter.value = reduced ? 1 : withTiming(1, { duration: ENTRANCE_MS, easing: Easing.out(Easing.cubic) });
-  }, [enter, reduced]);
+    if (!reduced) {
+      hop.value = 0;
+      hop.value = withDelay(ENTRANCE_MS, withRepeat(withTiming(1, { duration: 3800, easing: Easing.linear }), -1, false));
+    }
+  }, [enter, hop, reduced]);
   const logo = useAnimatedStyle(() => {
     const p = window(enter.value, 0, 0.45);
-    return { opacity: p, transform: [{ scale: interpolate(p, [0, 0.7, 1], [0.86, 1.03, 1]) }, { translateY: (1 - p) * 14 }] };
+    // After the entrance, a happy hop every few seconds: crouch, jump, land with a squash, then a little wag.
+    const h = hop.value;
+    const jump = -16 * Math.sin(Math.PI * window(h, 0.1, 0.32));
+    const squash = interpolate(h, [0, 0.08, 0.12, 0.3, 0.36, 0.44, 1], [0, 1, 0, 0, 1, 0, 0], 'clamp');
+    const wag = Math.sin(window(h, 0.48, 0.72) * Math.PI * 4) * 3 * (1 - window(h, 0.6, 0.72));
+    return {
+      opacity: p,
+      transform: [
+        { translateY: (1 - p) * 14 + jump },
+        { scale: interpolate(p, [0, 0.7, 1], [0.86, 1.03, 1]) },
+        { scaleX: 1 + 0.05 * squash },
+        { scaleY: 1 - 0.07 * squash },
+        { rotate: `${wag}deg` },
+      ],
+    };
   });
   const tagline = useRise(enter, 0.25, 0.6);
   const arcStyle = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - window(enter.value, 0.3, 0.75)) * 160 }] }));
@@ -131,13 +119,12 @@ export default function Welcome() {
         <Animated.View style={tagline}>
           <Text style={styles.tagline}>Your Pet, their care,{'\n'}one place!</Text>
         </Animated.View>
-        <PawTrail width={Math.min(w * 0.7, 300)} active={s.step === 'choices'} />
       </View>
 
       {/* Happy pets peeking over the arc (hidden while typing an e-mail or a code, to keep room for the keyboard). */}
       {s.step === 'choices' ? (
         <View style={[styles.pets, { marginBottom: -(spacing.xxxl + spacing.md) * 0.55 }]}>
-          <HappyPets width={Math.min(w * 0.86, 360)} enter={enter} />
+          <HappyPets width={Math.min(w * 0.92, 390)} enter={enter} />
         </View>
       ) : null}
 
@@ -239,8 +226,6 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.welcomeBackground },
   top: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.sm, paddingHorizontal: layout.screenPadding },
   tagline: { fontFamily: fontFamily.bodyMedium, fontSize: 20, lineHeight: 27, color: colors.wordmark, textAlign: 'center' },
-  trail: { height: 32, marginTop: spacing.md },
-  trailPaw: { position: 'absolute' },
   arcWrap: { width: '100%', paddingTop: spacing.xxxl + spacing.md, overflow: 'hidden', zIndex: 1 },
   pets: { zIndex: 2 },
   arc: { position: 'absolute', top: 0, overflow: 'hidden' },
