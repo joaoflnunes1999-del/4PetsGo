@@ -31,6 +31,10 @@ export const PT: Dictionary = {
 
   // Welcome, sign-in, onboarding
   'Passer': 'Saltar',
+  'Continuer avec un e-mail': 'Continuar com e-mail',
+  'Pas encore de compte ?': 'Ainda não tem conta?',
+  'Autres options': 'Outras opções',
+  'vous@exemple.fr': 'voce@exemplo.pt',
   'Vous partez… et lui ?': 'Vai partir… e ele?',
   'Chaque départ pose la même question : qui va s’occuper de lui, et comment savoir qu’il va bien ?':
     'Cada partida traz a mesma pergunta: quem vai cuidar dele e como saber que está bem?',

@@ -59,12 +59,16 @@ try {
   await step('welcome screen', async () => {
     await page.getByText('Your Pet, their care, one place!').waitFor();
     await shot('welcome');
-    await id('welcome-sign-in').click();
+    await page.waitForTimeout(1600); // entrance animation: logo, tagline, arc, buttons
+    await shot('welcome-animated');
+    // Quick sign-in right on the entry screen: e-mail then 6-digit code, no separate screen.
+    await id('welcome-email').click();
     await id('signin-email').fill('julie@exemple.fr');
     await id('signin-send').click();
     await id('signin-error').waitFor(); // no Supabase project yet in local dev: clear message, no dead end
     await shot('sign-in');
-    await page.goBack();
+    await id('welcome-back').click();
+    await id('welcome-start').waitFor();
     await id('welcome-start').click();
   });
   await step('owner onboarding', async () => {
