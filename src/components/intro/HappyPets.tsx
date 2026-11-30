@@ -19,13 +19,22 @@ import { colors, radius, shadow, spacing } from '@/theme';
 import { step } from './timeline';
 
 /** Happy pets peeking over the entry screen's arc (founder's request, 01/12/2026). Unsplash photos, see CREDITS.md. */
-const PETS = [
-  { key: 'beagle', source: require('@/assets/images/welcome/beagle.jpg'), size: 0.3, x: 0.18, lift: 0.16, from: 0.1, phase: 0 },
-  { key: 'cat', source: require('@/assets/images/welcome/cat.jpg'), size: 0.36, x: 0.5, lift: 0.3, from: 0, phase: 2.1 },
-  { key: 'aussie', source: require('@/assets/images/welcome/aussie.jpg'), size: 0.3, x: 0.82, lift: 0.16, from: 0.2, phase: 4.2 },
+/** Left, centre (larger, with the "Coucou !" bubble) and right photos. */
+export type HappyTrio = readonly [number, number, number];
+
+const WELCOME_TRIO: HappyTrio = [
+  require('@/assets/images/welcome/beagle.jpg'),
+  require('@/assets/images/welcome/cat.jpg'),
+  require('@/assets/images/welcome/aussie.jpg'),
+];
+
+const SLOTS = [
+  { key: 'left', size: 0.3, x: 0.18, lift: 0.16, from: 0.1, phase: 0 },
+  { key: 'centre', size: 0.36, x: 0.5, lift: 0.3, from: 0, phase: 2.1 },
+  { key: 'right', size: 0.3, x: 0.82, lift: 0.16, from: 0.2, phase: 4.2 },
 ] as const;
 
-function Pet({ pet, width, enter, idle }: { pet: (typeof PETS)[number]; width: number; enter: SharedValue<number>; idle: SharedValue<number> }) {
+function Pet({ pet, source, width, enter, idle }: { pet: (typeof SLOTS)[number]; source: number; width: number; enter: SharedValue<number>; idle: SharedValue<number> }) {
   const size = Math.min(width * pet.size, 136);
   const style = useAnimatedStyle(() => {
     // Pops up from behind the arc with a small overshoot, then breathes gently.
@@ -38,7 +47,7 @@ function Pet({ pet, width, enter, idle }: { pet: (typeof PETS)[number]; width: n
   });
   return (
     <Animated.View style={[styles.pet, { width: size, height: size, borderRadius: size / 2, left: width * pet.x - size / 2, bottom: size * pet.lift }, style]}>
-      <Image source={pet.source} style={{ width: '100%', height: '100%', borderRadius: size / 2 }} contentFit="cover" />
+      <Image source={source} style={{ width: '100%', height: '100%', borderRadius: size / 2 }} contentFit="cover" />
     </Animated.View>
   );
 }
@@ -58,7 +67,7 @@ function Heart({ idle, x, from, bottom }: { idle: SharedValue<number>; x: number
   );
 }
 
-export function HappyPets({ width, enter }: { width: number; enter: SharedValue<number> }) {
+export function HappyPets({ width, enter, photos = WELCOME_TRIO }: { width: number; enter: SharedValue<number>; photos?: HappyTrio }) {
   const idle = useSharedValue(0);
   const reduced = useReducedMotion();
   useEffect(() => {
@@ -71,8 +80,8 @@ export function HappyPets({ width, enter }: { width: number; enter: SharedValue<
   const catSize = Math.min(width * 0.36, 136);
   return (
     <View style={[styles.wrap, { width, height: catSize * 1.4 }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {PETS.map((p) => (
-        <Pet key={p.key} pet={p} width={width} enter={enter} idle={idle} />
+      {SLOTS.map((p, i) => (
+        <Pet key={p.key} pet={p} source={photos[i]} width={width} enter={enter} idle={idle} />
       ))}
       <Animated.View style={[styles.bubble, { left: width * 0.5 + catSize * 0.36, bottom: catSize * 1.12 }, bubble]}>
         <Text variant="badge">Coucou !</Text>

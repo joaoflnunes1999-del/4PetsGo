@@ -5,11 +5,17 @@ import { StyleSheet, View } from 'react-native';
 import { HappyPets } from '@/components/intro/HappyPets';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { Icon, Tappable, Text } from '@/components/ui';
-import { DEMO_SITTER_PHOTOS } from '@/features/sitters/demoSitterPhotos';
 import { colors, radius, shadow, spacing } from '@/theme';
 
-const BEAGLE = require('@/assets/images/welcome/beagle.jpg');
-const CAT = require('@/assets/images/welcome/cat.jpg');
+// People and their pets (founder's request, 01/12/2026). Unsplash photos, see assets/images/signup/CREDITS.md.
+const FRENCHIE = require('@/assets/images/signup/frenchie.jpg');
+const WHITE_CAT = require('@/assets/images/signup/white-cat.jpg');
+const SITTER = require('@/assets/images/signup/sitter-woman.jpg');
+const HEADER = [
+  require('@/assets/images/signup/hug-golden.jpg'),
+  require('@/assets/images/signup/aussie-puppy.jpg'),
+  require('@/assets/images/signup/tabby.jpg'),
+] as const;
 
 function Bubble({ source, size, style }: { source: number; size: number; style?: object }) {
   return <Image source={source} style={[styles.bubble, { width: size, height: size, borderRadius: size / 2 }, style]} contentFit="cover" />;
@@ -43,7 +49,7 @@ export default function RoleScreen() {
       steps={3}
       title="Comment allez-vous utiliser 4PetsGo ?"
       subtitle="Vous pourrez proposer vos services plus tard depuis le même compte."
-      hero={(enter) => <HappyPets width={300} enter={enter} />}
+      hero={(enter) => <HappyPets width={340} enter={enter} photos={HEADER} />}
       footer={
         <Tappable accessibilityRole="button" onPress={() => router.replace('/welcome')} style={styles.signIn} testID="role-sign-in">
           <Text variant="callout" color="textMuted">
@@ -57,8 +63,8 @@ export default function RoleScreen() {
         badge="mci:paw"
         photos={
           <>
-            <Bubble source={BEAGLE} size={56} />
-            <Bubble source={CAT} size={44} style={styles.second} />
+            <Bubble source={FRENCHIE} size={70} />
+            <Bubble source={WHITE_CAT} size={56} style={styles.second} />
           </>
         }
         title="J’ai un animal"
@@ -68,7 +74,7 @@ export default function RoleScreen() {
       <RoleCard
         testID="role-sitter"
         badge="mci:hand-heart"
-        photos={<Bubble source={DEMO_SITTER_PHOTOS['sitter-ines']} size={56} />}
+        photos={<Bubble source={SITTER} size={76} />}
         title="Je suis Pet Sitter"
         body="Proposez la garde, les visites ou la promenade, et progressez de Beginner à Master."
         onPress={() => router.push('/onboarding/sitter')}
@@ -90,15 +96,15 @@ const styles = StyleSheet.create({
     ...shadow.floating,
     shadowOpacity: 0.06,
   },
-  photos: { width: 84, height: 64, justifyContent: 'center' },
+  photos: { width: 108, height: 80, justifyContent: 'center' },
   bubble: { borderWidth: 3, borderColor: colors.surface, backgroundColor: colors.surface },
-  second: { position: 'absolute', left: 36, bottom: 0 },
+  second: { position: 'absolute', left: 48, bottom: -2 },
   badge: {
     position: 'absolute',
-    left: 34,
-    top: 0,
-    width: 24,
-    height: 24,
+    left: 48,
+    top: -2,
+    width: 26,
+    height: 26,
     borderRadius: radius.pill,
     backgroundColor: colors.primary,
     borderWidth: 2,
