@@ -1,6 +1,6 @@
 import type { SitterProfile } from '@/domain/types';
 
-import { datesCovered, rankSitters } from '../ranking';
+import { datesCovered, isAvailableOn, rankSitters } from '../ranking';
 
 const PARIS = { lat: 48.8566, lng: 2.3522 };
 // ~1 km of latitude ≈ 0.009°
@@ -75,6 +75,14 @@ describe('rankSitters', () => {
   it('does not boost unverified identities', () => {
     const res = rankSitters([sitter('anon', { completedMissions: 0, identityVerified: false })], base);
     expect(res[0].boosted).toBe(false);
+  });
+});
+
+describe('isAvailableOn', () => {
+  it('rejects a range that touches a blocked day', () => {
+    const s = { unavailableDates: ['2026-12-24'] };
+    expect(isAvailableOn(s, datesCovered('2026-12-20', 4))).toBe(true);
+    expect(isAvailableOn(s, datesCovered('2026-12-20', 5))).toBe(false);
   });
 });
 

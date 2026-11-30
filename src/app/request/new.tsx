@@ -1,14 +1,15 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, Card, EmptyState, Icon, Input, Screen, Text } from '@/components/ui';
+import { Button, Card, Chip, EmptyState, Icon, Input, Screen, Stepper, Text } from '@/components/ui';
 import { floorFor, sitterListedPrice, travelFee } from '@/features/booking/requestPricing';
 import { SERVICE_LABELS, currencyFor, formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
-import { formatRange } from '@/lib/dates';
+import { datesCovered, isAvailableOn } from '@/features/sitters/ranking';
+import { formatDay, formatRange, nextDays } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { spacing } from '@/theme';
@@ -18,18 +19,43 @@ export default function NewRequest() {
   const allPets = useAppStore((s) => s.pets);
   const mySitter = useAppStore((s) => s.mySitter);
   const sendRequest = useAppStore((s) => s.sendRequest);
-  const { service, petIds, startDate, days, selectedSitterIds, clearSelection } = useSearchStore();
+  const { service, petIds, startDate, days, selectedSitterIds, clearSelection, editRequest } = useSearchStore();
   const [proposal, setProposal] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState<string>();
 
-  const pets = allPets.filter((p) => petIds.includes(p.id));
-  const sitters = selectedSitterIds.map((id) => findSitter(id, mySitter)).filter((s) => !!s);
-  if (!owner || pets.length === 0 || sitters.length === 0) {
+  // Opened straight from a sitter's profile (home screen), no pet is chosen yet: default to the first eligible one.
+  const eligiblePets = allPets.filter((p) => service !== 'dogWalking' || p.species === 'dog');
+  const chosenPetIds = petIds.filter((id) => eligiblePets.some((p) => p.id === id));
+  const effectivePetIds = chosenPetIds.length ? chosenPetIds : eligiblePets.slice(0, 1).map((p) => p.id);
+  const pets = allPets.filter((p) => effectivePetIds.includes(p.id));
+  const togglePet = (id: string) => {
+    const next = effectivePetIds.includes(id) ? effectivePetIds.filter((x) => x !== id) : [...effectivePetIds, id];
+    if (next.length) editRequest({ petIds: next });
+  };
+  const chosen = selectedSitterIds.map((id) => findSitter(id, mySitter)).filter((s) => !!s);
+  // The owner can still change the dates here; only sitters free on the new dates receive the request.
+  const dates = datesCovered(startDate, service === 'dogWalking' ? 1 : days);
+  const sitters = chosen.filter((s) => isAvailableOn(s, dates));
+  const busy = chosen.filter((s) => !isAvailableOn(s, dates));
+  const days30 = nextDays(30);
+  if (!owner || chosen.length === 0) {
     return (
       <Screen back>
         <EmptyState icon="users" title="Aucun Pet Sitter sélectionné" body="Retournez à la recherche pour choisir un ou plusieurs profils.">
           <Button label="Rechercher" onPress={() => router.replace('/search')} />
+        </EmptyState>
+      </Screen>
+    );
+  }
+  if (pets.length === 0) {
+    return (
+      <Screen back>
+        <EmptyState
+          icon="mci:paw"
+          title={service === 'dogWalking' ? 'Aucun chien enregistré' : 'Aucun animal enregistré'}
+          body="Créez d’abord le profil de votre animal pour envoyer une demande.">
+          <Button label="Ajouter un animal" onPress={() => router.push('/pet/new')} />
         </EmptyState>
       </Screen>
     );
@@ -78,7 +104,7 @@ export default function NewRequest() {
           <Button
             label={`Envoyer à ${sitters.length} Pet Sitter${sitters.length > 1 ? 's' : ''}`}
             onPress={send}
-            disabled={!!proposalError}
+            disabled={!!proposalError || sitters.length === 0}
             testID="request-send"
           />
         </>
@@ -90,22 +116,61 @@ export default function NewRequest() {
         </View>
         <View style={styles.row}>
           <Icon name="calendar" size={18} color="primary" />
-          <Text variant="body">
+          <Text variant="body" testID="request-dates">
             {formatRange(startDate, service === 'dogWalking' ? 1 : days)}
             {service === 'dogWalking' ? ` · ${days} promenade${days > 1 ? 's' : ''}` : ` · ${days} jour${days > 1 ? 's' : ''}`}
           </Text>
         </View>
-        <View style={styles.pets}>
-          {pets.map((p) => (
-            <View key={p.id} style={styles.row}>
-              <PetAvatar pet={p} size={36} />
-              <Text variant="callout">{p.name}</Text>
-            </View>
+        <Text variant="label" color="textMuted">
+          À partir du
+        </Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dateRow}>
+          {days30.map((d) => (
+            <Chip key={d} label={formatDay(d)} selected={d === startDate} onPress={() => editRequest({ startDate: d })} testID={`request-date-${d}`} />
           ))}
-        </View>
+        </ScrollView>
+        <Stepper
+          label={service === 'dogWalking' ? 'Nombre de promenades' : 'Nombre de jours'}
+          value={days}
+          onChange={(v) => editRequest({ days: v })}
+          min={1}
+          max={30}
+        />
+        {eligiblePets.length > 1 ? (
+          <>
+            <Text variant="label" color="textMuted">
+              Pour
+            </Text>
+            <View style={styles.pets}>
+              {eligiblePets.map((p) => (
+                <Chip key={p.id} label={p.name} selected={effectivePetIds.includes(p.id)} onPress={() => togglePet(p.id)} testID={`request-pet-${p.id}`} />
+              ))}
+            </View>
+          </>
+        ) : (
+          <View style={styles.pets}>
+            {pets.map((p) => (
+              <View key={p.id} style={styles.row}>
+                <PetAvatar pet={p} size={36} />
+                <Text variant="callout">{p.name}</Text>
+              </View>
+            ))}
+          </View>
+        )}
       </Card>
 
       <Text variant="title">Pet Sitters contactés</Text>
+      {busy.map((s) => (
+        <View key={s.id} style={[styles.sitterRow, styles.busy]} testID={`request-busy-${s.id}`}>
+          <SitterAvatar sitter={s} size={40} />
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">{s.firstName}</Text>
+            <Text variant="caption" color="danger">
+              Indisponible à ces dates : ne recevra pas la demande.
+            </Text>
+          </View>
+        </View>
+      ))}
       {sitters.map((s) => {
         const listed = sitterListedPrice({ sitter: s, service, country, pets, days }) ?? floor;
         const km = travelFee({ service, country, origin: city, sitter: s, days });
@@ -164,5 +229,7 @@ const styles = StyleSheet.create({
   pets: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.xs },
   sitterRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
+  dateRow: { gap: spacing.sm },
+  busy: { opacity: 0.6 },
   right: { alignItems: 'flex-end' },
 });

@@ -239,6 +239,20 @@ try {
     await id('select-sitter-marc').click();
     await id('send-request').click();
     await page.getByText('Pet Sitters contactés').waitFor();
+    // The dates stay editable in the request: a range over Christmas drops Marc (unavailable 24–26 Dec).
+    const originalDates = await id('request-dates').innerText();
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1); // search default start date
+    const originalDay = `request-date-${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
+    if (await id('request-date-2026-12-22').count()) {
+      await id('request-date-2026-12-22').click();
+      await id('request-busy-sitter-marc').waitFor();
+      await id('request-send').getByText('Envoyer à 1 Pet Sitter').waitFor();
+      await shot('request-dates-edited');
+      await id(originalDay).click();
+      await id('request-busy-sitter-marc').waitFor({ state: 'detached' });
+      if ((await id('request-dates').innerText()) !== originalDates) throw new Error('dates should be restored');
+    }
     await id('request-proposal').fill('10');
     await id('request-floor').getByText(/^Prix minimum : /).waitFor();
     await page.getByText(/Prix minimum : /).nth(1).waitFor(); // field error shows only the amount
@@ -442,6 +456,23 @@ try {
     await id('home-messages').waitFor();
     await page.getByRole('tab', { name: /Missions/ }).click();
     await page.getByText(missionId).waitFor();
+  });
+  await step('request from a sitter profile opened from home: pet chosen, dates editable', async () => {
+    await page.getByRole('tab', { name: /Accueil/ }).click();
+    await id('home-search').fill('ines');
+    await id('home-result-sitter-ines').click();
+    await id('sitter-request').click();
+    await page.getByText('Pet Sitters contactés').waitFor();
+    await page.getByText('Pistache', { exact: true }).filter({ visible: true }).first().waitFor(); // no search visited since reload: the first pet is chosen
+    await id('request-send').getByText('Envoyer à 1 Pet Sitter').waitFor();
+    if (await id('request-date-2026-12-22').count()) {
+      await id('request-date-2026-12-22').click();
+      await id('request-dates').getByText(/22 déc/).waitFor();
+    }
+    await shot('request-from-profile');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await id('home-search').fill('');
   });
   await step('Owner Club skin: crown on the owner avatar (demo toggle)', async () => {
     await page.getByRole('tab', { name: /Profil/ }).click();

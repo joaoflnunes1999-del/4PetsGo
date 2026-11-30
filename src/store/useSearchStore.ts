@@ -12,7 +12,9 @@ type SearchState = {
   selectedSitterIds: string[];
   /** Search-map filters (distance, rating, average price, verified, garden, no pets, favourites). */
   filters: MapFilters;
-  set: (patch: Partial<Omit<SearchState, 'set' | 'toggleSitter' | 'clearSelection'>>) => void;
+  set: (patch: Partial<Omit<SearchState, 'set' | 'editRequest' | 'toggleSitter' | 'clearSelection'>>) => void;
+  /** Dates and pets edited in the request itself: the chosen sitters stay selected (availability is checked there). */
+  editRequest: (patch: { startDate?: string; days?: number; petIds?: string[] }) => void;
   toggleSitter: (id: string) => void;
   clearSelection: () => void;
 };
@@ -35,6 +37,7 @@ export const useSearchStore = create<SearchState>()((set) => ({
         (patch.days !== undefined && patch.days !== s.days);
       return { ...patch, selectedSitterIds: changed ? [] : (patch.selectedSitterIds ?? s.selectedSitterIds) };
     }),
+  editRequest: (patch) => set(patch),
   toggleSitter: (id) =>
     set((s) => ({
       selectedSitterIds: s.selectedSitterIds.includes(id)

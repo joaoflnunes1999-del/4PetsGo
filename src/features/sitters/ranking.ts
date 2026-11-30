@@ -23,11 +23,15 @@ export const NEW_SITTER_BOOST_MISSIONS = 2;
 
 const WEIGHTS = { proximity: 0.55, rating: 0.25, paw: 0.08, boost: 0.1 } as const;
 
+/** True when the sitter has blocked none of these days. */
+export const isAvailableOn = (s: Pick<SitterProfile, 'unavailableDates'>, dates: string[]): boolean =>
+  !dates.some((day) => s.unavailableDates.includes(day));
+
 export function isEligible(s: SitterProfile, c: SearchCriteria, d: number): boolean {
   if (!s.services.some((x) => x.type === c.service)) return false;
   if (!c.species.every((sp) => s.acceptedSpecies.includes(sp))) return false;
   if (!c.sizes.every((sz) => s.acceptedSizes.includes(sz))) return false;
-  if (c.dates.some((day) => s.unavailableDates.includes(day))) return false;
+  if (!isAvailableOn(s, c.dates)) return false;
   const maxD = c.service === 'boarding' ? (c.ownerRadiusKm ?? 30) : s.radiusKm;
   return d <= maxD;
 }
