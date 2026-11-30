@@ -31,6 +31,11 @@ export const PT: Dictionary = {
 
   // Welcome, sign-in, onboarding
   'Passer': 'Saltar',
+  'Votre adresse': 'A sua morada',
+  'Code postal *': 'Código postal *',
+  'Valider l’adresse': 'Validar a morada',
+  'Votre adresse sert à trouver des Pet Sitters près de chez vous. Elle n’est jamais affichée publiquement.': 'A sua morada serve para encontrar Pet Sitters perto de si. Nunca é mostrada publicamente.',
+  'Les propriétaires voient seulement votre ville et une distance approximative, jamais votre adresse.': 'Os donos só veem a sua cidade e uma distância aproximada, nunca a sua morada.',
   'Vos informations personnelles': 'As suas informações pessoais',
   'Votre activité': 'A sua atividade',
   'Prénom *': 'Nome próprio *',

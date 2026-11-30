@@ -4,7 +4,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, Switch, View } from 'react-native';
 
-import { CityPicker } from '@/components/CityPicker';
+import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { ActionSheet, Button, Card, Chip, Icon, Input, Stepper, Tappable, Text } from '@/components/ui';
 import { ageOn, birthDateError, DIAL_CODES, dialFor, formatBirthInput, handleStatus, parseBirthDate, passwordError, seededRandom, toE164 } from '@/features/account/signup';
@@ -62,7 +62,8 @@ export default function SitterOnboarding() {
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
   const taken = takenHandles({ owner, mySitter });
-  const [cityId, setCityId] = useState<string>();
+  const [place, setPlace] = useState<PickedPlace>();
+  const cityId = place?.cityId;
   const [bio, setBio] = useState('');
   const [experience, setExperience] = useState(1);
   const [services, setServices] = useState<ServiceType[]>([]);
@@ -164,7 +165,9 @@ export default function SitterOnboarding() {
     const svc: SitterService[] = services.map((type) =>
       type === 'dogWalking' ? { type, walkPrice: walkCents, walkDurationsMin: [30, 60], maxDogs: 2 } : { type, dailyRates },
     );
-    const city = getCity(cityId!);
+    if (!place) return;
+    const city = getCity(place.cityId);
+    // Public position rounded to about 1 km: the exact address is never shown (founder's rule).
     const profile: Omit<SitterProfile, 'handle'> & { handle: string } = {
       id: 'sitter-me',
       firstName: firstName.trim(),
@@ -173,7 +176,7 @@ export default function SitterOnboarding() {
       photoUri: storedPhoto,
       avatarSeed: 1,
       cityId: city.id,
-      location: { lat: city.lat, lng: city.lng },
+      location: { lat: Math.round(place.location.lat * 100) / 100, lng: Math.round(place.location.lng * 100) / 100 },
       radiusKm: radius,
       bio: bio.trim(),
       experienceYears: experience,
@@ -333,8 +336,11 @@ export default function SitterOnboarding() {
         ]}
       />
       <Text variant="title">Votre activité</Text>
-      <Text variant="title">Ville</Text>
-      <CityPicker value={cityId} onChange={setCityId} />
+      <Text variant="title">Votre adresse</Text>
+      <Text variant="caption" color="textMuted">
+        Les propriétaires voient seulement votre ville et une distance approximative, jamais votre adresse.
+      </Text>
+      <AddressPicker value={place} onChange={setPlace} />
       <Input
         label="Présentation"
         value={bio}

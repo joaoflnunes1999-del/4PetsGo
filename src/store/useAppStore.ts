@@ -60,7 +60,7 @@ type State = {
 };
 
 type Actions = {
-  completeOwnerOnboarding: (input: { firstName: string; cityId: string }) => void;
+  completeOwnerOnboarding: (input: { firstName: string; cityId: string; location?: OwnerLocation }) => void;
   /** `handle` is the username chosen at sign-up when it is free; otherwise one is suggested. */
   completeSitterOnboarding: (profile: Omit<SitterProfile, 'handle'> & { handle?: string }, personal?: PersonalDetails) => void;
   updateMySitter: (patch: Partial<SitterProfile>) => void;
@@ -137,7 +137,7 @@ export const useAppStore = create<State & Actions>()(
     (set, get) => ({
       ...initial,
 
-      completeOwnerOnboarding: ({ firstName, cityId }) =>
+      completeOwnerOnboarding: ({ firstName, cityId, location }) =>
         set({
           role: 'owner',
           owner: {
@@ -146,6 +146,8 @@ export const useAppStore = create<State & Actions>()(
             handle: uniqueHandle(firstName, takenHandles(get())),
             cityId,
             ownerClub: false,
+            // The address or position given at sign-up is also the search position of the map.
+            location,
           },
         }),
 

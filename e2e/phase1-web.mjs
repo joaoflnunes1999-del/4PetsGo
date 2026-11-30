@@ -83,7 +83,16 @@ try {
   await step('owner onboarding', async () => {
     await id('role-owner').click();
     await id('owner-firstname').fill('Julie');
-    await id('city-paris').click();
+    // Sign-up asks for the address (or the location permission) instead of a list of cities.
+    await id('address-gps').waitFor();
+    await id('address-street').fill('12 rue des Lilas');
+    await id('address-postal').fill('99999');
+    await id('address-save').click();
+    await page.getByText('Code postal introuvable.').waitFor(); // unknown postal code
+    await shot('postal-code');
+    await id('address-postal').fill('75011');
+    await id('address-save').click();
+    await id('address-chosen').getByText('Paris · France').waitFor();
     await shot('owner-onboarding');
     await id('owner-continue').click();
   });
@@ -192,20 +201,9 @@ try {
   });
   await step('search: ranked eligible sitters for a 28 kg dog in Paris', async () => {
     await id('created-search').click();
-    // Map first: blurred until the owner gives a position or an address.
-    await id('map-gate').waitFor();
-    await shot('map-gate');
-    await id('map-add-address').click();
-    if (await page.getByText('Suisse', { exact: true }).count()) throw new Error('no city lists in the address sheet');
-    await id('location-street').fill('12 rue des Lilas');
-    await id('location-postal').fill('99999');
-    await id('location-save').click();
-    await page.getByText('Code postal introuvable.').waitFor(); // unknown postal code
-    await shot('postal-code');
-    await id('location-postal').fill('75011');
-    await id('location-save').click();
-    await id('map-gate').waitFor({ state: 'detached' });
+    // The address given at sign-up is already the search position: no blurred map.
     await id('search-location').getByText('12 rue des Lilas, 75011').waitFor();
+    if (await id('map-gate').count()) throw new Error('the sign-up address must unlock the map');
     // Filters: badge with the number of active filters, then reset.
     await id('search-filters').click();
     await id('filter-verified').click();
@@ -648,7 +646,9 @@ try {
     await page.getByText('Les mots de passe ne correspondent pas').waitFor();
     await id('sitter-password-confirm').fill('chien2026');
     await shot('sitter-personal');
-    await id('city-geneve').click();
+    await id('address-postal').fill('1204');
+    await id('address-save').click();
+    await id('address-chosen').getByText('Genève · Suisse').waitFor();
     await id('svc-boarding').click();
     await page.getByText('My Home & Environment').waitFor();
     const catRate = page.getByPlaceholder(/CHF.20\.20/);
