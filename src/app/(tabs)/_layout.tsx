@@ -1,8 +1,9 @@
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon, type IconName } from '@/components/ui';
+import { Icon, type IconName, TabBarSpaceContext } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, fontFamily } from '@/theme';
+import { colors, fontFamily, layout, radius, shadow, spacing } from '@/theme';
 
 /** Filled symbol for the active tab, outline otherwise (HIG › Tab bars: prefer filled symbols). */
 const icon = (outline: IconName, filled: IconName) =>
@@ -12,22 +13,40 @@ const icon = (outline: IconName, filled: IconName) =>
 
 export default function TabsLayout() {
   const role = useAppStore((s) => s.role);
+  const insets = useSafeAreaInsets();
   const isOwner = role !== 'sitter';
+  // Floating island fixed above the home indicator (founder's request, 01/12/2026).
+  const bottom = Math.max(insets.bottom, layout.tabBarInset);
+  const space = bottom + layout.tabBarHeight + spacing.md;
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.tabActive,
-        tabBarInactiveTintColor: colors.textSubtle,
-        // iOS tab bar: white, hairline separator, monochrome with the active tab in black.
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border, height: 84, paddingTop: 6 },
-        tabBarLabelStyle: { fontFamily: fontFamily.bodyMedium, fontWeight: '500', fontSize: 10 },
-        sceneStyle: { backgroundColor: colors.background },
-      }}>
-      <Tabs.Screen name="pets" options={{ title: 'Accueil', tabBarIcon: icon('mci:home-outline', 'mci:home'), href: isOwner ? undefined : null }} />
-      <Tabs.Screen name="search" options={{ title: 'Recherche', tabBarIcon: icon('mci:magnify', 'mci:text-search'), href: isOwner ? undefined : null }} />
-      <Tabs.Screen name="missions" options={{ title: isOwner ? 'Missions' : 'Demandes', tabBarIcon: icon('mci:calendar-blank-outline', 'mci:calendar-blank') }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: icon('mci:account-outline', 'mci:account') }} />
-    </Tabs>
+    <TabBarSpaceContext.Provider value={space}>
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: colors.tabActive,
+          tabBarInactiveTintColor: colors.textSubtle,
+          tabBarStyle: {
+            position: 'absolute',
+            left: layout.tabBarInset,
+            right: layout.tabBarInset,
+            bottom,
+            height: layout.tabBarHeight,
+            paddingTop: spacing.xs,
+            paddingBottom: spacing.xs,
+            borderRadius: radius.pill,
+            borderTopWidth: 0,
+            backgroundColor: colors.surface,
+            ...shadow.floating,
+          },
+          tabBarItemStyle: { borderRadius: radius.pill },
+          tabBarLabelStyle: { fontFamily: fontFamily.bodyMedium, fontWeight: '500', fontSize: 10 },
+          sceneStyle: { backgroundColor: colors.background },
+        }}>
+        <Tabs.Screen name="pets" options={{ title: 'Accueil', tabBarIcon: icon('mci:home-outline', 'mci:home'), href: isOwner ? undefined : null }} />
+        <Tabs.Screen name="search" options={{ title: 'Recherche', tabBarIcon: icon('mci:magnify', 'mci:text-search'), href: isOwner ? undefined : null }} />
+        <Tabs.Screen name="missions" options={{ title: isOwner ? 'Missions' : 'Demandes', tabBarIcon: icon('mci:calendar-blank-outline', 'mci:calendar-blank') }} />
+        <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: icon('mci:account-outline', 'mci:account') }} />
+      </Tabs>
+    </TabBarSpaceContext.Provider>
   );
 }

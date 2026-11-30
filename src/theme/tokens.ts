@@ -220,4 +220,7 @@ export const layout = {
   /** Two-column grid gap for card grids (pets). */
   gridGap: 12,
   hitSlop: 8,
+  /** Floating tab bar ("island"): height, and its gap to the screen edges. */
+  tabBarHeight: 64,
+  tabBarInset: 16,
 } as const;

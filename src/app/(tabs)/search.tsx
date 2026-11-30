@@ -8,7 +8,7 @@ import { LocationSheet } from '@/components/map/LocationSheet';
 import { SitterMap } from '@/components/map/SitterMap';
 import { SitterMapCard } from '@/components/map/SitterMapCard';
 import { SitterCard } from '@/components/sitters/SitterCard';
-import { Button, Chip, EmptyState, Icon, Screen, Sheet, Stepper, Tappable, Text } from '@/components/ui';
+import { Button, Chip, EmptyState, Icon, Screen, Sheet, Stepper, Tappable, Text, useTabBarSpace } from '@/components/ui';
 import type { GeoPoint, ServiceType } from '@/domain/types';
 import { petSizes } from '@/features/booking/requestPricing';
 import { currencyFor } from '@/features/pricing/pricing';
@@ -51,6 +51,7 @@ const SERVICE_HINT: Record<ServiceType, string> = {
  */
 export default function SearchTab() {
   const insets = useSafeAreaInsets();
+  const tabSpace = useTabBarSpace();
   const owner = useAppStore((s) => s.owner);
   const pets = useAppStore((s) => s.pets);
   const mySitter = useAppStore((s) => s.mySitter);
@@ -481,7 +482,7 @@ export default function SearchTab() {
       </View>
 
       {selected && located ? (
-        <View style={styles.bottom} pointerEvents="box-none">
+        <View style={[styles.bottom, { bottom: tabSpace }]} pointerEvents="box-none">
           <SitterMapCard
             sitter={selected.sitter}
             distanceKm={owner?.location ? distanceKm(owner.location, selected.sitter.location) : selected.distanceKm}

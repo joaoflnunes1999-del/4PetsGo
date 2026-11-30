@@ -8,6 +8,7 @@ import { colors, layout, spacing } from '@/theme';
 import { Icon } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
+import { useTabBarSpace } from './tabBarSpace';
 
 type Props = {
   children: ReactNode;
@@ -52,6 +53,7 @@ function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset }: N
 
 export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background }: Props) {
   const insets = useSafeAreaInsets();
+  const tabSpace = useTabBarSpace();
   const hasHeader = !!title || back || !!headerRight;
   const body = (
     <>
@@ -85,7 +87,7 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
       ) : null}
       {scroll ? (
         <ScrollView
-          contentContainerStyle={[styles.scrollContent, { paddingBottom: footer ? spacing.xl : insets.bottom + spacing.xxl }]}
+          contentContainerStyle={[styles.scrollContent, { paddingBottom: footer ? spacing.xl : Math.max(insets.bottom + spacing.xxl, tabSpace + spacing.md) }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           {body}
@@ -94,7 +96,7 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
         <View style={styles.flex}>{body}</View>
       )}
       {footer ? (
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>{footer}</View>
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg, tabSpace) }]}>{footer}</View>
       ) : null}
     </KeyboardAvoidingView>
   );

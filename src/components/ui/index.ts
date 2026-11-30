@@ -13,3 +13,4 @@ export { ConfirmSheet } from './ConfirmSheet';
 export { Tappable } from './Tappable';
 export { SearchField } from './SearchField';
 export { IconButton } from './IconButton';
+export { TabBarSpaceContext, useTabBarSpace } from './tabBarSpace';
