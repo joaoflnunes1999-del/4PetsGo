@@ -163,10 +163,43 @@ try {
     await id('map-gate').waitFor();
     await shot('map-gate');
     await id('map-add-address').click();
+    if (await page.getByText('Suisse', { exact: true }).count()) throw new Error('no city lists in the address sheet');
     await id('location-street').fill('12 rue des Lilas');
+    await id('location-postal').fill('99999');
+    await id('location-save').click();
+    await page.getByText('Code postal introuvable.').waitFor(); // unknown postal code
+    await id('location-postal').fill('75011');
     await id('location-save').click();
     await id('map-gate').waitFor({ state: 'detached' });
-    await id('search-location').getByText('12 rue des Lilas, Paris').waitFor();
+    await id('search-location').getByText('12 rue des Lilas, 75011').waitFor();
+    // Filters: badge with the number of active filters, then reset.
+    await id('search-filters').click();
+    await id('filter-verified').click();
+    await id('filter-km-5').click();
+    await id('filters-apply').click();
+    await id('search-filters').getByText('2').waitFor();
+    await id('search-filters').click();
+    await id('filters-reset').click();
+    await id('filters-apply').click();
+    await id('filters-apply').waitFor({ state: 'detached' }); // sheet fully closed before dragging
+    await page.waitForTimeout(300);
+    // Drag the map: "Rechercher dans cette zone" appears and runs the search there.
+    const box = await id('sitter-map').boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height * 0.6);
+    await page.mouse.down();
+    for (let i = 1; i <= 8; i++) {
+      await page.mouse.move(box.x + box.width / 2 - i * 15, box.y + box.height * 0.6 - i * 20);
+      await page.waitForTimeout(30);
+    }
+    await page.mouse.up();
+    await id('search-this-area').click();
+    await id('search-this-area').waitFor({ state: 'detached' });
+    await shot('map-area');
+    // Back to the owner's address (a new position resets the searched area).
+    await id('search-location').click();
+    await id('location-postal').fill('75011');
+    await id('location-save').click();
+    await id('location-postal').waitFor({ state: 'detached' });
     await id('pin-sitter-ines').click();
     await id('map-card').getByText('Inès').waitFor();
     await id('map-card-price').getByText(/€ \/ nuit/).waitFor(); // average of her latest stays for the same animal type

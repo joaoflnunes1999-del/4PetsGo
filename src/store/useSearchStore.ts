@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import type { ServiceType } from '@/domain/types';
+import type { MapFilters } from '@/features/sitters/mapFilters';
 import { nextDays } from '@/lib/dates';
 
 type SearchState = {
@@ -9,6 +10,8 @@ type SearchState = {
   startDate: string;
   days: number;
   selectedSitterIds: string[];
+  /** Search-map filters (distance, rating, average price, verified, garden, no pets, favourites). */
+  filters: MapFilters;
   set: (patch: Partial<Omit<SearchState, 'set' | 'toggleSitter' | 'clearSelection'>>) => void;
   toggleSitter: (id: string) => void;
   clearSelection: () => void;
@@ -21,6 +24,7 @@ export const useSearchStore = create<SearchState>()((set) => ({
   startDate: nextDays(2)[1],
   days: 3,
   selectedSitterIds: [],
+  filters: {},
   set: (patch) =>
     set((s) => {
       // Changing the criteria invalidates the selection (prices and availability change).

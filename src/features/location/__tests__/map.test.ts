@@ -34,3 +34,41 @@ describe('map helpers', () => {
     expect(nearestCity({ lat: 48.85, lng: 2.35 }, CITIES).id).toBe('paris');
   });
 });
+
+describe('pannable map view', () => {
+  const { fitView, toScreen, panView, viewRadiusKm, areaChanged } = jest.requireActual('../map') as typeof import('../map');
+  const pts = [
+    { lat: 46.2, lng: 6.1 },
+    { lat: 46.25, lng: 6.2 },
+  ];
+  it('fits points inside the box', () => {
+    const v = fitView(pts, 400, 600, 40);
+    for (const p of pts) {
+      const s = toScreen(p, v, 400, 600);
+      expect(s.x).toBeGreaterThanOrEqual(39.9);
+      expect(s.x).toBeLessThanOrEqual(360.1);
+    }
+  });
+  it('pans opposite to the drag and keeps the scale', () => {
+    const v = fitView(pts, 400, 600, 40);
+    const moved = panView(v, 100, 0); // drag right → look further west
+    expect(moved.center.lng).toBeLessThan(v.center.lng);
+    expect(moved.scale).toBe(v.scale);
+    const p = toScreen(pts[0], v, 400, 600);
+    const q = toScreen(pts[0], moved, 400, 600);
+    expect(q.x - p.x).toBeCloseTo(100);
+    const down = panView(v, 0, 50); // drag down → look further north
+    expect(down.center.lat).toBeGreaterThan(v.center.lat);
+  });
+  it('gives a plausible visible radius', () => {
+    const r = viewRadiusKm(fitView(pts, 400, 600, 40), 400, 600);
+    expect(r).toBeGreaterThan(3);
+    expect(r).toBeLessThan(20);
+  });
+  it('detects a meaningful change of area', () => {
+    const a = { center: { lat: 46.2, lng: 6.1 }, radiusKm: 5 };
+    expect(areaChanged(a, { center: { lat: 46.2001, lng: 6.1 }, radiusKm: 5 })).toBe(false);
+    expect(areaChanged(a, { center: { lat: 46.25, lng: 6.1 }, radiusKm: 5 })).toBe(true);
+    expect(areaChanged(a, { center: a.center, radiusKm: 10 })).toBe(true);
+  });
+});

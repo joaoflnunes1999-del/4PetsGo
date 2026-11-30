@@ -1,51 +1,88 @@
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { Tappable, Text } from '@/components/ui';
-import { projectPoints } from '@/features/location/map';
+import { fitView, panView, toScreen, viewRadiusKm, type MapView2D } from '@/features/location/map';
 import { colors } from '@/theme';
 
 import { MeDot, PawPin } from './PawPin';
 import type { SitterMapProps } from './types';
 
+const BLOCK = 140; // spacing of the decorative street grid, px
+
 /**
  * Web preview only: map tiles cannot load in the preview page, so the map is drawn schematically
- * (land, blocks, roads, a park and water) with pins at their real relative positions. iOS uses Apple Plans.
+ * (land, streets, water) and can be dragged; pins keep their real relative positions. iOS uses Apple Plans.
  */
-export function SitterMap({ me, center, centerLabel, pins, selectedId, onSelect }: SitterMapProps) {
+export function SitterMap({ me, center, centerLabel, pins, selectedId, onSelect, onRegionChange }: SitterMapProps) {
   const [size, setSize] = useState({ w: 0, h: 0 });
-  const points = [me ?? center, ...pins.map((p) => p.location)];
-  const projected = size.w ? projectPoints(points, size.w, size.h, 70) : [];
-  const [mePos, ...pinPos] = projected;
-  return (
-    <Tappable
-      accessibilityRole="none"
-      style={() => [StyleSheet.absoluteFill, styles.land]}
-      onPress={() => onSelect(undefined)}
-      onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-      testID="sitter-map">
-      {/* Decorative city fabric */}
-      {/* Water and park stay in the outer margin, where no pin can be drawn (pins keep a 70 px padding). */}
-      <View style={[styles.water, { width: 170, height: 150, right: -110, top: size.h * 0.3 }]} />
-      <View style={[styles.park, { width: 60, height: 120, left: -10, bottom: 40 }]} />
-      {Array.from({ length: 9 }).map((_, i) => (
-        <View key={`h${i}`} style={[styles.road, { left: 0, right: 0, top: (size.h / 9) * i + 18, height: i % 3 === 1 ? 7 : 3 }]} />
-      ))}
-      {Array.from({ length: 6 }).map((_, i) => (
-        <View key={`v${i}`} style={[styles.road, { top: 0, bottom: 0, left: (size.w / 6) * i + 24, width: i % 2 === 1 ? 7 : 3 }]} />
-      ))}
-      <View style={[styles.road, styles.avenue, { width: size.w * 1.4, left: -size.w * 0.2, top: size.h * 0.52 }]} />
-      <Text variant="displayS" style={[styles.cityLabel, { top: size.h * 0.4 }]}>
-        {centerLabel}
-      </Text>
+  const [view, setView] = useState<MapView2D>();
+  const [drag, setDrag] = useState({ x: 0, y: 0 });
+  // Drag to pan: plain responder handlers (no refs read during render).
+  const start = useRef({ x: 0, y: 0 });
+  const handlers = {
+    // Capture phase: the map takes over from the tap layer or a pin as soon as the finger moves.
+    onMoveShouldSetResponderCapture: (e: GestureResponderEvent) =>
+      Math.abs(e.nativeEvent.pageX - start.current.x) + Math.abs(e.nativeEvent.pageY - start.current.y) > 6,
+    onStartShouldSetResponderCapture: (e: GestureResponderEvent) => {
+      start.current = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+      return false;
+    },
+    onResponderMove: (e: GestureResponderEvent) => setDrag({ x: e.nativeEvent.pageX - start.current.x, y: e.nativeEvent.pageY - start.current.y }),
+    onResponderRelease: (e: GestureResponderEvent) => {
+      const dx = e.nativeEvent.pageX - start.current.x;
+      const dy = e.nativeEvent.pageY - start.current.y;
+      setDrag({ x: 0, y: 0 });
+      if (!view) return;
+      const next = panView(view, dx, dy);
+      setView(next);
+      onRegionChange?.({ center: next.center, radiusKm: viewRadiusKm(next, size.w, size.h) });
+    },
+    onResponderTerminationRequest: () => false,
+    onResponderTerminate: () => setDrag({ x: 0, y: 0 }),
+  };
 
-      {mePos && me ? (
-        <View style={[styles.abs, { left: mePos.x - 13, top: mePos.y - 13 }]}>
+  const onLayout = (w: number, h: number) => {
+    setSize({ w, h });
+    if (!view && w && h) setView(fitView([me ?? center, ...pins.map((p) => p.location)], w, h, 70));
+  };
+
+  const shown = view ? panView(view, drag.x, drag.y) : undefined;
+  const at = (p: { lat: number; lng: number }) => (shown ? toScreen(p, shown, size.w, size.h) : undefined);
+  // The street grid moves with the map (offset modulo the block size).
+  const anchor = at(center);
+  const ox = anchor ? (((anchor.x % BLOCK) + BLOCK) % BLOCK) - BLOCK : 0;
+  const oy = anchor ? (((anchor.y % BLOCK) + BLOCK) % BLOCK) - BLOCK : 0;
+  const cols = Math.ceil(size.w / BLOCK) + 2;
+  const rows = Math.ceil(size.h / BLOCK) + 2;
+  const mePos = me ? at(me) : undefined;
+
+  return (
+    <View
+      style={[StyleSheet.absoluteFill, styles.land]}
+      onLayout={(e) => onLayout(e.nativeEvent.layout.width, e.nativeEvent.layout.height)}
+      testID="sitter-map"
+      {...handlers}>
+      <Tappable accessibilityRole="none" style={() => StyleSheet.absoluteFill} onPress={() => onSelect(undefined)} />
+      {Array.from({ length: rows }).map((_, i) => (
+        <View key={`h${i}`} pointerEvents="none" style={[styles.road, { left: 0, right: 0, top: oy + i * BLOCK, height: i % 2 ? 4 : 8 }]} />
+      ))}
+      {Array.from({ length: cols }).map((_, i) => (
+        <View key={`v${i}`} pointerEvents="none" style={[styles.road, { top: 0, bottom: 0, left: ox + i * BLOCK, width: i % 2 ? 4 : 8 }]} />
+      ))}
+      {anchor ? (
+        <Text variant="displayS" pointerEvents="none" style={[styles.cityLabel, { left: anchor.x - 60, top: anchor.y - 48 }]}>
+          {centerLabel}
+        </Text>
+      ) : null}
+
+      {mePos ? (
+        <View pointerEvents="none" style={[styles.abs, { left: mePos.x - 13, top: mePos.y - 13 }]}>
           <MeDot />
         </View>
       ) : null}
-      {pins.map((p, i) => {
-        const pos = pinPos[i];
+      {pins.map((p) => {
+        const pos = at(p.location);
         if (!pos) return null;
         const selected = p.id === selectedId;
         return (
@@ -60,16 +97,13 @@ export function SitterMap({ me, center, centerLabel, pins, selectedId, onSelect 
           </Tappable>
         );
       })}
-    </Tappable>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   land: { backgroundColor: colors.mapLand, overflow: 'hidden' },
-  water: { position: 'absolute', backgroundColor: colors.mapWater, borderRadius: 120, transform: [{ rotate: '-25deg' }] },
-  park: { position: 'absolute', backgroundColor: colors.mapPark, borderRadius: 16 },
   road: { position: 'absolute', backgroundColor: colors.mapRoad, opacity: 0.9 },
-  avenue: { height: 10, transform: [{ rotate: '-18deg' }] },
-  cityLabel: { position: 'absolute', alignSelf: 'center', color: colors.text, opacity: 0.85 },
+  cityLabel: { position: 'absolute', width: 120, textAlign: 'center', color: colors.text, opacity: 0.6 },
   abs: { position: 'absolute' },
 });

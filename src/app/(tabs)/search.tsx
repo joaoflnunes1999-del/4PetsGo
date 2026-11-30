@@ -9,12 +9,21 @@ import { SitterMap } from '@/components/map/SitterMap';
 import { SitterMapCard } from '@/components/map/SitterMapCard';
 import { SitterCard } from '@/components/sitters/SitterCard';
 import { Button, Chip, EmptyState, Icon, Screen, Sheet, Stepper, Tappable, Text } from '@/components/ui';
-import type { ServiceType } from '@/domain/types';
+import type { GeoPoint, ServiceType } from '@/domain/types';
 import { petSizes } from '@/features/booking/requestPricing';
 import { currencyFor } from '@/features/pricing/pricing';
 import { averageRecentPrice } from '@/features/sitters/averagePrice';
 import { getCity } from '@/features/sitters/cities';
-import { formatDistance } from '@/features/sitters/geo';
+import { distanceKm, formatDistance } from '@/features/sitters/geo';
+import {
+  DISTANCE_CHOICES,
+  PRICE_CHOICES,
+  RATING_CHOICES,
+  activeFilterCount,
+  applyMapFilters,
+  type MapFilters,
+} from '@/features/sitters/mapFilters';
+import { areaChanged } from '@/features/location/map';
 import { datesCovered, rankSitters } from '@/features/sitters/ranking';
 import { formatDay, nextDays } from '@/lib/dates';
 import { deviceCountry } from '@/lib/deviceRegion';
@@ -46,13 +55,19 @@ export default function SearchTab() {
   const pets = useAppStore((s) => s.pets);
   const mySitter = useAppStore((s) => s.mySitter);
   const favorites = useAppStore((s) => s.favoriteSitterIds);
-  const { service, petIds, startDate, days, selectedSitterIds, set, toggleSitter } = useSearchStore();
+  const { service, petIds, startDate, days, selectedSitterIds, filters, set, toggleSitter } = useSearchStore();
+  const setFilters = (patch: Partial<MapFilters>) => useSearchStore.setState({ filters: { ...filters, ...patch } });
+  // "Rechercher dans cette zone": the searched area (after a move) and the area currently on screen.
+  const [area, setArea] = useState<{ center: GeoPoint; radiusKm: number }>();
+  const [visible, setVisible] = useState<{ center: GeoPoint; radiusKm: number }>();
   const [view, setView] = useState<'map' | 'list'>('map');
   const [selectedId, setSelectedId] = useState<string>();
   const [locationOpen, setLocationOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [gpsBusy, setGpsBusy] = useState(false);
   const [gpsError, setGpsError] = useState<string>();
+  // Bumped whenever the owner sets a position, so the map recentres even on the same address.
+  const [mapEpoch, setMapEpoch] = useState(0);
   const days30 = nextDays(30);
 
   const eligiblePets = pets.filter((p) => service !== 'dogWalking' || p.species === 'dog');
@@ -61,7 +76,9 @@ export default function SearchTab() {
   const chosen = pets.filter((p) => effectiveIds.includes(p.id));
   const city = owner ? getCity(owner.cityId) : undefined;
   const country = city?.country ?? deviceCountry();
-  const origin = owner?.location ?? city;
+  const home = owner?.location ?? city;
+  const origin = area?.center ?? home;
+  const size = petSizes(chosen)[0];
 
   // React Compiler memoizes this computation.
   const results =
@@ -74,11 +91,19 @@ export default function SearchTab() {
           dates: datesCovered(startDate, days),
           origin,
         }).filter((r) => getCity(r.sitter.cityId).country === country);
+  const inArea = area ? results.filter((r) => r.distanceKm <= area.radiusKm) : results;
+  const shown = applyMapFilters(inArea, filters, { service, size, favorites });
+  const filterCount = activeFilterCount(filters);
+  const offerArea = !!visible && !!origin && areaChanged(area ?? { center: origin, radiusKm: visible.radiusKm }, visible);
+  const currencySign = currencyFor(country) === 'EUR' ? '€' : 'CHF';
 
   if (pets.length === 0) {
     return (
       <Screen hero={{ title: 'Rechercher' }}>
-        <EmptyState icon="mci:paw" title="Commencez par votre animal" body="Le profil de votre animal permet de trouver des Pet Sitters compatibles et de calculer le bon tarif.">
+        <EmptyState
+          icon="mci:paw"
+          title="Commencez par votre animal"
+          body="Le profil de votre animal permet de trouver des Pet Sitters compatibles et de calculer le bon tarif.">
           <Button label="Créer son profil" onPress={() => router.push('/pet/new')} />
         </EmptyState>
       </Screen>
@@ -158,10 +183,118 @@ export default function SearchTab() {
 
   const sheets = (
     <>
-      <LocationSheet visible={locationOpen} onClose={() => setLocationOpen(false)} />
+      <LocationSheet
+        visible={locationOpen}
+        onClose={() => {
+          setLocationOpen(false);
+          // A new position starts a new search around it.
+          setArea(undefined);
+          setVisible(undefined);
+          setMapEpoch((n) => n + 1);
+        }}
+      />
       <Sheet visible={filtersOpen} onClose={() => setFiltersOpen(false)} title="Filtres">
         {criteria}
-        <Button label={`Voir ${results.length} Pet Sitter${results.length > 1 ? 's' : ''}`} onPress={() => setFiltersOpen(false)} testID="filters-apply" />
+        <View style={styles.block}>
+          <Text variant="label" color="textMuted">
+            Distance maximale
+          </Text>
+          <View style={styles.chips}>
+            {DISTANCE_CHOICES.map((km) => (
+              <Chip
+                key={km}
+                label={`${km} km`}
+                selected={filters.maxKm === km}
+                onPress={() => setFilters({ maxKm: filters.maxKm === km ? undefined : km })}
+                testID={`filter-km-${km}`}
+              />
+            ))}
+          </View>
+        </View>
+        <View style={styles.block}>
+          <Text variant="label" color="textMuted">
+            Note minimale
+          </Text>
+          <View style={styles.chips}>
+            {RATING_CHOICES.map((r) => (
+              <Chip
+                key={r}
+                label={`${String(r).replace('.', ',')} et +`}
+                icon="mci:star"
+                selected={filters.minRating === r}
+                onPress={() => setFilters({ minRating: filters.minRating === r ? undefined : r })}
+                testID={`filter-rating-${r}`}
+              />
+            ))}
+          </View>
+        </View>
+        <View style={styles.block}>
+          <Text variant="label" color="textMuted">
+            Prix moyen maximal
+          </Text>
+          <View style={styles.chips}>
+            {PRICE_CHOICES.map((p) => (
+              <Chip
+                key={p}
+                label={`≤ ${p} ${currencySign}`}
+                selected={filters.maxAvgCents === p * 100}
+                onPress={() => setFilters({ maxAvgCents: filters.maxAvgCents === p * 100 ? undefined : p * 100 })}
+                testID={`filter-price-${p}`}
+              />
+            ))}
+          </View>
+        </View>
+        <View style={styles.block}>
+          <Text variant="label" color="textMuted">
+            Pet Sitter
+          </Text>
+          <View style={styles.chips}>
+            <Chip
+              label="Identité vérifiée"
+              icon="check"
+              selected={!!filters.verifiedOnly}
+              onPress={() => setFilters({ verifiedOnly: !filters.verifiedOnly })}
+              testID="filter-verified"
+            />
+            {service === 'boarding' ? (
+              <>
+                <Chip
+                  label="Avec jardin"
+                  icon="mci:tree"
+                  selected={!!filters.garden}
+                  onPress={() => setFilters({ garden: !filters.garden })}
+                  testID="filter-garden"
+                />
+                <Chip
+                  label="Sans animaux au foyer"
+                  selected={!!filters.noResidentPets}
+                  onPress={() => setFilters({ noResidentPets: !filters.noResidentPets })}
+                  testID="filter-nopets"
+                />
+              </>
+            ) : null}
+            <Chip
+              label="Mes favoris"
+              icon="heart"
+              selected={!!filters.favoritesOnly}
+              onPress={() => setFilters({ favoritesOnly: !filters.favoritesOnly })}
+              testID="filter-favorites"
+            />
+          </View>
+        </View>
+        {filterCount ? (
+          <Button
+            label="Réinitialiser les filtres"
+            variant="ghost"
+            onPress={() => useSearchStore.setState({ filters: {} })}
+            testID="filters-reset"
+          />
+        ) : null}
+        <Button
+          label={`Voir ${shown.length} Pet Sitter${shown.length > 1 ? 's' : ''}`}
+          onPress={() => setFiltersOpen(false)}
+          testID="filters-apply"
+        />
       </Sheet>
     </>
   );
@@ -196,16 +329,20 @@ export default function SearchTab() {
         </Text>
         {criteria}
         <Text variant="title" style={styles.resultsTitle}>
-          {results.length} Pet Sitter{results.length > 1 ? 's' : ''} disponible{results.length > 1 ? 's' : ''} près de {city?.name}
+          {shown.length} Pet Sitter{shown.length > 1 ? 's' : ''} disponible{shown.length > 1 ? 's' : ''} près de {city?.name}
         </Text>
-        {results.length > 0 ? (
+        {shown.length > 0 ? (
           <Text variant="caption" color="textMuted">
             Sélectionnez un ou plusieurs profils pour envoyer une seule demande.
           </Text>
         ) : (
-          <EmptyState icon="calendar" title="Personne pour ces critères" body="Essayez d’autres dates, un autre service ou une durée plus courte." />
+          <EmptyState
+            icon="calendar"
+            title="Personne pour ces critères"
+            body="Essayez d’autres dates, un autre service ou une durée plus courte."
+          />
         )}
-        {results.map((r) => (
+        {shown.map((r) => (
           <SitterCard
             key={r.sitter.id}
             sitter={r.sitter}
@@ -222,19 +359,24 @@ export default function SearchTab() {
   }
 
   const located = !!owner?.location;
-  const selected = results.find((r) => r.sitter.id === selectedId);
-  const size = petSizes(chosen)[0];
+  const selected = shown.find((r) => r.sitter.id === selectedId);
 
   return (
     <View style={styles.mapRoot}>
       {origin ? (
         <SitterMap
+          key={home ? `${home.lat},${home.lng},${mapEpoch}` : 'none'}
           me={owner?.location}
           center={origin}
           centerLabel={city?.name ?? ''}
-          pins={results.map((r) => ({ id: r.sitter.id, location: r.sitter.location, label: `${r.sitter.firstName}, ${formatDistance(r.distanceKm)}` }))}
+          pins={shown.map((r) => ({
+            id: r.sitter.id,
+            location: r.sitter.location,
+            label: `${r.sitter.firstName}, ${formatDistance(r.distanceKm)}`,
+          }))}
           selectedId={selectedId}
           onSelect={setSelectedId}
+          onRegionChange={setVisible}
         />
       ) : null}
 
@@ -266,8 +408,10 @@ export default function SearchTab() {
                   setGpsError(undefined);
                   const r = await locateWithGps();
                   setGpsBusy(false);
-                  if (r.ok) useAppStore.getState().setOwnerLocation(r.location, r.cityId);
-                  else setGpsError(r.error);
+                  if (r.ok) {
+                    useAppStore.getState().setOwnerLocation(r.location, r.cityId);
+                    setArea(undefined);
+                  } else setGpsError(r.error);
                 }}
                 testID="map-allow-location"
               />
@@ -279,28 +423,68 @@ export default function SearchTab() {
 
       <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]} pointerEvents="box-none">
         <View style={styles.topRow}>
-          <Tappable accessibilityRole="button" accessibilityLabel="Changer de lieu de recherche" onPress={() => setLocationOpen(true)} style={styles.searchPill} testID="search-location">
+          <Tappable
+            accessibilityRole="button"
+            accessibilityLabel="Changer de lieu de recherche"
+            onPress={() => setLocationOpen(true)}
+            style={styles.searchPill}
+            testID="search-location">
             <Icon name="search" size={18} color="textSubtle" />
             <Text variant="body" color={located ? 'text' : 'textSubtle'} numberOfLines={1} style={styles.flex}>
               {owner?.location?.label ?? 'Où chercher ?'}
             </Text>
             <Icon name="navigation" size={16} color="textSubtle" />
           </Tappable>
-          <Tappable accessibilityRole="button" accessibilityLabel="Filtres" onPress={() => setFiltersOpen(true)} style={styles.roundButton} testID="search-filters">
+          <Tappable
+            accessibilityRole="button"
+            accessibilityLabel={filterCount ? `Filtres, ${filterCount} actif${filterCount > 1 ? 's' : ''}` : 'Filtres'}
+            onPress={() => setFiltersOpen(true)}
+            style={styles.roundButton}
+            testID="search-filters">
             <Icon name="sliders" size={20} />
+            {filterCount ? (
+              <View style={styles.badge}>
+                <Text variant="badge" color="textInverse">
+                  {filterCount}
+                </Text>
+              </View>
+            ) : null}
           </Tappable>
-          <Tappable accessibilityRole="button" accessibilityLabel="Afficher la liste" onPress={() => setView('list')} style={styles.roundButton} testID="search-view-list">
+          <Tappable
+            accessibilityRole="button"
+            accessibilityLabel="Afficher la liste"
+            onPress={() => setView('list')}
+            style={styles.roundButton}
+            testID="search-view-list">
             <Icon name="list" size={20} />
           </Tappable>
         </View>
         {serviceChips}
+        {located && offerArea ? (
+          <Tappable
+            accessibilityRole="button"
+            onPress={() => {
+              setArea(visible);
+              setSelectedId(undefined);
+            }}
+            style={styles.areaButton}
+            testID="search-this-area">
+            <Icon name="refresh-cw" size={16} />
+            <Text variant="label">Rechercher dans cette zone</Text>
+          </Tappable>
+        ) : null}
+        {located && shown.length === 0 ? (
+          <View style={styles.emptyPill} testID="map-empty">
+            <Text variant="caption">Aucun Pet Sitter ici avec ces critères.</Text>
+          </View>
+        ) : null}
       </View>
 
       {selected && located ? (
         <View style={styles.bottom} pointerEvents="box-none">
           <SitterMapCard
             sitter={selected.sitter}
-            distanceKm={selected.distanceKm}
+            distanceKm={owner?.location ? distanceKm(owner.location, selected.sitter.location) : selected.distanceKm}
             service={service}
             averageCents={size ? averageRecentPrice(selected.sitter, service, size) : undefined}
             currency={currencyFor(country)}
@@ -322,7 +506,15 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   dateRow: { flexDirection: 'row', gap: spacing.sm },
   resultsTitle: { marginTop: spacing.md },
-  viewToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted },
+  viewToggle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
+  },
   mapRoot: { flex: 1, backgroundColor: colors.mapLand },
   top: { position: 'absolute', left: 0, right: 0, top: 0, paddingHorizontal: layout.screenPadding, gap: spacing.md },
   topRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -350,6 +542,45 @@ const styles = StyleSheet.create({
   },
   gate: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', paddingHorizontal: layout.screenPadding },
   gateCard: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.xl, gap: spacing.md, ...shadow.floating },
-  gateIcon: { alignSelf: 'center', width: 52, height: 52, borderRadius: radius.pill, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  gateIcon: {
+    alignSelf: 'center',
+    width: 52,
+    height: 52,
+    borderRadius: radius.pill,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  badge: {
+    position: 'absolute',
+    top: 4,
+    right: 4,
+    minWidth: 18,
+    height: 18,
+    paddingHorizontal: 4,
+    borderRadius: radius.pill,
+    backgroundColor: colors.mapAction,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  areaButton: {
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+    ...shadow.floating,
+    shadowOpacity: 0.12,
+  },
+  emptyPill: {
+    alignSelf: 'center',
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surface,
+  },
   bottom: { position: 'absolute', left: layout.screenPadding, right: layout.screenPadding, bottom: spacing.lg },
 });

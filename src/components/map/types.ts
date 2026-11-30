@@ -11,4 +11,6 @@ export type SitterMapProps = {
   pins: MapPinData[];
   selectedId?: string;
   onSelect: (id: string | undefined) => void;
+  /** Called after the user moves or zooms the map, with the visible area. */
+  onRegionChange?: (area: { center: GeoPoint; radiusKm: number }) => void;
 };

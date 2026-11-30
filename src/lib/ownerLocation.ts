@@ -1,8 +1,9 @@
 import * as Location from 'expo-location';
 import { Platform } from 'react-native';
 
-import type { City, OwnerLocation } from '@/domain/types';
+import type { OwnerLocation } from '@/domain/types';
 import { nearestCity } from '@/features/location/map';
+import { parsePostalCode } from '@/features/location/postalCode';
 import { CITIES } from '@/features/sitters/cities';
 
 export type LocationResult = { ok: true; location: OwnerLocation; cityId: string } | { ok: false; error: string };
@@ -24,18 +25,23 @@ export async function locateWithGps(): Promise<LocationResult> {
 }
 
 /**
- * Position of a typed address. iOS geocodes it with Apple's service; when geocoding is unavailable
- * (web, offline, address not found) the city centre is used, which is enough to rank nearby sitters.
+ * Position of a typed address (street + postal code). iOS geocodes it with Apple's service; when that is
+ * unavailable (web, offline, not found) the postal code's approximate position is used. The nearest served
+ * city sets the country and currency.
  */
-export async function locateAddress(street: string, city: City): Promise<OwnerLocation> {
-  const label = street.trim() ? `${street.trim()}, ${city.name}` : city.name;
-  if (Platform.OS !== 'web' && street.trim()) {
+export async function locateAddress(street: string, postalCode: string): Promise<LocationResult> {
+  const pc = parsePostalCode(postalCode);
+  if (!pc.ok) return { ok: false, error: pc.error };
+  const label = street.trim() ? `${street.trim()}, ${pc.code}` : pc.code;
+  let point = pc.approx;
+  if (Platform.OS !== 'web') {
     try {
-      const [hit] = await Location.geocodeAsync(`${street.trim()}, ${city.name}, ${city.country === 'FR' ? 'France' : 'Suisse'}`);
-      if (hit) return { lat: hit.latitude, lng: hit.longitude, source: 'address', label };
+      const [hit] = await Location.geocodeAsync(`${street.trim()} ${pc.code} ${pc.country === 'FR' ? 'France' : 'Suisse'}`.trim());
+      if (hit) point = { lat: hit.latitude, lng: hit.longitude };
     } catch {
-      // fall back to the city centre
+      // keep the postal-code position
     }
   }
-  return { lat: city.lat, lng: city.lng, source: 'address', label };
+  const city = nearestCity(point, CITIES.filter((c) => c.country === pc.country));
+  return { ok: true, location: { ...point, source: 'address', label }, cityId: city.id };
 }
