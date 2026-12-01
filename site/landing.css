@@ -51,6 +51,11 @@ html, body { overflow-x: clip; }
 .btn:active { transform: translateY(0); opacity: 0.85; }
 .btn-primary { color: #fff; background: linear-gradient(135deg, #3a7a52, var(--forest) 55%, var(--forest-deep)); box-shadow: 0 10px 24px rgba(26, 64, 41, 0.3); }
 .btn-ghost { color: var(--forest-deep); background: rgba(255, 255, 255, 0.75); box-shadow: var(--shadow-soft); }
+/* Google sign-in button (Google's own look: white, multicolour G). */
+.btn-google { color: #1f1f1f; background: #fff; border: 1px solid #dadce0; box-shadow: 0 6px 16px rgba(18, 48, 31, 0.12); }
+.btn-google .g { width: 20px; height: 20px; }
+.hero-auth { margin-top: 12px; }
+.nav-mobile { display: none; font-weight: 650; color: var(--forest-deep); text-decoration: none; padding: 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); }
 .store { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: 14px; background: #0c0c0c; color: #fff; text-decoration: none; }
 .store svg { width: 24px; height: 24px; }
 .store small { display: block; font-size: 11px; opacity: 0.8; line-height: 1.1; }
@@ -70,7 +75,7 @@ html, body { overflow-x: clip; }
 .lang a { text-decoration: none; font-weight: 700; font-size: 13px; padding: 6px 11px; border-radius: 999px; color: var(--muted); }
 .lang a[aria-current="true"] { background: var(--forest); color: #fff; }
 .nav .btn { min-height: 42px; padding: 0 16px; font-size: 15px; }
-@media (max-width: 900px) { .nav-links, .nav .btn { display: none; } }
+@media (max-width: 900px) { .nav-links, .nav .btn { display: none; } .nav-mobile { display: inline-flex; } }
 
 /* ---------- Hero ---------- */
 .hero { padding: 120px 0 0; background: linear-gradient(180deg, var(--mint-1) 0%, var(--mint-2) 45%, var(--mint-3) 100%); overflow-x: clip; overflow-y: visible; position: relative; }

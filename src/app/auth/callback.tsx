@@ -47,7 +47,9 @@ export default function AuthCallback() {
       await syncAccount();
       if (!alive) return;
       useAppStore.getState().setAuthPending(undefined);
-      router.replace((pending?.next && useAppStore.getState().role ? pending.next : '/') as Href);
+      // A Google or Apple account without a 4PetsGo profile yet goes straight to "Owner or Pet Sitter?".
+      const role = useAppStore.getState().role;
+      router.replace((role ? (pending?.next ?? '/') : '/onboarding/role') as Href);
     };
     if (err) {
       // Defer to the next tick: the screen settles before showing the outcome.

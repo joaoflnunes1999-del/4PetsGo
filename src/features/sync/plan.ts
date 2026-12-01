@@ -80,8 +80,8 @@ export function planSync(input: SyncInput, newUuid: () => string): SyncPlan {
     if (hashes.personal !== hash) ops.push({ kind: 'personal', key: 'personal', hash, row });
   }
   const photoUri = person.photoUri;
-  // A photo that came from the server (signed https URL) is already there.
-  if (photoUri && !/^https?:/.test(photoUri) && hashes.avatar !== photoUri) ops.push({ kind: 'avatar', key: 'avatar', hash: photoUri, uri: photoUri });
+  // A photo that came from our server (signed Storage URL) is already there; a Google photo is copied once.
+  if (photoUri && !photoUri.includes('/storage/v1/object/') && hashes.avatar !== photoUri) ops.push({ kind: 'avatar', key: 'avatar', hash: photoUri, uri: photoUri });
 
   // 2. Pets (owners only), their care sheet, then their photos.
   const pets = role === 'owner' ? input.pets : [];

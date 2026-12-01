@@ -12,7 +12,10 @@ export const fr = {
   navTrust: 'Confiance',
   navSitters: 'Devenir Pet Sitter',
   navFaq: 'Questions',
-  navCta: 'Télécharger',
+  navCta: 'Créer un compte',
+  navSignIn: 'Se connecter',
+  googleCta: 'Continuer avec Google',
+  emailCta: 'Créer un compte avec un e-mail',
   langLabel: 'Langue',
   heroTitle: 'Des Pet Sitters de <em>confiance</em>, près de chez vous',
   heroLead:
@@ -146,7 +149,10 @@ export const pt = {
   navTrust: 'Confiança',
   navSitters: 'Ser Pet Sitter',
   navFaq: 'Perguntas',
-  navCta: 'Descarregar',
+  navCta: 'Criar conta',
+  navSignIn: 'Iniciar sessão',
+  googleCta: 'Continuar com o Google',
+  emailCta: 'Criar conta com um e-mail',
   langLabel: 'Idioma',
   heroTitle: 'Pet Sitters de <em>confiança</em>, perto de si',
   heroLead:

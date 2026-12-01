@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -26,7 +26,9 @@ import { PawTrail } from '@/components/intro/PawTrail';
 import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
 import { Button, Icon, Input, Tappable, Text } from '@/components/ui';
-import { isSupabaseConfigured, useAuthProviders } from '@/lib/supabase';
+import { isSupabaseConfigured, useAuthProviders, useSignedInProfile } from '@/lib/supabase';
+import { syncAccount } from '@/store/accountSync';
+import { useAppStore } from '@/store/useAppStore';
 import { colors, fontFamily, gradients, layout, radius, spacing } from '@/theme';
 
 const ENTRANCE_MS = 1400;
@@ -58,7 +60,7 @@ export default function Welcome() {
   const logoHeight = logoWidth * BRAND_LOGO_RATIO;
   // Coming from the showcase pages, the logo starts at the centre of the screen (where they left it) and glides
   // to its place before the rest comes in (founder's request, 03/12/2026).
-  const params = useLocalSearchParams<{ from?: string; signin?: string }>();
+  const params = useLocalSearchParams<{ from?: string; signin?: string; provider?: string }>();
   const fromIntro = params.from === 'intro';
   const [topY, setTopY] = useState<number>();
   const [logoY, setLogoY] = useState<number>();
@@ -70,6 +72,26 @@ export default function Welcome() {
   const s = useSignIn(params.signin === '1' ? 'email' : 'choices');
   const providers = useAuthProviders();
   const showGoogle = !isSupabaseConfigured || providers.google;
+  // Already signed in (Google or Apple), e.g. back on this page after a reload: the account is loaded, then the
+  // member goes to their tabs, or straight to "Owner or Pet Sitter?" when there is no 4PetsGo profile yet.
+  const social = useSignedInProfile();
+  useEffect(() => {
+    if (!social) return;
+    let alive = true;
+    syncAccount().then(() => {
+      if (alive) router.replace(useAppStore.getState().role ? '/' : '/onboarding/role');
+    });
+    return () => {
+      alive = false;
+    };
+  }, [social]);
+  // "Continuer avec Google" from the 4petsgo.com website (welcome?provider=google): Google opens right away.
+  const autoGoogle = useRef(false);
+  useEffect(() => {
+    if (params.provider !== 'google' || !providers.google || social || autoGoogle.current) return;
+    autoGoogle.current = true;
+    void s.google();
+  }, [params.provider, providers.google, social, s]);
   const [showPassword, setShowPassword] = useState(false);
   const ios = Platform.OS === 'ios';
   // On the web, focusing a field scrolls the clipped arc out of place: only open the keyboard by itself on phones.

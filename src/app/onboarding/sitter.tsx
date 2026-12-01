@@ -9,7 +9,7 @@ import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { ActionSheet, Button, Card, Chip, Icon, Input, Stepper, Tappable, Text } from '@/components/ui';
 import { ageOn, birthDateError, DIAL_CODES, dialFor, formatBirthInput, handleStatus, parseBirthDate, passwordError, seededRandom, toE164 } from '@/features/account/signup';
 import { uniqueHandle } from '@/features/owners/handle';
-import { isSupabaseConfigured, isValidEmail, signUpWithPassword, useSignedInEmail } from '@/lib/supabase';
+import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useSignedInProfile } from '@/lib/supabase';
 import { persistPhoto } from '@/store/photoStorage';
 import type { HomeDetails, ServiceType, SitterProfile, SitterService, SizeCategory, Species } from '@/domain/types';
 import { MIN_DAILY_PRICE } from '@/features/pricing/config';
@@ -42,12 +42,18 @@ function ToggleRow({ label, value, onChange }: { label: string; value: boolean; 
 
 export default function SitterOnboarding() {
   const complete = useAppStore((s) => s.completeSitterOnboarding);
-  const [firstName, setFirstName] = useState('');
-  const [lastName, setLastName] = useState('');
+  // Signed in with Google or Apple (founder's decision of 01/12/2026): first name, last name, e-mail and photo come
+  // from that account; the Pet Sitter only adds a password, birth date, phone and the pet-sitting details.
+  const social = useSignedInProfile();
+  const [typedFirstName, setFirstName] = useState<string>();
+  const [typedLastName, setLastName] = useState<string>();
+  const firstName = typedFirstName ?? social?.firstName ?? '';
+  const lastName = typedLastName ?? social?.lastName ?? '';
   // Username: suggested from the first name until edited by hand; free whatever the case (founder, 01/12/2026).
   const [handleSeed] = useState(() => Math.random());
   const [handleTyped, setHandleTyped] = useState<string>();
-  const [email, setEmail] = useState('');
+  const [typedEmail, setEmail] = useState('');
+  const email = social ? social.email : typedEmail;
   const [birth, setBirth] = useState('');
   const [dialIso, setDialIso] = useState(() => (deviceCountry() === 'CH' ? 'CH' : 'FR'));
   const [dialOpen, setDialOpen] = useState(false);
@@ -55,7 +61,8 @@ export default function SitterOnboarding() {
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [photoUri, setPhotoUri] = useState<string>();
+  const [pickedPhoto, setPhotoUri] = useState<string>();
+  const photoUri = pickedPhoto ?? social?.avatarUrl;
   const [photoOpen, setPhotoOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string>();
@@ -114,10 +121,8 @@ export default function SitterOnboarding() {
   const phoneError = phone.replace(/\D/g, '').length >= 6 && !phoneE164 ? 'Numéro incomplet ou trop long pour ce pays' : undefined;
   const pwError = passwordError(password);
   const confirmError = confirm && confirm !== password ? 'Les mots de passe ne correspondent pas' : undefined;
-  const emailError = email.trim() && !isValidEmail(email) ? 'Adresse e-mail invalide' : undefined;
-  // Already signed in with Google or Apple: the account exists, only the profile is missing.
-  const signedIn = useSignedInEmail();
-  const accountValid = signedIn !== undefined || (isValidEmail(email) && !!password && !pwError && confirm === password);
+  const emailError = !social && email.trim() && !isValidEmail(email) ? 'Adresse e-mail invalide' : undefined;
+  const accountValid = (!!social || isValidEmail(email)) && !!password && !pwError && confirm === password;
   const personalValid =
     firstName.trim().length >= 2 &&
     lastName.trim().length >= 1 &&
@@ -150,7 +155,7 @@ export default function SitterOnboarding() {
     setSubmitting(true);
     setSubmitError(undefined);
     // The password goes to Supabase Auth only (once the project exists); it is never kept on the device.
-    const authError = signedIn === undefined ? await signUpWithPassword(email, password) : undefined;
+    const authError = social ? await setAccountPassword(password) : await signUpWithPassword(email, password);
     if (authError) {
       setSubmitting(false);
       setSubmitError(authError);
@@ -192,9 +197,9 @@ export default function SitterOnboarding() {
       unavailableDates: [],
       joinedAt: new Date().toISOString().slice(0, 10),
     };
-    complete(profile, { lastName: lastName.trim(), email: (signedIn || email).trim().toLowerCase(), birthDate: birthIso!, phone: phoneE164! });
+    complete(profile, { lastName: lastName.trim(), email: email.trim().toLowerCase(), birthDate: birthIso!, phone: phoneE164! });
     setSubmitting(false);
-    if (isSupabaseConfigured && signedIn === undefined) {
+    if (isSupabaseConfigured && !social) {
       // The account stays locked until the address is confirmed (founder's decision, 01/12/2026).
       useAppStore.getState().setAuthPending({ email: email.trim().toLowerCase(), next: '/missions' });
       router.replace('/auth/check-email');
@@ -254,23 +259,23 @@ export default function SitterOnboarding() {
         helperColor={hStatus === 'free' ? 'success' : 'textMuted'}
         testID="sitter-handle"
       />
-      {signedIn === undefined ? (
-        <Input
-          label="Email *"
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          placeholder="votre.email@exemple.com"
-          error={emailError}
-          testID="sitter-email"
-        />
-      ) : (
+      {social ? (
         <Text variant="callout" color="textMuted" testID="sitter-signed-in">
-          {signedIn ? `Connecté avec ${signedIn}` : 'Vous êtes connecté.'}
+          {social.email ? `Connecté avec Google · ${social.email}` : 'Vous êtes connecté.'}
         </Text>
-      )}
+      ) : null}
+      <Input
+        label="Email *"
+        editable={!social}
+        value={email}
+        onChangeText={setEmail}
+        keyboardType="email-address"
+        autoCapitalize="none"
+        autoComplete="email"
+        placeholder="votre.email@exemple.com"
+        error={emailError}
+        testID="sitter-email"
+      />
       <Input
         label="Date de naissance *"
         value={birth}
@@ -297,38 +302,34 @@ export default function SitterOnboarding() {
         }
         testID="sitter-phone"
       />
-      {signedIn === undefined ? (
-        <>
-          <Input
-            label="Mot de passe *"
-            value={password}
-            onChangeText={setPassword}
-            secureTextEntry={!showPassword}
-            autoCapitalize="none"
-            autoComplete="new-password"
-            placeholder="Votre mot de passe"
-            error={pwError}
-            helper="Au moins 8 caractères, dont une lettre et un chiffre"
-            trailing={
-              <Tappable accessibilityRole="button" accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => setShowPassword(!showPassword)}>
-                <Icon name={showPassword ? 'eye-off' : 'eye'} size={20} color="textMuted" />
-              </Tappable>
-            }
-            testID="sitter-password"
-          />
-          <Input
-            label="Confirmation du mot de passe *"
-            value={confirm}
-            onChangeText={setConfirm}
-            secureTextEntry={!showPassword}
-            autoCapitalize="none"
-            autoComplete="new-password"
-            placeholder="Confirmer votre mot de passe"
-            error={confirmError}
-            testID="sitter-password-confirm"
-          />
-        </>
-      ) : null}
+      <Input
+        label="Mot de passe *"
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry={!showPassword}
+        autoCapitalize="none"
+        autoComplete="new-password"
+        placeholder="Votre mot de passe"
+        error={pwError}
+        helper="Au moins 8 caractères, dont une lettre et un chiffre"
+        trailing={
+          <Tappable accessibilityRole="button" accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => setShowPassword(!showPassword)}>
+            <Icon name={showPassword ? 'eye-off' : 'eye'} size={20} color="textMuted" />
+          </Tappable>
+        }
+        testID="sitter-password"
+      />
+      <Input
+        label="Confirmation du mot de passe *"
+        value={confirm}
+        onChangeText={setConfirm}
+        secureTextEntry={!showPassword}
+        autoCapitalize="none"
+        autoComplete="new-password"
+        placeholder="Confirmer votre mot de passe"
+        error={confirmError}
+        testID="sitter-password-confirm"
+      />
       <ActionSheet
         visible={dialOpen}
         onClose={() => setDialOpen(false)}

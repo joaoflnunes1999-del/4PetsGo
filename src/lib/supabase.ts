@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { CLIENT_LIMITS, createLimiter, RateLimitError, requestKind } from '@/features/security/rateLimiter';
+import { profileFromMetadata, type SocialProfile } from '@/features/account/socialProfile';
 import { cleanEmail, cleanText } from '@/features/security/sanitize';
 
 /**
@@ -96,6 +97,17 @@ export async function updatePassword(password: string): Promise<string | undefin
   if (!error) return undefined;
   if (isRateLimited(error)) return RATE_LIMITED;
   return /same|different/i.test(error.message) ? 'Choisissez un mot de passe différent de l’ancien.' : 'Le lien a expiré. Demandez un nouvel e-mail.';
+}
+
+/** Google or Apple account: adds a password, so the member can also sign in with their e-mail. */
+export async function setAccountPassword(password: string): Promise<string | undefined> {
+  if (!supabase) return AUTH_NOT_CONFIGURED;
+  const { error } = await supabase.auth.updateUser({ password });
+  if (!error) return undefined;
+  if (isRateLimited(error)) return RATE_LIMITED;
+  return /weak|short|character/i.test(error.message)
+    ? 'Ce mot de passe est trop simple : au moins 8 caractères, dont une lettre et un chiffre.'
+    : 'Le mot de passe n’a pas pu être enregistré. Réessayez dans un instant.';
 }
 
 /** Turns the one-time code of a callback link into a session. */
@@ -216,19 +228,20 @@ export async function signUpWithPassword(email: string, password: string): Promi
 }
 
 /**
- * E-mail of the member already signed in (Google or Apple account without a 4PetsGo profile yet): the sign-up
- * forms then skip the e-mail and password. Undefined when nobody is signed in.
+ * The member already signed in (Google or Apple account without a 4PetsGo profile yet): first name, last name,
+ * e-mail and photo from that account, so the sign-up forms start filled in. Undefined when nobody is signed in.
  */
-export function useSignedInEmail(): string | undefined {
-  const [email, setEmail] = useState<string>();
+export function useSignedInProfile(): SocialProfile | undefined {
+  const [profile, setProfile] = useState<SocialProfile>();
   useEffect(() => {
     let alive = true;
     supabase?.auth.getSession().then(({ data }) => {
-      if (alive && data.session?.user) setEmail(data.session.user.email ?? '');
+      const u = data.session?.user;
+      if (alive && u) setProfile(profileFromMetadata(u.user_metadata, u.email));
     });
     return () => {
       alive = false;
     };
   }, []);
-  return email;
+  return profile;
 }

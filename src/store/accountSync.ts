@@ -56,7 +56,8 @@ async function push(uid: string): Promise<void> {
     st.setSync({ uid, hashes: st.sync?.uid === uid ? st.sync.hashes : {}, remoteIds: plan.remoteIds });
     if (!plan.ops.length) return;
     for (const op of plan.ops) {
-      const result = await runOp(op);
+      // A profile photo that cannot be copied (e.g. the Google photo blocked by the browser) never blocks the rest.
+      const result = op.kind === 'avatar' ? await runOp(op).catch(() => undefined) : await runOp(op);
       const cur = useAppStore.getState();
       const hashes = { ...(cur.sync?.hashes ?? {}) };
       if (op.kind === 'deletePet' || op.kind === 'deletePhoto') {

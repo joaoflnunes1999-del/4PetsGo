@@ -6,6 +6,12 @@ import type { Dictionary } from './translate';
  * Member-written content (sitter presentations, reviews), first names and cities are not translated.
  */
 export const PT: Dictionary = {
+  'Connecté avec Google · {0}': 'Sessão iniciada com o Google · {0}',
+  'Pour vous connecter aussi avec votre e-mail. Au moins 8 caractères, dont une lettre et un chiffre':
+    'Para iniciar sessão também com o seu e-mail. Pelo menos 8 caracteres, com uma letra e um número',
+  'Ce mot de passe est trop simple : au moins 8 caractères, dont une lettre et un chiffre.':
+    'Esta palavra-passe é demasiado simples: pelo menos 8 caracteres, com uma letra e um número.',
+  'Le mot de passe n’a pas pu être enregistré. Réessayez dans un instant.': 'Não foi possível guardar a palavra-passe. Tente novamente dentro de instantes.',
   Date: 'Data',
   Dates: 'Datas',
   'Choisir les dates': 'Escolher as datas',
