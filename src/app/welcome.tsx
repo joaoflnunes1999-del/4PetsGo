@@ -76,7 +76,8 @@ export default function Welcome() {
   // member goes to their tabs, or straight to "Owner or Pet Sitter?" when there is no 4PetsGo profile yet.
   const social = useSignedInProfile();
   useEffect(() => {
-    if (!social) return;
+    // "Se connecter" (welcome?signin=1, from the website) always shows the e-mail and password sign-in.
+    if (!social || params.signin === '1') return;
     let alive = true;
     syncAccount().then(() => {
       if (alive) router.replace(useAppStore.getState().role ? '/' : '/onboarding/role');
@@ -84,7 +85,7 @@ export default function Welcome() {
     return () => {
       alive = false;
     };
-  }, [social]);
+  }, [social, params.signin]);
   // "Continuer avec Google" from the 4petsgo.com website (welcome?provider=google): Google opens right away.
   const autoGoogle = useRef(false);
   useEffect(() => {

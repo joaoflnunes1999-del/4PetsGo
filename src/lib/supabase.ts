@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { CLIENT_LIMITS, createLimiter, RateLimitError, requestKind } from '@/features/security/rateLimiter';
+import { isSessionResponse, withLocalExpiry } from '@/features/account/sessionClock';
 import { profileFromMetadata, type SocialProfile } from '@/features/account/socialProfile';
 import { cleanEmail, cleanText } from '@/features/security/sanitize';
 
@@ -31,7 +32,15 @@ const guardedFetch: typeof fetch = (input, init) => {
   } catch (e) {
     return Promise.reject(e);
   }
-  return fetch(input, init);
+  if (!isSessionResponse(target)) return fetch(input, init);
+  // A new session: its end is set on this device's clock (a computer whose clock is wrong would otherwise
+  // renew the session without end, see features/account/sessionClock.ts).
+  return fetch(input, init).then(async (res) => {
+    if (!res.ok) return res;
+    const body = await res.clone().json().catch(() => undefined);
+    if (!body) return res;
+    return new Response(JSON.stringify(withLocalExpiry(body, Date.now() / 1000)), { status: res.status, statusText: res.statusText, headers: res.headers });
+  });
 };
 
 export const RATE_LIMITED = 'Trop de requêtes. Réessayez dans un instant.';
