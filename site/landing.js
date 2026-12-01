@@ -41,7 +41,8 @@
       var u = 1 - t;
       return 3 * u * u * (P[1][i] - P[0][i]) + 6 * u * t * (P[2][i] - P[1][i]) + 3 * t * t * (P[3][i] - P[2][i]);
     };
-    var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    // Take-off: it rolls slowly, accelerates hard, then climbs at a steady speed.
+    var ease = function (t) { return t < 0.55 ? 1.45 * t * t : Math.min(1, 0.44 + (t - 0.55) * 1.24); };
     var smooth = function (a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
     var frame = function (now) {
       if (start === null) start = now;

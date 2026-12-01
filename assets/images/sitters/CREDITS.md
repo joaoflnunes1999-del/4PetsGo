@@ -18,3 +18,4 @@ Free photos under the [Unsplash License](https://unsplash.com/license) (commerci
 ## Home banner
 
 - `../home-golden.png` (golden retriever, cropped with a left fade): https://images.unsplash.com/photo-1633722715463-d30f4f325e24
+- `../sad-dog.jpg` (sad cavalier with its head on its paws, showcase pain page; square crop, 1200 px from the 3840 px original): https://images.unsplash.com/photo-1560807707-8cc77767d783

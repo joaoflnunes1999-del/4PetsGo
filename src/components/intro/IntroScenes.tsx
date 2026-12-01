@@ -28,6 +28,8 @@ type SceneProps = { active: boolean; width: number; height: number };
 
 const COIN = require('@/assets/images/paw-coin.png');
 const GOLDEN = require('@/assets/images/home-golden.png');
+/** Pain page: a sad cavalier waiting, head on its paws (Unsplash, see assets/images/CREDITS.md). */
+const SAD_DOG = require('@/assets/images/sad-dog.jpg');
 
 /** Timeline shared by a scene: plays while the page is shown, stops otherwise. */
 function useTimeline(active: boolean, ms: number, rest: number) {
@@ -100,6 +102,44 @@ function Worry({ t, index, icon, text }: { t: SharedValue<number>; index: number
   );
 }
 
+/** Take-off path of the plane, in parts of the scene: runway on the left, climb to the top right. */
+const FLIGHT = [
+  [-0.12, 0.36],
+  [0.32, 0.37],
+  [0.62, 0.2],
+  [1.12, -0.06],
+] as const;
+/** Heading of the airplane glyph at rest (it points up): turn it so the nose follows the path. */
+const GLYPH_HEADING = -90;
+/** Contrail puffs, as a lag behind the plane on the same path. */
+const TRAIL = [0.035, 0.07, 0.105, 0.14, 0.175] as const;
+
+/** Position, heading, size and opacity of the plane (or a trail puff, `lag` behind) at take-off progress `p`. */
+function planeFrame(p: number, width: number, height: number, lag: number) {
+  'worklet';
+  // Rolling then accelerating: slow start, fast climb (ease-in), then steady.
+  const e = Math.max(0, Math.min(1, (p < 0.55 ? 1.45 * p * p : 0.44 + (p - 0.55) * 1.24) - lag));
+  const u = 1 - e;
+  const bx = (i: number) => FLIGHT[i][0];
+  const by = (i: number) => FLIGHT[i][1];
+  const x = (u * u * u * bx(0) + 3 * u * u * e * bx(1) + 3 * u * e * e * bx(2) + e * e * e * bx(3)) * width;
+  const y = (u * u * u * by(0) + 3 * u * u * e * by(1) + 3 * u * e * e * by(2) + e * e * e * by(3)) * height;
+  const dx = (3 * u * u * (bx(1) - bx(0)) + 6 * u * e * (bx(2) - bx(1)) + 3 * e * e * (bx(3) - bx(2))) * width;
+  const dy = (3 * u * u * (by(1) - by(0)) + 6 * u * e * (by(2) - by(1)) + 3 * e * e * (by(3) - by(2))) * height;
+  const heading = (Math.atan2(dy, dx) * 180) / Math.PI - GLYPH_HEADING;
+  const scale = interpolate(e, [0, 0.35, 1], [1, 1, 0.55]);
+  const fade = interpolate(p, [0, 0.06, 0.82, 1], [0, 1, 1, 0], 'clamp');
+  return {
+    opacity: lag ? fade * interpolate(lag, [0, 0.2], [0.55, 0], 'clamp') * (e > 0.02 ? 1 : 0) : fade,
+    transform: [{ translateX: x - 15 }, { translateY: y - 15 }, { rotate: `${heading}deg` }, { scale: lag ? scale * 0.42 * (1 - lag * 2) : scale }],
+  };
+}
+
+function Trail({ t, lag, width, height }: { t: SharedValue<number>; lag: number; width: number; height: number }) {
+  const style = useAnimatedStyle(() => planeFrame(step(t.value, 0.02, 0.5), width, height, lag));
+  return <Animated.View style={[styles.puff, style]} />;
+}
+
 export function PainScene({ active, width, height }: SceneProps) {
   const t = useTimeline(active, 6400, 0.9);
   const photoSize = Math.min(104, height * 0.26);
@@ -108,13 +148,9 @@ export function PainScene({ active, width, height }: SceneProps) {
     opacity: step(t.value, 0, 0.08),
     transform: [{ rotate: `${Math.sin(t.value * Math.PI * 6) * 3}deg` }, { scale: interpolate(step(t.value, 0, 0.1), [0, 1], [0.85, 1]) }],
   }));
-  const plane = useAnimatedStyle(() => {
-    const p = step(t.value, 0.04, 0.4);
-    return {
-      opacity: interpolate(p, [0, 0.1, 0.85, 1], [0, 1, 1, 0]),
-      transform: [{ translateX: interpolate(p, [0, 1], [-40, width + 10]) }, { translateY: interpolate(p, [0, 1], [26, -6]) }, { rotate: '-12deg' }],
-    };
-  });
+  // The plane takes off for real: it rolls slowly, speeds up, lifts along a curve (nose following the path),
+  // grows smaller as it climbs away and leaves a fading trail. Every frame comes from one Bézier curve.
+  const plane = useAnimatedStyle(() => planeFrame(step(t.value, 0.02, 0.5), width, height, 0));
   const question = useAnimatedStyle(() => {
     const p = popIn(step(t.value, 0.14, 0.24));
     return { ...p, opacity: p.opacity * loopFade(t.value), transform: [...p.transform, { translateY: Math.sin(t.value * Math.PI * 8) * 3 }] };
@@ -122,12 +158,15 @@ export function PainScene({ active, width, height }: SceneProps) {
 
   return (
     <View style={[styles.stage, { width, height }]} pointerEvents="none">
+      {TRAIL.map((lag) => (
+        <Trail key={lag} t={t} lag={lag} width={width} height={height} />
+      ))}
       <Animated.View style={[styles.plane, plane]}>
-        <Icon name="mci:airplane-takeoff" size={26} color={colors.textMuted} />
+        <Icon name="mci:airplane" size={30} color={colors.textMuted} />
       </Animated.View>
       <View style={[styles.petWrap, { top: height * 0.04, left: (width - photoSize) / 2, width: photoSize, height: photoSize }]}>
         <Animated.View style={[styles.petPhoto, { borderRadius: photoSize / 2 }, pet]}>
-          <Image source={GOLDEN} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" />
+          <Image source={SAD_DOG} style={StyleSheet.absoluteFill} contentFit="cover" />
         </Animated.View>
         <View style={styles.suitcase}>
           <Icon name="mci:bag-suitcase" size={18} color={colors.text} />
@@ -437,7 +476,8 @@ const styles = StyleSheet.create({
   },
   reportIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   heart: { position: 'absolute' },
-  plane: { position: 'absolute', top: 4, left: 0 },
+  plane: { position: 'absolute', top: 0, left: 0 },
+  puff: { position: 'absolute', top: 0, left: 0, width: 30, height: 30, alignItems: 'center', justifyContent: 'center', borderRadius: 15, backgroundColor: colors.surface },
   petWrap: { position: 'absolute' },
   petPhoto: { width: '100%', height: '100%', overflow: 'hidden', borderWidth: 4, borderColor: colors.surface, ...shadow.floating },
   suitcase: {
