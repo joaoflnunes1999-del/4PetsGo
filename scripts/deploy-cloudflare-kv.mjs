@@ -10,6 +10,7 @@
  * The API token is not read here: in Claude Code cloud sessions the network proxy adds it to api.cloudflare.com
  * requests. Elsewhere, set CLOUDFLARE_API_TOKEN and it is sent as a Bearer token.
  */
+import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
@@ -33,10 +34,13 @@ const title = `${worker}-files`;
 const spaces = await api('/storage/kv/namespaces?per_page=100');
 const ns = spaces.find((n) => n.title === title) ?? (await api('/storage/kv/namespaces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title }) }));
 
-// 2. Every file under a new version prefix (old and new files never mix while publishing).
-const version = `v${Date.now().toString(36)}`;
+// 2. Every file under a version prefix named after the content (old and new files never mix while publishing;
+// publishing the same build again reuses the same keys).
 const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
 const files = walk(dir).filter((f) => !/(^|\/)(\.|_headers$|_redirects$|wrangler\.jsonc?$)/.test(relative(dir, f)));
+const digest = createHash('sha256');
+files.sort().forEach((f) => digest.update(relative(dir, f)).update(readFileSync(f)));
+const version = `v${digest.digest('hex').slice(0, 12)}`;
 let batch = [];
 let size = 0;
 const flush = async () => {
@@ -54,6 +58,11 @@ for (const f of files) {
 await flush();
 console.log(`${files.length} files uploaded to KV ${title} (${version})`);
 
+// The version served until now: its files stay one more publication (pages already open still load them).
+const previous = await api(`/workers/scripts/${worker}/settings`)
+  .then((s) => (s.bindings ?? []).find((b) => b.name === 'VERSION')?.text)
+  .catch(() => undefined);
+
 // 3. The Worker that serves them.
 const code = `
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', ico: 'image/x-icon', ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', md: 'text/plain; charset=utf-8', xml: 'application/xml', webmanifest: 'application/manifest+json', pdf: 'application/pdf' };
@@ -70,7 +79,9 @@ export default {
     if (!body && !last.includes('.')) { body = await read(path + '.html'); if (body) path += '.html'; }
     if (!body && !last.includes('.')) { body = await read(path + '/index.html'); if (body) path += '/index.html'; }
     let status = 200;
-    if (!body && env.SPA === '1' && !path.startsWith('/_expo/') && !path.startsWith('/assets/')) { path = '/index.html'; body = await read(path); }
+    const isFile = path.startsWith('/_expo/') || path.startsWith('/assets/') || last.includes('.');
+    if (!body && isFile) { console.log(JSON.stringify({ miss: path, version: env.VERSION })); return new Response('Not found', { status: 404, headers: { ...SECURITY, 'cache-control': 'no-store' } }); }
+    if (!body && env.SPA === '1') { path = '/index.html'; body = await read(path); }
     if (!body) { status = 404; path = '/404.html'; body = await read(path); if (!body) return new Response('Not found', { status: 404, headers: SECURITY }); }
     const ext = path.split('.').pop().toLowerCase();
     const hashed = path.startsWith('/_expo/static/') || /\\.[0-9a-f]{16,}\\.\\w+$/.test(path);
@@ -87,6 +98,8 @@ form.append(
       JSON.stringify({
         main_module: 'worker.js',
         compatibility_date: '2026-11-01',
+        // Workers Logs: every request and file miss can be read from the dashboard (or the API) to diagnose.
+        observability: { enabled: true, head_sampling_rate: 1 },
         bindings: [
           { type: 'kv_namespace', name: 'FILES', namespace_id: ns.id },
           { type: 'plain_text', name: 'VERSION', text: version },
@@ -101,12 +114,13 @@ form.append('worker.js', new Blob([code], { type: 'application/javascript+module
 await api(`/workers/scripts/${worker}`, { method: 'PUT', body: form });
 console.log(`Worker ${worker} now serves ${version}${spa ? ' (single-page app)' : ''}`);
 
-// 4. Files of earlier versions are removed (the Worker no longer reads them).
+// 4. Files of versions older than the previous one are removed (a page opened just before publishing still finds
+// the files it asks for).
 const old = [];
 let cursor;
 do {
   const res = await fetch(`${API}/storage/kv/namespaces/${ns.id}/keys?limit=1000${cursor ? `&cursor=${cursor}` : ''}`, { headers: auth }).then((r) => r.json());
-  (res.result ?? []).forEach((k) => !k.name.startsWith(`${version}/`) && old.push(k.name));
+  (res.result ?? []).forEach((k) => !k.name.startsWith(`${version}/`) && !(previous && k.name.startsWith(`${previous}/`)) && old.push(k.name));
   cursor = res.result_info?.cursor;
 } while (cursor);
 for (let i = 0; i < old.length; i += 1000) {
