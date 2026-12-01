@@ -1,0 +1,115 @@
+#!/usr/bin/env node
+/**
+ * Publishes a folder of static files (the web app build, or site/) to an existing Cloudflare Worker, using only
+ * the account API token (no assets upload session). Files go to a Workers KV namespace under a new version
+ * prefix, then a tiny Worker serves them: content type, security headers, long cache for hashed files, and
+ * (with --spa) every unknown path answered by index.html (Expo Router app). The Worker keeps its custom domains.
+ *
+ *   CLOUDFLARE_ACCOUNT_ID=… node scripts/deploy-cloudflare-kv.mjs <folder> <worker-name> [--spa]
+ *
+ * The API token is not read here: in Claude Code cloud sessions the network proxy adds it to api.cloudflare.com
+ * requests. Elsewhere, set CLOUDFLARE_API_TOKEN and it is sent as a Bearer token.
+ */
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+
+const [dirArg, worker, ...flags] = process.argv.slice(2);
+const account = process.env.CLOUDFLARE_ACCOUNT_ID;
+if (!dirArg || !worker || !account) throw new Error('usage: CLOUDFLARE_ACCOUNT_ID=… node scripts/deploy-cloudflare-kv.mjs <folder> <worker> [--spa]');
+const spa = flags.includes('--spa');
+const dir = resolve(dirArg);
+const API = `https://api.cloudflare.com/client/v4/accounts/${account}`;
+const auth = process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_API_TOKEN !== 'proxy-injected' ? { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } : {};
+
+async function api(path, init = {}) {
+  const res = await fetch(`${API}${path}`, { ...init, headers: { ...auth, ...(init.headers ?? {}) } });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok || body.success === false) throw new Error(`${init.method ?? 'GET'} ${path}: ${res.status} ${JSON.stringify(body.errors ?? body)}`);
+  return body.result;
+}
+
+// 1. The namespace that holds this Worker's files.
+const title = `${worker}-files`;
+const spaces = await api('/storage/kv/namespaces?per_page=100');
+const ns = spaces.find((n) => n.title === title) ?? (await api('/storage/kv/namespaces', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ title }) }));
+
+// 2. Every file under a new version prefix (old and new files never mix while publishing).
+const version = `v${Date.now().toString(36)}`;
+const walk = (d) => readdirSync(d).flatMap((f) => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]));
+const files = walk(dir).filter((f) => !/(^|\/)(\.|_headers$|_redirects$|wrangler\.jsonc?$)/.test(relative(dir, f)));
+let batch = [];
+let size = 0;
+const flush = async () => {
+  if (!batch.length) return;
+  await api(`/storage/kv/namespaces/${ns.id}/bulk`, { method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(batch) });
+  batch = [];
+  size = 0;
+};
+for (const f of files) {
+  const value = readFileSync(f).toString('base64');
+  if (size + value.length > 40_000_000 || batch.length >= 500) await flush();
+  batch.push({ key: `${version}/${relative(dir, f).split('\\').join('/')}`, value, base64: true });
+  size += value.length;
+}
+await flush();
+console.log(`${files.length} files uploaded to KV ${title} (${version})`);
+
+// 3. The Worker that serves them.
+const code = `
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', ico: 'image/x-icon', ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', md: 'text/plain; charset=utf-8', xml: 'application/xml', webmanifest: 'application/manifest+json', pdf: 'application/pdf' };
+const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY', 'permissions-policy': 'geolocation=(self), camera=(self), microphone=()' };
+export default {
+  async fetch(request, env) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+    const url = new URL(request.url);
+    let path = decodeURIComponent(url.pathname);
+    if (path.endsWith('/')) path += 'index.html';
+    const read = (p) => env.FILES.get(env.VERSION + p, 'arrayBuffer');
+    let body = await read(path);
+    const last = path.split('/').pop();
+    if (!body && !last.includes('.')) { body = await read(path + '.html'); if (body) path += '.html'; }
+    if (!body && !last.includes('.')) { body = await read(path + '/index.html'); if (body) path += '/index.html'; }
+    let status = 200;
+    if (!body && env.SPA === '1' && !path.startsWith('/_expo/') && !path.startsWith('/assets/')) { path = '/index.html'; body = await read(path); }
+    if (!body) { status = 404; path = '/404.html'; body = await read(path); if (!body) return new Response('Not found', { status: 404, headers: SECURITY }); }
+    const ext = path.split('.').pop().toLowerCase();
+    const hashed = path.startsWith('/_expo/static/') || /\\.[0-9a-f]{16,}\\.\\w+$/.test(path);
+    const headers = { ...SECURITY, 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': hashed ? 'public, max-age=31536000, immutable' : ext === 'html' ? 'no-cache' : 'public, max-age=3600' };
+    return new Response(request.method === 'HEAD' ? null : body, { status, headers });
+  },
+};
+`;
+const form = new FormData();
+form.append(
+  'metadata',
+  new Blob(
+    [
+      JSON.stringify({
+        main_module: 'worker.js',
+        compatibility_date: '2026-11-01',
+        bindings: [
+          { type: 'kv_namespace', name: 'FILES', namespace_id: ns.id },
+          { type: 'plain_text', name: 'VERSION', text: version },
+          { type: 'plain_text', name: 'SPA', text: spa ? '1' : '0' },
+        ],
+      }),
+    ],
+    { type: 'application/json' },
+  ),
+);
+form.append('worker.js', new Blob([code], { type: 'application/javascript+module' }), 'worker.js');
+await api(`/workers/scripts/${worker}`, { method: 'PUT', body: form });
+console.log(`Worker ${worker} now serves ${version}${spa ? ' (single-page app)' : ''}`);
+
+// 4. Files of earlier versions are removed (the Worker no longer reads them).
+const old = [];
+let cursor;
+do {
+  const res = await fetch(`${API}/storage/kv/namespaces/${ns.id}/keys?limit=1000${cursor ? `&cursor=${cursor}` : ''}`, { headers: auth }).then((r) => r.json());
+  (res.result ?? []).forEach((k) => !k.name.startsWith(`${version}/`) && old.push(k.name));
+  cursor = res.result_info?.cursor;
+} while (cursor);
+for (let i = 0; i < old.length; i += 1000) {
+  await api(`/storage/kv/namespaces/${ns.id}/bulk/delete`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(old.slice(i, i + 1000)) });
+}
+if (old.length) console.log(`${old.length} files of earlier versions removed`);
