@@ -1,30 +1,45 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator } from 'react-native';
+import { ActivityIndicator, Platform } from 'react-native';
 
 import { AuthFrame } from '@/components/auth/AuthFrame';
 import { Button, Text } from '@/components/ui';
-import { exchangeAuthCode } from '@/lib/supabase';
+import { authErrorFrom, exchangeAuthCode, resendConfirmation, verifyEmailLink } from '@/lib/supabase';
 import { syncAccount } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
 import { colors } from '@/theme';
 
+type Outcome = 'working' | 'confirmed' | 'expired' | 'provider';
+
+/** Where the link came back with an error: query string, or the fragment (#error=…) on the web. */
+function linkError(params: Record<string, string | undefined>) {
+  if (params.error_code || params.error) return { code: params.error_code ?? params.error, description: params.error_description };
+  if (Platform.OS === 'web' && typeof window !== 'undefined') return authErrorFrom(window.location.href);
+  return undefined;
+}
+
 /**
  * Where the confirmation e-mail and Google sign-in come back (fourpetsgo://auth/callback, or /auth/callback on the
- * web). The one-time code becomes a session; the member then carries on where the sign-up left off.
+ * web). Every case ends on a clear screen, never an error page:
+ * - a one-time `code` (or a `token_hash` link) becomes a session, then the member carries on where the sign-up left off;
+ * - the link was opened in another browser or device: the address is confirmed anyway, the member signs in;
+ * - the link expired: a new e-mail can be sent from here;
+ * - Google did not finish: back to the entry screen with the e-mail sign-in.
  */
 export default function AuthCallback() {
-  const { code, error_description: providerError } = useLocalSearchParams<{ code?: string; error_description?: string }>();
-  const [exchangeError, setExchangeError] = useState<string>();
-  const failed = providerError ?? (!code ? 'Lien incomplet.' : exchangeError);
+  const params = useLocalSearchParams<{ code?: string; token_hash?: string; type?: string; error?: string; error_code?: string; error_description?: string }>();
+  const [outcome, setOutcome] = useState<Outcome>('working');
+  const [info, setInfo] = useState<string>();
+  const pendingEmail = useAppStore((s) => s.authPending?.email);
 
   useEffect(() => {
-    if (!code || providerError) return;
     let alive = true;
-    exchangeAuthCode(code).then(async (e) => {
+    const err = linkError(params);
+    const finish = async (e: string | undefined) => {
       if (!alive) return;
       if (e) {
-        setExchangeError(e);
+        // The address was confirmed by the link itself; only the session could not be opened in this browser.
+        setOutcome('confirmed');
         return;
       }
       const pending = useAppStore.getState().authPending;
@@ -33,24 +48,68 @@ export default function AuthCallback() {
       if (!alive) return;
       useAppStore.getState().setAuthPending(undefined);
       router.replace((pending?.next && useAppStore.getState().role ? pending.next : '/') as Href);
-    });
+    };
+    if (err) {
+      // Defer to the next tick: the screen settles before showing the outcome.
+      setTimeout(() => alive && setOutcome(/expired|otp/i.test(`${err.code} ${err.description}`) ? 'expired' : params.type === 'signup' ? 'confirmed' : 'provider'), 0);
+    } else if (params.token_hash) verifyEmailLink(params.token_hash, params.type ?? 'signup').then(finish);
+    else if (params.code) exchangeAuthCode(params.code).then(finish);
+    else setTimeout(() => alive && setOutcome('confirmed'), 0);
     return () => {
       alive = false;
     };
-  }, [code, providerError]);
+    // The link is read once, when the screen opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  if (!failed) {
+  if (outcome === 'working') {
     return (
       <AuthFrame icon="check-circle" title="Connexion en cours…">
         <ActivityIndicator color={colors.primary} />
       </AuthFrame>
     );
   }
-  // Opened on another device (or twice): the address is confirmed anyway, the member just signs in.
+  if (outcome === 'expired') {
+    return (
+      <AuthFrame icon="clock" title="Ce lien a expiré" testID="auth-callback-expired">
+        <Text variant="body" align="center">
+          Par sécurité, les liens de confirmation ne servent qu’une fois et pendant une durée limitée. Demandez-en un nouveau.
+        </Text>
+        {info ? (
+          <Text variant="callout" color="success" align="center">
+            {info}
+          </Text>
+        ) : null}
+        {pendingEmail ? (
+          <Button
+            label="Recevoir un nouveau lien"
+            onPress={async () => {
+              const e = await resendConfirmation(pendingEmail);
+              setInfo(e ?? 'Un nouvel e-mail vient de partir. Pensez à regarder dans les spams.');
+            }}
+            testID="auth-callback-resend"
+          />
+        ) : null}
+        <Button label="Se connecter" variant={pendingEmail ? 'secondary' : 'primary'} onPress={() => router.replace('/welcome?signin=1')} testID="auth-callback-signin" />
+      </AuthFrame>
+    );
+  }
+  if (outcome === 'provider') {
+    return (
+      <AuthFrame icon="log-in" title="Connexion interrompue" testID="auth-callback-provider">
+        <Text variant="body" align="center">
+          La connexion n’a pas pu aboutir cette fois-ci. Vous pouvez réessayer ou continuer avec votre e-mail.
+        </Text>
+        <Button label="Continuer avec un e-mail" onPress={() => router.replace('/welcome?signin=1')} testID="auth-callback-email" />
+        <Button label="Revenir à l’accueil" variant="secondary" onPress={() => router.replace('/welcome')} />
+      </AuthFrame>
+    );
+  }
+  // Opened on another device or browser (or twice): the address is confirmed anyway, the member just signs in.
   return (
     <AuthFrame icon="check-circle" title="Adresse confirmée" testID="auth-callback">
       <Text variant="body" align="center">
-        Si vous venez de confirmer votre adresse, c’est fait. Connectez-vous avec votre e-mail et votre mot de passe.
+        Votre adresse e-mail est confirmée. Connectez-vous avec votre e-mail et votre mot de passe pour continuer.
       </Text>
       <Button label="Se connecter" onPress={() => router.replace('/welcome?signin=1')} testID="auth-callback-signin" />
     </AuthFrame>

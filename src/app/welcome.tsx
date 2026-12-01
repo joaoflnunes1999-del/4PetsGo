@@ -26,6 +26,7 @@ import { PawTrail } from '@/components/intro/PawTrail';
 import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
 import { Button, Icon, Input, Tappable, Text } from '@/components/ui';
+import { isSupabaseConfigured, useAuthProviders } from '@/lib/supabase';
 import { colors, fontFamily, gradients, layout, radius, spacing } from '@/theme';
 
 const ENTRANCE_MS = 1400;
@@ -67,6 +68,8 @@ export default function Welcome() {
   const [arcAreaHeight, setArcAreaHeight] = useState(0);
   // "J'ai confirmé mon adresse" opens the entry screen straight on the e-mail + password sign-in.
   const s = useSignIn(params.signin === '1' ? 'email' : 'choices');
+  const providers = useAuthProviders();
+  const showGoogle = !isSupabaseConfigured || providers.google;
   const [showPassword, setShowPassword] = useState(false);
   const ios = Platform.OS === 'ios';
   // On the web, focusing a field scrolls the clipped arc out of place: only open the keyboard by itself on phones.
@@ -231,6 +234,8 @@ export default function Welcome() {
                   />
                 </Animated.View>
               ) : null}
+              {/* Google only once it is switched on in the Supabase project (never a provider error page). */}
+              {showGoogle ? (
               <Animated.View style={ios ? second : first}>
                 <Button
                   label="Continuer avec Google"
@@ -241,6 +246,7 @@ export default function Welcome() {
                   testID="welcome-google"
                 />
               </Animated.View>
+              ) : null}
               <Animated.View style={ios ? third : second}>
                 <Button
                   label="Continuer avec un e-mail"

@@ -79,7 +79,7 @@ export function useSignIn(initialStep: SignInStep = 'choices') {
     setError(undefined);
     const e = await signInWithGoogle();
     setBusy(undefined);
-    if (e === 'cancelled') return;
+    if (e === 'cancelled' || e === 'redirecting') return;
     if (e) setError(e);
     // On the web the page leaves for Google and comes back to /auth/callback.
     else await afterSignIn();

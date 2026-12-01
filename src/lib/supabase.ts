@@ -114,15 +114,64 @@ export async function signInWithGoogle(): Promise<string | undefined> {
   const redirectTo = authRedirectUrl();
   if (Platform.OS === 'web') {
     const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
-    return error ? 'La connexion avec Google a échoué.' : undefined;
+    // The page now leaves for Google: nothing else to do here (the return lands on /auth/callback).
+    return error ? GOOGLE_UNAVAILABLE : 'redirecting';
   }
   const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
-  if (error || !data?.url) return 'La connexion avec Google a échoué.';
+  if (error || !data?.url) return GOOGLE_UNAVAILABLE;
   const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
-  if (result.type !== 'success') return result.type === 'cancel' || result.type === 'dismiss' ? 'cancelled' : 'La connexion avec Google a échoué.';
+  if (result.type !== 'success') return result.type === 'cancel' || result.type === 'dismiss' ? 'cancelled' : GOOGLE_UNAVAILABLE;
   const code = authCodeFrom(result.url);
-  if (!code) return 'La connexion avec Google a échoué.';
+  if (!code) return authErrorFrom(result.url) ? GOOGLE_UNAVAILABLE : 'cancelled';
   return exchangeAuthCode(code);
+}
+
+export const GOOGLE_UNAVAILABLE = 'La connexion avec Google ne répond pas pour le moment. Continuez avec votre e-mail.';
+
+/** Error sent back in a callback URL (`error_code` / `error_description`, in the query string or the fragment). */
+export function authErrorFrom(url: string): { code?: string; description?: string } | undefined {
+  const get = (k: string) => {
+    const m = url.match(new RegExp(`[?#&]${k}=([^&#]+)`));
+    return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : undefined;
+  };
+  const code = get('error_code') ?? get('error');
+  return code ? { code, description: get('error_description') } : undefined;
+}
+
+/** E-mail link in the "token hash" form ({{ .TokenHash }} templates): works on any device or browser. */
+export async function verifyEmailLink(tokenHash: string, type: string): Promise<string | undefined> {
+  if (!supabase) return AUTH_NOT_CONFIGURED;
+  const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: (type || 'signup') as 'signup' });
+  return error ? 'Lien expiré ou déjà utilisé.' : undefined;
+}
+
+let providers: Promise<{ google: boolean; apple: boolean }> | undefined;
+/**
+ * Sign-in methods switched on in the Supabase project (public settings). A method that is off is not offered,
+ * so nobody lands on a provider's error page.
+ */
+export function authProviders(): Promise<{ google: boolean; apple: boolean }> {
+  if (!isSupabaseConfigured) return Promise.resolve({ google: false, apple: false });
+  providers ??= fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey! } })
+    .then((r) => r.json())
+    .then((s: { external?: Record<string, boolean> }) => ({ google: !!s.external?.google, apple: !!s.external?.apple }))
+    .catch(() => {
+      providers = undefined;
+      return { google: false, apple: false };
+    });
+  return providers;
+}
+
+export function useAuthProviders(): { google: boolean; apple: boolean } {
+  const [state, setState] = useState({ google: false, apple: false });
+  useEffect(() => {
+    let alive = true;
+    authProviders().then((p) => alive && setState(p));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return state;
 }
 
 /** The one-time `code` of a callback URL (query string or fragment), if any. */

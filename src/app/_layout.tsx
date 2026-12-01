@@ -4,11 +4,17 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { ServiceNotice } from '@/components/system/ServiceNotice';
 import { startAccountSync } from '@/store/accountSync';
 import { useHydrated } from '@/store/useAppStore';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/** Any screen that fails to render shows the calm "momentarily unavailable" card, with "Réessayer". */
+export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<void> }) {
+  return <ServiceNotice onRetry={() => void retry()} />;
+}
 
 export default function RootLayout() {
   // System font (San Francisco): nothing to load, only the persisted store.

@@ -6,6 +6,24 @@ import type { Dictionary } from './translate';
  * Member-written content (sitter presentations, reviews), first names and cities are not translated.
  */
 export const PT: Dictionary = {
+  'Service momentanément indisponible': 'Serviço temporariamente indisponível',
+  'Cette fonction ne répond pas pour le moment. Vos informations sont bien enregistrées : réessayez dans quelques instants.':
+    'Esta função não está a responder de momento. As suas informações estão guardadas: tente novamente dentro de instantes.',
+  'Réessayer': 'Tentar novamente',
+  'Retour à l’accueil': 'Voltar ao início',
+  'Ce lien a expiré': 'Esta ligação expirou',
+  'Par sécurité, les liens de confirmation ne servent qu’une fois et pendant une durée limitée. Demandez-en un nouveau.':
+    'Por segurança, as ligações de confirmação só servem uma vez e durante um tempo limitado. Peça uma nova.',
+  'Recevoir un nouveau lien': 'Receber uma nova ligação',
+  'Un nouvel e-mail vient de partir. Pensez à regarder dans les spams.': 'Acabámos de enviar um novo e-mail. Veja também a pasta de spam.',
+  'Connexion interrompue': 'Início de sessão interrompido',
+  'La connexion n’a pas pu aboutir cette fois-ci. Vous pouvez réessayer ou continuer avec votre e-mail.':
+    'Desta vez não foi possível iniciar sessão. Pode tentar novamente ou continuar com o seu e-mail.',
+  'Revenir à l’accueil': 'Voltar ao início',
+  'Votre adresse e-mail est confirmée. Connectez-vous avec votre e-mail et votre mot de passe pour continuer.':
+    'O seu endereço de e-mail está confirmado. Inicie sessão com o seu e-mail e a sua palavra-passe para continuar.',
+  'La connexion avec Google ne répond pas pour le moment. Continuez avec votre e-mail.':
+    'O início de sessão com o Google não está a responder de momento. Continue com o seu e-mail.',
   'Connecté avec {0}': 'Sessão iniciada com {0}',
   'Vous êtes connecté.': 'Tem a sessão iniciada.',
   'Se déconnecter': 'Terminar sessão',
