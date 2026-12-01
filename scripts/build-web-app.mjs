@@ -3,10 +3,11 @@
  * Builds the web version of the app for https://app.4petsgo.com (real accounts: reads EXPO_PUBLIC_* from .env),
  * checks the bundle holds no secret key, and zips it for Cloudflare (Workers static assets, "New deployment").
  *   node scripts/build-web-app.mjs <out-dir> [zip-path]
- * Every path the app does not know as a file falls back to index.html (single-page app, Expo Router).
+ * Every path the app does not know as a file is served 404.html, a copy of index.html (single-page app, Expo Router);
+ * the icon fonts move from assets/node_modules to assets/vendor (Cloudflare refuses node_modules folders).
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,8 +27,28 @@ const buildEnv = { ...process.env, EXPO_OFFLINE: '1' };
 delete buildEnv.EXPO_PUBLIC_DEMO;
 execFileSync('npx', ['expo', 'export', '-p', 'web', '--output-dir', out], { cwd: root, stdio: 'inherit', env: buildEnv });
 
-// Single-page app: unknown paths (/pet/…, /auth/callback?code=…) are served by index.html.
-writeFileSync(resolve(out, '_redirects'), '/* /index.html 200\n');
+// Cloudflare refuses uploads with a `node_modules` folder (the icon fonts land in assets/node_modules):
+// move them to assets/vendor and rewrite the references in the bundles.
+const nm = resolve(out, 'assets/node_modules');
+if (existsSync(nm)) {
+  renameSync(nm, resolve(out, 'assets/vendor'));
+  const walk = (dir) =>
+    readdirSync(dir).flatMap((f) => {
+      const p = resolve(dir, f);
+      return statSync(p).isDirectory() ? walk(p) : [p];
+    });
+  for (const file of walk(out).filter((f) => /\.(js|html|css|json)$/.test(f))) {
+    const src = readFileSync(file, 'utf8');
+    if (src.includes('assets/node_modules/')) writeFileSync(file, src.split('assets/node_modules/').join('assets/vendor/'));
+  }
+}
+const leftover = (dir) =>
+  readdirSync(dir).some((f) => f === 'node_modules' || (statSync(resolve(dir, f)).isDirectory() && leftover(resolve(dir, f))));
+if (leftover(out)) throw new Error('a node_modules folder is still in the build');
+
+// Single-page app: every route (/pet/…, /auth/callback?code=…) must load index.html. Cloudflare serves 404.html
+// for unknown paths (Workers "404-page", or Pages); it is the app itself, which then opens the right screen.
+copyFileSync(resolve(out, 'index.html'), resolve(out, '404.html'));
 writeFileSync(
   resolve(out, '_headers'),
   [
