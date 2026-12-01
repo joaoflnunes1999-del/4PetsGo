@@ -10,7 +10,7 @@ export type RequestKind = 'auth' | 'read' | 'write' | 'function';
 
 /** Per-kind limits on one device, plus a daily budget of requests (all kinds together). */
 export const CLIENT_LIMITS: Record<RequestKind, LimitRule> & { daily: LimitRule } = {
-  auth: { max: 6, windowMs: 60_000 },
+  auth: { max: 12, windowMs: 60_000 },
   read: { max: 120, windowMs: 60_000 },
   write: { max: 60, windowMs: 60_000 },
   function: { max: 20, windowMs: 60_000 },

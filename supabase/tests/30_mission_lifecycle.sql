@@ -39,7 +39,9 @@ begin
   perform pg_temp.act('00000000-0000-0000-0000-0000000000c1'); set local role authenticated;
   begin perform public.get_dropoff_code(v_mission); raise exception 'expected FORBIDDEN';
   exception when others then assert sqlerrm = 'FORBIDDEN', sqlerrm; end;
-  assert (select count(*) from public.mission_codes) = 0, 'codes table unreadable';
+  -- The codes table is not even readable by members (no grant, no policy): functions only.
+  begin perform count(*) from public.mission_codes; raise exception 'expected permission denied';
+  exception when insufficient_privilege then null; end;
   assert public.enter_dropoff_code(v_mission, '000000') in ('invalid', 'started');
 end $$;
 do $$

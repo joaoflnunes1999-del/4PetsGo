@@ -62,12 +62,16 @@ end $$;
 do $$
 declare v_msg uuid := (select v::uuid from public._c where k = 'msg'); v_m uuid := (select v::uuid from public._c where k = 'm');
 begin
+  -- Members have no update/delete privilege on messages at all (and no policy): refused outright.
   perform pg_temp.act('00000000-0000-0000-0000-0000000000a1'); set local role authenticated;
-  update public.messages set body = 'modifié' where id = v_msg;
-  delete from public.messages where mission_id = v_m;
+  begin update public.messages set body = 'modifié' where id = v_msg; raise exception 'expected permission denied';
+  exception when insufficient_privilege then null; end;
+  begin delete from public.messages where mission_id = v_m; raise exception 'expected permission denied';
+  exception when insufficient_privilege then null; end;
   delete from storage.objects where bucket_id = 'mission-files';
   reset role; perform pg_temp.act('00000000-0000-0000-0000-0000000000c1'); set local role authenticated;
-  delete from public.messages where mission_id = v_m;
+  begin delete from public.messages where mission_id = v_m; raise exception 'expected permission denied';
+  exception when insufficient_privilege then null; end;
   reset role;
   assert (select count(*) from public.messages where mission_id = v_m) = 2, 'messages still there';
   assert (select body from public.messages where id = v_msg) is null, 'message not edited';

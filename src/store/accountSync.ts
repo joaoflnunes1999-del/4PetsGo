@@ -124,10 +124,15 @@ async function reconcile(): Promise<void> {
   await loadSitters(user.id);
 }
 
-/** Awaited right after sign-in (or the e-mail confirmation), before choosing the next screen. */
-export function syncAccount(): Promise<void> {
+/**
+ * Awaited right after sign-in (or the e-mail confirmation), before choosing the next screen. Never waits more
+ * than a few seconds: a slow or failing network must not leave the member on "Connexion en cours…" (the sync
+ * carries on in the background).
+ */
+export function syncAccount(maxWaitMs = 8000): Promise<void> {
   if (!isSupabaseConfigured) return Promise.resolve();
-  return enqueue(reconcile);
+  const run = enqueue(reconcile);
+  return Promise.race([run, new Promise<void>((resolve) => setTimeout(resolve, maxWaitMs))]);
 }
 
 let started = false;

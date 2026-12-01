@@ -34,8 +34,10 @@ grant usage on schema storage to anon, authenticated, service_role;
 grant all on storage.objects to authenticated, service_role;
 grant select on storage.buckets to anon, authenticated;
 
--- Supabase grants table privileges to API roles by default; RLS then filters rows.
-alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to anon, authenticated, service_role;
+-- Like recent Supabase projects, NO table privilege is granted to the API roles by default: each table is granted
+-- by the migrations (20261201233430_table_grants.sql), and RLS then filters rows. (Granting everything here hid a
+-- "permission denied for table profiles" that only showed on the real project, 01/12/2026.)
+alter default privileges in schema public grant all on tables to service_role;
+alter default privileges in schema public grant all on sequences to service_role;
 alter default privileges in schema public grant execute on functions to anon, authenticated, service_role;
 grant usage on schema public to anon, authenticated, service_role;

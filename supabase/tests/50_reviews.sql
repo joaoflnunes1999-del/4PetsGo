@@ -61,8 +61,11 @@ begin
   perform pg_temp.act('00000000-0000-0000-0000-0000000000c2'); set local role authenticated;
   perform public.submit_review(v_m, '{"punctuality":5,"communication":5,"agreements":5,"handover":4}');
   assert (select count(*) from public.reviews where mission_id = v_m) = 2, 'both visible once both reviewed';
-  update public.reviews set rating = 1 where mission_id = v_m;
-  delete from public.reviews where mission_id = v_m;
+  -- No update/delete privilege on reviews for members: refused outright.
+  begin update public.reviews set rating = 1 where mission_id = v_m; raise exception 'expected permission denied';
+  exception when insufficient_privilege then null; end;
+  begin delete from public.reviews where mission_id = v_m; raise exception 'expected permission denied';
+  exception when insufficient_privilege then null; end;
   reset role; perform pg_temp.act('00000000-0000-0000-0000-0000000000b2'); set local role authenticated;
   assert (select count(*) from public.reviews where mission_id = v_m) = 2, 'published reviews are public to members';
   reset role;
