@@ -1,6 +1,6 @@
 /**
  * Sign-up rules for personal details (Pet Sitter profile, founder's request of 01/12/2026). Pure and tested;
- * the server applies the same rules (supabase/migrations/20261202090000_signup_details.sql).
+ * the server applies the same rules (supabase/migrations/20261201101203_signup_details.sql).
  */
 
 // ---------------------------------------------------------------------------

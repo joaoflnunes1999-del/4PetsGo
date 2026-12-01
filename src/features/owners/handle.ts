@@ -3,7 +3,7 @@
  * e.g. "Julie41" (first name without accents or symbols, capitalised, then two digits). It is the name shown
  * on the member's profile, it is unique whatever the case and it never changes. Each pet's handle is
  * "@Pistache.Julie41", only shown when its profile is shared. The server enforces uniqueness
- * (supabase/migrations/20261201090000_usernames.sql); locally the app avoids the names it already knows.
+ * (supabase/migrations/20261201101153_usernames.sql); locally the app avoids the names it already knows.
  */
 
 const ascii = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');

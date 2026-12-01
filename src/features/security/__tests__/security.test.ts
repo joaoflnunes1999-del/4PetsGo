@@ -3,7 +3,7 @@ import { cleanEmail, cleanJson, cleanText, digitsOnly, stripInvisible } from '..
 
 describe('sanitize', () => {
   it('removes invisible, control and direction-override characters, tags; trims', () => {
-    expect(cleanText('  Ju​lie‮  ')).toBe('Julie');
+    expect(cleanText('  Ju\u200Blie\u202E  ')).toBe('Julie');
     expect(cleanText('Bonjour\u0007 <b>Inès</b><script>x()</script>')).toBe('Bonjour Inèsx()');
   });
   it('keeps "<3" and comparisons', () => {
@@ -18,10 +18,10 @@ describe('sanitize', () => {
     expect(cleanText('abcdef', { maxLength: 3 })).toBe('abc');
   });
   it('cleans JSON strings and keys, keeps numbers', () => {
-    expect(cleanJson({ traits: [' <i>calme</i> '], 'note​': 3 })).toEqual({ traits: ['calme'], note: 3 });
+    expect(cleanJson({ traits: [' <i>calme</i> '], 'note\u200B': 3 })).toEqual({ traits: ['calme'], note: 3 });
   });
   it('while typing, only strips invisible characters', () => {
-    expect(stripInvisible('Bon​jour  ')).toBe('Bonjour  ');
+    expect(stripInvisible('Bon\u200Bjour  ')).toBe('Bonjour  ');
   });
   it('e-mails and digits', () => {
     expect(cleanEmail('  Julie.Martin @Exemple.FR ')).toBe('julie.martin@exemple.fr');

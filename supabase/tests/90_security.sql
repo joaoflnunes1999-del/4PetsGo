@@ -7,13 +7,13 @@ end $$;
 -- 1. Text cleaning rules.
 do $$
 begin
-  assert private.clean_text(e'  Ju​lie‮  ') = 'Julie', 'invisible and direction-override characters removed, trimmed';
+  assert private.clean_text(e'  Ju\u200Blie\u202E  ') = 'Julie', 'invisible and direction-override characters removed, trimmed';
   assert private.clean_text(e'Bonjour\u0007 <b>Inès</b><script>x()</script>') = 'Bonjour Inèsx()', 'controls and tags removed';
   assert private.clean_text('Je t''aime <3 et 2 < 5') = 'Je t''aime <3 et 2 < 5', '"<3" and comparisons kept';
   assert private.clean_text(e'a\n\tb   c') = 'a b c', 'single line: breaks and tabs become one space';
   assert private.clean_text(e'ligne 1  \r\n\r\n\r\n\r\nligne 2', true) = e'ligne 1\n\nligne 2', 'multi-line: breaks kept, at most one empty line';
   assert private.clean_text(e'Zoé') = e'Zoé', 'Unicode NFC';
-  assert private.clean_jsonb('{"traits": [" <i>calme</i> "], "note​": 3}'::jsonb) = '{"traits": ["calme"], "note": 3}'::jsonb, 'JSON strings and keys cleaned, numbers kept';
+  assert private.clean_jsonb('{"traits": [" <i>calme</i> "], "note\u200B": 3}'::jsonb) = '{"traits": ["calme"], "note": 3}'::jsonb, 'JSON strings and keys cleaned, numbers kept';
   assert private.is_safe_path('a1/f001/p1.jpg') and not private.is_safe_path('../secret') and not private.is_safe_path('/etc/passwd')
     and not private.is_safe_path('a//b'), 'file keys: relative, no "..", no empty segment';
   raise notice 'sanitization: invisible, control and direction characters, tags, spaces, NFC; JSON and file keys';
@@ -25,11 +25,11 @@ declare v_ok boolean; v_pet uuid;
 begin
   perform pg_temp.act('00000000-0000-0000-0000-0000000000a1'); set local role authenticated;
   insert into public.pets (owner_id, name, species, breed_id, bio, personality)
-  values ('00000000-0000-0000-0000-0000000000a1', e' Mi​nou<script>alert(1)</script> ', 'cat', 'cat-mixed',
-          e'Très <b>câline</b>‮', '{"traits": ["<img src=x onerror=alert(1)>joueuse"]}')
+  values ('00000000-0000-0000-0000-0000000000a1', e' Mi\u200Bnou<script>alert(1)</script> ', 'cat', 'cat-mixed',
+          e'Très <b>câline</b>\u202E', '{"traits": ["<img src=x onerror=alert(1)>joueuse"]}')
   returning id into v_pet;
   begin
-    insert into public.pets (owner_id, name, species, breed_id) values ('00000000-0000-0000-0000-0000000000a1', e'​​', 'cat', 'cat-mixed');
+    insert into public.pets (owner_id, name, species, breed_id) values ('00000000-0000-0000-0000-0000000000a1', e'\u200B\u200B', 'cat', 'cat-mixed');
     v_ok := false;
   exception when check_violation then v_ok := true;
   end;

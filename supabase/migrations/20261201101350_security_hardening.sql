@@ -30,9 +30,9 @@ begin
   v := normalize(v, nfc);
   v := replace(replace(v, e'\r\n', e'\n'), e'\r', e'\n');
   -- Tabs and the exotic spaces become plain spaces.
-  v := regexp_replace(v, '[\u0009   -   　]', ' ', 'g');
+  v := regexp_replace(v, '[\u0009\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]', ' ', 'g');
   -- C0/C1 controls (except the line break), DEL, zero-width and bidirectional override characters, BOM.
-  v := regexp_replace(v, '[\u0001-\u0008\u000B-\u001F\u007F-\u009F​-‏‪-‮⁠-⁤⁦-⁩﻿]', '', 'g');
+  v := regexp_replace(v, '[\u0001-\u0008\u000B-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]', '', 'g');
   -- Markup tags (<b>, </script>, <img …>) — "<3" or "2 < 5" are kept.
   v := regexp_replace(v, '</?[A-Za-z][^<>]*>', '', 'g');
   if p_multiline then
