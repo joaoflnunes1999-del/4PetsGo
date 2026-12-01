@@ -1,0 +1,82 @@
+import type { Tabs } from 'expo-router';
+import type { ComponentProps } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Logo } from '@/components/Logo';
+import { Icon, Tappable, Text } from '@/components/ui';
+import { sideNavWidth, type Breakpoint } from '@/features/layout/breakpoints';
+import { colors, radius, spacing } from '@/theme';
+
+type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
+
+/**
+ * Web app on a tablet or a computer: the floating tab bar becomes a side navigation (same tabs, same icons,
+ * same active colour). Desktop shows the labels; tablet keeps a narrow rail of icons with small labels.
+ */
+export function SideNav({ state, descriptors, emitter, navigateToTab, bp }: TabBarProps & { bp: Breakpoint }) {
+  const wide = bp === 'desktop';
+  return (
+    <View style={[styles.nav, { width: sideNavWidth(bp) }]} accessibilityRole="tablist">
+      <View style={[styles.brand, !wide && styles.brandRail]}>
+        <Logo size={wide ? 40 : 44} />
+        {wide ? (
+          <Text variant="title" raw>
+            4PetsGo
+          </Text>
+        ) : null}
+      </View>
+      {state.routes.map((route, index) => {
+        const { options } = descriptors[route.key];
+        // Tabs hidden for this role (href: null) are not shown.
+        if ((options as { hidden?: boolean }).hidden) return null;
+        const focused = state.index === index;
+        const label = typeof options.title === 'string' ? options.title : route.name;
+        const color = focused ? colors.tabActive : colors.textMuted;
+        const icon = options.tabBarIcon?.({ focused, color, size: 24 });
+        const onPress = () => {
+          const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
+          if (!focused && !event.defaultPrevented) navigateToTab(route.key);
+        };
+        return (
+          <Tappable
+            key={route.key}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: focused }}
+            accessibilityLabel={label}
+            onPress={onPress}
+            testID={`sidenav-${route.name}`}
+            style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
+              styles.item,
+              !wide && styles.itemRail,
+              focused ? styles.itemActive : hovered ? styles.itemHover : null,
+              pressed ? styles.pressed : null,
+            ]}>
+            {icon ?? <Icon name="circle" size={24} color={color} />}
+            <Text variant={wide ? 'bodyStrong' : 'caption'} raw style={{ color }} numberOfLines={1}>
+              {label}
+            </Text>
+          </Tappable>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  nav: {
+    height: '100%',
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.sm,
+    gap: spacing.xs,
+    backgroundColor: colors.surface,
+    borderRightWidth: StyleSheet.hairlineWidth,
+    borderRightColor: colors.border,
+  },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, marginBottom: spacing.lg },
+  brandRail: { justifyContent: 'center', paddingHorizontal: 0 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.pill },
+  itemRail: { flexDirection: 'column', gap: spacing.xxs, paddingHorizontal: spacing.xs, borderRadius: radius.lg },
+  itemActive: { backgroundColor: colors.brandSurface },
+  itemHover: { backgroundColor: colors.groupedBackground },
+  pressed: { opacity: 0.7 },
+});

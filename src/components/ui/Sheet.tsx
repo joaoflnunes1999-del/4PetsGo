@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useIsWide } from '@/lib/useBreakpoint';
 import { colors, layout, radius, spacing } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
@@ -13,11 +14,14 @@ type Props = { visible: boolean; onClose: () => void; title?: string; children: 
 /** Bottom sheet built on Modal (works on iOS and web, unlike Alert with buttons). */
 export function Sheet({ visible, onClose, title, children }: Props) {
   const insets = useSafeAreaInsets();
+  // Web app on a tablet or computer: a centred dialog (Esc or a click outside closes it) instead of a bottom sheet.
+  const dialog = useIsWide();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <Tappable style={() => styles.backdrop} onPress={onClose} accessibilityLabel="Fermer" />
-      <View style={[styles.sheet, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
-        <View style={styles.handle} />
+    <Modal visible={visible} transparent animationType={dialog ? 'fade' : 'slide'} onRequestClose={onClose}>
+      <Tappable style={() => (dialog ? [StyleSheet.absoluteFill, styles.backdrop] : styles.backdrop)} onPress={onClose} accessibilityLabel="Fermer" />
+      {dialog ? <View style={styles.dialogSpacer} pointerEvents="none" /> : null}
+      <View style={[styles.sheet, dialog ? styles.dialog : { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
+        {dialog ? null : <View style={styles.handle} />}
         {title ? (
           <Text variant="title" align="center" style={styles.title}>
             {title}
@@ -28,6 +32,7 @@ export function Sheet({ visible, onClose, title, children }: Props) {
           {children}
         </ScrollView>
       </View>
+      {dialog ? <View style={styles.dialogSpacer} pointerEvents="none" /> : null}
     </Modal>
   );
 }
@@ -89,6 +94,15 @@ const styles = StyleSheet.create({
     maxHeight: '90%',
     alignSelf: 'center',
   },
+  dialog: {
+    maxWidth: 520,
+    maxHeight: '80%',
+    borderRadius: radius.xl,
+    paddingTop: spacing.xl,
+    paddingBottom: spacing.xl,
+    paddingHorizontal: spacing.xl,
+  },
+  dialogSpacer: { flex: 1 },
   scroll: { flexGrow: 0 },
   content: { gap: spacing.md },
   handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: colors.border },

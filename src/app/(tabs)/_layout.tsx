@@ -1,8 +1,10 @@
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { SideNav } from '@/components/navigation/SideNav';
 import { Icon, type IconName, TabBarSpaceContext } from '@/components/ui';
 import { useT } from '@/i18n';
+import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, fontFamily, layout, radius, shadow, spacing } from '@/theme';
 
@@ -19,11 +21,16 @@ export default function TabsLayout() {
   const isOwner = role !== 'sitter';
   // Floating island fixed above the home indicator (founder's request, 01/12/2026).
   const bottom = Math.max(insets.bottom, layout.tabBarInset);
-  const space = bottom + layout.tabBarHeight + spacing.md;
+  // Web app on a tablet or computer: side navigation instead of the floating island (iPhone unchanged).
+  const bp = useBreakpoint();
+  const side = bp !== 'phone';
+  const space = side ? 0 : bottom + layout.tabBarHeight + spacing.md;
   return (
     <TabBarSpaceContext.Provider value={space}>
       <Tabs
+        tabBar={side ? (props) => <SideNav {...props} bp={bp} /> : undefined}
         screenOptions={{
+          tabBarPosition: side ? 'left' : 'bottom',
           headerShown: false,
           tabBarActiveTintColor: colors.tabActive,
           tabBarInactiveTintColor: colors.textSubtle,

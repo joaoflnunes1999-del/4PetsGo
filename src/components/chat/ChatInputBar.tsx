@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Tappable } from '@/components/ui';
@@ -15,6 +15,12 @@ export function ChatInputBar({ onSend, onAttach, onCamera }: Props) {
   const [text, setText] = useState('');
   const lang = useLanguage();
   const canSend = text.trim().length > 0;
+  const send = () => {
+    // Sent cleaned (the database cleans again on insert).
+    const clean = cleanText(text, { multiline: true, maxLength: 2000 });
+    if (clean) onSend(clean);
+    setText('');
+  };
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, spacing.sm) }]}>
       <View style={styles.field}>
@@ -28,6 +34,18 @@ export function ChatInputBar({ onSend, onAttach, onCamera }: Props) {
           placeholder={tr('Message', lang)}
           placeholderTextColor={colors.textSubtle}
           multiline
+          // Web app with a keyboard: Enter sends, Shift + Enter goes to the next line (like WhatsApp Web).
+          onKeyPress={
+            Platform.OS === 'web'
+              ? (e) => {
+                  const ev = e.nativeEvent as unknown as { key: string; shiftKey?: boolean; isComposing?: boolean };
+                  if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing) {
+                    (e as unknown as { preventDefault: () => void }).preventDefault();
+                    if (canSend) send();
+                  }
+                }
+              : undefined
+          }
           style={styles.input}
           accessibilityLabel="Message"
           testID="chat-input"
@@ -40,12 +58,7 @@ export function ChatInputBar({ onSend, onAttach, onCamera }: Props) {
         accessibilityRole="button"
         accessibilityLabel="Envoyer"
         disabled={!canSend}
-        onPress={() => {
-          // Sent cleaned (the database cleans again on insert).
-          const clean = cleanText(text, { multiline: true, maxLength: 2000 });
-          if (clean) onSend(clean);
-          setText('');
-        }}
+        onPress={send}
         style={[styles.send, !canSend ? styles.sendIdle : null]}
         testID="chat-send">
         <Icon name="send" size={18} color="textInverse" />

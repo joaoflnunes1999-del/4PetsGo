@@ -28,6 +28,7 @@ import { datesCovered, rankSitters } from '@/features/sitters/ranking';
 import { formatDay, nextDays } from '@/lib/dates';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateWithGps } from '@/lib/ownerLocation';
+import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { colors, layout, radius, shadow, spacing } from '@/theme';
@@ -52,6 +53,8 @@ const SERVICE_HINT: Record<ServiceType, string> = {
 export default function SearchTab() {
   const insets = useSafeAreaInsets();
   const tabSpace = useTabBarSpace();
+  // Web app on a computer: the results list sits beside the map (Airbnb-like); phone and tablet keep the toggle.
+  const split = useBreakpoint() === 'desktop';
   const owner = useAppStore((s) => s.owner);
   const pets = useAppStore((s) => s.pets);
   const mySitter = useAppStore((s) => s.mySitter);
@@ -423,7 +426,47 @@ export default function SearchTab() {
         </>
       ) : null}
 
-      <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]} pointerEvents="box-none">
+      {split && located ? (
+        <View style={styles.panel} testID="search-panel">
+          <Text variant="title" style={styles.panelTitle}>
+            {shown.length} Pet Sitter{shown.length > 1 ? 's' : ''} disponible{shown.length > 1 ? 's' : ''} près de {city?.name}
+          </Text>
+          <ScrollView contentContainerStyle={styles.panelList} showsVerticalScrollIndicator={false}>
+            {shown.length === 0 ? (
+              <Text variant="callout" color="textMuted">
+                Essayez d’autres dates, un autre service ou une durée plus courte.
+              </Text>
+            ) : (
+              <Text variant="caption" color="textMuted">
+                Sélectionnez un ou plusieurs profils pour envoyer une seule demande.
+              </Text>
+            )}
+            {shown.map((r) => (
+              <SitterCard
+                key={r.sitter.id}
+                sitter={r.sitter}
+                distanceKm={r.distanceKm}
+                boosted={r.boosted}
+                selected={selectedSitterIds.includes(r.sitter.id)}
+                onToggle={() => toggleSitter(r.sitter.id)}
+                onPress={() => setSelectedId(r.sitter.id)}
+              />
+            ))}
+          </ScrollView>
+          {selectedSitterIds.length ? (
+            <Button
+              testID="send-request-panel"
+              label={`Envoyer ma demande à ${selectedSitterIds.length} Pet Sitter${selectedSitterIds.length > 1 ? 's' : ''}`}
+              onPress={() => {
+                useSearchStore.setState({ petIds: effectiveIds });
+                router.push('/request/new');
+              }}
+            />
+          ) : null}
+        </View>
+      ) : null}
+
+      <View style={[styles.top, { paddingTop: insets.top + spacing.sm }, split && located ? styles.besidePanel : null]} pointerEvents="box-none">
         <View style={styles.topRow}>
           <Tappable
             accessibilityRole="button"
@@ -483,7 +526,7 @@ export default function SearchTab() {
       </View>
 
       {selected && located ? (
-        <View style={[styles.bottom, { bottom: tabSpace }]} pointerEvents="box-none">
+        <View style={[styles.bottom, { bottom: tabSpace }, split ? styles.bottomSplit : null]} pointerEvents="box-none">
           <SitterMapCard
             sitter={selected.sitter}
             distanceKm={owner?.location ? distanceKm(owner.location, selected.sitter.location) : selected.distanceKm}
@@ -500,6 +543,9 @@ export default function SearchTab() {
     </View>
   );
 }
+
+/** Width of the results panel beside the map (web app on a computer). */
+const PANEL_WIDTH = 400;
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
@@ -585,4 +631,22 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   bottom: { position: 'absolute', left: layout.screenPadding, right: layout.screenPadding, bottom: spacing.lg },
+  // Computer: results panel on the left of the map, controls and the selected card to its right.
+  panel: {
+    position: 'absolute',
+    left: spacing.lg,
+    top: spacing.lg,
+    bottom: spacing.lg,
+    width: PANEL_WIDTH,
+    zIndex: 2,
+    padding: spacing.lg,
+    gap: spacing.md,
+    borderRadius: radius.xl,
+    backgroundColor: colors.background,
+    ...shadow.floating,
+  },
+  panelTitle: { marginBottom: -spacing.xs },
+  panelList: { gap: spacing.md, paddingBottom: spacing.sm },
+  besidePanel: { left: PANEL_WIDTH + spacing.lg, paddingTop: spacing.lg },
+  bottomSplit: { left: PANEL_WIDTH + spacing.lg * 2, right: undefined, width: 420 },
 });

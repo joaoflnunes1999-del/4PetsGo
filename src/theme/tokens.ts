@@ -240,6 +240,8 @@ export const shadow = {
 /** Interaction tokens: immediate, subtle feedback (no layout shift). */
 export const motion = {
   pressedOpacity: 0.55,
+  /** Web app: pointer over a tappable element. */
+  hoverOpacity: 0.82,
   /** Image fade-in, ms (expo-image `transition`). */
   imageFade: 180,
 } as const;

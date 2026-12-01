@@ -4,6 +4,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { contentMaxWidth } from '@/features/layout/breakpoints';
+import { useBreakpoint } from '@/lib/useBreakpoint';
 import { colors, layout, spacing } from '@/theme';
 
 import { Icon } from './Icon';
@@ -32,12 +34,14 @@ type Props = {
   /** v6: a top → bottom gradient ground (three stops), drawn under the content. */
   backgroundGradient?: readonly [string, string, string];
   hero?: { title: string; subtitle?: string; right?: ReactNode; titleVariant?: 'displayL' | 'displayM' };
+  /** Web app on a tablet or computer: a wider column for grids and lists (forms keep a reading width). */
+  wide?: boolean;
 };
 
-function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset }: NonNullable<Props['hero']> & { topInset: number }) {
+function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset, maxWidth }: NonNullable<Props['hero']> & { topInset: number; maxWidth: number }) {
   return (
     <View style={styles.hero}>
-      <View style={[styles.heroInner, { paddingTop: topInset + spacing.md }]}>
+      <View style={[styles.heroInner, { paddingTop: topInset + spacing.md, maxWidth }]}>
         <View style={styles.flex}>
           {subtitle ? (
             <Text variant="callout" style={styles.heroSubtitle}>
@@ -54,14 +58,16 @@ function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset }: N
   );
 }
 
-export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background, backgroundGradient }: Props) {
+export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background, backgroundGradient, wide }: Props) {
   const insets = useSafeAreaInsets();
+  // iPhone: 560 pt column as before. Web on a larger window: wider column, header and footer aligned with it.
+  const maxWidth = contentMaxWidth(useBreakpoint(), wide);
   const tabSpace = useTabBarSpace();
   const hasHeader = !!title || back || !!headerRight;
   const body = (
     <>
-      {hero ? <Hero {...hero} topInset={insets.top} /> : null}
-      <View style={[styles.inner, padded ? styles.padded : null]}>{children}</View>
+      {hero ? <Hero {...hero} topInset={insets.top} maxWidth={maxWidth} /> : null}
+      <View style={[styles.inner, { maxWidth }, padded ? styles.padded : null]}>{children}</View>
     </>
   );
   return (
@@ -72,7 +78,7 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
         <LinearGradient colors={backgroundGradient} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
       ) : null}
       {hasHeader ? (
-        <View style={styles.header}>
+        <View style={[styles.header, { maxWidth: maxWidth + 2 * spacing.sm }]}>
           <View style={styles.headerSide}>
             {back ? (
               <Tappable
@@ -102,7 +108,9 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
         <View style={styles.flex}>{body}</View>
       )}
       {footer ? (
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg, tabSpace) }]}>{footer}</View>
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg, tabSpace) }]}>
+          <View style={[styles.footerInner, { maxWidth }]}>{footer}</View>
+        </View>
       ) : null}
     </KeyboardAvoidingView>
   );
@@ -112,6 +120,8 @@ const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   header: {
+    width: '100%',
+    alignSelf: 'center',
     height: 52,
     flexDirection: 'row',
     alignItems: 'center',
@@ -144,6 +154,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: colors.border,
-    gap: spacing.sm,
   },
+  footerInner: { width: '100%', alignSelf: 'center', gap: spacing.sm },
 });

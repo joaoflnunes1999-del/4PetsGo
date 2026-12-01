@@ -12,6 +12,8 @@ import { turnOf } from '@/features/booking/negotiation';
 import { getCity } from '@/features/sitters/cities';
 import { distanceKm, formatDistance } from '@/features/sitters/geo';
 import { searchSittersByHandle } from '@/features/sitters/handleSearch';
+import { gridColumns } from '@/features/layout/breakpoints';
+import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { colors, gradients, motion, radius, shadow, spacing } from '@/theme';
@@ -27,6 +29,7 @@ const NEARBY_COUNT = 3;
 
 /** Home tab ("Accueil"), reproduced from the founder's mock-up of 30/11/2026. */
 export default function HomeTab() {
+  const columns = gridColumns(useBreakpoint());
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
   const remoteSitters = useAppStore((s) => s.remoteSitters);
@@ -69,7 +72,7 @@ export default function HomeTab() {
   };
 
   return (
-    <Screen background={colors.homeBackground} backgroundGradient={gradients.home}>
+    <Screen background={colors.homeBackground} backgroundGradient={gradients.home} wide>
       <View style={styles.topRow}>
         {/* Founder's wording, including the waving hand: the one emoji allowed in the interface. */}
         <Text variant="body" style={styles.flex}>
@@ -188,11 +191,11 @@ export default function HomeTab() {
           <Icon name="chevron-right" size={16} color="textMuted" />
         </Tappable>
       </View>
-      <View style={styles.nearby}>
+      <View style={[styles.nearby, columns > 1 ? styles.nearbyGrid : null]}>
         {nearby.map(({ sitter, km }) => {
           const fav = favorites.includes(sitter.id);
           return (
-            <Card key={sitter.id} style={styles.sitterCard} testID={`home-sitter-${sitter.id}`}>
+            <Card key={sitter.id} style={[styles.sitterCard, columns > 1 ? { width: `${100 / columns - 2}%` } : null]} testID={`home-sitter-${sitter.id}`}>
               {/* Two separate touch areas (no button inside a button): the profile, and the favourite heart. */}
               <Tappable
                 accessibilityRole="button"
@@ -326,6 +329,8 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: '62%',
+    // Web app on a wide window: the photo keeps its framing instead of zooming in.
+    maxWidth: 460,
   },
   bannerHeart: {
     position: 'absolute',
@@ -346,6 +351,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   nearby: { gap: spacing.md },
+  // Web app on a tablet or computer: the nearby Pet Sitters side by side.
+  nearbyGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   sitterCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   sitterMain: {
     flex: 1,

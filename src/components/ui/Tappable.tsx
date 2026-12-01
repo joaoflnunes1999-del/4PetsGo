@@ -24,7 +24,10 @@ export function Tappable({ style, hitSlop = layout.hitSlop, accessibilityLabel, 
       hitSlop={hitSlop}
       accessibilityLabel={accessibilityLabel ? tr(accessibilityLabel, lang) : undefined}
       style={(state) =>
-        typeof style === 'function' ? style(state) : [style, state.pressed ? { opacity: motion.pressedOpacity } : null]
+        typeof style === 'function'
+          ? style(state)
+          : // Web (mouse): a light hover state as well; touch screens never report hover.
+            [style, state.pressed ? { opacity: motion.pressedOpacity } : (state as { hovered?: boolean }).hovered ? { opacity: motion.hoverOpacity } : null]
       }
       {...rest}
     />
