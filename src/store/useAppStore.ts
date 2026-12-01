@@ -30,12 +30,17 @@ import { reviewRating } from '@/features/reviews/criteria';
 import type { DirectChat, PeerKind } from '@/features/messages/inbox';
 import { CITIES, getCity } from '@/features/sitters/cities';
 import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
+import { DEMO_MODE } from '@/config/demo';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
 import { newId } from './ids';
 import { deletePhotoFile, persistPhoto } from './photoStorage';
 import { handleStatus } from '@/features/account/signup';
 import { uniqueHandle } from '@/features/owners/handle';
 import { cleanEmail, cleanJson, cleanText } from '@/features/security/sanitize';
+
+/** Demo sitters only in the demo: development, the founder's preview build, or no Supabase project (E2E). */
+const SHOW_DEMO_SITTERS = DEMO_MODE || !isSupabaseConfigured;
 
 export type Result = { ok: true } | { ok: false; error: string };
 
@@ -63,6 +68,13 @@ type State = {
    * before). `next` is where the member goes once confirmed. Only set when a Supabase project is configured.
    */
   authPending?: { email: string; next: string };
+  /**
+   * Link with the Supabase account (phase 2): `uid` of the signed-in member, a hash per synced row (features/sync)
+   * and the server id of objects created on this device before it was linked.
+   */
+  sync?: { uid: string; hashes: Record<string, string>; remoteIds: Record<string, string> };
+  /** Pet Sitters registered on 4PetsGo (Supabase), shown in search instead of the demo sitters. */
+  remoteSitters: SitterProfile[];
 };
 
 type Actions = {
@@ -125,6 +137,15 @@ type Actions = {
   /** Sitter types the drop-off code at hand-over → mission starts; the First Night Update appears only then. */
   enterDropoffCode: (requestId: string, code: string) => 'started' | 'invalid' | 'locked_out';
   resetAll: () => void;
+  /** Account sync (store/accountSync.ts) records what reached the server. */
+  setSync: (sync: State['sync']) => void;
+  /** Replaces this device's profile, pets and photos with the account found on the server. */
+  loadAccount: (account: Pick<State, 'role' | 'owner' | 'mySitter' | 'personal' | 'pets' | 'photos' | 'sync'>) => void;
+  setRemoteSitters: (sitters: SitterProfile[]) => void;
+  /** Signed photo URLs last a week: new ones at each start. */
+  refreshPhotoUris: (byPath: Record<string, string>) => void;
+  /** Sign-out: this device forgets the account (language and showcase pages stay). */
+  forgetAccount: () => void;
 };
 
 /** Usernames already used locally (demo sitters and this device's profiles): a new one must differ. */
@@ -134,7 +155,7 @@ export const takenHandles = (s: Pick<State, 'owner' | 'mySitter'>) =>
 /** Chat clock (real time, shifted by the dev-only demo offset). */
 const chatNow = (chat: MissionChat) => new Date(Date.now() + (chat.demoOffsetHours ?? 0) * 3600_000).toISOString();
 
-const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [], directChats: {} };
+const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [], directChats: {}, remoteSitters: [] };
 
 const toMessage = (e: unknown) =>
   e instanceof NegotiationError ? NEGOTIATION_ERROR_MESSAGES[e.code] : 'Une erreur inattendue est survenue.';
@@ -484,14 +505,22 @@ export const useAppStore = create<State & Actions>()(
         Object.values(get().directChats).forEach((c) => c.messages.forEach((m) => m.file && deletePhotoFile(m.file.uri)));
         const ownerPhoto = get().owner?.photoUri;
         if (ownerPhoto) deletePhotoFile(ownerPhoto);
-        set({ ...initial, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, introSeen: false });
+        set({ ...initial, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, introSeen: false, sync: undefined });
       },
+
+      setSync: (sync) => set({ sync }),
+      loadAccount: (account) => set({ ...account, requests: [], chats: {}, directChats: {}, authPending: undefined }),
+      setRemoteSitters: (remoteSitters) => set({ remoteSitters }),
+      refreshPhotoUris: (byPath) =>
+        set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
+      forgetAccount: () =>
+        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, sync: undefined })),
     }),
     {
       name: '4petsgo-local-v1',
-      version: 7,
+      version: 8,
       // v2 adds mission chats; v3 gives existing owners a personal handle; v4 the same for sitters; v5 favourites;
-      // v6 direct messages; v7 capitalised usernames.
+      // v6 direct messages; v7 capitalised usernames; v8 Supabase account sync.
       migrate: (persisted) => {
         const state = { chats: {}, favoriteSitterIds: [], directChats: {}, ...(persisted as object) } as unknown as State & Actions;
         if (state.mySitter && !state.mySitter.handle) {
@@ -511,9 +540,14 @@ export const useAppStore = create<State & Actions>()(
   ),
 );
 
-/** All sitters visible in search: demo sitters + the user's own sitter profile. */
-export function allSitters(mySitter?: SitterProfile): SitterProfile[] {
-  return mySitter ? [...DEMO_SITTERS, mySitter] : DEMO_SITTERS;
+/**
+ * All sitters visible in search: the Pet Sitters registered on 4PetsGo (Supabase) and the member's own sitter
+ * profile. The demo sitters only appear in the demo (development, preview build, or no Supabase project).
+ */
+export function allSitters(mySitter?: SitterProfile, remote: SitterProfile[] = useAppStore.getState().remoteSitters): SitterProfile[] {
+  const base = SHOW_DEMO_SITTERS ? [...DEMO_SITTERS, ...remote] : remote;
+  const others = mySitter ? base.filter((s) => s.id !== mySitter.id) : base;
+  return mySitter ? [...others, mySitter] : others;
 }
 
 export function findSitter(id: string, mySitter?: SitterProfile): SitterProfile | undefined {

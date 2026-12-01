@@ -55,6 +55,7 @@ export default function SearchTab() {
   const owner = useAppStore((s) => s.owner);
   const pets = useAppStore((s) => s.pets);
   const mySitter = useAppStore((s) => s.mySitter);
+  const remoteSitters = useAppStore((s) => s.remoteSitters);
   const favorites = useAppStore((s) => s.favoriteSitterIds);
   const { service, petIds, startDate, days, selectedSitterIds, filters, set, toggleSitter } = useSearchStore();
   const setFilters = (patch: Partial<MapFilters>) => useSearchStore.setState({ filters: { ...filters, ...patch } });
@@ -85,7 +86,7 @@ export default function SearchTab() {
   const results =
     !origin || chosen.length === 0
       ? []
-      : rankSitters(allSitters(mySitter), {
+      : rankSitters(allSitters(mySitter, remoteSitters), {
           service,
           species: [...new Set(chosen.map((p) => p.species))],
           sizes: petSizes(chosen),

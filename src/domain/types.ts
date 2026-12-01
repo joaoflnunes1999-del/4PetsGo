@@ -75,6 +75,8 @@ export type PetPhoto = {
   height?: number;
   caption?: string;
   createdAt: string;
+  /** Storage key once the photo is on the server (its `uri` is then a signed URL, refreshed at each start). */
+  remotePath?: string;
 };
 
 export type HomeDetails = {

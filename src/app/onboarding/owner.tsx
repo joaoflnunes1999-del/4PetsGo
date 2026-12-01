@@ -5,7 +5,7 @@ import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { Button, Icon, Input, Tappable, Text } from '@/components/ui';
-import { isSupabaseConfigured, isValidEmail, signUpWithPassword } from '@/lib/supabase';
+import { isSupabaseConfigured, isValidEmail, signUpWithPassword, useSignedInEmail } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 
 /**
@@ -24,22 +24,24 @@ export default function OwnerOnboarding() {
   const [error, setError] = useState<string>();
   const pw = passwordFieldsError(password, confirm);
   const emailError = email.trim() && !isValidEmail(email) ? 'Adresse e-mail invalide' : undefined;
-  const valid =
-    firstName.trim().length >= 2 && isValidEmail(email) && password.length > 0 && !pw.password && password === confirm && !!place;
+  // Already signed in with Google or Apple: the account exists, only the profile is missing.
+  const signedIn = useSignedInEmail();
+  const accountOk = signedIn !== undefined || (isValidEmail(email) && password.length > 0 && !pw.password && password === confirm);
+  const valid = firstName.trim().length >= 2 && accountOk && !!place;
 
   const submit = async () => {
     if (!place) return;
     setBusy(true);
     setError(undefined);
     // The password goes to Supabase Auth only; it is never kept on the device.
-    const authError = await signUpWithPassword(email, password);
+    const authError = signedIn === undefined ? await signUpWithPassword(email, password) : undefined;
     setBusy(false);
     if (authError) {
       setError(authError);
       return;
     }
     complete({ firstName, cityId: place.cityId, location: place.location });
-    if (isSupabaseConfigured) {
+    if (isSupabaseConfigured && signedIn === undefined) {
       useAppStore.getState().setAuthPending({ email: email.trim().toLowerCase(), next: '/pet/new?onboarding=1' });
       router.replace('/auth/check-email');
     } else router.replace({ pathname: '/pet/new', params: { onboarding: '1' } });
@@ -62,45 +64,53 @@ export default function OwnerOnboarding() {
         </>
       }>
       <Input label="Prénom" value={firstName} onChangeText={setFirstName} placeholder="Ex. Julie" autoCapitalize="words" testID="owner-firstname" />
-      <Input
-        label="E-mail"
-        value={email}
-        onChangeText={setEmail}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
-        placeholder="votre.email@exemple.com"
-        error={emailError}
-        testID="owner-email"
-      />
-      <Input
-        label="Mot de passe"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry={!show}
-        autoCapitalize="none"
-        autoComplete="new-password"
-        placeholder="Votre mot de passe"
-        error={pw.password}
-        helper="Au moins 8 caractères, dont une lettre et un chiffre"
-        trailing={
-          <Tappable accessibilityRole="button" accessibilityLabel={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => setShow(!show)}>
-            <Icon name={show ? 'eye-off' : 'eye'} size={20} color="textMuted" />
-          </Tappable>
-        }
-        testID="owner-password"
-      />
-      <Input
-        label="Confirmation du mot de passe"
-        value={confirm}
-        onChangeText={setConfirm}
-        secureTextEntry={!show}
-        autoCapitalize="none"
-        autoComplete="new-password"
-        placeholder="Confirmer votre mot de passe"
-        error={pw.confirm}
-        testID="owner-password-confirm"
-      />
+      {signedIn !== undefined ? (
+        <Text variant="callout" color="textMuted" testID="owner-signed-in">
+          {signedIn ? `Connecté avec ${signedIn}` : 'Vous êtes connecté.'}
+        </Text>
+      ) : (
+        <>
+        <Input
+          label="E-mail"
+          value={email}
+          onChangeText={setEmail}
+          keyboardType="email-address"
+          autoCapitalize="none"
+          autoComplete="email"
+          placeholder="votre.email@exemple.com"
+          error={emailError}
+          testID="owner-email"
+        />
+        <Input
+          label="Mot de passe"
+          value={password}
+          onChangeText={setPassword}
+          secureTextEntry={!show}
+          autoCapitalize="none"
+          autoComplete="new-password"
+          placeholder="Votre mot de passe"
+          error={pw.password}
+          helper="Au moins 8 caractères, dont une lettre et un chiffre"
+          trailing={
+            <Tappable accessibilityRole="button" accessibilityLabel={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => setShow(!show)}>
+              <Icon name={show ? 'eye-off' : 'eye'} size={20} color="textMuted" />
+            </Tappable>
+          }
+          testID="owner-password"
+        />
+        <Input
+          label="Confirmation du mot de passe"
+          value={confirm}
+          onChangeText={setConfirm}
+          secureTextEntry={!show}
+          autoCapitalize="none"
+          autoComplete="new-password"
+          placeholder="Confirmer votre mot de passe"
+          error={pw.confirm}
+          testID="owner-password-confirm"
+        />
+        </>
+      )}
       <Text variant="title">Votre adresse</Text>
       <AddressPicker value={place} onChange={setPlace} />
     </OnboardingShell>

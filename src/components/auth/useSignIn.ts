@@ -11,6 +11,7 @@ import {
   signInWithEmailPassword,
   signInWithGoogle,
 } from '@/lib/supabase';
+import { syncAccount } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
 
 /** choices → email (e-mail + password) → forgot → forgotSent. */
@@ -30,11 +31,13 @@ export function useSignIn(initialStep: SignInStep = 'choices') {
   const [info, setInfo] = useState<string>();
   const [unconfirmed, setUnconfirmed] = useState(false);
 
-  const afterSignIn = () => {
-    // A member who just confirmed their address carries on where the sign-up left off.
+  const afterSignIn = async () => {
+    // A member who just confirmed their address carries on where the sign-up left off; an account that already
+    // exists on the server (another device) is loaded first.
     const pending = useAppStore.getState().authPending;
+    await syncAccount();
     useAppStore.getState().setAuthPending(undefined);
-    router.replace((pending?.next ?? '/') as Href);
+    router.replace((pending?.next && useAppStore.getState().role ? pending.next : '/') as Href);
   };
   const go = (next: SignInStep) => {
     setError(undefined);
@@ -51,7 +54,7 @@ export function useSignIn(initialStep: SignInStep = 'choices') {
     setBusy(undefined);
     setUnconfirmed(!!r.unconfirmed);
     if (r.error) setError(r.error);
-    else afterSignIn();
+    else await afterSignIn();
   };
   const resend = async () => {
     setBusy('resend');
@@ -79,7 +82,7 @@ export function useSignIn(initialStep: SignInStep = 'choices') {
     if (e === 'cancelled') return;
     if (e) setError(e);
     // On the web the page leaves for Google and comes back to /auth/callback.
-    else afterSignIn();
+    else await afterSignIn();
   };
   const apple = async () => {
     setError(undefined);
@@ -90,7 +93,7 @@ export function useSignIn(initialStep: SignInStep = 'choices') {
       if (!cred.identityToken) return;
       const e = await signInWithAppleToken(cred.identityToken);
       if (e) setError(e);
-      else afterSignIn();
+      else await afterSignIn();
     } catch (err) {
       if ((err as { code?: string }).code !== 'ERR_REQUEST_CANCELED') setError('La connexion avec Apple a échoué.');
     }

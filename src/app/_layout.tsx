@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { startAccountSync } from '@/store/accountSync';
 import { useHydrated } from '@/store/useAppStore';
 import { colors } from '@/theme';
 
@@ -14,7 +15,10 @@ export default function RootLayout() {
   const ready = useHydrated();
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
+    if (!ready) return;
+    SplashScreen.hideAsync().catch(() => {});
+    // Signed-in member: the account follows on Supabase (no-op without a project).
+    startAccountSync();
   }, [ready]);
 
   if (!ready) return null;

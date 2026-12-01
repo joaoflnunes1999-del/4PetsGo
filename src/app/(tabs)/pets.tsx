@@ -29,12 +29,13 @@ const NEARBY_COUNT = 3;
 export default function HomeTab() {
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
+  const remoteSitters = useAppStore((s) => s.remoteSitters);
   const requests = useAppStore((s) => s.requests);
   const favorites = useAppStore((s) => s.favoriteSitterIds);
   const [query, setQuery] = useState('');
   const [notifOpen, setNotifOpen] = useState(false);
 
-  const sitters = useMemo(() => allSitters(mySitter), [mySitter]);
+  const sitters = useMemo(() => allSitters(mySitter, remoteSitters), [mySitter, remoteSitters]);
   const results = useMemo(() => searchSittersByHandle(sitters, query), [sitters, query]);
   const city = owner ? getCity(owner.cityId) : undefined;
   const nearby = useMemo(() => {

@@ -6,6 +6,14 @@ import type { Dictionary } from './translate';
  * Member-written content (sitter presentations, reviews), first names and cities are not translated.
  */
 export const PT: Dictionary = {
+  'Connecté avec {0}': 'Sessão iniciada com {0}',
+  'Vous êtes connecté.': 'Tem a sessão iniciada.',
+  'Se déconnecter': 'Terminar sessão',
+  'Votre profil, vos animaux et leurs photos sont enregistrés sur votre compte 4PetsGo. Les demandes et les messages restent pour l’instant sur cet appareil.':
+    'O seu perfil, os seus animais e as respetivas fotos ficam guardados na sua conta 4PetsGo. Os pedidos e as mensagens ficam, por agora, neste dispositivo.',
+  'Profil, animaux et photos seront supprimés de votre compte 4PetsGo et de cet appareil, ainsi que vos demandes et messages. Cette action est définitive.':
+    'O perfil, os animais e as fotos serão eliminados da sua conta 4PetsGo e deste dispositivo, assim como os seus pedidos e mensagens. Esta ação é definitiva.',
+  'Suppression…': 'A eliminar…',
   // Navigation, tabs
   'Accueil': 'Início',
   'Recherche': 'Pesquisa',

@@ -7,6 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { Card, Chip, ConfirmSheet, Icon, type IconName, Screen, Tappable, Text } from '@/components/ui';
 import { getCity } from '@/features/sitters/cities';
 import { LANGUAGES, useLanguage } from '@/i18n';
+import { deleteRemoteAccount, signOutRemote } from '@/lib/remote';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 
@@ -58,6 +59,14 @@ export default function SettingsScreen() {
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
   const favorites = useAppStore((s) => s.favoriteSitterIds);
+  // Linked to a 4PetsGo account on the server (Supabase): sign-out, and deletion also on the server.
+  const linked = useAppStore((s) => !!s.sync?.uid);
+  const [busy, setBusy] = useState(false);
+  const leave = () => {
+    // Settings sits above the tabs: go back to the bottom of the stack, then swap it for the entry screen.
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/welcome');
+  };
   const language = useLanguage();
   const [confirmReset, setConfirmReset] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -125,6 +134,21 @@ export default function SettingsScreen() {
           />
         ) : null}
         <View style={styles.divider} />
+        {linked ? (
+          <>
+            <Row
+              icon="log-out"
+              label="Se déconnecter"
+              onPress={async () => {
+                await signOutRemote();
+                useAppStore.getState().forgetAccount();
+                leave();
+              }}
+              testID="settings-signout"
+            />
+            <View style={styles.divider} />
+          </>
+        ) : null}
         <Tappable accessibilityRole="button" onPress={() => setConfirmReset(true)} style={styles.row} testID="reset">
           <View style={styles.rowTop}>
             <Icon name="trash-2" size={20} color="danger" />
@@ -135,7 +159,9 @@ export default function SettingsScreen() {
         </Tappable>
       </Section>
       <Text variant="caption" color="textMuted" style={styles.note}>
-        Vos profils, photos et messages sont pour l’instant enregistrés uniquement sur cet appareil.
+        {linked
+          ? 'Votre profil, vos animaux et leurs photos sont enregistrés sur votre compte 4PetsGo. Les demandes et les messages restent pour l’instant sur cet appareil.'
+          : 'Vos profils, photos et messages sont pour l’instant enregistrés uniquement sur cet appareil.'}
       </Text>
 
       <Section title="À propos">
@@ -146,14 +172,26 @@ export default function SettingsScreen() {
         visible={confirmReset}
         onClose={() => setConfirmReset(false)}
         title="Tout supprimer ?"
-        message="Profil, animaux, photos, demandes et messages seront supprimés de cet appareil. Cette action est définitive."
-        confirmLabel="Tout effacer"
+        message={
+          linked
+            ? 'Profil, animaux et photos seront supprimés de votre compte 4PetsGo et de cet appareil, ainsi que vos demandes et messages. Cette action est définitive.'
+            : 'Profil, animaux, photos, demandes et messages seront supprimés de cet appareil. Cette action est définitive.'
+        }
+        confirmLabel={busy ? 'Suppression…' : 'Tout effacer'}
         destructive
-        onConfirm={() => {
+        onConfirm={async () => {
+          const s = useAppStore.getState();
+          if (s.sync?.uid) {
+            setBusy(true);
+            try {
+              await deleteRemoteAccount(s.sync.uid, s.photos.map((p) => p.remotePath).filter((p): p is string => !!p));
+              await signOutRemote();
+            } finally {
+              setBusy(false);
+            }
+          }
           useAppStore.getState().resetAll();
-          // Settings sits above the tabs: go back to the bottom of the stack, then swap it for the entry screen.
-          if (router.canDismiss()) router.dismissAll();
-          router.replace('/welcome');
+          leave();
         }}
       />
     </Screen>

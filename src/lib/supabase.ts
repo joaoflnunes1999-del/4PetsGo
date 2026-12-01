@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
@@ -163,4 +164,22 @@ export async function signUpWithPassword(email: string, password: string): Promi
   if (!error) return undefined;
   if (isRateLimited(error)) return RATE_LIMITED;
   return /already/i.test(error.message) ? 'Un compte existe déjà avec cette adresse e-mail.' : 'La création du compte a échoué. Réessayez.';
+}
+
+/**
+ * E-mail of the member already signed in (Google or Apple account without a 4PetsGo profile yet): the sign-up
+ * forms then skip the e-mail and password. Undefined when nobody is signed in.
+ */
+export function useSignedInEmail(): string | undefined {
+  const [email, setEmail] = useState<string>();
+  useEffect(() => {
+    let alive = true;
+    supabase?.auth.getSession().then(({ data }) => {
+      if (alive && data.session?.user) setEmail(data.session.user.email ?? '');
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return email;
 }

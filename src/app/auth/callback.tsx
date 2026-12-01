@@ -5,6 +5,7 @@ import { ActivityIndicator } from 'react-native';
 import { AuthFrame } from '@/components/auth/AuthFrame';
 import { Button, Text } from '@/components/ui';
 import { exchangeAuthCode } from '@/lib/supabase';
+import { syncAccount } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
 import { colors } from '@/theme';
 
@@ -20,15 +21,18 @@ export default function AuthCallback() {
   useEffect(() => {
     if (!code || providerError) return;
     let alive = true;
-    exchangeAuthCode(code).then((e) => {
+    exchangeAuthCode(code).then(async (e) => {
       if (!alive) return;
       if (e) {
         setExchangeError(e);
         return;
       }
       const pending = useAppStore.getState().authPending;
+      // Sends the profile made at sign-up, or loads the account already on the server.
+      await syncAccount();
+      if (!alive) return;
       useAppStore.getState().setAuthPending(undefined);
-      router.replace((pending?.next ?? '/') as Href);
+      router.replace((pending?.next && useAppStore.getState().role ? pending.next : '/') as Href);
     });
     return () => {
       alive = false;

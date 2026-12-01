@@ -1,0 +1,141 @@
+/**
+ * Keeps the signed-in member's account on Supabase in step with this device (phase 2, block 1):
+ * - at sign-in, an account already on the server replaces this device's data (new phone, web browser…);
+ *   otherwise what was created on this device (sign-up, first pet) is sent;
+ * - then every change to the profile, the pets or their photos is sent a moment later (only the changed rows,
+ *   see features/sync/plan.ts);
+ * - registered Pet Sitters are loaded for the search.
+ * Without a Supabase project (demo, E2E) nothing here runs.
+ */
+import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
+import { planSync, settledHashes } from '@/features/sync/plan';
+import { currentUser, fetchAccount, fetchSitters, refreshPhotoUrls, runOp, type RemoteAccount } from '@/lib/remote';
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+
+import { useAppStore } from './useAppStore';
+
+const newUuid = (): string => {
+  const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
+  if (c?.randomUUID) return c.randomUUID();
+  const h = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16));
+  h[12] = '4';
+  h[16] = '89ab'[Math.floor(Math.random() * 4)];
+  const s = h.join('');
+  return `${s.slice(0, 8)}-${s.slice(8, 12)}-${s.slice(12, 16)}-${s.slice(16, 20)}-${s.slice(20)}`;
+};
+
+// One sync at a time, in order.
+let queue: Promise<void> = Promise.resolve();
+const enqueue = (task: () => Promise<void>) => {
+  queue = queue.then(task).catch((e) => {
+    if (__DEV__) console.warn('[sync]', e);
+  });
+  return queue;
+};
+
+function syncInput(uid: string) {
+  const s = useAppStore.getState();
+  return {
+    uid,
+    role: s.role,
+    owner: s.owner,
+    mySitter: s.mySitter,
+    personal: s.personal,
+    pets: s.pets,
+    photos: s.photos,
+    hashes: s.sync?.uid === uid ? s.sync.hashes : {},
+    remoteIds: s.sync?.remoteIds ?? {},
+  };
+}
+
+/** Sends what changed on this device, a few passes (profile → pets → photos → main photo). */
+async function push(uid: string): Promise<void> {
+  for (let pass = 0; pass < 5; pass++) {
+    const plan = planSync(syncInput(uid), newUuid);
+    const st = useAppStore.getState();
+    st.setSync({ uid, hashes: st.sync?.uid === uid ? st.sync.hashes : {}, remoteIds: plan.remoteIds });
+    if (!plan.ops.length) return;
+    for (const op of plan.ops) {
+      const result = await runOp(op);
+      const cur = useAppStore.getState();
+      const hashes = { ...(cur.sync?.hashes ?? {}) };
+      if (op.kind === 'deletePet' || op.kind === 'deletePhoto') {
+        delete hashes[op.key];
+        if (op.kind === 'deletePet') delete hashes[op.key.replace(/^pet:/, 'care:')];
+      } else hashes[op.key] = op.hash;
+      cur.setSync({ uid, hashes, remoteIds: cur.sync?.remoteIds ?? plan.remoteIds });
+      // The server may have given another username (the one chosen was taken meanwhile).
+      if (result && result.handle) {
+        const { owner, mySitter } = useAppStore.getState();
+        if (owner && owner.handle !== result.handle) useAppStore.setState({ owner: { ...owner, handle: result.handle } });
+        if (mySitter && mySitter.handle !== result.handle) useAppStore.setState({ mySitter: { ...mySitter, handle: result.handle } });
+      }
+    }
+  }
+}
+
+function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
+  const role = a.profile.role;
+  const pets = a.pets.map((p) => petFromRows(p, a.care.find((c) => c.pet_id === p.id)));
+  const photos = a.photos.map((p) => photoFromRow(p, p.url));
+  const s = useAppStore.getState();
+  const sameOwner = s.owner?.id === uid;
+  const account = {
+    role,
+    owner: role === 'owner' ? ownerFromRow(a.profile, sameOwner ? s.owner : undefined, a.avatarUrl) : undefined,
+    mySitter: role === 'sitter' && a.sitter ? sitterFromRows(a.profile, a.sitter, a.services, a.avatarUrl) : undefined,
+    personal: a.personal ? { lastName: a.personal.last_name, birthDate: a.personal.birth_date, phone: a.personal.phone, email: email ?? '' } : undefined,
+    pets,
+    photos,
+  };
+  const hashes = settledHashes({ uid, ...account, hashes: {}, remoteIds: {} }, newUuid);
+  useAppStore.getState().loadAccount({ ...account, sync: { uid, hashes, remoteIds: {} } });
+}
+
+async function loadSitters(uid: string) {
+  const rows = await fetchSitters();
+  useAppStore.getState().setRemoteSitters(rows.filter((r) => r.profile.id !== uid).map((r) => sitterFromRows(r.profile, r.sitter, r.services, r.avatarUrl)));
+}
+
+async function reconcile(): Promise<void> {
+  const user = await currentUser();
+  if (!user) return;
+  const s = useAppStore.getState();
+  if (s.sync?.uid !== user.id) {
+    const remote = await fetchAccount(user.id);
+    if (remote) loadRemote(user.id, user.email, remote);
+    else s.setSync({ uid: user.id, hashes: {}, remoteIds: s.sync?.remoteIds ?? {} });
+  } else {
+    const paths = s.photos.map((p) => p.remotePath).filter((p): p is string => !!p);
+    if (paths.length) useAppStore.getState().refreshPhotoUris(await refreshPhotoUrls(paths));
+  }
+  await push(user.id);
+  await loadSitters(user.id);
+}
+
+/** Awaited right after sign-in (or the e-mail confirmation), before choosing the next screen. */
+export function syncAccount(): Promise<void> {
+  if (!isSupabaseConfigured) return Promise.resolve();
+  return enqueue(reconcile);
+}
+
+let started = false;
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+/** Called once by the root layout once the store is loaded. */
+export function startAccountSync(): void {
+  if (started || !supabase) return;
+  started = true;
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') setTimeout(() => void syncAccount(), 0);
+  });
+  useAppStore.subscribe((s, prev) => {
+    if (!s.sync?.uid) return;
+    if (s.pets === prev.pets && s.photos === prev.photos && s.owner === prev.owner && s.mySitter === prev.mySitter && s.personal === prev.personal && s.role === prev.role) return;
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      const uid = useAppStore.getState().sync?.uid;
+      if (uid) void enqueue(() => push(uid));
+    }, 800);
+  });
+}
