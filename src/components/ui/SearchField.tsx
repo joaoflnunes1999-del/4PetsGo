@@ -1,5 +1,6 @@
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
+import { stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing, typography } from '@/theme';
 
@@ -21,7 +22,8 @@ export function SearchField({ value, onChangeText, variant = 'filled', ...rest }
       <Icon name="search" size={18} color="textSubtle" />
       <TextInput
         value={value}
-        onChangeText={onChangeText}
+        onChangeText={(t) => onChangeText(stripInvisible(t))}
+        maxLength={80}
         placeholderTextColor={colors.textSubtle}
         autoCapitalize="none"
         autoCorrect={false}

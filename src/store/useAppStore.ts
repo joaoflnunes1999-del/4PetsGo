@@ -35,6 +35,7 @@ import { newId } from './ids';
 import { deletePhotoFile, persistPhoto } from './photoStorage';
 import { handleStatus } from '@/features/account/signup';
 import { uniqueHandle } from '@/features/owners/handle';
+import { cleanEmail, cleanJson, cleanText } from '@/features/security/sanitize';
 
 export type Result = { ok: true } | { ok: false; error: string };
 
@@ -142,8 +143,9 @@ export const useAppStore = create<State & Actions>()(
           role: 'owner',
           owner: {
             id: newId('owner'),
-            firstName: firstName.trim(),
-            handle: uniqueHandle(firstName, takenHandles(get())),
+            // Everything a member types is cleaned before it is kept (and again by the database).
+            firstName: cleanText(firstName, { maxLength: 60 }),
+            handle: uniqueHandle(cleanText(firstName), takenHandles(get())),
             cityId,
             ownerClub: false,
             // The address or position given at sign-up is also the search position of the map.
@@ -151,14 +153,16 @@ export const useAppStore = create<State & Actions>()(
           },
         }),
 
-      completeSitterOnboarding: (profile, personal) =>
+      completeSitterOnboarding: (rawProfile, rawPersonal) =>
         set((s) => {
+          const profile = { ...cleanJson(rawProfile), firstName: cleanText(rawProfile.firstName, { maxLength: 60 }), bio: cleanText(rawProfile.bio, { multiline: true, maxLength: 1500 }) };
+          const personal = rawPersonal && { ...rawPersonal, lastName: cleanText(rawPersonal.lastName, { maxLength: 80 }), email: cleanEmail(rawPersonal.email) };
           const taken = takenHandles(s);
           const chosen = profile.handle && handleStatus(profile.handle, taken) === 'free' ? profile.handle.replace(/^@/, '') : undefined;
           return { role: 'sitter', personal: personal ?? s.personal, mySitter: { ...profile, handle: chosen ?? uniqueHandle(profile.firstName, taken) } };
         }),
 
-      updateMySitter: (patch) => set((s) => (s.mySitter ? { mySitter: { ...s.mySitter, ...patch } } : s)),
+      updateMySitter: (patch) => set((s) => (s.mySitter ? { mySitter: { ...s.mySitter, ...cleanJson(patch) } } : s)),
 
       setOwnerClubDemo: (value) => set((s) => (s.owner ? { owner: { ...s.owner, ownerClub: value } } : s)),
 
@@ -180,11 +184,11 @@ export const useAppStore = create<State & Actions>()(
           uri = await persistPhoto(photoUri, newId('avatar'));
           if (owner.photoUri) deletePhotoFile(owner.photoUri);
         }
-        const name = firstName?.trim();
+        const name = firstName ? cleanText(firstName, { maxLength: 60 }) : undefined;
         set((s) => (s.owner ? { owner: { ...s.owner, firstName: name || s.owner.firstName, photoUri: uri } } : s));
       },
       sendDirectMessage: (peerId, peerKind, { body, file }) => {
-        const text = body?.trim();
+        const text = body ? cleanText(body, { multiline: true, maxLength: 2000 }) : '';
         if (!text && !file) return;
         const from: ChatParty = get().role === 'sitter' ? 'sitter' : 'owner';
         const m: ChatMessage = { id: newId('dm'), from, kind: file ? 'file' : 'text', body: text || undefined, file, createdAt: new Date().toISOString() };
@@ -204,11 +208,11 @@ export const useAppStore = create<State & Actions>()(
       addPet: (pet) => {
         const id = newId('pet');
         const ownerId = get().owner?.id ?? 'local-owner';
-        set((s) => ({ pets: [...s.pets, { ...pet, id, ownerId, createdAt: new Date().toISOString() }] }));
+        set((s) => ({ pets: [...s.pets, { ...cleanJson(pet), id, ownerId, createdAt: new Date().toISOString() }] }));
         return id;
       },
 
-      updatePet: (id, patch) => set((s) => ({ pets: s.pets.map((p) => (p.id === id ? { ...p, ...patch, id } : p)) })),
+      updatePet: (id, patch) => set((s) => ({ pets: s.pets.map((p) => (p.id === id ? { ...p, ...cleanJson(patch), id } : p)) })),
 
       deletePet: (id) => {
         const toRemove = get().photos.filter((ph) => ph.petId === id);
@@ -227,7 +231,7 @@ export const useAppStore = create<State & Actions>()(
         return created.map((c) => c.id);
       },
 
-      updatePhoto: (id, patch) => set((s) => ({ photos: s.photos.map((p) => (p.id === id ? { ...p, ...patch } : p)) })),
+      updatePhoto: (id, patch) => set((s) => ({ photos: s.photos.map((p) => (p.id === id ? { ...p, ...cleanJson(patch) } : p)) })),
 
       deletePhoto: (id) => {
         const ph = get().photos.find((p) => p.id === id);
@@ -247,6 +251,7 @@ export const useAppStore = create<State & Actions>()(
         try {
           const req = createRequest({
             ...input,
+            note: input.note ? cleanText(input.note, { multiline: true, maxLength: 400 }) : undefined,
             ownerId: owner.id,
             country: getCity(owner.cityId).country,
             now: new Date().toISOString(),
@@ -337,7 +342,7 @@ export const useAppStore = create<State & Actions>()(
         if (chat.reviews?.[role]) return { ok: false, error: 'Vous avez déjà donné votre avis.' };
         const rating = reviewRating(criteria, role);
         if (rating == null) return { ok: false, error: 'Notez chaque critère.' };
-        const review: LocalReview = { criteria, rating, comment: comment?.trim() || undefined, createdAt: chatNow(chat) };
+        const review: LocalReview = { criteria, rating, comment: cleanText(comment, { multiline: true, maxLength: 1000 }) || undefined, createdAt: chatNow(chat) };
         set((s) => ({ chats: { ...s.chats, [requestId]: { ...chat, reviews: { ...chat.reviews, [role]: review } } } }));
         return { ok: true };
       },
@@ -423,7 +428,7 @@ export const useAppStore = create<State & Actions>()(
 
       // Messages are append-only: there is deliberately no edit/delete action (founder rule).
       sendChatMessage: (requestId, from, body) => {
-        const text = body.trim();
+        const text = cleanText(body, { multiline: true, maxLength: 2000 });
         if (!text) return;
         set((s) => {
           const chat = s.chats[requestId];
@@ -437,7 +442,7 @@ export const useAppStore = create<State & Actions>()(
         set((s) => {
           const chat = s.chats[requestId];
           if (!chat) return s;
-          const msg: ChatMessage = { id: newId('msg'), from, kind: 'file', file, createdAt: chatNow(chat) };
+          const msg: ChatMessage = { id: newId('msg'), from, kind: 'file', file: { ...file, name: cleanText(file.name, { maxLength: 200 }) }, createdAt: chatNow(chat) };
           return { chats: { ...s.chats, [requestId]: { ...chat, messages: [...chat.messages, msg] } } };
         }),
 
@@ -456,7 +461,7 @@ export const useAppStore = create<State & Actions>()(
               firstNight: {
                 ...chat.firstNight,
                 ...answer,
-                comment: answer.comment?.trim() || undefined,
+                comment: cleanText(answer.comment, { multiline: true, maxLength: 600 }) || undefined,
                 status: 'answered',
                 answeredAt: now,
                 rewardPoints: firstNightReward({ answers: 2, comment: answer.comment }),

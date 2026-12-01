@@ -11,6 +11,9 @@ run() { psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$1" >/dev/null; }
 run supabase/tests/00_supabase_shim.sql
 for f in supabase/migrations/*.sql; do run "$f"; done
 echo "migrations applied: $(ls supabase/migrations/*.sql | wc -l)"
+# Functional tests send many requests from the same fixture members: lift the rate limits for them;
+# 90_security.sql sets its own limits to test them.
+psql -q -v ON_ERROR_STOP=1 -d "$DB" -c "update private.rate_limit_rules set max_hits = 1000000" >/dev/null
 for f in supabase/tests/[1-9]*.sql; do
   if out=$(psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$f" 2>&1); then
     echo "$out" | grep -E "NOTICE" | sed 's/.*NOTICE:  /  ✓ /' || true

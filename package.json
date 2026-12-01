@@ -58,7 +58,8 @@
     "lint": "expo lint",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "check": "npm run typecheck && npm run lint && npm test -- --ci",
+    "check": "npm run typecheck && npm run lint && npm test -- --ci && npm run secrets",
+    "secrets": "node scripts/check-secrets.mjs",
     "db:test": "scripts/db-test.sh && scripts/db-concurrency-test.sh"
   },
   "private": true,

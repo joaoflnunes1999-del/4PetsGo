@@ -3,6 +3,7 @@ import { StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Tappable } from '@/components/ui';
+import { cleanText, stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing, typography } from '@/theme';
 
@@ -22,7 +23,8 @@ export function ChatInputBar({ onSend, onAttach, onCamera }: Props) {
         </Tappable>
         <TextInput
           value={text}
-          onChangeText={setText}
+          onChangeText={(t) => setText(stripInvisible(t))}
+          maxLength={2000}
           placeholder={tr('Message', lang)}
           placeholderTextColor={colors.textSubtle}
           multiline
@@ -39,7 +41,9 @@ export function ChatInputBar({ onSend, onAttach, onCamera }: Props) {
         accessibilityLabel="Envoyer"
         disabled={!canSend}
         onPress={() => {
-          onSend(text);
+          // Sent cleaned (the database cleans again on insert).
+          const clean = cleanText(text, { multiline: true, maxLength: 2000 });
+          if (clean) onSend(clean);
           setText('');
         }}
         style={[styles.send, !canSend ? styles.sendIdle : null]}

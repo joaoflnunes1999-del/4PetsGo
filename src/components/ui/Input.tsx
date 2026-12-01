@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
 
+import { FIELD_MAX, stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing, typography } from '@/theme';
 
@@ -41,7 +42,11 @@ export function Input({ label, helper, error, suffix, leading, trailing, helperC
           accessibilityLabel={label ? tr(label, lang) : undefined}
           placeholderTextColor={colors.textSubtle}
           multiline={multiline}
+          // Every field caps its length and drops invisible / control characters as they are typed
+          // (passwords are left exactly as typed). The full cleaning happens before sending, and again in the database.
+          maxLength={multiline ? FIELD_MAX.multiline : FIELD_MAX.line}
           {...rest}
+          onChangeText={rest.onChangeText ? (t) => rest.onChangeText!(rest.secureTextEntry ? t : stripInvisible(t)) : undefined}
           placeholder={rest.placeholder ? tr(rest.placeholder, lang) : undefined}
           onFocus={(e) => {
             setFocused(true);
