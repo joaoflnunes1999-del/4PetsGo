@@ -1,0 +1,11 @@
+# Photo credits (4petsgo.com)
+
+All photos are from Unsplash, under the Unsplash License (free use, no attribution required; credited here anyway).
+
+| File | Source |
+|---|---|
+| `hug.webp` (First Night Update chat photo: a man hugging his dog) | https://images.unsplash.com/photo-1522276498395-f4f68f7f8454 |
+| `pets/sitter-woman-{840,1680,2520,3840}.webp` (Pet Sitters section, up to 3840 px) | https://images.unsplash.com/photo-1580489944761-15a19d654956 |
+
+Other site photos reuse the app images listed in `assets/images/*/CREDITS.md`.
+The logo master is `assets/brand/logo-4k.png` (3840 px, rebuilt from the founder's logo with flat brand colours).

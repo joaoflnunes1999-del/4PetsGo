@@ -25,6 +25,49 @@
   );
   targets.forEach(function (el) { io.observe(el); });
 
+  // Plane of the pain section: a smooth take-off along a cubic Bézier, heading follows the tangent,
+  // eased speed, gentle bank and scale, then it fades into the hero circle. Paused off-screen and with reduced motion.
+  var flight = document.querySelector('.flight');
+  var plane = flight && flight.querySelector('.plane');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (plane && !reduce && 'requestAnimationFrame' in window) {
+    var P = [[0.02, 0.6], [0.24, 0.56], [0.4, 0.14], [0.7, -0.06]];
+    var FLY = 8200, REST = 1800, visible = false, start = null, raf = 0;
+    var bez = function (t, i) {
+      var u = 1 - t;
+      return u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i];
+    };
+    var dbez = function (t, i) {
+      var u = 1 - t;
+      return 3 * u * u * (P[1][i] - P[0][i]) + 6 * u * t * (P[2][i] - P[1][i]) + 3 * t * t * (P[3][i] - P[2][i]);
+    };
+    var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var smooth = function (a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    var frame = function (now) {
+      if (start === null) start = now;
+      var e = (now - start) % (FLY + REST);
+      var w = flight.clientWidth, h = flight.clientHeight, pw = plane.clientWidth;
+      if (e < FLY) {
+        var t = ease(e / FLY);
+        var x = bez(t, 0) * w, y = bez(t, 1) * h;
+        var angle = Math.atan2(dbez(t, 1) * h, dbez(t, 0) * w) * 180 / Math.PI + 90;
+        var scale = 0.78 + 0.32 * Math.sin(Math.PI * Math.min(1, t * 1.25)) - 0.35 * smooth(0.7, 1, t);
+        var bank = Math.sin(t * Math.PI * 2) * 6;
+        plane.style.opacity = String(0.9 * smooth(0, 0.07, t) * (1 - smooth(0.7, 0.97, t)));
+        plane.style.transform = 'translate3d(' + (x - pw / 2).toFixed(1) + 'px,' + (y - pw / 2).toFixed(1) + 'px,0) rotate(' +
+          (angle + bank).toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
+      } else {
+        plane.style.opacity = '0';
+      }
+      raf = visible ? requestAnimationFrame(frame) : 0;
+    };
+    var section = flight.parentElement;
+    new IntersectionObserver(function (entries) {
+      visible = entries[0].isIntersecting;
+      if (visible && !raf) raf = requestAnimationFrame(frame);
+    }, { threshold: 0.05 }).observe(section);
+  }
+
   var year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
 })();
