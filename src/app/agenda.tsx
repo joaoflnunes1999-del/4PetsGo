@@ -1,0 +1,164 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { MonthCalendar, type DayMark } from '@/components/calendar/MonthCalendar';
+import { Button, Card, Icon, Screen, Text } from '@/components/ui';
+import { addHolidayRange, selectDay, shiftMonth, toggleHoliday, type DayIso, type Range } from '@/features/calendar/calendar';
+import { gridColumns } from '@/features/layout/breakpoints';
+import { bookedDaysBySitter } from '@/features/sitters/availability';
+import { formatDay, toIsoDay } from '@/lib/dates';
+import { useBreakpoint } from '@/lib/useBreakpoint';
+import { useAppStore } from '@/store/useAppStore';
+import { colors, radius, spacing } from '@/theme';
+
+const MONTHS_AHEAD = 6;
+
+/**
+ * Pet Sitter agenda (founder's request, 01/12/2026): missions appear on their days (from the server and this
+ * device), and the Pet Sitter marks holidays (a day, or a whole period). Holidays are saved on the profile
+ * (`unavailable_dates`): the Pet Sitter disappears from searches on those dates, and an Owner's booking calendar
+ * cannot pick them (the same days are struck through there).
+ */
+export default function AgendaScreen() {
+  const mySitter = useAppStore((s) => s.mySitter);
+  const requests = useAppStore((s) => s.requests);
+  const remoteBooked = useAppStore((s) => s.remoteBooked);
+  const [periodMode, setPeriodMode] = useState(false);
+  const [period, setPeriod] = useState<Range>();
+  const columns = Math.min(2, gridColumns(useBreakpoint()));
+
+  if (!mySitter) {
+    return (
+      <Screen back title="Mon agenda">
+        <Text variant="body" color="textMuted">
+          L’agenda est réservé aux Pet Sitters.
+        </Text>
+      </Screen>
+    );
+  }
+
+  const today = toIsoDay(new Date());
+  const holidays = mySitter.unavailableDates;
+  const missionDays = new Set(bookedDaysBySitter(requests, remoteBooked)[mySitter.id] ?? []);
+  const marks: Record<DayIso, DayMark> = {};
+  holidays.forEach((d) => (marks[d] = 'holiday'));
+  missionDays.forEach((d) => (marks[d] = 'mission'));
+  const save = (next: DayIso[]) => useAppStore.getState().updateMySitter({ unavailableDates: next.filter((d) => d >= today) });
+
+  const press = (day: DayIso) => {
+    if (day < today) return;
+    if (periodMode) setPeriod((r) => selectDay(r, day, { blocked: missionDays }));
+    else save(toggleHoliday(holidays, day, missionDays));
+  };
+  const upcomingHolidays = holidays.filter((d) => d >= today).length;
+  const upcomingMissions = [...missionDays].filter((d) => d >= today).length;
+  const start = { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) };
+  const months = Array.from({ length: MONTHS_AHEAD }, (_, i) => shiftMonth(start.year, start.month, i));
+
+  return (
+    <Screen
+      back
+      title="Mon agenda"
+      wide
+      footer={
+        periodMode ? (
+          <View style={styles.footerRow}>
+            <Button
+              label="Annuler"
+              variant="secondary"
+              onPress={() => {
+                setPeriodMode(false);
+                setPeriod(undefined);
+              }}
+              style={styles.flex}
+            />
+            <Button
+              label={period?.end ? `Vacances du ${formatDay(period.start)} au ${formatDay(period.end)}` : 'Touchez le premier puis le dernier jour'}
+              disabled={!period?.end}
+              onPress={() => {
+                if (!period) return;
+                save(addHolidayRange(holidays, period, missionDays));
+                setPeriodMode(false);
+                setPeriod(undefined);
+              }}
+              style={styles.flex2}
+              testID="agenda-period-save"
+            />
+          </View>
+        ) : undefined
+      }>
+      <Card style={styles.summary}>
+        <View style={styles.legendRow}>
+          <View style={[styles.swatch, styles.swatchMission]}>
+            <Icon name="mci:paw" size={12} color={colors.primary} />
+          </View>
+          <Text variant="callout" style={styles.flex}>
+            Missions
+          </Text>
+          <Text variant="bodyStrong" testID="agenda-missions-count">
+            {upcomingMissions}
+          </Text>
+        </View>
+        <View style={styles.legendRow}>
+          <View style={[styles.swatch, styles.swatchHoliday]} />
+          <Text variant="callout" style={styles.flex}>
+            Vacances
+          </Text>
+          <Text variant="bodyStrong" testID="agenda-holidays-count">
+            {upcomingHolidays}
+          </Text>
+        </View>
+        <Text variant="caption" color="textMuted">
+          Touchez un jour pour le marquer en vacances (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches
+          et aucun Owner ne peut les réserver. Les jours de mission sont bloqués automatiquement.
+        </Text>
+        {!periodMode ? (
+          <Button label="Bloquer une période" variant="secondary" icon="calendar" onPress={() => setPeriodMode(true)} testID="agenda-period" />
+        ) : null}
+      </Card>
+
+      <View style={[styles.months, columns > 1 ? styles.monthsGrid : null]}>
+        {months.map((m) => (
+          <View key={`${m.year}-${m.month}`} style={[styles.monthCard, columns > 1 ? styles.monthHalf : null]}>
+            <MonthCalendar
+              year={m.year}
+              month={m.month}
+              min={today}
+              marks={marks}
+              range={periodMode ? period : undefined}
+              blocked={periodMode ? missionDays : undefined}
+              onPressDay={press}
+              testIDPrefix="agenda-day"
+            />
+          </View>
+        ))}
+      </View>
+      {holidays.length ? (
+        <Button
+          label="Libérer tous mes jours de vacances"
+          variant="ghost"
+          onPress={() => save([])}
+          testID="agenda-clear"
+        />
+      ) : null}
+      <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
+    </Screen>
+  );
+}
+
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  flex2: { flex: 2 },
+  footerRow: { flexDirection: 'row', gap: spacing.sm },
+  summary: { gap: spacing.sm },
+  legendRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  swatch: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
+  swatchMission: { backgroundColor: colors.brandSurface },
+  swatchHoliday: { backgroundColor: colors.surfaceMuted, borderWidth: 1.5, borderColor: colors.textSubtle, borderStyle: 'dashed' },
+  months: { gap: spacing.lg },
+  monthsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  monthCard: { padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
+  monthHalf: { width: '48.5%' },
+});

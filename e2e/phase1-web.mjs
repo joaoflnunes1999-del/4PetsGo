@@ -35,6 +35,23 @@ const step = async (name, fn) => {
   }
 };
 
+const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const inDays = (k) => {
+  const d = new Date();
+  d.setDate(d.getDate() + k);
+  return iso(d);
+};
+/** Opens a date field's calendar and picks a stay (first then last day), turning months as needed. */
+async function pickRange(fieldId, start, end) {
+  await id(fieldId).click();
+  for (const day of [start, end]) {
+    for (let i = 0; i < 14 && !(await id(`calendar-day-${day}`).count()); i++) await id('calendar-next').click();
+    await id(`calendar-day-${day}`).click();
+  }
+  await id('calendar-apply').click();
+  await id('calendar-apply').waitFor({ state: 'detached' });
+}
+
 try {
   await page.goto(BASE);
   await step('showcase pages before sign-in (motion scenes)', async () => {
@@ -261,7 +278,9 @@ try {
     await shot('map-card');
     await id('search-view-list').click();
     await page.getByText(/Pet Sitters? disponibles? près de Paris/).waitFor();
-    for (let i = 0; i < 4; i++) await page.getByRole('button', { name: 'Augmenter Nombre de jours' }).click(); // 7-day stay
+    // 7-day stay picked in the calendar (icon + mini calendar, like Booking / Airbnb).
+    await pickRange('search-date-field', inDays(1), inDays(7));
+    await id('search-date-field-value').getByText(/→/).waitFor();
     await id('sitter-card-sitter-ines').waitFor();
     // Camille & Léa do not accept large dogs → filtered out.
     if (await id('sitter-card-sitter-camille').count()) throw new Error('Camille should be filtered out');
@@ -299,18 +318,15 @@ try {
     await id('send-request').click();
     await page.getByText('Pet Sitters contactés').waitFor();
     // The dates stay editable in the request: a range over Christmas drops Marc (unavailable 24–26 Dec).
-    const originalDates = await id('request-dates').innerText();
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1); // search default start date
-    const originalDay = `request-date-${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`;
-    if (await id('request-date-2026-12-22').count()) {
-      await id('request-date-2026-12-22').click();
+    const originalDates = await id('request-date-field-value').innerText();
+    if ('2026-12-22' > inDays(1)) {
+      await pickRange('request-date-field', '2026-12-22', '2026-12-28');
       await id('request-busy-sitter-marc').waitFor();
       await id('request-send').getByText('Envoyer à 1 Pet Sitter').waitFor();
       await shot('request-dates-edited');
-      await id(originalDay).click();
+      await pickRange('request-date-field', inDays(1), inDays(7));
       await id('request-busy-sitter-marc').waitFor({ state: 'detached' });
-      if ((await id('request-dates').innerText()) !== originalDates) throw new Error('dates should be restored');
+      if ((await id('request-date-field-value').innerText()) !== originalDates) throw new Error('dates should be restored');
     }
     await id('request-proposal').fill('10');
     await id('request-floor').getByText(/^Prix minimum : /).waitFor();
@@ -527,11 +543,19 @@ try {
     await id('sitter-request').click();
     await page.getByText('Pet Sitters contactés').waitFor();
     await page.getByText('Pistache', { exact: true }).filter({ visible: true }).first().waitFor(); // no search visited since reload: the first pet is chosen
-    await id('request-send').getByText('Envoyer à 1 Pet Sitter').waitFor();
-    if (await id('request-date-2026-12-22').count()) {
-      await id('request-date-2026-12-22').click();
-      await id('request-dates').getByText(/22 déc/).waitFor();
+    // Inès already has a locked mission from the start of this run: those days are struck through in the
+    // calendar (in step with her agenda), so the Owner picks free dates.
+    await id('request-date-field').click();
+    for (let i = 0; i < 14 && !(await id(`calendar-day-${inDays(2)}`).count()); i++) await id('calendar-next').click();
+    if (!(await id(`calendar-day-${inDays(2)}`).isDisabled())) throw new Error('a mission day must be blocked in the calendar');
+    await shot('request-calendar-blocked');
+    for (const day of [inDays(20), inDays(22)]) {
+      for (let i = 0; i < 14 && !(await id(`calendar-day-${day}`).count()); i++) await id('calendar-next').click();
+      await id(`calendar-day-${day}`).click();
     }
+    await id('calendar-apply').click();
+    await id('calendar-apply').waitFor({ state: 'detached' });
+    await id('request-send').getByText('Envoyer à 1 Pet Sitter').waitFor();
     await shot('request-from-profile');
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await page.getByRole('button', { name: 'Retour' }).first().click();
@@ -686,6 +710,22 @@ try {
     await page.getByText(/Commission la plus basse : 1\s%/).waitFor();
     await page.waitForTimeout(700); // let the sheet finish sliding in
     await shot('levels-info');
+  });
+  await step('sitter agenda: holidays hide the sitter on those days', async () => {
+    await page.keyboard.press('Escape');
+    await page.getByRole('tab', { name: /Demandes/ }).click();
+    await id('missions-agenda').click();
+    await id('agenda-holidays-count').getByText('0').waitFor();
+    await id(`agenda-day-${inDays(10)}`).click();
+    await id('agenda-holidays-count').getByText('1').waitFor();
+    await id('agenda-period').click();
+    await id(`agenda-day-${inDays(12)}`).click();
+    await id(`agenda-day-${inDays(14)}`).click();
+    await id('agenda-period-save').click();
+    await id('agenda-holidays-count').getByText('4').waitFor();
+    await shot('sitter-agenda');
+    await id(`agenda-day-${inDays(10)}`).click(); // a tap frees a holiday
+    await id('agenda-holidays-count').getByText('3').waitFor();
   });
 } finally {
   const relevant = errors.filter((e) => !/favicon|DevTools/.test(e));

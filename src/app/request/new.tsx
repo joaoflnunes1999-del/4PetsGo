@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
@@ -8,8 +8,8 @@ import { Button, Card, Chip, EmptyState, Icon, Input, Screen, Stepper, Text } fr
 import { floorFor, sitterListedPrice, travelFee } from '@/features/booking/requestPricing';
 import { SERVICE_LABELS, currencyFor, formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
-import { datesCovered, isAvailableOn } from '@/features/sitters/ranking';
-import { formatDay, formatRange, nextDays } from '@/lib/dates';
+import { busyDays, datesCovered, isAvailableOn } from '@/features/sitters/ranking';
+import { DateField } from '@/components/calendar/DateField';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { spacing } from '@/theme';
@@ -38,7 +38,8 @@ export default function NewRequest() {
   const dates = datesCovered(startDate, service === 'dogWalking' ? 1 : days);
   const sitters = chosen.filter((s) => isAvailableOn(s, dates));
   const busy = chosen.filter((s) => !isAvailableOn(s, dates));
-  const days30 = nextDays(30);
+  // Days no chosen Pet Sitter can take (one sitter: exactly their agenda).
+  const blockedDays = new Set(chosen.length ? [...busyDays(chosen[0])].filter((d) => chosen.every((s) => busyDays(s).has(d))) : []);
   if (!owner || chosen.length === 0) {
     return (
       <Screen back>
@@ -114,28 +115,18 @@ export default function NewRequest() {
           <Icon name="briefcase" size={18} color="primary" />
           <Text variant="bodyStrong">{SERVICE_LABELS[service]}</Text>
         </View>
-        <View style={styles.row}>
-          <Icon name="calendar" size={18} color="primary" />
-          <Text variant="body" testID="request-dates">
-            {formatRange(startDate, service === 'dogWalking' ? 1 : days)}
-            {service === 'dogWalking' ? ` · ${days} promenade${days > 1 ? 's' : ''}` : ` · ${days} jour${days > 1 ? 's' : ''}`}
-          </Text>
-        </View>
-        <Text variant="label" color="textMuted">
-          À partir du
-        </Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dateRow}>
-          {days30.map((d) => (
-            <Chip key={d} label={formatDay(d)} selected={d === startDate} onPress={() => editRequest({ startDate: d })} testID={`request-date-${d}`} />
-          ))}
-        </ScrollView>
-        <Stepper
-          label={service === 'dogWalking' ? 'Nombre de promenades' : 'Nombre de jours'}
-          value={days}
-          onChange={(v) => editRequest({ days: v })}
-          min={1}
-          max={30}
+        {/* Calendar in step with the chosen Pet Sitter's agenda: their holidays and missions cannot be picked. */}
+        <DateField
+          startDate={startDate}
+          days={days}
+          single={service === 'dogWalking'}
+          blocked={blockedDays}
+          onChange={(d, n) => editRequest(service === 'dogWalking' ? { startDate: d } : { startDate: d, days: n })}
+          testID="request-date-field"
         />
+        {service === 'dogWalking' ? (
+          <Stepper label="Nombre de promenades" value={days} onChange={(v) => editRequest({ days: v })} min={1} max={30} />
+        ) : null}
         {eligiblePets.length > 1 ? (
           <>
             <Text variant="label" color="textMuted">
@@ -229,7 +220,6 @@ const styles = StyleSheet.create({
   pets: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.xs },
   sitterRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
-  dateRow: { gap: spacing.sm },
   busy: { opacity: 0.6 },
   right: { alignItems: 'flex-end' },
 });

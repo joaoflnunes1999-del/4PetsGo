@@ -23,9 +23,13 @@ export const NEW_SITTER_BOOST_MISSIONS = 2;
 
 const WEIGHTS = { proximity: 0.55, rating: 0.25, paw: 0.08, boost: 0.1 } as const;
 
-/** True when the sitter has blocked none of these days. */
-export const isAvailableOn = (s: Pick<SitterProfile, 'unavailableDates'>, dates: string[]): boolean =>
-  !dates.some((day) => s.unavailableDates.includes(day));
+/** True when none of these days is a holiday of the sitter or already taken by a mission. */
+export const isAvailableOn = (s: Pick<SitterProfile, 'unavailableDates' | 'bookedDates'>, dates: string[]): boolean =>
+  !dates.some((day) => s.unavailableDates.includes(day) || !!s.bookedDates?.includes(day));
+
+/** Every day the sitter cannot take (holidays + missions): the days blocked in the booking calendar. */
+export const busyDays = (s: Pick<SitterProfile, 'unavailableDates' | 'bookedDates'>): Set<string> =>
+  new Set([...s.unavailableDates, ...(s.bookedDates ?? [])]);
 
 export function isEligible(s: SitterProfile, c: SearchCriteria, d: number): boolean {
   if (!s.services.some((x) => x.type === c.service)) return false;

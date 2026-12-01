@@ -9,7 +9,7 @@
  */
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
 import { planSync, settledHashes } from '@/features/sync/plan';
-import { currentUser, fetchAccount, fetchSitters, refreshPhotoUrls, runOp, type RemoteAccount } from '@/lib/remote';
+import { currentUser, fetchAccount, fetchBookedDays, fetchSitters, refreshPhotoUrls, runOp, type RemoteAccount } from '@/lib/remote';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 import { useAppStore } from './useAppStore';
@@ -94,7 +94,17 @@ function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
 
 async function loadSitters(uid: string) {
   const rows = await fetchSitters();
-  useAppStore.getState().setRemoteSitters(rows.filter((r) => r.profile.id !== uid).map((r) => sitterFromRows(r.profile, r.sitter, r.services, r.avatarUrl)));
+  const others = rows.filter((r) => r.profile.id !== uid);
+  // Mission days of every sitter (and of this member when they are a sitter: their agenda shows them).
+  const booked = await fetchBookedDays([...others.map((r) => r.profile.id), uid]);
+  useAppStore.getState().setRemoteSitters(others.map((r) => sitterFromRows(r.profile, r.sitter, r.services, r.avatarUrl)), booked);
+}
+
+/** Fresh sitters and mission days (search, sitter profile, agenda), when the app is signed in. */
+export function refreshSitters(): Promise<void> {
+  const uid = useAppStore.getState().sync?.uid;
+  if (!isSupabaseConfigured || !uid) return Promise.resolve();
+  return enqueue(() => loadSitters(uid));
 }
 
 async function reconcile(): Promise<void> {

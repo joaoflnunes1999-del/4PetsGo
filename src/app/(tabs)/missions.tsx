@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Badge, Button, Card, EmptyState, Icon, Screen, Text } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, Icon, IconButton, Screen, Text } from '@/components/ui';
 import { REQUEST_BADGE } from '@/features/booking/labels';
 import { agreedOffer, currentOffer, turnOf } from '@/features/booking/negotiation';
 import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
@@ -23,7 +23,12 @@ export default function MissionsTab() {
   const visible = isSitter ? requests.filter((r) => r.threads.some((t) => t.sitterId === mySitter?.id)) : requests;
 
   return (
-    <Screen hero={{ title: isSitter ? 'Demandes' : 'Missions' }}>
+    <Screen
+      hero={{
+        title: isSitter ? 'Demandes' : 'Missions',
+        // Pet Sitter: the agenda (missions and holidays) is one tap away from the requests.
+        right: isSitter ? <IconButton icon="calendar" accessibilityLabel="Mon agenda" onPress={() => router.push('/agenda')} testID="missions-agenda" /> : undefined,
+      }}>
       {visible.length === 0 ? (
         isSitter ? (
           <EmptyState

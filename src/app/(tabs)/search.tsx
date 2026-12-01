@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { DateField } from '@/components/calendar/DateField';
 import { LocationSheet } from '@/components/map/LocationSheet';
 import { SitterMap } from '@/components/map/SitterMap';
 import { SitterMapCard } from '@/components/map/SitterMapCard';
@@ -25,7 +26,6 @@ import {
 } from '@/features/sitters/mapFilters';
 import { areaChanged } from '@/features/location/map';
 import { datesCovered, rankSitters } from '@/features/sitters/ranking';
-import { formatDay, nextDays } from '@/lib/dates';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateWithGps } from '@/lib/ownerLocation';
 import { useBreakpoint } from '@/lib/useBreakpoint';
@@ -73,7 +73,6 @@ export default function SearchTab() {
   const [gpsError, setGpsError] = useState<string>();
   // Bumped whenever the owner sets a position, so the map recentres even on the same address.
   const [mapEpoch, setMapEpoch] = useState(0);
-  const days30 = nextDays(30);
 
   const eligiblePets = pets.filter((p) => service !== 'dogWalking' || p.species === 'dog');
   const chosenIds = petIds.filter((id) => eligiblePets.some((p) => p.id === id));
@@ -166,23 +165,16 @@ export default function SearchTab() {
           </Text>
         ) : null}
       </View>
-      <View style={styles.block}>
-        <Text variant="label" color="textMuted">
-          À partir du
-        </Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dateRow}>
-          {days30.map((d) => (
-            <Chip key={d} label={formatDay(d)} selected={d === startDate} onPress={() => set({ startDate: d })} />
-          ))}
-        </ScrollView>
-      </View>
-      <Stepper
-        label={service === 'dogWalking' ? 'Nombre de promenades' : 'Nombre de jours'}
-        value={days}
-        onChange={(v) => set({ days: v })}
-        min={1}
-        max={30}
+      <DateField
+        startDate={startDate}
+        days={days}
+        single={service === 'dogWalking'}
+        onChange={(d, n) => set(service === 'dogWalking' ? { startDate: d } : { startDate: d, days: n })}
+        testID="search-date-field"
       />
+      {service === 'dogWalking' ? (
+        <Stepper label="Nombre de promenades" value={days} onChange={(v) => set({ days: v })} min={1} max={30} />
+      ) : null}
     </>
   );
 
@@ -552,7 +544,6 @@ const styles = StyleSheet.create({
   block: { gap: spacing.sm },
   serviceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  dateRow: { flexDirection: 'row', gap: spacing.sm },
   resultsTitle: { marginTop: spacing.md },
   viewToggle: {
     flexDirection: 'row',

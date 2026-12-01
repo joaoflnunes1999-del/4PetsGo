@@ -189,6 +189,16 @@ export async function fetchSitters(): Promise<RemoteSitter[]> {
     });
 }
 
+/** Days already taken by missions, per Pet Sitter (only the days: public.sitter_booked_days). */
+export async function fetchBookedDays(sitterIds: string[]): Promise<Record<string, string[]>> {
+  if (!sitterIds.length) return {};
+  const { data, error } = await supabase!.rpc('sitter_booked_days', { p_sitter_ids: sitterIds });
+  fail(error, 'booked days');
+  const out: Record<string, string[]> = {};
+  ((data ?? []) as { sitter_id: string; day: string }[]).forEach((r) => (out[r.sitter_id] ??= []).push(r.day));
+  return out;
+}
+
 /**
  * "Supprimer mon compte et mes données": photos and avatar leave Storage, then the profile (the database cascades
  * to pets, photos, sitter profile and personal details). The sign-in itself (auth.users) is removed by the

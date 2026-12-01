@@ -6,6 +6,30 @@ import type { Dictionary } from './translate';
  * Member-written content (sitter presentations, reviews), first names and cities are not translated.
  */
 export const PT: Dictionary = {
+  Date: 'Data',
+  Dates: 'Datas',
+  'Choisir les dates': 'Escolher as datas',
+  'Choisissez la date': 'Escolha a data',
+  'Choisissez vos dates': 'Escolha as suas datas',
+  'Mois précédent': 'Mês anterior',
+  'Mois suivant': 'Mês seguinte',
+  'Touchez le jour de la promenade.': 'Toque no dia do passeio.',
+  'Touchez le premier jour, puis le dernier.': 'Toque no primeiro dia e depois no último.',
+  '{0} → {1}': '{0} → {1}',
+  'Jours où le Pet Sitter n’est pas disponible': 'Dias em que o Pet Sitter não está disponível',
+  Effacer: 'Limpar',
+  Valider: 'Confirmar',
+  'Valider · {0} jour{1}': 'Confirmar · {0} dia{1?s:}',
+  '{0} jour{1}': '{0} dia{1?s:}',
+  'Mon agenda': 'A minha agenda',
+  'L’agenda est réservé aux Pet Sitters.': 'A agenda é reservada aos Pet Sitters.',
+  'Vacances du {0} au {1}': 'Férias de {0} a {1}',
+  'Touchez le premier puis le dernier jour': 'Toque no primeiro e depois no último dia',
+  Vacances: 'Férias',
+  'Touchez un jour pour le marquer en vacances (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Les jours de mission sont bloqués automatiquement.':
+    'Toque num dia para o marcar como férias (ou o libertar). Nesses dias não aparece nas pesquisas e nenhum Owner os pode reservar. Os dias de missão ficam bloqueados automaticamente.',
+  'Bloquer une période': 'Bloquear um período',
+  'Libérer tous mes jours de vacances': 'Libertar todos os meus dias de férias',
   'Service momentanément indisponible': 'Serviço temporariamente indisponível',
   'Cette fonction ne répond pas pour le moment. Vos informations sont bien enregistrées : réessayez dans quelques instants.':
     'Esta função não está a responder de momento. As suas informações estão guardadas: tente novamente dentro de instantes.',

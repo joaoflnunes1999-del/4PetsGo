@@ -9,10 +9,10 @@ import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
 
-type Props = { visible: boolean; onClose: () => void; title?: string; children: ReactNode };
+type Props = { visible: boolean; onClose: () => void; title?: string; children: ReactNode; /** Web dialog wide enough for two calendar months. */ wide?: boolean };
 
 /** Bottom sheet built on Modal (works on iOS and web, unlike Alert with buttons). */
-export function Sheet({ visible, onClose, title, children }: Props) {
+export function Sheet({ visible, onClose, title, children, wide }: Props) {
   const insets = useSafeAreaInsets();
   // Web app on a tablet or computer: a centred dialog (Esc or a click outside closes it) instead of a bottom sheet.
   const dialog = useIsWide();
@@ -20,7 +20,7 @@ export function Sheet({ visible, onClose, title, children }: Props) {
     <Modal visible={visible} transparent animationType={dialog ? 'fade' : 'slide'} onRequestClose={onClose}>
       <Tappable style={() => (dialog ? [StyleSheet.absoluteFill, styles.backdrop] : styles.backdrop)} onPress={onClose} accessibilityLabel="Fermer" />
       {dialog ? <View style={styles.dialogSpacer} pointerEvents="none" /> : null}
-      <View style={[styles.sheet, dialog ? styles.dialog : { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
+      <View style={[styles.sheet, dialog ? [styles.dialog, wide ? styles.dialogWide : null] : { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
         {dialog ? null : <View style={styles.handle} />}
         {title ? (
           <Text variant="title" align="center" style={styles.title}>
@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
     paddingHorizontal: spacing.xl,
   },
+  dialogWide: { maxWidth: 760 },
   dialogSpacer: { flex: 1 },
   scroll: { flexGrow: 0 },
   content: { gap: spacing.md },

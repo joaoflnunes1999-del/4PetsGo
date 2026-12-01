@@ -29,6 +29,7 @@ import { firstNightReward } from '@/features/levels/levels';
 import { reviewRating } from '@/features/reviews/criteria';
 import type { DirectChat, PeerKind } from '@/features/messages/inbox';
 import { CITIES, getCity } from '@/features/sitters/cities';
+import { bookedDaysBySitter, withBookings } from '@/features/sitters/availability';
 import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
 import { DEMO_MODE } from '@/config/demo';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -75,6 +76,8 @@ type State = {
   sync?: { uid: string; hashes: Record<string, string>; remoteIds: Record<string, string> };
   /** Pet Sitters registered on 4PetsGo (Supabase), shown in search instead of the demo sitters. */
   remoteSitters: SitterProfile[];
+  /** Days taken by missions on the server, per registered Pet Sitter (sitter_booked_days). */
+  remoteBooked: Record<string, string[]>;
 };
 
 type Actions = {
@@ -141,7 +144,7 @@ type Actions = {
   setSync: (sync: State['sync']) => void;
   /** Replaces this device's profile, pets and photos with the account found on the server. */
   loadAccount: (account: Pick<State, 'role' | 'owner' | 'mySitter' | 'personal' | 'pets' | 'photos' | 'sync'>) => void;
-  setRemoteSitters: (sitters: SitterProfile[]) => void;
+  setRemoteSitters: (sitters: SitterProfile[], booked?: Record<string, string[]>) => void;
   /** Signed photo URLs last a week: new ones at each start. */
   refreshPhotoUris: (byPath: Record<string, string>) => void;
   /** Sign-out: this device forgets the account (language and showcase pages stay). */
@@ -155,7 +158,7 @@ export const takenHandles = (s: Pick<State, 'owner' | 'mySitter'>) =>
 /** Chat clock (real time, shifted by the dev-only demo offset). */
 const chatNow = (chat: MissionChat) => new Date(Date.now() + (chat.demoOffsetHours ?? 0) * 3600_000).toISOString();
 
-const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [], directChats: {}, remoteSitters: [] };
+const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [], directChats: {}, remoteSitters: [], remoteBooked: {} };
 
 const toMessage = (e: unknown) =>
   e instanceof NegotiationError ? NEGOTIATION_ERROR_MESSAGES[e.code] : 'Une erreur inattendue est survenue.';
@@ -510,7 +513,7 @@ export const useAppStore = create<State & Actions>()(
 
       setSync: (sync) => set({ sync }),
       loadAccount: (account) => set({ ...account, requests: [], chats: {}, directChats: {}, authPending: undefined }),
-      setRemoteSitters: (remoteSitters) => set({ remoteSitters }),
+      setRemoteSitters: (remoteSitters, booked) => set((s) => ({ remoteSitters, remoteBooked: booked ?? s.remoteBooked })),
       refreshPhotoUris: (byPath) =>
         set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
       forgetAccount: () =>
@@ -547,7 +550,9 @@ export const useAppStore = create<State & Actions>()(
 export function allSitters(mySitter?: SitterProfile, remote: SitterProfile[] = useAppStore.getState().remoteSitters): SitterProfile[] {
   const base = SHOW_DEMO_SITTERS ? [...DEMO_SITTERS, ...remote] : remote;
   const others = mySitter ? base.filter((s) => s.id !== mySitter.id) : base;
-  return mySitter ? [...others, mySitter] : others;
+  const { requests, remoteBooked } = useAppStore.getState();
+  // Mission days (server + this device's locked requests): a sitter busy on the chosen dates is not shown.
+  return withBookings(mySitter ? [...others, mySitter] : others, bookedDaysBySitter(requests, remoteBooked));
 }
 
 export function findSitter(id: string, mySitter?: SitterProfile): SitterProfile | undefined {

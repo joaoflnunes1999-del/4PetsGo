@@ -157,6 +157,7 @@ export default function ProfileTab() {
             </Tappable>
           </Card>
           <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={levelProgress(mySitter.pawPoints).level.id} />
+          <Button label="Mon agenda" icon="calendar" onPress={() => router.push('/agenda')} testID="profile-agenda" />
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
         </>
       ) : null}

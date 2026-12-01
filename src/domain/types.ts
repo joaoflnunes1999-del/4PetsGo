@@ -126,8 +126,10 @@ export type SitterProfile = {
   rating?: number; // 0–5
   reviewCount: number;
   identityVerified: boolean;
-  /** ISO dates the sitter is NOT available. */
+  /** ISO dates the sitter is NOT available (holidays, set in their agenda). */
   unavailableDates: string[];
+  /** ISO dates already taken by a locked or confirmed mission (from the server, or this device's requests). */
+  bookedDates?: string[];
   joinedAt: string;
 };
 
