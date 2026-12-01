@@ -58,6 +58,11 @@ type State = {
   introSeen?: boolean;
   /** Private personal details from the sign-up (never the password). */
   personal?: PersonalDetails;
+  /**
+   * Account created with e-mail + password, waiting for the address to be confirmed (Supabase refuses to sign in
+   * before). `next` is where the member goes once confirmed. Only set when a Supabase project is configured.
+   */
+  authPending?: { email: string; next: string };
 };
 
 type Actions = {
@@ -73,6 +78,7 @@ type Actions = {
   clearOwnerLocation: () => void;
   setLanguage: (language: 'fr' | 'pt') => void;
   markIntroSeen: () => void;
+  setAuthPending: (pending: { email: string; next: string } | undefined) => void;
   /** Settings: country (and so currency and minimum prices). A position in the other country is cleared. */
   setOwnerCountry: (country: 'FR' | 'CH') => void;
   /** Profile pencil: first name and profile photo. */
@@ -169,6 +175,7 @@ export const useAppStore = create<State & Actions>()(
       setOwnerLocation: (location, cityId) => set((s) => (s.owner ? { owner: { ...s.owner, location, cityId } } : s)),
       setLanguage: (language) => set({ language }),
       markIntroSeen: () => set({ introSeen: true }),
+      setAuthPending: (authPending) => set({ authPending }),
       clearOwnerLocation: () => set((s) => (s.owner ? { owner: { ...s.owner, location: undefined } } : s)),
       setOwnerCountry: (country) =>
         set((s) => {
@@ -477,7 +484,7 @@ export const useAppStore = create<State & Actions>()(
         Object.values(get().directChats).forEach((c) => c.messages.forEach((m) => m.file && deletePhotoFile(m.file.uri)));
         const ownerPhoto = get().owner?.photoUri;
         if (ownerPhoto) deletePhotoFile(ownerPhoto);
-        set({ ...initial, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, introSeen: false });
+        set({ ...initial, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, introSeen: false });
       },
     }),
     {

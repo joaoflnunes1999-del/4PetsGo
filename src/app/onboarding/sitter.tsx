@@ -9,7 +9,7 @@ import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { ActionSheet, Button, Card, Chip, Icon, Input, Stepper, Tappable, Text } from '@/components/ui';
 import { ageOn, birthDateError, DIAL_CODES, dialFor, formatBirthInput, handleStatus, parseBirthDate, passwordError, seededRandom, toE164 } from '@/features/account/signup';
 import { uniqueHandle } from '@/features/owners/handle';
-import { isValidEmail, signUpWithPassword } from '@/lib/supabase';
+import { isSupabaseConfigured, isValidEmail, signUpWithPassword } from '@/lib/supabase';
 import { persistPhoto } from '@/store/photoStorage';
 import type { HomeDetails, ServiceType, SitterProfile, SitterService, SizeCategory, Species } from '@/domain/types';
 import { MIN_DAILY_PRICE } from '@/features/pricing/config';
@@ -194,7 +194,11 @@ export default function SitterOnboarding() {
     };
     complete(profile, { lastName: lastName.trim(), email: email.trim().toLowerCase(), birthDate: birthIso!, phone: phoneE164! });
     setSubmitting(false);
-    router.replace('/missions');
+    if (isSupabaseConfigured) {
+      // The account stays locked until the address is confirmed (founder's decision, 01/12/2026).
+      useAppStore.getState().setAuthPending({ email: email.trim().toLowerCase(), next: '/missions' });
+      router.replace('/auth/check-email');
+    } else router.replace('/missions');
   };
 
   return (

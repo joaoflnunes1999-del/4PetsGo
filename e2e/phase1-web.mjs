@@ -70,12 +70,20 @@ try {
     await id('welcome-language').click();
     await id('welcome-language-fr').click();
     await page.getByText('Continuer avec un e-mail').waitFor();
-    // Quick sign-in right on the entry screen: e-mail then 6-digit code, no separate screen.
+    // Sign-in right on the entry screen: Google, or e-mail + password (founder's decision, 01/12/2026).
+    await id('welcome-google').waitFor();
     await id('welcome-email').click();
     await id('signin-email').fill('julie@exemple.fr');
-    await id('signin-send').click();
-    await id('signin-error').waitFor(); // no Supabase project yet in local dev: clear message, no dead end
+    if (!(await id('signin-submit').isDisabled())) throw new Error('sign-in needs a password');
+    await id('signin-password').fill('chien2026');
+    await id('signin-submit').click();
+    await id('signin-error').waitFor(); // no Supabase project in the local demo: clear message, no dead end
     await shot('sign-in');
+    await id('signin-forgot').click();
+    await id('forgot-email').waitFor();
+    await shot('forgot-password');
+    await id('welcome-back').click();
+    await id('signin-email').waitFor();
     await id('welcome-back').click();
     await id('welcome-start').waitFor();
     await id('welcome-start').click();
@@ -83,6 +91,12 @@ try {
   await step('owner onboarding', async () => {
     await id('role-owner').click();
     await id('owner-firstname').fill('Julie');
+    // The account: e-mail + password (confirmed by e-mail when a Supabase project is configured).
+    await id('owner-email').fill('julie@exemple.fr');
+    await id('owner-password').fill('chien2026');
+    await id('owner-password-confirm').fill('chien2027');
+    await page.getByText('Les mots de passe ne correspondent pas').waitFor();
+    await id('owner-password-confirm').fill('chien2026');
     // Sign-up asks for the address (or the location permission) instead of a list of cities.
     await id('address-gps').waitFor();
     await id('address-street').fill('12 rue des Lilas');

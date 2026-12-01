@@ -57,14 +57,17 @@ export default function Welcome() {
   const logoHeight = logoWidth * BRAND_LOGO_RATIO;
   // Coming from the showcase pages, the logo starts at the centre of the screen (where they left it) and glides
   // to its place before the rest comes in (founder's request, 03/12/2026).
-  const fromIntro = useLocalSearchParams<{ from?: string }>().from === 'intro';
+  const params = useLocalSearchParams<{ from?: string; signin?: string }>();
+  const fromIntro = params.from === 'intro';
   const [topY, setTopY] = useState<number>();
   const [logoY, setLogoY] = useState<number>();
   const slotKnown = topY !== undefined && logoY !== undefined;
   const centreOffset = slotKnown ? size.height / 2 - (topY + logoY + logoHeight / 2) : 0;
   const arc = w * 1.9;
   const [arcAreaHeight, setArcAreaHeight] = useState(0);
-  const s = useSignIn();
+  // "J'ai confirmé mon adresse" opens the entry screen straight on the e-mail + password sign-in.
+  const s = useSignIn(params.signin === '1' ? 'email' : 'choices');
+  const [showPassword, setShowPassword] = useState(false);
   const ios = Platform.OS === 'ios';
   // On the web, focusing a field scrolls the clipped arc out of place: only open the keyboard by itself on phones.
   const autoFocus = Platform.OS !== 'web';
@@ -230,6 +233,16 @@ export default function Welcome() {
               ) : null}
               <Animated.View style={ios ? second : first}>
                 <Button
+                  label="Continuer avec Google"
+                  icon="mci:google"
+                  variant="secondary"
+                  loading={s.busy === 'google'}
+                  onPress={s.google}
+                  testID="welcome-google"
+                />
+              </Animated.View>
+              <Animated.View style={ios ? third : second}>
+                <Button
                   label="Continuer avec un e-mail"
                   icon="mail"
                   variant={ios ? 'secondary' : 'primary'}
@@ -237,7 +250,7 @@ export default function Welcome() {
                   testID="welcome-email"
                 />
               </Animated.View>
-              <Animated.View style={ios ? third : second}>
+              <Animated.View style={third}>
                 <Tappable accessibilityRole="button" onPress={() => router.push('/onboarding/role')} style={styles.link} testID="welcome-start">
                   <Text variant="callout" color="textMuted">
                     Pas encore de compte ?
@@ -251,11 +264,11 @@ export default function Welcome() {
               <Tappable
                 accessibilityRole="button"
                 accessibilityLabel="Retour"
-                onPress={() => s.go(s.step === 'code' ? 'email' : 'choices')}
+                onPress={() => s.go(s.step === 'email' ? 'choices' : 'email')}
                 style={styles.back}
                 testID="welcome-back">
                 <Icon name="chevron-left" size={20} />
-                <Text variant="callout">{s.step === 'code' ? 'Changer d’adresse e-mail' : 'Autres options'}</Text>
+                <Text variant="callout">{s.step === 'email' ? 'Autres options' : 'Retour à la connexion'}</Text>
               </Tappable>
               {s.step === 'email' ? (
                 <>
@@ -268,30 +281,76 @@ export default function Welcome() {
                     autoComplete="email"
                     autoFocus={autoFocus}
                     placeholder="vous@exemple.fr"
-                    onSubmitEditing={() => s.emailValid && s.send()}
                     testID="signin-email"
                   />
-                  <Button label="Recevoir un code" disabled={!s.emailValid} loading={s.busy} onPress={s.send} testID="signin-send" />
+                  <Input
+                    label="Mot de passe"
+                    value={s.password}
+                    onChangeText={s.setPassword}
+                    secureTextEntry={!showPassword}
+                    autoCapitalize="none"
+                    autoComplete="current-password"
+                    placeholder="Votre mot de passe"
+                    onSubmitEditing={() => s.canSignIn && s.signIn()}
+                    trailing={
+                      <Tappable
+                        accessibilityRole="button"
+                        accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                        onPress={() => setShowPassword(!showPassword)}>
+                        <Icon name={showPassword ? 'eye-off' : 'eye'} size={20} color="textMuted" />
+                      </Tappable>
+                    }
+                    testID="signin-password"
+                  />
+                  <Tappable accessibilityRole="button" onPress={() => s.go('forgot')} style={styles.forgot} testID="signin-forgot">
+                    <Text variant="callout" color="primary">
+                      Mot de passe oublié ?
+                    </Text>
+                  </Tappable>
+                  <Button label="Se connecter" disabled={!s.canSignIn} loading={s.busy === 'email'} onPress={s.signIn} testID="signin-submit" />
+                  {s.unconfirmed ? (
+                    <Button
+                      label="Renvoyer l’e-mail de confirmation"
+                      variant="ghost"
+                      loading={s.busy === 'resend'}
+                      onPress={s.resend}
+                      testID="signin-resend"
+                    />
+                  ) : null}
+                </>
+              ) : s.step === 'forgot' ? (
+                <>
+                  <Text variant="callout">Indiquez votre e-mail : nous vous envoyons un lien pour choisir un nouveau mot de passe.</Text>
+                  <Input
+                    label="Adresse e-mail"
+                    value={s.email}
+                    onChangeText={s.setEmail}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    autoComplete="email"
+                    placeholder="vous@exemple.fr"
+                    testID="forgot-email"
+                  />
+                  <Button label="Recevoir le lien" disabled={!s.emailValid} loading={s.busy === 'forgot'} onPress={s.forgot} testID="forgot-send" />
                 </>
               ) : (
                 <>
-                  <Text variant="callout">
-                    Un code à 6 chiffres a été envoyé à <Text variant="bodyStrong">{s.email.trim()}</Text>.
+                  <View style={styles.sent}>
+                    <Icon name="mail" size={28} color="primary" />
+                  </View>
+                  <Text variant="callout" align="center" testID="forgot-sent">
+                    Si un compte existe pour <Text variant="bodyStrong" raw>{s.email.trim()}</Text>, un e-mail vient de lui être envoyé. Ouvrez le lien pour choisir un nouveau mot de passe.
                   </Text>
-                  <Input
-                    value={s.code}
-                    onChangeText={s.setCode}
-                    keyboardType="number-pad"
-                    maxLength={6}
-                    autoFocus={autoFocus}
-                    placeholder="000000"
-                    testID="signin-code"
-                  />
-                  <Button label="Se connecter" disabled={s.code.trim().length !== 6} loading={s.busy} onPress={s.verify} testID="signin-verify" />
+                  <Button label="Retour à la connexion" variant="secondary" onPress={() => s.go('email')} />
                 </>
               )}
             </>
           )}
+          {s.info ? (
+            <Text variant="caption" color="success" align="center" testID="signin-info">
+              {s.info}
+            </Text>
+          ) : null}
           {s.error ? (
             <Text variant="caption" color="danger" align="center" testID="signin-error">
               {s.error}
@@ -331,6 +390,8 @@ const styles = StyleSheet.create({
   arc: { position: 'absolute', top: 0, overflow: 'hidden' },
   actions: { alignSelf: 'center', gap: spacing.md },
   apple: { height: 52, width: '100%' },
+  forgot: { alignSelf: 'flex-end', paddingVertical: spacing.xxs },
+  sent: { alignSelf: 'center', width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
   link: {
     alignSelf: 'center',
     alignItems: 'center',

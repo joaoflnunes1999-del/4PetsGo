@@ -1,8 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
+import { Platform } from 'react-native';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { CLIENT_LIMITS, createLimiter, RateLimitError, requestKind } from '@/features/security/rateLimiter';
-import { cleanEmail, cleanText, digitsOnly } from '@/features/security/sanitize';
+import { cleanEmail, cleanText } from '@/features/security/sanitize';
 
 /**
  * Supabase client. Only the PUBLIC values live in the app (project URL + anon/publishable key, protected by RLS);
@@ -40,7 +43,8 @@ export function isRateLimited(error: unknown): boolean {
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(url!, anonKey!, {
-      auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+      // PKCE: Google sign-in and the e-mail links come back to the app with a one-time code (auth/callback).
+      auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'pkce' },
       global: { fetch: guardedFetch },
     })
   : null;
@@ -51,19 +55,85 @@ export const AUTH_NOT_CONFIGURED =
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const isValidEmail = (email: string) => EMAIL_RE.test(email.trim());
 
-/** Sends a 6-digit sign-in code by e-mail (Supabase Auth OTP). */
-export async function sendEmailCode(email: string): Promise<string | undefined> {
-  if (!supabase) return AUTH_NOT_CONFIGURED;
-  const { error } = await supabase.auth.signInWithOtp({ email: cleanEmail(email), options: { shouldCreateUser: true } });
-  if (!error) return undefined;
-  return isRateLimited(error) ? RATE_LIMITED : 'Impossible d’envoyer le code. Vérifiez l’adresse e-mail et réessayez.';
+/** Where Google sign-in and the e-mail links (confirmation, new password) bring the member back in the app. */
+export function authRedirectUrl(path: 'auth/callback' | 'auth/reset' = 'auth/callback'): string {
+  return Linking.createURL(path);
 }
 
-export async function verifyEmailCode(email: string, code: string): Promise<string | undefined> {
+/** E-mail + password sign-in. `unconfirmed` when the address has not been confirmed yet (the server refuses). */
+export async function signInWithEmailPassword(email: string, password: string): Promise<{ error?: string; unconfirmed?: boolean }> {
+  if (!supabase) return { error: AUTH_NOT_CONFIGURED };
+  const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail(email), password });
+  if (!error) return {};
+  if (isRateLimited(error)) return { error: RATE_LIMITED };
+  if (error.code === 'email_not_confirmed' || /not confirmed/i.test(error.message)) {
+    return { unconfirmed: true, error: 'Confirmez d’abord votre adresse e-mail : ouvrez le lien que nous vous avons envoyé.' };
+  }
+  return { error: 'E-mail ou mot de passe incorrect.' };
+}
+
+/** Sends the confirmation e-mail again (account created but not confirmed). */
+export async function resendConfirmation(email: string): Promise<string | undefined> {
   if (!supabase) return AUTH_NOT_CONFIGURED;
-  const { error } = await supabase.auth.verifyOtp({ email: cleanEmail(email), token: digitsOnly(code, 6), type: 'email' });
+  const { error } = await supabase.auth.resend({ type: 'signup', email: cleanEmail(email), options: { emailRedirectTo: authRedirectUrl() } });
   if (!error) return undefined;
-  return isRateLimited(error) ? RATE_LIMITED : 'Code incorrect ou expiré.';
+  return isRateLimited(error) ? RATE_LIMITED : 'Impossible de renvoyer l’e-mail. Réessayez dans un instant.';
+}
+
+/** "Mot de passe oublié" : e-mail with a link to choose a new password (never says whether the account exists). */
+export async function sendPasswordReset(email: string): Promise<string | undefined> {
+  if (!supabase) return AUTH_NOT_CONFIGURED;
+  const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail(email), { redirectTo: authRedirectUrl('auth/reset') });
+  if (error && isRateLimited(error)) return RATE_LIMITED;
+  return undefined;
+}
+
+/** New password, once the member came back from the reset e-mail (they then have a recovery session). */
+export async function updatePassword(password: string): Promise<string | undefined> {
+  if (!supabase) return AUTH_NOT_CONFIGURED;
+  const { error } = await supabase.auth.updateUser({ password });
+  if (!error) return undefined;
+  if (isRateLimited(error)) return RATE_LIMITED;
+  return /same|different/i.test(error.message) ? 'Choisissez un mot de passe différent de l’ancien.' : 'Le lien a expiré. Demandez un nouvel e-mail.';
+}
+
+/** Turns the one-time code of a callback link into a session. */
+export async function exchangeAuthCode(code: string): Promise<string | undefined> {
+  if (!supabase) return AUTH_NOT_CONFIGURED;
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  return error ? 'Lien expiré ou déjà utilisé.' : undefined;
+}
+
+/**
+ * Sign in with Google (Supabase OAuth). On the web the page goes to Google and comes back to /auth/callback;
+ * on a phone an in-app browser opens and the code is exchanged here. Returns an error message, or undefined.
+ */
+export async function signInWithGoogle(): Promise<string | undefined> {
+  if (!supabase) return AUTH_NOT_CONFIGURED;
+  const redirectTo = authRedirectUrl();
+  if (Platform.OS === 'web') {
+    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
+    return error ? 'La connexion avec Google a échoué.' : undefined;
+  }
+  const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
+  if (error || !data?.url) return 'La connexion avec Google a échoué.';
+  const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+  if (result.type !== 'success') return result.type === 'cancel' || result.type === 'dismiss' ? 'cancelled' : 'La connexion avec Google a échoué.';
+  const code = authCodeFrom(result.url);
+  if (!code) return 'La connexion avec Google a échoué.';
+  return exchangeAuthCode(code);
+}
+
+/** The one-time `code` of a callback URL (query string or fragment), if any. */
+export function authCodeFrom(url: string): string | undefined {
+  const m = url.match(/[?#&]code=([^&#]+)/);
+  return m ? decodeURIComponent(m[1]) : undefined;
+}
+
+export async function hasSession(): Promise<boolean> {
+  if (!supabase) return false;
+  const { data } = await supabase.auth.getSession();
+  return !!data.session;
 }
 
 /** Sign in with Apple (iOS): the identity token from Apple is exchanged for a Supabase session. */
@@ -88,7 +158,8 @@ export async function isHandleAvailable(handle: string): Promise<boolean | undef
 export async function signUpWithPassword(email: string, password: string): Promise<string | undefined> {
   if (!supabase) return undefined;
   // The password is sent exactly as typed (never cleaned, never stored on the device).
-  const { error } = await supabase.auth.signUp({ email: cleanEmail(email), password });
+  // The confirmation e-mail links back to the app; until the address is confirmed the account cannot sign in.
+  const { error } = await supabase.auth.signUp({ email: cleanEmail(email), password, options: { emailRedirectTo: authRedirectUrl() } });
   if (!error) return undefined;
   if (isRateLimited(error)) return RATE_LIMITED;
   return /already/i.test(error.message) ? 'Un compte existe déjà avec cette adresse e-mail.' : 'La création du compte a échoué. Réessayez.';
