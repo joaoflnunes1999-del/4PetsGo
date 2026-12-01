@@ -6,7 +6,7 @@ import { layout } from '@/theme';
  * becomes the entry screen's logo.
  */
 export const BRAND_LOGO = require('@/assets/images/logo-welcome.png');
-export const BRAND_LOGO_RATIO = 450 / 473;
+export const BRAND_LOGO_RATIO = 739 / 774;
 
 /** Logo width on the showcase pages (top centre). */
 export const INTRO_LOGO_WIDTH = 92;

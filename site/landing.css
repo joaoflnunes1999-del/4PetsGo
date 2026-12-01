@@ -34,7 +34,7 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: inherit; }
 h1, h2, h3 { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, sans-serif; letter-spacing: -0.02em; margin: 0; }
 p { margin: 0; }
@@ -106,12 +106,13 @@ html, body { overflow-x: clip; }
 @keyframes hop { 0%, 78%, 100% { transform: translateY(0) scale(1, 1); } 81% { transform: translateY(0) scale(1.05, 0.93); } 85% { transform: translateY(-14px) scale(0.98, 1.03); } 89% { transform: translateY(0) scale(1.06, 0.93); } 92% { transform: rotate(-2deg); } 95% { transform: rotate(2deg); } }
 
 /* ---------- Phone frame ---------- */
-.phone { position: relative; width: min(300px, 74vw); aspect-ratio: 390 / 844; border-radius: 46px; padding: 11px; background: linear-gradient(145deg, #2b2f2c, #0d0f0e); box-shadow: 0 40px 80px rgba(18, 48, 31, 0.35), inset 0 0 0 2px rgba(255, 255, 255, 0.08); z-index: 2; }
-.phone .screen { width: 100%; height: 100%; border-radius: 36px; overflow: hidden; background: #fff; position: relative; }
-.phone .screen > img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-.phone::before { content: ""; position: absolute; top: 20px; left: 50%; transform: translateX(-50%); width: 30%; height: 24px; border-radius: 14px; background: #0b0d0c; z-index: 3; }
-.phone.tilt-left { transform: rotate(-4deg); }
-.phone.tilt-right { transform: rotate(4deg); }
+.phone { position: relative; width: min(300px, 72vw); border-radius: 48px; padding: 10px; background: linear-gradient(145deg, #34393a, #0d0f0e 60%); box-shadow: 0 40px 80px rgba(18, 48, 31, 0.32), inset 0 0 0 2px rgba(255, 255, 255, 0.1), inset 0 0 0 5px #111; z-index: 2; }
+/* The screen has the exact proportions of an iPhone (390 × 844 pt), so the app screenshots are never cropped or stretched. */
+.phone .screen { width: 100%; aspect-ratio: 390 / 844; border-radius: 38px; overflow: hidden; background: #fff; position: relative; }
+.phone .screen > img { width: 100%; height: 100%; object-fit: cover; }
+/* Dynamic Island, in the middle of the status bar (as on iPhone 15). */
+.phone .screen::after { content: ""; position: absolute; top: 2.1%; left: 50%; transform: translateX(-50%); width: 31%; height: 4.2%; border-radius: 999px; background: #050605; z-index: 3; }
+.phone.tilt-left, .phone.tilt-right { transform: none; }
 
 /* Happy pets bubbles around the hero phone */
 .bubble { position: absolute; border-radius: 50%; overflow: hidden; border: 5px solid #fff; box-shadow: var(--shadow); z-index: 3; animation: sway 5s ease-in-out infinite; }
@@ -214,7 +215,7 @@ html, body { overflow-x: clip; }
 
 /* Scene: chat (news) */
 .chat-screen { background: #eeebe2; height: 100%; display: flex; flex-direction: column; font-size: 12.5px; }
-.chat-head { background: #fff; padding: 46px 14px 10px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
+.chat-head { background: #fff; padding: 13% 14px 10px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--line); }
 .chat-head img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; }
 .chat-head b { display: block; font-size: 14px; }
 .chat-head small { color: var(--muted); }
