@@ -231,7 +231,7 @@ export default function NewRequest() {
         placeholder="Présentez votre animal et vos attentes en quelques mots"
       />
       <Text variant="caption" color="textMuted">
-        Dès qu’un Pet Sitter et vous êtes d’accord, la mission est verrouillée : les autres propositions sont automatiquement clôturées.
+        Dès qu’un Pet Sitter et vous êtes d’accord, la mission est confirmée et les autres propositions sont clôturées ; votre paiement la verrouille.
       </Text>
     </Screen>
   );

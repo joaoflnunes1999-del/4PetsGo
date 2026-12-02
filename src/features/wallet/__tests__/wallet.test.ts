@@ -26,6 +26,21 @@ describe('Pet Sitter wallet', () => {
     expect(lines).toMatchObject([{ requestId: 'A', state: 'held', amountCents: 11400, currency: 'EUR', petNames: 'Teddy' }]);
   });
 
+  it('waits for the payment while the mission is only confirmed (accepted, not paid)', () => {
+    const r = locked('A', 12000);
+    expect(walletLines({ requests: [r], sitterId: 's', commissionRate: 0.05 })[0].awaitingPayment).toBe(true);
+    expect(walletLines({ requests: [r], sitterId: 's', commissionRate: 0.05, server: { A: { missionStatus: 'pending_payment' } } })[0].awaitingPayment).toBe(true);
+    expect(walletLines({ requests: [r], sitterId: 's', commissionRate: 0.05, server: { A: { missionStatus: 'confirmed' } } })[0].awaitingPayment).toBe(false);
+    expect(walletLines({ requests: [r], sitterId: 's', commissionRate: 0.05, localStatus: { A: 'confirmed' } })[0].awaitingPayment).toBe(false);
+  });
+
+  it('keeps a cancellation fee of a cancelled request', () => {
+    const r = locked('A', 12000, { status: 'cancelled' });
+    const server = { A: { missionStatus: 'cancelled' as const, entry: { amountCents: 2850, currency: 'EUR' as const, status: 'available' as const } } };
+    expect(walletLines({ requests: [r], sitterId: 's', commissionRate: 0.05, server })).toMatchObject([{ state: 'available', amountCents: 2850 }]);
+    expect(walletLines({ requests: [r], sitterId: 's', commissionRate: 0.05 })).toEqual([]);
+  });
+
   it('ignores requests not locked on this sitter', () => {
     const open = locked('B', 5000, { status: 'open', lockedSitterId: undefined });
     const other = locked('C', 5000, { lockedSitterId: 'x' });

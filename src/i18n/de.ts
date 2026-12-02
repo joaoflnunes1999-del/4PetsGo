@@ -971,4 +971,11 @@ export const DE: Dictionary = {
   "Vous avez encore {0} à recevoir. Ce montant doit être versé sur votre compte bancaire avant la suppression de votre compte.": "Dir stehen noch {0} zu. Dieser Betrag muss vor dem Löschen deines Kontos auf dein Bankkonto überwiesen werden.",
   "Vous êtes payé pour la totalité de la mission.": "Du wirst für den gesamten Auftrag bezahlt.",
   "Mission terminée": "Auftrag beendet",
+  "Mission verrouillée · le chat est ouvert": "Auftrag verbindlich · der Chat ist offen",
+  "Mission confirmée": "Auftrag bestätigt",
+  "Paiement reçu : la mission est verrouillée. Aucun autre Pet Sitter ne peut plus l’accepter.": "Zahlung erhalten: Der Auftrag ist verbindlich. Kein anderer Pet Sitter kann ihn mehr annehmen.",
+  "Mission confirmée : le Pet Sitter a accepté. Payez pour la verrouiller ; les autres propositions sont clôturées.": "Auftrag bestätigt: Der Pet Sitter hat angenommen. Bezahle, um ihn verbindlich zu machen; die anderen Angebote sind geschlossen.",
+  "Mission confirmée : en attente du paiement du propriétaire.": "Auftrag bestätigt: Warten auf die Zahlung des Halters.",
+  "Paiement en attente": "Zahlung ausstehend",
+  "Dès qu’un Pet Sitter et vous êtes d’accord, la mission est confirmée et les autres propositions sont clôturées ; votre paiement la verrouille.": "Sobald ein Pet Sitter und du euch einig seid, ist der Auftrag bestätigt und die anderen Angebote sind geschlossen; deine Zahlung macht ihn verbindlich.",
 };

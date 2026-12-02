@@ -49,7 +49,7 @@ export type MissionRowsInput = {
 };
 
 const EVENT_TEXT: Record<string, (e: EventRow, petName: string) => string> = {
-  confirmed: () => 'Mission confirmée · le chat est ouvert',
+  confirmed: () => 'Mission verrouillée · le chat est ouvert',
   started: (_e, pet) => `${pet} a été remis au Pet Sitter · mission commencée`,
   pickup_code_generated: (e) => `Code de fin de mission généré · ${PICKUP_REASON_LABELS[(e.payload?.reason as PickupReason) ?? 'completed']}`,
   completed: () => 'Animal récupéré · mission terminée',

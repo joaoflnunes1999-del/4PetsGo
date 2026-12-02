@@ -8,7 +8,7 @@ import { PawCoin } from '@/components/levels/PawCoin';
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { Badge, Button, Card, ConfirmSheet, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
 import type { OfferParty } from '@/domain/types';
-import { REQUEST_BADGE } from '@/features/booking/labels';
+import { STAGE_BADGE, requestStage } from '@/features/booking/labels';
 import { agreedOffer } from '@/features/booking/negotiation';
 import { floorFor, quoteFor } from '@/features/booking/requestPricing';
 import { missionPawPoints } from '@/features/levels/levels';
@@ -85,7 +85,8 @@ export default function RequestDetail() {
   // Agreed thread first, then active ones.
   const order = { agreed: 0, negotiating: 1, declined: 2, expired: 3, closed: 4 } as const;
   const sorted = [...threads].sort((a, b) => order[a.status] - order[b.status]);
-  const badge = REQUEST_BADGE[request.status];
+  const stage = requestStage(request.status, hasChat);
+  const badge = STAGE_BADGE[stage];
 
   return (
     <Screen back title="Mission">
@@ -152,8 +153,13 @@ export default function RequestDetail() {
             <Icon name="lock" size={18} color="primary" />
             <Text variant="title">Accord trouvé avec {lockedSitter.firstName}</Text>
           </View>
-          <Text variant="callout" color="textMuted">
-            La mission est verrouillée : aucun autre Pet Sitter ne peut plus l’accepter et les autres propositions ont été clôturées.
+          {/* Accepted = confirmée, waiting for the payment; paid = verrouillée (founder's decision, 02/12/2026). */}
+          <Text variant="callout" color="textMuted" testID={`stage-note-${stage}`}>
+            {stage === 'locked'
+              ? 'Paiement reçu : la mission est verrouillée. Aucun autre Pet Sitter ne peut plus l’accepter.'
+              : viewer === 'owner'
+                ? 'Mission confirmée : le Pet Sitter a accepté. Payez pour la verrouiller ; les autres propositions sont clôturées.'
+                : 'Mission confirmée : en attente du paiement du propriétaire.'}
           </Text>
           {viewer === 'owner' ? (
             <PriceBreakdown q={q} />

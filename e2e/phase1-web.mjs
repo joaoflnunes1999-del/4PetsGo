@@ -361,10 +361,12 @@ try {
     await id('counter-submit').click();
     await shot('negotiation');
   });
-  await step('accepting locks the mission; other sitter can no longer accept', async () => {
+  await step('accepting confirms the mission (payment pending); other sitter can no longer accept', async () => {
     await id('me-accept-sitter-ines').click();
     await id('locked-card').waitFor();
-    await page.getByText('Mission verrouillée').first().waitFor();
+    // Accepted = "Mission confirmée" until the Owner pays; paid = "Mission verrouillée".
+    await page.getByText('Mission confirmée', { exact: true }).first().waitFor();
+    await id('stage-note-confirmed').waitFor();
     if (await id('demo-accept-sitter-marc').count()) throw new Error('Marc can still accept');
     await page.getByText('Clôturée', { exact: true }).waitFor();
     await shot('mission-locked');
@@ -378,7 +380,7 @@ try {
   await step('owner: confirm mission → chat opens, no First Night Update before the hand-over', async () => {
     await id('confirm-mission').click();
     await id('chat-input').waitFor();
-    await page.getByText('Mission confirmée · le chat est ouvert').waitFor();
+    await page.getByText('Mission verrouillée · le chat est ouvert').waitFor();
     if (await id('fnu-pending').count()) throw new Error('First Night Update must not exist before the hand-over');
     await id('chat-input').fill('Bonjour Inès ! Pistache adore sa balle bleue.');
     await id('chat-send').click();

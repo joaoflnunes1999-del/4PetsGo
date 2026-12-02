@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { browserNotificationsState, enableBrowserNotifications } from '@/components/notifications/RequestNotifier';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Badge, Button, Card, EmptyState, Icon, Screen, Text } from '@/components/ui';
-import { REQUEST_BADGE } from '@/features/booking/labels';
+import { STAGE_BADGE, stageOf } from '@/features/booking/labels';
 import { agreedOffer, currentOffer, turnOf } from '@/features/booking/negotiation';
 import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
 import { commissionRateFor, sitterNetCents } from '@/features/pricing/sitterShare';
@@ -16,6 +16,7 @@ import { colors, spacing } from '@/theme';
 export default function MissionsTab() {
   const role = useAppStore((s) => s.role);
   const requests = useAppStore((s) => s.requests);
+  const chats = useAppStore((s) => s.chats);
   const pets = useAppStore((s) => s.pets);
   const mySitter = useAppStore((s) => s.mySitter);
   const refreshExpiry = useAppStore((s) => s.refreshExpiry);
@@ -56,7 +57,7 @@ export default function MissionsTab() {
         )
       ) : (
         visible.map((r) => {
-          const badge = REQUEST_BADGE[r.status];
+          const badge = STAGE_BADGE[stageOf(r, chats)];
           // Pet Sitter: the Owner's pets come with the request from the server.
           const names = (pets.some((p) => r.petIds.includes(p.id)) ? pets.filter((p) => r.petIds.includes(p.id)) : (r.petSummaries ?? [])).map((p) => p.name).join(', ');
           const locked = r.lockedSitterId ? findSitter(r.lockedSitterId, mySitter) : undefined;

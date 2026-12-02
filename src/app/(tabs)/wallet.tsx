@@ -12,6 +12,7 @@ import { formatRange } from '@/lib/dates';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
 
+const AWAITING = { label: 'Paiement en attente', icon: 'clock' as const };
 const STATE: Record<WalletState, { label: string; icon: 'lock' | 'check-circle' | 'send' }> = {
   held: { label: 'Retenu', icon: 'lock' },
   available: { label: 'Disponible', icon: 'check-circle' },
@@ -87,7 +88,8 @@ export default function WalletScreen() {
       ) : (
         <Card padded={false} style={styles.list} testID="wallet-lines">
           {lines.map((l, i) => {
-            const st = STATE[l.state];
+            // Accepted but not paid yet: "Paiement en attente" (the mission is only confirmed).
+            const st = l.awaitingPayment && l.state === 'held' ? AWAITING : STATE[l.state];
             const held = l.state === 'held';
             return (
               <Tappable

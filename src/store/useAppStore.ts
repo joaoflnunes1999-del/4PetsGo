@@ -374,7 +374,7 @@ export const useAppStore = create<State & Actions>()(
           dropoffAttempts: 0,
           confirmedAt: now,
           messages: [
-            { id: newId('msg'), from: 'system', kind: 'event', body: 'Mission confirmée · le chat est ouvert', createdAt: now },
+            { id: newId('msg'), from: 'system', kind: 'event', body: 'Mission verrouillée · le chat est ouvert', createdAt: now },
           ],
           firstNight: { status: 'pending', rewardPoints: firstNightReward({ answers: 2 }) },
         };

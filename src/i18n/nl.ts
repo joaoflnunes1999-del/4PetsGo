@@ -971,4 +971,11 @@ export const NL: Dictionary = {
   "Vous avez encore {0} à recevoir. Ce montant doit être versé sur votre compte bancaire avant la suppression de votre compte.": "Je moet nog {0} ontvangen. Dit bedrag moet op je bankrekening worden gestort voordat je account wordt verwijderd.",
   "Vous êtes payé pour la totalité de la mission.": "Je wordt betaald voor de hele opdracht.",
   "Mission terminée": "Opdracht beëindigd",
+  "Mission verrouillée · le chat est ouvert": "Opdracht vastgelegd · de chat is open",
+  "Mission confirmée": "Opdracht bevestigd",
+  "Paiement reçu : la mission est verrouillée. Aucun autre Pet Sitter ne peut plus l’accepter.": "Betaling ontvangen: de opdracht is vastgelegd. Geen andere Pet Sitter kan hem nog aannemen.",
+  "Mission confirmée : le Pet Sitter a accepté. Payez pour la verrouiller ; les autres propositions sont clôturées.": "Opdracht bevestigd: de Pet Sitter heeft geaccepteerd. Betaal om hem vast te leggen; de andere voorstellen zijn gesloten.",
+  "Mission confirmée : en attente du paiement du propriétaire.": "Opdracht bevestigd: wachten op de betaling van de eigenaar.",
+  "Paiement en attente": "Betaling in afwachting",
+  "Dès qu’un Pet Sitter et vous êtes d’accord, la mission est confirmée et les autres propositions sont clôturées ; votre paiement la verrouille.": "Zodra een Pet Sitter en jij het eens zijn, is de opdracht bevestigd en worden de andere voorstellen gesloten; je betaling legt hem vast.",
 };

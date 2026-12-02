@@ -27,6 +27,8 @@ export type WalletLine = {
   days: number;
   petNames: string;
   ownerName?: string;
+  /** Accepted but not paid yet by the Owner (mission "confirmée", founder's decision of 02/12/2026). */
+  awaitingPayment?: boolean;
 };
 
 export type WalletTotals = { currency: Currency; heldCents: number; availableCents: number; paidOutCents: number };
@@ -42,9 +44,11 @@ export function walletLines(args: {
 }): WalletLine[] {
   const lines: WalletLine[] = [];
   for (const r of args.requests) {
-    if (r.status !== 'locked' || r.lockedSitterId !== args.sitterId) continue;
-    const agreed = agreedOffer(r);
+    if (r.lockedSitterId !== args.sitterId) continue;
     const s = args.server?.[r.id];
+    // A cancelled request still shows a cancellation fee owed to the Pet Sitter (server entry).
+    if (r.status !== 'locked' && !(r.status === 'cancelled' && s?.entry)) continue;
+    const agreed = agreedOffer(r);
     const base = {
       requestId: r.id,
       service: r.service,
@@ -62,8 +66,10 @@ export function walletLines(args: {
     // Cancelled before the hand-over without a fee for the Pet Sitter: nothing to show.
     if (s?.missionStatus === 'cancelled' || !agreed) continue;
     const done = s ? s.missionStatus === 'completed' : args.localStatus?.[r.id] === 'completed';
+    const awaitingPayment = s ? s.missionStatus === 'pending_payment' : !args.localStatus?.[r.id];
     lines.push({
       ...base,
+      awaitingPayment,
       state: done ? 'available' : 'held',
       amountCents: sitterNetCents(agreed.priceCents, args.commissionRate),
       currency: r.currency,

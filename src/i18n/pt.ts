@@ -1061,4 +1061,11 @@ export const PT: Dictionary = {
   "Vous avez encore {0} à recevoir. Ce montant doit être versé sur votre compte bancaire avant la suppression de votre compte.": "Ainda tem {0} a receber. Este montante tem de ser transferido para a sua conta bancária antes de eliminar a conta.",
   "Vous êtes payé pour la totalité de la mission.": "É pago pela totalidade da missão.",
   "Mission terminée": "Missão terminada",
+  "Mission verrouillée · le chat est ouvert": "Missão bloqueada · o chat está aberto",
+  "Mission confirmée": "Missão confirmada",
+  "Paiement reçu : la mission est verrouillée. Aucun autre Pet Sitter ne peut plus l’accepter.": "Pagamento recebido: a missão está bloqueada. Nenhum outro Pet Sitter a pode aceitar.",
+  "Mission confirmée : le Pet Sitter a accepté. Payez pour la verrouiller ; les autres propositions sont clôturées.": "Missão confirmada: o Pet Sitter aceitou. Pague para a bloquear; as outras propostas foram encerradas.",
+  "Mission confirmée : en attente du paiement du propriétaire.": "Missão confirmada: a aguardar o pagamento do dono.",
+  "Paiement en attente": "Pagamento pendente",
+  "Dès qu’un Pet Sitter et vous êtes d’accord, la mission est confirmée et les autres propositions sont clôturées ; votre paiement la verrouille.": "Assim que um Pet Sitter e você estiverem de acordo, a missão fica confirmada e as outras propostas são encerradas; o seu pagamento bloqueia-a.",
 };

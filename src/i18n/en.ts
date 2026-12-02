@@ -971,4 +971,11 @@ export const EN: Dictionary = {
   "Vous avez encore {0} à recevoir. Ce montant doit être versé sur votre compte bancaire avant la suppression de votre compte.": "You still have {0} to receive. This amount must be paid to your bank account before your account is deleted.",
   "Vous êtes payé pour la totalité de la mission.": "You are paid for the whole mission.",
   "Mission terminée": "Mission ended",
+  "Mission verrouillée · le chat est ouvert": "Mission locked · the chat is open",
+  "Mission confirmée": "Mission confirmed",
+  "Paiement reçu : la mission est verrouillée. Aucun autre Pet Sitter ne peut plus l’accepter.": "Payment received: the mission is locked. No other Pet Sitter can accept it.",
+  "Mission confirmée : le Pet Sitter a accepté. Payez pour la verrouiller ; les autres propositions sont clôturées.": "Mission confirmed: the Pet Sitter accepted. Pay to lock it; the other offers are closed.",
+  "Mission confirmée : en attente du paiement du propriétaire.": "Mission confirmed: waiting for the owner's payment.",
+  "Paiement en attente": "Payment pending",
+  "Dès qu’un Pet Sitter et vous êtes d’accord, la mission est confirmée et les autres propositions sont clôturées ; votre paiement la verrouille.": "As soon as a Pet Sitter and you agree, the mission is confirmed and the other offers are closed; your payment locks it.",
 };
