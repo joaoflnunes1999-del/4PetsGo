@@ -27,6 +27,8 @@ rmSync(out, { recursive: true, force: true });
 const buildId = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
 const buildEnv = { ...process.env, EXPO_OFFLINE: '1', EXPO_PUBLIC_BUILD_ID: buildId };
 delete buildEnv.EXPO_PUBLIC_DEMO;
+// MapLibre (search map) is served from the app's own domain: public/vendor/maplibre.
+execFileSync('node', ['scripts/vendor-maplibre.mjs'], { cwd: root, stdio: 'inherit' });
 execFileSync('npx', ['expo', 'export', '-p', 'web', '--output-dir', out], { cwd: root, stdio: 'inherit', env: buildEnv });
 
 // Cloudflare refuses uploads with a `node_modules` folder (the icon fonts land in assets/node_modules):

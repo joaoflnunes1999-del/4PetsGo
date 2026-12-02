@@ -1,11 +1,12 @@
 import { GoogleSitterMap, hasGoogleMaps } from './GoogleSitterMap';
-import { SchematicMap } from './SchematicMap';
+import { MapLibreSitterMap } from './MapLibreSitterMap';
 import type { SitterMapProps } from './types';
 
 /**
- * Search map of the web app: Google Maps when the public browser key is configured (EXPO_PUBLIC_GOOGLE_MAPS_KEY,
- * restricted to the app's domains), otherwise a schematic map (demo, E2E). The iPhone uses Apple Plans.
+ * Search map of the web app: MapLibre on the free OpenFreeMap tiles (founder's decision, 02/12/2026), or Google
+ * Maps if a browser key is ever configured (EXPO_PUBLIC_GOOGLE_MAPS_KEY). The iPhone keeps Apple Plans.
+ * MapLibre falls back to the schematic map when it cannot load (offline).
  */
 export function SitterMap(props: SitterMapProps) {
-  return hasGoogleMaps ? <GoogleSitterMap {...props} /> : <SchematicMap {...props} />;
+  return hasGoogleMaps ? <GoogleSitterMap {...props} /> : <MapLibreSitterMap {...props} />;
 }

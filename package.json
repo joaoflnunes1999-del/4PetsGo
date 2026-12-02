@@ -31,6 +31,7 @@
     "expo-system-ui": "~58.0.7",
     "expo-web-browser": "~58.1.0",
     "jest-expo": "~58.0.15",
+    "maplibre-gl": "6.19.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -61,7 +62,8 @@
     "test": "jest",
     "check": "npm run typecheck && npm run lint && npm test -- --ci && npm run secrets",
     "secrets": "node scripts/check-secrets.mjs",
-    "db:test": "scripts/db-test.sh && scripts/db-concurrency-test.sh"
+    "db:test": "scripts/db-test.sh && scripts/db-concurrency-test.sh",
+    "postinstall": "node scripts/vendor-maplibre.mjs"
   },
   "private": true,
   "jest": {
