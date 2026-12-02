@@ -8,7 +8,7 @@
  * Without a Supabase project (demo, E2E) nothing here runs.
  */
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
-import { dropForeignData } from '@/features/sync/foreign';
+import { dropForeignData, localDataBelongsTo, savedIdentity } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
 import { currentUser, fetchAccount, fetchBookedDays, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
@@ -124,13 +124,18 @@ async function reconcile(): Promise<void> {
   if (s.sync?.uid !== user.id) {
     const remote = await fetchAccount(user.id);
     if (remote) loadRemote(user.id, user.email, remote);
-    else {
-      // A new, empty account: never give it what this device kept from another account (deleted or not).
+    else if (localDataBelongsTo(s, user.email)) {
+      // The profile typed in this e-mail sign-up goes to the new account (minus anything synced to another one).
       const local = dropForeignData(s, user.id);
       if (local.foreign) {
         useAppStore.setState({ pets: local.pets, photos: local.photos, requests: [], chats: {}, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined });
       }
       useAppStore.getState().setSync({ uid: user.id, hashes: {}, remoteIds: local.foreign ? {} : (s.sync?.remoteIds ?? {}) });
+    } else {
+      // A new account (Google, Apple, or an e-mail account with no profile yet): it starts from zero. Whatever the
+      // device kept (an earlier, possibly deleted account) is never sent to it.
+      useAppStore.getState().forgetAccount();
+      useAppStore.getState().setSync({ uid: user.id, hashes: {}, remoteIds: {} });
     }
   } else {
     const paths = s.photos.map((p) => p.remotePath).filter((p): p is string => !!p);
@@ -260,7 +265,14 @@ function followOtherTabs() {
   if (followingTabs || Platform.OS !== 'web' || typeof window === 'undefined') return;
   followingTabs = true;
   window.addEventListener('storage', (e) => {
-    if (e.key === STORE_KEY) void useAppStore.persist.rehydrate();
+    if (e.key !== STORE_KEY) return;
+    // Another account (deleted, signed out, new): this tab starts again from the saved data. A rehydrate alone
+    // would keep in memory what the saved copy no longer has (profile, role, link to the old account) and this
+    // tab would write it back.
+    const s = useAppStore.getState();
+    const mine = savedIdentity(JSON.stringify({ state: { sync: s.sync, role: s.role, owner: s.owner, mySitter: s.mySitter } }));
+    if (savedIdentity(e.newValue) !== mine) window.location.reload();
+    else void useAppStore.persist.rehydrate();
   });
 }
 

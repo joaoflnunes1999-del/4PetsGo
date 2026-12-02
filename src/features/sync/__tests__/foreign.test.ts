@@ -29,3 +29,36 @@ describe('dropForeignData', () => {
     expect(r.photos.map((p) => p.id)).toEqual(['photo_new']);
   });
 });
+
+describe('localDataBelongsTo (a new account without a profile)', () => {
+  const { localDataBelongsTo } = jest.requireActual('../foreign') as typeof import('../foreign');
+  it('keeps the profile typed in this e-mail sign-up for the same address', () => {
+    expect(localDataBelongsTo({ authPending: { email: 'julie@example.com' } }, 'Julie@Example.com')).toBe(true);
+  });
+  it('never gives a Google sign-in what an earlier (deleted) account left on the device', () => {
+    expect(localDataBelongsTo({}, 'julie@example.com')).toBe(false);
+  });
+  it('never gives it to another address', () => {
+    expect(localDataBelongsTo({ authPending: { email: 'marc@example.com' } }, 'julie@example.com')).toBe(false);
+    expect(localDataBelongsTo({ authPending: { email: 'marc@example.com' } }, undefined)).toBe(false);
+  });
+});
+
+describe('savedIdentity (another tab changed account)', () => {
+  const { savedIdentity } = jest.requireActual('../foreign') as typeof import('../foreign');
+  const saved = (state: object) => JSON.stringify({ state, version: 9 });
+  it('is the same while the account and profile are the same', () => {
+    const a = saved({ sync: { uid: 'u1' }, role: 'owner', owner: { id: 'u1' }, pets: [] });
+    const b = saved({ sync: { uid: 'u1' }, role: 'owner', owner: { id: 'u1' }, pets: [{ id: 'p' }] });
+    expect(savedIdentity(a)).toBe(savedIdentity(b));
+  });
+  it('changes when the account was deleted, signed out or replaced', () => {
+    const before = savedIdentity(saved({ sync: { uid: 'u1' }, role: 'owner', owner: { id: 'u1' } }));
+    expect(savedIdentity(saved({ pets: [] }))).not.toBe(before);
+    expect(savedIdentity(saved({ sync: { uid: 'u2' }, role: 'owner', owner: { id: 'u2' } }))).not.toBe(before);
+    expect(savedIdentity(null)).not.toBe(before);
+  });
+  it('survives a damaged copy', () => {
+    expect(savedIdentity('{oops')).toBe('');
+  });
+});
