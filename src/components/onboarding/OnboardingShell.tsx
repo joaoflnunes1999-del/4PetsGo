@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, type ReactNode } from 'react';
+import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -14,7 +14,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { step as window } from '@/components/intro/timeline';
-import { Icon, Tappable, Text } from '@/components/ui';
+import { Icon, RevealProvider, Tappable, Text, useRevealRegistry } from '@/components/ui';
 import { colors, layout, radius, shadow, spacing, gradients } from '@/theme';
 
 import { LanguagePill } from './LanguagePill';
@@ -45,6 +45,8 @@ function ProgressDot({ active, done }: { active: boolean; done: boolean }) {
  * rounded panel coming up from below with the form; the main action stays at the bottom of the panel.
  */
 export function OnboardingShell({ step, steps, title, subtitle, hero, children, footer, onBack, riseIn }: Props) {
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const reveal = useRevealRegistry(scroller);
   const insets = useSafeAreaInsets();
   const enter = useSharedValue(0);
   const reduced = useReducedMotion();
@@ -100,10 +102,13 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
         </Animated.View>
 
         <Animated.View style={[styles.panel, panel]}>
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-            {children}
-          </ScrollView>
-          {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>{footer}</View> : null}
+          {/* The footer can point to a field of the form ("go to what is missing"). */}
+          <RevealProvider registry={reveal}>
+            <ScrollView ref={scroller} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+              {children}
+            </ScrollView>
+            {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>{footer}</View> : null}
+          </RevealProvider>
         </Animated.View>
       </Animated.View>
     </KeyboardAvoidingView>
