@@ -1,6 +1,6 @@
 /**
- * Address suggestions while the member types (founder's request, 02/12/2026: "128 Chemin Vy Darri" must offer
- * "128 Chemin Vy Darri 74580 Viry"). Two official, free directories made for search-as-you-type, no key:
+ * Address suggestions while the member types (founder's request, 02/12/2026: "5 Avenue Anatole France" must offer
+ * "5 Avenue Anatole France 75007 Paris"). Two official, free directories made for search-as-you-type, no key:
  *  * France: the Géoplateforme (IGN, Base Adresse Nationale), data.geopf.fr/geocodage;
  *  * Switzerland and Liechtenstein: the federal search service, api3.geo.admin.ch (official building addresses).
  * The chosen suggestion gives the exact position and the country, hence the currency (France → €, Switzerland and
@@ -10,7 +10,7 @@ import type { Country, GeoPoint } from '@/domain/types';
 
 export type AddressSuggestion = {
   id: string;
-  /** Full line shown to the member, e.g. "128 Chemin Vy Darri, 74580 Viry". */
+  /** Full line shown to the member, e.g. "5 Avenue Anatole France, 75007 Paris". */
   label: string;
   street?: string;
   postalCode?: string;

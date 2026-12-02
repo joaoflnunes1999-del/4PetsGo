@@ -31,8 +31,8 @@ export type PickedPlace = Extract<LocationResult, { ok: true }>;
 /**
  * Sign-up location (founder's request, 01/12/2026): instead of a list of cities, the member allows the
  * location ("when in use") or types the address. While typing, the official directories of France and
- * Switzerland suggest full addresses (founder's request, 02/12/2026: "128 Chemin Vy Darri" offers
- * "128 Chemin Vy Darri, 74580 Viry"); the chosen one sets the exact position, the country and the currency.
+ * Switzerland suggest full addresses (founder's request, 02/12/2026: "5 Avenue Anatole France" offers
+ * "5 Avenue Anatole France, 75007 Paris"); the chosen one sets the exact position, the country and the currency.
  * Without a suggestion (offline), the postal code still works. The nearest served city in that country sets
  * the minimum prices.
  */
@@ -181,7 +181,7 @@ export function AddressPicker({
         label="Adresse"
         value={street}
         onChangeText={setStreet}
-        placeholder="Ex. 128 Chemin Vy Darri, Viry"
+        placeholder="Ex. 5 avenue Anatole France, Paris"
         autoComplete="street-address"
         autoCorrect={false}
         trailing={

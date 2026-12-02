@@ -117,22 +117,22 @@ try {
     await id('owner-password-confirm').fill('chien2026');
     // Sign-up asks for the address (or the location permission) instead of a list of cities.
     await id('address-gps').waitFor();
-    // Geolocation in Viry (France, 10 km from Geneva): France and euros, with the real address (bug of 02/12/2026).
+    // Geolocation in Saint-Julien-en-Genevois (France, on the Geneva border): France and euros, with the real address (bug of 02/12/2026).
     await page.context().grantPermissions(['geolocation']);
-    await page.context().setGeolocation({ latitude: 46.115, longitude: 6.038 });
+    await page.context().setGeolocation({ latitude: 46.1443, longitude: 6.0817 });
     await id('address-gps').click();
     await id('address-chosen').getByText('France · paiements en €').waitFor({ timeout: 15000 });
-    await id('address-chosen').getByText(/Viry/).waitFor();
-    await shot('gps-viry-france');
+    await id('address-chosen').getByText(/Saint-Julien/).waitFor();
+    await shot('gps-border-france');
     await id('address-change').click();
     // Address suggestions while typing (official directories of France and Switzerland, founder's request of
     // 02/12/2026): the chosen one gives the exact position, the country and the currency.
     await id('address-street').fill('');
-    await id('address-street').pressSequentially('128 Chemin Vy Darri', { delay: 30 });
-    await id('address-suggestion-0').getByText('74580 Viry', { exact: false }).waitFor({ timeout: 15000 });
+    await id('address-street').pressSequentially('5 Avenue Anatole France Paris', { delay: 30 });
+    await id('address-suggestion-0').getByText('75007 Paris', { exact: false }).waitFor({ timeout: 15000 });
     await shot('address-suggestions');
     await id('address-suggestion-0').click();
-    await id('address-chosen').getByText('128 Chemin Vy Darri, 74580 Viry').waitFor();
+    await id('address-chosen').getByText('5 Avenue Anatole France, 75007 Paris').waitFor();
     await id('address-chosen').getByText('France · paiements en €').waitFor();
     await id('address-change').click();
     await id('address-street').fill('12 rue des Lilas');

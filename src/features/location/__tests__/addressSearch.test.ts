@@ -5,8 +5,8 @@ const GEOPF = {
   type: 'FeatureCollection',
   features: [
     {
-      geometry: { type: 'Point', coordinates: [6.037727, 46.118376] },
-      properties: { label: '128 Chemin Vy Darri 74580 Viry', score: 0.954, housenumber: '128', id: '74309_0950_00128', name: '128 Chemin Vy Darri', postcode: '74580', city: 'Viry', type: 'housenumber', street: 'Chemin Vy Darri' },
+      geometry: { type: 'Point', coordinates: [2.294597, 48.858819] },
+      properties: { label: '5 Avenue Anatole France 75007 Paris', score: 0.954, housenumber: '5', id: '75107_0306_00005', name: '5 Avenue Anatole France', postcode: '75007', city: 'Paris', type: 'housenumber', street: 'Avenue Anatole France' },
     },
     { geometry: { coordinates: [1.128447, 49.45091] }, properties: { label: 'Rue de Lausanne 76000 Rouen', score: 0.31, id: '76540_4700', name: 'Rue de Lausanne', postcode: '76000', city: 'Rouen' } },
     { geometry: { coordinates: [55.45, -20.88] }, properties: { label: 'Rue de Paris 97400 Saint-Denis', score: 0.9, name: 'Rue de Paris', postcode: '97400', city: 'Saint-Denis' } },
@@ -21,9 +21,9 @@ const GEOADMIN = {
 
 describe('address suggestions', () => {
   it('reads the French directory: exact address, position, France', () => {
-    const [viry, ...rest] = fromGeopf(GEOPF);
-    expect(viry).toMatchObject({ label: '128 Chemin Vy Darri, 74580 Viry', street: '128 Chemin Vy Darri', postalCode: '74580', city: 'Viry', country: 'FR' });
-    expect(viry.point).toEqual({ lat: 46.118376, lng: 6.037727 });
+    const [paris, ...rest] = fromGeopf(GEOPF);
+    expect(paris).toMatchObject({ label: '5 Avenue Anatole France, 75007 Paris', street: '5 Avenue Anatole France', postalCode: '75007', city: 'Paris', country: 'FR' });
+    expect(paris.point).toEqual({ lat: 48.858819, lng: 2.294597 });
     // weak match (Rouen) and overseas department left out
     expect(rest).toHaveLength(0);
   });
@@ -37,7 +37,7 @@ describe('address suggestions', () => {
   it('on a tie, orders by the postal code typed, else by the device country', () => {
     const fr = fromGeopf(GEOPF);
     const ch = fromGeoAdmin(GEOADMIN);
-    expect(mergeSuggestions('128 chemin vy darri 74580', fr, ch, 'CH').map((s) => s.country)).toEqual(['FR']);
+    expect(mergeSuggestions('5 avenue anatole france 75007', fr, ch, 'CH').map((s) => s.country)).toEqual(['FR']);
     expect(mergeSuggestions('rue de geneve 1003', fr, ch, 'FR')[0].country).toBe('CH');
     // equally good matches: the device's country first
     expect(mergeSuggestions('xyzw', fr, ch, 'FR')[0].country).toBe('FR');
@@ -48,8 +48,8 @@ describe('address suggestions', () => {
     const rouen = { id: 'fr:1', label: 'Rue de Lausanne, 76000 Rouen', street: 'Rue de Lausanne', postalCode: '76000', city: 'Rouen', country: 'FR' as const, point: { lat: 49.45, lng: 1.12 } };
     const geneve = { id: 'ch:1', label: 'Rue de Lausanne 11, 1201 Genève', street: 'Rue de Lausanne 11', postalCode: '1201', city: 'Genève', country: 'CH' as const, point: { lat: 46.21, lng: 6.14 } };
     expect(mergeSuggestions('Rue de Lausanne 11 Gen', [rouen], [geneve], 'FR')[0].city).toBe('Genève');
-    expect(matchScore('128 Chemin Vy Darri', '128 Chemin Vy Darri, 74580 Viry')).toBe(1);
-    expect(matchScore('128 Chemin Vy Darri', 'Chemin de Béranges 128, 1814 La Tour-de-Peilz')).toBeLessThan(1);
+    expect(matchScore('5 Avenue Anatole France', '5 Avenue Anatole France, 75007 Paris')).toBe(1);
+    expect(matchScore('5 Avenue Anatole France', 'Quai Anatole France, 75007 Paris')).toBeLessThan(1);
     expect(matchScore('chemin de beranges', 'Chemin de Béranges 128')).toBe(1); // accents ignored
   });
 
