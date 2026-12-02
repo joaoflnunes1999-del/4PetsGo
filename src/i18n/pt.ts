@@ -235,6 +235,7 @@ export const PT: Dictionary = {
   'Pistache a bien dormi': 'O Pistache dormiu bem',
   '+{0} Paw Points': '+{0} Paw Points',
   'Se connecter': 'Iniciar sessão',
+  'Me connecter': 'Iniciar sessão',
   'Créer un compte': 'Criar conta',
   'Pas encore de compte ? Créer un compte': 'Ainda não tem conta? Criar conta',
   'Retrouvez vos animaux, vos missions et vos messages.': 'Encontre os seus animais, as suas missões e as suas mensagens.',

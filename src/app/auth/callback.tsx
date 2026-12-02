@@ -92,7 +92,7 @@ export default function AuthCallback() {
             testID="auth-callback-resend"
           />
         ) : null}
-        <Button label="Se connecter" variant={pendingEmail ? 'secondary' : 'primary'} onPress={() => router.replace('/welcome?signin=1')} testID="auth-callback-signin" />
+        <Button label="Me connecter" variant={pendingEmail ? 'secondary' : 'primary'} onPress={() => router.replace('/welcome?signin=1')} testID="auth-callback-signin" />
       </AuthFrame>
     );
   }
@@ -113,7 +113,7 @@ export default function AuthCallback() {
       <Text variant="body" align="center">
         Votre adresse e-mail est confirmée. Connectez-vous avec votre e-mail et votre mot de passe pour continuer.
       </Text>
-      <Button label="Se connecter" onPress={() => router.replace('/welcome?signin=1')} testID="auth-callback-signin" />
+      <Button label="Me connecter" onPress={() => router.replace('/welcome?signin=1')} testID="auth-callback-signin" />
     </AuthFrame>
   );
 }

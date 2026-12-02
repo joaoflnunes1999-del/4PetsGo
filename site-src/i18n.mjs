@@ -13,7 +13,7 @@ export const fr = {
   navSitters: 'Devenir Pet Sitter',
   navFaq: 'Questions',
   navCta: 'Créer un compte',
-  navSignIn: 'Se connecter',
+  navSignIn: 'Me connecter',
   googleCta: 'Continuer avec Google',
   emailCta: 'Créer un compte avec un e-mail',
   langLabel: 'Langue',

@@ -53,7 +53,7 @@ export default function RoleScreen() {
           <Text variant="callout" color="textMuted">
             Déjà un compte ?
           </Text>
-          <Text variant="bodyStrong">Se connecter</Text>
+          <Text variant="bodyStrong">Me connecter</Text>
         </Tappable>
       }>
       <RoleCard

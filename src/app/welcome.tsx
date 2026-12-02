@@ -68,17 +68,15 @@ export default function Welcome() {
   const centreOffset = slotKnown ? size.height / 2 - (topY + logoY + logoHeight / 2) : 0;
   const arc = w * 1.9;
   const [arcAreaHeight, setArcAreaHeight] = useState(0);
-  // "J'ai confirmé mon adresse" opens the entry screen straight on the e-mail + password sign-in.
-  const s = useSignIn(params.signin === '1' ? 'email' : 'choices');
-  // "Se connecter" from anywhere (website, role choice, callback) opens the e-mail and password form, even when this
-  // page was already open with the other choices.
-  const openedEmail = useRef(false);
+  const s = useSignIn('choices');
+  // "Me connecter" from anywhere (website, role choice, callback) opens this page on its sign-in choices (Google,
+  // e-mail), even when it was already open on another step (founder's request, 02/12/2026).
+  const openedChoices = useRef(false);
   const goTo = s.go;
   useEffect(() => {
-    // Once per visit: "Autres options" must still lead back to the other choices.
-    if (params.signin !== '1' || openedEmail.current) return;
-    openedEmail.current = true;
-    goTo('email');
+    if (params.signin !== '1' || openedChoices.current) return;
+    openedChoices.current = true;
+    goTo('choices');
   }, [params.signin, goTo]);
   const providers = useAuthProviders();
   const showGoogle = !isSupabaseConfigured || providers.google;
@@ -86,7 +84,7 @@ export default function Welcome() {
   // member goes to their tabs, or straight to "Owner or Pet Sitter?" when there is no 4PetsGo profile yet.
   const social = useSignedInProfile();
   useEffect(() => {
-    // "Se connecter" (welcome?signin=1, from the website) always shows the e-mail and password sign-in.
+    // "Me connecter" (welcome?signin=1) always shows the sign-in choices, even with a Google session and no profile.
     if (!social || params.signin === '1') return;
     let alive = true;
     syncAccount().then(() => {
