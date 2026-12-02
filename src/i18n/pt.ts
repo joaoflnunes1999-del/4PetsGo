@@ -18,6 +18,8 @@ export const PT: Dictionary = {
   'Demande de @{0}': 'Pedido de @{0}',
   'Vos animaux sont encore en cours d’enregistrement. Réessayez dans un instant.': 'Os seus animais ainda estão a ser guardados. Tente novamente dentro de instantes.',
   'Ce Pet Sitter ne propose pas ce service.': 'Este Pet Sitter não oferece este serviço.',
+  'Ce Pet Sitter n’est pas disponible à ces dates (vacances ou mission). Choisissez d’autres dates.':
+    'Este Pet Sitter não está disponível nessas datas (férias ou missão). Escolha outras datas.',
   'Choisissez entre 1 et 10 Pet Sitters (pas vous-même).': 'Escolha entre 1 e 10 Pet Sitters (não você).',
   'La date de début est passée.': 'A data de início já passou.',
   'Durée invalide (1 à 30 jours).': 'Duração inválida (1 a 30 dias).',
@@ -68,8 +70,15 @@ export const PT: Dictionary = {
   'Vacances du {0} au {1}': 'Férias de {0} a {1}',
   'Touchez le premier puis le dernier jour': 'Toque no primeiro e depois no último dia',
   Vacances: 'Férias',
-  'Touchez un jour pour le marquer en vacances (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Les jours de mission sont bloqués automatiquement.':
-    'Toque num dia para o marcar como férias (ou o libertar). Nesses dias não aparece nas pesquisas e nenhum Owner os pode reservar. Os dias de missão ficam bloqueados automaticamente.',
+  'Touchez un jour pour le marquer en vacances (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Les jours de mission sont bloqués automatiquement : touchez-en un (ou survolez-le) pour voir la mission.':
+    'Toque num dia para o marcar como férias (ou o libertar). Nesses dias não aparece nas pesquisas e nenhum Owner os pode reservar. Os dias de missão ficam bloqueados automaticamente: toque num deles (ou passe o rato por cima) para ver a missão.',
+  'Le Pet Sitter est en vacances': 'O Pet Sitter está de férias',
+  'En vacances': 'De férias',
+  'Du {0} au {1}': 'De {0} a {1}',
+  'Vous recevrez {0}': 'Vai receber {0}',
+  'Voir la mission': 'Ver a missão',
+  'Jour réservé pour une mission.': 'Dia reservado para uma missão.',
+  'En vacances à ces dates : ne recevra pas la demande.': 'De férias nessas datas: não vai receber o pedido.',
   'Bloquer une période': 'Bloquear um período',
   'Libérer tous mes jours de vacances': 'Libertar todos os meus dias de férias',
   'Service momentanément indisponible': 'Serviço temporariamente indisponível',

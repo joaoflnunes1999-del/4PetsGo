@@ -20,3 +20,24 @@ export function bookedDaysBySitter(requests: Pick<BookingRequest, 'status' | 'lo
 /** The sitters with their mission days filled in (what search, profile and booking calendar read). */
 export const withBookings = (sitters: SitterProfile[], booked: Record<string, string[]>): SitterProfile[] =>
   sitters.map((s) => (booked[s.id]?.length ? { ...s, bookedDates: booked[s.id] } : s));
+
+/** Upcoming holidays as periods of consecutive days (what an Owner reads: "En vacances du … au …"). */
+export function holidayPeriods(days: readonly string[], today: string): { start: string; end: string }[] {
+  const sorted = [...new Set(days)].filter((d) => d >= today).sort();
+  const out: { start: string; end: string }[] = [];
+  for (const d of sorted) {
+    const last = out[out.length - 1];
+    if (last && addDays(last.end, 1) === d) last.end = d;
+    else out.push({ start: d, end: d });
+  }
+  return out;
+}
+
+/** The sitter's missions on a day of their agenda (locked requests addressed to them on this device). */
+export function missionsOnDay<R extends Pick<BookingRequest, 'status' | 'lockedSitterId' | 'startDate' | 'days' | 'service'>>(
+  requests: R[],
+  sitterId: string,
+  day: string,
+): R[] {
+  return requests.filter((r) => r.status === 'locked' && r.lockedSitterId === sitterId && requestDays(r).includes(day));
+}

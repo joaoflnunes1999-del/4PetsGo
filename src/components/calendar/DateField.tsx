@@ -16,6 +16,8 @@ type Props = {
   single?: boolean;
   /** Days that cannot be booked (the chosen Pet Sitter's holidays and missions). */
   blocked?: ReadonlySet<DayIso>;
+  /** Among them, the Pet Sitter's holidays (island icon). */
+  holidays?: ReadonlySet<DayIso>;
   onChange: (startDate: DayIso, days: number) => void;
   testID?: string;
 };
@@ -28,7 +30,7 @@ const AHEAD_DAYS = 365;
  * where the stay is picked in two taps. Days the Pet Sitter cannot take are struck through and cannot be picked,
  * so the booking calendar always matches the Pet Sitter's agenda.
  */
-export function DateField({ startDate, days, single, blocked, onChange, testID = 'date-field' }: Props) {
+export function DateField({ startDate, days, single, blocked, holidays, onChange, testID = 'date-field' }: Props) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Range>();
   const [view, setView] = useState({ year: Number(startDate.slice(0, 4)), month: Number(startDate.slice(5, 7)) });
@@ -91,7 +93,7 @@ export function DateField({ startDate, days, single, blocked, onChange, testID =
         </View>
         <View style={styles.months}>
           {months.map((m) => (
-            <MonthCalendar key={`${m.year}-${m.month}`} year={m.year} month={m.month} range={draft} onPressDay={press} min={today} max={max} blocked={blocked} />
+            <MonthCalendar key={`${m.year}-${m.month}`} year={m.year} month={m.month} range={draft} onPressDay={press} min={today} max={max} blocked={blocked} holidays={holidays} />
           ))}
         </View>
         {blocked?.size ? (
@@ -101,6 +103,14 @@ export function DateField({ startDate, days, single, blocked, onChange, testID =
             </Text>
             <Text variant="caption" color="textMuted">
               Jours où le Pet Sitter n’est pas disponible
+            </Text>
+          </View>
+        ) : null}
+        {holidays?.size ? (
+          <View style={styles.legend} testID="calendar-holiday-legend">
+            <Icon name="mci:island" size={16} color="textMuted" />
+            <Text variant="caption" color="textMuted">
+              Le Pet Sitter est en vacances
             </Text>
           </View>
         ) : null}

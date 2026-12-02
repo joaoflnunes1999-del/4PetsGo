@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PetAvatar } from '@/components/pets/PetAvatar';
@@ -11,11 +11,16 @@ import { getCity } from '@/features/sitters/cities';
 import { busyDays, datesCovered, isAvailableOn } from '@/features/sitters/ranking';
 import { DateField } from '@/components/calendar/DateField';
 import { findSitter, useAppStore } from '@/store/useAppStore';
+import { refreshSitters } from '@/store/accountSync';
 import { sendRequestAny } from '@/store/requests';
 import { useSearchStore } from '@/store/useSearchStore';
 import { spacing } from '@/theme';
 
 export default function NewRequest() {
+  // Fresh agendas of the chosen sitters (holidays and missions set since the search was opened).
+  useEffect(() => {
+    void refreshSitters();
+  }, []);
   const owner = useAppStore((s) => s.owner);
   const allPets = useAppStore((s) => s.pets);
   const mySitter = useAppStore((s) => s.mySitter);
@@ -41,6 +46,9 @@ export default function NewRequest() {
   const busy = chosen.filter((s) => !isAvailableOn(s, dates));
   // Days no chosen Pet Sitter can take (one sitter: exactly their agenda).
   const blockedDays = new Set(chosen.length ? [...busyDays(chosen[0])].filter((d) => chosen.every((s) => busyDays(s).has(d))) : []);
+  // Holidays among them (island icon in the calendar, founder's request 02/12/2026).
+  const holidayDays = new Set([...blockedDays].filter((d) => chosen.some((s) => s.unavailableDates.includes(d))));
+  const onHoliday = (s: (typeof chosen)[number]) => dates.some((d) => s.unavailableDates.includes(d));
   if (!owner || chosen.length === 0) {
     return (
       <Screen back>
@@ -126,6 +134,7 @@ export default function NewRequest() {
           days={days}
           single={service === 'dogWalking'}
           blocked={blockedDays}
+          holidays={holidayDays}
           onChange={(d, n) => editRequest(service === 'dogWalking' ? { startDate: d } : { startDate: d, days: n })}
           testID="request-date-field"
         />
@@ -161,9 +170,18 @@ export default function NewRequest() {
           <SitterAvatar sitter={s} size={40} />
           <View style={styles.flex}>
             <Text variant="bodyStrong">{s.firstName}</Text>
-            <Text variant="caption" color="danger">
-              Indisponible à ces dates : ne recevra pas la demande.
-            </Text>
+            {onHoliday(s) ? (
+              <View style={styles.row}>
+                <Icon name="mci:island" size={16} color="danger" />
+                <Text variant="caption" color="danger" style={styles.flex}>
+                  En vacances à ces dates : ne recevra pas la demande.
+                </Text>
+              </View>
+            ) : (
+              <Text variant="caption" color="danger">
+                Indisponible à ces dates : ne recevra pas la demande.
+              </Text>
+            )}
           </View>
         </View>
       ))}

@@ -1,5 +1,5 @@
 import type { SitterProfile } from '@/domain/types';
-import { bookedDaysBySitter, withBookings } from '../availability';
+import { bookedDaysBySitter, holidayPeriods, missionsOnDay, withBookings } from '../availability';
 import { busyDays, isAvailableOn } from '../ranking';
 
 describe('sitter availability', () => {
@@ -17,5 +17,22 @@ describe('sitter availability', () => {
     expect(isAvailableOn(s, ['2026-12-21'])).toBe(false);
     expect(isAvailableOn(s, ['2026-12-31'])).toBe(false);
     expect([...busyDays(s)].sort()).toEqual(['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-31']);
+  });
+});
+
+describe('agenda details', () => {
+  it('groups upcoming holidays into periods', () => {
+    expect(holidayPeriods(['2026-12-09', '2026-12-07', '2026-12-08', '2026-12-20', '2026-11-01'], '2026-12-02')).toEqual([
+      { start: '2026-12-07', end: '2026-12-09' },
+      { start: '2026-12-20', end: '2026-12-20' },
+    ]);
+    expect(holidayPeriods([], '2026-12-02')).toEqual([]);
+  });
+  it('finds the missions covering a day', () => {
+    const r = (id: string, startDate: string, days: number, status: 'locked' | 'open' = 'locked', lockedSitterId = 's1') =>
+      ({ id, status, lockedSitterId, startDate, days, service: 'boarding' as const });
+    const list = [r('a', '2026-12-03', 3), r('b', '2026-12-05', 2, 'open'), r('c', '2026-12-05', 1, 'locked', 's2')];
+    expect(missionsOnDay(list, 's1', '2026-12-05').map((x) => x.id)).toEqual(['a']);
+    expect(missionsOnDay(list, 's1', '2026-12-06')).toEqual([]);
   });
 });

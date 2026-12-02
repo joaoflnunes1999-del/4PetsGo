@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon, Tappable, Text } from '@/components/ui';
@@ -22,6 +23,10 @@ type Props = {
   blocked?: ReadonlySet<DayIso>;
   /** Pet Sitter agenda: days shown as missions or holidays (still tappable unless blocked). */
   marks?: Record<DayIso, DayMark>;
+  /** Booking calendar: the sitter's holidays among the blocked days (island icon, founder's request 02/12/2026). */
+  holidays?: ReadonlySet<DayIso>;
+  /** Web, mouse over a day: a small card above it (Pet Sitter agenda: the mission of that day). */
+  renderHover?: (day: DayIso) => ReactNode;
   testIDPrefix?: string;
 };
 
@@ -29,8 +34,10 @@ type Props = {
  * One month of the calendar (Booking / Airbnb style): Monday-first weeks, the chosen stay drawn as a green band
  * with round ends, unavailable days struck through. Shared by the booking date picker and the Pet Sitter agenda.
  */
-export function MonthCalendar({ year, month, range, onPressDay, min, max, blocked, marks, testIDPrefix = 'calendar-day' }: Props) {
+export function MonthCalendar({ year, month, range, onPressDay, min, max, blocked, marks, holidays, renderHover, testIDPrefix = 'calendar-day' }: Props) {
   const lang = useLanguage();
+  const [hovered, setHovered] = useState<DayIso>();
+  const popover = hovered && renderHover ? renderHover(hovered) : null;
   const today = new Date().toISOString().slice(0, 10);
   return (
     <View style={styles.month}>
@@ -52,8 +59,10 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
             const mark = marks?.[day];
             const ends = st.isStart || st.isEnd;
             const band = st.inRange && range?.end && range.end !== range.start;
+            const holiday = mark === 'holiday' || (!mark && holidays?.has(day));
+            const showPopover = !!popover && hovered === day;
             return (
-              <View key={c} style={styles.cell}>
+              <View key={c} style={[styles.cell, showPopover ? styles.cellOnTop : null]}>
                 {band ? (
                   <View style={[styles.band, st.isStart ? styles.bandStart : null, st.isEnd ? styles.bandEnd : null]} pointerEvents="none" />
                 ) : null}
@@ -63,6 +72,8 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
                   accessibilityLabel={day}
                   disabled={st.disabled && !marks}
                   onPress={() => onPressDay(day)}
+                  onHoverIn={renderHover ? () => setHovered(day) : undefined}
+                  onHoverOut={renderHover ? () => setHovered((h) => (h === day ? undefined : h)) : undefined}
                   hitSlop={0}
                   testID={`${testIDPrefix}-${day}`}
                   style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
@@ -85,7 +96,13 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
                   </Text>
                   {day === today && !ends ? <View style={styles.todayDot} /> : null}
                   {mark === 'mission' ? <Icon name="mci:paw" size={10} color={colors.primary} /> : null}
+                  {holiday ? <Icon name="mci:island" size={11} color={colors.textMuted} /> : null}
                 </Tappable>
+                {showPopover ? (
+                  <View pointerEvents="none" style={[styles.popover, c < 2 ? styles.popoverLeft : c > 4 ? styles.popoverRight : styles.popoverCentre]}>
+                    {popover}
+                  </View>
+                ) : null}
               </View>
             );
           })}
@@ -96,11 +113,17 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
 }
 
 const CELL = 44;
+const POPOVER = 240;
 const styles = StyleSheet.create({
   month: { gap: spacing.xxs, flex: 1, minWidth: 280 },
   monthTitle: { marginBottom: spacing.sm, textTransform: 'capitalize' },
   week: { flexDirection: 'row' },
   cell: { flex: 1, height: CELL, alignItems: 'center', justifyContent: 'center' },
+  cellOnTop: { zIndex: 10 },
+  popover: { position: 'absolute', bottom: CELL - 2, width: POPOVER },
+  popoverLeft: { left: 0 },
+  popoverRight: { right: 0 },
+  popoverCentre: { left: '50%', marginLeft: -POPOVER / 2 },
   band: { position: 'absolute', left: 0, right: 0, top: 4, bottom: 4, backgroundColor: colors.brandSurface },
   bandStart: { left: '50%' },
   bandEnd: { right: '50%' },

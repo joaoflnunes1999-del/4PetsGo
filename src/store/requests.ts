@@ -8,8 +8,10 @@ import { isUuid } from '@/features/sync/rows';
 import { cancelBookingRequestRemote, createBookingRequest, respondToOfferRemote } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
-import { pushNow, refreshRequests, syncAccount } from './accountSync';
-import { useAppStore, type Result } from './useAppStore';
+import { datesCovered, isAvailableOn } from '@/features/sitters/ranking';
+
+import { pushNow, refreshRequests, refreshSitters, syncAccount } from './accountSync';
+import { findSitter, useAppStore, type Result } from './useAppStore';
 
 const linked = () => isSupabaseConfigured && !!useAppStore.getState().sync?.uid;
 
@@ -23,6 +25,7 @@ async function ensureLinked(): Promise<boolean> {
   return linked();
 }
 const NOT_LINKED = 'Connexion à votre compte en cours. Réessayez dans un instant.';
+const SITTER_BUSY = 'Ce Pet Sitter n’est pas disponible à ces dates (vacances ou mission). Choisissez d’autres dates.';
 
 export async function sendRequestAny(input: {
   petIds: string[];
@@ -37,8 +40,16 @@ export async function sendRequestAny(input: {
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   if (!isSupabaseConfigured) return useAppStore.getState().sendRequest(input);
   if (!(await ensureLinked())) return { ok: false, error: NOT_LINKED };
-  // The pets must exist on the server before the request names them.
-  await pushNow();
+  // The pets must exist on the server before the request names them; the sitters' agendas are read again (holidays
+  // set since the search was opened: founder's bug, 02/12/2026). The server refuses them anyway.
+  await Promise.all([pushNow(), refreshSitters()]);
+  const dates = datesCovered(input.startDate, input.service === 'dogWalking' ? 1 : input.days);
+  const { mySitter } = useAppStore.getState();
+  const busy = Object.keys(input.initialPrices).filter((id) => {
+    const s = findSitter(id, mySitter);
+    return s && !isAvailableOn(s, dates);
+  });
+  if (busy.length) return { ok: false, error: SITTER_BUSY };
   const { sync } = useAppStore.getState();
   const petIds = input.petIds.map((id) => (isUuid(id) ? id : sync?.remoteIds[id])).filter((id): id is string => !!id);
   if (petIds.length !== input.petIds.length) return { ok: false, error: 'Vos animaux sont encore en cours d’enregistrement. Réessayez dans un instant.' };

@@ -180,8 +180,13 @@ function goLive(uid: string) {
   stopLive?.();
   liveFor = uid;
   const unwatch = watchRequests(uid, soon);
-  const every = setInterval(soon, 60_000);
-  const onFocus = () => soon();
+  // Sitters' agendas too (holidays, mission days): search and booking calendars never work on an old copy.
+  const all = () => {
+    soon();
+    void refreshSitters();
+  };
+  const every = setInterval(all, 60_000);
+  const onFocus = () => all();
   let unfocus: () => void;
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
     window.addEventListener('focus', onFocus);

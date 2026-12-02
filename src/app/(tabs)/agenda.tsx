@@ -2,11 +2,13 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { MissionDayCard } from '@/components/calendar/MissionDayCard';
 import { MonthCalendar, type DayMark } from '@/components/calendar/MonthCalendar';
-import { Button, Card, Icon, Screen, Text } from '@/components/ui';
+import { Button, Card, Icon, Screen, Sheet, Text } from '@/components/ui';
 import { addHolidayRange, selectDay, shiftMonth, toggleHoliday, type DayIso, type Range } from '@/features/calendar/calendar';
 import { gridColumns } from '@/features/layout/breakpoints';
-import { bookedDaysBySitter } from '@/features/sitters/availability';
+import { commissionRateFor } from '@/features/pricing/sitterShare';
+import { bookedDaysBySitter, missionsOnDay } from '@/features/sitters/availability';
 import { formatDay, toIsoDay } from '@/lib/dates';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
@@ -26,6 +28,8 @@ export default function AgendaScreen() {
   const remoteBooked = useAppStore((s) => s.remoteBooked);
   const [periodMode, setPeriodMode] = useState(false);
   const [period, setPeriod] = useState<Range>();
+  // A mission day touched: its missions in a sheet (on the web, hovering already shows them).
+  const [missionDay, setMissionDay] = useState<DayIso>();
   const columns = Math.min(2, gridColumns(useBreakpoint()));
 
   if (!mySitter) {
@@ -46,7 +50,17 @@ export default function AgendaScreen() {
   missionDays.forEach((d) => (marks[d] = 'mission'));
   const save = (next: DayIso[]) => useAppStore.getState().updateMySitter({ unavailableDates: next.filter((d) => d >= today) });
 
+  const rate = commissionRateFor(mySitter.pawPoints);
+  const missionsOf = (day: DayIso) => missionsOnDay(requests, mySitter.id, day);
+  const hoverCard = (day: DayIso) => {
+    const found = missionDays.has(day) ? missionsOf(day) : [];
+    return found.length ? <MissionDayCard request={found[0]} commissionRate={rate} floating /> : null;
+  };
   const press = (day: DayIso) => {
+    if (missionDays.has(day) && !periodMode) {
+      setMissionDay(day);
+      return;
+    }
     if (day < today) return;
     if (periodMode) setPeriod((r) => selectDay(r, day, { blocked: missionDays }));
     else save(toggleHoliday(holidays, day, missionDays));
@@ -100,7 +114,9 @@ export default function AgendaScreen() {
           </Text>
         </View>
         <View style={styles.legendRow}>
-          <View style={[styles.swatch, styles.swatchHoliday]} />
+          <View style={[styles.swatch, styles.swatchHoliday]}>
+            <Icon name="mci:island" size={13} color="textMuted" />
+          </View>
           <Text variant="callout" style={styles.flex}>
             Vacances
           </Text>
@@ -110,7 +126,8 @@ export default function AgendaScreen() {
         </View>
         <Text variant="caption" color="textMuted">
           Touchez un jour pour le marquer en vacances (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches
-          et aucun Owner ne peut les réserver. Les jours de mission sont bloqués automatiquement.
+          et aucun Owner ne peut les réserver. Les jours de mission sont bloqués automatiquement : touchez-en un (ou survolez-le)
+          pour voir la mission.
         </Text>
         {!periodMode ? (
           <Button label="Bloquer une période" variant="secondary" icon="calendar" onPress={() => setPeriodMode(true)} testID="agenda-period" />
@@ -128,6 +145,7 @@ export default function AgendaScreen() {
               range={periodMode ? period : undefined}
               blocked={periodMode ? missionDays : undefined}
               onPressDay={press}
+              renderHover={periodMode ? undefined : hoverCard}
               testIDPrefix="agenda-day"
             />
           </View>
@@ -141,6 +159,29 @@ export default function AgendaScreen() {
           testID="agenda-clear"
         />
       ) : null}
+      <Sheet visible={!!missionDay} onClose={() => setMissionDay(undefined)} title={missionDay ? formatDay(missionDay) : ''}>
+        {missionDay && missionsOf(missionDay).length ? (
+          missionsOf(missionDay).map((r) => (
+            <View key={r.id} style={styles.sheetMission}>
+              <MissionDayCard request={r} commissionRate={rate} />
+              <Button
+                label="Voir la mission"
+                variant="secondary"
+                icon="chevron-right"
+                onPress={() => {
+                  setMissionDay(undefined);
+                  router.push({ pathname: '/request/[id]', params: { id: r.id } });
+                }}
+                testID={`mission-day-open-${r.id}`}
+              />
+            </View>
+          ))
+        ) : (
+          <Text variant="callout" color="textMuted">
+            Jour réservé pour une mission.
+          </Text>
+        )}
+      </Sheet>
       <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
     </Screen>
   );
@@ -157,6 +198,7 @@ const styles = StyleSheet.create({
   swatchMission: { backgroundColor: colors.brandSurface },
   swatchHoliday: { backgroundColor: colors.surfaceMuted, borderWidth: 1.5, borderColor: colors.textSubtle, borderStyle: 'dashed' },
   months: { gap: spacing.lg },
+  sheetMission: { gap: spacing.md },
   monthsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   monthCard: { padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   monthHalf: { width: '48.5%' },

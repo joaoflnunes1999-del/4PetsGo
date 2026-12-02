@@ -760,6 +760,36 @@ try {
     const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.requests[0].threads[0].offers.at(-1).priceCents);
     if (stored !== 14000) throw new Error(`the Owner's price should be 14000, got ${stored}`);
   });
+  await step('agenda: a mission day shows its mission (hover on the web, tap), holidays with an island', async () => {
+    const start = inDays(25);
+    await page.evaluate(({ start }) => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      const me = raw.state.mySitter.id;
+      const now = new Date().toISOString();
+      raw.state.requests.push({
+        id: '4PG-AGENDA', ownerId: 'owner-x', petIds: ['pet-x'], service: 'boarding', startDate: start, days: 2, country: 'CH', currency: 'CHF',
+        createdAt: now, status: 'locked', lockedSitterId: me, lockedOfferId: 'a1', lockedAt: now, remote: true, floorCents: 4040, ownerName: 'Julie41',
+        petSummaries: [{ id: 'pet-x', name: 'Teddy', species: 'dog', breedId: 'labrador', weightKg: 28 }],
+        threads: [{ sitterId: me, status: 'agreed', offers: [{ id: 'a1', by: 'owner', priceCents: 12000, createdAt: now, expiresAt: now, status: 'accepted' }] }],
+      });
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    }, { start });
+    await page.goto(`${BASE}/agenda`);
+    await id(`agenda-day-${start}`).waitFor();
+    await id(`agenda-day-${start}`).scrollIntoViewIfNeeded();
+    await id(`agenda-day-${start}`).hover();
+    const card = id('mission-day-4PG-AGENDA');
+    await card.getByText('Vous recevrez CHF 114.00').waitFor();
+    await card.getByText('@Julie41').waitFor();
+    await shot('agenda-mission-hover');
+    await page.mouse.move(0, 0);
+    await id(`agenda-day-${start}`).click();
+    await id('mission-day-open-4PG-AGENDA').waitFor();
+    await card.filter({ visible: true }).getByText('Teddy').waitFor();
+    await shot('agenda-mission-sheet');
+    await id('mission-day-open-4PG-AGENDA').click();
+    await id('mission-id').getByText('4PG-AGENDA').waitFor();
+  });
 } finally {
   const relevant = errors.filter((e) => !/favicon|DevTools/.test(e));
   if (relevant.length) console.log('Console errors:\n' + relevant.join('\n'));

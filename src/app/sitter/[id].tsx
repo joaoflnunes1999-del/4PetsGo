@@ -13,7 +13,9 @@ import { levelProgress } from '@/features/levels/levels';
 import { SERVICE_LABELS, SIZE_LABELS } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { SERVICE_NAMES, sitterKeyTiles } from '@/features/sitters/facts';
+import { holidayPeriods } from '@/features/sitters/availability';
 import { distanceKm, formatDistance } from '@/features/sitters/geo';
+import { formatDay, toIsoDay } from '@/lib/dates';
 import { NEW_SITTER_BOOST_MISSIONS } from '@/features/sitters/ranking';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
@@ -125,6 +127,23 @@ export default function SitterProfileScreen() {
 
       <KeyTiles tiles={sitterKeyTiles(sitter)} />
 
+      {/* Holidays in the Pet Sitter's agenda, for the Owners (island icon, founder's request 02/12/2026). */}
+      {holidayPeriods(sitter.unavailableDates, toIsoDay(new Date())).length ? (
+        <Card tone="muted" style={styles.holidays} testID="sitter-holidays">
+          <Icon name="mci:island" size={22} color="primary" />
+          <View style={styles.flexFill}>
+            <Text variant="bodyStrong">En vacances</Text>
+            {holidayPeriods(sitter.unavailableDates, toIsoDay(new Date()))
+              .slice(0, 3)
+              .map((p) => (
+                <Text key={p.start} variant="callout" color="textMuted">
+                  {p.start === p.end ? formatDay(p.start) : `Du ${formatDay(p.start)} au ${formatDay(p.end)}`}
+                </Text>
+              ))}
+          </View>
+        </Card>
+      ) : null}
+
       {/* Reviews right away when the profile opens (founder's request, 01/12/2026). */}
       <ReviewsWindow sitter={sitter} reviews={reviews} />
 
@@ -219,6 +238,8 @@ export default function SitterProfileScreen() {
 }
 
 const styles = StyleSheet.create({
+  holidays: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
+  flexFill: { flex: 1, gap: spacing.xxs },
   messageButton: { padding: spacing.xs },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   hero: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xl },

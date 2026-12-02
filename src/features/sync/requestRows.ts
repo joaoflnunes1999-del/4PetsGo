@@ -108,6 +108,7 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   INVALID_PRICE: 'Montant invalide.',
   UNKNOWN_SITTER: 'Pet Sitter introuvable pour cette demande.',
   SITTER_SERVICE_UNAVAILABLE: 'Ce Pet Sitter ne propose pas ce service.',
+  SITTER_UNAVAILABLE_DATES: 'Ce Pet Sitter n’est pas disponible à ces dates (vacances ou mission). Choisissez d’autres dates.',
   INVALID_SITTERS: 'Choisissez entre 1 et 10 Pet Sitters (pas vous-même).',
   INVALID_DATE: 'La date de début est passée.',
   INVALID_DAYS: 'Durée invalide (1 à 30 jours).',
