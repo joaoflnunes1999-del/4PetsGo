@@ -128,10 +128,22 @@ async function reconcile(): Promise<void> {
     const paths = s.photos.map((p) => p.remotePath).filter((p): p is string => !!p);
     if (paths.length) useAppStore.getState().refreshPhotoUris(await refreshPhotoUrls(paths));
   }
+  adoptAccountId(user.id);
   await push(user.id);
   await loadSitters(user.id);
   await loadRequests();
   goLive(user.id);
+}
+
+/**
+ * The member's profile on this device is named by their account id (requests, threads and missions on the
+ * server use it). Profiles made before the account was linked kept a local id (`owner_…`, `sitter_…`): the Pet
+ * Sitter then did not find the requests addressed to them (founder's bug report, 02/12/2026).
+ */
+function adoptAccountId(uid: string) {
+  const { owner, mySitter } = useAppStore.getState();
+  if (owner && owner.id !== uid) useAppStore.setState({ owner: { ...owner, id: uid } });
+  if (mySitter && mySitter.id !== uid) useAppStore.setState({ mySitter: { ...mySitter, id: uid } });
 }
 
 async function loadRequests() {
