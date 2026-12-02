@@ -8,8 +8,7 @@
   <meta name="theme-color" content="#CFE7C6">
   <link rel="icon" href="/img/favicon.png">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-  <link rel="alternate" hreflang="fr" href="https://4petsgo.com/">
-  <link rel="alternate" hreflang="pt" href="https://4petsgo.com/pt/">
+  {{hreflangs}}
   <meta property="og:title" content="{{title}}">
   <meta property="og:description" content="{{description}}">
   <meta property="og:image" content="https://4petsgo.com/img/apple-touch-icon.png">
@@ -33,8 +32,7 @@
             <span class="lang-code">{{langCode}}</span>
           </summary>
           <div class="lang-panel" role="menu">
-            <a role="menuitemradio" href="/" {{frCurrent}}><span>Français</span><i aria-hidden="true"></i></a>
-            <a role="menuitemradio" href="/pt/" {{ptCurrent}}><span>Português</span><i aria-hidden="true"></i></a>
+            {{langItems}}
           </div>
         </details>
         <a class="btn btn-ghost" href="https://app.4petsgo.com/welcome?signin=1">{{navSignIn}}</a>

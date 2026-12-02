@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Builds the 4petsgo.com home page in French (site/index.html) and Portuguese (site/pt/index.html)
- * from site-src/index.template.html and site-src/i18n.mjs, then zips site/ for Cloudflare.
+ * Builds the 4petsgo.com home page in French (site/index.html), Portuguese, English, Spanish, German and Dutch
+ * (site/<lang>/index.html) from site-src/index.template.html, site-src/i18n.mjs and site-src/i18n-more.mjs, then
+ * zips site/ for Cloudflare.
  *   node scripts/build-site.mjs [zip-path]
  */
 import { execFileSync } from 'node:child_process';
@@ -11,10 +12,20 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { fr, pt } = await import(resolve(root, 'site-src/i18n.mjs'));
+const { en, es, de, nl } = await import(resolve(root, 'site-src/i18n-more.mjs'));
+// Order of the language menu; each language named in its own language.
+const LANGS = [
+  { id: 'fr', dict: fr, label: 'Français', path: '/' },
+  { id: 'en', dict: en, label: 'English', path: '/en/' },
+  { id: 'de', dict: de, label: 'Deutsch', path: '/de/' },
+  { id: 'es', dict: es, label: 'Español', path: '/es/' },
+  { id: 'nl', dict: nl, label: 'Nederlands', path: '/nl/' },
+  { id: 'pt', dict: pt, label: 'Português', path: '/pt/' },
+];
 const template = readFileSync(resolve(root, 'site-src/index.template.html'), 'utf8');
 
 // Text values are HTML-escaped, except the few that carry inline markup (<em>) or attributes.
-const RAW = new Set(['heroTitle', 'frCurrent', 'ptCurrent']);
+const RAW = new Set(['heroTitle', 'langItems', 'hreflangs']);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function render(dict, name) {
@@ -30,10 +41,19 @@ function render(dict, name) {
   return html;
 }
 
-writeFileSync(resolve(root, 'site/index.html'), render(fr, 'fr'));
-mkdirSync(resolve(root, 'site/pt'), { recursive: true });
-writeFileSync(resolve(root, 'site/pt/index.html'), render(pt, 'pt'));
-console.log('site/index.html and site/pt/index.html written');
+const hreflangs = [
+  ...LANGS.map((l) => `<link rel="alternate" hreflang="${l.id}" href="https://4petsgo.com${l.path}">`),
+  '<link rel="alternate" hreflang="x-default" href="https://4petsgo.com/">',
+].join('\n  ');
+for (const l of LANGS) {
+  const langItems = LANGS.map(
+    (o) => `<a role="menuitemradio" href="${o.path}" lang="${o.id}"${o.id === l.id ? ' aria-current="true"' : ''}><span>${o.label}</span><i aria-hidden="true"></i></a>`,
+  ).join('\n            ');
+  const dir = resolve(root, 'site', l.path.slice(1));
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(resolve(dir, 'index.html'), render({ ...l.dict, langItems, hreflangs }, l.id));
+}
+console.log(`site home page written in ${LANGS.map((l) => l.id).join(', ')}`);
 
 const zip = process.argv[2];
 if (zip) {

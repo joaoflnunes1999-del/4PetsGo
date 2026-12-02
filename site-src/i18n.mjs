@@ -2,8 +2,6 @@
 export const fr = {
   htmlLang: 'fr',
   home: '/',
-  frCurrent: 'aria-current="true"',
-  ptCurrent: '',
   title: '4PetsGo — Des Pet Sitters de confiance, près de chez vous',
   description:
     'Vous partez ? 4PetsGo trouve un Pet Sitter de confiance près de chez vous, en France et en Suisse : garde à domicile, visites et promenades. Le juste prix, fixé ensemble, et des nouvelles à chaque étape.',
@@ -140,8 +138,6 @@ export const fr = {
 export const pt = {
   htmlLang: 'pt-PT',
   home: '/pt/',
-  frCurrent: '',
-  ptCurrent: 'aria-current="true"',
   title: '4PetsGo — Pet Sitters de confiança, perto de si',
   description:
     'Vai viajar? A 4PetsGo encontra um Pet Sitter de confiança perto de si, em França e na Suíça: estadia, visitas e passeios. O preço justo, definido em conjunto, e notícias em cada etapa.',
