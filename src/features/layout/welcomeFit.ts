@@ -8,6 +8,11 @@ export const CENTRE_MAX = 136; // largest cat bubble, in points
 export const ROW_HEIGHT = 1.4; // row height in cat sizes (the "Coucou !" bubble on top included)
 export const MIN_CENTRE = 52; // below this the bubbles are not shown (only on very small windows)
 export const HEADROOM = 40; // above the row: the little hearts rise there (never onto the tagline)
+export const SHORT_HEADROOM = 22; // the same on short screens (hearts rise less)
+/** Below this height the entry screen is "short": one-line tagline, smaller logo, pets sinking deeper into the arc. */
+export const SHORT_SCREEN = 760;
+/** Below this height the tagline fits on one line. */
+export const ONE_LINE_TAGLINE = 700;
 
 export function happyPetsWidth(input: {
   /** Screen height. */
@@ -20,9 +25,11 @@ export function happyPetsWidth(input: {
   overlap: number;
   /** Widest row allowed by the screen width. */
   maxWidth: number;
+  /** Room kept above the row for the rising hearts (smaller on short screens). */
+  headroom?: number;
 }): number {
   const room = input.screenHeight - input.arcHeight - input.topHeight + input.overlap;
-  const centre = Math.min(CENTRE_MAX, input.maxWidth * CENTRE_SHARE, (room - HEADROOM) / ROW_HEIGHT);
+  const centre = Math.min(CENTRE_MAX, input.maxWidth * CENTRE_SHARE, (room - (input.headroom ?? HEADROOM)) / ROW_HEIGHT);
   if (centre < MIN_CENTRE) return 0;
   return Math.min(input.maxWidth, centre / CENTRE_SHARE);
 }

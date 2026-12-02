@@ -53,12 +53,12 @@ function Pet({ pet, source, width, enter, idle }: { pet: (typeof SLOTS)[number];
   );
 }
 
-function Heart({ idle, x, from, bottom }: { idle: SharedValue<number>; x: number; from: number; bottom: number }) {
+function Heart({ idle, x, from, bottom, rise }: { idle: SharedValue<number>; x: number; from: number; bottom: number; rise: number }) {
   const style = useAnimatedStyle(() => {
     const p = step(idle.value, from, from + 0.35);
     return {
       opacity: interpolate(p, [0, 0.2, 0.7, 1], [0, 1, 1, 0]),
-      transform: [{ translateY: -HEART_RISE * p }, { translateX: Math.sin(p * Math.PI * 2) * 6 }, { scale: interpolate(p, [0, 0.3, 1], [0.5, 1.1, 0.9]) }],
+      transform: [{ translateY: -rise * p }, { translateX: Math.sin(p * Math.PI * 2) * 6 }, { scale: interpolate(p, [0, 0.3, 1], [0.5, 1.1, 0.9]) }],
     };
   });
   return (
@@ -68,7 +68,7 @@ function Heart({ idle, x, from, bottom }: { idle: SharedValue<number>; x: number
   );
 }
 
-export function HappyPets({ width, enter, photos = WELCOME_TRIO }: { width: number; enter: SharedValue<number>; photos?: HappyTrio }) {
+export function HappyPets({ width, enter, photos = WELCOME_TRIO, headroom = HEADROOM }: { width: number; enter: SharedValue<number>; photos?: HappyTrio; headroom?: number }) {
   const idle = useSharedValue(0);
   const reduced = useReducedMotion();
   useEffect(() => {
@@ -81,7 +81,7 @@ export function HappyPets({ width, enter, photos = WELCOME_TRIO }: { width: numb
   const catSize = Math.min(width * CENTRE_SHARE, CENTRE_MAX);
   return (
     // Headroom above the row for the rising hearts: the layout reserves it (features/layout/welcomeFit).
-    <View style={[styles.wrap, { width, height: catSize * ROW_HEIGHT + HEADROOM }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={[styles.wrap, { width, height: catSize * ROW_HEIGHT + headroom }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {SLOTS.map((p, i) => (
         <Pet key={p.key} pet={p} source={photos[i]} width={width} enter={enter} idle={idle} />
       ))}
@@ -90,15 +90,12 @@ export function HappyPets({ width, enter, photos = WELCOME_TRIO }: { width: numb
           Coucou !
         </Text>
       </Animated.View>
-      <Heart idle={idle} x={width * 0.2} from={0.1} bottom={catSize * 0.9} />
-      <Heart idle={idle} x={width * 0.78} from={0.45} bottom={catSize * 0.9} />
-      <Heart idle={idle} x={width * 0.46} from={0.7} bottom={catSize * 1.25} />
+      <Heart idle={idle} x={width * 0.2} from={0.1} bottom={catSize * 0.9} rise={headroom * 0.75} />
+      <Heart idle={idle} x={width * 0.78} from={0.45} bottom={catSize * 0.9} rise={headroom * 0.75} />
+      <Heart idle={idle} x={width * 0.46} from={0.7} bottom={catSize * 1.25} rise={headroom * 0.75} />
     </View>
   );
 }
-
-// How far a heart rises, inside the headroom reserved above the row.
-const HEART_RISE = 30;
 
 const styles = StyleSheet.create({
   wrap: { alignSelf: 'center' },

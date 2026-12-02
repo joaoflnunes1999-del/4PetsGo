@@ -22,7 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSignIn } from '@/components/auth/useSignIn';
 import { ARRIVE_MS, BRAND_LOGO, BRAND_LOGO_RATIO, welcomeLogoWidth } from '@/components/intro/brandLogo';
 import { HappyPets } from '@/components/intro/HappyPets';
-import { happyPetsWidth } from '@/features/layout/welcomeFit';
+import { HEADROOM, ONE_LINE_TAGLINE, SHORT_HEADROOM, SHORT_SCREEN, happyPetsWidth } from '@/features/layout/welcomeFit';
 import { PawTrail } from '@/components/intro/PawTrail';
 import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
@@ -71,13 +71,20 @@ export default function Welcome() {
   const arc = w * 1.9;
   const [arcAreaHeight, setArcAreaHeight] = useState(0);
   // The logo and its tagline always stay readable: the pets only take the height left above the arc.
-  const petsOverlap = (spacing.xxxl + spacing.md) * 0.55;
+  // Short screens (founder's laptop at 150 % zoom: about 500 pt tall): one-line tagline, the pets sink deeper into
+  // the arc's empty top and the hearts rise less, so the bubbles stay big.
+  const short = size.height < SHORT_SCREEN;
+  const oneLine = size.height < ONE_LINE_TAGLINE;
+  const topPad = oneLine ? spacing.md : spacing.xl;
+  const petsOverlap = (spacing.xxxl + spacing.md) * (short ? 0.9 : 0.55);
+  const petsHeadroom = short ? SHORT_HEADROOM : HEADROOM;
   const petsWidth = happyPetsWidth({
     screenHeight: size.height,
     arcHeight: arcAreaHeight,
-    topHeight: insets.top + spacing.xl + logoHeight + spacing.sm + TAGLINE_HEIGHT + spacing.md,
+    topHeight: insets.top + topPad + logoHeight + spacing.sm + TAGLINE_LINE * (oneLine ? 1 : 2) + spacing.md,
     overlap: petsOverlap,
     maxWidth: Math.min(w * 0.92, 390),
+    headroom: petsHeadroom,
   });
   const s = useSignIn('choices');
   // "Me connecter" from anywhere (website, role choice, callback) opens this page on its sign-in choices (Google,
@@ -215,7 +222,7 @@ export default function Welcome() {
       <LinearGradient colors={gradients.logoGround} style={StyleSheet.absoluteFill} pointerEvents="none" />
       {/* Language right away, before any account (founder's request, 01/12/2026). */}
       <LanguagePill style={[styles.language, { top: insets.top + spacing.sm }]} />
-      <View style={[styles.top, { paddingTop: insets.top + spacing.xl }]} onLayout={(e) => setTopY(e.nativeEvent.layout.y)}>
+      <View style={[styles.top, { paddingTop: insets.top + topPad }]} onLayout={(e) => setTopY(e.nativeEvent.layout.y)}>
         <Animated.View style={[styles.logoSlot, arrival]} onLayout={(e) => setLogoY(e.nativeEvent.layout.y)}>
           <PawTrail progress={paws} size={logoWidth} />
           <Animated.View style={logo}>
@@ -229,7 +236,7 @@ export default function Welcome() {
           </Animated.View>
         </Animated.View>
         <Animated.View style={tagline}>
-          <Text style={styles.tagline}>Your Pet, their care,{'\n'}one place!</Text>
+          <Text style={styles.tagline}>{oneLine ? 'Your Pet, their care, one place!' : 'Your Pet, their care,\none place!'}</Text>
         </Animated.View>
       </View>
 
@@ -237,7 +244,7 @@ export default function Welcome() {
       {s.step === 'choices' ? (
         petsWidth > 0 ? (
           <View style={[styles.pets, { marginBottom: -petsOverlap }]}>
-            <HappyPets width={petsWidth} enter={enter} />
+            <HappyPets width={petsWidth} enter={enter} headroom={petsHeadroom} />
           </View>
         ) : null
       ) : null}
@@ -301,7 +308,11 @@ export default function Welcome() {
                 />
               </Animated.View>
               <Animated.View style={third}>
-                <Tappable accessibilityRole="button" onPress={() => router.push('/onboarding/role')} style={styles.link} testID="welcome-start">
+                <Tappable
+                  accessibilityRole="button"
+                  onPress={() => router.push('/onboarding/role')}
+                  style={[styles.link, oneLine ? styles.linkRow : null]}
+                  testID="welcome-start">
                   <Text variant="callout" color="textMuted">
                     Pas encore de compte ?
                   </Text>
@@ -414,9 +425,8 @@ export default function Welcome() {
   );
 }
 
-// Two lines of tagline.
+// One line of tagline.
 const TAGLINE_LINE = 27;
-const TAGLINE_HEIGHT = TAGLINE_LINE * 2;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: gradients.logoGround[2] },
@@ -448,6 +458,8 @@ const styles = StyleSheet.create({
   apple: { height: 52, width: '100%' },
   forgot: { alignSelf: 'flex-end', paddingVertical: spacing.xxs },
   sent: { alignSelf: 'center', width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
+  // Short screens: "Pas encore de compte ? Créer un compte" on one line, the height goes to the pets.
+  linkRow: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },
   link: {
     alignSelf: 'center',
     alignItems: 'center',
