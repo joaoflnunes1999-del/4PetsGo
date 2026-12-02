@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useSignIn } from '@/components/auth/useSignIn';
 import { ARRIVE_MS, BRAND_LOGO, BRAND_LOGO_RATIO, welcomeLogoWidth } from '@/components/intro/brandLogo';
 import { HappyPets } from '@/components/intro/HappyPets';
+import { happyPetsWidth } from '@/features/layout/welcomeFit';
 import { PawTrail } from '@/components/intro/PawTrail';
 import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
@@ -69,6 +70,15 @@ export default function Welcome() {
   const centreOffset = slotKnown ? size.height / 2 - (topY + logoY + logoHeight / 2) : 0;
   const arc = w * 1.9;
   const [arcAreaHeight, setArcAreaHeight] = useState(0);
+  // The logo and its tagline always stay readable: the pets only take the height left above the arc.
+  const petsOverlap = (spacing.xxxl + spacing.md) * 0.55;
+  const petsWidth = happyPetsWidth({
+    screenHeight: size.height,
+    arcHeight: arcAreaHeight,
+    topHeight: insets.top + spacing.xl + logoHeight + spacing.sm + TAGLINE_HEIGHT + spacing.md,
+    overlap: petsOverlap,
+    maxWidth: Math.min(w * 0.92, 390),
+  });
   const s = useSignIn('choices');
   // "Me connecter" from anywhere (website, role choice, callback) opens this page on its sign-in choices (Google,
   // e-mail), even when it was already open on another step (founder's request, 02/12/2026).
@@ -225,9 +235,11 @@ export default function Welcome() {
 
       {/* Happy pets peeking over the arc (hidden while typing an e-mail or a code, to keep room for the keyboard). */}
       {s.step === 'choices' ? (
-        <View style={[styles.pets, { marginBottom: -(spacing.xxxl + spacing.md) * 0.55 }]}>
-          <HappyPets width={Math.min(w * 0.92, 390)} enter={enter} />
-        </View>
+        petsWidth > 0 ? (
+          <View style={[styles.pets, { marginBottom: -petsOverlap }]}>
+            <HappyPets width={petsWidth} enter={enter} />
+          </View>
+        ) : null
       ) : null}
 
       {/* Cream arc rising from below, carrying the sign-in, as in the mock-up. */}
@@ -402,6 +414,10 @@ export default function Welcome() {
   );
 }
 
+// Two lines of tagline.
+const TAGLINE_LINE = 27;
+const TAGLINE_HEIGHT = TAGLINE_LINE * 2;
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: gradients.logoGround[2] },
   language: { position: 'absolute', right: layout.screenPadding, zIndex: 3 },
@@ -416,7 +432,7 @@ const styles = StyleSheet.create({
   tagline: {
     fontFamily: fontFamily.bodyMedium,
     fontSize: 20,
-    lineHeight: 27,
+    lineHeight: TAGLINE_LINE,
     color: colors.wordmark,
     textAlign: 'center',
   },

@@ -17,6 +17,7 @@ import { Icon, Text } from '@/components/ui';
 import { colors, radius, shadow, spacing } from '@/theme';
 
 import { step } from './timeline';
+import { CENTRE_MAX, CENTRE_SHARE, HEADROOM, ROW_HEIGHT } from '@/features/layout/welcomeFit';
 
 /** Happy pets peeking over the entry screen's arc (founder's request, 01/12/2026). Unsplash photos, see CREDITS.md. */
 /** Left, centre (larger, with the "Coucou !" bubble) and right photos. */
@@ -57,7 +58,7 @@ function Heart({ idle, x, from, bottom }: { idle: SharedValue<number>; x: number
     const p = step(idle.value, from, from + 0.35);
     return {
       opacity: interpolate(p, [0, 0.2, 0.7, 1], [0, 1, 1, 0]),
-      transform: [{ translateY: -46 * p }, { translateX: Math.sin(p * Math.PI * 2) * 6 }, { scale: interpolate(p, [0, 0.3, 1], [0.5, 1.1, 0.9]) }],
+      transform: [{ translateY: -HEART_RISE * p }, { translateX: Math.sin(p * Math.PI * 2) * 6 }, { scale: interpolate(p, [0, 0.3, 1], [0.5, 1.1, 0.9]) }],
     };
   });
   return (
@@ -77,9 +78,10 @@ export function HappyPets({ width, enter, photos = WELCOME_TRIO }: { width: numb
     const p = step(enter.value, 0.55, 0.85);
     return { opacity: p, transform: [{ scale: interpolate(p, [0, 0.7, 1], [0.5, 1.08, 1]) }, { translateY: Math.sin(idle.value * Math.PI * 4) * 2 }] };
   });
-  const catSize = Math.min(width * 0.36, 136);
+  const catSize = Math.min(width * CENTRE_SHARE, CENTRE_MAX);
   return (
-    <View style={[styles.wrap, { width, height: catSize * 1.4 }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    // Headroom above the row for the rising hearts: the layout reserves it (features/layout/welcomeFit).
+    <View style={[styles.wrap, { width, height: catSize * ROW_HEIGHT + HEADROOM }]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {SLOTS.map((p, i) => (
         <Pet key={p.key} pet={p} source={photos[i]} width={width} enter={enter} idle={idle} />
       ))}
@@ -94,6 +96,9 @@ export function HappyPets({ width, enter, photos = WELCOME_TRIO }: { width: numb
     </View>
   );
 }
+
+// How far a heart rises, inside the headroom reserved above the row.
+const HEART_RISE = 30;
 
 const styles = StyleSheet.create({
   wrap: { alignSelf: 'center' },
