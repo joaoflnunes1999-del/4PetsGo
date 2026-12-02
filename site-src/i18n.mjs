@@ -17,6 +17,7 @@ export const fr = {
   googleCta: 'Continuer avec Google',
   emailCta: 'Créer un compte avec un e-mail',
   langLabel: 'Langue',
+  langCode: 'FR',
   heroTitle: 'Des Pet Sitters de <em>confiance</em>, près de chez vous',
   heroLead:
     'Vous partez ? 4PetsGo trouve la bonne personne pour votre chien ou votre chat, en France et en Suisse : garde à domicile, visites et promenades.',
@@ -154,6 +155,7 @@ export const pt = {
   googleCta: 'Continuar com o Google',
   emailCta: 'Criar conta com um e-mail',
   langLabel: 'Idioma',
+  langCode: 'PT',
   heroTitle: 'Pet Sitters de <em>confiança</em>, perto de si',
   heroLead:
     'Vai viajar? A 4PetsGo encontra a pessoa certa para o seu cão ou gato, em França e na Suíça: estadia em casa do Pet Sitter, visitas e passeios.',
