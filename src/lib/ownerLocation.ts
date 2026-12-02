@@ -2,11 +2,33 @@ import * as Location from 'expo-location';
 import { Platform } from 'react-native';
 
 import type { OwnerLocation } from '@/domain/types';
+import { addressFromApple, addressFromNominatim, addressLabel, countryAt, type FoundAddress } from '@/features/location/country';
 import { nearestCity } from '@/features/location/map';
 import { parsePostalCode } from '@/features/location/postalCode';
 import { CITIES } from '@/features/sitters/cities';
 
-export type LocationResult = { ok: true; location: OwnerLocation; cityId: string } | { ok: false; error: string };
+export type LocationResult = { ok: true; location: OwnerLocation; cityId: string; address?: FoundAddress } | { ok: false; error: string };
+
+/**
+ * The real address of a position: Apple's reverse geocoding on the iPhone, OpenStreetMap (Nominatim, one request
+ * when the member taps "Utiliser ma position") on the web. Never more than a few seconds; undefined offline.
+ */
+async function reverseGeocode(point: { lat: number; lng: number }): Promise<FoundAddress | undefined> {
+  try {
+    if (Platform.OS !== 'web') {
+      const [hit] = await Location.reverseGeocodeAsync({ latitude: point.lat, longitude: point.lng });
+      return addressFromApple(hit);
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 5000);
+    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=${point.lat}&lon=${point.lng}&accept-language=fr`;
+    const res = await fetch(url, { signal: ctrl.signal });
+    clearTimeout(timer);
+    return res.ok ? addressFromNominatim(await res.json()) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /** Asks for "when in use" location permission (justified in app.json) and reads the current position. */
 export async function locateWithGps(): Promise<LocationResult> {
@@ -17,8 +39,13 @@ export async function locateWithGps(): Promise<LocationResult> {
     }
     const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
     const point = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-    const city = nearestCity(point, CITIES);
-    return { ok: true, location: { ...point, source: 'gps', label: 'Ma position' }, cityId: city.id };
+    // The country of the real address (or of the border, offline), then the nearest served city in that country:
+    // in Viry, next to Geneva, the member stays in France and pays in euros.
+    const address = await reverseGeocode(point);
+    const country = address?.country ?? countryAt(point);
+    const city = nearestCity(point, CITIES.filter((c) => c.country === country));
+    const label = (address && addressLabel(address)) ?? 'Ma position';
+    return { ok: true, location: { ...point, source: 'gps', label }, cityId: city.id, address };
   } catch {
     return { ok: false, error: 'Impossible d’obtenir votre position. Ajoutez votre adresse.' };
   }

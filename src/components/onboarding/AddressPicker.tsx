@@ -28,7 +28,7 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
           <Icon name={value.location.source === 'gps' ? 'navigation' : 'map-pin'} size={18} color="primary" />
         </View>
         <View style={styles.flex}>
-          <Text variant="bodyStrong" raw={value.location.source === 'address'}>
+          <Text variant="bodyStrong" raw={value.location.label !== 'Ma position'}>
             {value.location.label}
           </Text>
           <Text variant="caption" color="textMuted">
@@ -49,8 +49,12 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
     setGpsError(undefined);
     const r = await locateWithGps();
     setBusy(undefined);
-    if (r.ok) onChange(r);
-    else setGpsError(r.error);
+    if (r.ok) {
+      // The address found from the position fills the form (shown again with "Modifier").
+      if (r.address?.street) setStreet(r.address.street);
+      if (r.address?.postalCode) setPostal(r.address.postalCode);
+      onChange(r);
+    } else setGpsError(r.error);
   };
   const saveAddress = async () => {
     setBusy('address');

@@ -117,6 +117,14 @@ try {
     await id('owner-password-confirm').fill('chien2026');
     // Sign-up asks for the address (or the location permission) instead of a list of cities.
     await id('address-gps').waitFor();
+    // Geolocation in Viry (France, 10 km from Geneva): France and euros, with the real address (bug of 02/12/2026).
+    await page.context().grantPermissions(['geolocation']);
+    await page.context().setGeolocation({ latitude: 46.115, longitude: 6.038 });
+    await id('address-gps').click();
+    await id('address-chosen').getByText('Annecy · France').waitFor({ timeout: 15000 });
+    await id('address-chosen').getByText(/Viry/).waitFor();
+    await shot('gps-viry-france');
+    await id('address-change').click();
     await id('address-street').fill('12 rue des Lilas');
     await id('address-postal').fill('99999');
     await id('address-save').click();
