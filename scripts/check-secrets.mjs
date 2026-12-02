@@ -10,7 +10,7 @@ import { execSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ALLOWED_PUBLIC_ENV = new Set(['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_ANON_KEY', 'EXPO_PUBLIC_DEMO', 'EXPO_PUBLIC_GOOGLE_MAPS_KEY']);
+const ALLOWED_PUBLIC_ENV = new Set(['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_ANON_KEY', 'EXPO_PUBLIC_DEMO', 'EXPO_PUBLIC_GOOGLE_MAPS_KEY', 'EXPO_PUBLIC_BUILD_ID']);
 
 // The Google Maps browser key is public by design (it is sent to Google from every visitor's browser) and is
 // protected by its HTTP-referrer restriction: only this exact value is accepted, never any other Google key.

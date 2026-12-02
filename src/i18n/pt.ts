@@ -6,6 +6,9 @@ import type { Dictionary } from './translate';
  * Member-written content (sitter presentations, reviews), first names and cities are not translated.
  */
 export const PT: Dictionary = {
+  'Une nouvelle version de 4PetsGo est disponible.': 'Está disponível uma nova versão da 4PetsGo.',
+  'Mettre à jour': 'Atualizar',
+  'Connexion à votre compte en cours. Réessayez dans un instant.': 'A ligação à sua conta está em curso. Tente novamente dentro de instantes.',
   'Nouvelle demande': 'Novo pedido',
   'Nouvelle contre-proposition': 'Nova contraproposta',
   'Le Pet Sitter a répondu': 'O Pet Sitter respondeu',

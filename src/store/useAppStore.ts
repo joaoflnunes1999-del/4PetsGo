@@ -524,9 +524,9 @@ export const useAppStore = create<State & Actions>()(
     }),
     {
       name: '4petsgo-local-v1',
-      version: 8,
+      version: 9,
       // v2 adds mission chats; v3 gives existing owners a personal handle; v4 the same for sitters; v5 favourites;
-      // v6 direct messages; v7 capitalised usernames; v8 Supabase account sync.
+      // v6 direct messages; v7 capitalised usernames; v8 Supabase account sync; v9 only server requests with a real project.
       migrate: (persisted) => {
         const state = { chats: {}, favoriteSitterIds: [], directChats: {}, ...(persisted as object) } as unknown as State & Actions;
         if (state.mySitter && !state.mySitter.handle) {

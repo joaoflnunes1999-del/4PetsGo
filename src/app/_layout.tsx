@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ServiceNotice } from '@/components/system/ServiceNotice';
+import { UpdateBanner } from '@/components/system/UpdateBanner';
 import { startAccountSync } from '@/store/accountSync';
 import { useHydrated } from '@/store/useAppStore';
 import { colors } from '@/theme';
@@ -39,6 +40,7 @@ export default function RootLayout() {
         {/* The showcase pages hand the logo over to the entry screen: a fade keeps it in place. */}
         <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
       </Stack>
+      <UpdateBanner />
     </GestureHandlerRootView>
   );
 }

@@ -85,7 +85,7 @@ export default {
     if (!body) { status = 404; path = '/404.html'; body = await read(path); if (!body) return new Response('Not found', { status: 404, headers: SECURITY }); }
     const ext = path.split('.').pop().toLowerCase();
     const hashed = path.startsWith('/_expo/static/') || /\\.[0-9a-f]{16,}\\.\\w+$/.test(path);
-    const headers = { ...SECURITY, 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': hashed ? 'public, max-age=31536000, immutable' : ext === 'html' ? 'no-cache' : 'public, max-age=3600' };
+    const headers = { ...SECURITY, 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': hashed ? 'public, max-age=31536000, immutable' : ext === 'html' || path === '/version.json' ? 'no-cache' : 'public, max-age=3600' };
     return new Response(request.method === 'HEAD' ? null : body, { status, headers });
   },
 };

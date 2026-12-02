@@ -23,7 +23,9 @@ if (!/EXPO_PUBLIC_SUPABASE_URL=\S+/.test(env) || !/EXPO_PUBLIC_SUPABASE_ANON_KEY
 
 rmSync(out, { recursive: true, force: true });
 // No EXPO_PUBLIC_DEMO: the demo tools and demo Pet Sitters stay out of the real app.
-const buildEnv = { ...process.env, EXPO_OFFLINE: '1' };
+// Build id: written to version.json and embedded in the app, so an open tab knows when a newer version is online.
+const buildId = new Date().toISOString().replace(/\D/g, '').slice(0, 14);
+const buildEnv = { ...process.env, EXPO_OFFLINE: '1', EXPO_PUBLIC_BUILD_ID: buildId };
 delete buildEnv.EXPO_PUBLIC_DEMO;
 execFileSync('npx', ['expo', 'export', '-p', 'web', '--output-dir', out], { cwd: root, stdio: 'inherit', env: buildEnv });
 
@@ -62,6 +64,8 @@ writeFileSync(
     '',
   ].join('\n'),
 );
+
+writeFileSync(resolve(out, 'version.json'), JSON.stringify({ build: buildId }) + '\n');
 
 // Never ship a secret: the same check as `npm run secrets`, on the built files.
 execFileSync('node', ['scripts/check-secrets.mjs', out], { cwd: root, stdio: 'inherit' });

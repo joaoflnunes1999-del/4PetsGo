@@ -8,10 +8,21 @@ import { isUuid } from '@/features/sync/rows';
 import { cancelBookingRequestRemote, createBookingRequest, respondToOfferRemote } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
-import { pushNow, refreshRequests } from './accountSync';
+import { pushNow, refreshRequests, syncAccount } from './accountSync';
 import { useAppStore, type Result } from './useAppStore';
 
 const linked = () => isSupabaseConfigured && !!useAppStore.getState().sync?.uid;
+
+/**
+ * With a real project, a request must never stay on one device only (founder's bug report, 02/12/2026: the
+ * Pet Sitter received nothing). The account link is awaited first; without it the member gets a clear message.
+ */
+async function ensureLinked(): Promise<boolean> {
+  if (linked()) return true;
+  await syncAccount();
+  return linked();
+}
+const NOT_LINKED = 'Connexion à votre compte en cours. Réessayez dans un instant.';
 
 export async function sendRequestAny(input: {
   petIds: string[];
@@ -24,7 +35,8 @@ export async function sendRequestAny(input: {
   proposedCents?: number;
   note?: string;
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
-  if (!linked()) return useAppStore.getState().sendRequest(input);
+  if (!isSupabaseConfigured) return useAppStore.getState().sendRequest(input);
+  if (!(await ensureLinked())) return { ok: false, error: NOT_LINKED };
   // The pets must exist on the server before the request names them.
   await pushNow();
   const { sync } = useAppStore.getState();
@@ -46,7 +58,8 @@ export async function sendRequestAny(input: {
 
 export async function respondAny(args: { requestId: string; sitterId: string; party: OfferParty; action: NegotiationAction; floorCents: number }): Promise<Result> {
   const req = useAppStore.getState().requests.find((r) => r.id === args.requestId);
-  if (!linked() || !req?.remote) return useAppStore.getState().respondToOffer(args);
+  if (!isSupabaseConfigured) return useAppStore.getState().respondToOffer(args);
+  if (!req?.remote || !(await ensureLinked())) return { ok: false, error: NOT_LINKED };
   const a = args.action;
   const res = await respondToOfferRemote({
     requestId: args.requestId,
@@ -61,7 +74,8 @@ export async function respondAny(args: { requestId: string; sitterId: string; pa
 
 export async function cancelAny(requestId: string): Promise<Result> {
   const req = useAppStore.getState().requests.find((r) => r.id === requestId);
-  if (!linked() || !req?.remote) return useAppStore.getState().cancel(requestId);
+  if (!isSupabaseConfigured) return useAppStore.getState().cancel(requestId);
+  if (!req?.remote || !(await ensureLinked())) return { ok: false, error: NOT_LINKED };
   const res = await cancelBookingRequestRemote(requestId);
   await refreshRequests();
   return res.ok ? { ok: true } : res;

@@ -1,0 +1,54 @@
+import { useEffect, useState } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { Button, Icon, Text } from '@/components/ui';
+import { colors, layout, radius, shadow, spacing } from '@/theme';
+
+const BUILD = process.env.EXPO_PUBLIC_BUILD_ID;
+
+/**
+ * Web app: a tab left open keeps running the version it loaded. When a new one is published (version.json written
+ * by scripts/build-web-app.mjs), a banner offers to update (founder's bug report of 02/12/2026: a request was sent
+ * by a tab still running the previous version). Checked on focus and every 5 minutes.
+ */
+export function UpdateBanner() {
+  const insets = useSafeAreaInsets();
+  const [stale, setStale] = useState(false);
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !BUILD || typeof window === 'undefined') return;
+    let alive = true;
+    const check = () =>
+      fetch('/version.json', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((v: { build?: string }) => alive && !!v.build && v.build !== BUILD && setStale(true))
+        .catch(() => {});
+    const every = setInterval(check, 5 * 60_000);
+    window.addEventListener('focus', check);
+    const first = setTimeout(check, 3000);
+    return () => {
+      alive = false;
+      clearInterval(every);
+      clearTimeout(first);
+      window.removeEventListener('focus', check);
+    };
+  }, []);
+  if (!stale) return null;
+  return (
+    <View style={[styles.wrap, { bottom: insets.bottom + spacing.lg }]} pointerEvents="box-none">
+      <View style={styles.card} testID="update-banner">
+        <Icon name="refresh-cw" size={18} color="primary" />
+        <Text variant="callout" style={styles.flex}>
+          Une nouvelle version de 4PetsGo est disponible.
+        </Text>
+        <Button label="Mettre à jour" size="sm" onPress={() => window.location.reload()} testID="update-reload" />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  wrap: { position: 'absolute', left: layout.screenPadding, right: layout.screenPadding, alignItems: 'center', zIndex: 60 },
+  card: { width: '100%', maxWidth: 480, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, ...shadow.floating },
+});
