@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds the web version of the app for https://app.4petsgo.com (real accounts: reads EXPO_PUBLIC_* from .env),
+ * Builds the web version of the app for https://4petsgo.app (real accounts: reads EXPO_PUBLIC_* from .env),
  * checks the bundle holds no secret key, and zips it for Cloudflare (Workers static assets, "New deployment").
  *   node scripts/build-web-app.mjs <out-dir> [zip-path]
  * Every path the app does not know as a file is served 404.html, a copy of index.html (single-page app, Expo Router);

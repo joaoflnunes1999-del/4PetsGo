@@ -55,7 +55,7 @@ for (const l of LANGS) {
   const appImg = l.id === 'fr' ? '/img/app/' : `/img/app/${l.id}/`;
   // Links to the web app carry the page's language: the app opens in it (founder's request, 02/12/2026).
   const html = render({ ...l.dict, langItems, hreflangs, appImg }, l.id).replace(
-    /https:\/\/app\.4petsgo\.com\/[^"]*/g,
+    /https:\/\/4petsgo\.app\/[^"]*/g,
     (url) => `${url}${url.includes('?') ? '&' : '?'}lang=${l.id}`,
   );
   writeFileSync(resolve(dir, 'index.html'), html);
