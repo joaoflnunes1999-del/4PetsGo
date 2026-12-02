@@ -4,6 +4,7 @@
  * the account API token (no assets upload session). Files go to a Workers KV namespace under a new version
  * prefix, then a tiny Worker serves them: content type, security headers, long cache for hashed files, and
  * (with --spa) every unknown path answered by index.html (Expo Router app). The Worker keeps its custom domains.
+ * --canonical=<host> --redirect-from=<host,host>: pages on those hosts are sent to the main host (301).
  *
  *   CLOUDFLARE_ACCOUNT_ID=… node scripts/deploy-cloudflare-kv.mjs <folder> <worker-name> [--spa]
  *
@@ -18,6 +19,12 @@ const [dirArg, worker, ...flags] = process.argv.slice(2);
 const account = process.env.CLOUDFLARE_ACCOUNT_ID;
 if (!dirArg || !worker || !account) throw new Error('usage: CLOUDFLARE_ACCOUNT_ID=… node scripts/deploy-cloudflare-kv.mjs <folder> <worker> [--spa]');
 const spa = flags.includes('--spa');
+// --canonical=4petsgo.app --redirect-from=app.4petsgo.com,www.4petsgo.app : pages opened on an old or secondary
+// address go to the main one (301, same path and query). Never files (an open page still loads its own) nor
+// /auth/… (a sign-in finishes where it started: its one-time code is tied to that address).
+const flag = (name) => flags.find((f) => f.startsWith(`--${name}=`))?.split('=')[1] ?? '';
+const canonical = flag('canonical');
+const redirectFrom = flag('redirect-from');
 const dir = resolve(dirArg);
 const API = `https://api.cloudflare.com/client/v4/accounts/${account}`;
 const auth = process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_API_TOKEN !== 'proxy-injected' ? { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } : {};
@@ -71,6 +78,10 @@ export default {
   async fetch(request, env) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
     const url = new URL(request.url);
+    const lastSegment = url.pathname.split('/').pop();
+    if (env.CANONICAL && env.REDIRECT_FROM.split(',').includes(url.hostname) && !url.pathname.startsWith('/auth/') && !lastSegment.includes('.')) {
+      return new Response(null, { status: 301, headers: { location: 'https://' + env.CANONICAL + url.pathname + url.search, 'cache-control': 'no-store' } });
+    }
     let path = decodeURIComponent(url.pathname);
     if (path.endsWith('/')) path += 'index.html';
     const read = (p) => env.FILES.get(env.VERSION + p, 'arrayBuffer');
@@ -104,6 +115,8 @@ form.append(
           { type: 'kv_namespace', name: 'FILES', namespace_id: ns.id },
           { type: 'plain_text', name: 'VERSION', text: version },
           { type: 'plain_text', name: 'SPA', text: spa ? '1' : '0' },
+          { type: 'plain_text', name: 'CANONICAL', text: canonical },
+          { type: 'plain_text', name: 'REDIRECT_FROM', text: redirectFrom },
         ],
       }),
     ],
@@ -112,7 +125,7 @@ form.append(
 );
 form.append('worker.js', new Blob([code], { type: 'application/javascript+module' }), 'worker.js');
 await api(`/workers/scripts/${worker}`, { method: 'PUT', body: form });
-console.log(`Worker ${worker} now serves ${version}${spa ? ' (single-page app)' : ''}`);
+console.log(`Worker ${worker} now serves ${version}${spa ? ' (single-page app)' : ''}${canonical ? `, ${redirectFrom} → ${canonical}` : ''}`);
 
 // 4. Files of versions older than the previous one are removed (a page opened just before publishing still finds
 // the files it asks for).
