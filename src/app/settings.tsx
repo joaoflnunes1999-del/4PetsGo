@@ -4,10 +4,11 @@ import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, Chip, ConfirmSheet, Icon, type IconName, Screen, Tappable, Text } from '@/components/ui';
+import { Button, Card, Chip, ConfirmSheet, Icon, type IconName, Screen, Sheet, Tappable, Text } from '@/components/ui';
+import { formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { LANGUAGES, useLanguage } from '@/i18n';
-import { deleteRemoteAccount, signOutRemote } from '@/lib/remote';
+import { closeRemoteAccount, signOutRemote } from '@/lib/remote';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 
@@ -62,6 +63,9 @@ export default function SettingsScreen() {
   // Linked to a 4PetsGo account on the server (Supabase): sign-out, and deletion also on the server.
   const linked = useAppStore((s) => !!s.sync?.uid);
   const [busy, setBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string>();
+  const [walletDue, setWalletDue] = useState<string>();
+  const [missionsClosed, setMissionsClosed] = useState(0);
   const leave = () => {
     // Settings sits above the tabs: go back to the bottom of the stack, then swap it for the entry screen.
     if (router.canDismiss()) router.dismissAll();
@@ -173,9 +177,11 @@ export default function SettingsScreen() {
         onClose={() => setConfirmReset(false)}
         title="Tout supprimer ?"
         message={
-          linked
-            ? 'Profil, animaux et photos seront supprimés de votre compte 4PetsGo et de cet appareil, ainsi que vos demandes et messages. Cette action est définitive.'
-            : 'Profil, animaux, photos, demandes et messages seront supprimés de cet appareil. Cette action est définitive.'
+          !linked
+            ? 'Profil, animaux, photos, demandes et messages seront supprimés de cet appareil. Cette action est définitive.'
+            : role === 'sitter'
+              ? 'Vos missions à venir seront annulées et les propriétaires remboursés intégralement ; une mission en cours s’arrête et les jours restants sont remboursés. Si de l’argent vous est dû, il doit d’abord être versé sur votre compte bancaire. Profil, photos et données personnelles seront supprimés. Cette action est définitive.'
+              : 'Vos demandes en cours seront annulées. Les missions à venir seront annulées selon les règles d’annulation (remboursement selon le délai, frais de service 4PetsGo non remboursés) ; une mission en cours se termine sans remboursement. Profil, animaux et photos seront supprimés. Cette action est définitive.'
         }
         confirmLabel={busy ? 'Suppression…' : 'Tout effacer'}
         destructive
@@ -183,9 +189,19 @@ export default function SettingsScreen() {
           const s = useAppStore.getState();
           if (s.sync?.uid) {
             setBusy(true);
+            setDeleteError(undefined);
             try {
-              await deleteRemoteAccount(s.sync.uid, s.photos.map((p) => p.remotePath).filter((p): p is string => !!p));
+              const r = await closeRemoteAccount(s.photos.map((p) => p.remotePath).filter((p): p is string => !!p), s.sync.uid);
+              if (r.status === 'wallet_pending') {
+                // Founder's rule: a Pet Sitter's money must reach them before the account goes.
+                setMissionsClosed(r.missionsClosed);
+                setWalletDue(formatMoney(r.pendingCents, r.currency === 'CHF' ? 'CHF' : 'EUR'));
+                return;
+              }
               await signOutRemote();
+            } catch {
+              setDeleteError('La suppression n’a pas abouti. Réessayez dans un instant.');
+              return;
             } finally {
               setBusy(false);
             }
@@ -194,6 +210,33 @@ export default function SettingsScreen() {
           leave();
         }}
       />
+      {deleteError ? (
+        <Text variant="caption" color="danger">
+          {deleteError}
+        </Text>
+      ) : null}
+
+      <Sheet visible={!!walletDue} onClose={() => setWalletDue(undefined)} title="Votre portefeuille n’est pas vide">
+        <Text variant="body">{`Vous avez encore ${walletDue ?? ''} à recevoir. Ce montant doit être versé sur votre compte bancaire avant la suppression de votre compte.`}</Text>
+        {missionsClosed ? (
+          <Text variant="callout" color="textMuted">
+            Vos missions ont été annulées et les propriétaires prévenus.
+          </Text>
+        ) : null}
+        <Text variant="caption" color="textMuted">
+          Le versement part automatiquement dès que vos paiements sont configurés. Revenez ensuite supprimer votre compte.
+        </Text>
+        <Button
+          label="Ouvrir mon portefeuille"
+          icon="credit-card"
+          onPress={() => {
+            setWalletDue(undefined);
+            router.push('/wallet');
+          }}
+          testID="delete-wallet-open"
+        />
+        <Button label="Fermer" variant="ghost" onPress={() => setWalletDue(undefined)} />
+      </Sheet>
     </Screen>
   );
 }

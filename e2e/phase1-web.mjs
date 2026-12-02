@@ -842,6 +842,22 @@ try {
     await page.reload();
     await page.getByRole('tab', { name: /Profil/ }).waitFor();
     if (await id('priority-alert').count()) throw new Error('a read alert must not come back');
+    // The Owner closed their account during a mission in progress: it ends, the Pet Sitter is paid in full.
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      raw.state.requests.push({
+        id: '4PG-CLOSED', ownerId: 'owner-y', petIds: [], service: 'boarding', startDate: '2026-12-01', days: 4, country: 'CH',
+        currency: 'CHF', createdAt: new Date().toISOString(), status: 'locked', lockedSitterId: raw.state.mySitter.id, threads: [],
+        remote: true, ownerName: 'Membre1a2b3c', closedByAccount: 'owner', closedAt: new Date().toISOString(),
+      });
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    });
+    await page.reload();
+    await id('priority-alert').getByText('Mission terminée').waitFor();
+    await id('priority-alert').getByText(/Le propriétaire a supprimé son compte : la mission du .* est terminée\./).waitFor();
+    await id('priority-alert').getByText('Vous êtes payé pour la totalité de la mission.').waitFor();
+    await shot('priority-alert-account-closed');
+    await id('priority-alert-ok').click();
   });
 } finally {
   const relevant = errors.filter((e) => !/favicon|DevTools/.test(e));

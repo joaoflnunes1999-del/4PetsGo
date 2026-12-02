@@ -37,7 +37,13 @@ export type OfferRow = {
 export type RequestPetRow = { request_id: string; pet_id: string };
 export type PetSummaryRow = { id: string; name: string; species: Species; breed_id: string; weight_kg: number | string | null };
 export type OwnerRow = { id: string; first_name: string; handle: string | null };
-export type MissionRefRow = { request_id: string; cancelled_by: 'owner' | 'sitter' | null; cancelled_at: string | null };
+export type MissionRefRow = {
+  request_id: string;
+  cancelled_by: 'owner' | 'sitter' | null;
+  cancelled_at: string | null;
+  closed_by_account?: 'owner' | 'sitter' | null;
+  ended_at?: string | null;
+};
 
 export function requestsFromRows(input: {
   requests: RequestRow[];
@@ -98,6 +104,8 @@ export function requestsFromRows(input: {
           .map((p) => ({ id: p.id, name: p.name, species: p.species, breedId: p.breed_id, weightKg: p.weight_kg === null ? undefined : Number(p.weight_kg) })),
         cancelledBy: mission?.cancelled_by ?? undefined,
         cancelledAt: mission?.cancelled_at ?? undefined,
+        closedByAccount: mission?.closed_by_account ?? undefined,
+        closedAt: mission?.closed_by_account ? (mission.cancelled_at ?? mission.ended_at ?? undefined) : undefined,
       };
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));

@@ -208,4 +208,7 @@ export type BookingRequest = {
   /** A cancelled mission (server): who cancelled it and when (drives the priority alert of the other party). */
   cancelledBy?: 'owner' | 'sitter';
   cancelledAt?: string;
+  /** The mission was cancelled or ended because this party closed their account (and when). */
+  closedByAccount?: 'owner' | 'sitter';
+  closedAt?: string;
 };

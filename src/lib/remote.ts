@@ -215,16 +215,27 @@ export async function fetchBookedDays(sitterIds: string[]): Promise<Record<strin
   return out;
 }
 
+export type CloseAccountResult = { status: 'closed'; missionsClosed: number } | { status: 'wallet_pending'; pendingCents: number; currency: string; missionsClosed: number };
+
 /**
- * "Supprimer mon compte et mes données": photos and avatar leave Storage, then the profile (the database cascades
- * to pets, photos, sitter profile and personal details). The sign-in itself (auth.users) is removed by the
- * service role only, from an Edge Function.
+ * "Supprimer mon compte et mes données" (founder's rules, 02/12/2026): the server closes the account first
+ * (close_my_account: missions cancelled or ended by the existing rules, the other party alerted, money still due
+ * to a Pet Sitter must be transferred first; records kept anonymous). Then the photos and avatar leave Storage,
+ * and the sign-in itself is deleted (Edge Function `delete-account`, service role).
  */
-export async function deleteRemoteAccount(uid: string, photoPaths: string[]): Promise<void> {
+export async function closeRemoteAccount(photoPaths: string[], uid: string): Promise<CloseAccountResult> {
   const db = supabase!;
-  if (photoPaths.length) await db.storage.from('pet-photos').remove(photoPaths);
-  await db.storage.from('avatars').remove([avatarPath(uid)]);
-  fail((await db.from('profiles').delete().eq('id', uid)).error, 'profile');
+  const { data, error } = await db.rpc('close_my_account');
+  fail(error, 'close account');
+  const r = data as { status: string; pending_cents?: number; currency?: string; missions_closed?: number };
+  if (r.status === 'wallet_pending') {
+    return { status: 'wallet_pending', pendingCents: r.pending_cents ?? 0, currency: r.currency ?? 'EUR', missionsClosed: r.missions_closed ?? 0 };
+  }
+  // Best effort: the account is closed whatever happens to the files.
+  if (photoPaths.length) await db.storage.from('pet-photos').remove(photoPaths).catch(() => undefined);
+  await db.storage.from('avatars').remove([avatarPath(uid)]).catch(() => undefined);
+  await db.functions.invoke('delete-account', { body: {} }).catch(() => undefined);
+  return { status: 'closed', missionsClosed: r.missions_closed ?? 0 };
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -244,7 +255,7 @@ export async function fetchRequests(): Promise<BookingRequest[]> {
     db.from('negotiation_threads').select('*').in('request_id', ids),
     db.from('offers').select('*').in('request_id', ids).order('seq'),
     db.from('request_pets').select('*').in('request_id', ids),
-    db.from('missions').select('request_id,cancelled_by,cancelled_at').in('request_id', ids),
+    db.from('missions').select('request_id,cancelled_by,cancelled_at,closed_by_account,ended_at').in('request_id', ids),
   ]);
   const petIds = [...new Set(((requestPets.data ?? []) as RequestPetRow[]).map((x) => x.pet_id))];
   const ownerIds = [...new Set(requests.map((r) => r.owner_id))];

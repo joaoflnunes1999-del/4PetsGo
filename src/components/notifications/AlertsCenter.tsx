@@ -47,15 +47,28 @@ export function AlertsCenter() {
 
   const alerts = cancellationAlerts(requests, role, dismissed ?? []);
   const alert = alerts[0];
+  // A closed account has an anonymous name now: "Le propriétaire" / "Le Pet Sitter".
   const who =
-    alert?.by === 'owner' ? (alert.ownerName ? `@${alert.ownerName}` : tr('Le propriétaire', lang)) : alert?.sitterId ? findSitter(alert.sitterId, mySitter)?.firstName ?? 'Le Pet Sitter' : 'Le Pet Sitter';
+    alert?.kind === 'closed'
+      ? alert.by === 'owner'
+        ? 'Le propriétaire'
+        : 'Le Pet Sitter'
+      : alert?.by === 'owner'
+        ? alert.ownerName
+          ? `@${alert.ownerName}`
+          : 'Le propriétaire'
+        : alert?.sitterId
+          ? (findSitter(alert.sitterId, mySitter)?.firstName ?? 'Le Pet Sitter')
+          : 'Le Pet Sitter';
+  const texts = alert ? alertTexts(alert.kind, alert.by, !!alert.ended, who, formatDay(alert.startDate)) : undefined;
 
   // Browser notification once per alert (the in-app card stays until read).
   const notified = useRef(new Set<string>());
   useEffect(() => {
     if (!alert || notified.current.has(alert.key)) return;
     notified.current.add(alert.key);
-    browserNotify(tr('Mission annulée', lang), tr(`${who} a annulé la mission du ${formatDay(alert.startDate)}`, lang), alert.key, true, () =>
+    const t = alertTexts(alert.kind, alert.by, !!alert.ended, tr(who, lang), formatDay(alert.startDate));
+    browserNotify(tr(t.title, lang), tr(t.body, lang), alert.key, true, () =>
       router.push({ pathname: '/request/[id]', params: { id: alert.requestId } }),
     );
   }, [alert, who, lang]);
@@ -94,12 +107,12 @@ export function AlertsCenter() {
             </View>
             <View style={styles.flex}>
               <Text variant="bodyStrong" color="danger">
-                Mission annulée
+                {texts!.title}
               </Text>
-              <Text variant="callout">{`${who} a annulé la mission du ${formatDay(alert.startDate)}`}</Text>
-              {alert.by === 'sitter' ? (
+              <Text variant="callout">{texts!.body}</Text>
+              {texts!.detail ? (
                 <Text variant="caption" color="textMuted">
-                  Vous êtes remboursé intégralement, frais de service compris.
+                  {texts!.detail}
                 </Text>
               ) : null}
             </View>
@@ -145,6 +158,25 @@ export function AlertsCenter() {
       </Tappable>
     </View>
   );
+}
+
+/** What the alert says (French keys, translated on display). */
+function alertTexts(kind: 'cancelled' | 'closed', by: 'owner' | 'sitter', ended: boolean, who: string, day: string) {
+  if (kind === 'cancelled') {
+    return {
+      title: 'Mission annulée',
+      body: `${who} a annulé la mission du ${day}`,
+      detail: by === 'sitter' ? 'Vous êtes remboursé intégralement, frais de service compris.' : undefined,
+    };
+  }
+  if (by === 'sitter') {
+    return ended
+      ? { title: 'Mission terminée', body: `${who} a supprimé son compte : la mission du ${day} s’arrête.`, detail: 'Les jours restants et les frais de service vous sont remboursés.' }
+      : { title: 'Mission annulée', body: `${who} a supprimé son compte : la mission du ${day} est annulée.`, detail: 'Vous êtes remboursé intégralement, frais de service compris.' };
+  }
+  return ended
+    ? { title: 'Mission terminée', body: `${who} a supprimé son compte : la mission du ${day} est terminée.`, detail: 'Vous êtes payé pour la totalité de la mission.' }
+    : { title: 'Mission annulée', body: `${who} a supprimé son compte : la mission du ${day} est annulée.`, detail: 'Les règles d’annulation s’appliquent : vous recevez les frais d’annulation éventuels.' };
 }
 
 const styles = StyleSheet.create({
