@@ -8,6 +8,7 @@ import { authErrorFrom, exchangeAuthCode, resendConfirmation, verifyEmailLink } 
 import { syncAccount } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
 import { colors } from '@/theme';
+import { Captcha } from '@/components/auth/Captcha';
 
 type Outcome = 'working' | 'confirmed' | 'expired' | 'provider';
 
@@ -82,6 +83,7 @@ export default function AuthCallback() {
             {info}
           </Text>
         ) : null}
+        {pendingEmail ? <Captcha /> : null}
         {pendingEmail ? (
           <Button
             label="Recevoir un nouveau lien"

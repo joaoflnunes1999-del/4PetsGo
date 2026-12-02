@@ -5,6 +5,7 @@ import { AuthFrame } from '@/components/auth/AuthFrame';
 import { Button, Text } from '@/components/ui';
 import { resendConfirmation } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
+import { Captcha } from '@/components/auth/Captcha';
 
 /**
  * After an e-mail + password sign-up (founder's decision, 01/12/2026): the account stays locked until the member
@@ -39,6 +40,7 @@ export default function CheckEmail() {
         Rien reçu ? Regardez dans les spams, ou renvoyez l’e-mail.
       </Text>
       <Button label="J’ai confirmé mon adresse" onPress={() => router.replace('/welcome?signin=1')} testID="check-email-done" />
+      <Captcha />
       <Button label="Renvoyer l’e-mail" variant="secondary" loading={busy} disabled={!email} onPress={resend} testID="check-email-resend" />
       {info ? (
         <Text variant="caption" color="success" align="center">

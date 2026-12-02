@@ -906,4 +906,5 @@ export const EN: Dictionary = {
   "Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la mission : quand le propriétaire saisit le code de fin, elle devient disponible.": "As soon as a mission is accepted, its pay shows here, in grey. 4PetsGo holds it until the end of the mission: when the owner enters the end-of-mission code, it becomes available.",
   "Les montants affichés sont ce que vous recevrez, commission 4PetsGo déduite.": "The amounts shown are what you will receive, after the 4PetsGo commission.",
   "Compris": "Got it",
+  "La vérification anti-robot n’a pas abouti. Réessayez.": "The anti-bot check didn’t go through. Try again.",
 };

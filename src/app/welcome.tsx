@@ -30,6 +30,7 @@ import { isSupabaseConfigured, useAuthProviders, useSignedInProfile } from '@/li
 import { syncAccount } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, fontFamily, gradients, layout, radius, spacing } from '@/theme';
+import { Captcha } from '@/components/auth/Captcha';
 
 const ENTRANCE_MS = 1400;
 /** After the entrance, a loop: paw prints cross behind the logo, then the logo hops. */
@@ -344,6 +345,7 @@ export default function Welcome() {
                       Mot de passe oublié ?
                     </Text>
                   </Tappable>
+                  <Captcha />
                   <Button label="Se connecter" disabled={!s.canSignIn} loading={s.busy === 'email'} onPress={s.signIn} testID="signin-submit" />
                   {s.unconfirmed ? (
                     <Button
@@ -368,6 +370,7 @@ export default function Welcome() {
                     placeholder="vous@exemple.fr"
                     testID="forgot-email"
                   />
+                  <Captcha />
                   <Button label="Recevoir le lien" disabled={!s.emailValid} loading={s.busy === 'forgot'} onPress={s.forgot} testID="forgot-send" />
                 </>
               ) : (

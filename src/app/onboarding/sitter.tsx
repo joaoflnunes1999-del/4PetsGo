@@ -18,6 +18,7 @@ import { getCity } from '@/features/sitters/cities';
 import { takenHandles, useAppStore } from '@/store/useAppStore';
 import { colors, motion, spacing } from '@/theme';
 import { deviceCountry } from '@/lib/deviceRegion';
+import { Captcha } from '@/components/auth/Captcha';
 
 const SERVICES: ServiceType[] = ['boarding', 'homeVisits', 'dogWalking'];
 const DOG_SIZES: SizeCategory[] = ['dogSmall', 'dogMedium', 'dogLarge', 'dogXL'];
@@ -252,6 +253,8 @@ export default function SitterOnboarding() {
               {missing}
             </Text>
           ) : null}
+          {/* Anti-bot check before the account is created (not for a Google account, already verified). */}
+          {social ? null : <Captcha />}
           <Button label="Publier mon profil" disabled={!valid || submitting} loading={submitting} onPress={submit} testID="sitter-submit" />
         </>
       }>

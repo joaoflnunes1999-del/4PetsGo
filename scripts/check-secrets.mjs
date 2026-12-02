@@ -4,13 +4,14 @@
  *   node scripts/check-secrets.mjs [built-web-dir …]
  * Scans every file tracked by git, the local .env files and, when given, built bundles. Only these public
  * values may reach the app: EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY (publishable / anon key),
- * EXPO_PUBLIC_DEMO and EXPO_PUBLIC_GOOGLE_MAPS_KEY (browser key restricted to the app's domains). Secrets live in Edge Function secrets (`supabase secrets set`), never here.
+ * EXPO_PUBLIC_DEMO, EXPO_PUBLIC_GOOGLE_MAPS_KEY (browser key restricted to the app's domains) and
+ * EXPO_PUBLIC_TURNSTILE_SITE_KEY (Cloudflare Turnstile site key: public by design; its secret lives in Supabase Auth). Secrets live in Edge Function secrets (`supabase secrets set`), never here.
  */
 import { execSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ALLOWED_PUBLIC_ENV = new Set(['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_ANON_KEY', 'EXPO_PUBLIC_DEMO', 'EXPO_PUBLIC_GOOGLE_MAPS_KEY', 'EXPO_PUBLIC_BUILD_ID']);
+const ALLOWED_PUBLIC_ENV = new Set(['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_ANON_KEY', 'EXPO_PUBLIC_DEMO', 'EXPO_PUBLIC_GOOGLE_MAPS_KEY', 'EXPO_PUBLIC_BUILD_ID', 'EXPO_PUBLIC_TURNSTILE_SITE_KEY']);
 
 // The Google Maps browser key is public by design (it is sent to Google from every visitor's browser) and is
 // protected by its HTTP-referrer restriction: only this exact value is accepted, never any other Google key.

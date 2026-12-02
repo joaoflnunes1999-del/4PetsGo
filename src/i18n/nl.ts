@@ -906,4 +906,5 @@ export const NL: Dictionary = {
   "Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la mission : quand le propriétaire saisit le code de fin, elle devient disponible.": "Zodra een opdracht is geaccepteerd, verschijnt je vergoeding hier in het grijs. 4PetsGo houdt die vast tot het einde van de opdracht: wanneer de eigenaar de eindcode invult, wordt ze beschikbaar.",
   "Les montants affichés sont ce que vous recevrez, commission 4PetsGo déduite.": "De getoonde bedragen zijn wat je ontvangt, na aftrek van de 4PetsGo-commissie.",
   "Compris": "Begrepen",
+  "La vérification anti-robot n’a pas abouti. Réessayez.": "De anti-robotcontrole is niet gelukt. Probeer het opnieuw.",
 };

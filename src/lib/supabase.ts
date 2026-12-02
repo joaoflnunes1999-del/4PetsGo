@@ -9,6 +9,7 @@ import { CLIENT_LIMITS, createLimiter, RateLimitError, requestKind } from '@/fea
 import { isSessionResponse, withLocalExpiry } from '@/features/account/sessionClock';
 import { profileFromMetadata, type SocialProfile } from '@/features/account/socialProfile';
 import { cleanEmail, cleanText } from '@/features/security/sanitize';
+import { captcha, isCaptchaError } from '@/features/security/captcha';
 
 /**
  * Supabase client. Only the PUBLIC values live in the app (project URL + anon/publishable key, protected by RLS);
@@ -67,6 +68,9 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const isValidEmail = (email: string) => EMAIL_RE.test(email.trim());
 
 /** Where Google sign-in and the e-mail links (confirmation, new password) bring the member back in the app. */
+/** Supabase refused the anti-bot check (missing, expired or failed). */
+export const CAPTCHA_FAILED = 'La vérification anti-robot n’a pas abouti. Réessayez.';
+
 export function authRedirectUrl(path: 'auth/callback' | 'auth/reset' = 'auth/callback'): string {
   return Linking.createURL(path);
 }
@@ -74,9 +78,11 @@ export function authRedirectUrl(path: 'auth/callback' | 'auth/reset' = 'auth/cal
 /** E-mail + password sign-in. `unconfirmed` when the address has not been confirmed yet (the server refuses). */
 export async function signInWithEmailPassword(email: string, password: string): Promise<{ error?: string; unconfirmed?: boolean }> {
   if (!supabase) return { error: AUTH_NOT_CONFIGURED };
-  const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail(email), password });
+  const captchaToken = await captcha.take();
+  const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail(email), password, options: { captchaToken } });
   if (!error) return {};
   if (isRateLimited(error)) return { error: RATE_LIMITED };
+  if (isCaptchaError(error.message)) return { error: CAPTCHA_FAILED };
   if (error.code === 'email_not_confirmed' || /not confirmed/i.test(error.message)) {
     return { unconfirmed: true, error: 'Confirmez d’abord votre adresse e-mail : ouvrez le lien que nous vous avons envoyé.' };
   }
@@ -86,16 +92,20 @@ export async function signInWithEmailPassword(email: string, password: string): 
 /** Sends the confirmation e-mail again (account created but not confirmed). */
 export async function resendConfirmation(email: string): Promise<string | undefined> {
   if (!supabase) return AUTH_NOT_CONFIGURED;
-  const { error } = await supabase.auth.resend({ type: 'signup', email: cleanEmail(email), options: { emailRedirectTo: authRedirectUrl() } });
+  const captchaToken = await captcha.take();
+  const { error } = await supabase.auth.resend({ type: 'signup', email: cleanEmail(email), options: { emailRedirectTo: authRedirectUrl(), captchaToken } });
   if (!error) return undefined;
+  if (isCaptchaError(error.message)) return CAPTCHA_FAILED;
   return isRateLimited(error) ? RATE_LIMITED : 'Impossible de renvoyer l’e-mail. Réessayez dans un instant.';
 }
 
 /** "Mot de passe oublié" : e-mail with a link to choose a new password (never says whether the account exists). */
 export async function sendPasswordReset(email: string): Promise<string | undefined> {
   if (!supabase) return AUTH_NOT_CONFIGURED;
-  const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail(email), { redirectTo: authRedirectUrl('auth/reset') });
+  const captchaToken = await captcha.take();
+  const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail(email), { redirectTo: authRedirectUrl('auth/reset'), captchaToken });
   if (error && isRateLimited(error)) return RATE_LIMITED;
+  if (error && isCaptchaError(error.message)) return CAPTCHA_FAILED;
   return undefined;
 }
 
@@ -230,9 +240,12 @@ export async function signUpWithPassword(email: string, password: string): Promi
   if (!supabase) return undefined;
   // The password is sent exactly as typed (never cleaned, never stored on the device).
   // The confirmation e-mail links back to the app; until the address is confirmed the account cannot sign in.
-  const { error } = await supabase.auth.signUp({ email: cleanEmail(email), password, options: { emailRedirectTo: authRedirectUrl() } });
+  // Anti-bot check (Cloudflare Turnstile, verified by Supabase Auth): the token of the widget shown on the form.
+  const captchaToken = await captcha.take();
+  const { error } = await supabase.auth.signUp({ email: cleanEmail(email), password, options: { emailRedirectTo: authRedirectUrl(), captchaToken } });
   if (!error) return undefined;
   if (isRateLimited(error)) return RATE_LIMITED;
+  if (isCaptchaError(error.message)) return CAPTCHA_FAILED;
   return /already/i.test(error.message) ? 'Un compte existe déjà avec cette adresse e-mail.' : 'La création du compte a échoué. Réessayez.';
 }
 

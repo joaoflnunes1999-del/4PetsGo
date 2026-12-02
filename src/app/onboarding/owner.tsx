@@ -7,6 +7,7 @@ import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { Button, Icon, Input, Tappable, Text } from '@/components/ui';
 import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useSignedInProfile } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
+import { Captcha } from '@/components/auth/Captcha';
 
 /**
  * Owner sign-up, step 2 of 3: first name, the account (e-mail + password, founder's decision of 01/12/2026) and
@@ -66,6 +67,8 @@ export default function OwnerOnboarding() {
               {error}
             </Text>
           ) : null}
+          {/* Anti-bot check before the account is created (not for a Google account, already verified). */}
+          {social ? null : <Captcha />}
           <Button testID="owner-continue" label="Créer mon compte" disabled={!valid} loading={busy} onPress={submit} />
         </>
       }>
