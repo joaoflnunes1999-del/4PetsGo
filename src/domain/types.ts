@@ -205,4 +205,7 @@ export type BookingRequest = {
   floorCents?: number;
   ownerName?: string;
   petSummaries?: { id: string; name: string; species: Species; breedId: string; weightKg?: number }[];
+  /** A cancelled mission (server): who cancelled it and when (drives the priority alert of the other party). */
+  cancelledBy?: 'owner' | 'sitter';
+  cancelledAt?: string;
 };

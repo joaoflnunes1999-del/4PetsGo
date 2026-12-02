@@ -1,12 +1,15 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ActionSheet, Button, ConfirmSheet, Icon, Input, Sheet, Text, Tappable } from '@/components/ui';
 import type { PetPhoto } from '@/domain/types';
+import { timeAgo } from '@/features/likes/likes';
 import { formatDateTime } from '@/lib/dates';
+import { fetchPhotoLikers } from '@/lib/remote';
+import { likesAvailable, remoteIdOf } from '@/store/likes';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, layout, spacing } from '@/theme';
 
@@ -29,6 +32,19 @@ export default function PhotoViewer() {
   const [caption, setCaption] = useState('');
   const [confirm, setConfirm] = useState(false);
   const listRef = useRef<FlatList<PetPhoto>>(null);
+  // Who liked this photo (real accounts only): count under the photo, names and times in a sheet.
+  const [likers, setLikers] = useState<{ memberId: string; name: string; createdAt: string }[]>([]);
+  const [likersOpen, setLikersOpen] = useState(false);
+  const likeActivity = useAppStore((s) => s.likeActivity);
+  const currentId = photos[current]?.id;
+  useEffect(() => {
+    const remote = currentId && likesAvailable() ? remoteIdOf(currentId) : undefined;
+    let live = true;
+    (remote ? fetchPhotoLikers(remote) : Promise.resolve([])).then((l) => live && setLikers(l)).catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [currentId, likeActivity]);
 
 
   const photo = photos[current];
@@ -90,10 +106,33 @@ export default function PhotoViewer() {
             {photo.caption}
           </Text>
         ) : null}
+        {likers.length ? (
+          <Tappable accessibilityRole="button" onPress={() => setLikersOpen(true)} style={styles.likes} testID="viewer-likes">
+            <Icon name="mci:heart" size={18} color="danger" />
+            <Text variant="bodyStrong" color="textInverse">
+              {likers.length === 1 ? '1 j’aime' : `${likers.length} j’aime`}
+            </Text>
+          </Tappable>
+        ) : null}
         <Text variant="caption" color="textSubtle">
           Ajoutée le {formatDateTime(photo.createdAt)}
         </Text>
       </View>
+
+      <Sheet visible={likersOpen} onClose={() => setLikersOpen(false)} title="J’aime">
+        {likers.map((l) => (
+          <View key={l.memberId} style={styles.liker}>
+            <Icon name="mci:heart" size={16} color="danger" />
+            <Text variant="body" style={styles.flex} raw>
+              {l.name}
+            </Text>
+            <Text variant="caption" color="textMuted">
+              {timeAgo(l.createdAt)}
+            </Text>
+          </View>
+        ))}
+        <Button label="Fermer" variant="ghost" onPress={() => setLikersOpen(false)} />
+      </Sheet>
 
       <ActionSheet
         visible={menu}
@@ -161,4 +200,7 @@ const styles = StyleSheet.create({
   },
   bottom: { position: 'absolute', bottom: 0, left: 0, right: 0, paddingHorizontal: layout.screenPadding, gap: spacing.xs },
   mainTag: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  likes: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start' },
+  liker: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
+  flex: { flex: 1 },
 });

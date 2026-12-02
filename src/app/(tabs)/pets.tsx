@@ -6,6 +6,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
+import { likeKey, timeAgo, unseenLikes } from '@/features/likes/likes';
+import { localIdOf } from '@/store/likes';
 import { Button, Card, Icon, IconButton, type IconName, Screen, SearchField, Sheet, Tappable, Text } from '@/components/ui';
 import type { ServiceType } from '@/domain/types';
 import { turnOf } from '@/features/booking/negotiation';
@@ -66,6 +68,11 @@ export default function HomeTab() {
       : [],
   );
 
+  // Likes on my pets' photos: who and how long ago (founder's request, 02/12/2026).
+  const likes = useAppStore((st) => st.likeActivity) ?? [];
+  const likesSeenAt = useAppStore((st) => st.likesSeenAt);
+  const newLikes = unseenLikes(likes, likesSeenAt).length;
+
   const openService = (service: ServiceType) => {
     useSearchStore.getState().set({ service });
     router.push('/search');
@@ -84,9 +91,9 @@ export default function HomeTab() {
           <IconButton icon="heart" accessibilityLabel="Favoris" onPress={() => router.push('/favorites')} testID="home-favorites" />
           <IconButton
             icon="bell"
-            accessibilityLabel={notifications.length ? `Notifications, ${notifications.length} à traiter` : 'Notifications'}
+            accessibilityLabel={notifications.length + newLikes ? `Notifications, ${notifications.length + newLikes} à traiter` : 'Notifications'}
             onPress={() => setNotifOpen(true)}
-            dot={notifications.length > 0}
+            dot={notifications.length + newLikes > 0}
             testID="home-notifications"
           />
         </View>
@@ -233,8 +240,14 @@ export default function HomeTab() {
         })}
       </View>
 
-      <Sheet visible={notifOpen} onClose={() => setNotifOpen(false)} title="Notifications">
-        {notifications.length === 0 ? (
+      <Sheet
+        visible={notifOpen}
+        onClose={() => {
+          setNotifOpen(false);
+          useAppStore.getState().markLikesSeen();
+        }}
+        title="Notifications">
+        {notifications.length === 0 && likes.length === 0 ? (
           <Text variant="callout" color="textMuted" align="center">
             Rien de nouveau pour le moment.
           </Text>
@@ -259,7 +272,36 @@ export default function HomeTab() {
             </Tappable>
           ))
         )}
-        <Button label="Fermer" variant="ghost" onPress={() => setNotifOpen(false)} testID="notifications-close" />
+        {likes.slice(0, 20).map((l) => (
+          <Tappable
+            key={likeKey(l)}
+            accessibilityRole="button"
+            onPress={() => {
+              setNotifOpen(false);
+              useAppStore.getState().markLikesSeen();
+              router.push({ pathname: '/pet/[id]', params: { id: localIdOf(l.petId) } });
+            }}
+            style={styles.notif}
+            testID={`like-activity-${likeKey(l)}`}>
+            <Icon name="mci:heart" size={20} color={likesSeenAt && l.createdAt <= likesSeenAt ? 'textSubtle' : 'danger'} />
+            <View style={styles.flex}>
+              <Text variant="callout">{`${l.handle ? `@${l.handle}` : l.firstName} a aimé une photo de ${l.petName}`}</Text>
+              <Text variant="caption" color="textMuted">
+                {timeAgo(l.createdAt)}
+              </Text>
+            </View>
+            <Icon name="chevron-right" size={18} color="textSubtle" />
+          </Tappable>
+        ))}
+        <Button
+          label="Fermer"
+          variant="ghost"
+          onPress={() => {
+            setNotifOpen(false);
+            useAppStore.getState().markLikesSeen();
+          }}
+          testID="notifications-close"
+        />
       </Sheet>
     </Screen>
   );

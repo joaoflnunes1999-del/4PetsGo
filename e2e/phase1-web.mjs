@@ -817,6 +817,32 @@ try {
     await shot('wallet-why');
     await id('wallet-held-ok').click();
   });
+  await step('priority alert: a mission cancelled by the Owner stays until read, then never again', async () => {
+    // The server's cancellation reaches the Pet Sitter as a request with cancelledBy (here written into the store).
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      const st = raw.state;
+      const me = st.mySitter.id;
+      st.requests.push({
+        id: '4PG-CANCEL', ownerId: 'owner-x', petIds: [], service: 'boarding', startDate: '2026-12-24', days: 3, country: 'CH',
+        currency: 'CHF', createdAt: new Date().toISOString(), status: 'cancelled', lockedSitterId: me, threads: [],
+        remote: true, ownerName: 'Julie41', cancelledBy: 'owner', cancelledAt: new Date().toISOString(),
+      });
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    });
+    await page.reload();
+    await id('priority-alert').waitFor();
+    await id('priority-alert').getByText('Mission annulée').waitFor();
+    await id('priority-alert').getByText(/@Julie41 a annulé la mission du/).waitFor();
+    await shot('priority-alert');
+    await page.getByRole('tab', { name: /Profil/ }).click(); // the alert stays above every screen
+    await id('priority-alert').waitFor();
+    await id('priority-alert-ok').click();
+    await id('priority-alert').waitFor({ state: 'detached' });
+    await page.reload();
+    await page.getByRole('tab', { name: /Profil/ }).waitFor();
+    if (await id('priority-alert').count()) throw new Error('a read alert must not come back');
+  });
 } finally {
   const relevant = errors.filter((e) => !/favicon|DevTools/.test(e));
   if (relevant.length) console.log('Console errors:\n' + relevant.join('\n'));

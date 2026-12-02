@@ -6,7 +6,7 @@ import { PriceBreakdown } from '@/components/booking/PriceBreakdown';
 import { ThreadCard } from '@/components/booking/ThreadCard';
 import { PawCoin } from '@/components/levels/PawCoin';
 import { PetAvatar } from '@/components/pets/PetAvatar';
-import { Badge, Button, Card, ConfirmSheet, EmptyState, Icon, Screen, Text } from '@/components/ui';
+import { Badge, Button, Card, ConfirmSheet, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
 import type { OfferParty } from '@/domain/types';
 import { REQUEST_BADGE } from '@/features/booking/labels';
 import { agreedOffer } from '@/features/booking/negotiation';
@@ -123,12 +123,19 @@ export default function RequestDetail() {
           {/* Pet Sitter: the Owner's pets come with the request from the server. */}
           {!pets.length
             ? (request.petSummaries ?? []).map((p) => (
-                <View key={p.id} style={styles.row}>
+                // Opens the pet's public profile and gallery (photos can be liked).
+                <Tappable
+                  key={p.id}
+                  accessibilityRole="link"
+                  onPress={() => router.push({ pathname: '/animal/[id]', params: { id: p.id } })}
+                  style={styles.row}
+                  testID={`request-pet-${p.id}`}>
                   <Icon name={p.species === 'cat' ? 'mci:cat' : 'mci:dog'} size={18} color="primary" />
-                  <Text variant="callout" raw>
+                  <Text variant="callout" color="primary" raw>
                     {p.name}
                   </Text>
-                </View>
+                  <Icon name="chevron-right" size={14} color="primary" />
+                </Tappable>
               ))
             : null}
         </View>

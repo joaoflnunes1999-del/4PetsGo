@@ -6,11 +6,13 @@
 import type { BookingRequest } from '@/domain/types';
 import type { ChatFile, MissionChat } from '@/features/chat/types';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
+import { likeFromRow, type LikeActivity, type LikeRow } from '@/features/likes/likes';
 import { chatFromRows, type EventRow, type FirstNightRow, type MessageRow, type MissionRow, type ReadRow, type ReviewRow } from '@/features/sync/missionRows';
 import type { SyncOp } from '@/features/sync/plan';
 import {
   requestsFromRows,
   serverErrorMessage,
+  type MissionRefRow,
   type OfferRow,
   type OwnerRow,
   type PetSummaryRow,
@@ -238,10 +240,11 @@ export async function fetchRequests(): Promise<BookingRequest[]> {
   const requests = (reqs ?? []) as RequestRow[];
   if (!requests.length) return [];
   const ids = requests.map((r) => r.id);
-  const [threads, offers, requestPets] = await Promise.all([
+  const [threads, offers, requestPets, missions] = await Promise.all([
     db.from('negotiation_threads').select('*').in('request_id', ids),
     db.from('offers').select('*').in('request_id', ids).order('seq'),
     db.from('request_pets').select('*').in('request_id', ids),
+    db.from('missions').select('request_id,cancelled_by,cancelled_at').in('request_id', ids),
   ]);
   const petIds = [...new Set(((requestPets.data ?? []) as RequestPetRow[]).map((x) => x.pet_id))];
   const ownerIds = [...new Set(requests.map((r) => r.owner_id))];
@@ -256,6 +259,7 @@ export async function fetchRequests(): Promise<BookingRequest[]> {
     requestPets: (requestPets.data ?? []) as RequestPetRow[],
     pets: (pets.data ?? []) as PetSummaryRow[],
     owners: (owners.data ?? []) as OwnerRow[],
+    missions: (missions.data ?? []) as MissionRefRow[],
   });
 }
 
@@ -458,4 +462,89 @@ export async function fetchWallet(uid: string): Promise<Record<string, ServerMis
     };
   }
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Likes on pet photos (founder's request, 02/12/2026). Galleries are public to signed-in members (RLS).
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Owner: who liked my pets' photos, newest first. */
+export async function fetchLikeActivity(): Promise<LikeActivity[]> {
+  const { data, error } = await supabase!.rpc('photo_like_activity', { p_limit: 50 });
+  fail(error, 'likes');
+  return ((data ?? []) as LikeRow[]).map(likeFromRow);
+}
+
+/** Likes of these photos (count and mine). */
+export async function fetchPhotoLikes(photoIds: string[]): Promise<{ photo_id: string; member_id: string; created_at: string }[]> {
+  if (!photoIds.length) return [];
+  const { data, error } = await supabase!.from('photo_likes').select('photo_id,member_id,created_at').in('photo_id', photoIds).limit(2000);
+  fail(error, 'likes');
+  return (data ?? []) as { photo_id: string; member_id: string; created_at: string }[];
+}
+
+/** Who liked one photo (names and when), for its owner's list. */
+export async function fetchPhotoLikers(photoId: string): Promise<{ memberId: string; name: string; createdAt: string }[]> {
+  const db = supabase!;
+  const rows = await fetchPhotoLikes([photoId]);
+  if (!rows.length) return [];
+  const { data } = await db.from('profiles').select('id,first_name,handle').in('id', rows.map((r) => r.member_id));
+  const byId = new Map(((data ?? []) as OwnerRow[]).map((p) => [p.id, p]));
+  return rows
+    .map((r) => {
+      const p = byId.get(r.member_id);
+      return { memberId: r.member_id, name: p?.handle ? `@${p.handle}` : p?.first_name ?? '', createdAt: r.created_at };
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function setPhotoLike(photoId: string, uid: string, liked: boolean): Promise<void> {
+  const db = supabase!;
+  const { error } = liked
+    ? await db.from('photo_likes').upsert({ photo_id: photoId, member_id: uid }, { onConflict: 'photo_id,member_id', ignoreDuplicates: true })
+    : await db.from('photo_likes').delete().eq('photo_id', photoId).eq('member_id', uid);
+  fail(error, 'like');
+}
+
+export type PublicPet = {
+  id: string;
+  name: string;
+  species: 'dog' | 'cat';
+  breedId: string;
+  bio?: string;
+  ownerId: string;
+  ownerHandle?: string;
+  photos: { id: string; uri: string; caption?: string }[];
+};
+
+/** Another member's pet and its gallery (read-only), e.g. the Pet Sitter looking at the pets of a request. */
+export async function fetchPublicPet(petId: string): Promise<PublicPet | undefined> {
+  const db = supabase!;
+  const { data: pet } = await db.from('pets').select('id,name,species,breed_id,bio,owner_id').eq('id', petId).maybeSingle();
+  if (!pet) return undefined;
+  const p = pet as { id: string; name: string; species: 'dog' | 'cat'; breed_id: string; bio: string | null; owner_id: string };
+  const [{ data: photos }, { data: owner }] = await Promise.all([
+    db.from('pet_photos').select('id,storage_path,caption,created_at').eq('pet_id', petId).order('created_at', { ascending: false }).limit(60),
+    db.from('profiles').select('id,first_name,handle').eq('id', p.owner_id).maybeSingle(),
+  ]);
+  const rows = (photos ?? []) as { id: string; storage_path: string; caption: string | null }[];
+  const urls = await signedUrls('pet-photos', rows.map((r) => r.storage_path));
+  return {
+    id: p.id,
+    name: p.name,
+    species: p.species,
+    breedId: p.breed_id,
+    bio: p.bio ?? undefined,
+    ownerId: p.owner_id,
+    ownerHandle: (owner as OwnerRow | null)?.handle ?? undefined,
+    photos: rows.filter((r) => urls[r.storage_path]).map((r) => ({ id: r.id, uri: urls[r.storage_path], caption: r.caption ?? undefined })),
+  };
+}
+
+export function watchLikes(uid: string, onChange: () => void): () => void {
+  const db = supabase!;
+  const channel = db.channel(`likes-${uid}`).on('postgres_changes', { event: '*', schema: 'public', table: 'photo_likes' }, onChange).subscribe();
+  return () => {
+    void db.removeChannel(channel);
+  };
 }

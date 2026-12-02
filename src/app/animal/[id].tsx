@@ -1,0 +1,137 @@
+import { Image } from 'expo-image';
+import { useLocalSearchParams } from 'expo-router';
+import { useEffect, useRef, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
+import { likeSummary } from '@/features/likes/likes';
+import { getBreed } from '@/features/pets/breeds';
+import { fetchPhotoLikes, fetchPublicPet, type PublicPet } from '@/lib/remote';
+import { toggleLike } from '@/store/likes';
+import { useAppStore } from '@/store/useAppStore';
+import { colors, motion, radius, spacing } from '@/theme';
+
+type Likes = Record<string, { count: number; mine: boolean }>;
+
+/**
+ * Another member's pet (galleries are public to signed-in members, decision of 25/11/2026), as a feed of photos:
+ * tap the heart, or double-tap the photo, to like it (founder's request, 02/12/2026); the owner is notified.
+ */
+export default function PublicPetScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const uid = useAppStore((s) => s.sync?.uid);
+  const [pet, setPet] = useState<PublicPet | null>();
+  const [likes, setLikes] = useState<Likes>({});
+  const [error, setError] = useState<string>();
+  const lastTap = useRef<{ id: string; at: number }>(undefined);
+
+  useEffect(() => {
+    let live = true;
+    fetchPublicPet(id)
+      .then(async (p) => {
+        if (!live) return;
+        setPet(p ?? null);
+        if (p) setLikes(likeSummary(await fetchPhotoLikes(p.photos.map((x) => x.id)), uid));
+      })
+      .catch(() => live && setPet(null));
+    return () => {
+      live = false;
+    };
+  }, [id, uid]);
+
+  const like = async (photoId: string, value: boolean) => {
+    const before = likes[photoId] ?? { count: 0, mine: false };
+    if (before.mine === value) return;
+    // Shown at once, put back if the server refuses.
+    setLikes((l) => ({ ...l, [photoId]: { count: before.count + (value ? 1 : -1), mine: value } }));
+    const res = await toggleLike(photoId, value);
+    if (!res.ok) {
+      setLikes((l) => ({ ...l, [photoId]: before }));
+      setError(res.error);
+    }
+  };
+
+  if (pet === undefined) {
+    return (
+      <Screen back title="Profil de l’animal">
+        <Text variant="callout" color="textMuted" align="center">
+          Chargement…
+        </Text>
+      </Screen>
+    );
+  }
+  if (pet === null) {
+    return (
+      <Screen back title="Profil de l’animal">
+        <EmptyState icon="image" title="Profil introuvable" body="Cet animal n’est plus visible." />
+      </Screen>
+    );
+  }
+
+  return (
+    <Screen back title={pet.name}>
+      <View style={styles.head}>
+        <Text variant="displayS" raw>
+          {pet.name}
+        </Text>
+        <Text variant="callout" color="textMuted">
+          {[getBreed(pet.breedId).name, pet.ownerHandle ? `@${pet.ownerHandle}` : ''].filter(Boolean).join(' · ')}
+        </Text>
+        {pet.bio ? (
+          <Text variant="body" raw>
+            {pet.bio}
+          </Text>
+        ) : null}
+      </View>
+
+      {pet.photos.length === 0 ? <EmptyState icon="image" title="Aucune photo pour l’instant" body="Les photos de l’animal apparaîtront ici." /> : null}
+
+      {pet.photos.map((ph) => {
+        const l = likes[ph.id] ?? { count: 0, mine: false };
+        return (
+          <View key={ph.id} style={styles.post} testID={`public-photo-${ph.id}`}>
+            <Tappable
+              accessibilityRole="imagebutton"
+              accessibilityLabel="Toucher deux fois pour aimer"
+              onPress={() => {
+                const now = Date.now();
+                if (lastTap.current?.id === ph.id && now - lastTap.current.at < 350) void like(ph.id, true);
+                lastTap.current = { id: ph.id, at: now };
+              }}>
+              <Image source={{ uri: ph.uri }} style={styles.photo} contentFit="cover" transition={motion.imageFade} />
+            </Tappable>
+            <View style={styles.bar}>
+              <Tappable
+                accessibilityRole="button"
+                accessibilityLabel={l.mine ? 'Je n’aime plus' : 'J’aime'}
+                onPress={() => void like(ph.id, !l.mine)}
+                style={styles.heart}
+                testID={`like-${ph.id}`}>
+                <Icon name={l.mine ? 'mci:heart' : 'mci:heart-outline'} size={26} color={l.mine ? 'danger' : 'text'} />
+              </Tappable>
+              <Text variant="bodyStrong">{l.count === 0 ? 'Soyez le premier à aimer' : l.count === 1 ? '1 j’aime' : `${l.count} j’aime`}</Text>
+            </View>
+            {ph.caption ? (
+              <Text variant="callout" raw>
+                {ph.caption}
+              </Text>
+            ) : null}
+          </View>
+        );
+      })}
+      {error ? (
+        <Text variant="caption" color="danger">
+          {error}
+        </Text>
+      ) : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  head: { gap: spacing.xs },
+  post: { gap: spacing.sm },
+  photo: { width: '100%', aspectRatio: 1, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  heart: { padding: 2 },
+});

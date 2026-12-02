@@ -37,6 +37,7 @@ export type OfferRow = {
 export type RequestPetRow = { request_id: string; pet_id: string };
 export type PetSummaryRow = { id: string; name: string; species: Species; breed_id: string; weight_kg: number | string | null };
 export type OwnerRow = { id: string; first_name: string; handle: string | null };
+export type MissionRefRow = { request_id: string; cancelled_by: 'owner' | 'sitter' | null; cancelled_at: string | null };
 
 export function requestsFromRows(input: {
   requests: RequestRow[];
@@ -45,13 +46,16 @@ export function requestsFromRows(input: {
   requestPets: RequestPetRow[];
   pets: PetSummaryRow[];
   owners: OwnerRow[];
+  missions?: MissionRefRow[];
 }): BookingRequest[] {
   const petById = new Map(input.pets.map((p) => [p.id, p]));
   const ownerById = new Map(input.owners.map((o) => [o.id, o]));
+  const missionByRequest = new Map((input.missions ?? []).map((m) => [m.request_id, m]));
   return input.requests
     .map((r): BookingRequest => {
       const petIds = input.requestPets.filter((x) => x.request_id === r.id).map((x) => x.pet_id);
       const owner = ownerById.get(r.owner_id);
+      const mission = missionByRequest.get(r.id);
       return {
         id: r.id,
         ownerId: r.owner_id,
@@ -92,6 +96,8 @@ export function requestsFromRows(input: {
           .map((id) => petById.get(id))
           .filter((p): p is PetSummaryRow => !!p)
           .map((p) => ({ id: p.id, name: p.name, species: p.species, breedId: p.breed_id, weightKg: p.weight_kg === null ? undefined : Number(p.weight_kg) })),
+        cancelledBy: mission?.cancelled_by ?? undefined,
+        cancelledAt: mission?.cancelled_at ?? undefined,
       };
     })
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));

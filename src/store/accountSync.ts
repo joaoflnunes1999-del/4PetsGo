@@ -9,7 +9,7 @@
  */
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
 import { planSync, settledHashes } from '@/features/sync/plan';
-import { currentUser, fetchAccount, fetchBookedDays, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
+import { currentUser, fetchAccount, fetchBookedDays, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
@@ -164,6 +164,8 @@ async function loadMissions() {
   useAppStore.getState().setRemoteChats(await fetchMissionChats(sync.uid, petNames));
   // Pet Sitter: the money of their missions (wallet tab).
   if (useAppStore.getState().role === 'sitter') useAppStore.getState().setWallet(await fetchWallet(sync.uid));
+  // Owner: likes on their pets' photos (bell and banner).
+  else useAppStore.getState().setLikeActivity(await fetchLikeActivity().catch(() => useAppStore.getState().likeActivity ?? []));
 }
 
 /** Requests and offers again from the server (after an action, a live change, every minute, back to the app). */
@@ -197,9 +199,11 @@ function goLive(uid: string) {
   liveFor = uid;
   const unwatchRequests = watchRequests(uid, soon);
   const unwatchMissions = watchMissions(uid, soon);
+  const unwatchLikes = watchLikes(uid, soon);
   const unwatch = () => {
     unwatchRequests();
     unwatchMissions();
+    unwatchLikes();
   };
   // Sitters' agendas too (holidays, mission days): search and booking calendars never work on an old copy.
   const all = () => {

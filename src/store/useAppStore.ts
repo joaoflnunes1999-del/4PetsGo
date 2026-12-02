@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import type { LikeActivity } from '@/features/likes/likes';
 
 import type {
   BookingRequest,
@@ -60,6 +61,11 @@ type State = {
   /** Pet Sitter: money of each mission from the server (wallet tab); absent in the demo. */
   wallet?: Record<string, ServerMissionMoney>;
   favoriteSitterIds: string[];
+  /** Priority alerts already read on this device (e.g. "cancel:<request id>"). */
+  dismissedAlerts?: string[];
+  /** Owner: likes on my pets' photos by other members (server), and when I last looked at them. */
+  likeActivity?: LikeActivity[];
+  likesSeenAt?: string;
   /** Direct conversations outside missions, keyed by the other member's id (local until Supabase). */
   directChats: Record<string, DirectChat>;
   /** Interface language chosen in the settings (device language until then). */
@@ -157,6 +163,9 @@ type Actions = {
   setWallet: (wallet: Record<string, ServerMissionMoney>) => void;
   /** Signed photo URLs last a week: new ones at each start. */
   refreshPhotoUris: (byPath: Record<string, string>) => void;
+  dismissAlert: (key: string) => void;
+  setLikeActivity: (likes: LikeActivity[]) => void;
+  markLikesSeen: () => void;
   /** Sign-out: this device forgets the account (language and showcase pages stay). */
   forgetAccount: () => void;
 };
@@ -533,10 +542,13 @@ export const useAppStore = create<State & Actions>()(
             ...Object.fromEntries(list.map((c) => [c.requestId, c])),
           },
         })),
+      dismissAlert: (key) => set((s) => ({ dismissedAlerts: [...(s.dismissedAlerts ?? []).slice(-199), key] })),
+      setLikeActivity: (likeActivity) => set({ likeActivity }),
+      markLikesSeen: () => set((s) => ({ likesSeenAt: s.likeActivity?.[0]?.createdAt ?? new Date().toISOString() })),
       refreshPhotoUris: (byPath) =>
         set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
       forgetAccount: () =>
-        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, sync: undefined, wallet: undefined })),
+        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined })),
     }),
     {
       name: '4petsgo-local-v1',

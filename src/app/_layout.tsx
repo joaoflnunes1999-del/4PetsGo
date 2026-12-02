@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { AlertsCenter } from '@/components/notifications/AlertsCenter';
 import { ServiceNotice } from '@/components/system/ServiceNotice';
 import { UpdateBanner } from '@/components/system/UpdateBanner';
 import { applyLanguageFromUrl } from '@/lib/urlLanguage';
@@ -44,6 +45,7 @@ export default function RootLayout() {
         <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
       </Stack>
       <UpdateBanner />
+      <AlertsCenter />
     </GestureHandlerRootView>
   );
 }
