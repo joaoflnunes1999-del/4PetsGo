@@ -10,3 +10,7 @@ All photos are from Unsplash, under the Unsplash License (free use, no attributi
 
 Other site photos reuse the app images listed in `assets/images/*/CREDITS.md`.
 The logo master is `assets/brand/logo-4k.png` (3840 px, rebuilt from the founder's logo with flat brand colours).
+
+## Police de l'horloge des téléphones
+
+- `fonts/inter-clock.woff2` : sous-ensemble (chiffres et « : ») d'**Inter SemiBold** de Rasmus Andersson (https://rsms.me/inter), sous licence SIL Open Font License 1.1.

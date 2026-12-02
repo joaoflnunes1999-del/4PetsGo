@@ -345,8 +345,14 @@ footer.site .legal { margin-top: 24px; border-top: 1px solid rgba(255, 255, 255,
   .paw-trail i, .coins img, .hearts span, .flight { display: none; }
 }
 
+/* Clock of the phone mock-ups: Inter SemiBold, the closest open font to the iPhone's SF Pro, cut to digits and ":"
+   (2 KB, SIL Open Font License, see img/CREDITS.md), the same on every computer. */
+@font-face { font-family: "Inter Clock"; src: url("/fonts/inter-clock.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+
 /* Status bar of the phone mock-ups: the visitor's own time, live (founder's request, 02/12/2026). The screenshots
    keep their signal, Wi-Fi and battery icons; their baked "9:41" was removed. */
 .phone .screen { container-type: inline-size; }
-.sb-time { position: absolute; z-index: 4; left: 8.6cqw; top: 6.25cqw; transform: translateY(-50%); font: 600 5.25cqw/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; letter-spacing: -0.02em; color: #111; font-variant-numeric: tabular-nums; pointer-events: none; }
+.sb-time { position: absolute; z-index: 4; left: 8.9cqw; top: 6.3cqw; transform: translateY(-50%); font: 600 4.55cqw/1 "Inter Clock", -apple-system, BlinkMacSystemFont, sans-serif; letter-spacing: -0.03em; color: #111; pointer-events: none; }
+/* iPhone's clock (SF Pro): the colon sits centred on the digits, close to them. */
+.sb-time .colon { position: relative; top: -0.085em; margin: 0 -0.01em; }
 .phone .screen > img.sb-icons { position: absolute; z-index: 4; right: 6.4cqw; top: 6.4cqw; transform: translateY(-50%); width: 23.7cqw; height: auto; object-fit: contain; pointer-events: none; }

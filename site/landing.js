@@ -83,8 +83,9 @@
       var d = new Date();
       var h = d.getHours();
       if (h12) h = h % 12 || 12;
-      var text = h + ':' + String(d.getMinutes()).padStart(2, '0');
-      for (var i = 0; i < clocks.length; i++) clocks[i].textContent = text;
+      var mm = String(d.getMinutes()).padStart(2, '0');
+      // Digits only: the colon gets its own span to sit centred, as on the iPhone.
+      for (var i = 0; i < clocks.length; i++) clocks[i].innerHTML = h + '<span class="colon">:</span>' + mm;
       setTimeout(tick, 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 50);
     };
     tick();
