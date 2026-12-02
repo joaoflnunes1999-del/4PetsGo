@@ -89,7 +89,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     // 2 pt border always (same colour as the field at rest) so focus never shifts the layout.
     borderWidth: 2,
-    borderColor: colors.field,
+    borderColor: colors.fieldBorder,
     backgroundColor: colors.field,
     gap: spacing.sm,
   },

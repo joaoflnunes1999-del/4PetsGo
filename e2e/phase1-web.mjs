@@ -285,6 +285,12 @@ try {
     await id('map-card-level').getByText('Expert').waitFor(); // level and Paw Points on every sitter in search
     await id('map-card-level').getByText('1 720').waitFor();
     await shot('map-card');
+    // "Envoyer une demande" straight from the map card: the request opens with this sitter alone.
+    await id('map-card-request').click();
+    await page.waitForURL(/request\/new/);
+    await page.getByText('Envoyer à 1 Pet Sitter').waitFor();
+    await page.goBack();
+    await id('map-card').waitFor();
     await id('search-view-list').click();
     await page.getByText(/Pet Sitters? disponibles? près de Paris/).waitFor();
     // 7-day stay picked in the calendar (icon + mini calendar, like Booking / Airbnb).

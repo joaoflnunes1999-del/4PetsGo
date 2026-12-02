@@ -499,7 +499,7 @@ export default function SitterOnboarding() {
 const styles = StyleSheet.create({
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   photo: { width: 84, height: 84, borderRadius: 42 },
-  photoEmpty: { backgroundColor: colors.field, alignItems: 'center', justifyContent: 'center' },
+  photoEmpty: { backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
   dial: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingRight: spacing.sm, marginRight: spacing.xs, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: colors.border },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   gap: { gap: spacing.md },

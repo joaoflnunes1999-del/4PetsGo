@@ -21,10 +21,12 @@ type Props = {
   favorite: boolean;
   onToggleFavorite: () => void;
   onOpen: () => void;
+  /** Starts a request to this sitter alone (founder's request, 02/12/2026); absent when the member cannot send one. */
+  onRequest?: () => void;
 };
 
 /** Bottom card shown when a pin is tapped (founder's mock-up of 30/11/2026). */
-export function SitterMapCard({ sitter, distanceKm, service, averageCents, currency, favorite, onToggleFavorite, onOpen }: Props) {
+export function SitterMapCard({ sitter, distanceKm, service, averageCents, currency, favorite, onToggleFavorite, onOpen, onRequest }: Props) {
   return (
     <View style={styles.card} testID="map-card">
       <View style={styles.row}>
@@ -67,7 +69,14 @@ export function SitterMapCard({ sitter, distanceKm, service, averageCents, curre
           Pas encore de garde pour ce type d’animal : prix à négocier dans la demande.
         </Text>
       )}
-      <Button label="Voir le profil" variant="warm" onPress={onOpen} testID="map-card-open" />
+      {onRequest ? (
+        <View style={styles.actions}>
+          <Button label="Envoyer une demande" onPress={onRequest} testID="map-card-request" />
+          <Button label="Voir le profil" variant="ghost" size="sm" onPress={onOpen} testID="map-card-open" />
+        </View>
+      ) : (
+        <Button label="Voir le profil" variant="warm" onPress={onOpen} testID="map-card-open" />
+      )}
     </View>
   );
 }
@@ -77,5 +86,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   flex: { flex: 1, gap: spacing.xxs },
   place: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  actions: { gap: spacing.xxs },
   heart: { alignSelf: 'flex-start', padding: spacing.xxs },
 });

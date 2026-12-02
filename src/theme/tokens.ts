@@ -25,6 +25,7 @@ export const palette = {
     200: '#E3E8E1', // separators, borders
     100: '#F1F4EF', // grouped background, fields, idle chips
     50: '#F8FAF6',
+    25: '#F2F7EE', // app ground: a breath of sage instead of plain white (02/12/2026)
   },
   white: '#FFFFFF',
   green: {
@@ -68,18 +69,21 @@ export const gradients = {
    */
   logoGround: ['#CFE7C6', '#A9D2A1', '#8CBE86'] as const,
   /** Home ground (top → bottom): a breath of mint melting into cream-white. */
-  home: ['#E6F3E0', '#F6FAF2', '#FBFCF8'] as const,
+  home: ['#E3F1DC', '#EEF6EA', '#F2F7EE'] as const,
   /** Rewards: Paw Points, levels. */
   gold: ['#F8C46C', palette.gold[500]] as const,
 } as const;
 
 export const colors = {
-  background: palette.white,
+  /** App ground (founder's request, 02/12/2026): soft sage rather than white; cards stay white on it. */
+  background: palette.ink[25],
   /** iOS grouped background: behind inset cards and lists. */
   groupedBackground: palette.ink[100],
   surface: palette.white,
   surfaceMuted: palette.ink[100],
-  field: palette.ink[100],
+  /** Fields are white with a light outline, readable on the sage ground and on white panels alike. */
+  field: palette.white,
+  fieldBorder: palette.ink[200],
   border: palette.ink[200],
   text: palette.ink[900],
   textMuted: palette.ink[500],
@@ -132,6 +136,8 @@ export const colors = {
   mapPark: '#D3E8CB',
   mapWater: '#BFD9EA',
   meDot: '#2F80ED',
+  /** Halo of the selected pin (gold glow under the paw). */
+  mapPinHalo: 'rgba(239, 164, 58, 0.35)',
   /** Showcase pages before sign-in: the ground glides from mist to mint to cream to pale green while swiping. */
   // Green enough for the cream logo at the top of every page (03/12/2026).
   introMist: '#CAD7C5',
@@ -152,6 +158,9 @@ export const colors = {
 } as const;
 
 /** 4-pt spacing scale. */
+/** Web search map (MapLibre): the OpenFreeMap tiles tinted to the app's sage, not plain grey (02/12/2026). */
+export const mapTint = { background: '#EDF3E8', residential: '#E6EEE0', building: '#E1E9DB', park: '#D8E9CF', wood: '#D2E4C9', water: '#C6DDE6' } as const;
+
 export const spacing = {
   xxs: 2,
   xs: 4,

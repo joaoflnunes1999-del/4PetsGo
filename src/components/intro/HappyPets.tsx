@@ -84,7 +84,9 @@ export function HappyPets({ width, enter, photos = WELCOME_TRIO }: { width: numb
         <Pet key={p.key} pet={p} source={photos[i]} width={width} enter={enter} idle={idle} />
       ))}
       <Animated.View style={[styles.bubble, { left: width * 0.5 + catSize * 0.36, bottom: catSize * 1.12 }, bubble]}>
-        <Text variant="badge">Coucou !</Text>
+        <Text variant="badge" numberOfLines={1}>
+          Coucou !
+        </Text>
       </Animated.View>
       <Heart idle={idle} x={width * 0.2} from={0.1} bottom={catSize * 0.9} />
       <Heart idle={idle} x={width * 0.78} from={0.45} bottom={catSize * 0.9} />
@@ -103,6 +105,10 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     borderBottomLeftRadius: radius.xs,
     backgroundColor: colors.surface,
+    // Never wraps on narrow phones (the bubble sizes to its text, not to the space left of it).
+    flexShrink: 0,
+    minWidth: 92,
+    alignItems: 'center',
     ...shadow.floating,
   },
   heart: { position: 'absolute' },

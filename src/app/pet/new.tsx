@@ -271,7 +271,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     borderRadius: radius.md,
     borderWidth: 2,
-    borderColor: colors.field,
+    borderColor: colors.fieldBorder,
     backgroundColor: colors.field,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

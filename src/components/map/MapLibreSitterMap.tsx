@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { distanceKm } from '@/features/sitters/geo';
-import { colors } from '@/theme';
+import { colors, mapTint } from '@/theme';
 
 import { SchematicMap } from './SchematicMap';
 import type { SitterMapProps } from './types';
@@ -121,6 +121,20 @@ export function MapLibreSitterMap(props: SitterMapProps) {
         (m as unknown as { addControl(c: unknown, pos: string): void }).addControl(new ml.AttributionControl({ compact: true }), 'bottom-left');
         map.current = m;
         m.on('error', () => undefined); // a missing tile must not break the screen
+        // Harmony with the app: the grey "positron" style tinted to the sage ground (founder's request, 02/12/2026).
+        m.once('load', () => {
+          const tint: [string, string, string][] = [
+            ['background', 'background-color', mapTint.background],
+            ['road_area_pier', 'fill-color', mapTint.background],
+            ['landuse_residential', 'fill-color', mapTint.residential],
+            ['building', 'fill-color', mapTint.building],
+            ['park', 'fill-color', mapTint.park],
+            ['landcover_wood', 'fill-color', mapTint.wood],
+            ['water', 'fill-color', mapTint.water],
+          ];
+          const mm = m as unknown as { getLayer(id: string): unknown; setPaintProperty(id: string, p: string, v: string): void };
+          for (const [layer, prop, value] of tint) if (mm.getLayer(layer)) mm.setPaintProperty(layer, prop, value);
+        });
         m.on('click', () => callbacks.current.onSelect(undefined));
         // Only the member's own gestures offer "Rechercher dans cette zone" (not our fitBounds).
         let userMoved = false;
@@ -178,8 +192,15 @@ export function MapLibreSitterMap(props: SitterMapProps) {
     markers.current.clear();
     for (const p of pins) {
       const sel = p.id === selectedId;
-      const el = pawPinElement(sel ? colors.mapPinSelected : colors.mapPin, sel ? 46 : 38, p.label, `pin-${p.id}`);
-      if (sel) el.style.zIndex = '3';
+      const el = pawPinElement(sel ? colors.mapPinSelected : colors.mapPin, sel ? 54 : 38, p.label, `pin-${p.id}`);
+      if (sel) {
+        // Clearly visible selection: bigger gold pin on a glowing halo (founder's request, 02/12/2026).
+        el.style.zIndex = '3';
+        el.style.position = 'relative';
+        const halo = document.createElement('span');
+        halo.style.cssText = `position:absolute;left:50%;bottom:-10px;width:64px;height:22px;margin-left:-32px;border-radius:50%;background:${colors.mapPinHalo};box-shadow:0 0 0 3px ${colors.mapPinSelected};pointer-events:none;z-index:-1;`;
+        el.appendChild(halo);
+      }
       el.addEventListener('click', (e) => {
         e.stopPropagation();
         callbacks.current.onSelect(p.id);

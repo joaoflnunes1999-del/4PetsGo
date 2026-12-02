@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { HappyPets } from '@/components/intro/HappyPets';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
@@ -17,9 +17,9 @@ function Bubble({ source, size, style }: { source: number; size: number; style?:
   return <Image source={source} style={[styles.bubble, { width: size, height: size, borderRadius: size / 2 }, style]} contentFit="cover" />;
 }
 
-function RoleCard({ photos, badge, title, body, onPress, testID }: { photos: React.ReactNode; badge: 'mci:paw' | 'mci:hand-heart'; title: string; body: string; onPress: () => void; testID: string }) {
+function RoleCard({ photos, badge, title, body, onPress, testID, compact }: { photos: React.ReactNode; badge: 'mci:paw' | 'mci:hand-heart'; title: string; body: string; onPress: () => void; testID: string; compact?: boolean }) {
   return (
-    <Tappable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={styles.card} testID={testID}>
+    <Tappable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={[styles.card, compact ? styles.cardCompact : null]} testID={testID}>
       <View style={styles.photos}>
         {photos}
         <View style={styles.badge}>
@@ -28,7 +28,7 @@ function RoleCard({ photos, badge, title, body, onPress, testID }: { photos: Rea
       </View>
       <View style={styles.text}>
         <Text variant="title">{title}</Text>
-        <Text variant="callout" color="textMuted">
+        <Text variant={compact ? 'caption' : 'callout'} color="textMuted">
           {body}
         </Text>
       </View>
@@ -39,6 +39,11 @@ function RoleCard({ photos, badge, title, body, onPress, testID }: { photos: Rea
 
 /** "Créer un compte": choose how you will use 4PetsGo, in the design of the entry screen (01/12/2026). */
 export default function RoleScreen() {
+  // Both choices must be visible without scrolling (founder's request, 02/12/2026), also in a phone browser with
+  // its toolbars (about 660 pt tall): on short screens the pet bubbles get smaller and the cards tighter.
+  const { height } = useWindowDimensions();
+  const compact = height < 760;
+  const tiny = height < 690;
   return (
     <OnboardingShell
       riseIn
@@ -47,7 +52,7 @@ export default function RoleScreen() {
       title="Comment allez-vous utiliser 4PetsGo ?"
       subtitle="Vous pourrez proposer vos services plus tard depuis le même compte."
       // Same bubbles as the entry screen (beagle, waving cat, Australian shepherd): the page continues it.
-      hero={(enter) => <HappyPets width={340} enter={enter} />}
+      hero={(enter) => <HappyPets width={tiny ? 200 : compact ? 260 : 340} enter={enter} />}
       footer={
         <Tappable accessibilityRole="button" onPress={() => router.replace('/welcome?signin=1')} style={styles.signIn} testID="role-sign-in">
           <Text variant="callout" color="textMuted">
@@ -58,6 +63,7 @@ export default function RoleScreen() {
       }>
       <RoleCard
         testID="role-owner"
+        compact={compact}
         badge="mci:paw"
         photos={
           <>
@@ -71,6 +77,7 @@ export default function RoleScreen() {
       />
       <RoleCard
         testID="role-sitter"
+        compact={compact}
         badge="mci:hand-heart"
         photos={<Bubble source={SITTER} size={76} />}
         title="Je suis Pet Sitter"
@@ -94,6 +101,7 @@ const styles = StyleSheet.create({
     ...shadow.floating,
     shadowOpacity: 0.06,
   },
+  cardCompact: { paddingVertical: spacing.md, gap: spacing.md },
   photos: { width: 108, height: 80, justifyContent: 'center' },
   bubble: { borderWidth: 3, borderColor: colors.surface, backgroundColor: colors.surface },
   second: { position: 'absolute', left: 48, bottom: -2 },

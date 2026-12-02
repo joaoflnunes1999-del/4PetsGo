@@ -52,6 +52,8 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingHorizontal: spacing.md,
     borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.fieldBorder,
     backgroundColor: colors.field,
   },
   card: { backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, minHeight: 52, borderRadius: radius.lg },

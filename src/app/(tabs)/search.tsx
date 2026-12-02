@@ -528,6 +528,11 @@ export default function SearchTab() {
             favorite={favorites.includes(selected.sitter.id)}
             onToggleFavorite={() => useAppStore.getState().toggleFavoriteSitter(selected.sitter.id)}
             onOpen={() => openProfile(selected.sitter.id)}
+            onRequest={() => {
+              // This sitter alone, with the search's pets and dates (still editable in the request).
+              useSearchStore.setState({ petIds: effectiveIds, selectedSitterIds: [selected.sitter.id] });
+              router.push('/request/new');
+            }}
           />
         </View>
       ) : null}
