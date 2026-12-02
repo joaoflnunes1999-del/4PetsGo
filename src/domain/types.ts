@@ -62,6 +62,10 @@ export type PetProfile = {
     vetPhone?: string;
     vetAddress?: string;
     microchip?: string;
+    /** Health (founder's request, 02/12/2026): what the Pet Sitter must know to care for the pet. */
+    allergies?: string;
+    healthConditions?: string;
+    specialCare?: string;
     medications: Medication[];
   };
   createdAt: string;

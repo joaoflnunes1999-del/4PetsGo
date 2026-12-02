@@ -3,7 +3,7 @@
  * photos and avatars). Every request goes through the throttled client of lib/supabase.ts and the RLS of the
  * database; rows are built by features/sync (pure, tested).
  */
-import type { BookingRequest } from '@/domain/types';
+import type { BookingRequest, PetProfile } from '@/domain/types';
 import type { ChatFile, MissionChat } from '@/features/chat/types';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import { likeFromRow, type LikeActivity, type LikeRow } from '@/features/likes/likes';
@@ -558,4 +558,35 @@ export function watchLikes(uid: string, onChange: () => void): () => void {
   return () => {
     void db.removeChannel(channel);
   };
+}
+
+/**
+ * Care sheets of a mission's pets for its Pet Sitter (founder's request, 02/12/2026). The database lets the
+ * Pet Sitter read them only during a confirmed mission (policy pet_care_read).
+ */
+export async function fetchMissionCare(petIds: string[]): Promise<{ petId: string; name: string; care: PetProfile['care'] }[]> {
+  if (!petIds.length) return [];
+  const db = supabase!;
+  const [{ data: pets }, { data: cares }] = await Promise.all([
+    db.from('pets').select('id,name').in('id', petIds),
+    db.from('pet_care').select('*').in('pet_id', petIds),
+  ]);
+  const byPet = new Map(((cares ?? []) as PetCareRow[]).map((c) => [c.pet_id, c]));
+  return ((pets ?? []) as { id: string; name: string }[]).map((p) => {
+    const c = byPet.get(p.id);
+    return {
+      petId: p.id,
+      name: p.name,
+      care: {
+        vetName: c?.vet_name ?? undefined,
+        vetPhone: c?.vet_phone ?? undefined,
+        vetAddress: c?.vet_address ?? undefined,
+        microchip: c?.microchip ?? undefined,
+        allergies: c?.allergies ?? undefined,
+        healthConditions: c?.health_conditions ?? undefined,
+        specialCare: c?.special_care ?? undefined,
+        medications: c?.medications ?? [],
+      },
+    };
+  });
 }

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatBubble, SystemChip } from '@/components/chat/ChatBubble';
 import { ChatInputBar } from '@/components/chat/ChatInputBar';
+import { CareSheet } from '@/components/chat/CareSheet';
 import { MissionCodes } from '@/components/chat/MissionCodes';
 import { PhotoReminderBanner } from '@/components/chat/PhotoReminderBanner';
 import { ReviewCard, ReviewForm } from '@/components/chat/ReviewCard';
@@ -49,6 +50,7 @@ export default function MissionChatScreen() {
   const role = useAppStore((s) => s.role);
   const mySitter = useAppStore((s) => s.mySitter);
   const [codesOpen, setCodesOpen] = useState(false);
+  const [careOpen, setCareOpen] = useState(false);
   const [fnuOpen, setFnuOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   // An action refused by the server (network, rate limit, wrong step): said in the chat, never silent.
@@ -134,6 +136,15 @@ export default function MissionChatScreen() {
             {request.id} · {formatRange(request.startDate, request.service === 'dogWalking' ? 1 : request.days)}
           </Text>
         </View>
+        {/* The Pet Sitter reads the pets' care sheet while the mission runs (founder's request, 02/12/2026). */}
+        {me === 'sitter' && chat.status !== 'completed' ? (
+          <Tappable accessibilityRole="button" accessibilityLabel="Fiche de soins" onPress={() => setCareOpen(true)} style={styles.codesBtn} testID="chat-care">
+            <Icon name="mci:medical-bag" size={18} color="primary" />
+            <Text variant="badge" color="primary">
+              Soins
+            </Text>
+          </Tappable>
+        ) : null}
         <Tappable accessibilityRole="button" accessibilityLabel="Codes de remise" onPress={() => setCodesOpen(true)} style={styles.codesBtn} testID="chat-codes">
           <Icon name="key" size={18} color="primary" />
           <Text variant="badge" color="primary">
@@ -215,6 +226,7 @@ export default function MissionChatScreen() {
         <ChatInputBar onSend={async (t) => report(await sendMessageAny(id, me, t))} onAttach={attach} onCamera={camera} />
       )}
 
+      <CareSheet visible={careOpen} onClose={() => setCareOpen(false)} request={request} />
       <Sheet visible={codesOpen} onClose={() => setCodesOpen(false)} title="Codes de la mission">
         <MissionCodes
           chat={chat}

@@ -83,7 +83,13 @@ export function PetInfoSection({ pet, tab }: { pet: PetProfile; tab: PetSection 
         <InfoRow icon="map-pin" label="Adresse" value={c.vetAddress} />
         <InfoRow icon="cpu" label="Puce électronique" value={c.microchip} />
         <Text variant="title" style={styles.subTitle}>
-          Médicaments
+          Santé
+        </Text>
+        <InfoRow icon="alert-triangle" label="Allergies connues" value={c.allergies} />
+        <InfoRow icon="activity" label="Maladies ou problèmes de santé" value={c.healthConditions} />
+        <InfoRow icon="heart" label="Soins particuliers" value={c.specialCare} />
+        <Text variant="title" style={styles.subTitle}>
+          Médicaments habituels
         </Text>
         {c.medications.length === 0 ? (
           <Text variant="callout" color="textMuted">

@@ -400,6 +400,13 @@ try {
     await id('chat-send').click();
     await page.getByText(/je m’occupe de tout/).waitFor();
     await shot('sitter-chat-before-handover');
+    // The Pet Sitter reads the pets' care sheet (allergies, health, medication).
+    await id('chat-care').click();
+    await page.getByText('Allergies connues').first().waitFor();
+    await page.getByText('Médicaments habituels').first().waitFor();
+    await shot('sitter-care-sheet');
+    await id('care-close').click();
+    await id('care-close').waitFor({ state: 'detached' });
     await id('chat-codes').click();
     await id('dropoff-input').waitFor();
     await page.waitForTimeout(600);

@@ -70,6 +70,9 @@ export type PetCareRow = {
   vet_address: string | null;
   microchip: string | null;
   medications: PetProfile['care']['medications'];
+  allergies?: string | null;
+  health_conditions?: string | null;
+  special_care?: string | null;
 };
 
 export type PhotoRow = {
@@ -176,6 +179,9 @@ export function petCareRow(remoteId: string, pet: PetProfile): PetCareRow {
     vet_address: nul(c.vetAddress),
     microchip: nul(c.microchip),
     medications: c.medications ?? [],
+    allergies: nul(c.allergies),
+    health_conditions: nul(c.healthConditions),
+    special_care: nul(c.specialCare),
   };
 }
 
@@ -217,6 +223,9 @@ export function petFromRows(row: PetRow, care?: PetCareRow | null): PetProfile {
       vetPhone: und(care?.vet_phone),
       vetAddress: und(care?.vet_address),
       microchip: und(care?.microchip),
+      allergies: und(care?.allergies),
+      healthConditions: und(care?.health_conditions),
+      specialCare: und(care?.special_care),
       medications: care?.medications ?? [],
     },
     createdAt: row.created_at ?? new Date().toISOString(),

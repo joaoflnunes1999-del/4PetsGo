@@ -233,7 +233,35 @@ export default function EditPet() {
             onChangeText={(t) => setC({ microchip: t })}
             keyboardType="number-pad"
           />
-          <Text variant="title">Médicaments</Text>
+          <Text variant="title">Santé</Text>
+          <Input
+            label="Allergies connues"
+            value={draft.care.allergies ?? ''}
+            onChangeText={(t) => setC({ allergies: t })}
+            placeholder="Ex. poulet, pollen, piqûres d’abeille"
+            maxLength={1000}
+            multiline
+            testID="care-allergies"
+          />
+          <Input
+            label="Maladies ou problèmes de santé connus"
+            value={draft.care.healthConditions ?? ''}
+            onChangeText={(t) => setC({ healthConditions: t })}
+            placeholder="Ex. diabète, épilepsie, arthrose"
+            maxLength={1000}
+            multiline
+            testID="care-conditions"
+          />
+          <Input
+            label="Autres informations médicales ou soins particuliers"
+            value={draft.care.specialCare ?? ''}
+            onChangeText={(t) => setC({ specialCare: t })}
+            placeholder="Ex. pas d’escaliers, régime sans céréales, peur de l’orage"
+            maxLength={2000}
+            multiline
+            testID="care-special"
+          />
+          <Text variant="title">Médicaments habituels</Text>
           {draft.care.medications.map((m, i) => (
             <Card key={m.id} tone="muted" style={styles.med}>
               <View style={styles.medHeader}>
