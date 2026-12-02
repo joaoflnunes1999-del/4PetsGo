@@ -1,0 +1,153 @@
+/**
+ * Mission chat actions (phase 2, block 3; founder's request 02/12/2026: the Pet Sitter needs the chat once the
+ * mission is confirmed, to type the hand-over codes). On the server when the chat comes from it (`chat.remote`),
+ * for both parties in real time; on this device for demo chats (demo, E2E). Screens call only these functions.
+ */
+import type { ChatFile, ChatMessage, ChatParty, MorningAnswer, NightAnswer, PickupReason } from '@/features/chat/types';
+import { cleanText } from '@/features/security/sanitize';
+import {
+  confirmMissionRemote,
+  enterDropoffRemote,
+  enterPickupRemote,
+  generatePickupRemote,
+  markMissionReadRemote,
+  missionIdOf,
+  sendMessageRemote,
+  submitFirstNightRemote,
+  submitReviewRemote,
+  uploadMissionFile,
+} from '@/lib/remote';
+
+import { refreshRequests } from './accountSync';
+import { useAppStore, type Result } from './useAppStore';
+
+const chatOf = (requestId: string) => useAppStore.getState().chats[requestId];
+const uid = () => useAppStore.getState().sync?.uid;
+
+/** Owner, on a locked request: confirms the mission (payment stand-in until phase 3); the chat opens for both. */
+export async function confirmMissionAny(requestId: string): Promise<Result> {
+  const req = useAppStore.getState().requests.find((r) => r.id === requestId);
+  if (!req?.remote) return useAppStore.getState().confirmMission(requestId);
+  const missionId = await missionIdOf(requestId);
+  if (!missionId) return { ok: false, error: 'La mission n’est pas encore prête. Réessayez dans un instant.' };
+  const res = await confirmMissionRemote(missionId);
+  await refreshRequests();
+  return res.ok || chatOf(requestId) ? { ok: true } : res;
+}
+
+/** Pet Sitter: types the Owner's drop-off code at hand-over. */
+export async function enterDropoffAny(requestId: string, code: string): Promise<'started' | 'invalid' | 'locked_out' | { error: string }> {
+  const chat = chatOf(requestId);
+  if (!chat?.remote) return useAppStore.getState().enterDropoffCode(requestId, code);
+  const res = await enterDropoffRemote(chat.remote.missionId, code.replace(/\s/g, ''));
+  await refreshRequests();
+  return res.ok ? res.value : { error: res.error };
+}
+
+/** Pet Sitter: generates the pick-up code (a reason before the last day). */
+export async function generatePickupAny(requestId: string, reason?: PickupReason): Promise<{ ok: true; code: string } | { ok: false; error: string }> {
+  const chat = chatOf(requestId);
+  if (!chat?.remote) return useAppStore.getState().generatePickupCode(requestId, reason);
+  const res = await generatePickupRemote(chat.remote.missionId, reason ?? 'completed');
+  await refreshRequests();
+  return res.ok ? { ok: true, code: res.value } : res;
+}
+
+/** Owner: types the Pet Sitter's pick-up code → mission completed. */
+export async function enterPickupAny(requestId: string, code: string): Promise<'completed' | 'invalid' | 'locked_out' | { error: string }> {
+  const chat = chatOf(requestId);
+  if (!chat?.remote) return useAppStore.getState().enterPickupCode(requestId, code);
+  const res = await enterPickupRemote(chat.remote.missionId, code.replace(/\s/g, ''));
+  await refreshRequests();
+  return res.ok ? res.value : { error: res.error };
+}
+
+/** Shows my message at once (two grey ticks), until the server's copy replaces it. */
+function showPending(requestId: string, msg: ChatMessage) {
+  useAppStore.setState((s) => {
+    const chat = s.chats[requestId];
+    return chat ? { chats: { ...s.chats, [requestId]: { ...chat, messages: [...chat.messages, msg] } } } : s;
+  });
+}
+
+export async function sendMessageAny(requestId: string, me: ChatParty, body: string): Promise<Result> {
+  const chat = chatOf(requestId);
+  const text = cleanText(body, { multiline: true, maxLength: 2000 });
+  if (!text) return { ok: true };
+  if (!chat?.remote) {
+    useAppStore.getState().sendChatMessage(requestId, me, text);
+    return { ok: true };
+  }
+  const id = uid();
+  if (!id) return { ok: false, error: 'Connectez-vous pour continuer.' };
+  showPending(requestId, { id: `pending-${Date.now()}`, from: me, kind: 'text', body: text, createdAt: new Date().toISOString() });
+  const res = await sendMessageRemote({ missionId: chat.remote.missionId, uid: id, body: text });
+  await refreshRequests();
+  return res;
+}
+
+export async function sendFileAny(requestId: string, me: ChatParty, file: ChatFile): Promise<Result> {
+  const chat = chatOf(requestId);
+  if (!chat?.remote) {
+    useAppStore.getState().sendChatFile(requestId, me, file);
+    return { ok: true };
+  }
+  const id = uid();
+  if (!id) return { ok: false, error: 'Connectez-vous pour continuer.' };
+  const name = cleanText(file.name, { maxLength: 200 }) || 'fichier';
+  showPending(requestId, { id: `pending-${Date.now()}`, from: me, kind: 'file', file: { ...file, name }, createdAt: new Date().toISOString() });
+  const up = await uploadMissionFile(chat.remote.missionId, { ...file, name });
+  if (!up.ok) {
+    await refreshRequests();
+    return up;
+  }
+  const res = await sendMessageRemote({ missionId: chat.remote.missionId, uid: id, file: { path: up.path, name, mime: file.mime, size: file.size } });
+  await refreshRequests();
+  return res;
+}
+
+export async function answerFirstNightAny(requestId: string, answer: { night: NightAnswer; morning: MorningAnswer; comment?: string }): Promise<Result> {
+  const chat = chatOf(requestId);
+  if (!chat?.remote) return useAppStore.getState().answerFirstNight(requestId, answer);
+  const res = await submitFirstNightRemote({
+    missionId: chat.remote.missionId,
+    night: answer.night,
+    morning: answer.morning,
+    comment: cleanText(answer.comment, { multiline: true, maxLength: 600 }) || undefined,
+  });
+  await refreshRequests();
+  return res.ok ? { ok: true } : res;
+}
+
+export async function submitReviewAny(requestId: string, role: ChatParty, criteria: Record<string, number>, comment?: string): Promise<Result> {
+  const chat = chatOf(requestId);
+  if (!chat?.remote) return useAppStore.getState().submitReview(requestId, role, criteria, comment);
+  const res = await submitReviewRemote(chat.remote.missionId, criteria, cleanText(comment, { multiline: true, maxLength: 1000 }) || undefined);
+  await refreshRequests();
+  return res.ok ? { ok: true } : res;
+}
+
+/**
+ * The chat is open on my screen: the other party's messages are read (their ticks turn blue). Only sent when a
+ * message of theirs is newer than my last reading, so an open chat costs nothing.
+ */
+let marking = false;
+export async function markReadAny(requestId: string, me: ChatParty): Promise<void> {
+  const chat = chatOf(requestId);
+  if (!chat?.remote || marking) return;
+  const theirs = chat.messages.filter((m) => m.from !== me && m.from !== 'system').at(-1);
+  const mine = chat.readAt?.[me];
+  if (!theirs || (mine && Date.parse(mine) >= Date.parse(theirs.createdAt))) return;
+  marking = true;
+  try {
+    const res = await markMissionReadRemote(chat.remote.missionId);
+    if (res.ok) {
+      useAppStore.setState((s) => {
+        const c = s.chats[requestId];
+        return c ? { chats: { ...s.chats, [requestId]: { ...c, readAt: { ...c.readAt, [me]: res.value } } } } : s;
+      });
+    }
+  } finally {
+    marking = false;
+  }
+}

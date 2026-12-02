@@ -49,6 +49,8 @@ export const palette = {
   chat: {
     wallpaper: '#EEEBE2', // warm chat background, WhatsApp-style
     own: '#D9F0CF', // my bubbles
+    readBlue: '#34B7F1', // read receipts, like WhatsApp (founder's request, 02/12/2026)
+    sentGrey: '#8A9590', // sent, not read yet
   },
 } as const;
 
@@ -141,7 +143,8 @@ export const colors = {
   chatBackground: palette.chat.wallpaper,
   bubbleOwn: palette.chat.own,
   bubbleOther: palette.white,
-  readTicks: palette.green[500],
+  readTicks: palette.chat.readBlue,
+  sentTicks: palette.chat.sentGrey,
   sendButton: palette.green[700],
   overlay: 'rgba(0, 0, 0, 0.92)',
   scrim: 'rgba(10, 30, 18, 0.38)',

@@ -7,7 +7,8 @@ import type { ChatMessage } from '@/features/chat/types';
 import { colors, radius, spacing, motion } from '@/theme';
 
 /** WhatsApp-like bubble: own messages on the right (terracotta tint), the other party on the left (white). */
-export function ChatBubble({ message, mine }: { message: ChatMessage; mine: boolean }) {
+/** `ticks`: WhatsApp style, two grey ticks once sent, two blue ticks once the other party has read it. */
+export function ChatBubble({ message, mine, ticks = 'sent' }: { message: ChatMessage; mine: boolean; ticks?: 'sent' | 'read' }) {
   const file = message.file;
   const image = file && isImage(file.mime);
   return (
@@ -33,11 +34,18 @@ export function ChatBubble({ message, mine }: { message: ChatMessage; mine: bool
           </View>
         ) : null}
         {message.body ? <Text variant="body" raw>{message.body}</Text> : null}
-        <View style={[styles.meta, image ? styles.metaOnImage : null]}>
+        <View style={[styles.meta, image ? styles.metaOnImage : null]} testID={mine ? `chat-ticks-${ticks}` : undefined}>
           <Text variant="caption" style={[styles.time, image ? styles.timeOnImage : null]}>
             {formatTime(message.createdAt)}
           </Text>
-          {mine ? <Icon name="mci:check-all" size={15} color={image ? 'textInverse' : 'readTicks'} /> : null}
+          {mine ? (
+            <Icon
+              name="mci:check-all"
+              size={15}
+              color={ticks === 'read' ? 'readTicks' : image ? 'textInverse' : 'sentTicks'}
+              accessibilityLabel={ticks === 'read' ? 'Lu' : 'Envoyé'}
+            />
+          ) : null}
         </View>
       </View>
     </View>

@@ -19,6 +19,7 @@ import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
+import { confirmMissionAny } from '@/store/missions';
 import { cancelAny, respondAny } from '@/store/requests';
 
 
@@ -31,6 +32,8 @@ export default function RequestDetail() {
   const mySitter = useAppStore((s) => s.mySitter);
   const { refreshExpiry } = useAppStore.getState();
   const [confirmCancel, setConfirmCancel] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [confirmError, setConfirmError] = useState<string>();
   const hasChat = useAppStore((s) => !!s.chats[id]);
 
   useEffect(() => {
@@ -144,15 +147,36 @@ export default function RequestDetail() {
           {hasChat ? (
             <Button label="Ouvrir le chat de la mission" icon="message-circle" onPress={() => router.push({ pathname: '/mission/[id]', params: { id: request.id } })} testID="open-chat" />
           ) : viewer === 'owner' ? (
-            <Button
-              label="Confirmer la mission"
-              icon="check-circle"
-              onPress={() => {
-                if (useAppStore.getState().confirmMission(request.id).ok) router.push({ pathname: '/mission/[id]', params: { id: request.id } });
-              }}
-              testID="confirm-mission"
-            />
-          ) : null}
+            <>
+              <Button
+                label="Confirmer la mission"
+                icon="check-circle"
+                loading={confirming}
+                onPress={async () => {
+                  if (confirming) return;
+                  setConfirming(true);
+                  const r = await confirmMissionAny(request.id);
+                  setConfirming(false);
+                  setConfirmError(r.ok ? undefined : r.error);
+                  if (r.ok) router.push({ pathname: '/mission/[id]', params: { id: request.id } });
+                }}
+                testID="confirm-mission"
+              />
+              {confirmError ? (
+                <Text variant="caption" color="danger">
+                  {confirmError}
+                </Text>
+              ) : null}
+            </>
+          ) : (
+            // Pet Sitter: the chat (and the hand-over codes) open as soon as the Owner confirms the mission.
+            <View style={styles.row} testID="awaiting-confirmation">
+              <Icon name="clock" size={16} color="textMuted" />
+              <Text variant="caption" color="textMuted" style={styles.flex}>
+                Le chat et les codes de remise s’ouvrent dès que le propriétaire confirme la mission.
+              </Text>
+            </View>
+          )}
         </Card>
       ) : null}
 

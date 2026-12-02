@@ -147,6 +147,8 @@ type Actions = {
   setRemoteSitters: (sitters: SitterProfile[], booked?: Record<string, string[]>) => void;
   /** Requests read from the server (signed-in account): they replace the requests of this device. */
   setRemoteRequests: (requests: BookingRequest[]) => void;
+  /** Mission chats from the server (they replace the previous server ones; demo chats of this device stay). */
+  setRemoteChats: (chats: MissionChat[]) => void;
   /** Signed photo URLs last a week: new ones at each start. */
   refreshPhotoUris: (byPath: Record<string, string>) => void;
   /** Sign-out: this device forgets the account (language and showcase pages stay). */
@@ -517,6 +519,13 @@ export const useAppStore = create<State & Actions>()(
       loadAccount: (account) => set({ ...account, requests: [], chats: {}, directChats: {}, authPending: undefined }),
       setRemoteSitters: (remoteSitters, booked) => set((s) => ({ remoteSitters, remoteBooked: booked ?? s.remoteBooked })),
       setRemoteRequests: (requests) => set({ requests }),
+      setRemoteChats: (list) =>
+        set((s) => ({
+          chats: {
+            ...Object.fromEntries(Object.entries(s.chats).filter(([, c]) => !c.remote)),
+            ...Object.fromEntries(list.map((c) => [c.requestId, c])),
+          },
+        })),
       refreshPhotoUris: (byPath) =>
         set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
       forgetAccount: () =>

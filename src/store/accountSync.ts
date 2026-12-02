@@ -9,7 +9,7 @@
  */
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
 import { planSync, settledHashes } from '@/features/sync/plan';
-import { currentUser, fetchAccount, fetchBookedDays, fetchRequests, fetchSitters, refreshPhotoUrls, runOp, watchRequests, type RemoteAccount } from '@/lib/remote';
+import { currentUser, fetchAccount, fetchBookedDays, fetchMissionChats, fetchRequests, fetchSitters, refreshPhotoUrls, runOp, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
@@ -148,6 +148,20 @@ function adoptAccountId(uid: string) {
 
 async function loadRequests() {
   useAppStore.getState().setRemoteRequests(await fetchRequests());
+  await loadMissions();
+}
+
+/** Mission chats (block 3): read after the requests, whose pets name the system messages. */
+async function loadMissions() {
+  const { sync, requests, pets } = useAppStore.getState();
+  if (!sync?.uid) return;
+  const petNames = Object.fromEntries(
+    requests.map((r) => [
+      r.id,
+      (r.petSummaries?.map((p) => p.name) ?? pets.filter((p) => r.petIds.includes(p.id)).map((p) => p.name)).join(' & '),
+    ]),
+  );
+  useAppStore.getState().setRemoteChats(await fetchMissionChats(sync.uid, petNames));
 }
 
 /** Requests and offers again from the server (after an action, a live change, every minute, back to the app). */
@@ -179,7 +193,12 @@ function goLive(uid: string) {
   if (liveFor === uid) return;
   stopLive?.();
   liveFor = uid;
-  const unwatch = watchRequests(uid, soon);
+  const unwatchRequests = watchRequests(uid, soon);
+  const unwatchMissions = watchMissions(uid, soon);
+  const unwatch = () => {
+    unwatchRequests();
+    unwatchMissions();
+  };
   // Sitters' agendas too (holidays, mission days): search and booking calendars never work on an old copy.
   const all = () => {
     soon();

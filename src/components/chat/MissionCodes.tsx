@@ -14,9 +14,9 @@ type Props = {
   ownerName: string;
   petName: string;
   isLastDay: boolean;
-  onDropoff: (code: string) => 'started' | 'invalid' | 'locked_out';
-  onGeneratePickup: (reason?: PickupReason) => string | undefined;
-  onPickup: (code: string) => 'completed' | 'invalid';
+  onDropoff: (code: string) => Promise<'started' | 'invalid' | 'locked_out' | { error: string }>;
+  onGeneratePickup: (reason?: PickupReason) => Promise<string | undefined>;
+  onPickup: (code: string) => Promise<'completed' | 'invalid' | 'locked_out' | { error: string }>;
 };
 
 const EARLY_CONSEQUENCE: Record<'early_owner' | 'early_sitter', string> = {
@@ -35,6 +35,7 @@ function BigCode({ code, testID }: { code: string; testID: string }) {
 /** Content of the "Codes" sheet, by mission status and by who is looking. */
 export function MissionCodes({ chat, me, sitterName, ownerName, petName, isLastDay, onDropoff, onGeneratePickup, onPickup }: Props) {
   const [reason, setReason] = useState<'early_owner' | 'early_sitter'>();
+  const [generating, setGenerating] = useState(false);
 
   if (chat.status === 'completed') {
     return (
@@ -128,7 +129,13 @@ export function MissionCodes({ chat, me, sitterName, ownerName, petName, isLastD
           label="Générer le code de remise"
           icon="key"
           disabled={!isLastDay && !reason}
-          onPress={() => onGeneratePickup(isLastDay ? undefined : reason)}
+          loading={generating}
+          onPress={async () => {
+            if (generating) return;
+            setGenerating(true);
+            await onGeneratePickup(isLastDay ? undefined : reason);
+            setGenerating(false);
+          }}
           testID="pickup-generate"
         />
       </View>
@@ -137,7 +144,7 @@ export function MissionCodes({ chat, me, sitterName, ownerName, petName, isLastD
 
   return (
     <View style={styles.box}>
-      {chat.pickupCode ? (
+      {chat.pickupReason ? (
         <>
           <Text variant="title" align="center">
             Récupérer {petName}
@@ -146,7 +153,10 @@ export function MissionCodes({ chat, me, sitterName, ownerName, petName, isLastD
             {PICKUP_REASON_LABELS[chat.pickupReason!]}. Saisissez le code que {sitterName} vous donne pour valider la fin de la mission.
           </Text>
           <DropoffCodeEntry
-            onSubmit={(c) => (onPickup(c) === 'completed' ? 'started' : 'invalid')}
+            onSubmit={async (c) => {
+              const r = await onPickup(c);
+              return r === 'completed' ? 'started' : r;
+            }}
             label="Valider la fin de mission"
             testPrefix="pickup"
           />

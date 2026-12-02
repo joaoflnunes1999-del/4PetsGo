@@ -117,6 +117,15 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   FORBIDDEN: 'Cette action n’est pas autorisée pour votre compte.',
   NOT_AUTHENTICATED: 'Connectez-vous pour continuer.',
   RATE_LIMITED: 'Trop de requêtes. Réessayez dans un instant.',
+  INVALID_STATUS: 'Cette action n’est plus possible à cette étape de la mission.',
+  EARLY_REASON_REQUIRED: 'Indiquez pourquoi la mission se termine plus tôt.',
+  NO_PICKUP_CODE: 'Le Pet Sitter n’a pas encore généré le code de fin de mission.',
+  ALREADY_SENT: 'Le First Night Update a déjà été envoyé.',
+  NOT_STARTED: 'Le First Night Update arrive après la remise de l’animal.',
+  ALREADY_REVIEWED: 'Vous avez déjà donné votre avis.',
+  NOT_COMPLETED: 'La mission n’est pas terminée.',
+  INVALID_CRITERIA: 'Notez chaque critère.',
+  INVALID_PHOTO: 'Photo invalide.',
 };
 
 export function serverErrorMessage(error: { message?: string; code?: string } | null | undefined): string {

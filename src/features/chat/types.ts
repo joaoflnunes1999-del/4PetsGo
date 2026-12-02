@@ -50,7 +50,18 @@ export type MissionChat = {
   confirmedAt: string;
   messages: ChatMessage[];
   firstNight: FirstNightUpdate;
+  /** Mission on the server (phase 2, block 3): ids for the RPCs; absent for a demo chat on this device. */
+  remote?: { missionId: string; ownerId: string; sitterId: string };
+  /** When each party last read the chat (WhatsApp ticks: blue once the other party has read a message). */
+  readAt?: Partial<Record<ChatParty, string>>;
 };
+
+/** WhatsApp ticks of one of my messages: 'read' (blue) once the other party opened the chat after it. */
+export function tickState(chat: Pick<MissionChat, 'readAt'>, me: ChatParty, createdAt: string): 'sent' | 'read' {
+  const other: ChatParty = me === 'owner' ? 'sitter' : 'owner';
+  const at = chat.readAt?.[other];
+  return at && Date.parse(at) >= Date.parse(createdAt) ? 'read' : 'sent';
+}
 
 export const NIGHT_LABELS: Record<NightAnswer, string> = {
   calm: 'Tranquillement',

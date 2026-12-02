@@ -4,12 +4,14 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Input, Text } from '@/components/ui';
 import { spacing } from '@/theme';
 
-type Props = { onSubmit: (code: string) => 'started' | 'invalid' | 'locked_out'; label?: string; testPrefix?: string };
+type Outcome = 'started' | 'invalid' | 'locked_out' | { error: string };
+type Props = { onSubmit: (code: string) => Outcome | Promise<Outcome>; label?: string; testPrefix?: string };
 
 /** The sitter types the owner's 6-digit code at hand-over (5 attempts). */
 export function DropoffCodeEntry({ onSubmit, label = 'Valider la remise', testPrefix = 'dropoff' }: Props) {
   const [code, setCode] = useState('');
   const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
   const digits = code.replace(/\D/g, '');
   return (
     <View style={styles.wrap}>
@@ -28,10 +30,15 @@ export function DropoffCodeEntry({ onSubmit, label = 'Valider la remise', testPr
       <Button
         label={label}
         disabled={digits.length !== 6}
-        onPress={() => {
-          const r = onSubmit(digits);
+        loading={busy}
+        onPress={async () => {
+          if (busy) return;
+          setBusy(true);
+          const r = await onSubmit(digits);
+          setBusy(false);
           if (r === 'invalid') setError('Code incorrect.');
-          if (r === 'locked_out') setError('Trop d’essais. Contactez le support 4PetsGo.');
+          else if (r === 'locked_out') setError('Trop d’essais. Contactez le support 4PetsGo.');
+          else if (typeof r === 'object') setError(r.error);
         }}
         testID={`${testPrefix}-submit`}
       />

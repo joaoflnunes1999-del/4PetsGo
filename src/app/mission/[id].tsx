@@ -15,11 +15,21 @@ import { FirstNightCard, FirstNightForm } from '@/components/chat/FirstNightCard
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Button, EmptyState, Icon, Screen, Sheet, Text, Tappable } from '@/components/ui';
 import { dayLabel } from '@/features/chat/format';
-import type { ChatParty } from '@/features/chat/types';
+import { tickState, type ChatParty } from '@/features/chat/types';
 import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, layout, radius, spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
+import {
+  answerFirstNightAny,
+  enterDropoffAny,
+  enterPickupAny,
+  generatePickupAny,
+  markReadAny,
+  sendFileAny,
+  sendMessageAny,
+  submitReviewAny,
+} from '@/store/missions';
 
 const ALLOWED_FILES = [
   'application/pdf',
@@ -38,10 +48,11 @@ export default function MissionChatScreen() {
   const pets = useAppStore((s) => s.pets);
   const role = useAppStore((s) => s.role);
   const mySitter = useAppStore((s) => s.mySitter);
-  const { sendChatMessage, sendChatFile, answerFirstNight } = useAppStore.getState();
   const [codesOpen, setCodesOpen] = useState(false);
   const [fnuOpen, setFnuOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  // An action refused by the server (network, rate limit, wrong step): said in the chat, never silent.
+  const [notice, setNotice] = useState<string>();
   /** Dev-only: look at the same chat as the owner or as the sitter. */
   const [viewAs, setViewAs] = useState<ChatParty>();
   const owner = useAppStore((s) => s.owner);
@@ -54,6 +65,12 @@ export default function MissionChatScreen() {
     return () => clearTimeout(t);
   }, [count, fnuStatus, chat?.status, chat?.reviews]);
 
+  // Open on my screen: the other party's messages are read (their ticks turn blue).
+  const viewer: ChatParty = role === 'sitter' ? 'sitter' : 'owner';
+  useEffect(() => {
+    if (chat?.remote) void markReadAny(id, viewer);
+  }, [id, viewer, count, chat?.remote]);
+
   const sitter = request?.lockedSitterId ? findSitter(request.lockedSitterId, mySitter) : undefined;
   if (!request || !chat || !sitter) {
     return (
@@ -64,29 +81,34 @@ export default function MissionChatScreen() {
   }
 
   const me: ChatParty = viewAs ?? (role === 'sitter' ? 'sitter' : 'owner');
-  const ownerName = owner?.firstName ?? 'Le propriétaire';
+  // The Pet Sitter has no Owner profile on their device: the request from the server names the Owner.
+  const ownerName = me === 'sitter' && request.ownerName ? `@${request.ownerName}` : (owner?.firstName ?? 'Le propriétaire');
   const endDate = new Date(`${request.startDate}T12:00:00`);
   endDate.setDate(endDate.getDate() + (request.service === 'dogWalking' ? 0 : request.days - 1));
   const isLastDay = new Date().setHours(23, 59, 59, 999) >= endDate.getTime();
-  const finishDropoff = (code: string) => {
-    const r = useAppStore.getState().enterDropoffCode(id, code);
+  const finishDropoff = async (code: string) => {
+    const r = await enterDropoffAny(id, code);
     if (r === 'started') setCodesOpen(false);
     return r;
   };
-  const petName = pets.filter((p) => request.petIds.includes(p.id)).map((p) => p.name).join(' & ') || 'votre animal';
+  const petName =
+    pets.filter((p) => request.petIds.includes(p.id)).map((p) => p.name).join(' & ') ||
+    (request.petSummaries ?? []).map((p) => p.name).join(' & ') ||
+    'votre animal';
+  const report = (r: { ok: boolean; error?: string }) => setNotice(r.ok ? undefined : r.error);
 
   const attach = async () => {
     const res = await DocumentPicker.getDocumentAsync({ type: ALLOWED_FILES, copyToCacheDirectory: true, multiple: false });
     if (res.canceled || !res.assets?.length) return;
     const a = res.assets[0];
     if (a.size && a.size > 20 * 1024 * 1024) return;
-    sendChatFile(id, me, { name: a.name, mime: a.mimeType ?? 'application/octet-stream', uri: a.uri, size: a.size });
+    report(await sendFileAny(id, me, { name: a.name, mime: a.mimeType ?? 'application/octet-stream', uri: a.uri, size: a.size }));
   };
   const sendPhoto = async () => {
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
     if (res.canceled || !res.assets?.length) return;
     const a = res.assets[0];
-    sendChatFile(id, me, { name: a.fileName ?? 'photo.jpg', mime: a.mimeType ?? 'image/jpeg', uri: a.uri, size: a.fileSize, width: a.width, height: a.height });
+    report(await sendFileAny(id, me, { name: a.fileName ?? 'photo.jpg', mime: a.mimeType ?? 'image/jpeg', uri: a.uri, size: a.fileSize, width: a.width, height: a.height }));
   };
   const camera = async () => {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
@@ -94,7 +116,7 @@ export default function MissionChatScreen() {
     const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7 });
     if (res.canceled || !res.assets?.length) return;
     const a = res.assets[0];
-    sendChatFile(id, me, { name: a.fileName ?? 'photo.jpg', mime: a.mimeType ?? 'image/jpeg', uri: a.uri, size: a.fileSize, width: a.width, height: a.height });
+    report(await sendFileAny(id, me, { name: a.fileName ?? 'photo.jpg', mime: a.mimeType ?? 'image/jpeg', uri: a.uri, size: a.fileSize, width: a.width, height: a.height }));
   };
 
   return (
@@ -103,7 +125,7 @@ export default function MissionChatScreen() {
         <Tappable accessibilityRole="button" accessibilityLabel="Retour" hitSlop={layout.hitSlop} onPress={() => router.back()}>
           <Icon name="chevron-left" size={26} />
         </Tappable>
-        {me === 'owner' ? <SitterAvatar sitter={sitter} size={38} /> : owner ? <OwnerAvatar owner={owner} size={38} /> : null}
+        {me === 'owner' ? <SitterAvatar sitter={sitter} size={38} /> : owner && !chat.remote ? <OwnerAvatar owner={owner} size={38} /> : null}
         <View style={styles.flex}>
           <Text variant="title" numberOfLines={1}>
             {me === 'owner' ? sitter.firstName : ownerName}
@@ -168,7 +190,7 @@ export default function MissionChatScreen() {
                 onAnswer={me === 'sitter' ? () => setFnuOpen(true) : undefined}
               />
             );
-          else content = <ChatBubble key={m.id} message={m} mine={m.from === me} />;
+          else content = <ChatBubble key={m.id} message={m} mine={m.from === me} ticks={tickState(chat, me, m.createdAt)} />;
           return (
             <View key={`w-${m.id}`}>
               {sep}
@@ -181,7 +203,17 @@ export default function MissionChatScreen() {
         ) : null}
       </ScrollView>
 
-      <ChatInputBar onSend={(t) => sendChatMessage(id, me, t)} onAttach={attach} onCamera={camera} />
+      {notice ? (
+        <Tappable accessibilityRole="button" onPress={() => setNotice(undefined)} style={styles.notice} testID="chat-notice">
+          <Icon name="alert-circle" size={16} color="danger" />
+          <Text variant="caption" color="danger" style={styles.flex}>
+            {notice}
+          </Text>
+        </Tappable>
+      ) : null}
+      {chat.status === 'completed' ? null : (
+        <ChatInputBar onSend={async (t) => report(await sendMessageAny(id, me, t))} onAttach={attach} onCamera={camera} />
+      )}
 
       <Sheet visible={codesOpen} onClose={() => setCodesOpen(false)} title="Codes de la mission">
         <MissionCodes
@@ -192,12 +224,13 @@ export default function MissionChatScreen() {
           petName={petName}
           isLastDay={isLastDay}
           onDropoff={finishDropoff}
-          onGeneratePickup={(reason) => {
-            const r = useAppStore.getState().generatePickupCode(id, reason);
+          onGeneratePickup={async (reason) => {
+            const r = await generatePickupAny(id, reason);
+            report(r);
             return r.ok ? r.code : undefined;
           }}
-          onPickup={(code) => {
-            const r = useAppStore.getState().enterPickupCode(id, code);
+          onPickup={async (code) => {
+            const r = await enterPickupAny(id, code);
             if (r === 'completed') setCodesOpen(false);
             return r;
           }}
@@ -209,16 +242,19 @@ export default function MissionChatScreen() {
         <ReviewForm
           role={me}
           otherName={me === 'owner' ? sitter.firstName : ownerName}
-          onSubmit={(criteria, comment) => {
-            if (useAppStore.getState().submitReview(id, me, criteria, comment).ok) setReviewOpen(false);
+          onSubmit={async (criteria, comment) => {
+            const r = await submitReviewAny(id, me, criteria, comment);
+            report(r);
+            if (r.ok) setReviewOpen(false);
           }}
         />
       </Sheet>
 
       <Sheet visible={fnuOpen} onClose={() => setFnuOpen(false)} title="First Night Update">
         <FirstNightForm
-          onSubmit={(a) => {
-            const res = answerFirstNight(id, a);
+          onSubmit={async (a) => {
+            const res = await answerFirstNightAny(id, a);
+            report(res);
             if (res.ok) setFnuOpen(false);
           }}
         />
@@ -250,6 +286,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.brandTint,
   },
   body: { flex: 1 },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, backgroundColor: colors.dangerSoft },
   viewBar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.xs + 2, backgroundColor: colors.infoSoft },
   viewChip: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs + 1, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.info },
   viewChipOn: { backgroundColor: colors.info },

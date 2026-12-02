@@ -4,6 +4,8 @@
  * database; rows are built by features/sync (pure, tested).
  */
 import type { BookingRequest } from '@/domain/types';
+import type { ChatFile, MissionChat } from '@/features/chat/types';
+import { chatFromRows, type EventRow, type FirstNightRow, type MessageRow, type MissionRow, type ReadRow, type ReviewRow } from '@/features/sync/missionRows';
 import type { SyncOp } from '@/features/sync/plan';
 import {
   requestsFromRows,
@@ -295,6 +297,138 @@ export function watchRequests(uid: string, onChange: () => void): () => void {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'negotiation_threads' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'offers' }, onChange)
     .subscribe();
+  return () => {
+    void db.removeChannel(channel);
+  };
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Mission chat (phase 2, block 3): missions, messages, events, First Night Update, reviews and read receipts.
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Codes read once per mission and kept for the session (the drop-off code never changes; the pick-up code once made). */
+const codeCache = new Map<string, string>();
+
+/**
+ * Every confirmed mission of the member (RLS: the Owner's and the Pet Sitter's), as chats. `petNames` names the
+ * pets of each request (system messages "Teddy a été remis…").
+ */
+export async function fetchMissionChats(uid: string, petNames: Record<string, string>): Promise<MissionChat[]> {
+  const db = supabase!;
+  const { data, error } = await db
+    .from('missions')
+    .select('id,request_id,owner_id,sitter_id,status,confirmed_at,started_at,ended_at,created_at')
+    .in('status', ['confirmed', 'in_progress', 'completed'])
+    .order('created_at', { ascending: false })
+    .limit(100);
+  fail(error, 'missions');
+  const missions = (data ?? []) as MissionRow[];
+  if (!missions.length) return [];
+  const ids = missions.map((m) => m.id);
+  const [messages, events, nights, reviews, reads] = await Promise.all([
+    db.from('messages').select('*').in('mission_id', ids).order('created_at').limit(5000),
+    db.from('mission_events').select('id,mission_id,kind,payload,created_at').in('mission_id', ids).order('id').limit(2000),
+    db.from('first_night_reports').select('mission_id,night,morning,comment,photo_path,created_at').in('mission_id', ids),
+    db.from('reviews').select('mission_id,author_role,criteria,rating,comment,created_at').in('mission_id', ids),
+    db.from('mission_reads').select('mission_id,member_id,read_at').in('mission_id', ids),
+  ]);
+  fail(messages.error ?? events.error, 'chat');
+  const msgRows = (messages.data ?? []) as MessageRow[];
+  const nightRows = (nights.data ?? []) as FirstNightRow[];
+  const paths = [...msgRows.map((m) => m.attachment_path), ...nightRows.map((n) => n.photo_path)].filter((p): p is string => !!p);
+  const fileUrls = paths.length ? await signedUrls('mission-files', paths) : {};
+
+  // Codes through their RPCs only: the Owner's drop-off code before the hand-over, the sitter's pick-up code during.
+  await Promise.all(
+    missions.map(async (m) => {
+      const key = `${m.id}:${m.owner_id === uid ? 'drop' : 'pick'}`;
+      if (codeCache.has(key)) return;
+      if (m.owner_id === uid && m.status === 'confirmed') {
+        const { data: code } = await db.rpc('get_dropoff_code', { p_mission_id: m.id });
+        if (typeof code === 'string') codeCache.set(key, code);
+      } else if (m.sitter_id === uid && m.status === 'in_progress') {
+        const { data: code } = await db.rpc('get_pickup_code', { p_mission_id: m.id });
+        if (typeof code === 'string' && code) codeCache.set(key, code);
+      }
+    }),
+  );
+
+  return missions
+    .map((m) =>
+      chatFromRows({
+        mission: m,
+        messages: msgRows.filter((x) => x.mission_id === m.id),
+        events: ((events.data ?? []) as EventRow[]).filter((x) => x.mission_id === m.id),
+        firstNight: nightRows.find((x) => x.mission_id === m.id),
+        reviews: ((reviews.data ?? []) as ReviewRow[]).filter((x) => x.mission_id === m.id),
+        reads: ((reads.data ?? []) as ReadRow[]).filter((x) => x.mission_id === m.id),
+        fileUrls,
+        petName: petNames[m.request_id] || 'L’animal',
+        dropoffCode: codeCache.get(`${m.id}:drop`),
+        pickupCode: codeCache.get(`${m.id}:pick`),
+      }),
+    )
+    .filter((c): c is MissionChat => !!c);
+}
+
+/** The mission of a request (the Owner confirms it from the request screen). */
+export async function missionIdOf(requestId: string): Promise<string | undefined> {
+  const { data } = await supabase!.from('missions').select('id').eq('request_id', requestId).maybeSingle();
+  return (data as { id?: string } | null)?.id;
+}
+
+export const confirmMissionRemote = (missionId: string) => rpc<null>('confirm_mission', { p_mission_id: missionId });
+export const enterDropoffRemote = (missionId: string, code: string) =>
+  rpc<'started' | 'invalid' | 'locked_out'>('enter_dropoff_code', { p_mission_id: missionId, p_code: code });
+export async function generatePickupRemote(missionId: string, reason: string) {
+  const res = await rpc<string>('generate_pickup_code', { p_mission_id: missionId, p_reason: reason });
+  if (res.ok) codeCache.set(`${missionId}:pick`, res.value);
+  return res;
+}
+export const enterPickupRemote = (missionId: string, code: string) =>
+  rpc<'completed' | 'invalid' | 'locked_out'>('enter_pickup_code', { p_mission_id: missionId, p_code: code });
+export const markMissionReadRemote = (missionId: string) => rpc<string>('mark_mission_read', { p_mission_id: missionId });
+export const submitFirstNightRemote = (a: { missionId: string; night: string; morning: string; comment?: string; photoPath?: string }) =>
+  rpc<null>('submit_first_night_update', { p_mission_id: a.missionId, p_night: a.night, p_morning: a.morning, p_comment: a.comment ?? null, p_photo_path: a.photoPath ?? null });
+export const submitReviewRemote = (missionId: string, criteria: Record<string, number>, comment?: string) =>
+  rpc<null>('submit_review', { p_mission_id: missionId, p_criteria: criteria, p_comment: comment ?? null });
+
+/** A chat message (text, or a file already uploaded to mission-files). RLS: a party of an active mission. */
+export async function sendMessageRemote(a: { missionId: string; uid: string; body?: string; file?: { path: string; name: string; mime: string; size?: number } }) {
+  const { error } = await supabase!.from('messages').insert({
+    mission_id: a.missionId,
+    sender_id: a.uid,
+    body: a.body ?? null,
+    attachment_path: a.file?.path ?? null,
+    attachment_name: a.file?.name ?? null,
+    attachment_mime: a.file?.mime ?? null,
+    attachment_size: a.file?.size ?? null,
+  });
+  return error ? { ok: false as const, error: serverErrorMessage(error) } : { ok: true as const };
+}
+
+/** Uploads a chat file to `mission-files/{mission}/{uuid}-{name}` (20 MB at most, types allowed by the bucket). */
+export async function uploadMissionFile(missionId: string, file: ChatFile): Promise<{ ok: true; path: string } | { ok: false; error: string }> {
+  const safe = file.name.replace(/[^\w.-]+/g, '_').slice(-80) || 'fichier';
+  const path = `${missionId}/${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)}-${safe}`;
+  try {
+    const body = await bytesOf(file.uri);
+    const { error } = await supabase!.storage.from('mission-files').upload(path, body, { contentType: file.mime, upsert: false });
+    if (error) return { ok: false, error: 'Le fichier n’a pas pu être envoyé. Réessayez.' };
+    return { ok: true, path };
+  } catch {
+    return { ok: false, error: 'Le fichier n’a pas pu être envoyé. Réessayez.' };
+  }
+}
+
+/** Live chat: any change of the member's missions, messages, events, First Night Update, reviews or reads. */
+export function watchMissions(uid: string, onChange: () => void): () => void {
+  const db = supabase!;
+  let channel = db.channel(`missions-${uid}`);
+  for (const table of ['missions', 'messages', 'mission_events', 'first_night_reports', 'reviews', 'mission_reads']) {
+    channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, onChange);
+  }
+  channel.subscribe();
   return () => {
     void db.removeChannel(channel);
   };

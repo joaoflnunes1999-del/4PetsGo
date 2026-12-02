@@ -1,0 +1,115 @@
+/**
+ * Mission chats from the server (phase 2, block 3): the rows of missions, messages, mission_events,
+ * first_night_reports, reviews and mission_reads become the app's MissionChat, the same model the chat screen
+ * already draws, for the Owner and the Pet Sitter (pure, tested). Codes never come from rows: the Owner's drop-off
+ * code and the Pet Sitter's pick-up code are read through their RPCs and passed in.
+ */
+import { firstNightReward } from '@/features/levels/levels';
+import { PICKUP_REASON_LABELS, type ChatMessage, type ChatParty, type LocalReview, type MissionChat, type MorningAnswer, type NightAnswer, type PickupReason } from '@/features/chat/types';
+
+export type MissionRow = {
+  id: string;
+  request_id: string;
+  owner_id: string;
+  sitter_id: string;
+  status: 'pending_payment' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
+  confirmed_at: string | null;
+  started_at: string | null;
+  ended_at: string | null;
+  created_at: string;
+};
+export type MessageRow = {
+  id: string;
+  mission_id: string;
+  sender_id: string | null;
+  body: string | null;
+  attachment_path: string | null;
+  attachment_name: string | null;
+  attachment_mime: string | null;
+  attachment_size: number | null;
+  created_at: string;
+};
+export type EventRow = { id: number; mission_id: string; kind: string; payload: Record<string, unknown> | null; created_at: string };
+export type FirstNightRow = { mission_id: string; night: NightAnswer; morning: MorningAnswer; comment: string | null; photo_path: string | null; created_at: string };
+export type ReviewRow = { mission_id: string; author_role: ChatParty; criteria: Record<string, number>; rating: number | string; comment: string | null; created_at: string };
+export type ReadRow = { mission_id: string; member_id: string; read_at: string };
+
+export type MissionRowsInput = {
+  mission: MissionRow;
+  messages: MessageRow[];
+  events: EventRow[];
+  firstNight?: FirstNightRow;
+  reviews: ReviewRow[];
+  reads: ReadRow[];
+  /** Signed URLs of the files of mission-files (attachments, First Night photo), by path. */
+  fileUrls: Record<string, string>;
+  petName: string;
+  dropoffCode?: string;
+  pickupCode?: string;
+};
+
+const EVENT_TEXT: Record<string, (e: EventRow, petName: string) => string> = {
+  confirmed: () => 'Mission confirmée · le chat est ouvert',
+  started: (_e, pet) => `${pet} a été remis au Pet Sitter · mission commencée`,
+  pickup_code_generated: (e) => `Code de fin de mission généré · ${PICKUP_REASON_LABELS[(e.payload?.reason as PickupReason) ?? 'completed']}`,
+  completed: () => 'Animal récupéré · mission terminée',
+};
+
+/** The chat of a mission, or undefined while it is not confirmed yet (or cancelled). */
+export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
+  const m = i.mission;
+  if (m.status !== 'confirmed' && m.status !== 'in_progress' && m.status !== 'completed') return undefined;
+  const party = (sender: string | null): ChatParty | 'system' => (sender === m.owner_id ? 'owner' : sender === m.sitter_id ? 'sitter' : 'system');
+
+  const messages: ChatMessage[] = [];
+  for (const r of i.messages) {
+    const file = r.attachment_path
+      ? { name: r.attachment_name ?? 'fichier', mime: r.attachment_mime ?? 'application/octet-stream', uri: i.fileUrls[r.attachment_path] ?? '', size: r.attachment_size ?? undefined }
+      : undefined;
+    messages.push({ id: r.id, from: party(r.sender_id), kind: file ? 'file' : 'text', body: r.body ?? undefined, file, createdAt: r.created_at });
+  }
+  let pickupReason: PickupReason | undefined;
+  let reward: number | undefined;
+  for (const e of i.events) {
+    if (e.kind === 'pickup_code_generated') pickupReason = (e.payload?.reason as PickupReason) ?? 'completed';
+    if (e.kind === 'first_night_update' && typeof e.payload?.reward === 'number') reward = e.payload.reward;
+    const text = EVENT_TEXT[e.kind];
+    if (!text) continue;
+    messages.push({ id: `ev-${e.id}`, from: 'system', kind: 'event', body: text(e, i.petName), createdAt: e.created_at });
+    // The First Night Update card only exists once the pet has been handed over.
+    if (e.kind === 'started') messages.push({ id: `fn-${e.id}`, from: 'system', kind: 'firstNight', createdAt: e.created_at });
+  }
+  messages.sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
+
+  const fn = i.firstNight;
+  const reviews: Partial<Record<ChatParty, LocalReview>> = {};
+  for (const r of i.reviews) {
+    reviews[r.author_role] = { criteria: r.criteria, rating: Number(r.rating), comment: r.comment ?? undefined, createdAt: r.created_at };
+  }
+  return {
+    requestId: m.request_id,
+    status: m.status,
+    dropoffCode: i.dropoffCode ?? '',
+    dropoffAttempts: 0,
+    startedAt: m.started_at ?? undefined,
+    pickupCode: m.status === 'in_progress' ? i.pickupCode : undefined,
+    pickupReason,
+    endedAt: m.ended_at ?? undefined,
+    reviews,
+    confirmedAt: m.confirmed_at ?? m.created_at,
+    messages,
+    firstNight: fn
+      ? {
+          status: 'answered',
+          night: fn.night,
+          morning: fn.morning,
+          comment: fn.comment ?? undefined,
+          photo: fn.photo_path && i.fileUrls[fn.photo_path] ? { name: 'photo.jpg', mime: 'image/jpeg', uri: i.fileUrls[fn.photo_path] } : undefined,
+          answeredAt: fn.created_at,
+          rewardPoints: reward ?? firstNightReward({ answers: 2, comment: fn.comment ?? undefined }),
+        }
+      : { status: 'pending', rewardPoints: firstNightReward({ answers: 2 }) },
+    remote: { missionId: m.id, ownerId: m.owner_id, sitterId: m.sitter_id },
+    readAt: Object.fromEntries(i.reads.map((r) => [r.member_id === m.owner_id ? 'owner' : 'sitter', r.read_at])),
+  };
+}
