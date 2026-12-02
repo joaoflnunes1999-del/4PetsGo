@@ -177,6 +177,9 @@ export const takenHandles = (s: Pick<State, 'owner' | 'mySitter'>) =>
 /** Chat clock (real time, shifted by the dev-only demo offset). */
 const chatNow = (chat: MissionChat) => new Date(Date.now() + (chat.demoOffsetHours ?? 0) * 3600_000).toISOString();
 
+/** Key of the data saved on this device (localStorage on the web). */
+export const STORE_KEY = '4petsgo-local-v1';
+
 const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [], directChats: {}, remoteSitters: [], remoteBooked: {} };
 
 const toMessage = (e: unknown) =>
@@ -551,7 +554,7 @@ export const useAppStore = create<State & Actions>()(
         set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined })),
     }),
     {
-      name: '4petsgo-local-v1',
+      name: STORE_KEY,
       version: 9,
       // v2 adds mission chats; v3 gives existing owners a personal handle; v4 the same for sitters; v5 favourites;
       // v6 direct messages; v7 capitalised usernames; v8 Supabase account sync; v9 only server requests with a real project.

@@ -8,12 +8,13 @@
  * Without a Supabase project (demo, E2E) nothing here runs.
  */
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
+import { dropForeignData } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
 import { currentUser, fetchAccount, fetchBookedDays, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
-import { useAppStore } from './useAppStore';
+import { STORE_KEY, useAppStore } from './useAppStore';
 
 const newUuid = (): string => {
   const c = (globalThis as { crypto?: { randomUUID?: () => string } }).crypto;
@@ -123,7 +124,14 @@ async function reconcile(): Promise<void> {
   if (s.sync?.uid !== user.id) {
     const remote = await fetchAccount(user.id);
     if (remote) loadRemote(user.id, user.email, remote);
-    else s.setSync({ uid: user.id, hashes: {}, remoteIds: s.sync?.remoteIds ?? {} });
+    else {
+      // A new, empty account: never give it what this device kept from another account (deleted or not).
+      const local = dropForeignData(s, user.id);
+      if (local.foreign) {
+        useAppStore.setState({ pets: local.pets, photos: local.photos, requests: [], chats: {}, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined });
+      }
+      useAppStore.getState().setSync({ uid: user.id, hashes: {}, remoteIds: local.foreign ? {} : (s.sync?.remoteIds ?? {}) });
+    }
   } else {
     const paths = s.photos.map((p) => p.remotePath).filter((p): p is string => !!p);
     if (paths.length) useAppStore.getState().refreshPhotoUris(await refreshPhotoUrls(paths));
@@ -243,7 +251,21 @@ let started = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 /** Called once by the root layout once the store is loaded. */
+/**
+ * Web app open in several tabs: when another tab writes the saved data (sign-out, account deleted, new account),
+ * this tab reloads it instead of keeping an old copy in memory and writing it back later.
+ */
+let followingTabs = false;
+function followOtherTabs() {
+  if (followingTabs || Platform.OS !== 'web' || typeof window === 'undefined') return;
+  followingTabs = true;
+  window.addEventListener('storage', (e) => {
+    if (e.key === STORE_KEY) void useAppStore.persist.rehydrate();
+  });
+}
+
 export function startAccountSync(): void {
+  followOtherTabs();
   if (started || !supabase) return;
   started = true;
   supabase.auth.onAuthStateChange((event) => {
