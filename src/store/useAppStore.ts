@@ -29,6 +29,7 @@ import { firstNightReward } from '@/features/levels/levels';
 import { reviewRating } from '@/features/reviews/criteria';
 import type { DirectChat, PeerKind } from '@/features/messages/inbox';
 import type { Language } from '@/i18n/translate';
+import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import { CITIES, getCity } from '@/features/sitters/cities';
 import { bookedDaysBySitter, withBookings } from '@/features/sitters/availability';
 import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
@@ -56,6 +57,8 @@ type State = {
   requests: BookingRequest[];
   /** Mission chats keyed by request id (local demo until Supabase is connected). */
   chats: Record<string, MissionChat>;
+  /** Pet Sitter: money of each mission from the server (wallet tab); absent in the demo. */
+  wallet?: Record<string, ServerMissionMoney>;
   favoriteSitterIds: string[];
   /** Direct conversations outside missions, keyed by the other member's id (local until Supabase). */
   directChats: Record<string, DirectChat>;
@@ -150,6 +153,8 @@ type Actions = {
   setRemoteRequests: (requests: BookingRequest[]) => void;
   /** Mission chats from the server (they replace the previous server ones; demo chats of this device stay). */
   setRemoteChats: (chats: MissionChat[]) => void;
+  /** Pet Sitter: the server's missions and wallet entries, by request id (wallet tab). */
+  setWallet: (wallet: Record<string, ServerMissionMoney>) => void;
   /** Signed photo URLs last a week: new ones at each start. */
   refreshPhotoUris: (byPath: Record<string, string>) => void;
   /** Sign-out: this device forgets the account (language and showcase pages stay). */
@@ -513,13 +518,14 @@ export const useAppStore = create<State & Actions>()(
         Object.values(get().directChats).forEach((c) => c.messages.forEach((m) => m.file && deletePhotoFile(m.file.uri)));
         const ownerPhoto = get().owner?.photoUri;
         if (ownerPhoto) deletePhotoFile(ownerPhoto);
-        set({ ...initial, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, introSeen: false, sync: undefined });
+        set({ ...initial, wallet: undefined, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, introSeen: false, sync: undefined });
       },
 
       setSync: (sync) => set({ sync }),
       loadAccount: (account) => set({ ...account, requests: [], chats: {}, directChats: {}, authPending: undefined }),
       setRemoteSitters: (remoteSitters, booked) => set((s) => ({ remoteSitters, remoteBooked: booked ?? s.remoteBooked })),
       setRemoteRequests: (requests) => set({ requests }),
+      setWallet: (wallet) => set({ wallet }),
       setRemoteChats: (list) =>
         set((s) => ({
           chats: {
@@ -530,7 +536,7 @@ export const useAppStore = create<State & Actions>()(
       refreshPhotoUris: (byPath) =>
         set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
       forgetAccount: () =>
-        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, sync: undefined })),
+        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, sync: undefined, wallet: undefined })),
     }),
     {
       name: '4petsgo-local-v1',

@@ -5,6 +5,7 @@
  */
 import type { BookingRequest } from '@/domain/types';
 import type { ChatFile, MissionChat } from '@/features/chat/types';
+import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import { chatFromRows, type EventRow, type FirstNightRow, type MessageRow, type MissionRow, type ReadRow, type ReviewRow } from '@/features/sync/missionRows';
 import type { SyncOp } from '@/features/sync/plan';
 import {
@@ -432,4 +433,27 @@ export function watchMissions(uid: string, onChange: () => void): () => void {
   return () => {
     void db.removeChannel(channel);
   };
+}
+
+/**
+ * The Pet Sitter's money per request (wallet tab): the status of each of their missions and its wallet entry
+ * (RLS: their own rows only).
+ */
+export async function fetchWallet(uid: string): Promise<Record<string, ServerMissionMoney>> {
+  const db = supabase!;
+  const [missions, entries] = await Promise.all([
+    db.from('missions').select('id,request_id,status').eq('sitter_id', uid).limit(500),
+    db.from('wallet_entries').select('mission_id,amount_cents,currency,status').eq('sitter_id', uid).limit(500),
+  ]);
+  fail(missions.error ?? entries.error, 'wallet');
+  const byMission = new Map(((entries.data ?? []) as { mission_id: string; amount_cents: number; currency: string; status: string }[]).map((e) => [e.mission_id, e]));
+  const out: Record<string, ServerMissionMoney> = {};
+  for (const m of (missions.data ?? []) as { id: string; request_id: string; status: ServerMissionMoney['missionStatus'] }[]) {
+    const e = byMission.get(m.id);
+    out[m.request_id] = {
+      missionStatus: m.status,
+      entry: e ? { amountCents: e.amount_cents, currency: e.currency as 'EUR' | 'CHF', status: e.status as NonNullable<ServerMissionMoney['entry']>['status'] } : undefined,
+    };
+  }
+  return out;
 }

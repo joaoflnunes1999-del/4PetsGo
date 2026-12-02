@@ -794,10 +794,22 @@ try {
     await page.mouse.move(0, 0);
     await id(`agenda-day-${start}`).click();
     await id('mission-day-open-4PG-AGENDA').waitFor();
-    await card.filter({ visible: true }).getByText('Teddy').waitFor();
+    await card.filter({ visible: true }).getByText('Teddy').first().waitFor();
     await shot('agenda-mission-sheet');
     await id('mission-day-open-4PG-AGENDA').click();
     await id('mission-id').getByText('4PG-AGENDA').waitFor();
+  });
+  await step('wallet: an accepted mission is held (greyed, with why), commission already taken off', async () => {
+    await page.goto(`${BASE}/agenda`);
+    await page.getByRole('tab', { name: /Portefeuille/ }).click(); // its own tab for Pet Sitters
+    await id('wallet-held-CHF').getByText('CHF 114.00').waitFor(); // 4PG-AGENDA: CHF 120 agreed, 5 % commission
+    await id('wallet-available-CHF').getByText('CHF 0.00').waitFor();
+    await id('wallet-state-4PG-AGENDA-held').waitFor();
+    await shot('wallet');
+    await id('wallet-held-info').click();
+    await page.getByText(/reste retenue par 4PetsGo jusqu’à la fin de la mission/).waitFor();
+    await shot('wallet-why');
+    await id('wallet-held-ok').click();
   });
 } finally {
   const relevant = errors.filter((e) => !/favicon|DevTools/.test(e));

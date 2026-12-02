@@ -1,0 +1,67 @@
+import type { BookingRequest } from '@/domain/types';
+
+import { walletLines, walletTotals } from '../wallet';
+
+const locked = (id: string, price: number, extra: Partial<BookingRequest> = {}): BookingRequest => ({
+  id,
+  ownerId: 'o',
+  petIds: [],
+  service: 'boarding',
+  startDate: '2026-12-10',
+  days: 3,
+  country: 'FR',
+  currency: 'EUR',
+  createdAt: '2026-12-01T10:00:00Z',
+  status: 'locked',
+  lockedSitterId: 's',
+  lockedOfferId: `${id}-o`,
+  threads: [{ sitterId: 's', status: 'agreed', offers: [{ id: `${id}-o`, by: 'owner', priceCents: price, createdAt: '', expiresAt: '', status: 'accepted' }] }],
+  petSummaries: [{ id: 'p', name: 'Teddy', species: 'dog', breedId: 'x' }],
+  ...extra,
+});
+
+describe('Pet Sitter wallet', () => {
+  it('shows an accepted mission as held, commission already taken off', () => {
+    const lines = walletLines({ requests: [locked('A', 12000)], sitterId: 's', commissionRate: 0.05 });
+    expect(lines).toMatchObject([{ requestId: 'A', state: 'held', amountCents: 11400, currency: 'EUR', petNames: 'Teddy' }]);
+  });
+
+  it('ignores requests not locked on this sitter', () => {
+    const open = locked('B', 5000, { status: 'open', lockedSitterId: undefined });
+    const other = locked('C', 5000, { lockedSitterId: 'x' });
+    expect(walletLines({ requests: [open, other], sitterId: 's', commissionRate: 0.05 })).toEqual([]);
+  });
+
+  it('becomes available once the mission is completed (server, or demo chat)', () => {
+    const r = locked('A', 12000);
+    expect(walletLines({ requests: [r], sitterId: 's', commissionRate: 0.05, server: { A: { missionStatus: 'completed' } } })[0].state).toBe('available');
+    expect(walletLines({ requests: [r], sitterId: 's', commissionRate: 0.05, localStatus: { A: 'completed' } })[0].state).toBe('available');
+  });
+
+  it('takes the server entry as the truth (pro rata, paid out) and drops cancellations', () => {
+    const lines = walletLines({
+      requests: [locked('A', 12000), locked('B', 8000, { startDate: '2026-12-20' }), locked('C', 9000)],
+      sitterId: 's',
+      commissionRate: 0.05,
+      server: {
+        A: { missionStatus: 'completed', entry: { amountCents: 3800, currency: 'EUR', status: 'paid_out' } },
+        B: { missionStatus: 'cancelled' },
+        C: { missionStatus: 'cancelled', entry: { amountCents: 2000, currency: 'EUR', status: 'cancelled' } },
+      },
+    });
+    expect(lines.map((l) => [l.requestId, l.state, l.amountCents])).toEqual([['A', 'paid_out', 3800]]);
+  });
+
+  it('adds balances up per currency', () => {
+    const lines = walletLines({
+      requests: [locked('A', 12000), locked('B', 10000), locked('C', 5000, { currency: 'CHF', country: 'CH' })],
+      sitterId: 's',
+      commissionRate: 0.05,
+      server: { B: { missionStatus: 'completed', entry: { amountCents: 9500, currency: 'EUR', status: 'available' } } },
+    });
+    expect(walletTotals(lines)).toEqual([
+      { currency: 'EUR', heldCents: 11400, availableCents: 9500, paidOutCents: 0 },
+      { currency: 'CHF', heldCents: 4750, availableCents: 0, paidOutCents: 0 },
+    ]);
+  });
+});

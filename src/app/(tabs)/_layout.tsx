@@ -62,6 +62,8 @@ export default function TabsLayout() {
         />
         {/* Pet Sitter: the agenda (missions and holidays) is its own tab, apart from the requests. */}
         <Tabs.Screen name="agenda" options={{ title: t('Agenda'), tabBarIcon: icon('mci:calendar-month-outline', 'mci:calendar-month'), href: isOwner ? null : undefined }} />
+        {/* Pet Sitter: the wallet (held and available pay), founder's request of 02/12/2026. */}
+        <Tabs.Screen name="wallet" options={{ title: t('Portefeuille'), tabBarIcon: icon('mci:wallet-outline', 'mci:wallet'), href: isOwner ? null : undefined }} />
         <Tabs.Screen name="profile" options={{ title: t('Profil'), tabBarIcon: icon('mci:account-outline', 'mci:account') }} />
       </Tabs>
       <RequestNotifier />

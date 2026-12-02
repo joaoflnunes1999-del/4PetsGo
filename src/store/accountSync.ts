@@ -9,7 +9,7 @@
  */
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
 import { planSync, settledHashes } from '@/features/sync/plan';
-import { currentUser, fetchAccount, fetchBookedDays, fetchMissionChats, fetchRequests, fetchSitters, refreshPhotoUrls, runOp, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
+import { currentUser, fetchAccount, fetchBookedDays, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
@@ -162,6 +162,8 @@ async function loadMissions() {
     ]),
   );
   useAppStore.getState().setRemoteChats(await fetchMissionChats(sync.uid, petNames));
+  // Pet Sitter: the money of their missions (wallet tab).
+  if (useAppStore.getState().role === 'sitter') useAppStore.getState().setWallet(await fetchWallet(sync.uid));
 }
 
 /** Requests and offers again from the server (after an action, a live change, every minute, back to the app). */
