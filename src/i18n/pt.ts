@@ -1084,4 +1084,10 @@ export const PT: Dictionary = {
   "Santé": "Saúde",
   "Soins particuliers": "Cuidados especiais",
   "Une nouvelle version de 4PetsGo est disponible. Rechargez la page.": "Está disponível uma nova versão da 4PetsGo. Recarregue a página.",
+  "France · paiements en €": "França · pagamentos em €",
+  "Suisse ou Liechtenstein · paiements en CHF": "Suíça ou Liechtenstein · pagamentos em CHF",
+  "Commencez à écrire : 4PetsGo vous propose l’adresse complète.": "Comece a escrever: a 4PetsGo sugere-lhe a morada completa.",
+  "Ou seulement votre code postal :": "Ou apenas o seu código postal:",
+  "Ex. 128 Chemin Vy Darri, Viry": "Ex. 128 Chemin Vy Darri, Viry",
+  "Affiche le champ à compléter": "Mostra o campo a preencher",
 };

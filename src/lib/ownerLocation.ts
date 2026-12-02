@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import type { OwnerLocation } from '@/domain/types';
 import { addressFromApple, addressFromNominatim, addressLabel, countryAt, type FoundAddress } from '@/features/location/country';
 import { nearestCity } from '@/features/location/map';
+import type { AddressSuggestion } from '@/features/location/addressSearch';
 import { parsePostalCode } from '@/features/location/postalCode';
 import { CITIES } from '@/features/sitters/cities';
 
@@ -71,4 +72,15 @@ export async function locateAddress(street: string, postalCode: string): Promise
   }
   const city = nearestCity(point, CITIES.filter((c) => c.country === pc.country));
   return { ok: true, location: { ...point, source: 'address', label }, cityId: city.id };
+}
+
+/** A suggestion chosen in the address search: exact position and country (hence currency) from the directory. */
+export function placeFromSuggestion(s: AddressSuggestion): Extract<LocationResult, { ok: true }> {
+  const city = nearestCity(s.point, CITIES.filter((c) => c.country === s.country));
+  return {
+    ok: true,
+    location: { ...s.point, source: 'address', label: s.label },
+    cityId: city.id,
+    address: { country: s.country, street: s.street, postalCode: s.postalCode, city: s.city },
+  };
 }
