@@ -3,7 +3,18 @@
  * photos and avatars). Every request goes through the throttled client of lib/supabase.ts and the RLS of the
  * database; rows are built by features/sync (pure, tested).
  */
+import type { BookingRequest } from '@/domain/types';
 import type { SyncOp } from '@/features/sync/plan';
+import {
+  requestsFromRows,
+  serverErrorMessage,
+  type OfferRow,
+  type OwnerRow,
+  type PetSummaryRow,
+  type RequestPetRow,
+  type RequestRow,
+  type ThreadRow,
+} from '@/features/sync/requestRows';
 import {
   avatarPath,
   type PersonalRow,
@@ -209,4 +220,82 @@ export async function deleteRemoteAccount(uid: string, photoPaths: string[]): Pr
   if (photoPaths.length) await db.storage.from('pet-photos').remove(photoPaths);
   await db.storage.from('avatars').remove([avatarPath(uid)]);
   fail((await db.from('profiles').delete().eq('id', uid)).error, 'profile');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Booking requests and negotiation (phase 2, block 2): written only through the server functions (lock, minimum
+// price and turns are decided there), read with RLS (the Owner sees their requests, a Pet Sitter the requests sent
+// to them).
+// ---------------------------------------------------------------------------------------------------------------
+
+export async function fetchRequests(): Promise<BookingRequest[]> {
+  const db = supabase!;
+  const { data: reqs, error } = await db.from('booking_requests').select('*').order('created_at', { ascending: false }).limit(200);
+  fail(error, 'requests');
+  const requests = (reqs ?? []) as RequestRow[];
+  if (!requests.length) return [];
+  const ids = requests.map((r) => r.id);
+  const [threads, offers, requestPets] = await Promise.all([
+    db.from('negotiation_threads').select('*').in('request_id', ids),
+    db.from('offers').select('*').in('request_id', ids).order('seq'),
+    db.from('request_pets').select('*').in('request_id', ids),
+  ]);
+  const petIds = [...new Set(((requestPets.data ?? []) as RequestPetRow[]).map((x) => x.pet_id))];
+  const ownerIds = [...new Set(requests.map((r) => r.owner_id))];
+  const [pets, owners] = await Promise.all([
+    petIds.length ? db.from('pets').select('id,name,species,breed_id,weight_kg').in('id', petIds) : Promise.resolve({ data: [] }),
+    db.from('profiles').select('id,first_name,handle').in('id', ownerIds),
+  ]);
+  return requestsFromRows({
+    requests,
+    threads: (threads.data ?? []) as ThreadRow[],
+    offers: (offers.data ?? []) as OfferRow[],
+    requestPets: (requestPets.data ?? []) as RequestPetRow[],
+    pets: (pets.data ?? []) as PetSummaryRow[],
+    owners: (owners.data ?? []) as OwnerRow[],
+  });
+}
+
+type RpcResult<T> = { ok: true; value: T } | { ok: false; error: string };
+async function rpc<T>(name: string, args: Record<string, unknown>): Promise<RpcResult<T>> {
+  try {
+    const { data, error } = await supabase!.rpc(name, args);
+    if (error) return { ok: false, error: serverErrorMessage(error) };
+    return { ok: true, value: data as T };
+  } catch (e) {
+    return { ok: false, error: serverErrorMessage(e as { message?: string }) };
+  }
+}
+
+export const createBookingRequest = (a: { petIds: string[]; service: string; startDate: string; days: number; sitterIds: string[]; proposedCents?: number; note?: string }) =>
+  rpc<string>('create_booking_request', {
+    p_pet_ids: a.petIds,
+    p_service: a.service,
+    p_start_date: a.startDate,
+    p_days: a.days,
+    p_sitter_ids: a.sitterIds,
+    p_proposed_cents: a.proposedCents ?? null,
+    p_note: a.note ?? null,
+  });
+
+export const respondToOfferRemote = (a: { requestId: string; sitterId: string; action: 'accept' | 'decline' | 'counter'; priceCents?: number; message?: string }) =>
+  rpc<string>('respond_to_offer', { p_request_id: a.requestId, p_sitter_id: a.sitterId, p_action: a.action, p_price_cents: a.priceCents ?? null, p_message: a.message ?? null });
+
+export const cancelBookingRequestRemote = (requestId: string) => rpc<null>('cancel_booking_request', { p_request_id: requestId });
+
+/**
+ * Live changes on requests, threads and offers (Supabase Realtime, filtered by the same RLS): `onChange` runs on
+ * every change the member is allowed to see. Returns the unsubscribe function.
+ */
+export function watchRequests(uid: string, onChange: () => void): () => void {
+  const db = supabase!;
+  const channel = db
+    .channel(`requests-${uid}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'booking_requests' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'negotiation_threads' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'offers' }, onChange)
+    .subscribe();
+  return () => {
+    void db.removeChannel(channel);
+  };
 }

@@ -145,6 +145,8 @@ type Actions = {
   /** Replaces this device's profile, pets and photos with the account found on the server. */
   loadAccount: (account: Pick<State, 'role' | 'owner' | 'mySitter' | 'personal' | 'pets' | 'photos' | 'sync'>) => void;
   setRemoteSitters: (sitters: SitterProfile[], booked?: Record<string, string[]>) => void;
+  /** Requests read from the server (signed-in account): they replace the requests of this device. */
+  setRemoteRequests: (requests: BookingRequest[]) => void;
   /** Signed photo URLs last a week: new ones at each start. */
   refreshPhotoUris: (byPath: Record<string, string>) => void;
   /** Sign-out: this device forgets the account (language and showcase pages stay). */
@@ -514,6 +516,7 @@ export const useAppStore = create<State & Actions>()(
       setSync: (sync) => set({ sync }),
       loadAccount: (account) => set({ ...account, requests: [], chats: {}, directChats: {}, authPending: undefined }),
       setRemoteSitters: (remoteSitters, booked) => set((s) => ({ remoteSitters, remoteBooked: booked ?? s.remoteBooked })),
+      setRemoteRequests: (requests) => set({ requests }),
       refreshPhotoUris: (byPath) =>
         set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
       forgetAccount: () =>

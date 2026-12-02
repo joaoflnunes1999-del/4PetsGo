@@ -13,11 +13,12 @@ import { agreedOffer } from '@/features/booking/negotiation';
 import { floorFor, quoteFor } from '@/features/booking/requestPricing';
 import { missionPawPoints } from '@/features/levels/levels';
 import { SERVICE_LABELS } from '@/features/pricing/pricing';
-import { getCity } from '@/features/sitters/cities';
+import { CITIES, getCity } from '@/features/sitters/cities';
 import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
+import { cancelAny, respondAny } from '@/store/requests';
 
 
 export default function RequestDetail() {
@@ -27,7 +28,7 @@ export default function RequestDetail() {
   const owner = useAppStore((s) => s.owner);
   const role = useAppStore((s) => s.role);
   const mySitter = useAppStore((s) => s.mySitter);
-  const { respondToOffer, cancel, refreshExpiry } = useAppStore.getState();
+  const { refreshExpiry } = useAppStore.getState();
   const [confirmCancel, setConfirmCancel] = useState(false);
   const hasChat = useAppStore((s) => !!s.chats[id]);
 
@@ -37,7 +38,8 @@ export default function RequestDetail() {
     return () => clearInterval(t);
   }, [refreshExpiry]);
 
-  if (!request || !owner) {
+  // The Pet Sitter has no Owner profile on their device: a request from the server carries what they need.
+  if (!request || (!owner && !request.remote)) {
     return (
       <Screen back>
         <EmptyState icon="inbox" title="Demande introuvable" body="Elle a peut-être été supprimée de cet appareil." />
@@ -47,8 +49,9 @@ export default function RequestDetail() {
 
   const viewer: OfferParty = role === 'sitter' ? 'sitter' : 'owner';
   const pets = allPets.filter((p) => request.petIds.includes(p.id));
-  const floor = floorFor({ service: request.service, country: request.country, pets, days: request.days });
-  const origin = getCity(owner.cityId);
+  // Minimum price: the server's (requests on the server), otherwise computed from the pets on this device.
+  const floor = request.floorCents ?? floorFor({ service: request.service, country: request.country, pets, days: request.days });
+  const origin = owner ? getCity(owner.cityId) : CITIES.find((c) => c.country === request.country)!;
   const lockedSitter = request.lockedSitterId ? findSitter(request.lockedSitterId, mySitter) : undefined;
   const agreed = agreedOffer(request);
   const q = lockedSitter && agreed ? quoteFor({ request, sitter: lockedSitter, priceCents: agreed.priceCents, origin }) : undefined;
@@ -92,7 +95,23 @@ export default function RequestDetail() {
               <Text variant="callout">{p.name}</Text>
             </View>
           ))}
+          {/* Pet Sitter: the Owner's pets come with the request from the server. */}
+          {!pets.length
+            ? (request.petSummaries ?? []).map((p) => (
+                <View key={p.id} style={styles.row}>
+                  <Icon name={p.species === 'cat' ? 'mci:cat' : 'mci:dog'} size={18} color="primary" />
+                  <Text variant="callout" raw>
+                    {p.name}
+                  </Text>
+                </View>
+              ))
+            : null}
         </View>
+        {viewer === 'sitter' && request.ownerName ? (
+          <Text variant="caption" color="textMuted" testID="request-owner">
+            {`Demande de @${request.ownerName}`}
+          </Text>
+        ) : null}
       </Card>
 
       {request.status === 'locked' && lockedSitter && q ? (
@@ -108,7 +127,7 @@ export default function RequestDetail() {
           <View style={styles.row}>
             <PawCoin size={18} />
             <Text variant="caption" color="textMuted" style={styles.flex}>
-              {lockedSitter.firstName} gagnera {missionPawPoints({ ownerClub: owner.ownerClub, firstMission: lockedSitter.completedMissions === 0 })} Paw Points à la fin de la mission.
+              {lockedSitter.firstName} gagnera {missionPawPoints({ ownerClub: !!owner?.ownerClub, firstMission: lockedSitter.completedMissions === 0 })} Paw Points à la fin de la mission.
             </Text>
           </View>
           {hasChat ? (
@@ -145,8 +164,8 @@ export default function RequestDetail() {
             viewer={viewer}
             floorCents={floor}
             demo={DEMO_MODE && viewer === 'owner' && sitter.id !== mySitter?.id}
-            onAction={(party, action) => {
-              const res = respondToOffer({ requestId: request.id, sitterId: t.sitterId, party, action, floorCents: floor });
+            onAction={async (party, action) => {
+              const res = await respondAny({ requestId: request.id, sitterId: t.sitterId, party, action, floorCents: floor });
               return res.ok ? undefined : res.error;
             }}
           />
@@ -167,7 +186,7 @@ export default function RequestDetail() {
         message="Toutes les propositions en cours seront clôturées."
         confirmLabel="Annuler la demande"
         destructive
-        onConfirm={() => cancel(request.id)}
+        onConfirm={() => void cancelAny(request.id)}
       />
     </Screen>
   );

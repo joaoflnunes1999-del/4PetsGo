@@ -4,13 +4,23 @@
  *   node scripts/check-secrets.mjs [built-web-dir …]
  * Scans every file tracked by git, the local .env files and, when given, built bundles. Only these public
  * values may reach the app: EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY (publishable / anon key),
- * EXPO_PUBLIC_DEMO. Secrets live in Edge Function secrets (`supabase secrets set`), never here.
+ * EXPO_PUBLIC_DEMO and EXPO_PUBLIC_GOOGLE_MAPS_KEY (browser key restricted to the app's domains). Secrets live in Edge Function secrets (`supabase secrets set`), never here.
  */
 import { execSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
-const ALLOWED_PUBLIC_ENV = new Set(['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_ANON_KEY', 'EXPO_PUBLIC_DEMO']);
+const ALLOWED_PUBLIC_ENV = new Set(['EXPO_PUBLIC_SUPABASE_URL', 'EXPO_PUBLIC_SUPABASE_ANON_KEY', 'EXPO_PUBLIC_DEMO', 'EXPO_PUBLIC_GOOGLE_MAPS_KEY']);
+
+// The Google Maps browser key is public by design (it is sent to Google from every visitor's browser) and is
+// protected by its HTTP-referrer restriction: only this exact value is accepted, never any other Google key.
+const mapsKey = (() => {
+  try {
+    return (readFileSync('.env', 'utf8').match(/^EXPO_PUBLIC_GOOGLE_MAPS_KEY=(\S+)/m) ?? [])[1];
+  } catch {
+    return undefined;
+  }
+})();
 
 const PATTERNS = [
   ['Supabase secret key', /\bsb_secret_[A-Za-z0-9_-]{10,}/],
@@ -44,7 +54,8 @@ const SKIP = /(^|\/)(node_modules|\.git|\.expo|ios|android)\/|\.(png|jpe?g|webp|
 const problems = [];
 
 function scan(file, text) {
-  for (const [name, re] of PATTERNS) if (re.test(text)) problems.push(`${file}: ${name}`);
+  const checked = mapsKey ? text.split(mapsKey).join('') : text;
+  for (const [name, re] of PATTERNS) if (re.test(checked)) problems.push(`${file}: ${name}`);
   const jwt = jwtProblem(text);
   if (jwt) problems.push(`${file}: ${jwt}`);
   // App code may only read the public variables.

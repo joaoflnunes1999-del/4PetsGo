@@ -12,7 +12,7 @@ type Props = {
   currentCents: number;
   offersLeft: number;
   title: string;
-  onSubmit: (priceCents: number) => string | undefined; // returns an error message, if any
+  onSubmit: (priceCents: number) => string | undefined | Promise<string | undefined>; // returns an error message, if any
 };
 
 export function CounterOfferSheet({ visible, onClose, currency, floorCents, currentCents, offersLeft, title, onSubmit }: Props) {
@@ -48,8 +48,8 @@ export function CounterOfferSheet({ visible, onClose, currency, floorCents, curr
       <Button
         label="Envoyer la contre-proposition"
         disabled={!value || !!localError}
-        onPress={() => {
-          const err = onSubmit(cents);
+        onPress={async () => {
+          const err = await onSubmit(cents);
           if (err) setServerError(err);
           else {
             setValue('');

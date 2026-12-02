@@ -9,7 +9,8 @@
  */
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
 import { planSync, settledHashes } from '@/features/sync/plan';
-import { currentUser, fetchAccount, fetchBookedDays, fetchSitters, refreshPhotoUrls, runOp, type RemoteAccount } from '@/lib/remote';
+import { currentUser, fetchAccount, fetchBookedDays, fetchRequests, fetchSitters, refreshPhotoUrls, runOp, watchRequests, type RemoteAccount } from '@/lib/remote';
+import { AppState, Platform } from 'react-native';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 import { useAppStore } from './useAppStore';
@@ -65,6 +66,13 @@ async function push(uid: string): Promise<void> {
         if (op.kind === 'deletePet') delete hashes[op.key.replace(/^pet:/, 'care:')];
       } else hashes[op.key] = op.hash;
       cur.setSync({ uid, hashes, remoteIds: cur.sync?.remoteIds ?? plan.remoteIds });
+      // Once the profile is on the server, this device names the member by their account id (requests, threads and
+      // missions on the server use it).
+      if (op.kind === 'profile') {
+        const { owner, mySitter } = useAppStore.getState();
+        if (owner && owner.id !== uid) useAppStore.setState({ owner: { ...owner, id: uid } });
+        if (mySitter && mySitter.id !== uid) useAppStore.setState({ mySitter: { ...mySitter, id: uid } });
+      }
       // The server may have given another username (the one chosen was taken meanwhile).
       if (result && result.handle) {
         const { owner, mySitter } = useAppStore.getState();
@@ -122,6 +130,60 @@ async function reconcile(): Promise<void> {
   }
   await push(user.id);
   await loadSitters(user.id);
+  await loadRequests();
+  goLive(user.id);
+}
+
+async function loadRequests() {
+  useAppStore.getState().setRemoteRequests(await fetchRequests());
+}
+
+/** Requests and offers again from the server (after an action, a live change, every minute, back to the app). */
+export function refreshRequests(): Promise<void> {
+  if (!isSupabaseConfigured || !useAppStore.getState().sync?.uid) return Promise.resolve();
+  return enqueue(loadRequests);
+}
+
+/** Sends this device's pending changes now (e.g. the pets, before a request names them). */
+export function pushNow(): Promise<void> {
+  const uid = useAppStore.getState().sync?.uid;
+  if (!isSupabaseConfigured || !uid) return Promise.resolve();
+  return enqueue(() => push(uid));
+}
+
+let liveFor: string | undefined;
+let stopLive: (() => void) | undefined;
+let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+const soon = () => {
+  if (refreshTimer) clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => void refreshRequests(), 400);
+};
+
+/**
+ * Keeps requests and offers in step with the other party: Realtime changes (RLS-filtered), a refresh every minute
+ * and when the app comes back to the foreground or the browser tab regains focus.
+ */
+function goLive(uid: string) {
+  if (liveFor === uid) return;
+  stopLive?.();
+  liveFor = uid;
+  const unwatch = watchRequests(uid, soon);
+  const every = setInterval(soon, 60_000);
+  const onFocus = () => soon();
+  let unfocus: () => void;
+  if (Platform.OS === 'web' && typeof window !== 'undefined') {
+    window.addEventListener('focus', onFocus);
+    unfocus = () => window.removeEventListener('focus', onFocus);
+  } else {
+    const sub = AppState.addEventListener('change', (st) => st === 'active' && onFocus());
+    unfocus = () => sub.remove();
+  }
+  stopLive = () => {
+    unwatch();
+    clearInterval(every);
+    unfocus();
+    liveFor = undefined;
+  };
 }
 
 /**

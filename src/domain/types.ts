@@ -199,4 +199,10 @@ export type BookingRequest = {
   lockedOfferId?: string;
   lockedAt?: string;
   threads: NegotiationThread[];
+  /** Requests on the server (phase 2, block 2): minimum price set by the server, and what the other party needs
+   * to see (the Pet Sitter does not have the Owner's pets on their device). */
+  remote?: boolean;
+  floorCents?: number;
+  ownerName?: string;
+  petSummaries?: { id: string; name: string; species: Species; breedId: string; weightKg?: number }[];
 };

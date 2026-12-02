@@ -35,7 +35,8 @@ type Props = {
   /** Who is using the app. */
   viewer: OfferParty;
   floorCents: number;
-  onAction: (party: OfferParty, action: NegotiationAction) => string | undefined;
+  /** Returns an error message, if any (the server answers asynchronously). */
+  onAction: (party: OfferParty, action: NegotiationAction) => string | undefined | Promise<string | undefined>;
   /** Phase 1 only: lets the tester answer on behalf of the demo sitter. */
   demo?: boolean;
 };
@@ -48,8 +49,12 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
   const turn = turnOf(thread);
   const cur = request.currency;
   const label = (by: OfferParty) => (by === viewer ? 'Vous' : by === 'sitter' ? sitter.firstName : 'Le propriétaire');
-  const run = (party: OfferParty, action: NegotiationAction) => {
-    const e = onAction(party, action);
+  const [busy, setBusy] = useState(false);
+  const run = async (party: OfferParty, action: NegotiationAction) => {
+    if (busy) return 'Un instant…';
+    setBusy(true);
+    const e = await onAction(party, action);
+    setBusy(false);
     setError(e);
     return e;
   };

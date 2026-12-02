@@ -713,8 +713,7 @@ try {
   });
   await step('sitter agenda: holidays hide the sitter on those days', async () => {
     await page.keyboard.press('Escape');
-    await page.getByRole('tab', { name: /Demandes/ }).click();
-    await id('missions-agenda').click();
+    await page.getByRole('tab', { name: /Agenda/ }).click(); // its own tab, apart from the requests
     await id('agenda-holidays-count').getByText('0').waitFor();
     await id(`agenda-day-${inDays(10)}`).click();
     await id('agenda-holidays-count').getByText('1').waitFor();

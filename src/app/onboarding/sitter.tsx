@@ -140,6 +140,34 @@ export default function SitterOnboarding() {
     Object.keys(rateErrors).length === 0 &&
     (!walking || (Number.isFinite(walkCents) && walkCents > 0));
 
+  // What still blocks "Publier mon profil", in the order of the form: shown above the button (never a silent grey
+  // button, founder's bug report of 01/12/2026 with the walk price).
+  const missing = !valid
+    ? firstName.trim().length < 2
+      ? 'Indiquez votre prénom.'
+      : !lastName.trim()
+        ? 'Indiquez votre nom.'
+        : hStatus !== 'free'
+          ? 'Choisissez un nom d’utilisateur disponible.'
+          : !accountValid
+            ? 'Indiquez votre e-mail et un mot de passe valide (confirmé).'
+            : !birthIso || birthError
+              ? 'Indiquez votre date de naissance (18 ans minimum).'
+              : !phoneE164
+                ? 'Indiquez votre téléphone principal.'
+                : !cityId
+                  ? 'Indiquez votre adresse ou votre position.'
+                  : !services.length
+                    ? 'Choisissez au moins un service.'
+                    : !sizes.length
+                      ? 'Choisissez les animaux que vous acceptez.'
+                      : walking && !species.includes('dog')
+                        ? 'La promenade concerne les chiens : acceptez les chiens ou retirez la promenade.'
+                        : Object.keys(rateErrors).length
+                          ? 'Corrigez vos tarifs par jour (minimum 4PetsGo).'
+                          : 'Indiquez le prix d’une promenade.'
+    : undefined;
+
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
 
   const pickPhoto = async (source: 'camera' | 'library') => {
@@ -217,6 +245,11 @@ export default function SitterOnboarding() {
           {submitError ? (
             <Text variant="caption" color="danger" align="center">
               {submitError}
+            </Text>
+          ) : null}
+          {missing ? (
+            <Text variant="caption" color="textMuted" align="center" testID="sitter-missing">
+              {missing}
             </Text>
           ) : null}
           <Button label="Publier mon profil" disabled={!valid || submitting} loading={submitting} onPress={submit} testID="sitter-submit" />
@@ -409,8 +442,10 @@ export default function SitterOnboarding() {
 
       {walking ? (
         <Input
-          label="Prix d’une promenade"
+          label="Prix d’une promenade *"
           value={walkPrice}
+          placeholder={currency === 'EUR' ? 'Ex. 15' : 'Ex. 20'}
+          error={walkPrice && !(Number.isFinite(walkCents) && walkCents > 0) ? 'Montant invalide' : undefined}
           onChangeText={setWalkPrice}
           keyboardType="decimal-pad"
           suffix={currency === 'EUR' ? '€' : 'CHF'}

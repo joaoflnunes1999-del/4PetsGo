@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SideNav } from '@/components/navigation/SideNav';
+import { RequestNotifier, usePending } from '@/components/notifications/RequestNotifier';
 import { Icon, type IconName, TabBarSpaceContext } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useBreakpoint } from '@/lib/useBreakpoint';
@@ -25,6 +26,8 @@ export default function TabsLayout() {
   const bp = useBreakpoint();
   const side = bp !== 'phone';
   const space = side ? 0 : bottom + layout.tabBarHeight + spacing.md;
+  // Requests and offers waiting for this member's answer: badge on the Demandes / Missions tab.
+  const pending = usePending().length;
   return (
     <TabBarSpaceContext.Provider value={space}>
       <Tabs
@@ -53,9 +56,15 @@ export default function TabsLayout() {
         }}>
         <Tabs.Screen name="pets" options={{ title: t('Accueil'), tabBarIcon: icon('mci:home-outline', 'mci:home'), href: isOwner ? undefined : null }} />
         <Tabs.Screen name="search" options={{ title: t('Recherche'), tabBarIcon: icon('mci:magnify', 'mci:text-search'), href: isOwner ? undefined : null }} />
-        <Tabs.Screen name="missions" options={{ title: t(isOwner ? 'Missions' : 'Demandes'), tabBarIcon: icon('mci:calendar-blank-outline', 'mci:calendar-blank') }} />
+        <Tabs.Screen
+          name="missions"
+          options={{ title: t(isOwner ? 'Missions' : 'Demandes'), tabBarBadge: pending || undefined, tabBarBadgeStyle: { backgroundColor: colors.danger }, tabBarIcon: icon(isOwner ? 'mci:calendar-blank-outline' : 'mci:inbox-arrow-down-outline', isOwner ? 'mci:calendar-blank' : 'mci:inbox-arrow-down') }}
+        />
+        {/* Pet Sitter: the agenda (missions and holidays) is its own tab, apart from the requests. */}
+        <Tabs.Screen name="agenda" options={{ title: t('Agenda'), tabBarIcon: icon('mci:calendar-month-outline', 'mci:calendar-month'), href: isOwner ? null : undefined }} />
         <Tabs.Screen name="profile" options={{ title: t('Profil'), tabBarIcon: icon('mci:account-outline', 'mci:account') }} />
       </Tabs>
+      <RequestNotifier />
     </TabBarSpaceContext.Provider>
   );
 }

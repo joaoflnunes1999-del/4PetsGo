@@ -11,6 +11,7 @@ import { getCity } from '@/features/sitters/cities';
 import { busyDays, datesCovered, isAvailableOn } from '@/features/sitters/ranking';
 import { DateField } from '@/components/calendar/DateField';
 import { findSitter, useAppStore } from '@/store/useAppStore';
+import { sendRequestAny } from '@/store/requests';
 import { useSearchStore } from '@/store/useSearchStore';
 import { spacing } from '@/theme';
 
@@ -18,11 +19,11 @@ export default function NewRequest() {
   const owner = useAppStore((s) => s.owner);
   const allPets = useAppStore((s) => s.pets);
   const mySitter = useAppStore((s) => s.mySitter);
-  const sendRequest = useAppStore((s) => s.sendRequest);
   const { service, petIds, startDate, days, selectedSitterIds, clearSelection, editRequest } = useSearchStore();
   const [proposal, setProposal] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState<string>();
+  const [sending, setSending] = useState(false);
 
   // Opened straight from a sitter's profile (home screen), no pet is chosen yet: default to the first eligible one.
   const eligiblePets = allPets.filter((p) => service !== 'dogWalking' || p.species === 'dog');
@@ -76,12 +77,15 @@ export default function NewRequest() {
           ? `Prix minimum : ${formatMoney(floor, currency)}`
           : undefined;
 
-  const send = () => {
+  const send = async () => {
     const initialPrices: Record<string, number> = {};
     for (const s of sitters) {
       initialPrices[s.id] = proposalCents ?? sitterListedPrice({ sitter: s, service, country, pets, days }) ?? floor;
     }
-    const res = sendRequest({ petIds: pets.map((p) => p.id), service, startDate, days, initialPrices, floorCents: floor, note: note.trim() || undefined });
+    setSending(true);
+    // Signed in: the request goes to the server and reaches the Pet Sitters at once; demo: on this device.
+    const res = await sendRequestAny({ petIds: pets.map((p) => p.id), service, startDate, days, initialPrices, floorCents: floor, proposedCents: proposalCents, note: note.trim() || undefined });
+    setSending(false);
     if (!res.ok) {
       setError(res.error);
       return;
@@ -105,6 +109,7 @@ export default function NewRequest() {
           <Button
             label={`Envoyer à ${sitters.length} Pet Sitter${sitters.length > 1 ? 's' : ''}`}
             onPress={send}
+            loading={sending}
             disabled={!!proposalError || sitters.length === 0}
             testID="request-send"
           />

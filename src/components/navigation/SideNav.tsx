@@ -55,6 +55,13 @@ export function SideNav({ state, descriptors, emitter, navigateToTab, bp }: TabB
             <Text variant={wide ? 'bodyStrong' : 'caption'} raw style={{ color }} numberOfLines={1}>
               {label}
             </Text>
+            {options.tabBarBadge ? (
+              <View style={styles.badge} accessibilityLabel={`${options.tabBarBadge}`}>
+                <Text variant="badge" color="textInverse" raw>
+                  {String(options.tabBarBadge)}
+                </Text>
+              </View>
+            ) : null}
           </Tappable>
         );
       })}
@@ -79,4 +86,5 @@ const styles = StyleSheet.create({
   itemActive: { backgroundColor: colors.brandSurface },
   itemHover: { backgroundColor: colors.groupedBackground },
   pressed: { opacity: 0.7 },
+  badge: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.danger },
 });

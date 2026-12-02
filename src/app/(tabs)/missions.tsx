@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { browserNotificationsState, enableBrowserNotifications } from '@/components/notifications/RequestNotifier';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Badge, Button, Card, EmptyState, Icon, IconButton, Screen, Text } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, Icon, Screen, Text } from '@/components/ui';
 import { REQUEST_BADGE } from '@/features/booking/labels';
 import { agreedOffer, currentOffer, turnOf } from '@/features/booking/negotiation';
 import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
@@ -20,15 +21,24 @@ export default function MissionsTab() {
   useEffect(() => refreshExpiry(), [refreshExpiry]);
 
   const isSitter = role === 'sitter';
+  // Web app: offer the browser's notifications once (a new request or an answer then shows even in another tab).
+  const [notifState, setNotifState] = useState(browserNotificationsState);
   const visible = isSitter ? requests.filter((r) => r.threads.some((t) => t.sitterId === mySitter?.id)) : requests;
 
   return (
     <Screen
       hero={{
         title: isSitter ? 'Demandes' : 'Missions',
-        // Pet Sitter: the agenda (missions and holidays) is one tap away from the requests.
-        right: isSitter ? <IconButton icon="calendar" accessibilityLabel="Mon agenda" onPress={() => router.push('/agenda')} testID="missions-agenda" /> : undefined,
       }}>
+      {notifState === 'default' ? (
+        <Card style={styles.notif} testID="notifications-card">
+          <Icon name="bell" size={20} color="primary" />
+          <Text variant="callout" style={styles.flex}>
+            {isSitter ? 'Soyez prévenu dès qu’une demande arrive.' : 'Soyez prévenu dès qu’un Pet Sitter répond.'}
+          </Text>
+          <Button label="Activer" size="sm" onPress={async () => setNotifState((await enableBrowserNotifications()) ? 'granted' : browserNotificationsState())} testID="notifications-enable" />
+        </Card>
+      ) : null}
       {visible.length === 0 ? (
         isSitter ? (
           <EmptyState
@@ -44,7 +54,8 @@ export default function MissionsTab() {
       ) : (
         visible.map((r) => {
           const badge = REQUEST_BADGE[r.status];
-          const names = pets.filter((p) => r.petIds.includes(p.id)).map((p) => p.name).join(', ');
+          // Pet Sitter: the Owner's pets come with the request from the server.
+          const names = (pets.some((p) => r.petIds.includes(p.id)) ? pets.filter((p) => r.petIds.includes(p.id)) : (r.petSummaries ?? [])).map((p) => p.name).join(', ');
           const locked = r.lockedSitterId ? findSitter(r.lockedSitterId, mySitter) : undefined;
           const agreed = agreedOffer(r);
           const waitingOnMe = r.threads.filter((t) => turnOf(t) === (isSitter ? 'sitter' : 'owner')).length;
@@ -98,6 +109,7 @@ export default function MissionsTab() {
 }
 
 const styles = StyleSheet.create({
+  notif: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   card: { gap: spacing.sm },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.xs },

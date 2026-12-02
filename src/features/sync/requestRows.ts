@@ -1,0 +1,125 @@
+/**
+ * Booking requests from the server (phase 2, block 2): the rows of booking_requests, negotiation_threads, offers
+ * and request_pets become the app's BookingRequest, so every screen (Missions, Demandes, negotiation) works the
+ * same for the Owner and the Pet Sitter, on the iPhone and on the web (pure, tested).
+ */
+import type { BookingRequest, Offer, Species } from '@/domain/types';
+
+export type RequestRow = {
+  id: string;
+  owner_id: string;
+  service: BookingRequest['service'];
+  start_date: string;
+  days: number;
+  country: BookingRequest['country'];
+  currency: BookingRequest['currency'];
+  floor_cents: number;
+  note: string | null;
+  status: BookingRequest['status'];
+  locked_sitter_id: string | null;
+  locked_offer_id: string | null;
+  locked_at: string | null;
+  created_at: string;
+};
+export type ThreadRow = { request_id: string; sitter_id: string; status: BookingRequest['threads'][number]['status'] };
+export type OfferRow = {
+  id: string;
+  seq: number;
+  request_id: string;
+  sitter_id: string;
+  by_party: Offer['by'];
+  price_cents: number;
+  message: string | null;
+  created_at: string;
+  expires_at: string;
+  status: Offer['status'];
+};
+export type RequestPetRow = { request_id: string; pet_id: string };
+export type PetSummaryRow = { id: string; name: string; species: Species; breed_id: string; weight_kg: number | string | null };
+export type OwnerRow = { id: string; first_name: string; handle: string | null };
+
+export function requestsFromRows(input: {
+  requests: RequestRow[];
+  threads: ThreadRow[];
+  offers: OfferRow[];
+  requestPets: RequestPetRow[];
+  pets: PetSummaryRow[];
+  owners: OwnerRow[];
+}): BookingRequest[] {
+  const petById = new Map(input.pets.map((p) => [p.id, p]));
+  const ownerById = new Map(input.owners.map((o) => [o.id, o]));
+  return input.requests
+    .map((r): BookingRequest => {
+      const petIds = input.requestPets.filter((x) => x.request_id === r.id).map((x) => x.pet_id);
+      const owner = ownerById.get(r.owner_id);
+      return {
+        id: r.id,
+        ownerId: r.owner_id,
+        petIds,
+        service: r.service,
+        startDate: r.start_date,
+        days: r.days,
+        country: r.country,
+        currency: r.currency,
+        note: r.note ?? undefined,
+        createdAt: r.created_at,
+        status: r.status,
+        lockedSitterId: r.locked_sitter_id ?? undefined,
+        lockedOfferId: r.locked_offer_id ?? undefined,
+        lockedAt: r.locked_at ?? undefined,
+        threads: input.threads
+          .filter((t) => t.request_id === r.id)
+          .map((t) => ({
+            sitterId: t.sitter_id,
+            status: t.status,
+            offers: input.offers
+              .filter((o) => o.request_id === r.id && o.sitter_id === t.sitter_id)
+              .sort((a, b) => a.seq - b.seq)
+              .map((o) => ({
+                id: o.id,
+                by: o.by_party,
+                priceCents: o.price_cents,
+                message: o.message ?? undefined,
+                createdAt: o.created_at,
+                expiresAt: o.expires_at,
+                status: o.status,
+              })),
+          })),
+        remote: true,
+        floorCents: r.floor_cents,
+        ownerName: owner ? owner.handle || owner.first_name : undefined,
+        petSummaries: petIds
+          .map((id) => petById.get(id))
+          .filter((p): p is PetSummaryRow => !!p)
+          .map((p) => ({ id: p.id, name: p.name, species: p.species, breedId: p.breed_id, weightKg: p.weight_kg === null ? undefined : Number(p.weight_kg) })),
+      };
+    })
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+/** Server error codes (RAISE EXCEPTION 'CODE') → what the member reads. */
+export const SERVER_ERROR_MESSAGES: Record<string, string> = {
+  REQUEST_LOCKED: 'Cette mission a déjà été acceptée par un autre Pet Sitter.',
+  REQUEST_CLOSED: 'Cette demande n’est plus active.',
+  THREAD_CLOSED: 'Cette négociation est terminée.',
+  NOT_YOUR_TURN: 'Vous attendez la réponse de l’autre partie.',
+  MAX_ROUNDS: 'Vous avez atteint le nombre maximum de 3 propositions.',
+  BELOW_MINIMUM: 'Le prix ne peut pas être inférieur au prix minimum de 4PetsGo.',
+  INVALID_PRICE: 'Montant invalide.',
+  UNKNOWN_SITTER: 'Pet Sitter introuvable pour cette demande.',
+  SITTER_SERVICE_UNAVAILABLE: 'Ce Pet Sitter ne propose pas ce service.',
+  INVALID_SITTERS: 'Choisissez entre 1 et 10 Pet Sitters (pas vous-même).',
+  INVALID_DATE: 'La date de début est passée.',
+  INVALID_DAYS: 'Durée invalide (1 à 30 jours).',
+  NO_PETS: 'Choisissez au moins un animal.',
+  INVALID_PETS: 'La promenade concerne uniquement les chiens.',
+  FORBIDDEN: 'Cette action n’est pas autorisée pour votre compte.',
+  NOT_AUTHENTICATED: 'Connectez-vous pour continuer.',
+  RATE_LIMITED: 'Trop de requêtes. Réessayez dans un instant.',
+};
+
+export function serverErrorMessage(error: { message?: string; code?: string } | null | undefined): string {
+  const text = `${error?.message ?? ''}`;
+  const code = Object.keys(SERVER_ERROR_MESSAGES).find((c) => text.includes(c));
+  return code ? SERVER_ERROR_MESSAGES[code] : 'Le service est momentanément indisponible. Réessayez dans un instant.';
+}

@@ -15,7 +15,7 @@ import { colors, radius, spacing } from '@/theme';
 const MONTHS_AHEAD = 6;
 
 /**
- * Pet Sitter agenda (founder's request, 01/12/2026): missions appear on their days (from the server and this
+ * Pet Sitter agenda, its own tab (Demandes · Agenda · Profil, founder's requests of 01/12/2026): missions appear on their days (from the server and this
  * device), and the Pet Sitter marks holidays (a day, or a whole period). Holidays are saved on the profile
  * (`unavailable_dates`): the Pet Sitter disappears from searches on those dates, and an Owner's booking calendar
  * cannot pick them (the same days are struck through there).
@@ -30,7 +30,7 @@ export default function AgendaScreen() {
 
   if (!mySitter) {
     return (
-      <Screen back title="Mon agenda">
+      <Screen hero={{ title: 'Agenda' }}>
         <Text variant="body" color="textMuted">
           L’agenda est réservé aux Pet Sitters.
         </Text>
@@ -58,8 +58,7 @@ export default function AgendaScreen() {
 
   return (
     <Screen
-      back
-      title="Mon agenda"
+      hero={{ title: 'Agenda' }}
       wide
       footer={
         periodMode ? (
