@@ -6,8 +6,15 @@
  * count ("one" when value n is 1). A placeholder glued to a word ("réalisée{2}") only captures letters.
  * Dates are converted too.
  */
-export type Language = 'fr' | 'pt';
+export type Language = 'fr' | 'pt' | 'en' | 'es' | 'de' | 'nl';
 export type Dictionary = Record<string, string>;
+
+const SUPPORTED: readonly Language[] = ['fr', 'pt', 'en', 'es', 'de', 'nl'];
+/** A device language code ("de", "pt", "en"…) → the app's language; French when the app doesn't have it. */
+export const languageFromCode = (code?: string | null): Language => {
+  const c = (code ?? '').toLowerCase().slice(0, 2) as Language;
+  return SUPPORTED.includes(c) ? c : 'fr';
+};
 
 type Pattern = { re: RegExp; out: string; literal: number };
 type Compiled = { exact: Map<string, string>; patterns: Pattern[]; cache: Map<string, string> };
@@ -39,24 +46,73 @@ function compile(dict: Dictionary): Compiled {
   return c;
 }
 
-const DAYS_PT: Record<string, string> = { dim: 'dom.', lun: 'seg.', mar: 'ter.', mer: 'qua.', jeu: 'qui.', ven: 'sex.', sam: 'sáb.' };
-const MONTHS_PT: Record<string, string> = {
-  'janv.': 'jan.', 'févr.': 'fev.', mars: 'mar.', 'avr.': 'abr.', mai: 'mai.', juin: 'jun.',
-  'juil.': 'jul.', août: 'ago.', 'sept.': 'set.', 'oct.': 'out.', 'nov.': 'nov.', 'déc.': 'dez.',
+type DateWords = {
+  days: Record<string, string>;
+  months: Record<string, string>;
+  longMonths: Record<string, string>;
+  /** "novembre 2026" → "novembro de 2026", "November 2026"… */
+  monthYear: (month: string, year: string) => string;
+  /** "mar. 1 déc." → "ter. 1 dez.", "Tue 1 Dec", "Di., 1. Dez."… */
+  dayDate: (day: string, n: string, month: string) => string;
+  /** "22 déc." → "22 dez.", "22 Dec", "22. Dez."… */
+  date: (n: string, month: string) => string;
 };
-const LONG_MONTHS_PT: Record<string, string> = {
-  janvier: 'janeiro', février: 'fevereiro', mars: 'março', avril: 'abril', mai: 'maio', juin: 'junho',
-  juillet: 'julho', août: 'agosto', septembre: 'setembro', octobre: 'outubro', novembre: 'novembro', décembre: 'dezembro',
+const FR_DAYS = ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'];
+const FR_MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const FR_LONG = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+const zip = (keys: string[], values: string[]) => Object.fromEntries(keys.map((k, i) => [k, values[i]]));
+const words = (days: string[], months: string[], long: string[], rest: Pick<DateWords, 'monthYear' | 'dayDate' | 'date'>): DateWords => ({
+  days: zip(FR_DAYS, days),
+  months: zip(FR_MONTHS, months),
+  longMonths: zip(FR_LONG, long),
+  ...rest,
+});
+const DATE_WORDS: Partial<Record<Language, DateWords>> = {
+  pt: words(
+    ['dom.', 'seg.', 'ter.', 'qua.', 'qui.', 'sex.', 'sáb.'],
+    ['jan.', 'fev.', 'mar.', 'abr.', 'mai.', 'jun.', 'jul.', 'ago.', 'set.', 'out.', 'nov.', 'dez.'],
+    ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
+    { monthYear: (m, y) => `${m} de ${y}`, dayDate: (d, n, m) => `${d} ${n} ${m}`, date: (n, m) => `${n} ${m}` },
+  ),
+  en: words(
+    ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+    ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    { monthYear: (m, y) => `${m} ${y}`, dayDate: (d, n, m) => `${d} ${n} ${m}`, date: (n, m) => `${n} ${m}` },
+  ),
+  es: words(
+    ['dom.', 'lun.', 'mar.', 'mié.', 'jue.', 'vie.', 'sáb.'],
+    ['ene.', 'feb.', 'mar.', 'abr.', 'may.', 'jun.', 'jul.', 'ago.', 'sept.', 'oct.', 'nov.', 'dic.'],
+    ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+    { monthYear: (m, y) => `${m} de ${y}`, dayDate: (d, n, m) => `${d} ${n} ${m}`, date: (n, m) => `${n} ${m}` },
+  ),
+  de: words(
+    ['So.', 'Mo.', 'Di.', 'Mi.', 'Do.', 'Fr.', 'Sa.'],
+    ['Jan.', 'Feb.', 'März', 'Apr.', 'Mai', 'Juni', 'Juli', 'Aug.', 'Sept.', 'Okt.', 'Nov.', 'Dez.'],
+    ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+    { monthYear: (m, y) => `${m} ${y}`, dayDate: (d, n, m) => `${d}, ${n}. ${m}`, date: (n, m) => `${n}. ${m}` },
+  ),
+  nl: words(
+    ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'],
+    ['jan.', 'feb.', 'mrt.', 'apr.', 'mei', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'],
+    ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
+    { monthYear: (m, y) => `${m} ${y}`, dayDate: (d, n, m) => `${d} ${n} ${m}`, date: (n, m) => `${n} ${m}` },
+  ),
 };
 const MONTH_RE = '(janv\\.|févr\\.|mars|avr\\.|mai|juin|juil\\.|août|sept\\.|oct\\.|nov\\.|déc\\.)';
 
-/** "mar. 1 déc." → "ter. 1 dez.", "22 déc. · 14:00" → "22 dez. · 14:00", "novembre 2026" → "novembro de 2026". */
-export function convertDates(s: string): string {
+/**
+ * French dates of the interface in another language: "mar. 1 déc." → "ter. 1 dez." / "Tue 1 Dec",
+ * "22 déc. · 14:00" → "22 dez. · 14:00", "novembre 2026" → "novembro de 2026" / "November 2026".
+ */
+export function convertDates(s: string, lang: Language = 'pt'): string {
+  const w = DATE_WORDS[lang];
+  if (!w) return s;
   return s
-    .replace(new RegExp(`\\b(dim|lun|mar|mer|jeu|ven|sam)\\. (\\d{1,2}) ${MONTH_RE}`, 'g'), (_, d, n, m) => `${DAYS_PT[d]} ${n} ${MONTHS_PT[m]}`)
-    .replace(new RegExp(`(^|[^\\p{L}])(\\d{1,2}) ${MONTH_RE}(?=$|[\\s,·])`, 'gu'), (_, pre, n, m) => `${pre}${n} ${MONTHS_PT[m]}`)
-    .replace(/\b(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) (\d{4})/g, (_, m, y) => `${LONG_MONTHS_PT[m]} de ${y}`)
-    .replace(/(\d{1,2} \S+\.?),? à (\d{2}:\d{2})/g, '$1, $2');
+    .replace(new RegExp(`\\b(dim|lun|mar|mer|jeu|ven|sam)\\. (\\d{1,2}) ${MONTH_RE}`, 'g'), (_, d, n, m) => w.dayDate(w.days[d], n, w.months[m]))
+    .replace(new RegExp(`(^|[^\\p{L}])(\\d{1,2}) ${MONTH_RE}(?=$|[\\s,·])`, 'gu'), (_, pre, n, m) => `${pre}${w.date(n, w.months[m])}`)
+    .replace(/\b(janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre) (\d{4})/g, (_, m, y) => w.monthYear(w.longMonths[m], y))
+    .replace(/(\d{1,2}\.? \S+\.?),? à (\d{2}:\d{2})/g, '$1, $2');
 }
 
 function fill(out: string, values: string[], sub: (s: string) => string): string {
@@ -86,7 +142,7 @@ export function translate(text: string, lang: Language, dict: Dictionary | undef
         }
       }
     }
-    res = convertDates(res ?? core);
+    res = convertDates(res ?? core, lang);
     c.cache.set(core, res);
   }
   return lead + res + trail;

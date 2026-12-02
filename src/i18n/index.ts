@@ -2,22 +2,31 @@ import { getLocales } from 'expo-localization';
 
 import { useAppStore } from '@/store/useAppStore';
 
+import { DE } from './de';
+import { EN } from './en';
+import { ES } from './es';
+import { NL } from './nl';
 import { PT } from './pt';
-import { translate, type Language } from './translate';
+import { languageFromCode, translate, type Language } from './translate';
 
 export type { Language } from './translate';
 
+/** Languages of the app (founder's requests of 01/12 and 02/12/2026), each named in its own language. */
 export const LANGUAGES: { id: Language; label: string }[] = [
   { id: 'fr', label: 'Français' },
+  { id: 'en', label: 'English' },
+  { id: 'de', label: 'Deutsch' },
+  { id: 'es', label: 'Español' },
+  { id: 'nl', label: 'Nederlands' },
   { id: 'pt', label: 'Português' },
 ];
 
-const DICTIONARIES: Record<Language, Record<string, string> | undefined> = { fr: undefined, pt: PT };
+const DICTIONARIES: Record<Language, Record<string, string> | undefined> = { fr: undefined, pt: PT, en: EN, es: ES, de: DE, nl: NL };
 
-/** Until the member picks one in the settings: Portuguese on a Portuguese device, French otherwise. */
+/** Until the member picks one in the settings: the device's language when the app has it, French otherwise. */
 export function deviceLanguage(): Language {
   try {
-    return getLocales()[0]?.languageCode === 'pt' ? 'pt' : 'fr';
+    return languageFromCode(getLocales()[0]?.languageCode);
   } catch {
     return 'fr';
   }

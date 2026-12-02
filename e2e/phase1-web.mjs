@@ -17,7 +17,8 @@ const errors = [];
 let dropoff = '';
 let pickup = '';
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 390, height: Number(process.env.SHOT_H || 844) }, deviceScaleFactor: Number(process.env.SHOT_DPR || 1) });
+// A French device: the app follows the device language (French, Portuguese, English, Spanish, German, Dutch).
+const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 390, height: Number(process.env.SHOT_H || 844) }, deviceScaleFactor: Number(process.env.SHOT_DPR || 1) });
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
 page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
 

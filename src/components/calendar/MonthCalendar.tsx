@@ -7,7 +7,14 @@ import { useLanguage } from '@/i18n';
 import { colors, radius, spacing } from '@/theme';
 
 const MONTHS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-const WEEK = { fr: ['L', 'M', 'M', 'J', 'V', 'S', 'D'], pt: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'] } as const;
+const WEEK = {
+  fr: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+  pt: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'],
+  en: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],
+  es: ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
+  de: ['M', 'D', 'M', 'D', 'F', 'S', 'S'],
+  nl: ['M', 'D', 'W', 'D', 'V', 'Z', 'Z'],
+} as const;
 
 export type DayMark = 'mission' | 'holiday';
 
@@ -45,7 +52,7 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
         {`${MONTHS_FR[month - 1]} ${year}`}
       </Text>
       <View style={styles.week}>
-        {WEEK[lang === 'pt' ? 'pt' : 'fr'].map((d, i) => (
+        {WEEK[lang].map((d, i) => (
           <Text key={i} variant="caption" color="textMuted" align="center" raw style={styles.cell}>
             {d}
           </Text>

@@ -28,6 +28,7 @@ import { PICKUP_REASON_LABELS, type ChatFile, type ChatMessage, type ChatParty, 
 import { firstNightReward } from '@/features/levels/levels';
 import { reviewRating } from '@/features/reviews/criteria';
 import type { DirectChat, PeerKind } from '@/features/messages/inbox';
+import type { Language } from '@/i18n/translate';
 import { CITIES, getCity } from '@/features/sitters/cities';
 import { bookedDaysBySitter, withBookings } from '@/features/sitters/availability';
 import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
@@ -59,7 +60,7 @@ type State = {
   /** Direct conversations outside missions, keyed by the other member's id (local until Supabase). */
   directChats: Record<string, DirectChat>;
   /** Interface language chosen in the settings (device language until then). */
-  language?: 'fr' | 'pt';
+  language?: Language;
   /** The showcase pages before sign-in have been seen (shown again after "Supprimer mes données"). */
   introSeen?: boolean;
   /** Private personal details from the sign-up (never the password). */
@@ -91,7 +92,7 @@ type Actions = {
   /** Owner's search position (GPS or typed address); the city follows so country and currency stay right. */
   setOwnerLocation: (location: OwnerLocation, cityId: string) => void;
   clearOwnerLocation: () => void;
-  setLanguage: (language: 'fr' | 'pt') => void;
+  setLanguage: (language: Language) => void;
   markIntroSeen: () => void;
   setAuthPending: (pending: { email: string; next: string } | undefined) => void;
   /** Settings: country (and so currency and minimum prices). A position in the other country is cleared. */
