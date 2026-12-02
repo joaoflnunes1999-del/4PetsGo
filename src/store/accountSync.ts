@@ -275,6 +275,9 @@ function followOtherTabs() {
     // tab would write it back.
     const s = useAppStore.getState();
     const mine = savedIdentity(JSON.stringify({ state: { sync: s.sync, role: s.role, owner: s.owner, mySitter: s.mySitter } }));
+    // Never while this tab is signing in (/auth/…): a reload there would use the one-time code twice and fail
+    // (founder's report, 02/12/2026: back from Google, "Adresse confirmée · Me connecter" instead of the role choice).
+    if (window.location.pathname.startsWith('/auth/')) return;
     if (savedIdentity(e.newValue) !== mine) window.location.reload();
     else void useAppStore.persist.rehydrate();
   });

@@ -5,6 +5,7 @@ import { ActivityIndicator, Platform } from 'react-native';
 import { AuthFrame } from '@/components/auth/AuthFrame';
 import { Button, Text } from '@/components/ui';
 import { authErrorFrom, exchangeAuthCode, resendConfirmation, verifyEmailLink } from '@/lib/supabase';
+import { currentUser } from '@/lib/remote';
 import { syncAccount } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
 import { colors } from '@/theme';
@@ -39,9 +40,16 @@ export default function AuthCallback() {
     const finish = async (e: string | undefined) => {
       if (!alive) return;
       if (e) {
-        // The address was confirmed by the link itself; only the session could not be opened in this browser.
-        setOutcome('confirmed');
-        return;
+        // The code was already used (this page was opened or reloaded twice) but the session is open: carry on.
+        const user = await currentUser().catch(() => undefined);
+        if (!alive) return;
+        if (!user) {
+          // An e-mail link: the address was confirmed by the link itself, only the session could not be opened in
+          // this browser. Google or Apple: the sign-in did not finish (never "Adresse confirmée", founder's report
+          // of 02/12/2026).
+          setOutcome(params.type === 'signup' || useAppStore.getState().authPending ? 'confirmed' : 'provider');
+          return;
+        }
       }
       const pending = useAppStore.getState().authPending;
       // Sends the profile made at sign-up, or loads the account already on the server.
