@@ -144,6 +144,7 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   SITTERS_ONLY: 'Réservé aux Pet Sitters.',
   INVALID_CRITERIA: 'Notez chaque critère.',
   INVALID_PHOTO: 'Photo invalide.',
+  APP_OUTDATED: 'Une nouvelle version de 4PetsGo est disponible. Rechargez la page.',
 };
 
 export function serverErrorMessage(error: { message?: string; code?: string } | null | undefined): string {

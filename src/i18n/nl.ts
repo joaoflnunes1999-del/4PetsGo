@@ -993,4 +993,5 @@ export const NL: Dictionary = {
   "Médicaments habituels": "Vaste medicatie",
   "Santé": "Gezondheid",
   "Soins particuliers": "Bijzondere zorg",
+  "Une nouvelle version de 4PetsGo est disponible. Rechargez la page.": "Er is een nieuwe versie van 4PetsGo beschikbaar. Laad de pagina opnieuw.",
 };

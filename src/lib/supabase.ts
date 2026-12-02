@@ -53,11 +53,19 @@ export function isRateLimited(error: unknown): boolean {
   return !!e && (e.status === 429 || e.code === 'RATE_LIMITED' || /RATE_LIMITED|rate limit|Trop de requêtes/i.test(e.message ?? ''));
 }
 
+/**
+ * Which version of the app is calling: the web build id (yyyymmddhhmmss), or `dev` / `native`. The database
+ * refuses writes from web versions older than `private.app_settings.min_web_build` (public.check_request): a tab
+ * left open on an old version can no longer write anything (founder's bug report, 02/12/2026: an old tab sent a
+ * deleted account's profile and pets to the new account). Carried by X-Client-Info, a header Supabase always allows.
+ */
+export const APP_VERSION_TAG = `4petsgo/${process.env.EXPO_PUBLIC_BUILD_ID ?? (Platform.OS === 'web' ? 'dev' : 'native')}`;
+
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(url!, anonKey!, {
       // PKCE: Google sign-in and the e-mail links come back to the app with a one-time code (auth/callback).
       auth: { storage: AsyncStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, flowType: 'pkce' },
-      global: { fetch: guardedFetch },
+      global: { fetch: guardedFetch, headers: { 'X-Client-Info': `supabase-js; ${APP_VERSION_TAG}` } },
     })
   : null;
 

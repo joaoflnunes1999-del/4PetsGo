@@ -33,14 +33,27 @@ describe('dropForeignData', () => {
 describe('localDataBelongsTo (a new account without a profile)', () => {
   const { localDataBelongsTo } = jest.requireActual('../foreign') as typeof import('../foreign');
   it('keeps the profile typed in this e-mail sign-up for the same address', () => {
-    expect(localDataBelongsTo({ authPending: { email: 'julie@example.com' } }, 'Julie@Example.com')).toBe(true);
+    expect(localDataBelongsTo({ authPending: { email: 'julie@example.com' } }, 'u1', 'Julie@Example.com')).toBe(true);
   });
   it('never gives a Google sign-in what an earlier (deleted) account left on the device', () => {
-    expect(localDataBelongsTo({}, 'julie@example.com')).toBe(false);
+    expect(localDataBelongsTo({}, 'u1', 'julie@example.com')).toBe(false);
+    // what an old tab wrote back (profile made for the deleted account, or with no mark at all)
+    expect(localDataBelongsTo({ profileFor: 'u0' }, 'u1', 'julie@example.com')).toBe(false);
+    expect(localDataBelongsTo({ profileFor: 'signup' }, 'u1', 'julie@example.com')).toBe(false);
+  });
+  it('keeps the profile filled in after a Google sign-in, in that account\'s session', () => {
+    expect(localDataBelongsTo({ profileFor: 'u1' }, 'u1', 'julie@example.com')).toBe(true);
   });
   it('never gives it to another address', () => {
-    expect(localDataBelongsTo({ authPending: { email: 'marc@example.com' } }, 'julie@example.com')).toBe(false);
-    expect(localDataBelongsTo({ authPending: { email: 'marc@example.com' } }, undefined)).toBe(false);
+    expect(localDataBelongsTo({ authPending: { email: 'marc@example.com' } }, 'u1', 'julie@example.com')).toBe(false);
+    expect(localDataBelongsTo({ authPending: { email: 'marc@example.com' } }, 'u1', undefined)).toBe(false);
+  });
+  it('knows when the profile is already on the server for this account', () => {
+    const { profileOnServer } = jest.requireActual('../foreign') as typeof import('../foreign');
+    expect(profileOnServer({ sync: { uid: 'u1', hashes: { profile: 'h' }, remoteIds: {} } }, 'u1')).toBe(true);
+    expect(profileOnServer({ sync: { uid: 'u1', hashes: {}, remoteIds: {} } }, 'u1')).toBe(false);
+    expect(profileOnServer({ sync: { uid: 'u0', hashes: { profile: 'h' }, remoteIds: {} } }, 'u1')).toBe(false);
+    expect(profileOnServer({}, 'u1')).toBe(false);
   });
 });
 

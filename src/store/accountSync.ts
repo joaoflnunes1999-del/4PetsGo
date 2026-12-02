@@ -8,7 +8,7 @@
  * Without a Supabase project (demo, E2E) nothing here runs.
  */
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
-import { dropForeignData, localDataBelongsTo, savedIdentity } from '@/features/sync/foreign';
+import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
 import { currentUser, fetchAccount, fetchBookedDays, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
@@ -121,19 +121,23 @@ async function reconcile(): Promise<void> {
   const user = await currentUser();
   if (!user) return;
   const s = useAppStore.getState();
-  if (s.sync?.uid !== user.id) {
+  if (!profileOnServer(s, user.id)) {
+    // The server decides first: an account that already has a profile is loaded from there.
     const remote = await fetchAccount(user.id);
     if (remote) loadRemote(user.id, user.email, remote);
-    else if (localDataBelongsTo(s, user.email)) {
-      // The profile typed in this e-mail sign-up goes to the new account (minus anything synced to another one).
+    else if (localDataBelongsTo(s, user.id, user.email)) {
+      // The profile made for this account (e-mail sign-up, or forms filled after Google / Apple) goes to it,
+      // minus anything synced to another account.
+      const same = s.sync?.uid === user.id;
       const local = dropForeignData(s, user.id);
       if (local.foreign) {
         useAppStore.setState({ pets: local.pets, photos: local.photos, requests: [], chats: {}, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined });
       }
-      useAppStore.getState().setSync({ uid: user.id, hashes: {}, remoteIds: local.foreign ? {} : (s.sync?.remoteIds ?? {}) });
+      useAppStore.getState().setSync({ uid: user.id, hashes: same ? s.sync!.hashes : {}, remoteIds: local.foreign ? {} : (s.sync?.remoteIds ?? {}) });
+      useAppStore.setState({ profileFor: useAppStore.getState().role ? user.id : undefined });
     } else {
       // A new account (Google, Apple, or an e-mail account with no profile yet): it starts from zero. Whatever the
-      // device kept (an earlier, possibly deleted account) is never sent to it.
+      // device kept (an earlier, possibly deleted account, or what an old tab wrote back) is never sent to it.
       useAppStore.getState().forgetAccount();
       useAppStore.getState().setSync({ uid: user.id, hashes: {}, remoteIds: {} });
     }

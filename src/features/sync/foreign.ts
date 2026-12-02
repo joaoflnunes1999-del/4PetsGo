@@ -24,15 +24,21 @@ export function dropForeignData(input: { sync?: Sync; pets: PetProfile[]; photos
 
 /**
  * A signed-in account that has no 4PetsGo profile on the server yet: may this device give it the profile, pets and
- * photos it holds? Only when they were typed in THIS e-mail sign-up, for THIS address (the form comes before the
- * account exists, then the address is confirmed). With Google or Apple, the forms come after the sign-in, so
- * nothing on the device belongs to the new account. Anything else is what an earlier (possibly deleted) account
- * left on the device: never sent, the device starts from zero (founder's bug report, 02/12/2026: after deleting
- * the account and signing in again with the same Google account, the pets came back). Pure, tested.
+ * photos it holds? Only when they were made for it: typed in THIS e-mail sign-up for THIS address (the form comes
+ * before the account exists), or made in this account's own session (Google or Apple: sign-in first, then the
+ * forms; `profileFor`). Anything else is what an earlier, possibly deleted, account left on the device, or what an
+ * old version of the app (a tab left open) wrote back: never sent, the device starts from zero (founder's bug
+ * report, 02/12/2026: after deleting the account and signing in again with Google, the pets came back). Pure, tested.
  */
-export function localDataBelongsTo(input: { authPending?: { email: string } }, email: string | undefined): boolean {
+export function localDataBelongsTo(input: { authPending?: { email: string }; profileFor?: string }, uid: string, email: string | undefined): boolean {
+  if (input.profileFor === uid) return true;
   const pending = input.authPending?.email?.trim().toLowerCase();
   return !!pending && pending === (email ?? '').trim().toLowerCase();
+}
+
+/** The device already knows this account's profile is on the server (it was loaded from there, or sent there). */
+export function profileOnServer(input: { sync?: Sync }, uid: string): boolean {
+  return input.sync?.uid === uid && !!input.sync.hashes.profile;
 }
 
 /** The account named by a saved copy of the app's data (another tab wrote it): who is signed in, with which profile. */

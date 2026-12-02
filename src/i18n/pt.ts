@@ -1083,4 +1083,5 @@ export const PT: Dictionary = {
   "Médicaments habituels": "Medicação habitual",
   "Santé": "Saúde",
   "Soins particuliers": "Cuidados especiais",
+  "Une nouvelle version de 4PetsGo est disponible. Rechargez la page.": "Está disponível uma nova versão da 4PetsGo. Recarregue a página.",
 };

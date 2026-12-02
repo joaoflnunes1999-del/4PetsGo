@@ -80,6 +80,12 @@ type State = {
    */
   authPending?: { email: string; next: string };
   /**
+   * The account in whose session this device's profile was made (`uid`, or 'signup' before any account exists).
+   * A profile with no such mark (written by an old version of the app, e.g. a tab left open) is never sent to an
+   * account that has no profile on the server (founder's bug report, 02/12/2026).
+   */
+  profileFor?: string;
+  /**
    * Link with the Supabase account (phase 2): `uid` of the signed-in member, a hash per synced row (features/sync)
    * and the server id of objects created on this device before it was linked.
    */
@@ -193,6 +199,7 @@ export const useAppStore = create<State & Actions>()(
       completeOwnerOnboarding: ({ firstName, cityId, location }) =>
         set({
           role: 'owner',
+          profileFor: get().sync?.uid ?? 'signup',
           owner: {
             id: newId('owner'),
             // Everything a member types is cleaned before it is kept (and again by the database).
@@ -211,7 +218,7 @@ export const useAppStore = create<State & Actions>()(
           const personal = rawPersonal && { ...rawPersonal, lastName: cleanText(rawPersonal.lastName, { maxLength: 80 }), email: cleanEmail(rawPersonal.email) };
           const taken = takenHandles(s);
           const chosen = profile.handle && handleStatus(profile.handle, taken) === 'free' ? profile.handle.replace(/^@/, '') : undefined;
-          return { role: 'sitter', personal: personal ?? s.personal, mySitter: { ...profile, handle: chosen ?? uniqueHandle(profile.firstName, taken) } };
+          return { role: 'sitter', profileFor: s.sync?.uid ?? 'signup', personal: personal ?? s.personal, mySitter: { ...profile, handle: chosen ?? uniqueHandle(profile.firstName, taken) } };
         }),
 
       updateMySitter: (patch) => set((s) => (s.mySitter ? { mySitter: { ...s.mySitter, ...cleanJson(patch) } } : s)),
@@ -530,11 +537,11 @@ export const useAppStore = create<State & Actions>()(
         Object.values(get().directChats).forEach((c) => c.messages.forEach((m) => m.file && deletePhotoFile(m.file.uri)));
         const ownerPhoto = get().owner?.photoUri;
         if (ownerPhoto) deletePhotoFile(ownerPhoto);
-        set({ ...initial, wallet: undefined, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, introSeen: false, sync: undefined });
+        set({ ...initial, wallet: undefined, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, introSeen: false, sync: undefined });
       },
 
       setSync: (sync) => set({ sync }),
-      loadAccount: (account) => set({ ...account, requests: [], chats: {}, directChats: {}, authPending: undefined }),
+      loadAccount: (account) => set({ ...account, profileFor: account.sync?.uid, requests: [], chats: {}, directChats: {}, authPending: undefined }),
       setRemoteSitters: (remoteSitters, booked) => set((s) => ({ remoteSitters, remoteBooked: booked ?? s.remoteBooked })),
       setRemoteRequests: (requests) => set({ requests }),
       setWallet: (wallet) => set({ wallet }),
@@ -551,7 +558,7 @@ export const useAppStore = create<State & Actions>()(
       refreshPhotoUris: (byPath) =>
         set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
       forgetAccount: () =>
-        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined })),
+        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined })),
     }),
     {
       name: STORE_KEY,
