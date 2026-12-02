@@ -75,3 +75,22 @@ describe('savedIdentity (another tab changed account)', () => {
     expect(savedIdentity('{oops')).toBe('');
   });
 });
+
+describe('tabAction (another tab rewrote the saved data)', () => {
+  const { tabAction, savedIdentity } = jest.requireActual('../foreign') as typeof import('../foreign');
+  const saved = (state: object) => JSON.stringify({ state, version: 9 });
+  const me = savedIdentity(saved({ sync: { uid: 'u1' }, role: 'owner', owner: { id: 'u1' } }));
+  it('same account: re-read, no reload', () => {
+    expect(tabAction(saved({ sync: { uid: 'u1' }, role: 'owner', owner: { id: 'u1' }, pets: [1] }), me, 'u1', 0, 60_000)).toBe('rehydrate');
+  });
+  it('the other tab signed out or deleted the account: reload once', () => {
+    expect(tabAction(saved({}), me, undefined, 0, 60_000)).toBe('reload');
+    expect(tabAction(saved({}), me, undefined, 55_000, 60_000)).toBe('rehydrate'); // never twice within 10 s
+  });
+  it('the other tab signed in another account: reload', () => {
+    expect(tabAction(saved({ sync: { uid: 'u2' }, role: 'owner', owner: { id: 'u2' } }), me, 'u2', 0, 60_000)).toBe('reload');
+  });
+  it('an old tab writes an obsolete account: this tab stays and writes its state back (no flashing)', () => {
+    expect(tabAction(saved({ sync: { uid: 'old' }, role: 'owner', owner: { id: 'old' } }), me, 'u1', 0, 60_000)).toBe('reassert');
+  });
+});

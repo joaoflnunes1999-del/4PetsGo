@@ -8,7 +8,7 @@
  * Without a Supabase project (demo, E2E) nothing here runs.
  */
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
-import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity } from '@/features/sync/foreign';
+import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity, tabAction } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
 import { currentUser, fetchAccount, fetchBookedDays, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
@@ -265,21 +265,46 @@ let timer: ReturnType<typeof setTimeout> | undefined;
  * this tab reloads it instead of keeping an old copy in memory and writing it back later.
  */
 let followingTabs = false;
+const RELOAD_KEY = '4petsgo-tab-reload';
+
+/** The account signed in on this browser right now (Supabase keeps the session in localStorage on the web). */
+function signedInUid(): string | undefined {
+  try {
+    const host = new URL(process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').hostname.split('.')[0];
+    const raw = window.localStorage.getItem(`sb-${host}-auth-token`);
+    return raw ? ((JSON.parse(raw) as { user?: { id?: string } }).user?.id ?? undefined) : undefined;
+  } catch {
+    return undefined;
+  }
+}
 function followOtherTabs() {
   if (followingTabs || Platform.OS !== 'web' || typeof window === 'undefined') return;
   followingTabs = true;
   window.addEventListener('storage', (e) => {
     if (e.key !== STORE_KEY) return;
-    // Another account (deleted, signed out, new): this tab starts again from the saved data. A rehydrate alone
-    // would keep in memory what the saved copy no longer has (profile, role, link to the old account) and this
-    // tab would write it back.
-    const s = useAppStore.getState();
-    const mine = savedIdentity(JSON.stringify({ state: { sync: s.sync, role: s.role, owner: s.owner, mySitter: s.mySitter } }));
     // Never while this tab is signing in (/auth/…): a reload there would use the one-time code twice and fail
     // (founder's report, 02/12/2026: back from Google, "Adresse confirmée · Me connecter" instead of the role choice).
     if (window.location.pathname.startsWith('/auth/')) return;
-    if (savedIdentity(e.newValue) !== mine) window.location.reload();
-    else void useAppStore.persist.rehydrate();
+    const s = useAppStore.getState();
+    const mine = savedIdentity(JSON.stringify({ state: { sync: s.sync, role: s.role, owner: s.owner, mySitter: s.mySitter } }));
+    let last = 0;
+    try {
+      last = Number(window.sessionStorage.getItem(RELOAD_KEY) ?? 0);
+    } catch {
+      // storage blocked: no reload memory
+    }
+    const action = tabAction(e.newValue, mine, signedInUid(), last, Date.now());
+    if (action === 'reload') {
+      try {
+        window.sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+      } catch {
+        // ignore
+      }
+      window.location.reload();
+    } else if (action === 'reassert') {
+      // An old tab wrote an obsolete account: this tab's state goes back into the saved data.
+      useAppStore.setState({});
+    } else void useAppStore.persist.rehydrate();
   });
 }
 

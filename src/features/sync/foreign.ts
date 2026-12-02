@@ -54,3 +54,19 @@ export function savedIdentity(raw: string | null): string {
     return '';
   }
 }
+
+/**
+ * What a tab does when another tab rewrote the saved data (founder's report, 02/12/2026: the site flashed white,
+ * reloading several times in a row: an old tab kept rewriting an obsolete account and this tab reloaded each time).
+ *  * same account → re-read the saved data, no reload;
+ *  * the saved data is the account really signed in now (sign-out, deletion, other account in the other tab) →
+ *    reload, at most once every 10 seconds;
+ *  * anything else (an old tab writing an obsolete account) → keep this tab and write its own state back.
+ */
+export function tabAction(savedRaw: string | null, mine: string, signedInUid: string | undefined, lastReloadAt: number, now: number): 'rehydrate' | 'reload' | 'reassert' {
+  const saved = savedIdentity(savedRaw);
+  if (saved === mine) return 'rehydrate';
+  const savedUid = saved.split('|')[0] || undefined;
+  if (savedUid !== signedInUid) return 'reassert';
+  return now - lastReloadAt < 10_000 ? 'rehydrate' : 'reload';
+}
