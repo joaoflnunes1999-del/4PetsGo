@@ -13,6 +13,7 @@ import { levelProgress } from '@/features/levels/levels';
 import { SERVICE_LABELS, SIZE_LABELS } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { SERVICE_NAMES, sitterKeyTiles } from '@/features/sitters/facts';
+import { missionChatWith } from '@/features/messages/inbox';
 import { holidayPeriods } from '@/features/sitters/availability';
 import { distanceKm, formatDistance } from '@/features/sitters/geo';
 import { formatDay, toIsoDay } from '@/lib/dates';
@@ -36,6 +37,7 @@ export default function SitterProfileScreen() {
   const requests = useAppStore((s) => s.requests);
   const chats = useAppStore((s) => s.chats);
   const { service, selectedSitterIds, toggleSitter } = useSearchStore();
+  const missionChat = missionChatWith(id, requests, chats);
 
   if (!sitter) {
     return (
@@ -74,14 +76,17 @@ export default function SitterProfileScreen() {
               testID="sitter-favorite">
               <Icon name={favorite ? 'mci:heart' : 'mci:heart-outline'} size={24} color={colors.favorite} />
             </Tappable>
-            <Tappable
-              accessibilityRole="button"
-              accessibilityLabel={`Envoyer un message à ${sitter.firstName}`}
-              onPress={() => router.push({ pathname: '/messages/[id]', params: { id: sitter.id } })}
-              style={styles.messageButton}
-              testID="sitter-message">
-              <Icon name="message-circle" size={22} />
-            </Tappable>
+            {/* Messages only inside a confirmed mission (founder's decision, 02/12/2026): the bubble opens its chat. */}
+            {missionChat ? (
+              <Tappable
+                accessibilityRole="button"
+                accessibilityLabel={`Envoyer un message à ${sitter.firstName}`}
+                onPress={() => router.push({ pathname: '/mission/[id]', params: { id: missionChat } })}
+                style={styles.messageButton}
+                testID="sitter-message">
+                <Icon name="message-circle" size={22} />
+              </Tappable>
+            ) : null}
           </View>
         ) : undefined
       }

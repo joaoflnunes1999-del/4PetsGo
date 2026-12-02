@@ -8,19 +8,20 @@ import { buildInbox } from '@/features/messages/inbox';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 
-/** Every conversation: mission chats and direct messages, most recent first (like WhatsApp). */
+/**
+ * Every conversation, most recent first (like WhatsApp). Only mission chats: members write to each other once a
+ * mission is confirmed, never before (founder's decision, 02/12/2026).
+ */
 export default function MessagesScreen() {
   const chats = useAppStore((s) => s.chats);
-  const directChats = useAppStore((s) => s.directChats);
   const requests = useAppStore((s) => s.requests);
   const mySitter = useAppStore((s) => s.mySitter);
 
   const inbox = buildInbox([
     ...Object.entries(chats).map(([key, c]) => ({ key, kind: 'mission' as const, messages: c.messages })),
-    ...Object.values(directChats).map((c) => ({ key: c.peerId, kind: 'direct' as const, messages: c.messages })),
   ]);
   const rows = inbox.flatMap((e) => {
-    const sitterId = e.kind === 'mission' ? requests.find((r) => r.id === e.key)?.lockedSitterId : e.key;
+    const sitterId = requests.find((r) => r.id === e.key)?.lockedSitterId;
     const sitter = sitterId ? findSitter(sitterId, mySitter) : undefined;
     return sitter ? [{ ...e, sitter }] : [];
   });
@@ -29,7 +30,7 @@ export default function MessagesScreen() {
   return (
     <Screen back title="Messages">
       {rows.length === 0 ? (
-        <EmptyState icon="message-circle" title="Aucune conversation" body="Écrivez à un Pet Sitter depuis son profil, ou retrouvez ici le chat de vos missions.">
+        <EmptyState icon="message-circle" title="Aucune conversation" body="La messagerie s’ouvre avec un Pet Sitter dès qu’une mission est confirmée. Vous retrouverez ici le chat de vos missions.">
           <Button label="Trouver un Pet Sitter" onPress={() => router.push('/search')} testID="messages-search" />
         </EmptyState>
       ) : (
@@ -39,11 +40,7 @@ export default function MessagesScreen() {
               key={`${r.kind}-${r.key}`}
               accessibilityRole="button"
               accessibilityLabel={`Conversation avec ${r.sitter.firstName}`}
-              onPress={() =>
-                r.kind === 'mission'
-                  ? router.push({ pathname: '/mission/[id]', params: { id: r.key } })
-                  : router.push({ pathname: '/messages/[id]', params: { id: r.key } })
-              }
+              onPress={() => router.push({ pathname: '/mission/[id]', params: { id: r.key } })}
               style={[styles.row, i > 0 ? styles.divider : null]}
               testID={`messages-${r.kind}-${r.key}`}>
               <SitterAvatar sitter={r.sitter} size={52} />
@@ -51,7 +48,7 @@ export default function MessagesScreen() {
                 <View style={styles.top}>
                   <Text variant="bodyStrong" style={styles.flex} numberOfLines={1}>
                     {r.sitter.firstName}
-                    {r.kind === 'mission' ? <Text variant="caption" color="textMuted">{`  ·  Mission ${r.key}`}</Text> : null}
+                    <Text variant="caption" color="textMuted">{`  ·  Mission ${r.key}`}</Text>
                   </Text>
                   {r.at ? (
                     <Text variant="caption" color="textMuted">

@@ -27,3 +27,19 @@ export function buildInbox(sources: InboxSource[]): InboxEntry[] {
     })
     .sort((a, b) => (b.at ?? '').localeCompare(a.at ?? ''));
 }
+
+/**
+ * Members can only write to each other inside a confirmed mission (founder's decision, 02/12/2026): the chat of
+ * the most recent confirmed mission with this Pet Sitter (an active one first), or undefined. Mission chats only
+ * exist once the mission is confirmed (and the server refuses messages otherwise).
+ */
+export function missionChatWith(
+  sitterId: string,
+  requests: { id: string; lockedSitterId?: string; startDate: string }[],
+  chats: Record<string, { status: string }>,
+): string | undefined {
+  const withChat = requests.filter((r) => r.lockedSitterId === sitterId && chats[r.id]);
+  const active = withChat.filter((r) => chats[r.id].status !== 'completed');
+  const pick = (list: typeof withChat) => [...list].sort((a, b) => b.startDate.localeCompare(a.startDate))[0]?.id;
+  return pick(active) ?? pick(withChat);
+}

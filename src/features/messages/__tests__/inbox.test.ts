@@ -1,6 +1,6 @@
 import type { ChatMessage } from '@/features/chat/types';
 
-import { buildInbox, previewOf } from '../inbox';
+import { buildInbox, missionChatWith, previewOf } from '../inbox';
 
 const msg = (id: string, createdAt: string, patch: Partial<ChatMessage> = {}): ChatMessage => ({
   id,
@@ -32,5 +32,22 @@ describe('inbox', () => {
     expect(inbox.map((e) => e.key)).toEqual(['new', 'old', 'empty']);
     expect(inbox[0].preview).toBe('Salut');
     expect(inbox[2].preview).toBe('Nouvelle conversation');
+  });
+});
+
+describe('messages only inside a confirmed mission', () => {
+  const requests = [
+    { id: 'old', lockedSitterId: 's1', startDate: '2026-11-01' },
+    { id: 'live', lockedSitterId: 's1', startDate: '2026-10-01' },
+    { id: 'open', startDate: '2026-12-01' },
+    { id: 'other', lockedSitterId: 's2', startDate: '2026-12-01' },
+  ];
+  it('opens the active mission chat first, then the latest one', () => {
+    expect(missionChatWith('s1', requests, { old: { status: 'completed' }, live: { status: 'in_progress' } })).toBe('live');
+    expect(missionChatWith('s1', requests, { old: { status: 'completed' }, live: { status: 'completed' } })).toBe('old');
+  });
+  it('gives nothing without a confirmed mission', () => {
+    expect(missionChatWith('s1', requests, {})).toBeUndefined();
+    expect(missionChatWith('s3', requests, { other: { status: 'confirmed' } })).toBeUndefined();
   });
 });

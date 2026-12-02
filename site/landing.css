@@ -344,3 +344,9 @@ footer.site .legal { margin-top: 24px; border-top: 1px solid rgba(255, 255, 255,
   .reveal, .worry, .pin, .offer, .deal, .msg, .fnu { opacity: 1 !important; transform: none !important; filter: none !important; }
   .paw-trail i, .coins img, .hearts span, .flight { display: none; }
 }
+
+/* Status bar of the phone mock-ups: the visitor's own time, live (founder's request, 02/12/2026). The screenshots
+   keep their signal, Wi-Fi and battery icons; their baked "9:41" was removed. */
+.phone .screen { container-type: inline-size; }
+.sb-time { position: absolute; z-index: 4; left: 8.6cqw; top: 6.25cqw; transform: translateY(-50%); font: 600 5.25cqw/1 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; letter-spacing: -0.02em; color: #111; font-variant-numeric: tabular-nums; pointer-events: none; }
+.phone .screen > img.sb-icons { position: absolute; z-index: 4; right: 6.4cqw; top: 6.4cqw; transform: translateY(-50%); width: 23.7cqw; height: auto; object-fit: contain; pointer-events: none; }

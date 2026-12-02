@@ -71,4 +71,22 @@
 
   var year = document.getElementById('year');
   if (year) year.textContent = String(new Date().getFullYear());
+  // Phone mock-ups show the visitor's own time, like their phone (24 h or 12 h as their system), every minute.
+  var clocks = document.querySelectorAll('[data-clock]');
+  if (clocks.length) {
+    var h12 = false;
+    try {
+      var o = new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions();
+      h12 = o.hourCycle ? o.hourCycle === 'h12' || o.hourCycle === 'h11' : !!o.hour12;
+    } catch (e) {}
+    var tick = function () {
+      var d = new Date();
+      var h = d.getHours();
+      if (h12) h = h % 12 || 12;
+      var text = h + ':' + String(d.getMinutes()).padStart(2, '0');
+      for (var i = 0; i < clocks.length; i++) clocks[i].textContent = text;
+      setTimeout(tick, 60000 - (d.getSeconds() * 1000 + d.getMilliseconds()) + 50);
+    };
+    tick();
+  }
 })();

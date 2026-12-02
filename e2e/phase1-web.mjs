@@ -509,19 +509,27 @@ try {
     await shot('home-search');
     await id('home-result-sitter-ines').click();
     await id('sitter-handle').getByText('@Ines41').waitFor();
-    // Direct message from the sitter's profile, then the conversation is listed in Messages.
+    // Messages only inside a confirmed mission: Inès (confirmed mission) has the bubble, it opens that chat.
     await id('sitter-message').click();
-    await id('chat-input').fill('Bonjour Inès, êtes-vous disponible à Noël ?');
-    await id('chat-send').click();
-    await page.getByText('Bonjour Inès, êtes-vous disponible à Noël ?').waitFor();
-    await shot('direct-message');
+    await id('chat-scroll').waitFor();
+    await shot('message-opens-mission-chat');
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('home-messages').click();
-    await id('messages-direct-sitter-ines').getByText(/disponible à Noël/).waitFor();
-    await page.locator('[data-testid^="messages-mission-"]').first().waitFor(); // the mission chat is listed too
+    await page.locator('[data-testid^="messages-mission-"]').first().waitFor();
+    if (await page.locator('[data-testid^="messages-direct-"]').count()) throw new Error('no direct conversation outside a mission');
     await shot('messages');
     await page.getByRole('button', { name: 'Retour' }).first().click();
+    // Camille: no confirmed mission with her, so no way to write to her.
+    await id('home-search').fill('@camille34');
+    await id('home-result-sitter-camille').click();
+    await id('sitter-favorite').waitFor();
+    if (await id('sitter-message').count()) throw new Error('no message button without a confirmed mission');
+    await page.goto(`${BASE}/messages/sitter-camille`);
+    await id('direct-closed-back').waitFor();
+    await page.getByText('Messagerie fermée').waitFor();
+    await page.goto(`${BASE}/pets`);
+    await id('home-search').waitFor();
     await id('home-search').fill('zzz');
     await page.getByText('Aucun Pet Sitter avec ce nom d’utilisateur.').waitFor();
     await id('home-search').fill('');
