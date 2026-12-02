@@ -17,6 +17,7 @@ import {
   submitReviewRemote,
   uploadMissionFile,
 } from '@/lib/remote';
+import { payMission, settleMissionSoon } from '@/lib/payments';
 
 import { refreshRequests } from './accountSync';
 import { useAppStore, type Result } from './useAppStore';
@@ -33,6 +34,16 @@ export async function confirmMissionAny(requestId: string): Promise<Result> {
   const res = await confirmMissionRemote(missionId);
   await refreshRequests();
   return res.ok || chatOf(requestId) ? { ok: true } : res;
+}
+
+/** Owner, with Stripe switched on: pays the locked mission (Stripe Checkout); the paid webhook confirms it. */
+export async function payMissionAny(requestId: string): Promise<{ ok: true; returned: boolean } | { ok: false; error: string }> {
+  const missionId = await missionIdOf(requestId);
+  if (!missionId) return { ok: false, error: 'La mission n’est pas encore prête. Réessayez dans un instant.' };
+  const res = await payMission(missionId, requestId);
+  if (!res.ok) return res;
+  if (res.value !== 'redirecting') await refreshRequests();
+  return { ok: true, returned: res.value === 'returned' };
 }
 
 /** Pet Sitter: types the Owner's drop-off code at hand-over. */
@@ -58,6 +69,8 @@ export async function enterPickupAny(requestId: string, code: string): Promise<'
   const chat = chatOf(requestId);
   if (!chat?.remote) return useAppStore.getState().enterPickupCode(requestId, code);
   const res = await enterPickupRemote(chat.remote.missionId, code.replace(/\s/g, ''));
+  // The Pet Sitter's share (and any refund) leaves 4PetsGo now rather than at the next cron run.
+  if (res.ok && res.value === 'completed') settleMissionSoon(chat.remote.missionId);
   await refreshRequests();
   return res.ok ? res.value : { error: res.error };
 }

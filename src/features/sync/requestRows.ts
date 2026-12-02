@@ -124,6 +124,10 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   NOT_STARTED: 'Le First Night Update arrive après la remise de l’animal.',
   ALREADY_REVIEWED: 'Vous avez déjà donné votre avis.',
   NOT_COMPLETED: 'La mission n’est pas terminée.',
+  PAYMENT_REQUIRED: 'La mission est confirmée par le paiement.',
+  PAYMENT_TOO_EARLY: 'Le paiement s’ouvre 85 jours avant la fin de la mission.',
+  ALREADY_PAID: 'Cette mission est déjà payée.',
+  SITTERS_ONLY: 'Réservé aux Pet Sitters.',
   INVALID_CRITERIA: 'Notez chaque critère.',
   INVALID_PHOTO: 'Photo invalide.',
 };

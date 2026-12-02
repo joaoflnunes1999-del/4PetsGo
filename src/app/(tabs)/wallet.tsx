@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, EmptyState, Icon, Screen, Sheet, Tappable, Text } from '@/components/ui';
+import { PayoutSetupCard } from '@/components/wallet/PayoutSetupCard';
 import { SERVICE_LABELS, currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
@@ -28,6 +29,7 @@ export default function WalletScreen() {
   const requests = useAppStore((s) => s.requests);
   const chats = useAppStore((s) => s.chats);
   const server = useAppStore((s) => s.wallet);
+  const signedIn = useAppStore((s) => !!s.sync?.uid);
   const [why, setWhy] = useState(false);
 
   if (!mySitter) {
@@ -75,6 +77,9 @@ export default function WalletScreen() {
           ) : null}
         </Card>
       ))}
+
+      {/* Payouts through Stripe: real accounts only (the demo has no Stripe). */}
+      {signedIn ? <PayoutSetupCard /> : null}
 
       <Text variant="title">Vos missions</Text>
       {lines.length === 0 ? (
@@ -126,7 +131,7 @@ export default function WalletScreen() {
           <Icon name="lock" size={28} color="textMuted" />
           <Text variant="body" align="center">
             Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la
-            mission : quand le propriétaire saisit le code de fin, elle devient disponible.
+            mission : quand le propriétaire saisit le code de fin, elle vous est versée.
           </Text>
           <Text variant="caption" color="textMuted" align="center">
             Les montants affichés sont ce que vous recevrez, commission 4PetsGo déduite.

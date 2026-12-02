@@ -19,12 +19,14 @@ import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
-import { confirmMissionAny } from '@/store/missions';
+import { paymentsEnabled } from '@/lib/payments';
+import { refreshRequests } from '@/store/accountSync';
+import { confirmMissionAny, payMissionAny } from '@/store/missions';
 import { cancelAny, respondAny } from '@/store/requests';
 
 
 export default function RequestDetail() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, paid } = useLocalSearchParams<{ id: string; paid?: string }>();
   const request = useAppStore((s) => s.requests.find((r) => r.id === id));
   const allPets = useAppStore((s) => s.pets);
   const owner = useAppStore((s) => s.owner);
@@ -35,6 +37,22 @@ export default function RequestDetail() {
   const [confirming, setConfirming] = useState(false);
   const [confirmError, setConfirmError] = useState<string>();
   const hasChat = useAppStore((s) => !!s.chats[id]);
+  const isRemote = useAppStore((s) => !!s.requests.find((r) => r.id === id)?.remote);
+  // Stripe switched on: the Owner confirms by paying (the paid webhook confirms the mission on the server).
+  const [payments, setPayments] = useState(false);
+  const paying = paid === '1' && !hasChat;
+
+  useEffect(() => {
+    if (isRemote && role !== 'sitter') void paymentsEnabled().then(setPayments);
+  }, [isRemote, role]);
+
+  // Back from Stripe Checkout: the webhook confirms within seconds; read the requests again until the chat opens.
+  useEffect(() => {
+    if (!paying) return;
+    void refreshRequests();
+    const t = setInterval(() => void refreshRequests(), 3000);
+    return () => clearInterval(t);
+  }, [paying]);
 
   useEffect(() => {
     refreshExpiry();
@@ -148,23 +166,48 @@ export default function RequestDetail() {
             <Button label="Ouvrir le chat de la mission" icon="message-circle" onPress={() => router.push({ pathname: '/mission/[id]', params: { id: request.id } })} testID="open-chat" />
           ) : viewer === 'owner' ? (
             <>
-              <Button
-                label="Confirmer la mission"
-                icon="check-circle"
-                loading={confirming}
-                onPress={async () => {
-                  if (confirming) return;
-                  setConfirming(true);
-                  const r = await confirmMissionAny(request.id);
-                  setConfirming(false);
-                  setConfirmError(r.ok ? undefined : r.error);
-                  if (r.ok) router.push({ pathname: '/mission/[id]', params: { id: request.id } });
-                }}
-                testID="confirm-mission"
-              />
-              {confirmError ? (
+              {paying ? (
+                <View style={styles.row} testID="payment-confirming">
+                  <Icon name="loader" size={16} color="primary" />
+                  <Text variant="callout" style={styles.flex}>
+                    Paiement reçu. Confirmation de la mission en cours…
+                  </Text>
+                </View>
+              ) : (
+                <Button
+                  label={payments && q ? `Payer ${formatMoney(q.ownerTotalCents, q.currency)}` : 'Confirmer la mission'}
+                  icon={payments ? 'credit-card' : 'check-circle'}
+                  loading={confirming}
+                  onPress={async () => {
+                    if (confirming) return;
+                    setConfirming(true);
+                    setConfirmError(undefined);
+                    if (payments) {
+                      const r = await payMissionAny(request.id);
+                      if (!r.ok) setConfirmError(r.error);
+                      setConfirming(false);
+                      return;
+                    }
+                    const r = await confirmMissionAny(request.id);
+                    setConfirming(false);
+                    setConfirmError(r.ok ? undefined : r.error);
+                    if (r.ok) router.push({ pathname: '/mission/[id]', params: { id: request.id } });
+                  }}
+                  testID="confirm-mission"
+                />
+              )}
+              {payments && !paying ? (
+                <View style={styles.row} testID="payment-held-note">
+                  <Icon name="shield" size={16} color="textMuted" />
+                  <Text variant="caption" color="textMuted" style={styles.flex}>
+                    Paiement sécurisé par Stripe. 4PetsGo conserve le montant jusqu’à la fin de la mission : le Pet Sitter n’est payé
+                    qu’après le code de fin.
+                  </Text>
+                </View>
+              ) : null}
+              {confirmError || paid === '0' ? (
                 <Text variant="caption" color="danger">
-                  {confirmError}
+                  {confirmError ?? 'Paiement annulé. Vous pouvez réessayer quand vous voulez.'}
                 </Text>
               ) : null}
             </>
