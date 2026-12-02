@@ -51,7 +51,9 @@ for (const l of LANGS) {
   ).join('\n            ');
   const dir = resolve(root, 'site', l.path.slice(1));
   mkdirSync(dir, { recursive: true });
-  writeFileSync(resolve(dir, 'index.html'), render({ ...l.dict, langItems, hreflangs }, l.id));
+  // App screenshots in the phones, in the page's language (the French ones at the root of img/app).
+  const appImg = l.id === 'fr' ? '/img/app/' : `/img/app/${l.id}/`;
+  writeFileSync(resolve(dir, 'index.html'), render({ ...l.dict, langItems, hreflangs, appImg }, l.id));
 }
 console.log(`site home page written in ${LANGS.map((l) => l.id).join(', ')}`);
 
