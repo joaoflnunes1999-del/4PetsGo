@@ -89,20 +89,20 @@ export default function SettingsScreen() {
             ))}
           </View>
         </Row>
-        <Row icon="credit-card" label="Pays et monnaie" testID="settings-country">
+        <Row icon="credit-card" label="Monnaie" testID="settings-country">
           {role === 'owner' ? (
             <>
               <View style={styles.chips}>
-                <Chip label="France · €" selected={country === 'FR'} onPress={() => useAppStore.getState().setOwnerCountry('FR')} testID="settings-country-FR" />
-                <Chip label="Suisse · CHF" selected={country === 'CH'} onPress={() => useAppStore.getState().setOwnerCountry('CH')} testID="settings-country-CH" />
+                <Chip label="EUR" selected={country === 'FR'} onPress={() => useAppStore.getState().setOwnerCountry('FR')} testID="settings-country-FR" />
+                <Chip label="CHF" selected={country === 'CH'} onPress={() => useAppStore.getState().setOwnerCountry('CH')} testID="settings-country-CH" />
               </View>
               <Text variant="caption" color="textMuted">
-                Fixe la monnaie et les prix minimums. Changer de pays efface votre position de recherche.
+                Fixe les prix minimums. Changer de monnaie efface votre position de recherche.
               </Text>
             </>
           ) : (
             <Text variant="caption" color="textMuted">
-              {country === 'CH' ? 'Suisse · CHF' : 'France · €'}, selon la ville de votre profil.
+              {country === 'CH' ? 'CHF' : 'EUR'}, selon l’adresse de votre profil.
             </Text>
           )}
         </Row>

@@ -998,6 +998,9 @@ export const DE: Dictionary = {
   "Suisse ou Liechtenstein · paiements en CHF": "Schweiz oder Liechtenstein · Zahlungen in CHF",
   "Commencez à écrire : 4PetsGo vous propose l’adresse complète.": "Beginnen Sie zu tippen: 4PetsGo schlägt Ihnen die vollständige Adresse vor.",
   "Ou seulement votre code postal :": "Oder nur Ihre Postleitzahl:",
-  "Ex. 128 Chemin Vy Darri, Viry": "Z. B. 128 Chemin Vy Darri, Viry",
+  "Ex. 5 avenue Anatole France, Paris": "Z. B. 5 avenue Anatole France, Paris",
   "Affiche le champ à compléter": "Zeigt das auszufüllende Feld",
+  "Monnaie": "Währung",
+  "Fixe les prix minimums. Changer de monnaie efface votre position de recherche.": "Legt die Mindestpreise fest. Ein Wechsel der Währung löscht Ihren Suchstandort.",
+  "{0}, selon l’adresse de votre profil.": "{0}, je nach Adresse Ihres Profils.",
 };
