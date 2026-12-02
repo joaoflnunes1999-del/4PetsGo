@@ -1015,4 +1015,11 @@ export const PT: Dictionary = {
   "Virements activés": "Transferências ativadas",
   "Voir mes virements sur Stripe": "Ver as minhas transferências na Stripe",
   "Vos rémunérations sont versées automatiquement sur votre compte bancaire dès que le propriétaire saisit le code de fin.": "As suas remunerações são pagas automaticamente na sua conta bancária assim que o dono introduz o código de fim.",
+  "Annuler cette mission ?": "Anular esta missão?",
+  "Annuler la mission": "Anular a missão",
+  "Aucun paiement n’a été effectué. Le Pet Sitter sera prévenu.": "Nenhum pagamento foi efetuado. O Pet Sitter será avisado.",
+  "Le propriétaire sera remboursé intégralement, frais de service compris.": "O dono será reembolsado na totalidade, incluindo a taxa de serviço.",
+  "Mission annulée. Si un paiement a été fait, le remboursement part automatiquement sur la carte utilisée.": "Missão anulada. Se foi feito um pagamento, o reembolso é enviado automaticamente para o cartão usado.",
+  "Moins de 24 h avant le début : le prix du service n’est pas remboursé. Les frais de service 4PetsGo ne sont pas remboursés.": "Menos de 24 h antes do início: o preço do serviço não é reembolsado. A taxa de serviço 4PetsGo não é reembolsada.",
+  "Vous serez remboursé de {0} % du prix du service ({1}). Les frais de service 4PetsGo ne sont pas remboursés.": "Será reembolsado de {0} % do preço do serviço ({1}). A taxa de serviço 4PetsGo não é reembolsada.",
 };

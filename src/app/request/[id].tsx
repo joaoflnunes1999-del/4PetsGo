@@ -21,7 +21,8 @@ import { spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
 import { paymentsEnabled } from '@/lib/payments';
 import { refreshRequests } from '@/store/accountSync';
-import { confirmMissionAny, payMissionAny } from '@/store/missions';
+import { cancellationRefundRate } from '@/features/booking/cancellation';
+import { cancelMissionAny, confirmMissionAny, payMissionAny } from '@/store/missions';
 import { cancelAny, respondAny } from '@/store/requests';
 
 
@@ -37,6 +38,8 @@ export default function RequestDetail() {
   const [confirming, setConfirming] = useState(false);
   const [confirmError, setConfirmError] = useState<string>();
   const hasChat = useAppStore((s) => !!s.chats[id]);
+  const chatStatus = useAppStore((s) => s.chats[id]?.status);
+  const [confirmMissionCancel, setConfirmMissionCancel] = useState(false);
   const isRemote = useAppStore((s) => !!s.requests.find((r) => r.id === id)?.remote);
   // Stripe switched on: the Owner confirms by paying (the paid webhook confirms the mission on the server).
   const [payments, setPayments] = useState(false);
@@ -223,6 +226,17 @@ export default function RequestDetail() {
         </Card>
       ) : null}
 
+      {/* Before the hand-over, either party can cancel the mission (refund rules applied by the server). */}
+      {request.status === 'locked' && (!hasChat || chatStatus === 'confirmed') ? (
+        <Button label="Annuler la mission" variant="ghost" icon="x-circle" onPress={() => setConfirmMissionCancel(true)} testID="mission-cancel" />
+      ) : null}
+
+      {request.status === 'cancelled' && request.lockedSitterId ? (
+        <Card tone="muted" testID="mission-cancelled">
+          <Text variant="callout">Mission annulée. Si un paiement a été fait, le remboursement part automatiquement sur la carte utilisée.</Text>
+        </Card>
+      ) : null}
+
       {request.status === 'expired' ? (
         <Card tone="muted">
           <Text variant="callout">Aucun accord n’a été trouvé dans les délais. Vous pouvez lancer une nouvelle recherche.</Text>
@@ -267,8 +281,31 @@ export default function RequestDetail() {
         destructive
         onConfirm={() => void cancelAny(request.id)}
       />
+      <ConfirmSheet
+        visible={confirmMissionCancel}
+        onClose={() => setConfirmMissionCancel(false)}
+        title="Annuler cette mission ?"
+        message={cancelMissionMessage({ viewer, paid: hasChat, startDate: request.startDate, priceCents: agreed?.priceCents, currency: q?.currency })}
+        confirmLabel="Annuler la mission"
+        destructive
+        onConfirm={async () => {
+          const r = await cancelMissionAny(request.id);
+          setConfirmError(r.ok ? undefined : r.error);
+        }}
+      />
     </Screen>
   );
+}
+
+/** What cancelling means for the viewer (mirrors the server's refund rules). */
+function cancelMissionMessage(a: { viewer: OfferParty; paid: boolean; startDate: string; priceCents?: number; currency?: Parameters<typeof formatMoney>[1] }): string {
+  if (a.viewer === 'sitter') return 'Le propriétaire sera remboursé intégralement, frais de service compris.';
+  if (!a.paid) return 'Aucun paiement n’a été effectué. Le Pet Sitter sera prévenu.';
+  const hours = (new Date(`${a.startDate}T00:00:00`).getTime() - Date.now()) / 3_600_000;
+  const rate = cancellationRefundRate(hours);
+  if (rate === 0) return 'Moins de 24 h avant le début : le prix du service n’est pas remboursé. Les frais de service 4PetsGo ne sont pas remboursés.';
+  const amount = a.priceCents !== undefined && a.currency ? formatMoney(Math.round(a.priceCents * rate), a.currency) : '';
+  return `Vous serez remboursé de ${Math.round(rate * 100)} % du prix du service (${amount}). Les frais de service 4PetsGo ne sont pas remboursés.`;
 }
 
 const styles = StyleSheet.create({

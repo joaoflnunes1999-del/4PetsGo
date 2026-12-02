@@ -360,6 +360,12 @@ try {
     if (await id('demo-accept-sitter-marc').count()) throw new Error('Marc can still accept');
     await page.getByText('Clôturée', { exact: true }).waitFor();
     await shot('mission-locked');
+    // Before the hand-over, the mission can be cancelled: the sheet says what it means (not confirmed here).
+    await id('mission-cancel').click();
+    await page.getByText('Aucun paiement n’a été effectué. Le Pet Sitter sera prévenu.').waitFor();
+    await shot('mission-cancel-sheet');
+    await page.getByRole('button', { name: 'Annuler', exact: true }).last().click();
+    await page.getByText('Aucun paiement n’a été effectué. Le Pet Sitter sera prévenu.').waitFor({ state: 'detached' });
   });
   await step('owner: confirm mission → chat opens, no First Night Update before the hand-over', async () => {
     await id('confirm-mission').click();

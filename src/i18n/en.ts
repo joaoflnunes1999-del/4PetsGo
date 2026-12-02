@@ -925,4 +925,11 @@ export const EN: Dictionary = {
   "Virements activés": "Payouts enabled",
   "Voir mes virements sur Stripe": "See my payouts on Stripe",
   "Vos rémunérations sont versées automatiquement sur votre compte bancaire dès que le propriétaire saisit le code de fin.": "Your pay goes to your bank account automatically as soon as the owner enters the end code.",
+  "Annuler cette mission ?": "Cancel this mission?",
+  "Annuler la mission": "Cancel the mission",
+  "Aucun paiement n’a été effectué. Le Pet Sitter sera prévenu.": "No payment has been made. The Pet Sitter will be notified.",
+  "Le propriétaire sera remboursé intégralement, frais de service compris.": "The owner will be refunded in full, service fee included.",
+  "Mission annulée. Si un paiement a été fait, le remboursement part automatiquement sur la carte utilisée.": "Mission cancelled. If a payment was made, the refund goes back automatically to the card used.",
+  "Moins de 24 h avant le début : le prix du service n’est pas remboursé. Les frais de service 4PetsGo ne sont pas remboursés.": "Less than 24 h before the start: the service price is not refunded. The 4PetsGo service fee is not refunded.",
+  "Vous serez remboursé de {0} % du prix du service ({1}). Les frais de service 4PetsGo ne sont pas remboursés.": "You will be refunded {0} % of the service price ({1}). The 4PetsGo service fee is not refunded.",
 };

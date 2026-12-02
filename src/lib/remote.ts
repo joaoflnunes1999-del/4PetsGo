@@ -378,6 +378,8 @@ export async function missionIdOf(requestId: string): Promise<string | undefined
   return (data as { id?: string } | null)?.id;
 }
 
+export const cancelMissionRemote = (missionId: string, reason: string) =>
+  rpc<null>('cancel_mission', { p_mission_id: missionId, p_reason: reason });
 export const confirmMissionRemote = (missionId: string) => rpc<null>('confirm_mission', { p_mission_id: missionId });
 export const enterDropoffRemote = (missionId: string, code: string) =>
   rpc<'started' | 'invalid' | 'locked_out'>('enter_dropoff_code', { p_mission_id: missionId, p_code: code });

@@ -925,4 +925,11 @@ export const NL: Dictionary = {
   "Virements activés": "Uitbetalingen geactiveerd",
   "Voir mes virements sur Stripe": "Mijn uitbetalingen bekijken op Stripe",
   "Vos rémunérations sont versées automatiquement sur votre compte bancaire dès que le propriétaire saisit le code de fin.": "Je vergoeding wordt automatisch op je bankrekening gestort zodra de eigenaar de eindcode invoert.",
+  "Annuler cette mission ?": "Deze opdracht annuleren?",
+  "Annuler la mission": "Opdracht annuleren",
+  "Aucun paiement n’a été effectué. Le Pet Sitter sera prévenu.": "Er is geen betaling gedaan. De Pet Sitter wordt op de hoogte gebracht.",
+  "Le propriétaire sera remboursé intégralement, frais de service compris.": "De eigenaar krijgt alles terugbetaald, servicekosten inbegrepen.",
+  "Mission annulée. Si un paiement a été fait, le remboursement part automatiquement sur la carte utilisée.": "Opdracht geannuleerd. Als er al betaald is, gaat de terugbetaling automatisch naar de gebruikte kaart.",
+  "Moins de 24 h avant le début : le prix du service n’est pas remboursé. Les frais de service 4PetsGo ne sont pas remboursés.": "Minder dan 24 uur voor het begin: de prijs van de dienst wordt niet terugbetaald. De servicekosten van 4PetsGo worden niet terugbetaald.",
+  "Vous serez remboursé de {0} % du prix du service ({1}). Les frais de service 4PetsGo ne sont pas remboursés.": "Je krijgt {0} % van de prijs van de dienst terug ({1}). De servicekosten van 4PetsGo worden niet terugbetaald.",
 };

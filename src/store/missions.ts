@@ -6,6 +6,7 @@
 import type { ChatFile, ChatMessage, ChatParty, MorningAnswer, NightAnswer, PickupReason } from '@/features/chat/types';
 import { cleanText } from '@/features/security/sanitize';
 import {
+  cancelMissionRemote,
   confirmMissionRemote,
   enterDropoffRemote,
   enterPickupRemote,
@@ -44,6 +45,27 @@ export async function payMissionAny(requestId: string): Promise<{ ok: true; retu
   if (!res.ok) return res;
   if (res.value !== 'redirecting') await refreshRequests();
   return { ok: true, returned: res.value === 'returned' };
+}
+
+/**
+ * Owner or Pet Sitter, before the hand-over: cancels the mission (paid or not). The server applies the refund rules
+ * (Owner: by notice, the 4PetsGo fee kept; Pet Sitter: everything back) and closes the request. Demo: on this device.
+ */
+export async function cancelMissionAny(requestId: string, reason = ''): Promise<Result> {
+  const req = useAppStore.getState().requests.find((r) => r.id === requestId);
+  if (!req?.remote) {
+    useAppStore.setState((s) => {
+      const { [requestId]: _gone, ...chats } = s.chats;
+      return { chats, requests: s.requests.map((r) => (r.id === requestId ? { ...r, status: 'cancelled' as const } : r)) };
+    });
+    return { ok: true };
+  }
+  const missionId = await missionIdOf(requestId);
+  if (!missionId) return { ok: false, error: 'La mission n’est pas encore prête. Réessayez dans un instant.' };
+  const res = await cancelMissionRemote(missionId, cleanText(reason).slice(0, 400));
+  if (res.ok) settleMissionSoon(missionId);
+  await refreshRequests();
+  return res.ok ? { ok: true } : res;
 }
 
 /** Pet Sitter: types the Owner's drop-off code at hand-over. */

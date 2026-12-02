@@ -165,3 +165,21 @@ end $$;
 update private.app_settings set value = 'false' where key = 'payments_required';
 delete from public.stripe_accounts;
 drop table public._s;
+
+-- 5. Cancelling a mission (paid or not) closes its request too.
+create table public._s (k text primary key, v text);
+update private.app_settings set value = 'true' where key = 'payments_required';
+do $$
+declare v_m uuid := pg_temp.locked_mission(current_date + 75, 2); v_req text;
+begin
+  select request_id into v_req from public.missions where id = v_m;
+  assert (select status from public.booking_requests where id = v_req) = 'locked';
+  perform pg_temp.act('00000000-0000-0000-0000-0000000000a1'); set local role authenticated;
+  perform public.cancel_mission(v_m, '');
+  reset role;
+  assert (select status from public.booking_requests where id = v_req) = 'cancelled', 'request cancelled with its mission';
+  assert not exists (select 1 from private.stripe_jobs where mission_id = v_m), 'unpaid: nothing to refund';
+  raise notice 'stripe: cancelling an unpaid mission closes the request, nothing to refund';
+end $$;
+update private.app_settings set value = 'false' where key = 'payments_required';
+drop table public._s;
