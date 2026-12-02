@@ -8,6 +8,7 @@ import { Badge, Button, Card, EmptyState, Icon, Screen, Text } from '@/component
 import { REQUEST_BADGE } from '@/features/booking/labels';
 import { agreedOffer, currentOffer, turnOf } from '@/features/booking/negotiation';
 import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
+import { commissionRateFor, sitterNetCents } from '@/features/pricing/sitterShare';
 import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
@@ -23,6 +24,8 @@ export default function MissionsTab() {
   const isSitter = role === 'sitter';
   // Web app: offer the browser's notifications once (a new request or an answer then shows even in another tab).
   const [notifState, setNotifState] = useState(browserNotificationsState);
+  // A Pet Sitter sees every amount with their commission already taken off.
+  const shown = (cents: number) => (isSitter && mySitter ? sitterNetCents(cents, commissionRateFor(mySitter.pawPoints)) : cents);
   const visible = isSitter ? requests.filter((r) => r.threads.some((t) => t.sitterId === mySitter?.id)) : requests;
 
   return (
@@ -90,14 +93,14 @@ export default function MissionsTab() {
                       {r.id}
                     </Text>
                   </View>
-                  <Text variant="displayS">{formatMoney(agreed.priceCents, r.currency)}</Text>
+                  <Text variant="displayS">{formatMoney(shown(agreed.priceCents), r.currency)}</Text>
                 </View>
               ) : r.status === 'open' ? (
                 <Text variant="callout" color={waitingOnMe ? 'accentStrong' : 'textMuted'}>
                   {waitingOnMe
                     ? `${waitingOnMe} réponse${waitingOnMe > 1 ? 's' : ''} attend${waitingOnMe > 1 ? 'ent' : ''} votre décision`
                     : `${r.threads.length} Pet Sitter${r.threads.length > 1 ? 's' : ''} contacté${r.threads.length > 1 ? 's' : ''}`}
-                  {best ? ` · dès ${formatMoney(best.priceCents, r.currency)}` : ''}
+                  {best ? ` · dès ${formatMoney(shown(best.priceCents), r.currency)}` : ''}
                 </Text>
               ) : null}
             </Card>

@@ -12,7 +12,8 @@ import { REQUEST_BADGE } from '@/features/booking/labels';
 import { agreedOffer } from '@/features/booking/negotiation';
 import { floorFor, quoteFor } from '@/features/booking/requestPricing';
 import { missionPawPoints } from '@/features/levels/levels';
-import { SERVICE_LABELS } from '@/features/pricing/pricing';
+import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
+import { commissionRateFor } from '@/features/pricing/sitterShare';
 import { CITIES, getCity } from '@/features/sitters/cities';
 import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
@@ -123,7 +124,17 @@ export default function RequestDetail() {
           <Text variant="callout" color="textMuted">
             La mission est verrouillée : aucun autre Pet Sitter ne peut plus l’accepter et les autres propositions ont été clôturées.
           </Text>
-          <PriceBreakdown q={q} />
+          {viewer === 'owner' ? (
+            <PriceBreakdown q={q} />
+          ) : (
+            // The Pet Sitter sees only what they will receive (commission already taken off).
+            <View style={styles.row} testID="sitter-payout">
+              <Text variant="bodyStrong" style={styles.flex}>
+                Vous recevrez
+              </Text>
+              <Text variant="number">{formatMoney(q.sitterPayoutCents, q.currency)}</Text>
+            </View>
+          )}
           <View style={styles.row}>
             <PawCoin size={18} />
             <Text variant="caption" color="textMuted" style={styles.flex}>
@@ -163,6 +174,7 @@ export default function RequestDetail() {
             sitter={sitter}
             viewer={viewer}
             floorCents={floor}
+            commissionRate={viewer === 'sitter' && mySitter ? commissionRateFor(mySitter.pawPoints) : undefined}
             demo={DEMO_MODE && viewer === 'owner' && sitter.id !== mySitter?.id}
             onAction={async (party, action) => {
               const res = await respondAny({ requestId: request.id, sitterId: t.sitterId, party, action, floorCents: floor });

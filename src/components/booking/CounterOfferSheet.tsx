@@ -12,10 +12,12 @@ type Props = {
   currentCents: number;
   offersLeft: number;
   title: string;
+  /** Pet Sitter: the amounts are what they receive (commission already taken off). */
+  netAmounts?: boolean;
   onSubmit: (priceCents: number) => string | undefined | Promise<string | undefined>; // returns an error message, if any
 };
 
-export function CounterOfferSheet({ visible, onClose, currency, floorCents, currentCents, offersLeft, title, onSubmit }: Props) {
+export function CounterOfferSheet({ visible, onClose, currency, floorCents, currentCents, offersLeft, title, netAmounts, onSubmit }: Props) {
   const [value, setValue] = useState('');
   const [serverError, setServerError] = useState<string>();
   const cents = value ? parseMoneyInput(value) : NaN;
@@ -41,7 +43,7 @@ export function CounterOfferSheet({ visible, onClose, currency, floorCents, curr
         placeholder={formatMoney(currentCents, currency)}
         suffix={currency === 'EUR' ? '€' : 'CHF'}
         error={localError ?? serverError}
-        helper={`Prix minimum : ${formatMoney(floorCents, currency)}`}
+        helper={netAmounts ? `Montant que vous recevrez · minimum ${formatMoney(floorCents, currency)}` : `Prix minimum : ${formatMoney(floorCents, currency)}`}
         autoFocus
         testID="counter-input"
       />

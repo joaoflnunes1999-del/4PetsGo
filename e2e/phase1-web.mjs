@@ -726,6 +726,40 @@ try {
     await id(`agenda-day-${inDays(10)}`).click(); // a tap frees a holiday
     await id('agenda-holidays-count').getByText('3').waitFor();
   });
+  await step('sitter view of a request: amounts with the commission already taken off', async () => {
+    // A request from an Owner, as the server sends it (CHF 120 offered; level 1 = 5 % commission → CHF 114).
+    await page.evaluate(({ start }) => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      const me = raw.state.mySitter.id;
+      const now = new Date();
+      const later = new Date(now.getTime() + 24 * 3600 * 1000).toISOString();
+      raw.state.requests = [
+        {
+          id: '4PG-NET001', ownerId: 'owner-x', petIds: ['pet-x'], service: 'boarding', startDate: start, days: 3, country: 'CH', currency: 'CHF',
+          createdAt: now.toISOString(), status: 'open', remote: true, floorCents: 6060, ownerName: 'Julie41',
+          petSummaries: [{ id: 'pet-x', name: 'Teddy', species: 'dog', breedId: 'labrador', weightKg: 28 }],
+          threads: [{ sitterId: me, status: 'negotiating', offers: [{ id: 'o1', by: 'owner', priceCents: 12000, createdAt: now.toISOString(), expiresAt: later, status: 'pending' }] }],
+        },
+      ];
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    }, { start: inDays(20) });
+    await page.goto(`${BASE}/request/4PG-NET001`);
+    const me = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter.id);
+    await id(`thread-price-${me}`).getByText('CHF 114.00').waitFor();
+    await id(`thread-net-${me}`).waitFor();
+    if (await page.getByText('CHF 120.00').count()) throw new Error('the sitter must not see the price paid by the Owner');
+    await id(`me-accept-${me}`).getByText('Accepter CHF 114.00').waitFor();
+    await shot('sitter-request-net');
+    // A counter-offer is typed as the amount received: CHF 133 for the sitter = CHF 140 paid by the Owner.
+    await id(`me-counter-${me}`).click();
+    await page.getByText(/Montant que vous recevrez · minimum CHF\s57\.57/).waitFor();
+    await page.waitForTimeout(700); // let the sheet finish sliding in
+    await id('counter-input').fill('133');
+    await id('counter-submit').click();
+    await id(`thread-price-${me}`).getByText('CHF 133.00').waitFor();
+    const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.requests[0].threads[0].offers.at(-1).priceCents);
+    if (stored !== 14000) throw new Error(`the Owner's price should be 14000, got ${stored}`);
+  });
 } finally {
   const relevant = errors.filter((e) => !/favicon|DevTools/.test(e));
   if (relevant.length) console.log('Console errors:\n' + relevant.join('\n'));

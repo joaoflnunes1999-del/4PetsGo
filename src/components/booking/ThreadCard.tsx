@@ -6,6 +6,7 @@ import { Badge, Button, Card, Icon, Text, Tappable } from '@/components/ui';
 import type { BookingRequest, NegotiationThread, OfferParty, OfferStatus, SitterProfile, ThreadStatus } from '@/domain/types';
 import { currentOffer, offersLeft, turnOf, type NegotiationAction } from '@/features/booking/negotiation';
 import { formatMoney } from '@/features/pricing/pricing';
+import { priceForNet, sitterNetCents } from '@/features/pricing/sitterShare';
 import { formatDateTime, formatTimeLeft } from '@/lib/dates';
 import { colors, radius, spacing } from '@/theme';
 
@@ -39,15 +40,20 @@ type Props = {
   onAction: (party: OfferParty, action: NegotiationAction) => string | undefined | Promise<string | undefined>;
   /** Phase 1 only: lets the tester answer on behalf of the demo sitter. */
   demo?: boolean;
+  /** Pet Sitter viewing: their commission rate. Every amount is then shown with the commission already taken off. */
+  commissionRate?: number;
 };
 
-export function ThreadCard({ request, thread, sitter, viewer, floorCents, onAction, demo }: Props) {
+export function ThreadCard({ request, thread, sitter, viewer, floorCents, onAction, demo, commissionRate }: Props) {
   const [counterFor, setCounterFor] = useState<OfferParty>();
   const [error, setError] = useState<string>();
   const [historyOpen, setHistoryOpen] = useState(false);
   const offer = currentOffer(thread);
   const turn = turnOf(thread);
   const cur = request.currency;
+  // The Pet Sitter only sees what they will receive; the Owner sees the price they pay (founder's decision, 02/12/2026).
+  const net = viewer === 'sitter' && commissionRate !== undefined;
+  const shown = (cents: number) => (net ? sitterNetCents(cents, commissionRate!) : cents);
   const label = (by: OfferParty) => (by === viewer ? 'Vous' : by === 'sitter' ? sitter.firstName : 'Le propriétaire');
   const [busy, setBusy] = useState(false);
   const run = async (party: OfferParty, action: NegotiationAction) => {
@@ -70,7 +76,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
         </View>
       ) : null}
       <Button
-        label={`Accepter ${formatMoney(offer!.priceCents, cur)}`}
+        label={`Accepter ${formatMoney(isDemo ? offer!.priceCents : shown(offer!.priceCents), cur)}`}
         icon="check"
         onPress={() => run(party, { type: 'accept' })}
         testID={`${isDemo ? 'demo' : 'me'}-accept-${sitter.id}`}
@@ -118,8 +124,13 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
       {offer ? (
         <View style={styles.price} testID={`thread-price-${sitter.id}`}>
           <Text variant="displayM" style={thread.status === 'agreed' ? styles.priceAgreed : null}>
-            {formatMoney(offer.priceCents, cur)}
+            {formatMoney(shown(offer.priceCents), cur)}
           </Text>
+          {net ? (
+            <Text variant="caption" color="success" testID={`thread-net-${sitter.id}`}>
+              Montant que vous recevrez
+            </Text>
+          ) : null}
           <Text variant="caption" color="textMuted">
             {thread.status === 'agreed' ? 'Prix convenu' : `Proposé par ${label(offer.by) === 'Vous' ? 'vous' : label(offer.by)}`}
             {offer.status === 'pending' ? ` · ${formatTimeLeft(offer.expiresAt)}` : ''}
@@ -147,7 +158,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
               <View style={styles.flex}>
                 <Text variant="callout">
                   <Text variant="bodyStrong">{label(o.by)}</Text>
-                  {i === 0 ? ' · demande initiale' : ' · contre-proposition'} · {formatMoney(o.priceCents, cur)}
+                  {i === 0 ? ' · demande initiale' : ' · contre-proposition'} · {formatMoney(shown(o.priceCents), cur)}
                 </Text>
                 <Text variant="caption" color="textMuted">
                   {formatDateTime(o.createdAt)} · {o.status === 'pending' ? formatTimeLeft(o.expiresAt) : OFFER_STATUS[o.status]}
@@ -166,7 +177,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
       {turn === viewer && offer ? actionsFor(viewer, false) : null}
       {turn && turn !== viewer && offer ? (
         <Text variant="caption" color="textMuted">
-          En attente de la réponse de {turn === 'sitter' ? sitter.firstName : 'du propriétaire'} · {formatTimeLeft(offer.expiresAt)}
+          {turn === 'sitter' ? `En attente de la réponse de ${sitter.firstName} · ${formatTimeLeft(offer.expiresAt)}` : `En attente de la réponse du propriétaire · ${formatTimeLeft(offer.expiresAt)}`}
         </Text>
       ) : null}
       {demo && turn && turn !== viewer && offer ? actionsFor(turn, true) : null}
@@ -181,11 +192,18 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
           visible={!!counterFor}
           onClose={() => setCounterFor(undefined)}
           currency={cur}
-          floorCents={floorCents}
-          currentCents={offer.priceCents}
+          // The Pet Sitter types the amount they want to receive; it becomes the Owner's price (never under the minimum).
+          floorCents={net && counterFor === viewer ? shown(floorCents) : floorCents}
+          currentCents={net && counterFor === viewer ? shown(offer.priceCents) : offer.priceCents}
+          netAmounts={net && counterFor === viewer}
           offersLeft={offersLeft(thread, counterFor)}
           title={counterFor === viewer ? 'Votre contre-proposition' : `Contre-proposition de ${sitter.firstName}`}
-          onSubmit={(priceCents) => run(counterFor, { type: 'counter', priceCents })}
+          onSubmit={(cents) =>
+            run(counterFor, {
+              type: 'counter',
+              priceCents: net && counterFor === viewer ? Math.max(priceForNet(cents, commissionRate!), floorCents) : cents,
+            })
+          }
         />
       ) : null}
     </Card>
