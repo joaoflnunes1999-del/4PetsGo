@@ -6,11 +6,14 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ServiceNotice } from '@/components/system/ServiceNotice';
 import { UpdateBanner } from '@/components/system/UpdateBanner';
+import { applyLanguageFromUrl } from '@/lib/urlLanguage';
 import { startAccountSync } from '@/store/accountSync';
 import { useHydrated } from '@/store/useAppStore';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+// Opened from the website in another language ("?lang=de"): that language from the first screen.
+applyLanguageFromUrl();
 
 /** Any screen that fails to render shows the calm "momentarily unavailable" card, with "Réessayer". */
 export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<void> }) {

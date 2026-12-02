@@ -16,6 +16,16 @@ export const languageFromCode = (code?: string | null): Language => {
   return SUPPORTED.includes(c) ? c : 'fr';
 };
 
+/**
+ * The language asked for by a link ("?lang=de" from 4petsgo.com in German), or undefined: the web app then opens
+ * in the website's language (founder's request, 02/12/2026). Unknown codes are ignored.
+ */
+export function languageFromQuery(search: string): Language | undefined {
+  const raw = new URLSearchParams(search).get('lang');
+  const c = (raw ?? '').toLowerCase().slice(0, 2) as Language;
+  return raw && SUPPORTED.includes(c) ? c : undefined;
+}
+
 type Pattern = { re: RegExp; out: string; literal: number };
 type Compiled = { exact: Map<string, string>; patterns: Pattern[]; cache: Map<string, string> };
 

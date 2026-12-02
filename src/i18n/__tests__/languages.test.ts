@@ -3,7 +3,7 @@ import { EN } from '../en';
 import { ES } from '../es';
 import { NL } from '../nl';
 import { PT } from '../pt';
-import { convertDates, languageFromCode, translate } from '../translate';
+import { convertDates, languageFromCode, languageFromQuery, translate } from '../translate';
 
 const ALL = { pt: PT, en: EN, es: ES, de: DE, nl: NL };
 
@@ -55,5 +55,11 @@ describe('dates and device language', () => {
     expect(languageFromCode('en-GB')).toBe('en');
     expect(languageFromCode('it')).toBe('fr');
     expect(languageFromCode(undefined)).toBe('fr');
+  });
+  it('reads the language a website link asks for', () => {
+    expect(languageFromQuery('?lang=de')).toBe('de');
+    expect(languageFromQuery('?signin=1&lang=NL')).toBe('nl');
+    expect(languageFromQuery('?lang=it')).toBeUndefined();
+    expect(languageFromQuery('?signin=1')).toBeUndefined();
   });
 });
