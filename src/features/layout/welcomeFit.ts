@@ -6,7 +6,7 @@
 export const CENTRE_SHARE = 0.36; // the cat's share of the row width (components/intro/HappyPets)
 export const CENTRE_MAX = 136; // largest cat bubble, in points
 export const ROW_HEIGHT = 1.4; // row height in cat sizes (the "Coucou !" bubble on top included)
-export const MIN_CENTRE = 72; // below this the bubbles are not shown
+export const MIN_CENTRE = 52; // below this the bubbles are not shown (only on very small windows)
 export const HEADROOM = 40; // above the row: the little hearts rise there (never onto the tagline)
 
 export function happyPetsWidth(input: {

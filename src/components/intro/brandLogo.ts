@@ -14,8 +14,12 @@ export const INTRO_LOGO_WIDTH = 92;
 /** Logo width on the entry screen (shared with the showcase hand-off so both ends match exactly). */
 export function welcomeLogoWidth(width: number, height: number, insetTop: number): number {
   const w = Math.min(width, layout.maxContentWidth + 40);
-  // On short screens the logo shrinks so the accent strokes never touch the top edge.
-  return Math.min(w * 0.5, (height - insetTop) * 0.26);
+  // On short screens the logo shrinks, so the accent strokes never touch the top edge and the happy pets always
+  // keep room under the tagline (founder's request, 02/12/2026: the bubbles must stay, the tagline must be readable):
+  // 26 % of the height from 820 pt, down to 18 % at 600 pt and below.
+  const h = height - insetTop;
+  const share = 0.18 + 0.08 * Math.min(1, Math.max(0, (h - 600) / 220));
+  return Math.min(w * 0.5, h * share);
 }
 
 /** Duration of the showcase → entry hand-off (logo to the centre, then to its place). */

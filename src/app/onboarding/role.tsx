@@ -2,7 +2,6 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { HappyPets } from '@/components/intro/HappyPets';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { Icon, Tappable, Text } from '@/components/ui';
 import { colors, radius, shadow, spacing } from '@/theme';
@@ -39,11 +38,10 @@ function RoleCard({ photos, badge, title, body, onPress, testID, compact }: { ph
 
 /** "Créer un compte": choose how you will use 4PetsGo, in the design of the entry screen (01/12/2026). */
 export default function RoleScreen() {
-  // Both choices must be visible without scrolling (founder's request, 02/12/2026), also in a phone browser with
-  // its toolbars (about 660 pt tall): on short screens the pet bubbles get smaller and the cards tighter.
+  // Both choices must be visible without scrolling (founder's requests of 02/12/2026): no pet bubbles on this page,
+  // and on very short screens (phone browser with its toolbars) the cards get tighter.
   const { height } = useWindowDimensions();
-  const compact = height < 760;
-  const tiny = height < 690;
+  const compact = height < 640;
   return (
     <OnboardingShell
       riseIn
@@ -52,7 +50,6 @@ export default function RoleScreen() {
       title="Comment allez-vous utiliser 4PetsGo ?"
       subtitle="Vous pourrez proposer vos services plus tard depuis le même compte."
       // Same bubbles as the entry screen (beagle, waving cat, Australian shepherd): the page continues it.
-      hero={(enter) => <HappyPets width={tiny ? 200 : compact ? 260 : 340} enter={enter} />}
       footer={
         <Tappable accessibilityRole="button" onPress={() => router.replace('/welcome?signin=1')} style={styles.signIn} testID="role-sign-in">
           <Text variant="callout" color="textMuted">
