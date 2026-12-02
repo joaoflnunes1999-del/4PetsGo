@@ -55,7 +55,7 @@ html, body { overflow-x: clip; }
 .btn-google { color: #1f1f1f; background: #fff; border: 1px solid #dadce0; box-shadow: 0 6px 16px rgba(18, 48, 31, 0.12); }
 .btn-google .g { width: 20px; height: 20px; }
 .hero-auth { margin-top: 12px; }
-.nav-mobile { display: none; font-weight: 650; color: var(--forest-deep); text-decoration: none; padding: 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); }
+.nav-mobile { display: none; white-space: nowrap; font-size: 15px; font-weight: 650; color: var(--forest-deep); text-decoration: none; padding: 8px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.85); }
 .store { display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px; border-radius: 14px; background: #0c0c0c; color: #fff; text-decoration: none; }
 .store svg { width: 24px; height: 24px; }
 .store small { display: block; font-size: 11px; opacity: 0.8; line-height: 1.1; }
@@ -113,13 +113,27 @@ html, body { overflow-x: clip; }
 @keyframes paw { 0% { opacity: 0; transform: rotate(45deg) scale(0.6); } 3% { opacity: 0.95; transform: rotate(45deg) scale(1); } 22% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes hop { 0%, 78%, 100% { transform: translateY(0) scale(1, 1); } 81% { transform: translateY(0) scale(1.05, 0.93); } 85% { transform: translateY(-14px) scale(0.98, 1.03); } 89% { transform: translateY(0) scale(1.06, 0.93); } 92% { transform: rotate(-2deg); } 95% { transform: rotate(2deg); } }
 
-/* ---------- Phone frame ---------- */
-.phone { position: relative; width: min(300px, 72vw); border-radius: 48px; padding: 10px; background: linear-gradient(145deg, #34393a, #0d0f0e 60%); box-shadow: 0 40px 80px rgba(18, 48, 31, 0.32), inset 0 0 0 2px rgba(255, 255, 255, 0.1), inset 0 0 0 5px #111; z-index: 2; }
-/* The screen has the exact proportions of an iPhone (390 × 844 pt), so the app screenshots are never cropped or stretched. */
-.phone .screen { width: 100%; aspect-ratio: 390 / 844; border-radius: 38px; overflow: hidden; background: #fff; position: relative; }
+/* ---------- Phone frame: iPhone 18 Pro (founder's request, 02/12/2026) ----------
+   6.3" screen of 402 × 874 pt with 55 pt corners, thin black border, metal band with its buttons (Action, volume,
+   side button, Camera Control) and the smaller Dynamic Island of the 18 Pro (about 15 mm wide instead of 20 mm on
+   the 17 Pro). Every size is a share of the phone width, so the frame keeps its proportions at any size. */
+.phone { --w: min(300px, 72vw); --band: calc(var(--w) * 0.011); --bezel: calc(var(--w) * 0.026); position: relative; width: var(--w); padding: var(--band); border-radius: calc(var(--w) * 0.168); background: linear-gradient(135deg, #e3e6e3 0%, #858b87 16%, #d2d6d2 32%, #646966 50%, #c3c7c3 68%, #737874 84%, #e6e8e6 100%); box-shadow: 0 40px 80px rgba(18, 48, 31, 0.3), 0 8px 18px rgba(18, 48, 31, 0.16), inset 0 0 0 1px rgba(255, 255, 255, 0.4); z-index: 2; }
+/* Buttons: Action, volume up and down on the left; side button and Camera Control on the right. */
+.phone::after { content: ""; position: absolute; top: 0; bottom: 0; left: calc(var(--band) * -1.5); right: calc(var(--band) * -1.5); z-index: -1; pointer-events: none;
+  --metal: linear-gradient(90deg, #6d726e, #d7dbd7 45%, #8a8f8b);
+  background:
+    var(--metal) left 0 top 17.5% / calc(var(--band) * 2) 5% no-repeat,
+    var(--metal) left 0 top 25.5% / calc(var(--band) * 2) 9% no-repeat,
+    var(--metal) left 0 top 36.5% / calc(var(--band) * 2) 9% no-repeat,
+    var(--metal) right 0 top 27% / calc(var(--band) * 2) 14% no-repeat,
+    linear-gradient(90deg, #5a5f5b, #a9aea9 50%, #5a5f5b) right 0 top 63% / calc(var(--band) * 2) 7.5% no-repeat; }
+/* The screen keeps the 18 Pro proportions; the app screenshots (390 × 844) fill it without visible cropping. */
+.phone .screen { box-sizing: border-box; width: 100%; aspect-ratio: 402 / 874; border: var(--bezel) solid #050606; border-radius: calc(var(--w) * 0.157); overflow: hidden; background: #fff; position: relative; }
 .phone .screen > img { width: 100%; height: 100%; object-fit: cover; }
-/* Dynamic Island, in the middle of the status bar (as on iPhone 15). */
-.phone .screen::after { content: ""; position: absolute; top: 2.1%; left: 50%; transform: translateX(-50%); width: 31%; height: 4.2%; border-radius: 999px; background: #050605; z-index: 3; }
+/* Dynamic Island of the iPhone 18 Pro: about 23 % of the screen width, 37 pt high, 11 pt from the top. */
+.phone .screen::after { content: ""; position: absolute; top: 2.75cqw; left: 50%; transform: translateX(-50%); width: 23.5cqw; height: 9.2cqw; border-radius: 999px; background: #030404; box-shadow: inset 0 0 0 0.4cqw #0b0d0c; z-index: 3; }
+/* Home indicator at the bottom of the screen. */
+.phone .screen::before { content: ""; position: absolute; bottom: 2.1cqw; left: 50%; transform: translateX(-50%); width: 34cqw; height: 1.25cqw; border-radius: 999px; background: rgba(17, 17, 17, 0.88); z-index: 5; pointer-events: none; }
 .phone.tilt-left, .phone.tilt-right { transform: none; }
 
 /* Happy pets bubbles around the hero phone */
