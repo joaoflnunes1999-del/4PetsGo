@@ -49,7 +49,7 @@ export default function RoleScreen() {
       // Same bubbles as the entry screen (beagle, waving cat, Australian shepherd): the page continues it.
       hero={(enter) => <HappyPets width={340} enter={enter} />}
       footer={
-        <Tappable accessibilityRole="button" onPress={() => router.replace('/welcome')} style={styles.signIn} testID="role-sign-in">
+        <Tappable accessibilityRole="button" onPress={() => router.replace('/welcome?signin=1')} style={styles.signIn} testID="role-sign-in">
           <Text variant="callout" color="textMuted">
             Déjà un compte ?
           </Text>

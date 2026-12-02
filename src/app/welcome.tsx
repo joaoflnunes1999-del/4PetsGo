@@ -70,6 +70,16 @@ export default function Welcome() {
   const [arcAreaHeight, setArcAreaHeight] = useState(0);
   // "J'ai confirmé mon adresse" opens the entry screen straight on the e-mail + password sign-in.
   const s = useSignIn(params.signin === '1' ? 'email' : 'choices');
+  // "Se connecter" from anywhere (website, role choice, callback) opens the e-mail and password form, even when this
+  // page was already open with the other choices.
+  const openedEmail = useRef(false);
+  const goTo = s.go;
+  useEffect(() => {
+    // Once per visit: "Autres options" must still lead back to the other choices.
+    if (params.signin !== '1' || openedEmail.current) return;
+    openedEmail.current = true;
+    goTo('email');
+  }, [params.signin, goTo]);
   const providers = useAuthProviders();
   const showGoogle = !isSupabaseConfigured || providers.google;
   // Already signed in (Google or Apple), e.g. back on this page after a reload: the account is loaded, then the
