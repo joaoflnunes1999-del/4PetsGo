@@ -95,38 +95,40 @@
   );
   targets.forEach(function (el) { io.observe(el); });
 
-  // Plane of the pain section: a smooth take-off along a cubic Bézier, heading follows the tangent,
-  // eased speed, gentle bank and scale, then it fades into the hero circle. Paused off-screen and with reduced motion.
+  // Plane of the pain section, seen from below as it passes right over you (founder's request, 03/12/2026).
+  // A real overhead pass: the plane flies a straight line at constant speed; s is its distance along the track
+  // (altitude 1). Seen from the ground its angle from the zenith is atan(s): far away it barely moves, overhead it
+  // sweeps across, then it slows again as it recedes. Its apparent size goes as 1 / distance, and seen at a slant it
+  // looks shorter along its length (foreshortening). Haze fades it at both ends. Paused off-screen and with reduced motion.
   var flight = document.querySelector('.flight');
   var plane = flight && flight.querySelector('.plane');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (plane && !reduce && 'requestAnimationFrame' in window) {
-    var P = [[0.02, 0.6], [0.24, 0.56], [0.4, 0.14], [0.7, -0.06]];
-    var FLY = 8200, REST = 1800, visible = false, start = null, raf = 0;
-    var bez = function (t, i) {
-      var u = 1 - t;
-      return u * u * u * P[0][i] + 3 * u * u * t * P[1][i] + 3 * u * t * t * P[2][i] + t * t * t * P[3][i];
-    };
-    var dbez = function (t, i) {
-      var u = 1 - t;
-      return 3 * u * u * (P[1][i] - P[0][i]) + 6 * u * t * (P[2][i] - P[1][i]) + 3 * t * t * (P[3][i] - P[2][i]);
-    };
-    // Take-off: it rolls slowly, accelerates hard, then climbs at a steady speed.
-    var ease = function (t) { return t < 0.55 ? 1.45 * t * t : Math.min(1, 0.44 + (t - 0.55) * 1.24); };
+    var FLY = 9000, REST = 2600, RANGE = 5, visible = false, start = null, raf = 0;
+    var A = [0.06, 1.08], B = [0.97, -0.12]; // from behind your head (bottom left) to the horizon ahead (top right)
+    var maxAngle = Math.atan(RANGE);
     var smooth = function (a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
     var frame = function (now) {
       if (start === null) start = now;
       var e = (now - start) % (FLY + REST);
-      var w = flight.clientWidth, h = flight.clientHeight, pw = plane.clientWidth;
       if (e < FLY) {
-        var t = ease(e / FLY);
-        var x = bez(t, 0) * w, y = bez(t, 1) * h;
-        var angle = Math.atan2(dbez(t, 1) * h, dbez(t, 0) * w) * 180 / Math.PI + 90;
-        var scale = 0.78 + 0.32 * Math.sin(Math.PI * Math.min(1, t * 1.25)) - 0.35 * smooth(0.7, 1, t);
-        var bank = Math.sin(t * Math.PI * 2) * 6;
-        plane.style.opacity = String(0.9 * smooth(0, 0.07, t) * (1 - smooth(0.7, 0.97, t)));
+        // The sky is the top of the section (title and dog), about one screen high: on a phone the section is much
+        // taller and the moment right overhead must happen where the visitor is looking.
+        var w = flight.clientWidth, h = Math.min(flight.clientHeight, Math.max(560, window.innerHeight * 1.05)), pw = plane.clientWidth;
+        var t = e / FLY;
+        var s = (t * 2 - 1) * RANGE; // constant speed along the track
+        var dist = Math.sqrt(1 + s * s);
+        var angle = Math.atan(s); // from the zenith
+        var u = 0.5 + angle / (2 * maxAngle); // where it is on the sky, 0 → 1
+        var x = (A[0] + (B[0] - A[0]) * u) * w;
+        var y = (A[1] + (B[1] - A[1]) * u) * h;
+        var heading = Math.atan2((B[1] - A[1]) * h, (B[0] - A[0]) * w) * 180 / Math.PI + 90;
+        var size = 1 / dist; // 1 right overhead
+        var along = size * (0.3 + 0.7 * Math.cos(angle)); // shorter when seen at a slant
+        var haze = smooth(0, 0.16, t) * (1 - smooth(0.78, 1, t));
+        plane.style.opacity = String((0.94 * haze * (0.45 + 0.55 * size)).toFixed(3));
         plane.style.transform = 'translate3d(' + (x - pw / 2).toFixed(1) + 'px,' + (y - pw / 2).toFixed(1) + 'px,0) rotate(' +
-          (angle + bank).toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
+          heading.toFixed(2) + 'deg) scale(' + size.toFixed(3) + ',' + along.toFixed(3) + ')';
       } else {
         plane.style.opacity = '0';
       }
