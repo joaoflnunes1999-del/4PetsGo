@@ -2,7 +2,8 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { AgendaProButton } from '@/components/calendar/AgendaPro';
+import { AgendaProButton, AgendaProPanel } from '@/components/calendar/AgendaPro';
+import { ProBadge } from '@/components/pro/ProBadge';
 import { MissionDayCard } from '@/components/calendar/MissionDayCard';
 import { MonthCalendar, type DayMark } from '@/components/calendar/MonthCalendar';
 import { Button, Card, Icon, Screen, Sheet, Tappable, Text } from '@/components/ui';
@@ -37,6 +38,8 @@ export default function AgendaScreen() {
   // A mission day touched: its missions in a sheet (on the web, hovering already shows them).
   const [missionDay, setMissionDay] = useState<DayIso>();
   const [info, setInfo] = useState(false);
+  // Pro (founder's request, 03/12/2026): the agenda has two tabs, the calendar and the Pro settings.
+  const [view, setView] = useState<'calendar' | 'settings'>('calendar');
   // A holiday tapped outside « Bloquer mes vacances »: a sheet to free it.
   const [holidayDay, setHolidayDay] = useState<DayIso>();
   const columns = Math.min(2, gridColumns(useBreakpoint()));
@@ -143,6 +146,34 @@ export default function AgendaScreen() {
           </View>
         ) : undefined
       }>
+      {pro ? (
+        <View style={styles.tabs} accessibilityRole="tablist">
+          {(['calendar', 'settings'] as const).map((v) => (
+            <Tappable
+              key={v}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: view === v }}
+              onPress={() => {
+                setView(v);
+                setPeriodMode(false);
+                setPeriod(undefined);
+              }}
+              style={[styles.tab, view === v ? styles.tabOn : null]}
+              testID={`agenda-tab-${v}`}>
+              <Icon name={v === 'calendar' ? 'calendar' : 'sliders'} size={16} color={view === v ? 'primary' : 'text'} />
+              <Text variant="bodyStrong" color={view === v ? 'primary' : 'text'}>
+                {v === 'calendar' ? 'Calendrier' : 'Réglages'}
+              </Text>
+              {v === 'settings' ? <ProBadge /> : null}
+            </Tappable>
+          ))}
+        </View>
+      ) : null}
+
+      {pro && view === 'settings' ? (
+        <AgendaProPanel sitter={mySitter} peaks={peakDays(levels)} demandError={demand?.error} />
+      ) : (
+        <>
       <Card style={styles.summary}>
         {/* Icons and counts only; the explanation is behind « i » (founder's request, 03/12/2026). */}
         <View style={styles.legendRow}>
@@ -172,7 +203,8 @@ export default function AgendaScreen() {
         ) : null}
       </Card>
 
-      {pro || Platform.OS === 'web' || !live ? <AgendaProButton sitter={mySitter} pro={pro} peaks={peakDays(levels)} demandError={demand?.error} /> : null}
+      {/* Free Pet Sitter: what the agenda Pro adds (once Pro, the « Réglages » tab replaces this button). */}
+      {!pro && (Platform.OS === 'web' || !live) ? <AgendaProButton sitter={mySitter} /> : null}
 
       <View style={[styles.months, columns > 1 ? styles.monthsGrid : null]}>
         {months.map((m) => (
@@ -200,6 +232,8 @@ export default function AgendaScreen() {
           testID="agenda-clear"
         />
       ) : null}
+        </>
+      )}
       <Sheet visible={info} onClose={() => setInfo(false)} title="Agenda">
         <View style={styles.infoSheet}>
           <View style={styles.legendRow}>
@@ -273,6 +307,9 @@ const styles = StyleSheet.create({
   count: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginRight: spacing.lg },
   info: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandSurface },
   infoSheet: { gap: spacing.md },
+  tabs: { flexDirection: 'row', gap: spacing.sm },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted, borderWidth: 1.5, borderColor: 'transparent' },
+  tabOn: { backgroundColor: colors.brandSurface, borderColor: colors.action },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   swatch: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   swatchMission: { backgroundColor: colors.brandSurface },

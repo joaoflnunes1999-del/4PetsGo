@@ -20,6 +20,7 @@ import {
 } from '@/features/stats/sitterStats';
 import type { Currency } from '@/domain/types';
 import { isProActive } from '@/features/pro/pro';
+import { ProBadge } from '@/components/pro/ProBadge';
 import { fetchSitterStats } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
@@ -213,7 +214,12 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
     <View style={styles.stack}>
       {tips.length ? (
         <Card style={styles.card} testID="stats-tips">
-          <Text variant="title">Pour recevoir plus de demandes</Text>
+          <View style={styles.stepHead}>
+            <Text variant="title" style={styles.flex}>
+              Pour recevoir plus de demandes
+            </Text>
+            <ProBadge />
+          </View>
           {tips.map((t) => (
             <View key={t.id} style={styles.tip} testID={`stats-tip-${t.id}`}>
               <View style={styles.tipIcon}>
@@ -267,6 +273,7 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
             <Text variant="title" style={styles.flex}>
               Demande dans votre zone
             </Text>
+            <ProBadge />
             <Text variant="title" raw>
               {String(stats.areaRequests)}
             </Text>
@@ -277,6 +284,12 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
         </Card>
       ) : null}
 
+      <View style={styles.stepHead}>
+        <Text variant="title" style={styles.flex}>
+          Vos réponses
+        </Text>
+        <ProBadge />
+      </View>
       <View style={styles.tiles}>
         <Tile icon="corner-up-left" label="Taux de réponse" value={answerRate === undefined ? '—' : `${answerRate} %`} testID="stats-answer-rate" />
         <Tile icon="clock" label="Temps de réponse" value={stats.medianAnswerMinutes === null ? '—' : formatDuration(stats.medianAnswerMinutes)} testID="stats-answer-time" />
@@ -285,7 +298,12 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
 
       {stats.prices.length ? (
         <Card style={styles.card} testID="stats-prices">
-          <Text variant="title">Votre prix et votre zone</Text>
+          <View style={styles.stepHead}>
+            <Text variant="title" style={styles.flex}>
+              Votre prix et votre zone
+            </Text>
+            <ProBadge />
+          </View>
           <Text variant="caption" color="textMuted">
             Par jour et par animal, missions des 6 derniers mois, dans un rayon de 25 km.
           </Text>
@@ -322,7 +340,12 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
       ) : null}
 
       <Card style={styles.card} testID="stats-quality">
-        <Text variant="title">Avis et fidélité</Text>
+        <View style={styles.stepHead}>
+          <Text variant="title" style={styles.flex}>
+            Avis et fidélité
+          </Text>
+          <ProBadge />
+        </View>
         {stats.ratings.count ? (
           (['care', 'communication', 'punctuality', 'overall'] as const).map((k) =>
             stats.ratings[k] !== null ? (
@@ -367,6 +390,7 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
           <Text variant="title" style={styles.flex}>
             Revenus
           </Text>
+          <ProBadge />
           <Text variant="title" raw>
             {formatMoney(earned, currency)}
           </Text>

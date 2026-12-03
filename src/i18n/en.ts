@@ -1187,4 +1187,8 @@ export const EN: Dictionary = {
   "Ce que Pro ne change pas": "What Pro doesn’t change",
   "Vos Paw Points et votre niveau se gagnent uniquement par vos missions : Pro ne les achète pas et ne les augmente pas.": "Your Paw Points and level are earned only through your missions: Pro neither buys nor increases them.",
   "Statistiques avancées · inclus dans votre 4PetsGo Pro": "Advanced statistics · included in your 4PetsGo Pro",
+  "Calendrier": "Calendar",
+  "Missions par jour": "Missions per day",
+  "Réglages enregistrés.": "Settings saved.",
+  "Vos réponses": "Your responses",
 };

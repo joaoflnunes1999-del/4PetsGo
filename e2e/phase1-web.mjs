@@ -841,24 +841,20 @@ try {
     await page.goBack();
     // Agenda Pro: settings and the demand of the area (demo numbers without a Supabase project).
     await page.getByRole('tab', { name: /Agenda/ }).click();
-    // One gold « Agenda Pro » button; the details only show once it is pressed.
-    if (await id('agenda-pro').count()) throw new Error('agenda Pro details must stay behind the button');
+    // Pro subscribed: no « Agenda Pro » button any more, a « Réglages » tab with the Pro seal (founder's request, 03/12/2026).
+    if (await id('agenda-pro-button').count()) throw new Error('the Agenda Pro button must go once Pro is subscribed');
     await page.locator('[data-testid^="agenda-day-heat-"]').first().waitFor(); // the demand map
-    await id('agenda-pro-button').click();
-    await id('agenda-pro').getByText('Repos : aucun jour').waitFor();
-    await id('agenda-pro-settings').click();
+    await id('agenda-tab-settings').click();
+    await id('agenda-pro').getByText('La demande de votre zone').waitFor();
     await id('agenda-off-7').click();
     await id('agenda-notice-2').click();
     await id('agenda-pro-save').click();
-    await page.waitForTimeout(500);
-    await id('agenda-pro-button').click();
-    await id('agenda-pro').getByText('Repos : Dimanche').waitFor();
-    await id('agenda-pro').getByText('Préavis minimum : 2 jours').waitFor();
+    await id('agenda-pro-saved').waitFor();
     const rules = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter.agendaRules);
     if (rules.weeklyOffDays.join() !== '7' || rules.minNoticeDays !== 2) throw new Error('agenda rules not saved: ' + JSON.stringify(rules));
     await page.waitForTimeout(700);
     await shot('agenda-pro');
-    await page.mouse.click(195, 60); // the backdrop closes the sheet
+    await id('agenda-tab-calendar').click();
     await page.waitForTimeout(500);
     await page.mouse.move(195, 400);
     await page.mouse.wheel(0, 560);

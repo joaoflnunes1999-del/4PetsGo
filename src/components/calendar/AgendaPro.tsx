@@ -3,10 +3,10 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Chip, Icon, Sheet, Stepper, Tappable, Text } from '@/components/ui';
+import { ProBadge } from '@/components/pro/ProBadge';
+import { Button, Card, Chip, Icon, Sheet, Stepper, Tappable, Text } from '@/components/ui';
 import type { AgendaRules, SitterProfile } from '@/domain/types';
 import { AGENDA_LIMITS, DEFAULT_AGENDA_RULES } from '@/features/sitters/capacity';
-import { useT } from '@/i18n';
 import { formatDay } from '@/lib/dates';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, gradients, radius, shadow, spacing } from '@/theme';
@@ -23,9 +23,8 @@ const noticeLabel = (n: number) => (n === 0 ? 'Aucun' : n === 7 ? '1 semaine' : 
  * show once it is pressed (founder's request, 03/12/2026). Pro: their settings (several visits and walks a day,
  * weekly days off, a pause between stays, a minimum notice) and the demand of the area. Free: what Pro adds.
  */
-export function AgendaProButton({ sitter, pro, peaks, demandError }: { sitter: SitterProfile; pro: boolean; peaks: string[]; demandError?: string }) {
+export function AgendaProButton({ sitter: _sitter }: { sitter: SitterProfile }) {
   const [open, setOpen] = useState(false);
-  const [settings, setSettings] = useState(false);
   return (
     <>
       {/* Same look as the Profile's Pro card (founder's request, 03/12/2026): forest gradient, gold seal and pill. */}
@@ -46,84 +45,72 @@ export function AgendaProButton({ sitter, pro, peaks, demandError }: { sitter: S
             </View>
           </View>
           <Text variant="caption" color="creamSoft">
-            {pro ? 'Vos réglages et la demande de votre zone.' : 'Plus de missions par jour, vos jours de repos et la demande de votre zone.'}
+            Plus de missions par jour, vos jours de repos et la demande de votre zone.
           </Text>
         </View>
-        {!pro ? <Icon name="lock" size={16} color="cream" /> : null}
+        <Icon name="lock" size={16} color="cream" />
         <Icon name="chevron-right" size={20} color="cream" />
       </Tappable>
       <Sheet visible={open} onClose={() => setOpen(false)} title="Agenda Pro">
-        {pro ? (
-          <AgendaProDetails
-            sitter={sitter}
-            peaks={peaks}
-            demandError={demandError}
-            onSettings={() => {
-              setOpen(false);
-              setSettings(true);
-            }}
-          />
-        ) : (
-          <AgendaProLocked onDiscover={() => setOpen(false)} />
-        )}
+        <AgendaProLocked onDiscover={() => setOpen(false)} />
       </Sheet>
-      {pro ? <AgendaRulesSheet visible={settings} onClose={() => setSettings(false)} sitter={sitter} /> : null}
     </>
   );
 }
 
-function AgendaProDetails({ sitter, peaks, demandError, onSettings }: { sitter: SitterProfile; peaks: string[]; demandError?: string; onSettings: () => void }) {
-  // Values put inside a sentence are translated first (the sentence itself is translated at display).
-  const t = useT();
-  const r = { ...DEFAULT_AGENDA_RULES, ...sitter.agendaRules };
-  const offers = (x: string) => sitter.services.some((v) => v.type === x);
-  const lines = [
-    offers('homeVisits') ? `Visites par jour : ${r.maxVisitsPerDay}` : null,
-    offers('dogWalking') ? `Promenades par jour : ${r.maxWalksPerDay}` : null,
-    r.weeklyOffDays.length ? `Repos : ${[...r.weeklyOffDays].sort().map((d) => t(WEEKDAYS[d - 1])).join(', ')}` : 'Repos : aucun jour',
-    offers('boarding') ? `Pause entre deux gardes : ${t(gapLabel(r.boardingGapDays))}` : null,
-    `Préavis minimum : ${t(noticeLabel(r.minNoticeDays))}`,
-  ].filter((x): x is string => !!x);
+/**
+ * Pro subscribed (founder's request, 03/12/2026): the « Réglages » tab of the agenda. Every setting carries the
+ * green Pro seal; the demand of the area is explained above them.
+ */
+export function AgendaProPanel({ sitter, peaks, demandError }: { sitter: SitterProfile; peaks: string[]; demandError?: string }) {
   return (
-    <View style={styles.sheet} testID="agenda-pro">
-      {lines.map((l) => (
-        <Text key={l} variant="callout">
-          {l}
-        </Text>
-      ))}
-      <View style={styles.legend}>
-        <View style={[styles.heat, styles.heatHigh]} />
-        <Text variant="caption" color="textMuted" style={styles.flex}>
-          Trait orange sous un jour : demande dans votre zone (plus il est vif, plus elle est forte).
-        </Text>
-      </View>
-      {demandError ? (
-        <Text variant="caption" color="danger">
-          {demandError}
-        </Text>
-      ) : peaks.length ? (
-        <Text variant="callout" testID="agenda-peaks">
-          {`Forte demande : ${peaks.map(formatDay).join(', ')}`}
-        </Text>
-      ) : (
-        <Text variant="caption" color="textMuted">
-          Pas encore de pic de demande dans votre zone.
-        </Text>
-      )}
-      <Button label="Régler mon agenda" icon="sliders" onPress={onSettings} testID="agenda-pro-settings" />
+    <View style={styles.panel} testID="agenda-pro">
+      <Card style={styles.sheet}>
+        <View style={styles.row}>
+          <Icon name="map-pin" size={18} color="primary" />
+          <Text variant="title" style={styles.flex}>
+            La demande de votre zone
+          </Text>
+          <ProBadge />
+        </View>
+        <View style={styles.legend}>
+          <View style={[styles.heat, styles.heatHigh]} />
+          <Text variant="caption" color="textMuted" style={styles.flex}>
+            Trait orange sous un jour : demande dans votre zone (plus il est vif, plus elle est forte).
+          </Text>
+        </View>
+        {demandError ? (
+          <Text variant="caption" color="danger">
+            {demandError}
+          </Text>
+        ) : peaks.length ? (
+          <Text variant="callout" testID="agenda-peaks">
+            {`Forte demande : ${peaks.map(formatDay).join(', ')}`}
+          </Text>
+        ) : (
+          <Text variant="caption" color="textMuted">
+            Pas encore de pic de demande dans votre zone.
+          </Text>
+        )}
+      </Card>
+      <AgendaRulesForm sitter={sitter} />
     </View>
   );
 }
 
-function AgendaRulesSheet({ visible, onClose, sitter }: { visible: boolean; onClose: () => void; sitter: SitterProfile }) {
+function AgendaRulesForm({ sitter }: { sitter: SitterProfile }) {
   const [draft, setDraft] = useState<AgendaRules>({ ...DEFAULT_AGENDA_RULES, ...sitter.agendaRules });
-  const set = (patch: Partial<AgendaRules>) => setDraft((d) => ({ ...d, ...patch }));
+  const [saved, setSaved] = useState(false);
+  const set = (patch: Partial<AgendaRules>) => {
+    setSaved(false);
+    setDraft((d) => ({ ...d, ...patch }));
+  };
   const offers = (t: string) => sitter.services.some((x) => x.type === t);
   const toggleDay = (d: number) =>
     set({ weeklyOffDays: draft.weeklyOffDays.includes(d) ? draft.weeklyOffDays.filter((x) => x !== d) : draft.weeklyOffDays.length < 6 ? [...draft.weeklyOffDays, d] : draft.weeklyOffDays });
   return (
-    <Sheet visible={visible} onClose={onClose} title="Régler mon agenda">
-      <View style={styles.sheet}>
+    <Card style={styles.sheet} testID="agenda-rules">
+        {offers('homeVisits') || offers('dogWalking') ? <ProTitle label="Missions par jour" /> : null}
         {offers('homeVisits') ? (
           <Stepper label="Visites par jour" value={draft.maxVisitsPerDay} onChange={(n) => set({ maxVisitsPerDay: n })} min={1} max={AGENDA_LIMITS.maxVisitsPerDay} />
         ) : null}
@@ -135,7 +122,7 @@ function AgendaRulesSheet({ visible, onClose, sitter }: { visible: boolean; onCl
             Plusieurs visites ou promenades le même jour, jusqu’à ces nombres. Une garde reste seule : un jour de garde est entièrement réservé.
           </Text>
         ) : null}
-        <Text variant="bodyStrong">Jours de repos chaque semaine</Text>
+        <ProTitle label="Jours de repos chaque semaine" />
         <View style={styles.chips}>
           {WEEKDAYS.map((name, i) => (
             <Chip key={name} label={name} selected={draft.weeklyOffDays.includes(i + 1)} onPress={() => toggleDay(i + 1)} testID={`agenda-off-${i + 1}`} />
@@ -143,7 +130,7 @@ function AgendaRulesSheet({ visible, onClose, sitter }: { visible: boolean; onCl
         </View>
         {offers('boarding') ? (
           <>
-            <Text variant="bodyStrong">Pause entre deux gardes</Text>
+            <ProTitle label="Pause entre deux gardes" />
             <View style={styles.chips}>
               {GAPS.map((n) => (
                 <Chip key={n} label={gapLabel(n)} selected={draft.boardingGapDays === n} onPress={() => set({ boardingGapDays: n })} testID={`agenda-gap-${n}`} />
@@ -151,7 +138,7 @@ function AgendaRulesSheet({ visible, onClose, sitter }: { visible: boolean; onCl
             </View>
           </>
         ) : null}
-        <Text variant="bodyStrong">Préavis minimum</Text>
+        <ProTitle label="Préavis minimum" />
         <View style={styles.chips}>
           {NOTICES.map((n) => (
             <Chip key={n} label={noticeLabel(n)} selected={draft.minNoticeDays === n} onPress={() => set({ minNoticeDays: n })} testID={`agenda-notice-${n}`} />
@@ -164,12 +151,27 @@ function AgendaRulesSheet({ visible, onClose, sitter }: { visible: boolean; onCl
           label="Enregistrer"
           onPress={() => {
             useAppStore.getState().updateMySitter({ agendaRules: draft });
-            onClose();
+            setSaved(true);
           }}
           testID="agenda-pro-save"
         />
-      </View>
-    </Sheet>
+        {saved ? (
+          <Text variant="callout" color="success" testID="agenda-pro-saved">
+            Réglages enregistrés.
+          </Text>
+        ) : null}
+    </Card>
+  );
+}
+
+function ProTitle({ label }: { label: string }) {
+  return (
+    <View style={styles.row}>
+      <Text variant="bodyStrong" style={styles.flex}>
+        {label}
+      </Text>
+      <ProBadge />
+    </View>
   );
 }
 
@@ -225,5 +227,6 @@ const styles = StyleSheet.create({
   heat: { width: 18, height: 3, borderRadius: radius.pill },
   heatHigh: { backgroundColor: colors.accent },
   sheet: { gap: spacing.md },
+  panel: { gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });
