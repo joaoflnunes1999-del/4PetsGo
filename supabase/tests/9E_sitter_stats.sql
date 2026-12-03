@@ -15,7 +15,7 @@ begin
   perform public.record_sitter_views('profile_view', array['00000000-0000-0000-0000-0000000000c1']::uuid[]);
   begin perform * from public.sitter_stat_events; assert false, 'the events are not readable';
   exception when insufficient_privilege then null; end;
-  begin perform public.my_sitter_stats(30); assert false, 'owners have no Pet Sitter stats';
+  begin perform public.my_sitter_stats(7); assert false, 'owners have no Pet Sitter stats';
   exception when others then assert sqlerrm = 'SITTERS_ONLY', sqlerrm; end;
   begin perform public.record_sitter_views('impression', (select array_agg(gen_random_uuid()) from generate_series(1, 61)));
     assert false, 'at most 60 at a time';
@@ -27,11 +27,10 @@ begin
   reset role; perform pg_temp.act('00000000-0000-0000-0000-0000000000c1'); set local role authenticated;
   v_n := public.record_sitter_views('profile_view', array['00000000-0000-0000-0000-0000000000c1']::uuid[]);
   assert v_n = 0, 'one''s own visits do not count';
-  v_stats := public.my_sitter_stats(30);
+  v_stats := public.my_sitter_stats(7); -- free Pet Sitter: 7-day totals (Pro: 30 and 90 days, see 9G)
   assert (v_stats ->> 'impressions')::int = 2, v_stats::text;
   assert (v_stats ->> 'profileViews')::int = 1, v_stats::text;
-  assert v_stats ? 'requests' and v_stats ? 'earnings' and v_stats ? 'prices' and v_stats ? 'ratings', v_stats::text;
-  assert jsonb_typeof(v_stats -> 'earnings') = 'array';
+  assert v_stats ? 'requests' and (v_stats ->> 'pro')::boolean = false, v_stats::text;
   begin perform public.my_sitter_stats(12); assert false, 'only 7, 30 or 90 days';
   exception when others then assert sqlerrm = 'INVALID_PERIOD', sqlerrm; end;
 
