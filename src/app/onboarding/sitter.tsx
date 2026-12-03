@@ -410,7 +410,7 @@ export default function SitterOnboarding() {
               accessibilityRole="button"
               accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
               onPress={() => setShowPassword(!showPassword)}>
-              <Icon name={showPassword ? 'eye-off' : 'eye'} size={20} color="textMuted" />
+              <AnimatedIcon name={showPassword ? 'eye-off' : 'eye'} size={20} color="textMuted" />
             </Tappable>
           }
           testID="sitter-password"
