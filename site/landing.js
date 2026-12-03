@@ -95,44 +95,34 @@
   );
   targets.forEach(function (el) { io.observe(el); });
 
-  // Plane of the pain section, passing over you from left to right (founder's requests, 03/12/2026).
-  // A real overhead pass: the plane flies a straight line at constant speed; s is its distance along the track
-  // (altitude 1). Seen from the ground its angle from the zenith is atan(s): far away it barely moves, overhead it
-  // sweeps across, then it slows again as it recedes. Its apparent size goes as 1 / distance, and seen at a slant it
-  // looks shorter along its length (foreshortening). Haze fades it at both ends. Paused off-screen and with reduced motion.
+  // Plane of the pain section (founder's requests, 03/12/2026): it climbs about 10° from left to right, big as it
+  // comes in and much smaller as it flies away (perspective: it also slows down as it recedes), and it leaves the
+  // screen entirely on the right, never vanishing inside it. Paused off-screen and with reduced motion.
   var flight = document.querySelector('.flight');
   var plane = flight && flight.querySelector('.plane');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (plane && !reduce && 'requestAnimationFrame' in window) {
-    var FLY = 8000, REST = 2400, RANGE = 2.4, visible = false, start = null, raf = 0;
-    // Horizontal, from the left to the right (founder's request, 03/12/2026), at the height of the title and the dog;
-    // both ends are off-screen, where the plane is small and hazed.
-    var A = [-0.1, 0.45], B = [1.1, 0.45];
-    var maxAngle = Math.atan(RANGE);
-    var smooth = function (a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    var FLY = 7600, REST = 2200, CLIMB = 10, NOSE = -29.4; // the picture's nose points 29.4° above the horizon
+    var BIG = 1, SMALL = 0.26, visible = false, start = null, raf = 0;
+    var slope = Math.tan(CLIMB * Math.PI / 180);
     var frame = function (now) {
       if (start === null) start = now;
       var e = (now - start) % (FLY + REST);
       if (e < FLY) {
-        // The sky is the top of the section (title and dog), about one screen high: on a phone the section is much
-        // taller and the moment right overhead must happen where the visitor is looking.
+        // The sky is the top of the section (title and dog), about one screen high.
         var w = flight.clientWidth, h = Math.min(flight.clientHeight, Math.max(560, window.innerHeight * 1.05));
         var pw = plane.clientWidth, ph = plane.clientHeight;
         var t = e / FLY;
-        var s = (t * 2 - 1) * RANGE; // constant speed along the track
-        var dist = Math.sqrt(1 + s * s);
-        var angle = Math.atan(s); // from the zenith
-        var u = 0.5 + angle / (2 * maxAngle); // where it is on the sky, 0 → 1
-        var x = (A[0] + (B[0] - A[0]) * u) * w;
-        var y = (A[1] + (B[1] - A[1]) * u) * h;
-        // The picture's nose points 29.4° above the horizon: turn it onto the track.
-        var heading = Math.atan2((B[1] - A[1]) * h, (B[0] - A[0]) * w) * 180 / Math.PI + 29.4;
-        var size = 1 / dist; // 1 right overhead
-        // It comes in clear (no clouds), and fades away into the distance at the end.
-        var haze = smooth(0, 0.12, t) * (1 - smooth(0.74, 0.97, t));
-        plane.style.opacity = String((haze * (0.55 + 0.45 * size)).toFixed(3));
+        var p = 1 - Math.pow(1 - t, 1.6); // fast near you, slower far away
+        var size = BIG + (SMALL - BIG) * p;
+        // From fully hidden on the left (at its big size) to fully gone on the right (at its small size).
+        var x0 = -pw * BIG * 0.6, x1 = w + pw * SMALL * 0.8; // margins include the turned picture
+        var x = x0 + (x1 - x0) * p;
+        var y0 = h * 0.62;
+        var y = y0 - (x - x0) * slope;
+        plane.style.opacity = String((1 - 0.25 * p).toFixed(3)); // a little haze far away, but it leaves the screen
         plane.style.transform = 'translate3d(' + (x - pw / 2).toFixed(1) + 'px,' + (y - ph / 2).toFixed(1) + 'px,0) rotate(' +
-          heading.toFixed(2) + 'deg) scale(' + size.toFixed(3) + ')';
+          (-CLIMB - NOSE).toFixed(2) + 'deg) scale(' + size.toFixed(3) + ')';
       } else {
         plane.style.opacity = '0';
       }
