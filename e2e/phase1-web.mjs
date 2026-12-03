@@ -777,6 +777,21 @@ try {
     const s = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);
     if (s.firstName !== 'Alexandre' || !s.bio.startsWith('Je garde')) throw new Error('sitter edit not saved: ' + s.firstName);
   });
+  await step('sitter statistics: funnel, response, price against the area, tips, periods', async () => {
+    await id('profile-stats').click();
+    await id('stats-impressions').getByText('214').waitFor(); // demo numbers without a Supabase project
+    await id('stats-funnel').getByText('Visites de votre profil').waitFor();
+    await id('stats-tips').getByText('Votre prix est 21 % au-dessus de votre zone').waitFor();
+    await id('stats-answer-time').getByText('2 h').waitFor();
+    await shot('sitter-stats');
+    await id('stats-earnings').scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await shot('sitter-stats-earnings');
+    await id('stats-period-7').click();
+    await id('stats-impressions').getByText('50').waitFor();
+    await page.goBack();
+    await id('profile-stats').waitFor();
+  });
   await step('sitter agenda: holidays hide the sitter on those days', async () => {
     await page.getByRole('tab', { name: /Agenda/ }).click(); // its own tab, apart from the requests
     await id('agenda-holidays-count').getByText('0').waitFor();

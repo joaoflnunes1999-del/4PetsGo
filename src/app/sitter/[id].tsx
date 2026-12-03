@@ -1,5 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { noteSitterViews } from '@/store/sitterViews';
 
 import { LevelIcon } from '@/components/levels/LevelIcon';
 import { KeyTiles } from '@/components/sitters/KeyTiles';
@@ -38,6 +40,8 @@ export default function SitterProfileScreen() {
   const chats = useAppStore((s) => s.chats);
   const { service, selectedSitterIds, toggleSitter } = useSearchStore();
   const missionChat = missionChatWith(id, requests, chats);
+  // Pet Sitter statistics: a visit of this profile (counted once a day by the server).
+  useEffect(() => noteSitterViews('profile_view', [id]), [id]);
 
   if (!sitter) {
     return (

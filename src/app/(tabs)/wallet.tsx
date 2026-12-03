@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, EmptyState, Icon, Screen, Sheet, Tappable, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Icon, IconButton, Screen, Sheet, Tappable, Text } from '@/components/ui';
 import { PayoutSetupCard } from '@/components/wallet/PayoutSetupCard';
 import { SERVICE_LABELS, currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
@@ -48,7 +48,11 @@ export default function WalletScreen() {
   const shown = totals.length ? totals : [{ currency: currencyFor(getCity(mySitter.cityId).country), heldCents: 0, availableCents: 0, paidOutCents: 0 }];
 
   return (
-    <Screen hero={{ title: 'Portefeuille' }}>
+    <Screen
+      hero={{
+        title: 'Portefeuille',
+        right: <IconButton icon="bar-chart-2" accessibilityLabel="Mes statistiques" onPress={() => router.push('/stats')} testID="wallet-stats" />,
+      }}>
       {shown.map((t) => (
         <Card key={t.currency} style={styles.balance} testID={`wallet-balance-${t.currency}`}>
           <Text variant="label" color="textMuted">

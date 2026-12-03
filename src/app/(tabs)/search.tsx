@@ -30,6 +30,7 @@ import { datesCovered, rankSitters } from '@/features/sitters/ranking';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateWithGps } from '@/lib/ownerLocation';
 import { prefetchImages } from '@/lib/prefetch';
+import { noteSitterViews } from '@/store/sitterViews';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
@@ -103,6 +104,9 @@ export default function SearchTab() {
   // UX law 9: the photos of the Pet Sitters on the map are in the cache before their card or profile opens.
   const photoKey = shown.map((r) => r.sitter.photoUri ?? '').join('|');
   useEffect(() => prefetchImages(photoKey.split('|')), [photoKey]);
+  // Pet Sitter statistics: who appeared in this search (counted once a day by the server).
+  const shownKey = shown.map((r) => r.sitter.id).join('|');
+  useEffect(() => noteSitterViews('impression', shownKey.split('|')), [shownKey]);
   const filterCount = activeFilterCount(filters);
   const offerArea = !!visible && !!origin && areaChanged(area ?? { center: origin, radiusKm: visible.radiusKm }, visible);
   const currencySign = currencyFor(country) === 'EUR' ? '€' : 'CHF';

@@ -7,6 +7,7 @@ import type { BookingRequest, PetProfile } from '@/domain/types';
 import type { ChatFile, MissionChat } from '@/features/chat/types';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import { likeFromRow, type LikeActivity, type LikeRow } from '@/features/likes/likes';
+import { statsFromJson, type SitterStats, type StatsPeriod } from '@/features/stats/sitterStats';
 import { chatFromRows, type EventRow, type FirstNightRow, type MessageRow, type MissionRow, type ReadRow, type ReviewRow } from '@/features/sync/missionRows';
 import type { SyncOp } from '@/features/sync/plan';
 import {
@@ -589,4 +590,18 @@ export async function fetchMissionCare(petIds: string[]): Promise<{ petId: strin
       },
     };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Pet Sitter statistics (03/12/2026): views are counted by the server, read back only as numbers.
+// ---------------------------------------------------------------------------
+export async function fetchSitterStats(days: StatsPeriod): Promise<SitterStats> {
+  const { data, error } = await supabase!.rpc('my_sitter_stats', { p_days: days });
+  if (error) throw new Error(serverErrorMessage(error));
+  return statsFromJson((data ?? {}) as Record<string, unknown>);
+}
+
+export async function recordSitterViews(kind: 'impression' | 'profile_view', sitterIds: string[]): Promise<void> {
+  if (!sitterIds.length) return;
+  await supabase!.rpc('record_sitter_views', { p_kind: kind, p_sitter_ids: sitterIds.slice(0, 60) });
 }
