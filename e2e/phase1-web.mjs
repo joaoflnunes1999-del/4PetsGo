@@ -860,6 +860,12 @@ try {
     await page.waitForTimeout(500);
     await shot('agenda-pro-demand');
     await page.getByRole('tab', { name: /Profil/ }).click();
+    // Computer: the profile entry of the side menu carries the Pro seal in front of the username.
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await id('sidenav-pro').waitFor();
+    await shot('desktop-sidenav-pro');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await id('profile-pro').waitFor();
     // Stop Pro (demo): the next steps check the level's commission.
     await id('profile-pro').click();
     await id('pro-manage').click();
@@ -870,6 +876,9 @@ try {
     // Computer: statistics are in the side menu, no longer a Profile button (founder's request, 03/12/2026).
     const phoneSize = page.viewportSize();
     await page.setViewportSize({ width: 1280, height: 800 });
+    // Side menu: the profile entry shows the photo with the level, the username and the Paw Points progress.
+    await id('sidenav-profile').getByText('Alex2026').waitFor();
+    await id('sidenav-level').getByText(/Beginner/).waitFor();
     await id('sidenav-statistics').click();
     await id('stats-impressions').getByText('50').waitFor();
     await shot('desktop-statistics-menu');

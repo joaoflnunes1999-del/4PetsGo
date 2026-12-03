@@ -5,7 +5,10 @@ import { StyleSheet, View } from 'react-native';
 import { Logo } from '@/components/Logo';
 import { Icon, Tappable, Text } from '@/components/ui';
 import { sideNavWidth, type Breakpoint } from '@/features/layout/breakpoints';
+import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
+
+import { ProfileNavItem } from './ProfileNavItem';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
@@ -15,6 +18,8 @@ type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>
  */
 export function SideNav({ state, descriptors, emitter, navigateToTab, bp }: TabBarProps & { bp: Breakpoint }) {
   const wide = bp === 'desktop';
+  const role = useAppStore((s) => s.role);
+  const mySitter = useAppStore((s) => s.mySitter);
   return (
     <View style={[styles.nav, { width: sideNavWidth(bp) }]} accessibilityRole="tablist">
       <View style={[styles.brand, !wide && styles.brandRail]}>
@@ -37,6 +42,10 @@ export function SideNav({ state, descriptors, emitter, navigateToTab, bp }: TabB
           const event = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
           if (!focused && !event.defaultPrevented) navigateToTab(route.key);
         };
+        // Pet Sitter: the profile entry shows their photo, level, Pro seal and Paw Points progress.
+        if (route.name === 'profile' && role === 'sitter' && mySitter) {
+          return <ProfileNavItem key={route.key} sitter={mySitter} focused={focused} wide={wide} onPress={onPress} />;
+        }
         return (
           <Tappable
             key={route.key}

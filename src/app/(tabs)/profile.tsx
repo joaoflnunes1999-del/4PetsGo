@@ -9,7 +9,7 @@ import { PetAvatar } from '@/components/pets/PetAvatar';
 import { ProCard } from '@/components/pro/ProCard';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, Card, Icon, IconButton, Screen, Text, Tappable } from '@/components/ui';
+import { Badge, Button, Card, Icon, IconButton, Screen, Text, Tappable } from '@/components/ui';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getBreed } from '@/features/pets/breeds';
 import { isProActive } from '@/features/pro/pro';
@@ -48,9 +48,13 @@ export default function ProfileTab() {
             owner ? <OwnerAvatar owner={owner} size={64} /> : null
           )}
           <View style={styles.flex}>
-            <Text variant="displayS" raw testID="profile-name">
-              {name}
-            </Text>
+            <View style={styles.nameRow}>
+              {/* Pro seal in front of the name (founder's request, 03/12/2026). */}
+              {role === 'sitter' && isProActive(mySitter?.proUntil) ? <Badge label="Pro" tone="pro" /> : null}
+              <Text variant="displayS" raw testID="profile-name">
+                {name}
+              </Text>
+            </View>
             <Text variant="callout" color="textMuted">
               {role === 'sitter' ? 'Pet Sitter' : `Propriétaire · ${pets.length} ${pets.length > 1 ? 'animaux' : 'animal'}`}
             </Text>
@@ -204,6 +208,7 @@ const styles = StyleSheet.create({
   addCircle: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   gap: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   edit: { alignSelf: 'flex-start', padding: spacing.xs },
   city: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   flex: { flex: 1 },
