@@ -14,11 +14,13 @@ import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getBreed } from '@/features/pets/breeds';
 import { isProActive } from '@/features/pro/pro';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
+import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
 
 export default function ProfileTab() {
+  const bp = useBreakpoint();
   const role = useAppStore((s) => s.role);
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
@@ -165,8 +167,10 @@ export default function ProfileTab() {
           {Platform.OS === 'web' || isProActive(mySitter.proUntil) ? (
             <ProCard active={isProActive(mySitter.proUntil)} onPress={() => router.push('/pro')} />
           ) : null}
-          <Button label="Mes statistiques" variant="secondary" icon="bar-chart-2" onPress={() => router.push('/stats')} testID="profile-stats" />
-          <Button label="Mon agenda" variant="secondary" icon="calendar" onPress={() => router.push('/agenda')} testID="profile-agenda" />
+          {/* On a tablet or computer, the statistics are in the side menu. */}
+          {bp === 'phone' ? (
+            <Button label="Mes statistiques" variant="secondary" icon="bar-chart-2" onPress={() => router.push('/stats')} testID="profile-stats" />
+          ) : null}
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
         </>
       ) : null}

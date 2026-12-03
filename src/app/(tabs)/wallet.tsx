@@ -9,6 +9,7 @@ import { getCity } from '@/features/sitters/cities';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
 import { walletLines, walletTotals, type WalletState } from '@/features/wallet/wallet';
 import { formatRange } from '@/lib/dates';
+import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
 
@@ -26,6 +27,7 @@ const STATE: Record<WalletState, { label: string; icon: 'lock' | 'check-circle' 
  * signed in, the demo missions of this device otherwise.
  */
 export default function WalletScreen() {
+  const bp = useBreakpoint();
   const mySitter = useAppStore((s) => s.mySitter);
   const requests = useAppStore((s) => s.requests);
   const chats = useAppStore((s) => s.chats);
@@ -51,7 +53,7 @@ export default function WalletScreen() {
     <Screen
       hero={{
         title: 'Portefeuille',
-        right: <IconButton icon="bar-chart-2" accessibilityLabel="Mes statistiques" onPress={() => router.push('/stats')} testID="wallet-stats" />,
+        right: <IconButton icon="bar-chart-2" accessibilityLabel="Mes statistiques" onPress={() => router.push(bp === 'phone' ? '/stats' : '/statistics')} testID="wallet-stats" />,
       }}>
       {shown.map((t) => (
         <Card key={t.currency} style={styles.balance} testID={`wallet-balance-${t.currency}`}>

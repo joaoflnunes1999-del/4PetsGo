@@ -18,6 +18,7 @@ import { formatDay, toIsoDay } from '@/lib/dates';
 import { openProPortal, refreshPro, subscribePro, type ProState } from '@/lib/payments';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { refreshSitters } from '@/store/accountSync';
+import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
 
@@ -29,6 +30,7 @@ const pct = (rate: number) => `${Math.round(rate * 100)} %`;
  * events; this screen only opens Stripe and reads the result.
  */
 export default function ProScreen() {
+  const bp = useBreakpoint();
   const { pro: back } = useLocalSearchParams<{ pro?: string }>();
   const role = useAppStore((s) => s.role);
   const sitter = useAppStore((s) => s.mySitter);
@@ -241,7 +243,7 @@ export default function ProScreen() {
           {error}
         </Text>
       ) : null}
-      <Button label="Voir mes statistiques" variant="ghost" icon="bar-chart-2" onPress={() => router.push('/stats')} />
+      <Button label="Voir mes statistiques" variant="ghost" icon="bar-chart-2" onPress={() => router.push(bp === 'phone' ? '/stats' : '/statistics')} />
     </Screen>
   );
 }

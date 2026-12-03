@@ -840,6 +840,18 @@ try {
     await id('pro-plans').waitFor();
     await page.goBack();
     await id('profile-pro').getByText('Passer à 4PetsGo Pro').waitFor();
+    if (await page.getByText('Mon agenda').count()) throw new Error('« Mon agenda » left the Profile (Agenda is a tab)');
+    // Computer: statistics are in the side menu, no longer a Profile button (founder's request, 03/12/2026).
+    const phoneSize = page.viewportSize();
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await id('sidenav-statistics').click();
+    await id('stats-impressions').getByText('50').waitFor();
+    await shot('desktop-statistics-menu');
+    await id('sidenav-profile').click();
+    await id('profile-pro').waitFor();
+    if (await id('profile-stats').count()) throw new Error('statistics button must be in the side menu on a computer');
+    await page.setViewportSize(phoneSize);
+    await id('profile-stats').waitFor();
   });
   await step('sitter agenda: holidays hide the sitter on those days', async () => {
     await page.getByRole('tab', { name: /Agenda/ }).click(); // its own tab, apart from the requests

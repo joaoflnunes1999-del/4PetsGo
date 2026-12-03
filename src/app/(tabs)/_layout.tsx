@@ -64,6 +64,8 @@ export default function TabsLayout() {
         <Tabs.Screen name="agenda" options={{ title: t('Agenda'), tabBarIcon: icon('mci:calendar-month-outline', 'mci:calendar-month'), href: isOwner ? null : undefined }} />
         {/* Pet Sitter: the wallet (held and available pay), founder's request of 02/12/2026. */}
         <Tabs.Screen name="wallet" options={{ title: t('Portefeuille'), tabBarIcon: icon('mci:wallet-outline', 'mci:wallet'), href: isOwner ? null : undefined }} />
+        {/* Pet Sitter, side menu only (tablet, computer): statistics (founder's request, 03/12/2026). The phone opens them from the Profile. */}
+        <Tabs.Screen name="statistics" options={{ title: t('Statistiques'), tabBarIcon: icon('mci:chart-box-outline', 'mci:chart-box'), href: !isOwner && side ? undefined : null }} />
         <Tabs.Screen name="profile" options={{ title: t('Profil'), tabBarIcon: icon('mci:account-outline', 'mci:account') }} />
       </Tabs>
       <RequestNotifier />
