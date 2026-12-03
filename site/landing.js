@@ -103,7 +103,7 @@
   var plane = flight && flight.querySelector('.plane');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (plane && !reduce && 'requestAnimationFrame' in window) {
-    var FLY = 6800, NOSE = -29.4; // the picture's nose points 29.4° above the horizon
+    var FLY = 4600, NOSE = -29.4; // the picture's nose points 29.4° above the horizon
     var BIG = 1, SMALL = 0.42, visible = false, start = null, raf = 0, path = null, done = false;
     // Speed along the line: steady, then it speeds up from mid-course (founder's request, 03/12/2026).
     // Position = integral of the speed, normalised; a small table keeps each frame cheap.
