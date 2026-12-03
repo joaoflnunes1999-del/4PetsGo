@@ -1,5 +1,7 @@
-import type { ReactNode } from 'react';
+import { BlurView } from 'expo-blur';
+import { useEffect, type ReactNode } from 'react';
 import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useIsWide } from '@/lib/useBreakpoint';
@@ -11,16 +13,37 @@ import { Tappable } from './Tappable';
 
 type Props = { visible: boolean; onClose: () => void; title?: string; children: ReactNode; /** Web dialog wide enough for two calendar months. */ wide?: boolean };
 
-/** Bottom sheet built on Modal (works on iOS and web, unlike Alert with buttons). */
+/**
+ * Bottom sheet built on Modal (works on iOS and web, unlike Alert with buttons). UX law 6 (founder's plan of
+ * 02/12/2026): the screen behind is blurred under a light green veil, so the eye goes to the sheet; the sheet rises
+ * with a soft spring (a centred dialog zooms in slightly on a computer). "Reduce motion": a plain fade.
+ */
 export function Sheet({ visible, onClose, title, children, wide }: Props) {
   const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
   // Web app on a tablet or computer: a centred dialog (Esc or a click outside closes it) instead of a bottom sheet.
   const dialog = useIsWide();
+  // Entrance driven by a shared value (not a Reanimated layout animation: on the web those animate a copy of the
+  // sheet, and a field typed into during the entrance never reached the app).
+  const enter = useSharedValue(0);
+  useEffect(() => {
+    if (!visible) return;
+    enter.set(0);
+    enter.set(reduced ? withTiming(1, { duration: 120 }) : withSpring(1, { damping: 22, stiffness: 220, mass: 0.9 }));
+  }, [visible, reduced, enter]);
+  const entering = useAnimatedStyle(() => {
+    const v = enter.get();
+    if (reduced) return { opacity: v };
+    return dialog
+      ? { opacity: Math.min(1, v * 1.4), transform: [{ scale: 0.94 + 0.06 * v }] }
+      : { transform: [{ translateY: (1 - v) * 420 }] };
+  });
   return (
-    <Modal visible={visible} transparent animationType={dialog ? 'fade' : 'slide'} onRequestClose={onClose}>
-      <Tappable style={() => (dialog ? [StyleSheet.absoluteFill, styles.backdrop] : styles.backdrop)} onPress={onClose} accessibilityLabel="Fermer" />
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <BlurView intensity={28} tint="light" style={StyleSheet.absoluteFill} pointerEvents="none" />
+      <Tappable noSpring style={() => (dialog ? [StyleSheet.absoluteFill, styles.backdrop] : styles.backdrop)} onPress={onClose} accessibilityLabel="Fermer" />
       {dialog ? <View style={styles.dialogSpacer} pointerEvents="none" /> : null}
-      <View style={[styles.sheet, dialog ? [styles.dialog, wide ? styles.dialogWide : null] : { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
+      <Animated.View style={[entering, styles.sheet, dialog ? [styles.dialog, wide ? styles.dialogWide : null] : { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
         {dialog ? null : <View style={styles.handle} />}
         {title ? (
           <Text variant="title" align="center" style={styles.title}>
@@ -31,7 +54,7 @@ export function Sheet({ visible, onClose, title, children, wide }: Props) {
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bounces={false}>
           {children}
         </ScrollView>
-      </View>
+      </Animated.View>
       {dialog ? <View style={styles.dialogSpacer} pointerEvents="none" /> : null}
     </Modal>
   );
@@ -81,7 +104,7 @@ export function ActionSheet({
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: colors.scrim },
+  backdrop: { flex: 1, backgroundColor: colors.scrimBlur },
   sheet: {
     backgroundColor: colors.background,
     borderTopLeftRadius: radius.xl,

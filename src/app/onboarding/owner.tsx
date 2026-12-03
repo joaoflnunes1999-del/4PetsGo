@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
-import { Button, Icon, Input, Tappable, Text } from '@/components/ui';
+import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
 import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useSignedInProfile } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import { Captcha } from '@/components/auth/Captcha';
@@ -102,7 +102,7 @@ export default function OwnerOnboarding() {
         helper={social ? 'Pour vous connecter aussi avec votre e-mail. Au moins 8 caractères, dont une lettre et un chiffre' : 'Au moins 8 caractères, dont une lettre et un chiffre'}
         trailing={
           <Tappable accessibilityRole="button" accessibilityLabel={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => setShow(!show)}>
-            <Icon name={show ? 'eye-off' : 'eye'} size={20} color="textMuted" />
+            <AnimatedIcon name={show ? 'eye-off' : 'eye'} size={20} color="textMuted" />
           </Tappable>
         }
         testID="owner-password"

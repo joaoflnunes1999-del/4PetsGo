@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, Icon, Tappable, Text } from '@/components/ui';
+import { AnimatedIcon, Button, Icon, Tappable, Text } from '@/components/ui';
 import type { Currency, ServiceType, SitterProfile } from '@/domain/types';
 import { formatMoney } from '@/features/pricing/pricing';
 import { PRICE_UNIT } from '@/features/sitters/averagePrice';
@@ -52,7 +52,7 @@ export function SitterMapCard({ sitter, distanceKm, service, averageCents, curre
           onPress={onToggleFavorite}
           style={styles.heart}
           testID="map-card-favorite">
-          <Icon name={favorite ? 'mci:heart' : 'mci:heart-outline'} size={26} color={colors.favorite} />
+          <AnimatedIcon name={favorite ? 'mci:heart' : 'mci:heart-outline'} size={26} color={colors.favorite} />
         </Tappable>
       </View>
       {averageCents != null ? (

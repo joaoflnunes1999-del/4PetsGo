@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 
 import { AuthFrame } from '@/components/auth/AuthFrame';
 import { passwordFieldsError } from '@/components/auth/useSignIn';
-import { Button, Icon, Input, Tappable, Text } from '@/components/ui';
+import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
 import { exchangeAuthCode, updatePassword } from '@/lib/supabase';
 
 /** "Mot de passe oublié" link (fourpetsgo://auth/reset): choose a new password. */
@@ -59,7 +59,7 @@ export default function ResetPassword() {
         helper="Au moins 8 caractères, dont une lettre et un chiffre"
         trailing={
           <Tappable accessibilityRole="button" accessibilityLabel={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => setShow(!show)}>
-            <Icon name={show ? 'eye-off' : 'eye'} size={20} color="textMuted" />
+            <AnimatedIcon name={show ? 'eye-off' : 'eye'} size={20} color="textMuted" />
           </Tappable>
         }
         testID="reset-password-input"

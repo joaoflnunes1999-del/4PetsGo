@@ -8,7 +8,7 @@ import { Rating } from '@/components/sitters/Rating';
 import { ReviewsWindow } from '@/components/sitters/ReviewsWindow';
 import { sitterReviews } from '@/features/reviews/sitterReviews';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Badge, Button, Card, Chip, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
+import { AnimatedIcon, Badge, Button, Card, Chip, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
 import { levelProgress } from '@/features/levels/levels';
 import { SERVICE_LABELS, SIZE_LABELS } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
@@ -74,7 +74,7 @@ export default function SitterProfileScreen() {
               onPress={() => useAppStore.getState().toggleFavoriteSitter(sitter.id)}
               style={styles.messageButton}
               testID="sitter-favorite">
-              <Icon name={favorite ? 'mci:heart' : 'mci:heart-outline'} size={24} color={colors.favorite} />
+              <AnimatedIcon name={favorite ? 'mci:heart' : 'mci:heart-outline'} size={24} color={colors.favorite} />
             </Tappable>
             {/* Messages only inside a confirmed mission (founder's decision, 02/12/2026): the bubble opens its chat. */}
             {missionChat ? (

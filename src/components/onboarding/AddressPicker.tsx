@@ -1,30 +1,14 @@
-import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import {
-  Button,
-  Icon,
-  Input,
-  RevealTarget,
-  Tappable,
-  Text,
-  useReveal,
-} from "@/components/ui";
-import {
-  MIN_QUERY,
-  type AddressSuggestion,
-} from "@/features/location/addressSearch";
-import { getCity } from "@/features/sitters/cities";
-import { tr, useLanguage } from "@/i18n";
-import { searchAddresses } from "@/lib/addressSearch";
-import { deviceCountry } from "@/lib/deviceRegion";
-import {
-  locateAddress,
-  locateWithGps,
-  placeFromSuggestion,
-  type LocationResult,
-} from "@/lib/ownerLocation";
-import { colors, radius, spacing } from "@/theme";
+import { Button, Icon, Input, RevealTarget, Tappable, Text, useReveal } from '@/components/ui';
+import { MIN_QUERY, type AddressSuggestion } from '@/features/location/addressSearch';
+import { getCity } from '@/features/sitters/cities';
+import { tr, useLanguage } from '@/i18n';
+import { searchAddresses } from '@/lib/addressSearch';
+import { deviceCountry } from '@/lib/deviceRegion';
+import { locateAddress, locateWithGps, placeFromSuggestion, type LocationResult } from '@/lib/ownerLocation';
+import { colors, radius, spacing } from '@/theme';
 
 export type PickedPlace = Extract<LocationResult, { ok: true }>;
 
@@ -36,16 +20,10 @@ export type PickedPlace = Extract<LocationResult, { ok: true }>;
  * Without a suggestion (offline), the postal code still works. The nearest served city in that country sets
  * the minimum prices.
  */
-export function AddressPicker({
-  value,
-  onChange,
-}: {
-  value?: PickedPlace;
-  onChange: (place: PickedPlace | undefined) => void;
-}) {
-  const [street, setStreet] = useState("");
-  const [postal, setPostal] = useState("");
-  const [busy, setBusy] = useState<"gps" | "address">();
+export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChange: (place: PickedPlace | undefined) => void }) {
+  const [street, setStreet] = useState('');
+  const [postal, setPostal] = useState('');
+  const [busy, setBusy] = useState<'gps' | 'address'>();
   const [gpsError, setGpsError] = useState<string>();
   const [postalError, setPostalError] = useState<string>();
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
@@ -58,10 +36,7 @@ export function AddressPicker({
   // The list opens below the field: it scrolls into view (otherwise hidden under the keyboard or the button).
   useEffect(() => {
     if (!suggestions.length) return;
-    const t = setTimeout(
-      () => reveal("address-suggestions", { focus: false }),
-      50,
-    );
+    const t = setTimeout(() => reveal('address-suggestions', { focus: false }), 50);
     return () => clearTimeout(t);
   }, [suggestions, reveal]);
 
@@ -105,30 +80,17 @@ export function AddressPicker({
     return (
       <View style={styles.chosen} testID="address-chosen">
         <View style={styles.pin}>
-          <Icon
-            name={value.location.source === "gps" ? "navigation" : "map-pin"}
-            size={18}
-            color="primary"
-          />
+          <Icon name={value.location.source === 'gps' ? 'navigation' : 'map-pin'} size={18} color="primary" />
         </View>
         <View style={styles.flex}>
-          <Text
-            variant="bodyStrong"
-            raw={value.location.label !== "Ma position"}
-          >
+          <Text variant="bodyStrong" raw={value.location.label !== 'Ma position'}>
             {value.location.label}
           </Text>
           <Text variant="caption" color="textMuted" testID="address-country">
-            {country === "CH"
-              ? "Suisse ou Liechtenstein · paiements en CHF"
-              : "France · paiements en €"}
+            {country === 'CH' ? 'Suisse ou Liechtenstein · paiements en CHF' : 'France · paiements en €'}
           </Text>
         </View>
-        <Tappable
-          accessibilityRole="button"
-          onPress={() => onChange(undefined)}
-          testID="address-change"
-        >
+        <Tappable accessibilityRole="button" onPress={() => onChange(undefined)} testID="address-change">
           <Text variant="callout" color="primary">
             Modifier
           </Text>
@@ -138,7 +100,7 @@ export function AddressPicker({
   }
 
   const useGps = async () => {
-    setBusy("gps");
+    setBusy('gps');
     setGpsError(undefined);
     const r = await locateWithGps();
     setBusy(undefined);
@@ -151,7 +113,7 @@ export function AddressPicker({
     } else setGpsError(r.error);
   };
   const saveAddress = async () => {
-    setBusy("address");
+    setBusy('address');
     setPostalError(undefined);
     const r = await locateAddress(street, postal);
     setBusy(undefined);
@@ -161,14 +123,7 @@ export function AddressPicker({
 
   return (
     <View style={styles.wrap}>
-      <Button
-        label="Utiliser ma position"
-        icon="navigation"
-        variant="secondary"
-        loading={busy === "gps"}
-        onPress={useGps}
-        testID="address-gps"
-      />
+      <Button label="Utiliser ma position" icon="navigation" variant="secondary" loading={busy === 'gps'} onPress={useGps} testID="address-gps" />
       {gpsError ? (
         <Text variant="caption" color="danger">
           {gpsError}
@@ -184,46 +139,27 @@ export function AddressPicker({
         placeholder="Ex. 5 avenue Anatole France, Paris"
         autoComplete="street-address"
         autoCorrect={false}
-        trailing={
-          searching ? (
-            <ActivityIndicator size="small" color={colors.textMuted} />
-          ) : undefined
-        }
-        helper={
-          suggestions.length
-            ? undefined
-            : "Commencez à écrire : 4PetsGo vous propose l’adresse complète."
-        }
+        trailing={searching ? <ActivityIndicator size="small" color={colors.textMuted} /> : undefined}
+        helper={suggestions.length ? undefined : 'Commencez à écrire : 4PetsGo vous propose l’adresse complète.'}
         testID="address-street"
       />
       {suggestions.length ? (
         <RevealTarget id="address-suggestions">
-          <View
-            style={styles.list}
-            accessibilityRole="list"
-            testID="address-suggestions"
-          >
+          <View style={styles.list} accessibilityRole="list" testID="address-suggestions">
             {suggestions.map((sug, i) => (
               <Tappable
                 key={sug.id}
                 accessibilityRole="button"
                 onPress={() => choose(sug)}
                 style={[styles.suggestion, i > 0 ? styles.divider : null]}
-                testID={`address-suggestion-${i}`}
-              >
+                testID={`address-suggestion-${i}`}>
                 <Icon name="map-pin" size={16} color="textMuted" />
                 <View style={styles.flex}>
                   <Text variant="body" raw numberOfLines={1}>
                     {sug.street ?? sug.label}
                   </Text>
-                  <Text
-                    variant="caption"
-                    color="textMuted"
-                    raw
-                    numberOfLines={1}
-                  >
-                    {[sug.postalCode, sug.city].filter(Boolean).join(" ")} ·{" "}
-                    {tr(sug.country === "CH" ? "Suisse" : "France", lang)}
+                  <Text variant="caption" color="textMuted" raw numberOfLines={1}>
+                    {[sug.postalCode, sug.city].filter(Boolean).join(' ')} · {tr(sug.country === 'CH' ? 'Suisse' : 'France', lang)}
                   </Text>
                 </View>
               </Tappable>
@@ -250,8 +186,8 @@ export function AddressPicker({
       <Button
         label="Valider l’adresse"
         variant="secondary"
-        disabled={postal.replace(/\s/g, "").length < 4}
-        loading={busy === "address"}
+        disabled={postal.replace(/\s/g, '').length < 4}
+        loading={busy === 'address'}
         onPress={saveAddress}
         testID="address-save"
       />
@@ -263,8 +199,8 @@ const styles = StyleSheet.create({
   wrap: { gap: spacing.sm },
   flex: { flex: 1 },
   chosen: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.md,
     padding: spacing.md,
     borderRadius: radius.lg,
@@ -275,11 +211,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.fieldBorder,
     backgroundColor: colors.surface,
-    overflow: "hidden",
+    overflow: 'hidden',
   },
   suggestion: {
-    flexDirection: "row",
-    alignItems: "center",
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
@@ -294,7 +230,7 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: radius.pill,
     backgroundColor: colors.surface,
-    alignItems: "center",
-    justifyContent: "center",
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

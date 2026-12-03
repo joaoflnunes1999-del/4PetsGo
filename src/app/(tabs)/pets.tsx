@@ -8,7 +8,7 @@ import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { likeKey, timeAgo, unseenLikes } from '@/features/likes/likes';
 import { localIdOf } from '@/store/likes';
-import { Button, Card, Icon, IconButton, type IconName, Screen, SearchField, Sheet, Tappable, Text } from '@/components/ui';
+import { AnimatedIcon, Button, Card, Icon, IconButton, Screen, SearchField, Sheet, Tappable, Text, type IconName } from '@/components/ui';
 import type { ServiceType } from '@/domain/types';
 import { turnOf } from '@/features/booking/negotiation';
 import { getCity } from '@/features/sitters/cities';
@@ -233,7 +233,7 @@ export default function HomeTab() {
                 onPress={() => useAppStore.getState().toggleFavoriteSitter(sitter.id)}
                 style={styles.heart}
                 testID={`favorite-${sitter.id}`}>
-                <Icon name={fav ? 'mci:heart' : 'mci:heart-outline'} size={24} color={colors.favorite} />
+                <AnimatedIcon name={fav ? 'mci:heart' : 'mci:heart-outline'} size={24} color={colors.favorite} />
               </Tappable>
             </Card>
           );

@@ -26,7 +26,7 @@ import { HEADROOM, ONE_LINE_TAGLINE, SHORT_HEADROOM, SHORT_SCREEN, happyPetsWidt
 import { PawTrail } from '@/components/intro/PawTrail';
 import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
-import { Button, Icon, Input, Tappable, Text } from '@/components/ui';
+import { AnimatedIcon, Button, Icon, Input, Tappable, Text } from '@/components/ui';
 import { isSupabaseConfigured, useAuthProviders, useSignedInProfile } from '@/lib/supabase';
 import { syncAccount } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
@@ -358,7 +358,7 @@ export default function Welcome() {
                         accessibilityRole="button"
                         accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
                         onPress={() => setShowPassword(!showPassword)}>
-                        <Icon name={showPassword ? 'eye-off' : 'eye'} size={20} color="textMuted" />
+                        <AnimatedIcon name={showPassword ? 'eye-off' : 'eye'} size={20} color="textMuted" />
                       </Tappable>
                     }
                     testID="signin-password"

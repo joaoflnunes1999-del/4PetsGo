@@ -154,6 +154,8 @@ export const colors = {
   sendButton: palette.green[700],
   overlay: 'rgba(0, 0, 0, 0.92)',
   scrim: 'rgba(10, 30, 18, 0.38)',
+  /** Veil over the blurred background behind sheets and dialogs (UX law 6): lighter, the blur does the rest. */
+  scrimBlur: 'rgba(16, 42, 26, 0.2)',
   photoBackdrop: palette.white,
 } as const;
 
@@ -251,7 +253,8 @@ export const shadow = {
 
 /** Interaction tokens: immediate, subtle feedback (no layout shift). */
 export const motion = {
-  pressedOpacity: 0.55,
+  /** With the press spring (UX law 1), a gentler dimming than before. */
+  pressedOpacity: 0.78,
   /** Web app: pointer over a tappable element. */
   hoverOpacity: 0.82,
   /** Image fade-in, ms (expo-image `transition`). */

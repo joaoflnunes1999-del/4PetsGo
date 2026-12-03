@@ -1,6 +1,5 @@
-import * as Haptics from 'expo-haptics';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ActivityIndicator, Platform, StyleSheet, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { colors, gradients, radius, shadow, spacing } from '@/theme';
 
@@ -59,10 +58,8 @@ export function Button({
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       disabled={inactive}
-      onPress={() => {
-        if (Platform.OS === 'ios') Haptics.selectionAsync().catch(() => {});
-        onPress();
-      }}
+      haptic={gradient ? 'light' : 'selection'}
+      onPress={onPress}
       style={({ pressed }) => [
         styles.base,
         size === 'sm' ? styles.sm : styles.md,

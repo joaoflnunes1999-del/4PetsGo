@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SideNav } from '@/components/navigation/SideNav';
 import { RequestNotifier, usePending } from '@/components/notifications/RequestNotifier';
-import { Icon, type IconName, TabBarSpaceContext } from '@/components/ui';
+import { AnimatedIcon, TabBarSpaceContext, type IconName } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
@@ -12,7 +12,7 @@ import { colors, fontFamily, layout, radius, shadow, spacing } from '@/theme';
 /** Filled symbol for the active tab, outline otherwise (HIG › Tab bars: prefer filled symbols). */
 const icon = (outline: IconName, filled: IconName) =>
   function TabIcon({ color, focused }: { color: unknown; focused: boolean }) {
-    return <Icon name={focused ? filled : outline} size={26} color={String(color)} />;
+    return <AnimatedIcon name={focused ? filled : outline} size={26} color={String(color)} />;
   };
 
 export default function TabsLayout() {
