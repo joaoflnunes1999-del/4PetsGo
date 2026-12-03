@@ -1193,4 +1193,8 @@ export const EN: Dictionary = {
   "Vos réponses": "Your responses",
   "Inclus dans votre 4PetsGo Pro": "Included in your 4PetsGo Pro",
   "Votre parcours sur 30 et 90 jours, conseils, demande de la zone, réponses, prix, avis et revenus.": "Your funnel over 30 and 90 days, tips, area demand, responses, prices, reviews and earnings.",
+  "Mes vacances": "My holidays",
+  "Aucune vacance prévue.": "No holidays planned.",
+  "Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.": "On those days you don’t appear in searches and no Owner can book them.",
+  "Libérer": "Free",
 };

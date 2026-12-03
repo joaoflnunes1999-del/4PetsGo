@@ -7,10 +7,10 @@ import { ProBadge } from '@/components/pro/ProBadge';
 import { MissionDayCard } from '@/components/calendar/MissionDayCard';
 import { MonthCalendar, type DayMark } from '@/components/calendar/MonthCalendar';
 import { Button, Card, Icon, Screen, Sheet, Tappable, Text } from '@/components/ui';
-import { addDays, addHolidayRange, selectDay, shiftMonth, toggleHoliday, type DayIso, type Range } from '@/features/calendar/calendar';
+import { addDays, addHolidayRange, daysOf, selectDay, shiftMonth, toggleHoliday, type DayIso, type Range } from '@/features/calendar/calendar';
 import { gridColumns } from '@/features/layout/breakpoints';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
-import { bookedDaysBySitter, missionsOnDay } from '@/features/sitters/availability';
+import { bookedDaysBySitter, holidayPeriods, missionsOnDay } from '@/features/sitters/availability';
 import { demandLevels, demoAreaDemand, peakDays } from '@/features/calendar/demand';
 import { isProActive } from '@/features/pro/pro';
 import { isoWeekday } from '@/features/sitters/capacity';
@@ -39,7 +39,7 @@ export default function AgendaScreen() {
   const [missionDay, setMissionDay] = useState<DayIso>();
   const [info, setInfo] = useState(false);
   // Pro (founder's request, 03/12/2026): the agenda has two tabs, the calendar and the Pro settings.
-  const [view, setView] = useState<'calendar' | 'settings'>('calendar');
+  const [view, setView] = useState<'calendar' | 'holidays' | 'settings'>('calendar');
   // A holiday tapped outside « Bloquer mes vacances »: a sheet to free it.
   const [holidayDay, setHolidayDay] = useState<DayIso>();
   const columns = Math.min(2, gridColumns(useBreakpoint()));
@@ -122,6 +122,7 @@ export default function AgendaScreen() {
               onPress={() => {
                 setPeriodMode(false);
                 setPeriod(undefined);
+                setView('holidays');
               }}
               style={styles.flex}
             />
@@ -139,6 +140,7 @@ export default function AgendaScreen() {
                 save(addHolidayRange(holidays, { start: period.start, end: period.end ?? period.start }, missionDays));
                 setPeriodMode(false);
                 setPeriod(undefined);
+                setView('holidays');
               }}
               style={styles.flex2}
               testID="agenda-period-save"
@@ -146,9 +148,10 @@ export default function AgendaScreen() {
           </View>
         ) : undefined
       }>
-      {pro ? (
+      {/* Tabs (founder's requests, 03/12/2026): Calendrier · Vacances (free) · Réglages (Pro, its one seal). */}
+      {!periodMode ? (
         <View style={styles.tabs} accessibilityRole="tablist">
-          {(['calendar', 'settings'] as const).map((v) => (
+          {(pro ? (['calendar', 'holidays', 'settings'] as const) : (['calendar', 'holidays'] as const)).map((v) => (
             <Tappable
               key={v}
               accessibilityRole="tab"
@@ -160,9 +163,9 @@ export default function AgendaScreen() {
               }}
               style={[styles.tab, view === v ? styles.tabOn : null]}
               testID={`agenda-tab-${v}`}>
-              <Icon name={v === 'calendar' ? 'calendar' : 'sliders'} size={16} color={view === v ? 'primary' : 'text'} />
+              <Icon name={v === 'calendar' ? 'calendar' : v === 'holidays' ? 'mci:island' : 'sliders'} size={16} color={view === v ? 'primary' : 'text'} />
               <Text variant="bodyStrong" color={view === v ? 'primary' : 'text'}>
-                {v === 'calendar' ? 'Calendrier' : 'Réglages'}
+                {v === 'calendar' ? 'Calendrier' : v === 'holidays' ? 'Vacances' : 'Réglages'}
               </Text>
               {/* The one Pro seal of the agenda: everything in « Réglages » comes with 4PetsGo Pro. */}
               {v === 'settings' ? <ProBadge /> : null}
@@ -171,8 +174,59 @@ export default function AgendaScreen() {
         </View>
       ) : null}
 
-      {pro && view === 'settings' ? (
+      {pro && view === 'settings' && !periodMode ? (
         <AgendaProPanel sitter={mySitter} peaks={peakDays(levels)} demandError={demand?.error} />
+      ) : view === 'holidays' && !periodMode ? (
+        <Card style={styles.summary} testID="agenda-holidays">
+          <View style={styles.legendRow}>
+            <View style={[styles.swatch, styles.swatchHoliday]}>
+              <Icon name="mci:island" size={13} color="textMuted" />
+            </View>
+            <Text variant="title" style={styles.flex}>
+              Mes vacances
+            </Text>
+            <Text variant="bodyStrong" testID="agenda-holidays-days">
+              {upcomingHolidays}
+            </Text>
+          </View>
+          <Text variant="caption" color="textMuted">
+            Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.
+          </Text>
+          {holidayPeriods(holidays, today).length ? (
+            holidayPeriods(holidays, today).map((h) => (
+              <View key={h.start} style={styles.period} testID={`agenda-holiday-${h.start}`}>
+                <Text variant="callout" style={styles.flex}>
+                  {h.end === h.start ? formatDay(h.start) : `Du ${formatDay(h.start)} au ${formatDay(h.end)}`}
+                </Text>
+                <Button
+                  label="Libérer"
+                  size="sm"
+                  variant="secondary"
+                  onPress={() => {
+                    const free = new Set(daysOf(h.start, h.end));
+                    save(holidays.filter((d) => !free.has(d)));
+                  }}
+                  testID={`agenda-free-${h.start}`}
+                />
+              </View>
+            ))
+          ) : (
+            <Text variant="callout" color="textMuted">
+              Aucune vacance prévue.
+            </Text>
+          )}
+          <Button
+            label="Bloquer mes vacances"
+            icon="mci:island"
+            onPress={() => {
+              // The period is picked on the calendar, then the « Vacances » tab comes back.
+              setView('calendar');
+              setPeriodMode(true);
+            }}
+            testID="agenda-period"
+          />
+          {holidays.length ? <Button label="Libérer tous mes jours de vacances" variant="ghost" onPress={() => save([])} testID="agenda-clear" /> : null}
+        </Card>
       ) : (
         <>
       <Card style={styles.summary}>
@@ -199,9 +253,6 @@ export default function AgendaScreen() {
             <Icon name="info" size={20} color="primary" />
           </Tappable>
         </View>
-        {!periodMode ? (
-          <Button label="Bloquer mes vacances" variant="secondary" icon="mci:island" onPress={() => setPeriodMode(true)} testID="agenda-period" />
-        ) : null}
       </Card>
 
       {/* Free Pet Sitter: what the agenda Pro adds (once Pro, the « Réglages » tab replaces this button). */}
@@ -225,14 +276,6 @@ export default function AgendaScreen() {
           </View>
         ))}
       </View>
-      {holidays.length ? (
-        <Button
-          label="Libérer tous mes jours de vacances"
-          variant="ghost"
-          onPress={() => save([])}
-          testID="agenda-clear"
-        />
-      ) : null}
         </>
       )}
       <Sheet visible={info} onClose={() => setInfo(false)} title="Agenda">
@@ -308,7 +351,8 @@ const styles = StyleSheet.create({
   count: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginRight: spacing.lg },
   info: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandSurface },
   infoSheet: { gap: spacing.md },
-  tabs: { flexDirection: 'row', gap: spacing.sm },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  period: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   tab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted, borderWidth: 1.5, borderColor: 'transparent' },
   tabOn: { backgroundColor: colors.brandSurface, borderColor: colors.action },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

@@ -1283,4 +1283,8 @@ export const PT: Dictionary = {
   "Vos réponses": "As suas respostas",
   "Inclus dans votre 4PetsGo Pro": "Incluído no seu 4PetsGo Pro",
   "Votre parcours sur 30 et 90 jours, conseils, demande de la zone, réponses, prix, avis et revenus.": "O seu percurso em 30 e 90 dias, conselhos, procura da zona, respostas, preços, avaliações e rendimentos.",
+  "Mes vacances": "As minhas férias",
+  "Aucune vacance prévue.": "Nenhumas férias previstas.",
+  "Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.": "Nesses dias não aparece nas pesquisas e nenhum Owner os pode reservar.",
+  "Libérer": "Libertar",
 };

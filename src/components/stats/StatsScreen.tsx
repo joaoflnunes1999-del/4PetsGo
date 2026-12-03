@@ -232,7 +232,7 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
         </Text>
       </Card>
 
-      <ProSection testID="stats-pro-section" subtitle="Votre parcours sur 30 et 90 jours, conseils, demande de la zone, réponses, prix, avis et revenus.">
+      <ProSection testID="stats-pro-section" title="Statistiques avancées">
       {tips.length ? (
         <Card style={styles.card} testID="stats-tips">
           <View style={styles.stepHead}>

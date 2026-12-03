@@ -824,7 +824,7 @@ try {
     await id('stats-tips').getByText('Votre prix est 21 % au-dessus de votre zone').waitFor();
     await id('stats-answer-time').getByText('2 h').waitFor();
     await id('stats-area').getByText('14').waitFor();
-    await id('stats-pro-section').getByText('Inclus dans votre 4PetsGo Pro').waitFor();
+    await id('stats-pro-section').getByText('Statistiques avancées').waitFor();
     await shot('sitter-stats');
     await id('stats-earnings').scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
@@ -898,23 +898,30 @@ try {
     await page.mouse.click(195, 60); // the backdrop closes the sheet
     await page.waitForTimeout(500);
     await id('agenda-holidays-count').getByText('0').waitFor();
-    // A plain tap never marks a holiday (founder's request, 03/12/2026): only « Bloquer mes vacances ».
+    // A plain tap never marks a holiday (founder's request, 03/12/2026): holidays have their own tab.
     await id(`agenda-day-${inDays(10)}`).click();
     await page.waitForTimeout(300);
     await id('agenda-holidays-count').getByText('0').waitFor();
+    await id('agenda-tab-holidays').click();
+    await id('agenda-holidays').getByText('Aucune vacance prévue.').waitFor();
     await id('agenda-period').getByText('Bloquer mes vacances').click();
     await id(`agenda-day-${inDays(10)}`).click();
-    await id('agenda-period-save').click(); // a single day
-    await id('agenda-holidays-count').getByText('1').waitFor();
+    await id('agenda-period-save').click(); // a single day; back on the « Vacances » tab
+    await id('agenda-holidays-days').getByText('1').waitFor();
     await id('agenda-period').click();
     await id(`agenda-day-${inDays(12)}`).click();
     await id(`agenda-day-${inDays(14)}`).click();
     await id('agenda-period-save').click();
-    await id('agenda-holidays-count').getByText('4').waitFor();
-    await shot('sitter-agenda');
-    await id(`agenda-day-${inDays(10)}`).click(); // a holiday tapped: a sheet to free it
-    await id('agenda-free-day').click();
+    await id('agenda-holidays-days').getByText('4').waitFor();
+    await shot('agenda-holidays');
+    await id(`agenda-free-${inDays(10)}`).click(); // free one period from the list
+    await id('agenda-holidays-days').getByText('3').waitFor();
+    await id('agenda-tab-calendar').click();
     await id('agenda-holidays-count').getByText('3').waitFor();
+    await shot('sitter-agenda');
+    await id(`agenda-day-${inDays(12)}`).click(); // a holiday tapped on the calendar: a sheet to free it
+    await id('agenda-free-day').click();
+    await id('agenda-holidays-count').getByText('2').waitFor();
   });
   await step('sitter view of a request: amounts with the commission already taken off', async () => {
     // A request from an Owner, as the server sends it (CHF 120 offered; level 1 = 5 % commission → CHF 114).

@@ -1193,4 +1193,8 @@ export const NL: Dictionary = {
   "Vos réponses": "Uw reacties",
   "Inclus dans votre 4PetsGo Pro": "Inbegrepen in uw 4PetsGo Pro",
   "Votre parcours sur 30 et 90 jours, conseils, demande de la zone, réponses, prix, avis et revenus.": "Uw verloop over 30 en 90 dagen, tips, vraag in de buurt, reacties, prijzen, beoordelingen en inkomsten.",
+  "Mes vacances": "Mijn vakantie",
+  "Aucune vacance prévue.": "Geen vakantie gepland.",
+  "Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.": "Op die dagen verschijnt u niet in de zoekresultaten en kan geen Owner ze boeken.",
+  "Libérer": "Vrijgeven",
 };
