@@ -20,10 +20,10 @@ type TabName = 'pets' | 'search' | 'missions' | 'agenda' | 'statistics' | 'clien
 /** Owner: Accueil · Recherche · Missions · Profil. */
 const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'agenda', 'statistics', 'clients', 'revenues', 'wallet', 'profile'];
 /**
- * Pet Sitter (founder's order, 03/12/2026): Profil · Demandes · Agenda · Statistiques · Mes clients · Mes revenus
- * (these three in the side menu only; the last two carry the Pro seal) · Portefeuille.
+ * Pet Sitter (founder's order, 03/12/2026): Profil · Demandes · Agenda · Statistiques · Portefeuille · Mes clients ·
+ * Mes revenus (statistics, clients and revenues in the side menu only; the last two carry the Pro seal).
  */
-const SITTER_ORDER: TabName[] = ['profile', 'missions', 'agenda', 'statistics', 'clients', 'revenues', 'wallet', 'pets', 'search'];
+const SITTER_ORDER: TabName[] = ['profile', 'missions', 'agenda', 'statistics', 'wallet', 'clients', 'revenues', 'pets', 'search'];
 
 /** Tab option read by the side menu: shows the « Pro » seal next to the label. */
 const PRO = { pro: true } as object;
