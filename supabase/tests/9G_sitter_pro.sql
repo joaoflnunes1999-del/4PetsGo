@@ -66,3 +66,19 @@ begin
   reset role;
   raise notice 'stripe customers: server only';
 end $$;
+
+-- Pro never touches Paw Points (founder's question, 03/12/2026): no function that writes paw_points reads Pro,
+-- apart from the guard that keeps both fields server-only.
+do $$
+declare
+  v_bad text;
+begin
+  select string_agg(p.proname, ', ') into v_bad
+  from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+  where n.nspname in ('public', 'private')
+    and p.prosrc ~* 'paw_points\s*(=|:=|\+)'
+    and p.prosrc ~* '(is_pro|pro_until|sitter_subscriptions)'
+    and p.proname <> 'protect_sitter_server_fields';
+  assert v_bad is null, 'functions mixing Pro and Paw Points: ' || v_bad;
+  raise notice 'sitter pro: Paw Points never depend on Pro';
+end $$;

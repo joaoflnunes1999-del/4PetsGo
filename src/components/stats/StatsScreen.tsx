@@ -72,6 +72,15 @@ export function StatsScreen({ asTab }: { asTab?: boolean }) {
 
   return (
     <Screen {...frame}>
+      {pro ? (
+        // What the subscription bought, in plain sight (founder's request, 03/12/2026).
+        <View style={styles.proBanner} testID="stats-pro-banner">
+          <Icon name="mci:check-decagram" size={18} color="accentStrong" />
+          <Text variant="callout" color="accentStrong" style={styles.bold}>
+            Statistiques avancées · inclus dans votre 4PetsGo Pro
+          </Text>
+        </View>
+      ) : null}
       <View style={styles.periods}>
         {STATS_PERIODS.filter((p) => pro || p === 7 || canBuy).map((p) =>
           pro || p === 7 ? (
@@ -397,6 +406,7 @@ function Tile({ icon, label, value, testID }: { icon: IconName; label: string; v
 
 const styles = StyleSheet.create({
   periods: { flexDirection: 'row', gap: spacing.sm },
+  proBanner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, alignSelf: 'flex-start', paddingVertical: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.accentSoft },
   stack: { gap: spacing.md },
   skeleton: { borderRadius: radius.lg },
   card: { gap: spacing.md },

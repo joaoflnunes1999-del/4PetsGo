@@ -1,8 +1,11 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { Badge, Button, Card, EmptyState, Icon, Screen, Tappable, Text, type IconName } from '@/components/ui';
+import type { Currency, SitterProfile } from '@/domain/types';
+import { levelFor } from '@/features/levels/levels';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
 import { currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
@@ -20,7 +23,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { refreshSitters } from '@/store/accountSync';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, gradients, radius, shadow, spacing } from '@/theme';
 
 const pct = (rate: number) => `${Math.round(rate * 100)} %`;
 
@@ -133,59 +136,47 @@ export default function ProScreen() {
         </Text>
       ) : null}
 
+      {!pro ? (
+        <>
       <View style={styles.hero}>
-        <Badge label="Pro" tone="pro" icon="mci:check-decagram" />
-        <Text variant="displayM">Gagnez plus à chaque mission</Text>
-        <Text variant="body" color="textMuted">
-          Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais. Pro vous donne les outils et la commission la plus basse.
-        </Text>
-      </View>
-
-      <Card style={styles.card}>
-        {benefits.map((b) => (
-          <View key={b.title} style={styles.benefit}>
-            <View style={styles.benefitIcon}>
-              <Icon name={b.icon} size={18} color="primary" />
+          <Badge label="Pro" tone="pro" icon="mci:check-decagram" />
+          <Text variant="displayM">Gagnez plus à chaque mission</Text>
+          <Text variant="body" color="textMuted">
+            Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais. Pro vous donne les outils et la commission la plus basse.
+          </Text>
+        </View>
+  
+        <Card style={styles.card}>
+          {benefits.map((b) => (
+            <View key={b.title} style={styles.benefit}>
+              <View style={styles.benefitIcon}>
+                <Icon name={b.icon} size={18} color="primary" />
+              </View>
+              <View style={styles.flex}>
+                <Text variant="bodyStrong">{b.title}</Text>
+                <Text variant="caption" color="textMuted">
+                  {b.body}
+                </Text>
+              </View>
             </View>
-            <View style={styles.flex}>
-              <Text variant="bodyStrong">{b.title}</Text>
-              <Text variant="caption" color="textMuted">
-                {b.body}
-              </Text>
-            </View>
-          </View>
-        ))}
-      </Card>
+          ))}
+        </Card>
+        </>
+      ) : null}
 
       {pro ? (
-        <Card style={styles.card} testID="pro-active">
-          <View style={styles.row}>
-            <Icon name="mci:check-decagram" size={22} color="primary" />
-            <Text variant="title" style={styles.flex}>
-              Vous êtes 4PetsGo Pro
-            </Text>
-          </View>
-          <Text variant="callout" color="textMuted">
-            {state?.cancelAtPeriodEnd
-              ? `Abonnement résilié : Pro jusqu’au ${formatDay(toIsoDay(new Date(sitter.proUntil!)))}.`
-              : `Prochain renouvellement le ${formatDay(toIsoDay(new Date(sitter.proUntil!)))}.`}
-          </Text>
-          {!live ? (
-            <Text variant="caption" color="textMuted">
-              Mode démo : Pro sur cet appareil seulement, sans paiement.
-            </Text>
-          ) : null}
-          {canBuy || state?.pro ? (
-            <Button
-              label={live ? 'Gérer mon abonnement' : 'Arrêter Pro (démo)'}
-              variant="secondary"
-              icon="settings"
-              loading={busy}
-              onPress={manage}
-              testID="pro-manage"
-            />
-          ) : null}
-        </Card>
+        <ProDashboard
+          sitter={sitter}
+          renewal={formatDay(toIsoDay(new Date(sitter.proUntil!)))}
+          cancelled={!!state?.cancelAtPeriodEnd}
+          demo={!live}
+          levelRate={levelRate}
+          kept={kept}
+          example={example}
+          currency={currency}
+          statsHref={bp === 'phone' ? '/stats' : '/statistics'}
+          manage={canBuy || state?.pro ? { label: live ? 'Gérer mon abonnement' : 'Arrêter Pro (démo)', busy, onPress: manage } : undefined}
+        />
       ) : canBuy ? (
         <Card style={styles.card} testID="pro-plans">
           {(['monthly', 'yearly'] as const).map((p) => (
@@ -243,12 +234,143 @@ export default function ProScreen() {
           {error}
         </Text>
       ) : null}
-      <Button label="Voir mes statistiques" variant="ghost" icon="bar-chart-2" onPress={() => router.push(bp === 'phone' ? '/stats' : '/statistics')} />
+      {!pro ? (
+        <Button label="Voir mes statistiques" variant="ghost" icon="bar-chart-2" onPress={() => router.push(bp === 'phone' ? '/stats' : '/statistics')} />
+      ) : null}
     </Screen>
   );
 }
 
+type Perk = { id: string; icon: IconName; title: string; body: string; action?: { label: string; onPress: () => void } };
+
+/**
+ * Pro subscribed (founder's request, 03/12/2026): what was bought, in plain sight. Every advantage is listed as
+ * « Actif » with what it gives and a shortcut to use it; and what Pro does not change (Paw Points, level).
+ */
+function ProDashboard(p: {
+  sitter: SitterProfile;
+  renewal: string;
+  cancelled: boolean;
+  demo: boolean;
+  levelRate: number;
+  kept: number;
+  example: number;
+  currency: Currency;
+  statsHref: '/stats' | '/statistics';
+  manage?: { label: string; busy: boolean; onPress: () => void };
+}) {
+  const level = levelFor(p.sitter.pawPoints);
+  const perks: Perk[] = [
+    {
+      id: 'commission',
+      icon: 'percent',
+      title: `Commission de ${pct(PRO_COMMISSION_RATE)}`,
+      body:
+        p.levelRate > PRO_COMMISSION_RATE
+          ? `Au lieu de ${pct(p.levelRate)} au niveau ${level.name} : sur une garde de ${formatMoney(p.example, p.currency)}, ${formatMoney(p.kept, p.currency)} de plus pour vous.`
+          : 'Votre niveau vous donne déjà la commission la plus basse : elle reste la même.',
+    },
+    {
+      id: 'stats',
+      icon: 'bar-chart-2',
+      title: 'Statistiques avancées',
+      body: '30 et 90 jours, temps de réponse, prix de votre zone, avis, revenus et conseils.',
+      action: { label: 'Ouvrir mes statistiques', onPress: () => router.push(p.statsHref) },
+    },
+    {
+      id: 'agenda',
+      icon: 'calendar',
+      title: 'Agenda Pro',
+      body: 'Plusieurs visites et promenades par jour, jours de repos, pause entre deux gardes et préavis minimum.',
+      action: { label: 'Régler mon agenda', onPress: () => router.push('/agenda') },
+    },
+    {
+      id: 'demand',
+      icon: 'map-pin',
+      title: 'La demande de votre zone',
+      body: 'Dans votre agenda, un trait orange sous chaque jour demandé près de chez vous.',
+      action: { label: 'Voir la demande', onPress: () => router.push('/agenda') },
+    },
+    {
+      id: 'featured',
+      icon: 'trending-up',
+      title: 'En avant dans la recherche',
+      body: 'Jusqu’à deux places en tête de liste, partagées chaque jour entre les Pet Sitters Pro.',
+    },
+    {
+      id: 'badge',
+      icon: 'mci:check-decagram',
+      title: 'Badge Pro',
+      body: 'Visible par les propriétaires sur votre profil et dans la recherche.',
+      action: { label: 'Voir mon profil public', onPress: () => router.push({ pathname: '/sitter/[id]', params: { id: p.sitter.id } }) },
+    },
+  ];
+  return (
+    <View style={styles.dash} testID="pro-active">
+      <View style={styles.heroCard}>
+        <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.heroRound]} />
+        <View style={styles.seal}>
+          <Icon name="mci:check-decagram" size={32} color="accent" />
+        </View>
+        <Text variant="displayS" color="cream">
+          Vous êtes 4PetsGo Pro
+        </Text>
+        <Text variant="callout" color="creamSoft">
+          {p.cancelled ? `Abonnement résilié : Pro jusqu’au ${p.renewal}.` : `Prochain renouvellement le ${p.renewal}.`}
+        </Text>
+        <Text variant="callout" color="cream">
+          {`Votre abonnement vous donne ${perks.length} avantages, tous actifs :`}
+        </Text>
+      </View>
+      {p.demo ? (
+        <Text variant="caption" color="textMuted">
+          Mode démo : Pro sur cet appareil seulement, sans paiement.
+        </Text>
+      ) : null}
+
+      {perks.map((x) => (
+        <Card key={x.id} style={styles.perk} testID={`pro-perk-${x.id}`}>
+          <View style={styles.perkHead}>
+            <View style={styles.perkIcon}>
+              <Icon name={x.icon} size={20} color="accentStrong" />
+            </View>
+            <Text variant="title" style={styles.flex}>
+              {x.title}
+            </Text>
+            <Badge label="Actif" tone="accent" icon="check" />
+          </View>
+          <Text variant="callout" color="textMuted">
+            {x.body}
+          </Text>
+          {x.action ? <Button label={x.action.label} size="sm" variant="secondary" icon="chevron-right" onPress={x.action.onPress} testID={`pro-perk-open-${x.id}`} /> : null}
+        </Card>
+      ))}
+
+      <Card tone="muted" style={styles.perk} testID="pro-not-included">
+        <View style={styles.perkHead}>
+          <Icon name="info" size={18} color="textMuted" />
+          <Text variant="bodyStrong" style={styles.flex}>
+            Ce que Pro ne change pas
+          </Text>
+        </View>
+        <Text variant="callout" color="textMuted">
+          Vos Paw Points et votre niveau se gagnent uniquement par vos missions : Pro ne les achète pas et ne les augmente pas.
+        </Text>
+      </Card>
+
+      {p.manage ? <Button label={p.manage.label} variant="secondary" icon="settings" loading={p.manage.busy} onPress={p.manage.onPress} testID="pro-manage" /> : null}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  dash: { gap: spacing.md },
+  heroCard: { padding: spacing.lg, borderRadius: radius.lg, overflow: 'hidden', gap: spacing.xs, ...shadow.action },
+  heroRound: { borderRadius: radius.lg },
+  seal: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.creamGlass, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
+  perk: { gap: spacing.sm },
+  perkHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  perkIcon: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   card: { gap: spacing.md },
   hero: { gap: spacing.sm, alignItems: 'flex-start' },

@@ -811,6 +811,9 @@ try {
     await id('pro-subscribe').getByText(/9[.,]90.*\/ mois/).waitFor();
     await id('pro-subscribe').click();
     await id('pro-active').getByText('Vous êtes 4PetsGo Pro').waitFor();
+    // What was bought, in plain sight: every advantage « Actif » with a shortcut, and what Pro does not change.
+    for (const perk of ['commission', 'stats', 'agenda', 'demand', 'featured', 'badge']) await id(`pro-perk-${perk}`).getByText('Actif').waitFor();
+    await id('pro-not-included').getByText(/Paw Points/).waitFor();
     const s = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);
     if (!s.proUntil || Date.parse(s.proUntil) < Date.now() + 20 * 86400_000) throw new Error('Pro not active: ' + s.proUntil);
     await shot('pro-active');
@@ -821,6 +824,7 @@ try {
     await id('stats-tips').getByText('Votre prix est 21 % au-dessus de votre zone').waitFor();
     await id('stats-answer-time').getByText('2 h').waitFor();
     await id('stats-area').getByText('14').waitFor();
+    await id('stats-pro-banner').waitFor();
     await shot('sitter-stats');
     await id('stats-earnings').scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
