@@ -118,7 +118,12 @@
       // level with the top of the dog's photo. The line is extended beyond both edges.
       var p0 = { x: w * 0.03, y: c.top - box.top + c.height * 0.5 + 40 };
       var p1 = { x: w, y: d.top - box.top };
-      return { p0: p0, p1: p1, w: w, angle: Math.atan2(p1.y - p0.y, p1.x - p0.x) };
+      // Phones and tablets (03/12/2026): the cards sit under the dog in one column, which would make the climb steep
+      // (about 40° on a phone). The climb stays between 10° and 16°, like the drawing; the exit point is kept.
+      var MIN = 10 * Math.PI / 180, MAX = 16 * Math.PI / 180;
+      var climb = Math.min(MAX, Math.max(MIN, Math.atan2(p0.y - p1.y, p1.x - p0.x)));
+      p0.y = p1.y + Math.tan(climb) * (p1.x - p0.x);
+      return { p0: p0, p1: p1, w: w, angle: -climb };
     };
     window.addEventListener('resize', function () { if (start !== null && !done) path = measurePath(); });
     // One pass only (founder's request, 03/12/2026): it starts when the section is well in view, then never again.
