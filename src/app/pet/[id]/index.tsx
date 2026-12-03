@@ -26,6 +26,7 @@ import { formatAge } from '@/features/pets/age';
 import { containRect } from '@/features/motion/expand';
 import { getBreed } from '@/features/pets/breeds';
 import { useAppStore } from '@/store/useAppStore';
+import { useIsWide } from '@/lib/useBreakpoint';
 import { colors, layout, radius, spacing } from '@/theme';
 import type { PetSection } from '@/components/pets/PetInfoSection';
 
@@ -75,23 +76,26 @@ function ProfileChecklist({
 }) {
   const steps = checklistSteps(pet, photoCount);
   const done = steps.filter((st) => st.done).length;
+  const wide = useIsWide();
   return (
     <Card style={styles.checklist} testID="profile-checklist">
-      <View style={styles.row}>
-        <View style={styles.flex}>
-          <Text variant="title">{justCreated ? `Le profil de ${pet.name} est prêt` : `Complétez le profil de ${pet.name}`}</Text>
-          <Text variant="caption" color="textMuted">
-            Plus il est complet, mieux son Pet Sitter s’occupera de lui.
-          </Text>
+      {/* Compact and centred (founder's requests, 03/12/2026): title, progress, then the steps as an even grid. */}
+      <View style={styles.checkHead}>
+        <Text variant="title" align="center">
+          {justCreated ? `Le profil de ${pet.name} est prêt` : `Complétez le profil de ${pet.name}`}
+        </Text>
+        <Text variant="caption" color="textMuted" align="center">
+          Plus il est complet, mieux son Pet Sitter s’occupera de lui.
+        </Text>
+      </View>
+      <View style={styles.progressRow}>
+        <View style={styles.progressTrack}>
+          <View style={[styles.progressFill, { width: `${(done / steps.length) * 100}%` }]} />
         </View>
-        <Text variant="bodyStrong" color="primary">
+        <Text variant="label" color="primary">
           {done}/{steps.length}
         </Text>
       </View>
-      <View style={styles.progressTrack}>
-        <View style={[styles.progressFill, { width: `${(done / steps.length) * 100}%` }]} />
-      </View>
-      {/* Compact (founder's request, 03/12/2026): each step is a small pill, all on one or two lines. */}
       <View style={styles.steps}>
         {steps.map((st) => (
           <Tappable
@@ -107,16 +111,16 @@ function ProfileChecklist({
                   })
                 : onAddPhotos()
             }
-            style={[styles.step, st.done ? styles.stepIsDone : null]}
+            style={[styles.step, { width: wide ? '23.5%' : '48.5%' }, st.done ? styles.stepIsDone : null]}
             testID={`checklist-${st.key}`}>
-            <Icon name={st.done ? 'check-circle' : 'circle'} size={16} color={st.done ? 'success' : 'textSubtle'} />
-            <Text variant="caption" color={st.done ? 'textMuted' : 'text'} style={st.done ? styles.stepDone : null}>
+            <Icon name={st.done ? 'check-circle' : 'circle'} size={18} color={st.done ? 'success' : 'textSubtle'} />
+            <Text variant="caption" align="center" color={st.done ? 'textMuted' : 'text'} style={st.done ? styles.stepDone : null}>
               {st.label}
             </Text>
           </Tappable>
         ))}
       </View>
-      <View style={styles.row}>
+      <View style={styles.checkActions}>
         {justCreated ? (
           <Button
             label="Trouver un Pet Sitter"
@@ -422,10 +426,13 @@ const styles = StyleSheet.create({
   },
   headerIcons: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   padded: { paddingHorizontal: layout.screenPadding, gap: spacing.lg },
-  checklist: { gap: spacing.sm, paddingVertical: spacing.md },
-  steps: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  checklist: { gap: spacing.md, paddingVertical: spacing.md },
+  checkHead: { gap: spacing.xxs, alignItems: 'center' },
+  progressRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  steps: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.sm },
   progressTrack: {
-    height: 4,
+    flex: 1,
+    height: 6,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceMuted,
     overflow: 'hidden',
@@ -436,15 +443,17 @@ const styles = StyleSheet.create({
     backgroundColor: colors.success,
   },
   step: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.xs,
+    justifyContent: 'center',
+    gap: spacing.xxs,
+    minHeight: 64,
+    paddingVertical: spacing.sm,
     paddingHorizontal: spacing.sm,
-    borderRadius: radius.pill,
+    borderRadius: radius.md,
     backgroundColor: colors.surfaceMuted,
   },
   stepIsDone: { backgroundColor: colors.successSoft },
+  checkActions: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: spacing.sm },
   stepDone: { textDecorationLine: 'line-through' },
   header: {
     flexDirection: 'row',

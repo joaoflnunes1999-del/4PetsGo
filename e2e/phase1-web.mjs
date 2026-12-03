@@ -169,6 +169,11 @@ try {
     await id('profile-pet-Pistache').click();
     await id('profile-checklist').getByText('Complétez le profil de Pistache').waitFor();
     await shot('pet-profile-checklist');
+    const phoneSize = page.viewportSize();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await id('profile-checklist').waitFor();
+    await shot('pet-profile-checklist-desktop');
+    await page.setViewportSize(phoneSize);
   });
   await step('gallery: import 4 photos from library', async () => {
     await id('add-photos').click();
