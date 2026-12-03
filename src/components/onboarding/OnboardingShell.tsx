@@ -88,7 +88,6 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <LinearGradient colors={gradients.welcome} style={StyleSheet.absoluteFill} pointerEvents="none" />
       <Animated.View style={[styles.page, page]}>
         <StatusBar style="dark" />
         <View style={[styles.bar, { paddingTop: insets.top + spacing.sm }]}>
@@ -111,6 +110,8 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
         {hero ? <View style={styles.hero}>{hero(enter)}</View> : null}
         <Animated.View style={[styles.head, wide && styles.headWide, short && styles.headShort, head]}>
           <Animated.View style={[styles.island, islandPad]} testID="onboarding-island">
+            {/* The island carries the header's colours; the page itself has no header band any more (03/12/2026). */}
+            <LinearGradient colors={gradients.welcome} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
             <Text variant={short ? 'displayS' : 'displayM'} accessibilityRole="header" align={wide ? 'center' : undefined}>
               {title}
             </Text>
@@ -145,7 +146,7 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.welcomeBackground },
+  root: { flex: 1, backgroundColor: colors.background },
   page: { flex: 1 },
   bar: {
     flexDirection: 'row',
@@ -178,7 +179,7 @@ const styles = StyleSheet.create({
   island: {
     paddingHorizontal: spacing.lg,
     borderRadius: radius.xl,
-    backgroundColor: colors.surface,
+    overflow: 'hidden',
     ...shadow.card,
   },
   subWrap: { position: 'absolute', left: 0, right: 0, top: 0, paddingTop: spacing.xxs },
@@ -187,10 +188,7 @@ const styles = StyleSheet.create({
   panel: {
     flex: 1,
     backgroundColor: colors.background,
-    borderTopLeftRadius: radius.xl + spacing.sm,
-    borderTopRightRadius: radius.xl + spacing.sm,
     overflow: 'hidden',
-    ...shadow.floating,
   },
   content: {
     gap: spacing.lg,
