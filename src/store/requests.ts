@@ -4,6 +4,7 @@
  */
 import type { OfferParty, ServiceType } from '@/domain/types';
 import type { NegotiationAction } from '@/features/booking/negotiation';
+import type { ExtraPrices, RequestExtra } from '@/features/extras/extras';
 import { isUuid } from '@/features/sync/rows';
 import { cancelBookingRequestRemote, createBookingRequest, respondToOfferRemote } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -37,6 +38,10 @@ export async function sendRequestAny(input: {
   /** The Owner's own proposal, if typed (otherwise each Pet Sitter's usual price, at least the minimum). */
   proposedCents?: number;
   note?: string;
+  /** « Ma vitrine » extras asked for, the Owner's price for each, and those each Pet Sitter receives. */
+  extras?: RequestExtra[];
+  extraPrices?: ExtraPrices;
+  extrasBySitter?: Record<string, RequestExtra[]>;
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   if (!isSupabaseConfigured) return useAppStore.getState().sendRequest(input);
   if (!(await ensureLinked())) return { ok: false, error: NOT_LINKED };
@@ -61,6 +66,8 @@ export async function sendRequestAny(input: {
     sitterIds: Object.keys(input.initialPrices),
     proposedCents: input.proposedCents,
     note: input.note,
+    extras: input.extras,
+    extraPrices: input.extraPrices,
   });
   if (!res.ok) return res;
   await refreshRequests();
@@ -78,6 +85,7 @@ export async function respondAny(args: { requestId: string; sitterId: string; pa
     action: a.type,
     priceCents: a.type === 'counter' ? a.priceCents : undefined,
     message: a.type === 'counter' ? a.message : undefined,
+    extraPrices: a.type === 'counter' ? a.extraPrices : undefined,
   });
   await refreshRequests();
   return res.ok ? { ok: true } : res;

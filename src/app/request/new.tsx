@@ -10,6 +10,9 @@ import { SERVICE_LABELS, currencyFor, formatMoney, parseMoneyInput } from '@/fea
 import { getCity } from '@/features/sitters/cities';
 import { busyDays, datesCovered, isAvailableOn } from '@/features/sitters/ranking';
 import { DateField } from '@/components/calendar/DateField';
+import { ExtrasPicker, extraPriceOf, type ExtrasDraft } from '@/components/extras/ExtrasPicker';
+import { EXTRA_KEYS, extraInfo, extrasForSitter, extrasTotal, type ExtraPrices, type RequestExtra } from '@/features/extras/extras';
+import { isProActive } from '@/features/pro/pro';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { refreshSitters } from '@/store/accountSync';
 import { sendRequestAny } from '@/store/requests';
@@ -29,6 +32,7 @@ export default function NewRequest() {
   const [note, setNote] = useState('');
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
+  const [extrasDraft, setExtrasDraft] = useState<ExtrasDraft>({});
 
   // Opened straight from a sitter's profile (home screen), no pet is chosen yet: default to the first eligible one.
   const eligiblePets = allPets.filter((p) => service !== 'dogWalking' || p.species === 'dog');
@@ -87,6 +91,15 @@ export default function NewRequest() {
           ? `Prix minimum : ${formatMoney(floor, currency)}`
           : undefined;
 
+  // « Ma vitrine » extras offered by the chosen Pet Sitters (Pro only), with the Owner's price for each.
+  const offersOf = (s: (typeof sitters)[number]) => (isProActive(s.proUntil) ? (s.extras ?? []) : []);
+  const offered = EXTRA_KEYS.filter((k) => sitters.some((s) => offersOf(s).includes(k)));
+  const offeredBy = sitters.length > 1 ? Object.fromEntries(offered.map((k) => [k, sitters.filter((s) => offersOf(s).includes(k)).map((s) => s.firstName).join(', ')])) : undefined;
+  const asked: RequestExtra[] = offered.filter((k) => extrasDraft[k]?.on).map((k) => ({ key: k, qty: extraInfo(k).kind === 'unit' ? extrasDraft[k]!.qty : 1 }));
+  const extraPrices: ExtraPrices = Object.fromEntries(asked.map((e) => [e.key, extraPriceOf(extrasDraft[e.key], currency).cents]).filter(([, c]) => c !== undefined));
+  const extrasError = asked.some((e) => extraPriceOf(extrasDraft[e.key], currency).error);
+  const extrasBySitter = Object.fromEntries(sitters.map((s) => [s.id, extrasForSitter(asked, { extras: s.extras, pro: isProActive(s.proUntil) })]));
+
   const send = async () => {
     const initialPrices: Record<string, number> = {};
     for (const s of sitters) {
@@ -94,7 +107,8 @@ export default function NewRequest() {
     }
     setSending(true);
     // Signed in: the request goes to the server and reaches the Pet Sitters at once; demo: on this device.
-    const res = await sendRequestAny({ petIds: pets.map((p) => p.id), service, startDate, days, initialPrices, floorCents: floor, proposedCents: proposalCents, note: note.trim() || undefined });
+    const res = await sendRequestAny({ petIds: pets.map((p) => p.id), service, startDate, days, initialPrices, floorCents: floor, proposedCents: proposalCents, note: note.trim() || undefined,
+      ...(asked.length ? { extras: asked, extraPrices, extrasBySitter } : {}) });
     setSending(false);
     if (!res.ok) {
       setError(res.error);
@@ -120,7 +134,7 @@ export default function NewRequest() {
             label={`Envoyer à ${sitters.length} Pet Sitter${sitters.length > 1 ? 's' : ''}`}
             onPress={send}
             loading={sending}
-            disabled={!!proposalError || sitters.length === 0}
+            disabled={!!proposalError || extrasError || sitters.length === 0}
             testID="request-send"
           />
         </>
@@ -197,7 +211,12 @@ export default function NewRequest() {
               {s.firstName}
             </Text>
             <View style={styles.right}>
-              <Text variant="number">{formatMoney(proposalCents && !proposalError ? proposalCents : listed, currency)}</Text>
+              <Text variant="number">{formatMoney((proposalCents && !proposalError ? proposalCents : listed) + (extrasTotal(extrasBySitter[s.id], extraPrices) ?? 0), currency)}</Text>
+              {extrasBySitter[s.id]?.length ? (
+                <Text variant="caption" color="textMuted">
+                  extras compris
+                </Text>
+              ) : null}
               {km ? (
                 <Text variant="caption" color="textMuted">
                   + {formatMoney(km, currency)} de déplacement
@@ -223,6 +242,8 @@ export default function NewRequest() {
           testID="request-proposal"
         />
       </Card>
+
+      {offered.length ? <ExtrasPicker offered={offered} draft={extrasDraft} onChange={setExtrasDraft} currency={currency} offeredBy={offeredBy} /> : null}
 
       <Input
         label="Message (facultatif)"

@@ -6,6 +6,7 @@ import type {
   OfferParty,
   ServiceType,
 } from '@/domain/types';
+import { extrasTotal, pickPrices, type ExtraPrices, type RequestExtra } from '@/features/extras/extras';
 import { NEGOTIATION } from '@/features/pricing/config';
 import { currencyFor } from '@/features/pricing/pricing';
 
@@ -23,6 +24,7 @@ export type NegotiationErrorCode =
   | 'MAX_ROUNDS'
   | 'BELOW_MINIMUM'
   | 'INVALID_PRICE'
+  | 'EXTRA_BELOW_MINIMUM'
   | 'UNKNOWN_SITTER';
 
 export class NegotiationError extends Error {
@@ -40,6 +42,7 @@ export const NEGOTIATION_ERROR_MESSAGES: Record<NegotiationErrorCode, string> = 
   MAX_ROUNDS: 'Vous avez atteint le nombre maximum de 3 propositions.',
   BELOW_MINIMUM: 'Le prix ne peut pas être inférieur au prix minimum de 4PetsGo.',
   INVALID_PRICE: 'Montant invalide.',
+  EXTRA_BELOW_MINIMUM: 'Chaque extra a un prix d’au moins 1 par unité.',
   UNKNOWN_SITTER: 'Pet Sitter introuvable pour cette demande.',
 };
 
@@ -57,7 +60,7 @@ const newOfferId = () => `of_${Date.now().toString(36)}_${(offerSeq++).toString(
 
 const addHours = (iso: string, h: number) => new Date(new Date(iso).getTime() + h * 3600_000).toISOString();
 
-function makeOffer(by: OfferParty, priceCents: number, now: string, message?: string): Offer {
+function makeOffer(by: OfferParty, priceCents: number, now: string, message?: string, extraPrices?: ExtraPrices): Offer {
   return {
     id: newOfferId(),
     by,
@@ -66,7 +69,15 @@ function makeOffer(by: OfferParty, priceCents: number, now: string, message?: st
     createdAt: now,
     expiresAt: addHours(now, NEGOTIATION.offerTtlHours),
     status: 'pending',
+    ...(extraPrices && Object.keys(extraPrices).length ? { extraPrices } : {}),
   };
+}
+
+/** Total of an offer: the stay plus each extra of the thread (every extra needs its price, ≥ 1 per unit). */
+function withExtras(stayCents: number, extras: RequestExtra[] | undefined, prices: ExtraPrices | undefined) {
+  const total = extrasTotal(extras, prices);
+  if (total === undefined) throw new NegotiationError('EXTRA_BELOW_MINIMUM');
+  return { priceCents: stayCents + total, extraPrices: pickPrices(extras, prices) };
 }
 
 export function createRequest(args: {
@@ -76,8 +87,12 @@ export function createRequest(args: {
   startDate: string;
   days: number;
   country: Country;
-  /** Initial owner offer per sitter (defaults to each sitter's listed price, computed by the caller). */
+  /** Initial owner offer per sitter for the stay (defaults to each sitter's listed price, computed by the caller). */
   initialPrices: Record<string, number>;
+  /** Extras asked for, the Owner's price for each, and the extras each Pet Sitter receives (those they offer). */
+  extras?: RequestExtra[];
+  extraPrices?: ExtraPrices;
+  extrasBySitter?: Record<string, RequestExtra[]>;
   floorCents: number;
   note?: string;
   now: string;
@@ -101,11 +116,17 @@ export function createRequest(args: {
     note: args.note,
     createdAt: args.now,
     status: 'open',
-    threads: sitterIds.map((sitterId) => ({
-      sitterId,
-      status: 'negotiating',
-      offers: [makeOffer('owner', args.initialPrices[sitterId], args.now, args.note)],
-    })),
+    ...(args.extras?.length ? { extras: args.extras } : {}),
+    threads: sitterIds.map((sitterId) => {
+      const extras = args.extrasBySitter?.[sitterId] ?? [];
+      const o = withExtras(args.initialPrices[sitterId], extras, args.extraPrices);
+      return {
+        sitterId,
+        status: 'negotiating' as const,
+        ...(extras.length ? { extras } : {}),
+        offers: [makeOffer('owner', o.priceCents, args.now, args.note, o.extraPrices)],
+      };
+    }),
   };
 }
 
@@ -157,7 +178,8 @@ function withAutoClose(request: BookingRequest): BookingRequest {
 export type NegotiationAction =
   | { type: 'accept' }
   | { type: 'decline' }
-  | { type: 'counter'; priceCents: number; message?: string };
+  /** priceCents: the stay; extraPrices: each extra of the thread (the offer's total adds them). */
+  | { type: 'counter'; priceCents: number; message?: string; extraPrices?: ExtraPrices };
 
 /**
  * One party answers the current offer of a thread.
@@ -218,13 +240,14 @@ export function respond(
       if (!Number.isFinite(price) || price <= 0) throw new NegotiationError('INVALID_PRICE');
       if (price < args.floorCents) throw new NegotiationError('BELOW_MINIMUM');
       if (offersLeft(thread, args.party) <= 0) throw new NegotiationError('MAX_ROUNDS');
+      const o = withExtras(price, thread.extras, args.action.extraPrices);
       return {
         ...request,
         threads: replaceThread({
           ...thread,
           offers: [
             ...thread.offers.map((x) => (x.id === offer.id ? { ...x, status: 'countered' as const } : x)),
-            makeOffer(args.party, price, args.now, args.action.message),
+            makeOffer(args.party, o.priceCents, args.now, args.action.message, o.extraPrices),
           ],
         }),
       };

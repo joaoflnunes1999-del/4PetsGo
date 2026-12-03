@@ -2,6 +2,7 @@
  * Pure mapping between the app's objects and the Supabase rows (tables of supabase/migrations).
  * The IO lives in src/lib/remote.ts and the reconciliation in src/store/accountSync.ts.
  */
+import { EXTRA_KEYS, isExtraKey } from '@/features/extras/extras';
 import type { HomeDetails, OwnerProfile, PersonalDetails, PetPhoto, PetProfile, Role, SitterProfile, SitterService } from '@/domain/types';
 import { getCity } from '@/features/sitters/cities';
 
@@ -31,6 +32,7 @@ export type SitterRow = {
   unavailable_dates: string[];
   town?: string | null;
   pro_until?: string | null;
+  extras?: string[];
   max_visits_per_day?: number;
   max_walks_per_day?: number;
   weekly_off_days?: number[];
@@ -141,6 +143,8 @@ export function sitterRow(uid: string, s: SitterProfile): SitterRow {
     home: s.home ?? null,
     unavailable_dates: s.unavailableDates,
     town: s.town ?? null,
+    // « Ma vitrine » extras (shown and requested only while Pro).
+    ...(s.extras ? { extras: EXTRA_KEYS.filter((k) => s.extras!.includes(k)) } : {}),
     // Agenda Pro settings (applied by the server only while Pro).
     ...(s.agendaRules
       ? {
@@ -310,6 +314,7 @@ export function sitterFromRows(profile: ProfileRow, s: SitterRow, services: Serv
     identityVerified: !!s.identity_verified,
     unavailableDates: s.unavailable_dates ?? [],
     proUntil: und(s.pro_until),
+    extras: (s.extras ?? []).filter(isExtraKey),
     agendaRules:
       s.max_visits_per_day === undefined
         ? undefined

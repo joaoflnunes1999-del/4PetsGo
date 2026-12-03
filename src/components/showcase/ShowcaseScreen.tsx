@@ -1,0 +1,147 @@
+import { router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { ProBadge } from '@/components/pro/ProBadge';
+import { ProLocked } from '@/components/pro/ProLocked';
+import { Button, Card, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
+import { EXTRAS, type ExtraKey } from '@/features/extras/extras';
+import { isProActive } from '@/features/pro/pro';
+import { useAppStore } from '@/store/useAppStore';
+import { colors, radius, spacing } from '@/theme';
+
+import { ShowcaseGallery } from './ShowcaseGallery';
+import { SHOWCASE_MAX, useShowcase, useShowcaseEditor } from './useShowcase';
+
+const PERKS = [
+  'Une galerie de 12 photos sur votre profil public',
+  'Vos extras : bain, transport chez le vétérinaire, médicaments, injections',
+  'Chaque extra a son propre prix dans la demande',
+];
+
+/**
+ * « Ma vitrine » (4PetsGo Pro, founder's decisions of 03/12/2026): the photos shown on the public profile and the
+ * paid extras the Pet Sitter offers. Extras carry no price here: each is priced in the request, like the stay.
+ */
+export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
+  const frame = asTab ? { hero: { title: 'Ma vitrine', right: <ProBadge /> } } : { back: true, title: 'Ma vitrine', headerRight: <ProBadge /> };
+  const sitter = useAppStore((s) => s.mySitter);
+  const { photos } = useShowcase(sitter?.id);
+  const editor = useShowcaseEditor();
+  const [draft, setDraft] = useState<ExtraKey[]>();
+  const [saved, setSaved] = useState(false);
+
+  if (!sitter) {
+    return (
+      <Screen {...frame}>
+        <EmptyState icon="image" title="Ma vitrine" body="Réservé aux Pet Sitters." />
+      </Screen>
+    );
+  }
+  if (!isProActive(sitter.proUntil)) {
+    return (
+      <Screen {...frame}>
+        <ProLocked title="Ma vitrine avec 4PetsGo Pro" perks={PERKS} testID="showcase-locked" />
+      </Screen>
+    );
+  }
+  const extras = draft ?? sitter.extras ?? [];
+  const toggle = (k: ExtraKey) => {
+    setSaved(false);
+    setDraft(extras.includes(k) ? extras.filter((x) => x !== k) : [...extras, k]);
+  };
+  const changed = draft !== undefined && [...draft].sort().join() !== [...(sitter.extras ?? [])].sort().join();
+
+  return (
+    <Screen {...frame}>
+      <View style={styles.stack} testID="showcase">
+        <Card style={styles.card}>
+          <View style={styles.row}>
+            <Text variant="title" style={styles.flex}>
+              Mes photos
+            </Text>
+            <Text variant="callout" color="textMuted" raw testID="showcase-count">
+              {`${photos.length} / ${SHOWCASE_MAX}`}
+            </Text>
+          </View>
+          <Text variant="caption" color="textMuted">
+            Vos gardes, votre logement, votre jardin : les propriétaires les voient sur votre profil.
+          </Text>
+          {photos.length ? <ShowcaseGallery photos={photos} onRemove={editor.remove} testID="showcase-gallery" /> : null}
+          {photos.length < SHOWCASE_MAX ? (
+            <Button label="Ajouter des photos" variant="secondary" icon="plus" onPress={editor.add} loading={editor.busy} testID="showcase-add" />
+          ) : null}
+          {editor.error ? (
+            <Text variant="callout" color="danger">
+              {editor.error}
+            </Text>
+          ) : null}
+        </Card>
+
+        <Card style={styles.card} testID="showcase-extras">
+          <Text variant="title">Mes extras</Text>
+          <Text variant="caption" color="textMuted">
+            Le propriétaire choisit ses extras dans sa demande et propose un prix pour chacun, comme pour la garde. Vous répondez avec vos prix.
+          </Text>
+          {EXTRAS.map((e) => {
+            const on = extras.includes(e.key);
+            return (
+              <Tappable
+                key={e.key}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: on }}
+                accessibilityLabel={e.label}
+                onPress={() => toggle(e.key)}
+                style={[styles.extra, on && styles.extraOn]}
+                testID={`showcase-extra-${e.key}`}>
+                <Icon name={e.icon} size={22} color="primary" />
+                <View style={styles.flex}>
+                  <Text variant="bodyStrong">{e.label}</Text>
+                  <Text variant="caption" color="textMuted">
+                    {e.kind === 'unit' ? 'Payé à l’unité' : 'Un prix pour tout le séjour'}
+                  </Text>
+                </View>
+                <Icon name={on ? 'check-circle' : 'circle'} size={22} color={on ? 'primary' : 'textSubtle'} />
+              </Tappable>
+            );
+          })}
+          <Button
+            label="Enregistrer mes extras"
+            onPress={() => {
+              useAppStore.getState().updateMySitter({ extras: EXTRAS.map((e) => e.key).filter((k) => extras.includes(k)) });
+              setDraft(undefined);
+              setSaved(true);
+            }}
+            disabled={!changed}
+            testID="showcase-extras-save"
+          />
+          {saved ? (
+            <Text variant="callout" color="success" testID="showcase-extras-saved">
+              Extras enregistrés.
+            </Text>
+          ) : null}
+        </Card>
+
+        <Button label="Voir mon profil public" variant="ghost" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: sitter.id } })} testID="showcase-public" />
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  stack: { gap: spacing.md },
+  card: { gap: spacing.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  flex: { flex: 1 },
+  extra: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  extraOn: { borderColor: colors.primary, backgroundColor: colors.brandSurface },
+});

@@ -4,6 +4,7 @@
  * same for the Owner and the Pet Sitter, on the iPhone and on the web (pure, tested).
  */
 import type { BookingRequest, Offer, Species } from '@/domain/types';
+import { cleanExtras, type ExtraPrices } from '@/features/extras/extras';
 
 export type RequestRow = {
   id: string;
@@ -20,8 +21,9 @@ export type RequestRow = {
   locked_offer_id: string | null;
   locked_at: string | null;
   created_at: string;
+  extras?: unknown;
 };
-export type ThreadRow = { request_id: string; sitter_id: string; status: BookingRequest['threads'][number]['status'] };
+export type ThreadRow = { request_id: string; sitter_id: string; status: BookingRequest['threads'][number]['status']; extras?: unknown };
 export type OfferRow = {
   id: string;
   seq: number;
@@ -33,6 +35,7 @@ export type OfferRow = {
   created_at: string;
   expires_at: string;
   status: Offer['status'];
+  extra_prices?: Record<string, number> | null;
 };
 export type RequestPetRow = { request_id: string; pet_id: string };
 export type PetSummaryRow = { id: string; name: string; species: Species; breed_id: string; weight_kg: number | string | null };
@@ -82,6 +85,7 @@ export function requestsFromRows(input: {
           .map((t) => ({
             sitterId: t.sitter_id,
             status: t.status,
+            ...(cleanExtras(t.extras).length ? { extras: cleanExtras(t.extras) } : {}),
             offers: input.offers
               .filter((o) => o.request_id === r.id && o.sitter_id === t.sitter_id)
               .sort((a, b) => a.seq - b.seq)
@@ -93,8 +97,10 @@ export function requestsFromRows(input: {
                 createdAt: o.created_at,
                 expiresAt: o.expires_at,
                 status: o.status,
+                ...(o.extra_prices && Object.keys(o.extra_prices).length ? { extraPrices: o.extra_prices as ExtraPrices } : {}),
               })),
           })),
+        ...(cleanExtras(r.extras).length ? { extras: cleanExtras(r.extras) } : {}),
         remote: true,
         floorCents: r.floor_cents,
         ownerName: owner ? owner.handle || owner.first_name : undefined,
@@ -121,6 +127,9 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   BELOW_MINIMUM: 'Le prix ne peut pas être inférieur au prix minimum de 4PetsGo.',
   INVALID_PRICE: 'Montant invalide.',
   UNKNOWN_SITTER: 'Pet Sitter introuvable pour cette demande.',
+  EXTRA_BELOW_MINIMUM: 'Chaque extra a un prix d’au moins 1 par unité.',
+  INVALID_EXTRAS: 'Extra invalide.',
+  SHOWCASE_FULL: 'Votre vitrine compte déjà 12 photos.',
   SITTER_SERVICE_UNAVAILABLE: 'Ce Pet Sitter ne propose pas ce service.',
   SITTER_UNAVAILABLE_DATES: 'Ce Pet Sitter n’est pas disponible à ces dates (vacances ou mission). Choisissez d’autres dates.',
   INVALID_SITTERS: 'Choisissez entre 1 et 10 Pet Sitters (pas vous-même).',

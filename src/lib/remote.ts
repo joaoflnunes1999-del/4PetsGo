@@ -33,6 +33,7 @@ import {
 } from '@/features/sync/rows';
 
 import { cleanText } from '@/features/security/sanitize';
+import type { ExtraPrices, RequestExtra } from '@/features/extras/extras';
 
 import { supabase } from './supabase';
 
@@ -247,6 +248,8 @@ export type CloseAccountResult = { status: 'closed'; missionsClosed: number } | 
  */
 export async function closeRemoteAccount(photoPaths: string[], uid: string): Promise<CloseAccountResult> {
   const db = supabase!;
+  // The showcase rows go with the account: their files are listed first, removed once the account is closed.
+  const showcase = await db.from('sitter_showcase_photos').select('storage_path').eq('sitter_id', uid);
   const { data, error } = await db.rpc('close_my_account');
   fail(error, 'close account');
   const r = data as { status: string; pending_cents?: number; currency?: string; missions_closed?: number };
@@ -256,6 +259,8 @@ export async function closeRemoteAccount(photoPaths: string[], uid: string): Pro
   // Best effort: the account is closed whatever happens to the files.
   if (photoPaths.length) await db.storage.from('pet-photos').remove(photoPaths).catch(() => undefined);
   await db.storage.from('avatars').remove([avatarPath(uid)]).catch(() => undefined);
+  const showcasePaths = ((showcase.data ?? []) as { storage_path: string }[]).map((x) => x.storage_path);
+  if (showcasePaths.length) await db.storage.from('showcase').remove(showcasePaths).catch(() => undefined);
   await db.functions.invoke('delete-account', { body: {} }).catch(() => undefined);
   return { status: 'closed', missionsClosed: r.missions_closed ?? 0 };
 }
@@ -307,7 +312,17 @@ async function rpc<T>(name: string, args: Record<string, unknown>): Promise<RpcR
   }
 }
 
-export const createBookingRequest = (a: { petIds: string[]; service: string; startDate: string; days: number; sitterIds: string[]; proposedCents?: number; note?: string }) =>
+export const createBookingRequest = (a: {
+  petIds: string[];
+  service: string;
+  startDate: string;
+  days: number;
+  sitterIds: string[];
+  proposedCents?: number;
+  note?: string;
+  extras?: RequestExtra[];
+  extraPrices?: ExtraPrices;
+}) =>
   rpc<string>('create_booking_request', {
     p_pet_ids: a.petIds,
     p_service: a.service,
@@ -316,10 +331,19 @@ export const createBookingRequest = (a: { petIds: string[]; service: string; sta
     p_sitter_ids: a.sitterIds,
     p_proposed_cents: a.proposedCents ?? null,
     p_note: a.note ?? null,
+    // Sent only with extras, so that a server without them still answers the same request.
+    ...(a.extras?.length ? { p_extras: a.extras, p_extra_prices: a.extraPrices ?? {} } : {}),
   });
 
-export const respondToOfferRemote = (a: { requestId: string; sitterId: string; action: 'accept' | 'decline' | 'counter'; priceCents?: number; message?: string }) =>
-  rpc<string>('respond_to_offer', { p_request_id: a.requestId, p_sitter_id: a.sitterId, p_action: a.action, p_price_cents: a.priceCents ?? null, p_message: a.message ?? null });
+export const respondToOfferRemote = (a: { requestId: string; sitterId: string; action: 'accept' | 'decline' | 'counter'; priceCents?: number; message?: string; extraPrices?: ExtraPrices }) =>
+  rpc<string>('respond_to_offer', {
+    p_request_id: a.requestId,
+    p_sitter_id: a.sitterId,
+    p_action: a.action,
+    p_price_cents: a.priceCents ?? null,
+    p_message: a.message ?? null,
+    ...(a.extraPrices && Object.keys(a.extraPrices).length ? { p_extra_prices: a.extraPrices } : {}),
+  });
 
 export const cancelBookingRequestRemote = (requestId: string) => rpc<null>('cancel_booking_request', { p_request_id: requestId });
 
@@ -666,4 +690,40 @@ export async function fetchMyInvites(): Promise<ClientInvite[]> {
   const { data, error } = await supabase!.rpc('my_client_invites');
   fail(error, 'my invites');
   return ((data ?? []) as { id: string; sitter_id: string; handle: string; created_at: string }[]).map((r) => ({ id: r.id, sitterId: r.sitter_id, handle: r.handle, createdAt: r.created_at }));
+}
+
+// ---------------------------------------------------------------------------
+// « Ma vitrine » (4PetsGo Pro, 03/12/2026): the gallery of a Pet Sitter (12 photos, seen while Pro).
+// ---------------------------------------------------------------------------
+export type ShowcasePhoto = { id: string; uri: string; caption?: string; path?: string };
+
+export async function fetchShowcase(sitterId: string): Promise<ShowcasePhoto[]> {
+  const db = supabase!;
+  const { data, error } = await db.from('sitter_showcase_photos').select('id,storage_path,caption').eq('sitter_id', sitterId).order('created_at').limit(12);
+  fail(error, 'showcase');
+  const rows = (data ?? []) as { id: string; storage_path: string; caption: string | null }[];
+  const urls = await signedUrls('showcase', rows.map((r) => r.storage_path));
+  return rows.filter((r) => urls[r.storage_path]).map((r) => ({ id: r.id, uri: urls[r.storage_path], caption: r.caption ?? undefined, path: r.storage_path }));
+}
+
+export async function addShowcasePhoto(uid: string, uri: string, caption?: string): Promise<ShowcasePhoto> {
+  const db = supabase!;
+  const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
+  const path = `${uid}/${id}.jpg`;
+  const up = await db.storage.from('showcase').upload(path, await bytesOf(uri), { contentType: 'image/jpeg', upsert: false });
+  if (up.error) throw new Error('La photo n’a pas pu être envoyée. Réessayez.');
+  const clean = caption ? cleanText(caption).slice(0, 140) : null;
+  const { data, error } = await db.from('sitter_showcase_photos').insert({ sitter_id: uid, storage_path: path, caption: clean || null }).select('id').single();
+  if (error) {
+    await db.storage.from('showcase').remove([path]).catch(() => undefined);
+    throw new Error(serverErrorMessage(error));
+  }
+  return { id: (data as { id: string }).id, uri, caption: clean || undefined, path };
+}
+
+export async function deleteShowcasePhoto(photo: ShowcasePhoto): Promise<void> {
+  const db = supabase!;
+  const { error } = await db.from('sitter_showcase_photos').delete().eq('id', photo.id);
+  if (error) throw new Error(serverErrorMessage(error));
+  if (photo.path) await db.storage.from('showcase').remove([photo.path]).catch(() => undefined);
 }

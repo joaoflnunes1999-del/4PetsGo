@@ -705,6 +705,60 @@ try {
     await id('settings-language-fr').click();
     await page.getByText('Réglages', { exact: true }).waitFor();
   });
+  await step('« Ma vitrine » extras: the Owner asks for a bath and medication with a price for each; the Pet Sitter answers with two prices', async () => {
+    // A registered Pro Pet Sitter offering extras (as the server would send it), next to the Owner.
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      const o = raw.state.owner;
+      raw.state.remoteSitters = [
+        {
+          id: 'sitter-zoe-pro', firstName: 'Zoé', handle: 'Zoe33', age: 33, avatarSeed: 7, cityId: o.cityId,
+          location: o.location ? { lat: o.location.lat + 0.01, lng: o.location.lng } : { lat: 48.87, lng: 2.35 },
+          radiusKm: 10, bio: 'Garde au calme.', experienceYears: 4, acceptedSpecies: ['dog', 'cat'],
+          acceptedSizes: ['cat', 'dogSmall', 'dogMedium', 'dogLarge', 'dogXL'],
+          services: [{ type: 'boarding', dailyRates: { cat: 2500, dogSmall: 3000, dogMedium: 3500, dogLarge: 4000, dogXL: 4500 } }],
+          certifications: [], pawPoints: 120, completedMissions: 3, reviewCount: 0, identityVerified: true, unavailableDates: [],
+          proUntil: new Date(Date.now() + 30 * 86400_000).toISOString(), extras: ['bath', 'medication'],
+        },
+      ];
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    });
+    await page.goto(`${BASE}/sitter/sitter-zoe-pro`);
+    await id('sitter-extras').getByText('Bain').waitFor();
+    await id('sitter-extras').getByText('Administration de médicaments').waitFor();
+    await shot('sitter-extras-public');
+    await id('sitter-request').click();
+    await id('request-extras').waitFor();
+    await id('request-extra-bath').click();
+    await page.getByRole('button', { name: /Augmenter Nombre/ }).click(); // 2 baths
+    await id('request-extra-price-bath').fill('0,50');
+    await page.getByText(/Au moins/).first().waitFor(); // at least 1 € per unit
+    await id('request-extra-price-bath').fill('3');
+    await id('request-extra-medication').click();
+    await id('request-extra-price-medication').fill('5');
+    await shot('request-extras');
+    await id('request-send').click();
+    await id('mission-id').waitFor();
+    const extras = id('thread-extras-sitter-zoe-pro');
+    await extras.getByText(/Bain × 2 · .*3[.,]00/).waitFor();
+    await extras.getByText(/Administration de médicaments · .*5[.,]00/).waitFor();
+    // The Pet Sitter (demo answer) keeps the stay at 154 and asks 3,50 per bath.
+    await id('demo-counter-sitter-zoe-pro').click();
+    await id('counter-extra-bath').waitFor();
+    await id('counter-input').fill('154');
+    await id('counter-extra-bath').fill('3.5');
+    await shot('counter-extras');
+    await id('counter-submit').click();
+    await extras.getByText(/Bain × 2 · .*3[.,]50/).waitFor();
+    const offer = await page.evaluate(() => {
+      const r = JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.requests.find((x) => x.threads.some((t) => t.sitterId === 'sitter-zoe-pro'));
+      return r.threads.find((t) => t.sitterId === 'sitter-zoe-pro').offers.at(-1);
+    });
+    if (offer.priceCents !== 15400 + 700 + 500 || offer.extraPrices.bath !== 350) throw new Error('offer with extras: ' + JSON.stringify(offer));
+    await id('thread-price-sitter-zoe-pro').getByText(/166[.,]00/).waitFor();
+    await shot('negotiation-extras');
+    await page.goto(`${BASE}/settings`); // where the next step starts
+  });
   await step('reset local data', async () => {
     await id('reset').click();
     await page.getByRole('button', { name: 'Tout effacer' }).click();
@@ -1058,6 +1112,23 @@ try {
     await id('sidenav-clients').click();
     await id('clients-list').waitFor();
     await shot('desktop-clients');
+    // « Ma vitrine » (Pro): extras and a gallery shown on the public profile; its tab carries the Pro seal.
+    await id('sidenav-showcase').getByText('Pro').waitFor();
+    await id('sidenav-showcase').click();
+    await id('showcase-extra-bath').click();
+    await id('showcase-extra-injections').click();
+    await id('showcase-extras-save').click();
+    await id('showcase-extras-saved').waitFor();
+    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), id('showcase-add').click()]);
+    await chooser.setFiles([path.join(fixtures, 'pet1.jpg'), path.join(fixtures, 'pet2.jpg')]);
+    await id('showcase-count').getByText('2 / 12').waitFor();
+    await shot('desktop-showcase');
+    const mine = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);
+    if (mine.extras.join() !== 'bath,injections') throw new Error('extras not saved: ' + mine.extras);
+    await id('showcase-public').click();
+    await id('sitter-extras').getByText('Injections / insuline').waitFor();
+    await id('sitter-showcase').waitFor();
+    await shot('desktop-showcase-public');
     await page.setViewportSize({ width: 390, height: 844 });
     // Back to a free Pet Sitter without the finished mission for the next steps.
     await page.evaluate(() => {

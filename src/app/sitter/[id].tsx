@@ -1,4 +1,8 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { isProActive } from '@/features/pro/pro';
+import { ShowcaseGallery } from '@/components/showcase/ShowcaseGallery';
+import { useShowcase } from '@/components/showcase/useShowcase';
+import { extraInfo } from '@/features/extras/extras';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { noteSitterViews } from '@/store/sitterViews';
@@ -36,6 +40,8 @@ export default function SitterProfileScreen() {
   const owner = useAppStore((s) => s.owner);
   const role = useAppStore((s) => s.role);
   const sitter = findSitter(id, mySitter);
+  const showcase = useShowcase(sitter?.id);
+  const sitterPro = isProActive(sitter?.proUntil);
   const favorite = useAppStore((s) => s.favoriteSitterIds.includes(id));
   const requests = useAppStore((s) => s.requests);
   const chats = useAppStore((s) => s.chats);
@@ -199,6 +205,27 @@ export default function SitterProfileScreen() {
           </Text>
         ) : null}
       </View>
+
+      {/* « Ma vitrine » (4PetsGo Pro): the extras offered (priced in the request) and the gallery. */}
+      {sitterPro && sitter.extras?.length ? (
+        <View style={styles.section} testID="sitter-extras">
+          <Text variant="title">Extras proposés</Text>
+          <View style={styles.chips}>
+            {sitter.extras.map((k) => (
+              <Chip key={k} label={extraInfo(k).label} icon={extraInfo(k).icon} />
+            ))}
+          </View>
+          <Text variant="caption" color="textMuted">
+            Ajoutez-les à votre demande : chaque extra a son prix, proposé et négocié comme la garde.
+          </Text>
+        </View>
+      ) : null}
+      {showcase.photos.length ? (
+        <View style={styles.section} testID="sitter-showcase">
+          <Text variant="title">Galerie</Text>
+          <ShowcaseGallery photos={showcase.photos} />
+        </View>
+      ) : null}
 
       <View style={styles.section}>
         <Text variant="title">Animaux acceptés</Text>

@@ -5,7 +5,9 @@ import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Badge, Button, Card, Icon, Text, Tappable } from '@/components/ui';
 import type { BookingRequest, NegotiationThread, OfferParty, OfferStatus, SitterProfile, ThreadStatus } from '@/domain/types';
 import { currentOffer, offersLeft, turnOf, type NegotiationAction } from '@/features/booking/negotiation';
+import { EXTRA_MIN_CENTS, extraInfo, stayCents } from '@/features/extras/extras';
 import { formatMoney } from '@/features/pricing/pricing';
+import { useT } from '@/i18n';
 import { priceForNet, sitterNetCents } from '@/features/pricing/sitterShare';
 import { formatDateTime, formatTimeLeft } from '@/lib/dates';
 import { colors, radius, spacing } from '@/theme';
@@ -56,6 +58,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
   const shown = (cents: number) => (net ? sitterNetCents(cents, commissionRate!) : cents);
   const label = (by: OfferParty) => (by === viewer ? 'Vous' : by === 'sitter' ? sitter.firstName : 'Le propriétaire');
   const [busy, setBusy] = useState(false);
+  const t = useT();
   const run = async (party: OfferParty, action: NegotiationAction) => {
     if (busy) return 'Un instant…';
     setBusy(true);
@@ -128,6 +131,24 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
           <Text variant="displayM" style={thread.status === 'agreed' ? styles.priceAgreed : null}>
             {formatMoney(shown(offer.priceCents), cur)}
           </Text>
+          {/* « Ma vitrine » extras: the stay and each extra, priced apart (founder's decision, 03/12/2026). */}
+          {thread.extras?.length ? (
+            <View style={styles.breakdown} testID={`thread-extras-${sitter.id}`}>
+              <Text variant="caption" color="textMuted" raw>
+                {`${t('Garde')} · ${formatMoney(shown(stayCents(offer.priceCents, thread.extras, offer.extraPrices)), cur)}`}
+              </Text>
+              {thread.extras.map((e) => {
+                const unit = offer.extraPrices?.[e.key] ?? 0;
+                return (
+                  <Text key={e.key} variant="caption" color="textMuted" raw testID={`thread-extra-${sitter.id}-${e.key}`}>
+                    {extraInfo(e.key).kind === 'unit'
+                      ? `${t(extraInfo(e.key).label)} × ${e.qty} · ${formatMoney(shown(unit), cur)} ${t('l’unité')}`
+                      : `${t(extraInfo(e.key).label)} · ${formatMoney(shown(unit), cur)} ${t('pour le séjour')}`}
+                  </Text>
+                );
+              })}
+            </View>
+          ) : null}
           {net ? (
             <Text variant="caption" color="success" testID={`thread-net-${sitter.id}`}>
               Montant que vous recevrez
@@ -196,16 +217,27 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
           currency={cur}
           // The Pet Sitter types the amount they want to receive; it becomes the Owner's price (never under the minimum).
           floorCents={net && counterFor === viewer ? shown(floorCents) : floorCents}
-          currentCents={net && counterFor === viewer ? shown(offer.priceCents) : offer.priceCents}
+          currentCents={(net && counterFor === viewer ? shown : (c: number) => c)(stayCents(offer.priceCents, thread.extras, offer.extraPrices))}
           netAmounts={net && counterFor === viewer}
+          extras={thread.extras}
+          currentExtraPrices={
+            net && counterFor === viewer
+              ? Object.fromEntries(Object.entries(offer.extraPrices ?? {}).map(([k, v]) => [k, shown(v ?? 0)]))
+              : offer.extraPrices
+          }
+          extraFloorCents={net && counterFor === viewer ? shown(EXTRA_MIN_CENTS) : EXTRA_MIN_CENTS}
           offersLeft={offersLeft(thread, counterFor)}
           title={counterFor === viewer ? 'Votre contre-proposition' : `Contre-proposition de ${sitter.firstName}`}
-          onSubmit={(cents) =>
-            run(counterFor, {
+          onSubmit={(cents, extraPrices) => {
+            const own = net && counterFor === viewer;
+            return run(counterFor, {
               type: 'counter',
-              priceCents: net && counterFor === viewer ? Math.max(priceForNet(cents, commissionRate!), floorCents) : cents,
-            })
-          }
+              priceCents: own ? Math.max(priceForNet(cents, commissionRate!), floorCents) : cents,
+              extraPrices: own
+                ? Object.fromEntries(Object.entries(extraPrices).map(([k, v]) => [k, Math.max(priceForNet(v ?? 0, commissionRate!), EXTRA_MIN_CENTS)]))
+                : extraPrices,
+            });
+          }}
         />
       ) : null}
     </Card>
@@ -220,6 +252,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.sm },
   price: { gap: spacing.xxs, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
   priceAgreed: { color: colors.success },
+  breakdown: { gap: 2 },
   historyToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start' },
   timeline: { gap: spacing.md, paddingLeft: spacing.xs },
   offer: { flexDirection: 'row', gap: spacing.md },

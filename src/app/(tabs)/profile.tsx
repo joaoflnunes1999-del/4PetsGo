@@ -182,12 +182,14 @@ export default function ProfileTab() {
           {bp === 'phone' ? (
             <Button label="Mes statistiques" variant="secondary" icon="bar-chart-2" onPress={() => router.push('/stats')} testID="profile-stats" />
           ) : null}
-          {/* « Mes clients » and « Mes revenus » (4PetsGo Pro, with its seal): in the side menu on a tablet or computer. */}
+          {/* « Mes clients », « Mes revenus » and « Ma vitrine » (4PetsGo Pro, with its seal): in the side menu on a tablet or computer. */}
           {bp === 'phone' ? (
             <Card style={styles.proTools}>
               <ProToolRow icon="mci:account-group-outline" label="Mes clients" onPress={() => router.push('/my-clients')} testID="profile-clients" />
               <View style={styles.proToolsDivider} />
               <ProToolRow icon="mci:finance" label="Mes revenus" onPress={() => router.push('/my-revenues')} testID="profile-revenues" />
+              <View style={styles.proToolsDivider} />
+              <ProToolRow icon="mci:storefront-outline" label="Ma vitrine" onPress={() => router.push('/my-showcase')} testID="profile-showcase" />
             </Card>
           ) : null}
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />

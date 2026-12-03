@@ -139,7 +139,7 @@ async function reconcile(): Promise<void> {
       const same = s.sync?.uid === user.id;
       const local = dropForeignData(s, user.id);
       if (local.foreign) {
-        useAppStore.setState({ pets: local.pets, photos: local.photos, requests: [], chats: {}, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined });
+        useAppStore.setState({ pets: local.pets, photos: local.photos, requests: [], chats: {}, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined });
       }
       useAppStore.getState().setSync({ uid: user.id, hashes: same ? s.sync!.hashes : {}, remoteIds: local.foreign ? {} : (s.sync?.remoteIds ?? {}) });
       useAppStore.setState({ profileFor: useAppStore.getState().role ? user.id : undefined });

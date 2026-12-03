@@ -1,3 +1,4 @@
+import type { ExtraKey, ExtraPrices, RequestExtra } from '@/features/extras/extras';
 /** Core domain model. Mirrors the future Supabase schema (phase 2). */
 
 export type Country = 'FR' | 'CH';
@@ -157,6 +158,8 @@ export type SitterProfile = {
   agendaRules?: AgendaRules;
   /** 4PetsGo Pro until this time (ISO), written by the server only. */
   proUntil?: string;
+  /** « Ma vitrine » (Pro): paid extras this Pet Sitter offers (shown and requested only while Pro). */
+  extras?: ExtraKey[];
   joinedAt: string;
 };
 
@@ -197,6 +200,8 @@ export type Offer = {
   createdAt: string;
   expiresAt: string;
   status: OfferStatus;
+  /** Price of each extra of the thread (per unit, or for the stay); priceCents is the total, extras included. */
+  extraPrices?: ExtraPrices;
 };
 
 export type ThreadStatus = 'negotiating' | 'agreed' | 'declined' | 'expired' | 'closed';
@@ -205,6 +210,8 @@ export type NegotiationThread = {
   sitterId: string;
   status: ThreadStatus;
   offers: Offer[];
+  /** Extras of the request this Pet Sitter received (those they offer, while Pro). */
+  extras?: RequestExtra[];
 };
 
 export type RequestStatus = 'open' | 'locked' | 'expired' | 'cancelled';
@@ -227,6 +234,8 @@ export type BookingRequest = {
   lockedOfferId?: string;
   lockedAt?: string;
   threads: NegotiationThread[];
+  /** Extras the Owner asked for (each thread keeps those its Pet Sitter offers). */
+  extras?: RequestExtra[];
   /** Requests on the server (phase 2, block 2): minimum price set by the server, and what the other party needs
    * to see (the Pet Sitter does not have the Owner's pets on their device). */
   remote?: boolean;
