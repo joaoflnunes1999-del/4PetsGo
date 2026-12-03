@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { AgendaProButton, AgendaProPanel } from '@/components/calendar/AgendaPro';
+import { ProBadge } from '@/components/pro/ProBadge';
 import { MissionDayCard } from '@/components/calendar/MissionDayCard';
 import { MonthCalendar, type DayMark } from '@/components/calendar/MonthCalendar';
 import { Button, Card, Icon, Screen, Sheet, Tappable, Text } from '@/components/ui';
@@ -163,6 +164,8 @@ export default function AgendaScreen() {
               <Text variant="bodyStrong" color={view === v ? 'primary' : 'text'}>
                 {v === 'calendar' ? 'Calendrier' : 'Réglages'}
               </Text>
+              {/* The one Pro seal of the agenda: everything in « Réglages » comes with 4PetsGo Pro. */}
+              {v === 'settings' ? <ProBadge /> : null}
             </Tappable>
           ))}
         </View>

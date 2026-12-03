@@ -20,7 +20,7 @@ import {
 } from '@/features/stats/sitterStats';
 import type { Currency } from '@/domain/types';
 import { isProActive } from '@/features/pro/pro';
-import { PRO_TEXT, ProLegend, proMark } from '@/components/pro/ProMark';
+import { ProSection } from '@/components/pro/ProSection';
 import { fetchSitterStats } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
@@ -73,10 +73,6 @@ export function StatsScreen({ asTab }: { asTab?: boolean }) {
 
   return (
     <Screen {...frame}>
-      {pro ? (
-        // What the subscription bought, in plain sight (founder's request, 03/12/2026).
-        <ProLegend testID="stats-pro-banner" />
-      ) : null}
       <View style={styles.periods}>
         {STATS_PERIODS.filter((p) => pro || p === 7 || canBuy).map((p) =>
           pro || p === 7 ? (
@@ -207,30 +203,6 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
 
   return (
     <View style={styles.stack}>
-      {tips.length ? (
-        <Card style={[styles.card, proMark.card]} testID="stats-tips">
-          <View style={styles.stepHead}>
-            <Text variant="title" color={PRO_TEXT} style={styles.flex}>
-              Pour recevoir plus de demandes
-            </Text>
-          </View>
-          {tips.map((t) => (
-            <View key={t.id} style={styles.tip} testID={`stats-tip-${t.id}`}>
-              <View style={styles.tipIcon}>
-                <Icon name={t.icon as IconName} size={18} color="primary" />
-              </View>
-              <View style={styles.flex}>
-                <Text variant="callout" style={styles.bold}>
-                  {t.title}
-                </Text>
-                <Text variant="caption" color="textMuted">
-                  {t.body}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </Card>
-      ) : null}
 
       <Card style={styles.card} testID="stats-funnel">
         <Text variant="title">De la recherche à la mission</Text>
@@ -260,11 +232,37 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
         </Text>
       </Card>
 
+      <ProSection testID="stats-pro-section" subtitle="Votre parcours sur 30 et 90 jours, conseils, demande de la zone, réponses, prix, avis et revenus.">
+      {tips.length ? (
+        <Card style={styles.card} testID="stats-tips">
+          <View style={styles.stepHead}>
+            <Text variant="title" style={styles.flex}>
+              Pour recevoir plus de demandes
+            </Text>
+          </View>
+          {tips.map((t) => (
+            <View key={t.id} style={styles.tip} testID={`stats-tip-${t.id}`}>
+              <View style={styles.tipIcon}>
+                <Icon name={t.icon as IconName} size={18} color="primary" />
+              </View>
+              <View style={styles.flex}>
+                <Text variant="callout" style={styles.bold}>
+                  {t.title}
+                </Text>
+                <Text variant="caption" color="textMuted">
+                  {t.body}
+                </Text>
+              </View>
+            </View>
+          ))}
+        </Card>
+      ) : null}
+
       {stats.areaRequests !== null ? (
-        <Card style={[styles.card, proMark.card]} testID="stats-area">
+        <Card style={styles.card} testID="stats-area">
           <View style={styles.stepHead}>
             <Icon name="map-pin" size={18} color="primary" />
-            <Text variant="title" color={PRO_TEXT} style={styles.flex}>
+            <Text variant="title" style={styles.flex}>
               Demande dans votre zone
             </Text>
             <Text variant="title" raw>
@@ -278,7 +276,7 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
       ) : null}
 
       <View style={styles.stepHead}>
-        <Text variant="title" color={PRO_TEXT} style={styles.flex}>
+        <Text variant="title" style={styles.flex}>
           Vos réponses
         </Text>
       </View>
@@ -289,9 +287,9 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
       </View>
 
       {stats.prices.length ? (
-        <Card style={[styles.card, proMark.card]} testID="stats-prices">
+        <Card style={styles.card} testID="stats-prices">
           <View style={styles.stepHead}>
-            <Text variant="title" color={PRO_TEXT} style={styles.flex}>
+            <Text variant="title" style={styles.flex}>
               Votre prix et votre zone
             </Text>
           </View>
@@ -330,9 +328,9 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
         </Card>
       ) : null}
 
-      <Card style={[styles.card, proMark.card]} testID="stats-quality">
+      <Card style={styles.card} testID="stats-quality">
         <View style={styles.stepHead}>
-          <Text variant="title" color={PRO_TEXT} style={styles.flex}>
+          <Text variant="title" style={styles.flex}>
             Avis et fidélité
           </Text>
         </View>
@@ -375,9 +373,9 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
         ) : null}
       </Card>
 
-      <Card style={[styles.card, proMark.card]} testID="stats-earnings">
+      <Card style={styles.card} testID="stats-earnings">
         <View style={styles.stepHead}>
-          <Text variant="title" color={PRO_TEXT} style={styles.flex}>
+          <Text variant="title" style={styles.flex}>
             Revenus
           </Text>
           <Text variant="title" raw>
@@ -401,13 +399,14 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
         </View>
         <Button label="Ouvrir mon portefeuille" variant="secondary" icon="credit-card" onPress={() => router.push('/wallet')} />
       </Card>
+      </ProSection>
     </View>
   );
 }
 
 function Tile({ icon, label, value, testID }: { icon: IconName; label: string; value: string; testID: string }) {
   return (
-    <Card style={[styles.tile, proMark.card]} testID={testID}>
+    <Card style={styles.tile} testID={testID}>
       <Icon name={icon} size={18} color="primary" />
       <Text variant="title">{value}</Text>
       <Text variant="caption" color="textMuted">

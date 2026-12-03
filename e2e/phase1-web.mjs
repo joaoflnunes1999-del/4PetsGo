@@ -824,7 +824,7 @@ try {
     await id('stats-tips').getByText('Votre prix est 21 % au-dessus de votre zone').waitFor();
     await id('stats-answer-time').getByText('2 h').waitFor();
     await id('stats-area').getByText('14').waitFor();
-    await id('stats-pro-banner').waitFor();
+    await id('stats-pro-section').getByText('Inclus dans votre 4PetsGo Pro').waitFor();
     await shot('sitter-stats');
     await id('stats-earnings').scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
