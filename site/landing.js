@@ -95,7 +95,7 @@
   );
   targets.forEach(function (el) { io.observe(el); });
 
-  // Plane of the pain section, seen from below as it passes right over you (founder's request, 03/12/2026).
+  // Plane of the pain section, passing over you from left to right (founder's requests, 03/12/2026).
   // A real overhead pass: the plane flies a straight line at constant speed; s is its distance along the track
   // (altitude 1). Seen from the ground its angle from the zenith is atan(s): far away it barely moves, overhead it
   // sweeps across, then it slows again as it recedes. Its apparent size goes as 1 / distance, and seen at a slant it
@@ -104,8 +104,10 @@
   var plane = flight && flight.querySelector('.plane');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (plane && !reduce && 'requestAnimationFrame' in window) {
-    var FLY = 9000, REST = 2600, RANGE = 5, visible = false, start = null, raf = 0;
-    var A = [0.02, 1.1], B = [1.02, -0.14]; // from behind your head (bottom left) to the horizon ahead (top right)
+    var FLY = 8000, REST = 2400, RANGE = 2.4, visible = false, start = null, raf = 0;
+    // Horizontal, from the left to the right (founder's request, 03/12/2026), at the height of the title and the dog;
+    // both ends are off-screen, where the plane is small and hazed.
+    var A = [-0.1, 0.45], B = [1.1, 0.45];
     var maxAngle = Math.atan(RANGE);
     var smooth = function (a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
     var frame = function (now) {
