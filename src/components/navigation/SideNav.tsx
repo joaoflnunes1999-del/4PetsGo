@@ -22,14 +22,6 @@ export function SideNav({ state, descriptors, emitter, navigateToTab, bp }: TabB
   const mySitter = useAppStore((s) => s.mySitter);
   return (
     <View style={[styles.nav, { width: sideNavWidth(bp) }]} accessibilityRole="tablist">
-      <View style={[styles.brand, !wide && styles.brandRail]}>
-        <Logo size={wide ? 40 : 44} />
-        {wide ? (
-          <Text variant="title" raw>
-            4PetsGo
-          </Text>
-        ) : null}
-      </View>
       {state.routes.map((route, index) => {
         const { options } = descriptors[route.key];
         // Tabs hidden for this role (href: null) are not shown.
@@ -74,6 +66,16 @@ export function SideNav({ state, descriptors, emitter, navigateToTab, bp }: TabB
           </Tappable>
         );
       })}
+      {/* The 4PetsGo logo sits at the bottom of the menu (founder's request, 03/12/2026). */}
+      <View style={styles.spacer} />
+      <View style={[styles.brand, !wide && styles.brandRail]} testID="sidenav-brand">
+        <Logo size={wide ? 40 : 44} />
+        {wide ? (
+          <Text variant="title" raw>
+            4PetsGo
+          </Text>
+        ) : null}
+      </View>
     </View>
   );
 }
@@ -88,7 +90,8 @@ const styles = StyleSheet.create({
     borderRightWidth: StyleSheet.hairlineWidth,
     borderRightColor: colors.border,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, marginBottom: spacing.lg },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, marginTop: spacing.lg },
+  spacer: { flex: 1 },
   brandRail: { justifyContent: 'center', paddingHorizontal: 0 },
   item: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.pill },
   itemRail: { flexDirection: 'column', gap: spacing.xxs, paddingHorizontal: spacing.xs, borderRadius: radius.lg },
