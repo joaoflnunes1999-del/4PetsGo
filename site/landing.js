@@ -1,28 +1,42 @@
 // 4PetsGo website: sticky header, scenes that play when they come into view (like the app's showcase pages).
 (function () {
   var nav = document.querySelector('.nav');
-  // The island gets small while the visitor scrolls down into the content, and opens again as soon as they scroll
-  // up (founder's request, 03/12/2026). A few pixels of jitter never toggle it; at the top it is always full.
-  var lastY = window.scrollY;
+  // The island gets small while the visitor scrolls down into the content, and opens again when they scroll up
+  // (founder's request, 03/12/2026). On phones (fix of 03/12/2026): the width animates between its two real sizes
+  // (never from the 1160 px limit, which looked like a pause then a jump), Safari's toolbar showing or hiding never
+  // re-measures it, and a direction only counts after a real move of the finger, so momentum and the iOS bounce
+  // never make it flicker.
   var compact = false;
   var ticking = false;
-  // Width of the small island: exactly the logo, the globe and the buttons in this language, measured once their
-  // small size is known (they keep their size class, so the full-size width is measured and scaled down a little).
-  function measureCompact() {
+  var anchorY = window.scrollY; // where the current direction started
+  var direction = 0;
+  var lastY = window.scrollY;
+  var lastWidth = 0;
+  var TOP = 96; // always full near the top
+  var MOVE = 28; // px of scrolling in one direction before the island changes
+  function measure() {
     if (!nav) return;
+    var width = window.innerWidth;
+    if (width === lastWidth) return; // the toolbar only changes the height
+    lastWidth = width;
+    var container = nav.querySelector('.container');
     var right = nav.querySelector('.nav-right');
-    var logo = nav.querySelector('.brand img');
-    if (!right || !logo) return;
+    if (!container || !right) return;
+    var style = getComputedStyle(nav);
+    var full = Math.min(1160, nav.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
+    nav.classList.add('measuring');
     var wasCompact = nav.classList.contains('compact');
-    nav.classList.add('compact', 'measuring');
-    var width = right.scrollWidth + 34 + 6 + 16 + 4;
+    nav.classList.add('compact');
+    var small = Math.ceil(right.scrollWidth + 34 + 6 + 16 + 4);
     if (!wasCompact) nav.classList.remove('compact');
+    void container.offsetWidth; // apply the sizes without animating them
     nav.classList.remove('measuring');
-    nav.style.setProperty('--island-compact', Math.ceil(width) + 'px');
+    nav.style.setProperty('--island-full', Math.round(full) + 'px');
+    nav.style.setProperty('--island-compact', Math.min(small, full) + 'px');
   }
-  measureCompact();
-  window.addEventListener('resize', measureCompact);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureCompact);
+  measure();
+  window.addEventListener('resize', measure);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastWidth = 0; measure(); });
   function setCompact(on) {
     if (on === compact || !nav) return;
     compact = on;
@@ -35,16 +49,24 @@
   function update() {
     ticking = false;
     var y = window.scrollY;
+    var max = document.documentElement.scrollHeight - window.innerHeight;
     if (nav) nav.classList.toggle('scrolled', y > 12);
-    if (y < 120) {
+    if (y <= TOP) {
       setCompact(false);
-      lastY = y;
+      anchorY = lastY = y;
+      direction = 0;
       return;
     }
-    var delta = y - lastY;
-    if (Math.abs(delta) < 8) return;
-    setCompact(delta > 0);
+    if (y < 0 || y > max) return; // the iOS bounce at either end
+    var d = y > lastY ? 1 : y < lastY ? -1 : 0;
+    if (d === 0) return;
+    // A turn: count from where the finger turned.
+    if (d !== direction) {
+      direction = d;
+      anchorY = lastY;
+    }
     lastY = y;
+    if (Math.abs(y - anchorY) >= MOVE) setCompact(d > 0);
   }
   function onScroll() {
     if (!ticking) {
