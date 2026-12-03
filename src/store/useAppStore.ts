@@ -5,6 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { LikeActivity } from '@/features/likes/likes';
 
 import type {
+  DayLoad,
   BookingRequest,
   OfferParty,
   OwnerLocation,
@@ -33,6 +34,7 @@ import type { Language } from '@/i18n/translate';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import { CITIES, getCity } from '@/features/sitters/cities';
 import { bookedDaysBySitter, withBookings } from '@/features/sitters/availability';
+import { loadsFromRequests, mergeLoads } from '@/features/sitters/capacity';
 import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
 import { DEMO_MODE } from '@/config/demo';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -94,6 +96,8 @@ type State = {
   remoteSitters: SitterProfile[];
   /** Days taken by missions on the server, per registered Pet Sitter (sitter_booked_days). */
   remoteBooked: Record<string, string[]>;
+  /** What each coming day holds, per registered Pet Sitter (sitter_day_loads: stays, visits, walks). */
+  remoteLoads?: Record<string, Record<string, DayLoad>>;
 };
 
 type Actions = {
@@ -162,7 +166,7 @@ type Actions = {
   setSync: (sync: State['sync']) => void;
   /** Replaces this device's profile, pets and photos with the account found on the server. */
   loadAccount: (account: Pick<State, 'role' | 'owner' | 'mySitter' | 'personal' | 'pets' | 'photos' | 'sync'>) => void;
-  setRemoteSitters: (sitters: SitterProfile[], booked?: Record<string, string[]>) => void;
+  setRemoteSitters: (sitters: SitterProfile[], booked?: Record<string, string[]>, loads?: Record<string, Record<string, DayLoad>>) => void;
   /** Requests read from the server (signed-in account): they replace the requests of this device. */
   setRemoteRequests: (requests: BookingRequest[]) => void;
   /** Mission chats from the server (they replace the previous server ones; demo chats of this device stay). */
@@ -575,7 +579,8 @@ export const useAppStore = create<State & Actions>()(
 
       setSync: (sync) => set({ sync }),
       loadAccount: (account) => set({ ...account, profileFor: account.sync?.uid, requests: [], chats: {}, directChats: {}, authPending: undefined }),
-      setRemoteSitters: (remoteSitters, booked) => set((s) => ({ remoteSitters, remoteBooked: booked ?? s.remoteBooked })),
+      setRemoteSitters: (remoteSitters, booked, loads) =>
+        set((s) => ({ remoteSitters, remoteBooked: booked ?? s.remoteBooked, remoteLoads: loads ?? s.remoteLoads })),
       setRemoteRequests: (requests) => set({ requests }),
       setWallet: (wallet) => set({ wallet }),
       setRemoteChats: (list) =>
@@ -624,9 +629,13 @@ export const useAppStore = create<State & Actions>()(
 export function allSitters(mySitter?: SitterProfile, remote: SitterProfile[] = useAppStore.getState().remoteSitters): SitterProfile[] {
   const base = SHOW_DEMO_SITTERS ? [...DEMO_SITTERS, ...remote] : remote;
   const others = mySitter ? base.filter((s) => s.id !== mySitter.id) : base;
-  const { requests, remoteBooked } = useAppStore.getState();
+  const { requests, remoteBooked, remoteLoads } = useAppStore.getState();
   // Mission days (server + this device's locked requests): a sitter busy on the chosen dates is not shown.
-  return withBookings(mySitter ? [...others, mySitter] : others, bookedDaysBySitter(requests, remoteBooked));
+  // What each day holds (agenda Pro capacity): the server's loads plus this device's own locked requests.
+  const loads = mergeLoads(remoteLoads ?? {}, loadsFromRequests(requests));
+  return withBookings(mySitter ? [...others, mySitter] : others, bookedDaysBySitter(requests, remoteBooked)).map((s) =>
+    loads[s.id] ? { ...s, dayLoads: loads[s.id] } : s,
+  );
 }
 
 export function findSitter(id: string, mySitter?: SitterProfile): SitterProfile | undefined {

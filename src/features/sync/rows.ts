@@ -31,6 +31,11 @@ export type SitterRow = {
   unavailable_dates: string[];
   town?: string | null;
   pro_until?: string | null;
+  max_visits_per_day?: number;
+  max_walks_per_day?: number;
+  weekly_off_days?: number[];
+  boarding_gap_days?: number;
+  min_notice_days?: number;
   paw_points?: number;
   completed_missions?: number;
   rating?: number | string | null;
@@ -136,6 +141,16 @@ export function sitterRow(uid: string, s: SitterProfile): SitterRow {
     home: s.home ?? null,
     unavailable_dates: s.unavailableDates,
     town: s.town ?? null,
+    // Agenda Pro settings (applied by the server only while Pro).
+    ...(s.agendaRules
+      ? {
+          max_visits_per_day: s.agendaRules.maxVisitsPerDay,
+          max_walks_per_day: s.agendaRules.maxWalksPerDay,
+          weekly_off_days: [...s.agendaRules.weeklyOffDays].sort(),
+          boarding_gap_days: s.agendaRules.boardingGapDays,
+          min_notice_days: s.agendaRules.minNoticeDays,
+        }
+      : {}),
   };
 }
 
@@ -295,6 +310,16 @@ export function sitterFromRows(profile: ProfileRow, s: SitterRow, services: Serv
     identityVerified: !!s.identity_verified,
     unavailableDates: s.unavailable_dates ?? [],
     proUntil: und(s.pro_until),
+    agendaRules:
+      s.max_visits_per_day === undefined
+        ? undefined
+        : {
+            maxVisitsPerDay: s.max_visits_per_day,
+            maxWalksPerDay: s.max_walks_per_day ?? 1,
+            weeklyOffDays: s.weekly_off_days ?? [],
+            boardingGapDays: s.boarding_gap_days ?? 0,
+            minNoticeDays: s.min_notice_days ?? 0,
+          },
     joinedAt: s.created_at ?? profile.created_at ?? new Date().toISOString(),
   };
 }

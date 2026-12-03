@@ -1,5 +1,8 @@
 import type { GeoPoint, ServiceType, SitterProfile, SizeCategory, Species } from '@/domain/types';
 
+import { toIsoDay } from '@/lib/dates';
+
+import { blockedDays, canTake, type Job } from './capacity';
 import { distanceKm } from './geo';
 
 export type SearchCriteria = {
@@ -8,6 +11,8 @@ export type SearchCriteria = {
   sizes: SizeCategory[];
   dates: string[]; // ISO days covered by the request
   origin: GeoPoint;
+  /** Dog walking: number of walks asked (a Pro's walk capacity). */
+  walks?: number;
   /** Max distance the owner is ready to travel for boarding. */
   ownerRadiusKm?: number;
 };
@@ -24,18 +29,18 @@ export const NEW_SITTER_BOOST_MISSIONS = 2;
 const WEIGHTS = { proximity: 0.55, rating: 0.25, paw: 0.08, boost: 0.1 } as const;
 
 /** True when none of these days is a holiday of the sitter or already taken by a mission. */
-export const isAvailableOn = (s: Pick<SitterProfile, 'unavailableDates' | 'bookedDates'>, dates: string[]): boolean =>
-  !dates.some((day) => s.unavailableDates.includes(day) || !!s.bookedDates?.includes(day));
+export const isAvailableOn = (s: Pick<SitterProfile, 'unavailableDates' | 'bookedDates' | 'dayLoads' | 'agendaRules' | 'proUntil'>, dates: string[], job: Job = { service: 'boarding' }, today = toIsoDay(new Date())): boolean =>
+  canTake(s, dates, job, today);
 
-/** Every day the sitter cannot take (holidays + missions): the days blocked in the booking calendar. */
-export const busyDays = (s: Pick<SitterProfile, 'unavailableDates' | 'bookedDates'>): Set<string> =>
-  new Set([...s.unavailableDates, ...(s.bookedDates ?? [])]);
+/** Every day the sitter cannot take for this job (holidays, full days, Pro rules): blocked in the booking calendar. */
+export const busyDays = (s: Pick<SitterProfile, 'unavailableDates' | 'bookedDates' | 'dayLoads' | 'agendaRules' | 'proUntil'>, job: Job = { service: 'boarding' }, today = toIsoDay(new Date())): Set<string> =>
+  blockedDays(s, job, today);
 
 export function isEligible(s: SitterProfile, c: SearchCriteria, d: number): boolean {
   if (!s.services.some((x) => x.type === c.service)) return false;
   if (!c.species.every((sp) => s.acceptedSpecies.includes(sp))) return false;
   if (!c.sizes.every((sz) => s.acceptedSizes.includes(sz))) return false;
-  if (!isAvailableOn(s, c.dates)) return false;
+  if (!isAvailableOn(s, c.dates, { service: c.service, units: c.walks })) return false;
   const maxD = c.service === 'boarding' ? (c.ownerRadiusKm ?? 30) : s.radiusKm;
   return d <= maxD;
 }

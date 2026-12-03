@@ -3,7 +3,7 @@
  * photos and avatars). Every request goes through the throttled client of lib/supabase.ts and the RLS of the
  * database; rows are built by features/sync (pure, tested).
  */
-import type { BookingRequest, PetProfile } from '@/domain/types';
+import type { BookingRequest, DayLoad, PetProfile } from '@/domain/types';
 import type { ChatFile, MissionChat } from '@/features/chat/types';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import { likeFromRow, type LikeActivity, type LikeRow } from '@/features/likes/likes';
@@ -214,6 +214,25 @@ export async function fetchBookedDays(sitterIds: string[]): Promise<Record<strin
   const out: Record<string, string[]> = {};
   ((data ?? []) as { sitter_id: string; day: string }[]).forEach((r) => (out[r.sitter_id] ??= []).push(r.day));
   return out;
+}
+
+/** What each coming day holds, per Pet Sitter (stays, visits, walks: public.sitter_day_loads; no request). */
+export async function fetchDayLoads(sitterIds: string[]): Promise<Record<string, Record<string, DayLoad>>> {
+  if (!sitterIds.length) return {};
+  const { data, error } = await supabase!.rpc('sitter_day_loads', { p_sitter_ids: sitterIds });
+  fail(error, 'day loads');
+  const out: Record<string, Record<string, DayLoad>> = {};
+  ((data ?? []) as { sitter_id: string; day: string; boarding: boolean; visits: number; walks: number }[]).forEach(
+    (r) => ((out[r.sitter_id] ??= {})[r.day] = { boarding: r.boarding, visits: r.visits, walks: r.walks }),
+  );
+  return out;
+}
+
+/** Pro: requests covering each coming day in the sitter's area (counts only: public.my_area_demand). */
+export async function fetchAreaDemand(days = 183): Promise<Record<string, number>> {
+  const { data, error } = await supabase!.rpc('my_area_demand', { p_days: days });
+  if (error) throw new Error(serverErrorMessage(error));
+  return Object.fromEntries(((data ?? []) as { day: string; requests: number }[]).map((r) => [r.day, r.requests]));
 }
 
 export type CloseAccountResult = { status: 'closed'; missionsClosed: number } | { status: 'wallet_pending'; pendingCents: number; currency: string; missionsClosed: number };

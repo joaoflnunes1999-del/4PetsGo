@@ -10,7 +10,8 @@
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
 import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity, tabAction } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
-import { currentUser, fetchAccount, fetchBookedDays, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
+import { loadedDays } from '@/features/sitters/capacity';
+import { currentUser, fetchAccount, fetchDayLoads, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
@@ -111,8 +112,10 @@ async function loadSitters(uid: string) {
   const proUntil = mine?.sitter.pro_until ?? undefined;
   if (mine && mySitter && mySitter.proUntil !== proUntil) useAppStore.setState({ mySitter: { ...mySitter, proUntil } });
   // Mission days of every sitter (and of this member when they are a sitter: their agenda shows them).
-  const booked = await fetchBookedDays([...others.map((r) => r.profile.id), uid]);
-  useAppStore.getState().setRemoteSitters(others.map((r) => sitterFromRows(r.profile, r.sitter, r.services, r.avatarUrl)), booked);
+  // What each coming day holds (stays, visits, walks: agenda Pro capacity); the mission days follow from it.
+  const loads = await fetchDayLoads([...others.map((r) => r.profile.id), uid]);
+  const booked = Object.fromEntries(Object.entries(loads).map(([id, days]) => [id, loadedDays(days)]));
+  useAppStore.getState().setRemoteSitters(others.map((r) => sitterFromRows(r.profile, r.sitter, r.services, r.avatarUrl)), booked, loads);
 }
 
 /** Fresh sitters and mission days (search, sitter profile, agenda), when the app is signed in. */

@@ -1,15 +1,21 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
 
+import { AgendaProCard, AgendaProLocked } from '@/components/calendar/AgendaPro';
 import { MissionDayCard } from '@/components/calendar/MissionDayCard';
 import { MonthCalendar, type DayMark } from '@/components/calendar/MonthCalendar';
 import { Button, Card, Icon, Screen, Sheet, Text } from '@/components/ui';
-import { addHolidayRange, selectDay, shiftMonth, toggleHoliday, type DayIso, type Range } from '@/features/calendar/calendar';
+import { addDays, addHolidayRange, selectDay, shiftMonth, toggleHoliday, type DayIso, type Range } from '@/features/calendar/calendar';
 import { gridColumns } from '@/features/layout/breakpoints';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
 import { bookedDaysBySitter, missionsOnDay } from '@/features/sitters/availability';
+import { demandLevels, demoAreaDemand, peakDays } from '@/features/calendar/demand';
+import { isProActive } from '@/features/pro/pro';
+import { isoWeekday } from '@/features/sitters/capacity';
 import { formatDay, toIsoDay } from '@/lib/dates';
+import { fetchAreaDemand } from '@/lib/remote';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
@@ -31,6 +37,21 @@ export default function AgendaScreen() {
   // A mission day touched: its missions in a sheet (on the web, hovering already shows them).
   const [missionDay, setMissionDay] = useState<DayIso>();
   const columns = Math.min(2, gridColumns(useBreakpoint()));
+  // Agenda Pro: the demand of the area, day by day (server: counts only; demo: example numbers).
+  const pro = isProActive(mySitter?.proUntil);
+  const uid = useAppStore((s) => s.sync?.uid);
+  const live = isSupabaseConfigured && !!uid;
+  const [demand, setDemand] = useState<{ counts: Record<string, number>; error?: string }>();
+  useEffect(() => {
+    if (!pro || !live) return;
+    let alive = true;
+    fetchAreaDemand()
+      .then((counts) => alive && setDemand({ counts }))
+      .catch((e: Error) => alive && setDemand({ counts: {}, error: e.message }));
+    return () => {
+      alive = false;
+    };
+  }, [pro, live]);
 
   if (!mySitter) {
     return (
@@ -48,6 +69,19 @@ export default function AgendaScreen() {
   const marks: Record<DayIso, DayMark> = {};
   holidays.forEach((d) => (marks[d] = 'holiday'));
   missionDays.forEach((d) => (marks[d] = 'mission'));
+  const rules = mySitter.agendaRules;
+  const start = { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) };
+  const months = Array.from({ length: MONTHS_AHEAD }, (_, i) => shiftMonth(start.year, start.month, i));
+  // Pro: weekly days off, shown on the coming days that hold nothing else.
+  if (pro && rules?.weeklyOffDays.length) {
+    for (let i = 0; i < MONTHS_AHEAD * 31; i++) {
+      const d = addDays(today, i);
+      if (!marks[d] && rules.weeklyOffDays.includes(isoWeekday(d))) marks[d] = 'rest';
+    }
+  }
+  const counts = pro ? (live ? demand?.counts : demoAreaDemand(today)) : undefined;
+  const levels = counts ? demandLevels(counts) : {};
+  const heat = Object.fromEntries(Object.entries(levels).filter(([, l]) => l > 0)) as Record<DayIso, 1 | 2 | 3>;
   const save = (next: DayIso[]) => useAppStore.getState().updateMySitter({ unavailableDates: next.filter((d) => d >= today) });
 
   const rate = commissionRateFor(mySitter.pawPoints, mySitter.proUntil);
@@ -67,8 +101,6 @@ export default function AgendaScreen() {
   };
   const upcomingHolidays = holidays.filter((d) => d >= today).length;
   const upcomingMissions = [...missionDays].filter((d) => d >= today).length;
-  const start = { year: Number(today.slice(0, 4)), month: Number(today.slice(5, 7)) };
-  const months = Array.from({ length: MONTHS_AHEAD }, (_, i) => shiftMonth(start.year, start.month, i));
 
   return (
     <Screen
@@ -134,6 +166,12 @@ export default function AgendaScreen() {
         ) : null}
       </Card>
 
+      {pro ? (
+        <AgendaProCard sitter={mySitter} peaks={peakDays(levels)} demandError={demand?.error} />
+      ) : Platform.OS === 'web' || !live ? (
+        <AgendaProLocked />
+      ) : null}
+
       <View style={[styles.months, columns > 1 ? styles.monthsGrid : null]}>
         {months.map((m) => (
           <View key={`${m.year}-${m.month}`} style={[styles.monthCard, columns > 1 ? styles.monthHalf : null]}>
@@ -142,6 +180,7 @@ export default function AgendaScreen() {
               month={m.month}
               min={today}
               marks={marks}
+              heat={heat}
               range={periodMode ? period : undefined}
               blocked={periodMode ? missionDays : undefined}
               onPressDay={press}

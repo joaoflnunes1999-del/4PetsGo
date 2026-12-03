@@ -42,10 +42,12 @@ export default function NewRequest() {
   const chosen = selectedSitterIds.map((id) => findSitter(id, mySitter)).filter((s) => !!s);
   // The owner can still change the dates here; only sitters free on the new dates receive the request.
   const dates = datesCovered(startDate, service === 'dogWalking' ? 1 : days);
-  const sitters = chosen.filter((s) => isAvailableOn(s, dates));
-  const busy = chosen.filter((s) => !isAvailableOn(s, dates));
+  // The job (agenda Pro: several visits or walks a day up to the sitter's capacity; a stay needs free days).
+  const job = { service, units: service === 'dogWalking' ? days : 1 };
+  const sitters = chosen.filter((s) => isAvailableOn(s, dates, job));
+  const busy = chosen.filter((s) => !isAvailableOn(s, dates, job));
   // Days no chosen Pet Sitter can take (one sitter: exactly their agenda).
-  const blockedDays = new Set(chosen.length ? [...busyDays(chosen[0])].filter((d) => chosen.every((s) => busyDays(s).has(d))) : []);
+  const blockedDays = new Set(chosen.length ? [...busyDays(chosen[0], job)].filter((d) => chosen.every((s) => busyDays(s, job).has(d))) : []);
   // Holidays among them (island icon in the calendar, founder's request 02/12/2026).
   const holidayDays = new Set([...blockedDays].filter((d) => chosen.some((s) => s.unavailableDates.includes(d))));
   const onHoliday = (s: (typeof chosen)[number]) => dates.some((d) => s.unavailableDates.includes(d));

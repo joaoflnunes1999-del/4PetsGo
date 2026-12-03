@@ -47,7 +47,7 @@ export async function sendRequestAny(input: {
   const { mySitter } = useAppStore.getState();
   const busy = Object.keys(input.initialPrices).filter((id) => {
     const s = findSitter(id, mySitter);
-    return s && !isAvailableOn(s, dates);
+    return s && !isAvailableOn(s, dates, { service: input.service, units: input.service === 'dogWalking' ? input.days : 1 });
   });
   if (busy.length) return { ok: false, error: SITTER_BUSY };
   const { sync } = useAppStore.getState();

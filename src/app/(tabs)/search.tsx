@@ -98,7 +98,9 @@ export default function SearchTab() {
           service,
           species: [...new Set(chosen.map((p) => p.species))],
           sizes: petSizes(chosen),
-          dates: datesCovered(startDate, days),
+          // Dog walking: one day, `days` walks on it (agenda Pro: walk capacity).
+          dates: datesCovered(startDate, service === 'dogWalking' ? 1 : days),
+          walks: service === 'dogWalking' ? days : undefined,
           origin,
         }).filter((r) => getCity(r.sitter.cityId).country === country);
   const inArea = area ? results.filter((r) => r.distanceKm <= area.radiusKm) : results;

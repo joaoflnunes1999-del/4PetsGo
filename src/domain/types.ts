@@ -104,6 +104,21 @@ export type SitterService = {
   maxDogs?: number;
 };
 
+/** What a coming day already holds for a Pet Sitter (server: sitter_day_loads). */
+export type DayLoad = { boarding: boolean; visits: number; walks: number };
+
+/** Agenda Pro settings (founder's decision of 03/12/2026), applied by the server while the sitter is Pro. */
+export type AgendaRules = {
+  maxVisitsPerDay: number;
+  maxWalksPerDay: number;
+  /** ISO weekdays off, 1 = Monday … 7 = Sunday. */
+  weeklyOffDays: number[];
+  /** Free days required between two stays. */
+  boardingGapDays: number;
+  /** A new request must start at least this many days from today. */
+  minNoticeDays: number;
+};
+
 export type SitterProfile = {
   id: string;
   firstName: string;
@@ -136,6 +151,10 @@ export type SitterProfile = {
   unavailableDates: string[];
   /** ISO dates already taken by a locked or confirmed mission (from the server, or this device's requests). */
   bookedDates?: string[];
+  /** Per coming day: a stay, visits, walks (server and this device's locked requests). */
+  dayLoads?: Record<string, DayLoad>;
+  /** Agenda Pro settings (stored even when Pro ends; applied only while Pro). */
+  agendaRules?: AgendaRules;
   /** 4PetsGo Pro until this time (ISO), written by the server only. */
   proUntil?: string;
   joinedAt: string;

@@ -16,7 +16,8 @@ const WEEK = {
   nl: ['M', 'D', 'W', 'D', 'V', 'Z', 'Z'],
 } as const;
 
-export type DayMark = 'mission' | 'holiday';
+/** `rest`: a weekly day off of the agenda Pro. */
+export type DayMark = 'mission' | 'holiday' | 'rest';
 
 type Props = {
   year: number;
@@ -32,6 +33,8 @@ type Props = {
   marks?: Record<DayIso, DayMark>;
   /** Booking calendar: the sitter's holidays among the blocked days (island icon, founder's request 02/12/2026). */
   holidays?: ReadonlySet<DayIso>;
+  /** Agenda Pro: demand in the sitter's area, a bar under the day (1 low … 3 high). */
+  heat?: Record<DayIso, 1 | 2 | 3>;
   /** Web, mouse over a day: a small card above it (Pet Sitter agenda: the mission of that day). */
   renderHover?: (day: DayIso) => ReactNode;
   testIDPrefix?: string;
@@ -41,7 +44,7 @@ type Props = {
  * One month of the calendar (Booking / Airbnb style): Monday-first weeks, the chosen stay drawn as a green band
  * with round ends, unavailable days struck through. Shared by the booking date picker and the Pet Sitter agenda.
  */
-export function MonthCalendar({ year, month, range, onPressDay, min, max, blocked, marks, holidays, renderHover, testIDPrefix = 'calendar-day' }: Props) {
+export function MonthCalendar({ year, month, range, onPressDay, min, max, blocked, marks, holidays, heat, renderHover, testIDPrefix = 'calendar-day' }: Props) {
   const lang = useLanguage();
   const [hovered, setHovered] = useState<DayIso>();
   const popover = hovered && renderHover ? renderHover(hovered) : null;
@@ -85,7 +88,7 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
                   testID={`${testIDPrefix}-${day}`}
                   style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
                     styles.day,
-                    mark === 'mission' ? styles.dayMission : mark === 'holiday' ? styles.dayHoliday : null,
+                    mark === 'mission' ? styles.dayMission : mark === 'holiday' ? styles.dayHoliday : mark === 'rest' ? styles.dayRest : null,
                     ends ? styles.dayEnd : null,
                     !ends && hovered && !st.disabled ? styles.dayHover : null,
                     pressed ? styles.pressed : null,
@@ -104,7 +107,15 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
                   {day === today && !ends ? <View style={styles.todayDot} /> : null}
                   {mark === 'mission' ? <Icon name="mci:paw" size={10} color={colors.primary} /> : null}
                   {holiday ? <Icon name="mci:island" size={11} color={colors.textMuted} /> : null}
+                  {mark === 'rest' ? <Icon name="mci:sleep" size={10} color={colors.textMuted} /> : null}
                 </Tappable>
+                {heat?.[day] ? (
+                  <View
+                    pointerEvents="none"
+                    testID={`${testIDPrefix}-heat-${day}`}
+                    style={[styles.heat, heat[day] === 3 ? styles.heatHigh : heat[day] === 2 ? styles.heatMid : styles.heatLow]}
+                  />
+                ) : null}
                 {showPopover ? (
                   <View pointerEvents="none" style={[styles.popover, c < 2 ? styles.popoverLeft : c > 4 ? styles.popoverRight : styles.popoverCentre]}>
                     {popover}
@@ -138,6 +149,11 @@ const styles = StyleSheet.create({
   dayEnd: { backgroundColor: colors.action },
   dayHover: { borderWidth: 1.5, borderColor: colors.text },
   dayMission: { backgroundColor: colors.brandSurface },
+  dayRest: { backgroundColor: colors.surfaceMuted },
+  heat: { position: 'absolute', bottom: 1, width: 18, height: 3, borderRadius: radius.pill },
+  heatLow: { backgroundColor: colors.accentSoft },
+  heatMid: { backgroundColor: colors.accent, opacity: 0.55 },
+  heatHigh: { backgroundColor: colors.accent },
   dayHoliday: { backgroundColor: colors.surfaceMuted, borderWidth: 1.5, borderColor: colors.textSubtle, borderStyle: 'dashed' },
   pressed: { opacity: 0.6 },
   dayText: { color: colors.text },
