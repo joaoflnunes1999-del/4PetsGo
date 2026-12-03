@@ -103,8 +103,14 @@
   var plane = flight && flight.querySelector('.plane');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (plane && !reduce && 'requestAnimationFrame' in window) {
-    var FLY = 7600, REST = 2200, NOSE = -29.4; // the picture's nose points 29.4° above the horizon
-    var BIG = 1, SMALL = 0.42, visible = false, start = null, raf = 0, path = null, lastCycle = -1;
+    var FLY = 6800, NOSE = -29.4; // the picture's nose points 29.4° above the horizon
+    var BIG = 1, SMALL = 0.42, visible = false, start = null, raf = 0, path = null, done = false;
+    // Speed along the line: steady, then it speeds up from mid-course (founder's request, 03/12/2026).
+    // Position = integral of the speed, normalised; a small table keeps each frame cheap.
+    var ramp = function (a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+    var TABLE = [0], N = 200, BOOST = 1.6;
+    for (var i = 1; i <= N; i++) TABLE.push(TABLE[i - 1] + 1 + BOOST * ramp(0.42, 0.66, i / N));
+    var progress = function (t) { var f = t * N, i = Math.floor(f); return i >= N ? 1 : (TABLE[i] + (TABLE[i + 1] - TABLE[i]) * (f - i)) / TABLE[N]; };
     var measurePath = function () {
       var box = flight.getBoundingClientRect();
       var card = flight.parentElement.querySelector('.worry');
@@ -118,36 +124,41 @@
       var p1 = { x: w, y: d.top - box.top };
       return { p0: p0, p1: p1, w: w, angle: Math.atan2(p1.y - p0.y, p1.x - p0.x) };
     };
-    window.addEventListener('resize', function () { path = null; });
+    window.addEventListener('resize', function () { if (start !== null && !done) path = measurePath(); });
+    // One pass only (founder's request, 03/12/2026): it starts when the section is well in view, then never again.
     var frame = function (now) {
-      if (start === null) start = now;
-      var cycle = Math.floor((now - start) / (FLY + REST));
-      var e = (now - start) % (FLY + REST);
-      if (cycle !== lastCycle || !path) { path = measurePath(); lastCycle = cycle; }
+      if (start === null) { start = now; path = measurePath(); }
+      var e = now - start;
       if (e < FLY && path) {
         var pw = plane.clientWidth, ph = plane.clientHeight;
-        var t = e / FLY;
-        var p = 1 - Math.pow(1 - t, 1.45); // fast near you, slower farther away
+        var p = progress(e / FLY);
         var size = BIG + (SMALL - BIG) * p;
         var dx = Math.cos(path.angle), dy = Math.sin(path.angle);
         // From fully hidden left of the screen (big) to fully out on the right (small), along the drawn line.
-        var startX = -pw * BIG * 0.62, endX = path.w + pw * SMALL * 0.85;
+        var startX = -pw * BIG * 0.5, endX = path.w + pw * SMALL * 0.85;
         var k0 = (startX - path.p0.x) / dx, k1 = (endX - path.p0.x) / dx;
         var k = k0 + (k1 - k0) * p;
         var x = path.p0.x + dx * k, y = path.p0.y + dy * k;
         plane.style.opacity = String((1 - 0.15 * p).toFixed(3));
         plane.style.transform = 'translate3d(' + (x - pw / 2).toFixed(1) + 'px,' + (y - ph / 2).toFixed(1) + 'px,0) rotate(' +
           (path.angle * 180 / Math.PI - NOSE).toFixed(2) + 'deg) scale(' + size.toFixed(3) + ')';
+        raf = requestAnimationFrame(frame);
       } else {
         plane.style.opacity = '0';
+        done = true;
+        raf = 0;
       }
-      raf = visible ? requestAnimationFrame(frame) : 0;
     };
     var section = flight.parentElement;
-    new IntersectionObserver(function (entries) {
+    var io = new IntersectionObserver(function (entries) {
       visible = entries[0].isIntersecting;
-      if (visible && !raf) raf = requestAnimationFrame(frame);
-    }, { threshold: 0.05 }).observe(section);
+      if (visible && !raf && !done && start === null) {
+        raf = requestAnimationFrame(frame);
+        io.disconnect();
+      }
+    }, { threshold: 0.6 });
+    // It takes off when the dog's photo is well in view (the section itself can be taller than a phone screen).
+    io.observe(section.querySelector('.pain-dog') || section);
   }
 
   var year = document.getElementById('year');

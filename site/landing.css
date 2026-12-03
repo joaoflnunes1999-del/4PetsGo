@@ -225,13 +225,27 @@ html, body { overflow-x: clip; }
 .pain-dog .bag { position: absolute; right: -6px; bottom: 8px; width: 46px; height: 46px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: var(--shadow-soft); }
 @keyframes wobble { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg) scale(1.06); } }
 .worries { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 40px; margin-top: 40px; text-align: left; }
-.worry { display: flex; align-items: center; gap: 12px; background: #fff; border-radius: 16px; padding: 14px 16px; box-shadow: var(--shadow-soft); font-weight: 650; opacity: 0; transform: translateX(-30px); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1); }
-.worry:nth-child(even) { transform: translateX(30px); }
-.worry .ic { flex: none; width: 38px; height: 38px; border-radius: 12px; background: #fdecec; color: #c8102e; display: grid; place-items: center; }
+.worry { position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; border-radius: 18px; padding: 18px 20px;
+  background: linear-gradient(180deg, #fff 0%, #fff9f9 100%); border: 1px solid rgba(200, 16, 46, 0.14);
+  box-shadow: 0 16px 36px rgba(200, 16, 46, 0.12), 0 2px 6px rgba(18, 48, 31, 0.06);
+  font-weight: 750; font-size: clamp(17px, 1.3vw, 19px); line-height: 1.3; color: var(--forest-ink, #14231a);
+  opacity: 0; transform: translateX(-30px) scale(0.96); transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.34, 1.4, 0.5, 1); }
+.worry:nth-child(even) { transform: translateX(30px) scale(0.96); }
+/* The pains must catch the eye (founder's request, 03/12/2026): solid red mark, warm red glow, one light sweep. */
+.worry .ic { flex: none; width: 44px; height: 44px; border-radius: 14px; background: linear-gradient(135deg, #e0283f, #b50d27); color: #fff;
+  font-size: 20px; font-weight: 800; display: grid; place-items: center; box-shadow: 0 8px 18px rgba(200, 16, 46, 0.35); }
+.worry::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, 0.85) 50%, transparent 70%);
+  transform: translateX(-120%); pointer-events: none; }
 .in .worry { opacity: 1; transform: none; }
+.in .worry::after { animation: worrySweep 1.1s cubic-bezier(0.4, 0, 0.2, 1) 1 both; animation-delay: inherit; }
+.in .worry:nth-child(1)::after { animation-delay: 0.5s; }
 .in .worry:nth-child(2) { transition-delay: 0.35s; }
+.in .worry:nth-child(2)::after { animation-delay: 0.85s; }
 .in .worry:nth-child(3) { transition-delay: 0.7s; }
+.in .worry:nth-child(3)::after { animation-delay: 1.2s; }
 .in .worry:nth-child(4) { transition-delay: 1.05s; }
+.in .worry:nth-child(4)::after { animation-delay: 1.55s; }
+@keyframes worrySweep { from { transform: translateX(-120%); } to { transform: translateX(120%); } }
 .pain-answer { margin-top: 48px; font-size: clamp(20px, 2.4vw, 26px); font-weight: 750; color: var(--forest); }
 @media (max-width: 700px) { .worries { grid-template-columns: 1fr; } }
 
@@ -412,6 +426,7 @@ footer.site .legal { margin-top: 24px; border-top: 1px solid rgba(255, 255, 255,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .reveal, .worry, .pin, .offer, .deal, .msg, .fnu { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .worry::after { display: none; }
   .paw-trail i, .coins img, .hearts span, .flight { display: none; }
 }
 
