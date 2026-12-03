@@ -102,6 +102,10 @@ export const colors = {
   brandTint: palette.green[50],
   brandSurface: palette.green[50],
   cream: palette.cream,
+  /** Soft cream text on the forest Pro card. */
+  creamSoft: 'rgba(254, 247, 234, 0.82)',
+  /** Glass ring of the gold seal on the forest Pro card. */
+  creamGlass: 'rgba(254, 247, 234, 0.14)',
   /** Welcome / sign-in screen (solid fallback of `gradients.welcome`). */
   welcomeBackground: palette.green[100],
   wordmark: palette.green[700],

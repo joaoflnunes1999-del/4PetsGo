@@ -6,6 +6,7 @@ import { LevelIcon } from '@/components/levels/LevelIcon';
 import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { PetAvatar } from '@/components/pets/PetAvatar';
+import { ProCard } from '@/components/pro/ProCard';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Button, Card, Icon, IconButton, Screen, Text, Tappable } from '@/components/ui';
@@ -162,19 +163,9 @@ export default function ProfileTab() {
           <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={levelProgress(mySitter.pawPoints).level.id} />
           {/* 4PetsGo Pro: bought on the web for now (iPhone: Apple In-App Purchase, next block). */}
           {Platform.OS === 'web' || isProActive(mySitter.proUntil) ? (
-            <Card onPress={() => router.push('/pro')} style={styles.proCard} testID="profile-pro" accessibilityLabel="4PetsGo Pro">
-              <Icon name="mci:check-decagram" size={26} color="primary" />
-              <View style={styles.flex}>
-                <Text variant="bodyStrong">{isProActive(mySitter.proUntil) ? 'Vous êtes 4PetsGo Pro' : 'Passer à 4PetsGo Pro'}</Text>
-                <Text variant="caption" color="textMuted">
-                  {/* The commission is never named on the Profile tab (founder's rule): the Pro page explains it. */}
-                  {isProActive(mySitter.proUntil) ? 'Statistiques complètes, badge Pro et place en avant.' : 'Gagnez plus à chaque mission, avec les statistiques complètes et le badge Pro.'}
-                </Text>
-              </View>
-              <Icon name="chevron-right" size={18} color="textSubtle" />
-            </Card>
+            <ProCard active={isProActive(mySitter.proUntil)} onPress={() => router.push('/pro')} />
           ) : null}
-          <Button label="Mes statistiques" icon="bar-chart-2" onPress={() => router.push('/stats')} testID="profile-stats" />
+          <Button label="Mes statistiques" variant="secondary" icon="bar-chart-2" onPress={() => router.push('/stats')} testID="profile-stats" />
           <Button label="Mon agenda" variant="secondary" icon="calendar" onPress={() => router.push('/agenda')} testID="profile-agenda" />
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
         </>
@@ -203,7 +194,6 @@ export default function ProfileTab() {
 }
 
 const styles = StyleSheet.create({
-  proCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   petList: { overflow: 'hidden' },
   petRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   petDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

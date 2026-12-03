@@ -829,6 +829,8 @@ try {
     await id('stats-impressions').getByText('50').waitFor();
     await page.goBack();
     await id('profile-pro').getByText('Vous êtes 4PetsGo Pro').waitFor();
+    await id('profile-pro').scrollIntoViewIfNeeded();
+    await shot('profile-pro-card');
     await page.getByText('Voir mon profil public').click();
     await id(`pro-badge-${s.id}`).waitFor();
     await page.goBack();
