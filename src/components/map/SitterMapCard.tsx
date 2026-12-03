@@ -7,7 +7,7 @@ import { AnimatedIcon, Button, Icon, Tappable, Text } from '@/components/ui';
 import type { Currency, ServiceType, SitterProfile } from '@/domain/types';
 import { formatMoney } from '@/features/pricing/pricing';
 import { PRICE_UNIT } from '@/features/sitters/averagePrice';
-import { getCity } from '@/features/sitters/cities';
+import { sitterPlaceName } from '@/features/sitters/cities';
 import { formatDistance } from '@/features/sitters/geo';
 import { colors, radius, shadow, spacing } from '@/theme';
 
@@ -37,7 +37,7 @@ export function SitterMapCard({ sitter, distanceKm, service, averageCents, curre
           <View style={styles.place}>
             <Icon name="map-pin" size={14} color="textMuted" />
             <Text variant="caption" color="textMuted">
-              {getCity(sitter.cityId).name} · {formatDistance(distanceKm)}
+              {sitterPlaceName(sitter)} · {formatDistance(distanceKm)}
             </Text>
           </View>
           {/* Every sitter shows their level and Paw Points in search (founder's request, 01/12/2026). */}

@@ -1,5 +1,6 @@
 import type { Country } from '@/domain/types';
 import { fromGeoAdmin, fromGeopf, mergeSuggestions, searchUrls, type AddressSuggestion } from '@/features/location/addressSearch';
+import { postalTownUrl, townFromGeoAdmin, townFromGeopf, type PostalTown } from '@/features/location/postalTown';
 
 async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
   try {
@@ -27,5 +28,17 @@ export async function searchAddresses(query: string, prefer: Country, signal: Ab
   } finally {
     clearTimeout(timer);
     signal.removeEventListener('abort', stop);
+  }
+}
+
+/** The town of a postal code, from the official directory of its country (4 seconds at most; undefined offline). */
+export async function lookupPostalTown(code: string, country: Country): Promise<PostalTown | undefined> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 4000);
+  try {
+    const json = await getJson(postalTownUrl(code, country), controller.signal);
+    return country === 'FR' ? townFromGeopf(json, code) : townFromGeoAdmin(json, code);
+  } finally {
+    clearTimeout(timer);
   }
 }

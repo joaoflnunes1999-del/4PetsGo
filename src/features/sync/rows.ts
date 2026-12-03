@@ -29,6 +29,7 @@ export type SitterRow = {
   accepted_sizes: string[];
   home: HomeDetails | null;
   unavailable_dates: string[];
+  town?: string | null;
   paw_points?: number;
   completed_missions?: number;
   rating?: number | string | null;
@@ -133,6 +134,7 @@ export function sitterRow(uid: string, s: SitterProfile): SitterRow {
     accepted_sizes: s.acceptedSizes,
     home: s.home ?? null,
     unavailable_dates: s.unavailableDates,
+    town: s.town ?? null,
   };
 }
 
@@ -267,6 +269,7 @@ export function sitterFromRows(profile: ProfileRow, s: SitterRow, services: Serv
     photoUri,
     avatarSeed: parseInt(profile.id.replace(/[^0-9a-f]/gi, '').slice(0, 6), 16) % 1000,
     cityId: profile.city_id,
+    town: und(s.town),
     location: { lat: Number(s.lat), lng: Number(s.lng) },
     radiusKm: s.radius_km,
     bio: s.bio,

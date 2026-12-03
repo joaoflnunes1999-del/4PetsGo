@@ -221,6 +221,7 @@ export default function SitterOnboarding() {
       photoUri: storedPhoto,
       avatarSeed: 1,
       cityId: city.id,
+      town: place.address?.city,
       location: {
         lat: Math.round(place.location.lat * 100) / 100,
         lng: Math.round(place.location.lng * 100) / 100,

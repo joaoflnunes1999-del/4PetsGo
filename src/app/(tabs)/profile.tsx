@@ -11,7 +11,7 @@ import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Button, Card, Icon, IconButton, Screen, Text, Tappable } from '@/components/ui';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getBreed } from '@/features/pets/breeds';
-import { getCity } from '@/features/sitters/cities';
+import { getCity, sitterPlaceName } from '@/features/sitters/cities';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
@@ -27,6 +27,8 @@ export default function ProfileTab() {
   const name = role === 'sitter' ? mySitter?.handle : owner?.handle;
   const cityId = role === 'sitter' ? mySitter?.cityId : owner?.cityId;
   const city = cityId ? getCity(cityId) : undefined;
+  // The town of the member's address (« Viry »), else the nearest listed city.
+  const placeName = role === 'sitter' && mySitter ? sitterPlaceName(mySitter) : owner?.location?.town || city?.name;
 
   return (
     <Screen
@@ -64,7 +66,7 @@ export default function ProfileTab() {
           <View style={styles.city} testID="profile-city">
             <Icon name="map-pin" size={16} color="textMuted" />
             <Text variant="callout" color="textMuted">
-              {city.name}
+              {placeName}
             </Text>
           </View>
         ) : null}

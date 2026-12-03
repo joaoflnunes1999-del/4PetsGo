@@ -6,6 +6,7 @@ import { addressFromApple, addressLabel, countryAt, type FoundAddress } from '@/
 import { nearestCity } from '@/features/location/map';
 import { nearestReverse, reverseFromGeoAdmin, reverseFromGeopf, reverseUrls, type AddressSuggestion } from '@/features/location/addressSearch';
 import { parsePostalCode } from '@/features/location/postalCode';
+import { lookupPostalTown } from '@/lib/addressSearch';
 import { CITIES } from '@/features/sitters/cities';
 
 export type LocationResult = { ok: true; location: OwnerLocation; cityId: string; address?: FoundAddress } | { ok: false; error: string };
@@ -53,7 +54,7 @@ export async function locateWithGps(): Promise<LocationResult> {
     const country = address?.country ?? countryAt(point);
     const city = nearestCity(point, CITIES.filter((c) => c.country === country));
     const label = (address && addressLabel(address)) ?? 'Ma position';
-    return { ok: true, location: { ...point, source: 'gps', label }, cityId: city.id, address };
+    return { ok: true, location: { ...point, source: 'gps', label, town: address?.city }, cityId: city.id, address };
   } catch {
     return { ok: false, error: 'Impossible d’obtenir votre position. Ajoutez votre adresse.' };
   }
@@ -67,8 +68,10 @@ export async function locateWithGps(): Promise<LocationResult> {
 export async function locateAddress(street: string, postalCode: string): Promise<LocationResult> {
   const pc = parsePostalCode(postalCode);
   if (!pc.ok) return { ok: false, error: pc.error };
-  const label = street.trim() ? `${street.trim()}, ${pc.code}` : pc.code;
-  let point = pc.approx;
+  // The town of the postal code (« 74580 » → Viry), whose centre is closer than the rough postal-code position.
+  const found = await lookupPostalTown(pc.code, pc.country);
+  const label = street.trim() ? `${street.trim()}, ${pc.code}` : found ? `${pc.code} ${found.town}` : pc.code;
+  let point = found?.point ?? pc.approx;
   if (Platform.OS !== 'web') {
     try {
       const [hit] = await Location.geocodeAsync(`${street.trim()} ${pc.code} ${pc.country === 'FR' ? 'France' : 'Suisse'}`.trim());
@@ -78,7 +81,12 @@ export async function locateAddress(street: string, postalCode: string): Promise
     }
   }
   const city = nearestCity(point, CITIES.filter((c) => c.country === pc.country));
-  return { ok: true, location: { ...point, source: 'address', label }, cityId: city.id };
+  return {
+    ok: true,
+    location: { ...point, source: 'address', label, town: found?.town },
+    cityId: city.id,
+    address: { country: pc.country, street: street.trim() || undefined, postalCode: pc.code, city: found?.town },
+  };
 }
 
 /** A suggestion chosen in the address search: exact position and country (hence currency) from the directory. */
@@ -86,7 +94,7 @@ export function placeFromSuggestion(s: AddressSuggestion): Extract<LocationResul
   const city = nearestCity(s.point, CITIES.filter((c) => c.country === s.country));
   return {
     ok: true,
-    location: { ...s.point, source: 'address', label: s.label },
+    location: { ...s.point, source: 'address', label: s.label, town: s.city },
     cityId: city.id,
     address: { country: s.country, street: s.street, postalCode: s.postalCode, city: s.city },
   };

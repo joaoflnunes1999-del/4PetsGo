@@ -5,7 +5,7 @@ import { openFromPress } from '@/components/motion/ExpandHost';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Button, Card, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
-import { getCity } from '@/features/sitters/cities';
+import { sitterPlaceName } from '@/features/sitters/cities';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 
@@ -37,7 +37,7 @@ export default function FavoritesScreen() {
                   <View style={styles.place}>
                     <Icon name="map-pin" size={14} color="textMuted" />
                     <Text variant="caption" color="textMuted">
-                      {getCity(s.cityId).name}
+                      {sitterPlaceName(s)}
                     </Text>
                   </View>
                 </View>

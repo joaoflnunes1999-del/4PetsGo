@@ -779,13 +779,18 @@ try {
     await id('address-postal').fill('1003');
     await id('address-save').click();
     await id('sitter-edit-city').getByText('Lausanne').waitFor();
+    // The town of the postal code, not the nearest listed city (founder's report: « 74160 » must not read Annecy).
+    await id('address-change').click();
+    await id('address-postal').fill('1110');
+    await id('address-save').click();
+    await id('sitter-edit-city').getByText('Actuellement : Morges').waitFor();
     await shot('sitter-profile-edit');
     await id('owner-edit-save').click();
     await id('profile-name').getByText('Alex2026').waitFor();
     await id('profile-edit').waitFor();
     const s = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);
     if (s.firstName !== 'Alexandre' || !s.bio.startsWith('Je garde')) throw new Error('sitter edit not saved: ' + s.firstName);
-    if (s.cityId !== 'lausanne' || Math.round(s.location.lat * 100) !== s.location.lat * 100) throw new Error('new area not saved, or not rounded: ' + JSON.stringify(s.location));
+    if (s.town !== 'Morges' || Math.round(s.location.lat * 100) !== s.location.lat * 100) throw new Error('new area not saved, or not rounded: ' + JSON.stringify(s.location));
   });
   await step('sitter statistics: funnel, response, price against the area, tips, periods', async () => {
     await id('profile-stats').click();

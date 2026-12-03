@@ -2,7 +2,7 @@ import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { Badge, Card, Icon, Text, Tappable } from '@/components/ui';
 import type { SitterProfile } from '@/domain/types';
-import { getCity } from '@/features/sitters/cities';
+import { sitterPlaceName } from '@/features/sitters/cities';
 import { SERVICE_NAMES, sitterHighlights } from '@/features/sitters/facts';
 import { formatDistance } from '@/features/sitters/geo';
 import { colors, radius, spacing } from '@/theme';
@@ -32,7 +32,7 @@ export function SitterCard({ sitter, distanceKm, boosted, selected, onToggle, on
             {boosted ? <Badge label="Nouveau" tone="accent" icon="zap" /> : null}
           </View>
           <Text variant="caption" color="textMuted">
-            {getCity(sitter.cityId).name} · {formatDistance(distanceKm)}
+            {sitterPlaceName(sitter)} · {formatDistance(distanceKm)}
           </Text>
           <Rating sitter={sitter} />
         </View>

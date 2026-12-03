@@ -22,3 +22,6 @@ export const CITIES: readonly City[] = [
 
 const byId = new Map(CITIES.map((c) => [c.id, c]));
 export const getCity = (id: string): City => byId.get(id) ?? CITIES[0];
+
+/** Where a Pet Sitter is, as shown to members: the town of their address, else the nearest listed city. */
+export const sitterPlaceName = (s: { town?: string; cityId: string }): string => s.town?.trim() || getCity(s.cityId).name;

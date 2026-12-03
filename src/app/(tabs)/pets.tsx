@@ -12,7 +12,7 @@ import { localIdOf } from '@/store/likes';
 import { AnimatedIcon, Button, Card, Icon, IconButton, Screen, SearchField, Sheet, Tappable, Text, type IconName } from '@/components/ui';
 import type { ServiceType } from '@/domain/types';
 import { turnOf } from '@/features/booking/negotiation';
-import { getCity } from '@/features/sitters/cities';
+import { getCity, sitterPlaceName } from '@/features/sitters/cities';
 import { distanceKm, formatDistance } from '@/features/sitters/geo';
 import { searchSittersByHandle } from '@/features/sitters/handleSearch';
 import { gridColumns } from '@/features/layout/breakpoints';
@@ -145,7 +145,7 @@ export default function HomeTab() {
                   <View style={styles.flex}>
                     <Text variant="bodyStrong">@{s.handle}</Text>
                     <Text variant="caption" color="textMuted">
-                      {s.firstName} · {getCity(s.cityId).name}
+                      {s.firstName} · {sitterPlaceName(s)}
                     </Text>
                   </View>
                   <Icon name="chevron-right" size={18} color="textSubtle" />
@@ -229,7 +229,7 @@ export default function HomeTab() {
                   <View style={styles.place}>
                     <Icon name="map-pin" size={14} color="textMuted" />
                     <Text variant="caption" color="textMuted">
-                      {getCity(sitter.cityId).name} · {formatDistance(km)}
+                      {sitterPlaceName(sitter)} · {formatDistance(km)}
                     </Text>
                   </View>
                 </View>

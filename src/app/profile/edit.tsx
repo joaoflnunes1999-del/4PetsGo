@@ -6,7 +6,7 @@ import { StyleSheet, View } from 'react-native';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { getCity } from '@/features/sitters/cities';
+import { getCity, sitterPlaceName } from '@/features/sitters/cities';
 import { ActionSheet, Button, EmptyState, Input, Screen, Tappable, Text } from '@/components/ui';
 import { SITTER_BIO_MAX, useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
@@ -56,7 +56,7 @@ export default function EditProfile() {
   const save = async () => {
     setSaving(true);
     if (role === 'sitter')
-      await useAppStore.getState().updateSitterProfile({ firstName: name, photoUri, bio, area: place && !otherCountry ? { cityId: place.cityId, location: place.location } : undefined });
+      await useAppStore.getState().updateSitterProfile({ firstName: name, photoUri, bio, area: place && !otherCountry ? { cityId: place.cityId, town: place.address?.city, location: place.location } : undefined });
     else await useAppStore.getState().updateOwner({ firstName: name, photoUri });
     setSaving(false);
     router.back();
@@ -110,7 +110,7 @@ export default function EditProfile() {
             Ma zone
           </Text>
           <Text variant="callout" testID="sitter-edit-city">
-            {`Actuellement : ${getCity(place && !otherCountry ? place.cityId : sitter.cityId).name}`}
+            {`Actuellement : ${place && !otherCountry ? sitterPlaceName({ cityId: place.cityId, town: place.address?.city }) : sitterPlaceName(sitter)}`}
           </Text>
           <Text variant="caption" color="textMuted">
             Les propriétaires vous trouvent autour de cette position. Seule une position approximative (environ 1 km) est visible, jamais votre adresse.

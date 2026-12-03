@@ -116,6 +116,8 @@ export type SitterProfile = {
   photoUri?: string;
   avatarSeed: number; // used for the generated avatar when no photo
   cityId: string;
+  /** Town of the Pet Sitter's address (« Viry »), shown instead of the nearest listed city when known. */
+  town?: string;
   location: GeoPoint;
   radiusKm: number;
   bio: string;
@@ -138,7 +140,8 @@ export type SitterProfile = {
 };
 
 /** Where the owner searches from: device position (GPS) or the address they typed. Never shown publicly. */
-export type OwnerLocation = GeoPoint & { source: 'gps' | 'address'; label: string };
+/** `town`: the town of the address (« Viry »), shown on the profile instead of the nearest listed city. */
+export type OwnerLocation = GeoPoint & { source: 'gps' | 'address'; label: string; town?: string };
 
 /** A finished stay, used for the sitter's average price per animal type (map card). */
 export type StayRecord = { service: ServiceType; size: SizeCategory; unitPriceCents: number; endedAt: string };

@@ -115,7 +115,7 @@ type Actions = {
   /** Profile pencil: first name and profile photo. */
   updateOwner: (patch: { firstName?: string; photoUri?: string }) => Promise<void>;
   /** Pet Sitter's pencil: photo, first name and presentation (the username never changes). */
-  updateSitterProfile: (patch: { firstName?: string; photoUri?: string; bio?: string; area?: { cityId: string; location: { lat: number; lng: number } } }) => Promise<void>;
+  updateSitterProfile: (patch: { firstName?: string; photoUri?: string; bio?: string; area?: { cityId: string; town?: string; location: { lat: number; lng: number } } }) => Promise<void>;
   sendDirectMessage: (peerId: string, peerKind: PeerKind, message: { body?: string; file?: ChatFile }) => void;
   addPet: (pet: Omit<PetProfile, 'id' | 'ownerId' | 'createdAt'>) => string;
   updatePet: (id: string, patch: Partial<PetProfile>) => void;
@@ -274,7 +274,7 @@ export const useAppStore = create<State & Actions>()(
                   photoUri: uri,
                   bio: text ?? s.mySitter.bio,
                   // A new area: only a position rounded to 0.01° (about 1 km) is kept, never the address.
-                  ...(area ? { cityId: area.cityId, location: publicArea(area.location) } : null),
+                  ...(area ? { cityId: area.cityId, town: area.town, location: publicArea(area.location) } : null),
                 },
               }
             : s,

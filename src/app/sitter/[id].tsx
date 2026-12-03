@@ -13,7 +13,7 @@ import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { AnimatedIcon, Badge, Button, Card, Chip, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
 import { levelProgress } from '@/features/levels/levels';
 import { SERVICE_LABELS, SIZE_LABELS } from '@/features/pricing/pricing';
-import { getCity } from '@/features/sitters/cities';
+import { getCity, sitterPlaceName } from '@/features/sitters/cities';
 import { SERVICE_NAMES, sitterKeyTiles } from '@/features/sitters/facts';
 import { missionChatWith } from '@/features/messages/inbox';
 import { holidayPeriods } from '@/features/sitters/availability';
@@ -51,7 +51,6 @@ export default function SitterProfileScreen() {
     );
   }
 
-  const city = getCity(sitter.cityId);
   const ownerCity = owner ? getCity(owner.cityId) : undefined;
   const dist = ownerCity ? distanceKm(ownerCity, sitter.location) : undefined;
   const { level, next, remaining } = levelProgress(sitter.pawPoints);
@@ -123,7 +122,7 @@ export default function SitterProfileScreen() {
           @{sitter.handle}
         </Text>
         <Text variant="callout" color="textMuted">
-          {sitter.age} ans · {city.name}
+          {sitter.age} ans · {sitterPlaceName(sitter)}
           {dist != null ? ` · ${formatDistance(dist)}` : ''}
         </Text>
         <View style={styles.badges}>
