@@ -27,6 +27,8 @@ import {
 } from '@/features/sitters/mapFilters';
 import { areaChanged } from '@/features/location/map';
 import { datesCovered, rankSitters } from '@/features/sitters/ranking';
+import { featureProSitters } from '@/features/pro/pro';
+import { toIsoDay } from '@/lib/dates';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateWithGps } from '@/lib/ownerLocation';
 import { prefetchImages } from '@/lib/prefetch';
@@ -100,7 +102,9 @@ export default function SearchTab() {
           origin,
         }).filter((r) => getCity(r.sitter.cityId).country === country);
   const inArea = area ? results.filter((r) => r.distanceKm <= area.radiusKm) : results;
-  const shown = applyMapFilters(inArea, filters, { service, size, favorites });
+  const filtered = applyMapFilters(inArea, filters, { service, size, favorites });
+  // « En avant »: at most two Pro Pet Sitters at the top of the list, a different order every day.
+  const { list: shown, featured } = featureProSitters(filtered, toIsoDay(new Date()));
   // UX law 9: the photos of the Pet Sitters on the map are in the cache before their card or profile opens.
   const photoKey = shown.map((r) => r.sitter.photoUri ?? '').join('|');
   useEffect(() => prefetchImages(photoKey.split('|')), [photoKey]);
@@ -380,6 +384,7 @@ export default function SearchTab() {
             sitter={r.sitter}
             distanceKm={r.distanceKm}
             boosted={r.boosted}
+            featured={featured.has(r.sitter.id)}
             selected={selectedSitterIds.includes(r.sitter.id)}
             onToggle={() => toggleSitter(r.sitter.id)}
             onPress={(e) => openProfile(r.sitter.id, e)}
@@ -474,6 +479,7 @@ export default function SearchTab() {
                 sitter={r.sitter}
                 distanceKm={r.distanceKm}
                 boosted={r.boosted}
+                featured={featured.has(r.sitter.id)}
                 selected={selectedSitterIds.includes(r.sitter.id)}
                 onToggle={() => toggleSitter(r.sitter.id)}
                 onPress={() => setSelectedId(r.sitter.id)}

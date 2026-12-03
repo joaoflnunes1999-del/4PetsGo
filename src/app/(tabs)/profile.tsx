@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { Platform, StyleSheet, Switch, View } from 'react-native';
 
 import { LevelIcon } from '@/components/levels/LevelIcon';
 import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
@@ -11,6 +11,7 @@ import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Button, Card, Icon, IconButton, Screen, Text, Tappable } from '@/components/ui';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getBreed } from '@/features/pets/breeds';
+import { isProActive } from '@/features/pro/pro';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
@@ -159,6 +160,20 @@ export default function ProfileTab() {
             </Tappable>
           </Card>
           <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={levelProgress(mySitter.pawPoints).level.id} />
+          {/* 4PetsGo Pro: bought on the web for now (iPhone: Apple In-App Purchase, next block). */}
+          {Platform.OS === 'web' || isProActive(mySitter.proUntil) ? (
+            <Card onPress={() => router.push('/pro')} style={styles.proCard} testID="profile-pro" accessibilityLabel="4PetsGo Pro">
+              <Icon name="mci:check-decagram" size={26} color="primary" />
+              <View style={styles.flex}>
+                <Text variant="bodyStrong">{isProActive(mySitter.proUntil) ? 'Vous êtes 4PetsGo Pro' : 'Passer à 4PetsGo Pro'}</Text>
+                <Text variant="caption" color="textMuted">
+                  {/* The commission is never named on the Profile tab (founder's rule): the Pro page explains it. */}
+                  {isProActive(mySitter.proUntil) ? 'Statistiques complètes, badge Pro et place en avant.' : 'Gagnez plus à chaque mission, avec les statistiques complètes et le badge Pro.'}
+                </Text>
+              </View>
+              <Icon name="chevron-right" size={18} color="textSubtle" />
+            </Card>
+          ) : null}
           <Button label="Mes statistiques" icon="bar-chart-2" onPress={() => router.push('/stats')} testID="profile-stats" />
           <Button label="Mon agenda" variant="secondary" icon="calendar" onPress={() => router.push('/agenda')} testID="profile-agenda" />
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
@@ -188,6 +203,7 @@ export default function ProfileTab() {
 }
 
 const styles = StyleSheet.create({
+  proCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   petList: { overflow: 'hidden' },
   petRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   petDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

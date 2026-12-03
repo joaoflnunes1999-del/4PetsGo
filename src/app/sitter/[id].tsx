@@ -6,6 +6,7 @@ import { noteSitterViews } from '@/store/sitterViews';
 import { LevelIcon } from '@/components/levels/LevelIcon';
 import { KeyTiles } from '@/components/sitters/KeyTiles';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
+import { SitterBadges } from '@/components/sitters/SitterBadges';
 import { Rating } from '@/components/sitters/Rating';
 import { ReviewsWindow } from '@/components/sitters/ReviewsWindow';
 import { sitterReviews } from '@/features/reviews/sitterReviews';
@@ -130,6 +131,7 @@ export default function SitterProfileScreen() {
           {boosted ? <Badge label="Nouveau" tone="accent" icon="zap" /> : null}
           {sitter.identityVerified ? <Badge label="Identité vérifiée" tone="success" icon="check" textColor="text" /> : null}
         </View>
+        <SitterBadges sitter={sitter} />
         <Rating sitter={sitter} />
       </View>
 

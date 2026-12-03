@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Chip, EmptyState, Icon, Screen, Skeleton, Text, type IconName } from '@/components/ui';
 import { currencyFor, formatMoney, SERVICE_LABELS } from '@/features/pricing/pricing';
@@ -19,6 +19,7 @@ import {
   type StatsPeriod,
 } from '@/features/stats/sitterStats';
 import type { Currency } from '@/domain/types';
+import { isProActive } from '@/features/pro/pro';
 import { fetchSitterStats } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
@@ -36,7 +37,12 @@ export default function StatsScreen() {
   const sitter = useAppStore((s) => s.mySitter);
   const uid = useAppStore((s) => s.sync?.uid);
   const live = isSupabaseConfigured && !!uid;
-  const [days, setDays] = useState<StatsPeriod>(30);
+  // 4PetsGo Pro (03/12/2026): free Pet Sitters see the 7-day funnel; 30 and 90 days and the rest come with Pro.
+  const pro = isProActive(sitter?.proUntil);
+  const [chosen, setDays] = useState<StatsPeriod>(30);
+  const days: StatsPeriod = pro ? chosen : 7;
+  // The subscription is bought on the web for now (iPhone: Apple In-App Purchase, next block).
+  const canBuy = Platform.OS === 'web';
   const [result, setResult] = useState<{ days: StatsPeriod; stats?: SitterStats; error?: string }>();
   const [attempt, setAttempt] = useState(0);
 
@@ -59,15 +65,19 @@ export default function StatsScreen() {
     );
   }
 
-  const stats = live ? (result?.days === days ? result.stats : undefined) : demoSitterStats(days, currencyFor(getCity(sitter.cityId).country));
+  const stats = live ? (result?.days === days ? result.stats : undefined) : demoSitterStats(days, currencyFor(getCity(sitter.cityId).country), new Date(), pro);
   const error = live && result?.days === days ? result.error : undefined;
 
   return (
     <Screen back title="Mes statistiques">
       <View style={styles.periods}>
-        {STATS_PERIODS.map((p) => (
-          <Chip key={p} label={`${p} jours`} selected={p === days} onPress={() => setDays(p)} testID={`stats-period-${p}`} />
-        ))}
+        {STATS_PERIODS.filter((p) => pro || p === 7 || canBuy).map((p) =>
+          pro || p === 7 ? (
+            <Chip key={p} label={`${p} jours`} selected={p === days} onPress={() => setDays(p)} testID={`stats-period-${p}`} />
+          ) : (
+            <Chip key={p} label={`${p} jours`} icon="lock" onPress={() => router.push('/pro')} testID={`stats-period-${p}`} />
+          ),
+        )}
       </View>
       {!live ? (
         <Text variant="caption" color="textMuted">
@@ -84,7 +94,12 @@ export default function StatsScreen() {
       ) : !stats ? (
         <StatsSkeleton />
       ) : (
-        <StatsBody stats={stats} tips={statTips(stats, { photoUri: sitter.photoUri, bio: sitter.bio, servicesCount: sitter.services.length })} />
+        <StatsBody
+          stats={stats}
+          pro={pro}
+          canBuy={canBuy}
+          tips={statTips(stats, { photoUri: sitter.photoUri, bio: sitter.bio, servicesCount: sitter.services.length })}
+        />
       )}
     </Screen>
   );
@@ -114,7 +129,65 @@ function Trend({ now, before }: { now: number; before: number }) {
   );
 }
 
-function StatsBody({ stats, tips }: { stats: SitterStats; tips: ReturnType<typeof statTips> }) {
+const PRO_STATS = [
+  '30 et 90 jours, comparés à la période d’avant',
+  'Taux et temps de réponse',
+  'Votre prix face à votre zone',
+  'La demande dans votre zone',
+  'Avis, clients fidèles et revenus',
+  'Conseils pour recevoir plus de demandes',
+];
+
+/** Free Pet Sitter: the funnel totals, then what Pro adds. */
+function FreeStats({ stats, canBuy }: { stats: SitterStats; canBuy: boolean }) {
+  const steps = funnel(stats);
+  const top = Math.max(1, ...steps.map((s) => s.value));
+  return (
+    <View style={styles.stack}>
+      <Card style={styles.card} testID="stats-funnel">
+        <Text variant="title">Vos 7 derniers jours</Text>
+        {steps.map((s) => (
+          <View key={s.key} style={styles.step} testID={`stats-${s.key}`}>
+            <View style={styles.stepHead}>
+              <Text variant="callout" style={styles.flex}>
+                {s.label}
+              </Text>
+              <Text variant="title" raw>
+                {String(s.value)}
+              </Text>
+            </View>
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${Math.max(2, (s.value / top) * 100)}%` }]} />
+            </View>
+          </View>
+        ))}
+        <Text variant="caption" color="textMuted">
+          Chaque membre compte une fois par jour. Vous ne voyez jamais qui a consulté votre profil.
+        </Text>
+      </Card>
+      <Card style={styles.card} testID="stats-locked">
+        <View style={styles.stepHead}>
+          <Icon name="lock" size={18} color="primary" />
+          <Text variant="title" style={styles.flex}>
+            Statistiques complètes avec 4PetsGo Pro
+          </Text>
+        </View>
+        {PRO_STATS.map((line) => (
+          <View key={line} style={styles.stepHead}>
+            <Icon name="check" size={16} color="success" />
+            <Text variant="callout" style={styles.flex}>
+              {line}
+            </Text>
+          </View>
+        ))}
+        {canBuy ? <Button label="Découvrir 4PetsGo Pro" icon="mci:check-decagram" onPress={() => router.push('/pro')} testID="stats-pro-cta" /> : null}
+      </Card>
+    </View>
+  );
+}
+
+function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: ReturnType<typeof statTips>; pro: boolean; canBuy: boolean }) {
+  if (!pro) return <FreeStats stats={stats} canBuy={canBuy} />;
   const steps = funnel(stats);
   const top = Math.max(1, ...steps.map((s) => s.value));
   const before: Record<string, number> = { impressions: stats.impressionsBefore, profileViews: stats.profileViewsBefore, requests: stats.requestsBefore };
@@ -175,6 +248,23 @@ function StatsBody({ stats, tips }: { stats: SitterStats; tips: ReturnType<typeo
           Chaque membre compte une fois par jour. Vous ne voyez jamais qui a consulté votre profil.
         </Text>
       </Card>
+
+      {stats.areaRequests !== null ? (
+        <Card style={styles.card} testID="stats-area">
+          <View style={styles.stepHead}>
+            <Icon name="map-pin" size={18} color="primary" />
+            <Text variant="title" style={styles.flex}>
+              Demande dans votre zone
+            </Text>
+            <Text variant="title" raw>
+              {String(stats.areaRequests)}
+            </Text>
+          </View>
+          <Text variant="caption" color="textMuted">
+            Demandes envoyées à d’autres Pet Sitters à moins de 25 km, ces 7 derniers jours. Gardez votre agenda à jour pour les recevoir.
+          </Text>
+        </Card>
+      ) : null}
 
       <View style={styles.tiles}>
         <Tile icon="corner-up-left" label="Taux de réponse" value={answerRate === undefined ? '—' : `${answerRate} %`} testID="stats-answer-rate" />

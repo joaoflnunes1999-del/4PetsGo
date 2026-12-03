@@ -1,6 +1,7 @@
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { LevelBadge } from '@/components/sitters/LevelBadge';
+import { SitterBadges } from '@/components/sitters/SitterBadges';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { AnimatedIcon, Button, Icon, Tappable, Text } from '@/components/ui';
@@ -44,6 +45,7 @@ export function SitterMapCard({ sitter, distanceKm, service, averageCents, curre
           <View testID="map-card-level">
             <LevelBadge pawPoints={sitter.pawPoints} />
           </View>
+          <SitterBadges sitter={sitter} />
         </View>
         <Tappable
           accessibilityRole="button"

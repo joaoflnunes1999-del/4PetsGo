@@ -8,6 +8,7 @@ import { formatDistance } from '@/features/sitters/geo';
 import { colors, radius, spacing } from '@/theme';
 
 import { LevelBadge } from './LevelBadge';
+import { SitterBadges } from './SitterBadges';
 import { Rating } from './Rating';
 import { SitterAvatar } from './SitterAvatar';
 
@@ -15,13 +16,15 @@ type Props = {
   sitter: SitterProfile;
   distanceKm: number;
   boosted: boolean;
+  /** « En avant »: one of the limited Pro places at the top of the list. */
+  featured?: boolean;
   selected: boolean;
   onToggle: () => void;
   onPress: (e?: GestureResponderEvent) => void;
 };
 
 /** Result card: identity, then the living-situation highlights owners care about. No price (negotiated per request). */
-export function SitterCard({ sitter, distanceKm, boosted, selected, onToggle, onPress }: Props) {
+export function SitterCard({ sitter, distanceKm, boosted, featured, selected, onToggle, onPress }: Props) {
   return (
     <Card onPress={onPress} style={[styles.card, selected ? styles.selected : null]} testID={`sitter-card-${sitter.id}`} accessibilityLabel={`Profil de ${sitter.firstName}`}>
       <View style={styles.row}>
@@ -35,6 +38,7 @@ export function SitterCard({ sitter, distanceKm, boosted, selected, onToggle, on
             {sitterPlaceName(sitter)} · {formatDistance(distanceKm)}
           </Text>
           <Rating sitter={sitter} />
+          <SitterBadges sitter={sitter} featured={featured} />
         </View>
         <Tappable
           testID={`select-${sitter.id}`}

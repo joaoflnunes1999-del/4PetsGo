@@ -792,12 +792,35 @@ try {
     if (s.firstName !== 'Alexandre' || !s.bio.startsWith('Je garde')) throw new Error('sitter edit not saved: ' + s.firstName);
     if (s.town !== 'Morges' || Math.round(s.location.lat * 100) !== s.location.lat * 100) throw new Error('new area not saved, or not rounded: ' + JSON.stringify(s.location));
   });
-  await step('sitter statistics: funnel, response, price against the area, tips, periods', async () => {
+  await step('free sitter statistics: 7-day totals, the rest locked behind Pro', async () => {
     await id('profile-stats').click();
-    await id('stats-impressions').getByText('214').waitFor(); // demo numbers without a Supabase project
+    await id('stats-impressions').getByText('50').waitFor(); // demo numbers without a Supabase project, 7 days
+    await id('stats-locked').getByText('Statistiques complètes avec 4PetsGo Pro').waitFor();
+    if (await id('stats-tips').count()) throw new Error('tips are part of Pro');
+    await shot('sitter-stats-free');
+    await id('stats-period-30').click(); // locked: opens the Pro page
+    await id('pro-plans').waitFor();
+  });
+  await step('4PetsGo Pro: plans, 2nd month offered, subscribe (demo), badge and commission', async () => {
+    await id('pro-plans').getByText('Le 2e mois vous est offert après le premier paiement.').waitFor();
+    await page.getByText('Commission de 1 % à tous les niveaux').first().waitFor();
+    await id('pro-plan-yearly').click();
+    await id('pro-subscribe').getByText(/79[.,]00.*\/ an/).waitFor();
+    await shot('pro-paywall');
+    await id('pro-plan-monthly').click();
+    await id('pro-subscribe').getByText(/9[.,]90.*\/ mois/).waitFor();
+    await id('pro-subscribe').click();
+    await id('pro-active').getByText('Vous êtes 4PetsGo Pro').waitFor();
+    const s = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);
+    if (!s.proUntil || Date.parse(s.proUntil) < Date.now() + 20 * 86400_000) throw new Error('Pro not active: ' + s.proUntil);
+    await shot('pro-active');
+    await page.goBack();
+    await id('stats-period-30').click();
+    await id('stats-impressions').getByText('214').waitFor();
     await id('stats-funnel').getByText('Visites de votre profil').waitFor();
     await id('stats-tips').getByText('Votre prix est 21 % au-dessus de votre zone').waitFor();
     await id('stats-answer-time').getByText('2 h').waitFor();
+    await id('stats-area').getByText('14').waitFor();
     await shot('sitter-stats');
     await id('stats-earnings').scrollIntoViewIfNeeded();
     await page.waitForTimeout(300);
@@ -805,7 +828,16 @@ try {
     await id('stats-period-7').click();
     await id('stats-impressions').getByText('50').waitFor();
     await page.goBack();
-    await id('profile-stats').waitFor();
+    await id('profile-pro').getByText('Vous êtes 4PetsGo Pro').waitFor();
+    await page.getByText('Voir mon profil public').click();
+    await id(`pro-badge-${s.id}`).waitFor();
+    await page.goBack();
+    // Stop Pro (demo): the next steps check the level's commission.
+    await id('profile-pro').click();
+    await id('pro-manage').click();
+    await id('pro-plans').waitFor();
+    await page.goBack();
+    await id('profile-pro').getByText('Passer à 4PetsGo Pro').waitFor();
   });
   await step('sitter agenda: holidays hide the sitter on those days', async () => {
     await page.getByRole('tab', { name: /Agenda/ }).click(); // its own tab, apart from the requests

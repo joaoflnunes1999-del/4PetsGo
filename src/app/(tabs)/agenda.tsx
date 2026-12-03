@@ -50,7 +50,7 @@ export default function AgendaScreen() {
   missionDays.forEach((d) => (marks[d] = 'mission'));
   const save = (next: DayIso[]) => useAppStore.getState().updateMySitter({ unavailableDates: next.filter((d) => d >= today) });
 
-  const rate = commissionRateFor(mySitter.pawPoints);
+  const rate = commissionRateFor(mySitter.pawPoints, mySitter.proUntil);
   const missionsOf = (day: DayIso) => missionsOnDay(requests, mySitter.id, day);
   const hoverCard = (day: DayIso) => {
     const found = missionDays.has(day) ? missionsOf(day) : [];

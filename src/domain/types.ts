@@ -136,6 +136,8 @@ export type SitterProfile = {
   unavailableDates: string[];
   /** ISO dates already taken by a locked or confirmed mission (from the server, or this device's requests). */
   bookedDates?: string[];
+  /** 4PetsGo Pro until this time (ISO), written by the server only. */
+  proUntil?: string;
   joinedAt: string;
 };
 

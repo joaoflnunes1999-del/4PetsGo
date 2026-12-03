@@ -42,7 +42,7 @@ export default function WalletScreen() {
   }
 
   const localStatus = Object.fromEntries(Object.entries(chats).map(([id, c]) => [id, c.status]));
-  const lines = walletLines({ requests, sitterId: mySitter.id, commissionRate: commissionRateFor(mySitter.pawPoints), server, localStatus });
+  const lines = walletLines({ requests, sitterId: mySitter.id, commissionRate: commissionRateFor(mySitter.pawPoints, mySitter.proUntil), server, localStatus });
   const totals = walletTotals(lines);
   // No mission yet: a zero balance in the currency of the Pet Sitter's country.
   const shown = totals.length ? totals : [{ currency: currencyFor(getCity(mySitter.cityId).country), heldCents: 0, availableCents: 0, paidOutCents: 0 }];

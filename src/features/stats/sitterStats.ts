@@ -11,6 +11,10 @@ export const STATS_PERIODS: StatsPeriod[] = [7, 30, 90];
 
 export type SitterStats = {
   days: StatsPeriod;
+  /** 4PetsGo Pro: the full set. Free Pet Sitters get the 7-day funnel totals only (server: PRO_REQUIRED otherwise). */
+  pro: boolean;
+  /** Pro: requests sent to other Pet Sitters within 25 km in the last 7 days (the demand in their area). */
+  areaRequests: number | null;
   impressions: number;
   impressionsBefore: number;
   profileViews: number;
@@ -126,6 +130,8 @@ export function statsFromJson(j: Record<string, unknown>): SitterStats {
   const r = (j.ratings ?? {}) as Record<string, number | null>;
   return {
     days: ([7, 30, 90].includes(n('days')) ? n('days') : 30) as StatsPeriod,
+    pro: j.pro === true,
+    areaRequests: typeof j.areaRequests === 'number' ? j.areaRequests : null,
     impressions: n('impressions'),
     impressionsBefore: n('impressionsBefore'),
     profileViews: n('profileViews'),
@@ -149,7 +155,7 @@ export function statsFromJson(j: Record<string, unknown>): SitterStats {
  * Demo and E2E (no Supabase project): believable numbers, the same for the same period, so the screen can be shown
  * and tested. Never used with a real account.
  */
-export function demoSitterStats(days: StatsPeriod, currency = 'EUR', now = new Date()): SitterStats {
+export function demoSitterStats(days: StatsPeriod, currency = 'EUR', now = new Date(), pro = true): SitterStats {
   const k = days / 30;
   const month = (back: number) => {
     const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - back, 1));
@@ -157,6 +163,8 @@ export function demoSitterStats(days: StatsPeriod, currency = 'EUR', now = new D
   };
   return {
     days,
+    pro,
+    areaRequests: pro ? 14 : null,
     impressions: Math.round(214 * k),
     impressionsBefore: Math.round(180 * k),
     profileViews: Math.round(38 * k),

@@ -26,7 +26,7 @@ export default function MissionsTab() {
   // Web app: offer the browser's notifications once (a new request or an answer then shows even in another tab).
   const [notifState, setNotifState] = useState(browserNotificationsState);
   // A Pet Sitter sees every amount with their commission already taken off.
-  const shown = (cents: number) => (isSitter && mySitter ? sitterNetCents(cents, commissionRateFor(mySitter.pawPoints)) : cents);
+  const shown = (cents: number) => (isSitter && mySitter ? sitterNetCents(cents, commissionRateFor(mySitter.pawPoints, mySitter.proUntil)) : cents);
   const visible = isSitter ? requests.filter((r) => r.threads.some((t) => t.sitterId === mySitter?.id)) : requests;
 
   return (

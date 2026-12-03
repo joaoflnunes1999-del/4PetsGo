@@ -268,7 +268,7 @@ export default function RequestDetail() {
             sitter={sitter}
             viewer={viewer}
             floorCents={floor}
-            commissionRate={viewer === 'sitter' && mySitter ? commissionRateFor(mySitter.pawPoints) : undefined}
+            commissionRate={viewer === 'sitter' && mySitter ? commissionRateFor(mySitter.pawPoints, mySitter.proUntil) : undefined}
             demo={DEMO_MODE && viewer === 'owner' && sitter.id !== mySitter?.id}
             onAction={async (party, action) => {
               const res = await respondAny({ requestId: request.id, sitterId: t.sitterId, party, action, floorCents: floor });

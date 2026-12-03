@@ -30,6 +30,7 @@ export type SitterRow = {
   home: HomeDetails | null;
   unavailable_dates: string[];
   town?: string | null;
+  pro_until?: string | null;
   paw_points?: number;
   completed_missions?: number;
   rating?: number | string | null;
@@ -293,6 +294,7 @@ export function sitterFromRows(profile: ProfileRow, s: SitterRow, services: Serv
     reviewCount: s.review_count ?? 0,
     identityVerified: !!s.identity_verified,
     unavailableDates: s.unavailable_dates ?? [],
+    proUntil: und(s.pro_until),
     joinedAt: s.created_at ?? profile.created_at ?? new Date().toISOString(),
   };
 }

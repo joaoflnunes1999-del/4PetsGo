@@ -62,7 +62,7 @@ export function EmptyState({ icon, title, body, children }: { icon: IconName; ti
   );
 }
 
-type BadgeTone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'muted';
+type BadgeTone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'muted' | 'pro';
 const badgeTone: Record<BadgeTone, { bg: string; fg: keyof typeof colors }> = {
   primary: { bg: colors.primarySoft, fg: 'primary' },
   accent: { bg: colors.accentSoft, fg: 'accentStrong' },
@@ -71,6 +71,8 @@ const badgeTone: Record<BadgeTone, { bg: string; fg: keyof typeof colors }> = {
   danger: { bg: colors.dangerSoft, fg: 'danger' },
   info: { bg: colors.infoSoft, fg: 'info' },
   muted: { bg: colors.surfaceMuted, fg: 'textMuted' },
+  /** 4PetsGo Pro: forest pill, cream text. */
+  pro: { bg: colors.action, fg: 'textInverse' },
 };
 
 /**

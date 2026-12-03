@@ -9,6 +9,8 @@ describe('sitter stats', () => {
     expect(base.medianAnswerMinutes).toBeNull();
     expect(base.ratings.count).toBe(0);
     expect(statsFromJson({ days: 12 }).days).toBe(30);
+    expect(base.pro).toBe(false);
+    expect(statsFromJson({ days: 7, pro: true, areaRequests: 5 })).toMatchObject({ pro: true, areaRequests: 5 });
   });
 
   it('computes rates, trends and the funnel', () => {

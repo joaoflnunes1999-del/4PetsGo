@@ -105,6 +105,11 @@ function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
 async function loadSitters(uid: string) {
   const rows = await fetchSitters();
   const others = rows.filter((r) => r.profile.id !== uid);
+  // 4PetsGo Pro of this member (written by the server only): read with the others, every minute.
+  const mine = rows.find((r) => r.profile.id === uid);
+  const { mySitter } = useAppStore.getState();
+  const proUntil = mine?.sitter.pro_until ?? undefined;
+  if (mine && mySitter && mySitter.proUntil !== proUntil) useAppStore.setState({ mySitter: { ...mySitter, proUntil } });
   // Mission days of every sitter (and of this member when they are a sitter: their agenda shows them).
   const booked = await fetchBookedDays([...others.map((r) => r.profile.id), uid]);
   useAppStore.getState().setRemoteSitters(others.map((r) => sitterFromRows(r.profile, r.sitter, r.services, r.avatarUrl)), booked);

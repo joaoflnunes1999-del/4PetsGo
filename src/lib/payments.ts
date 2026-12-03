@@ -102,3 +102,35 @@ export async function openStripeAccount(action: 'onboard' | 'dashboard'): Promis
 export function settleMissionSoon(missionId: string): void {
   void invoke('stripe-jobs', { missionId });
 }
+
+// ---------------------------------------------------------------------------
+// 4PetsGo Pro (Pet Sitters, web): Stripe subscription, managed in Stripe's customer portal.
+// ---------------------------------------------------------------------------
+export type ProState = { pro: boolean; plan?: 'monthly' | 'yearly'; periodEnd?: string; cancelAtPeriodEnd?: boolean };
+
+/** Pet Sitter: subscribes on Stripe Checkout; back on `pro?pro=success` (or `cancel`). */
+export async function subscribePro(plan: 'monthly' | 'yearly'): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
+  const back = returnUrlFor('pro');
+  const res = await invoke<{ url: string }>('stripe-pro', { action: 'checkout', plan, returnUrl: back, locale: currentLanguage() });
+  if (!res.ok) return res;
+  return { ok: true, value: await openStripe(res.value.url, back) };
+}
+
+/** Pet Sitter: their subscription as Stripe knows it (also writes it on the server). */
+export async function refreshPro(): Promise<Result<ProState>> {
+  const res = await invoke<{ pro: boolean; state?: { plan: 'monthly' | 'yearly'; periodEnd: string | null; cancelAtPeriodEnd: boolean } }>(
+    'stripe-pro',
+    { action: 'refresh' },
+  );
+  if (!res.ok) return res;
+  const st = res.value.state;
+  return { ok: true, value: { pro: res.value.pro, plan: st?.plan, periodEnd: st?.periodEnd ?? undefined, cancelAtPeriodEnd: st?.cancelAtPeriodEnd } };
+}
+
+/** Pet Sitter: Stripe's portal (cancel, card, invoices). */
+export async function openProPortal(): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
+  const back = returnUrlFor('pro');
+  const res = await invoke<{ url: string }>('stripe-pro', { action: 'portal', returnUrl: back });
+  if (!res.ok) return res;
+  return { ok: true, value: await openStripe(res.value.url, back) };
+}
