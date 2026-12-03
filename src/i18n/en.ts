@@ -1191,4 +1191,5 @@ export const EN: Dictionary = {
   "Missions par jour": "Missions per day",
   "Réglages enregistrés.": "Settings saved.",
   "Vos réponses": "Your responses",
+  "En vert foncé : ce que votre 4PetsGo Pro débloque.": "In dark green: what your 4PetsGo Pro unlocks.",
 };

@@ -20,7 +20,7 @@ import {
 } from '@/features/stats/sitterStats';
 import type { Currency } from '@/domain/types';
 import { isProActive } from '@/features/pro/pro';
-import { ProBadge } from '@/components/pro/ProBadge';
+import { PRO_TEXT, ProLegend, proMark } from '@/components/pro/ProMark';
 import { fetchSitterStats } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
@@ -75,12 +75,7 @@ export function StatsScreen({ asTab }: { asTab?: boolean }) {
     <Screen {...frame}>
       {pro ? (
         // What the subscription bought, in plain sight (founder's request, 03/12/2026).
-        <View style={styles.proBanner} testID="stats-pro-banner">
-          <Icon name="mci:check-decagram" size={18} color="accentStrong" />
-          <Text variant="callout" color="accentStrong" style={styles.bold}>
-            Statistiques avancées · inclus dans votre 4PetsGo Pro
-          </Text>
-        </View>
+        <ProLegend testID="stats-pro-banner" />
       ) : null}
       <View style={styles.periods}>
         {STATS_PERIODS.filter((p) => pro || p === 7 || canBuy).map((p) =>
@@ -213,12 +208,11 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
   return (
     <View style={styles.stack}>
       {tips.length ? (
-        <Card style={styles.card} testID="stats-tips">
+        <Card style={[styles.card, proMark.card]} testID="stats-tips">
           <View style={styles.stepHead}>
-            <Text variant="title" style={styles.flex}>
+            <Text variant="title" color={PRO_TEXT} style={styles.flex}>
               Pour recevoir plus de demandes
             </Text>
-            <ProBadge />
           </View>
           {tips.map((t) => (
             <View key={t.id} style={styles.tip} testID={`stats-tip-${t.id}`}>
@@ -267,13 +261,12 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
       </Card>
 
       {stats.areaRequests !== null ? (
-        <Card style={styles.card} testID="stats-area">
+        <Card style={[styles.card, proMark.card]} testID="stats-area">
           <View style={styles.stepHead}>
             <Icon name="map-pin" size={18} color="primary" />
-            <Text variant="title" style={styles.flex}>
+            <Text variant="title" color={PRO_TEXT} style={styles.flex}>
               Demande dans votre zone
             </Text>
-            <ProBadge />
             <Text variant="title" raw>
               {String(stats.areaRequests)}
             </Text>
@@ -285,10 +278,9 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
       ) : null}
 
       <View style={styles.stepHead}>
-        <Text variant="title" style={styles.flex}>
+        <Text variant="title" color={PRO_TEXT} style={styles.flex}>
           Vos réponses
         </Text>
-        <ProBadge />
       </View>
       <View style={styles.tiles}>
         <Tile icon="corner-up-left" label="Taux de réponse" value={answerRate === undefined ? '—' : `${answerRate} %`} testID="stats-answer-rate" />
@@ -297,12 +289,11 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
       </View>
 
       {stats.prices.length ? (
-        <Card style={styles.card} testID="stats-prices">
+        <Card style={[styles.card, proMark.card]} testID="stats-prices">
           <View style={styles.stepHead}>
-            <Text variant="title" style={styles.flex}>
+            <Text variant="title" color={PRO_TEXT} style={styles.flex}>
               Votre prix et votre zone
             </Text>
-            <ProBadge />
           </View>
           <Text variant="caption" color="textMuted">
             Par jour et par animal, missions des 6 derniers mois, dans un rayon de 25 km.
@@ -339,12 +330,11 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
         </Card>
       ) : null}
 
-      <Card style={styles.card} testID="stats-quality">
+      <Card style={[styles.card, proMark.card]} testID="stats-quality">
         <View style={styles.stepHead}>
-          <Text variant="title" style={styles.flex}>
+          <Text variant="title" color={PRO_TEXT} style={styles.flex}>
             Avis et fidélité
           </Text>
-          <ProBadge />
         </View>
         {stats.ratings.count ? (
           (['care', 'communication', 'punctuality', 'overall'] as const).map((k) =>
@@ -385,12 +375,11 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
         ) : null}
       </Card>
 
-      <Card style={styles.card} testID="stats-earnings">
+      <Card style={[styles.card, proMark.card]} testID="stats-earnings">
         <View style={styles.stepHead}>
-          <Text variant="title" style={styles.flex}>
+          <Text variant="title" color={PRO_TEXT} style={styles.flex}>
             Revenus
           </Text>
-          <ProBadge />
           <Text variant="title" raw>
             {formatMoney(earned, currency)}
           </Text>
@@ -418,7 +407,7 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
 
 function Tile({ icon, label, value, testID }: { icon: IconName; label: string; value: string; testID: string }) {
   return (
-    <Card style={styles.tile} testID={testID}>
+    <Card style={[styles.tile, proMark.card]} testID={testID}>
       <Icon name={icon} size={18} color="primary" />
       <Text variant="title">{value}</Text>
       <Text variant="caption" color="textMuted">

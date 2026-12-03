@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { ProBadge } from '@/components/pro/ProBadge';
+import { PRO_TEXT, ProLegend, proMark } from '@/components/pro/ProMark';
 import { Button, Card, Chip, Icon, Sheet, Stepper, Tappable, Text } from '@/components/ui';
 import type { AgendaRules, SitterProfile } from '@/domain/types';
 import { AGENDA_LIMITS, DEFAULT_AGENDA_RULES } from '@/features/sitters/capacity';
@@ -65,13 +65,13 @@ export function AgendaProButton({ sitter: _sitter }: { sitter: SitterProfile }) 
 export function AgendaProPanel({ sitter, peaks, demandError }: { sitter: SitterProfile; peaks: string[]; demandError?: string }) {
   return (
     <View style={styles.panel} testID="agenda-pro">
-      <Card style={styles.sheet}>
+      <ProLegend testID="agenda-pro-legend" />
+      <Card style={[styles.sheet, proMark.card]}>
         <View style={styles.row}>
           <Icon name="map-pin" size={18} color="primary" />
-          <Text variant="title" style={styles.flex}>
+          <Text variant="title" color={PRO_TEXT} style={styles.flex}>
             La demande de votre zone
           </Text>
-          <ProBadge />
         </View>
         <View style={styles.legend}>
           <View style={[styles.heat, styles.heatHigh]} />
@@ -109,7 +109,7 @@ function AgendaRulesForm({ sitter }: { sitter: SitterProfile }) {
   const toggleDay = (d: number) =>
     set({ weeklyOffDays: draft.weeklyOffDays.includes(d) ? draft.weeklyOffDays.filter((x) => x !== d) : draft.weeklyOffDays.length < 6 ? [...draft.weeklyOffDays, d] : draft.weeklyOffDays });
   return (
-    <Card style={styles.sheet} testID="agenda-rules">
+    <Card style={[styles.sheet, proMark.card]} testID="agenda-rules">
         {offers('homeVisits') || offers('dogWalking') ? <ProTitle label="Missions par jour" /> : null}
         {offers('homeVisits') ? (
           <Stepper label="Visites par jour" value={draft.maxVisitsPerDay} onChange={(n) => set({ maxVisitsPerDay: n })} min={1} max={AGENDA_LIMITS.maxVisitsPerDay} />
@@ -167,10 +167,9 @@ function AgendaRulesForm({ sitter }: { sitter: SitterProfile }) {
 function ProTitle({ label }: { label: string }) {
   return (
     <View style={styles.row}>
-      <Text variant="bodyStrong" style={styles.flex}>
+      <Text variant="bodyStrong" color={PRO_TEXT} style={styles.flex}>
         {label}
       </Text>
-      <ProBadge />
     </View>
   );
 }

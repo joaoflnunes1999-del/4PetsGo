@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { AgendaProButton, AgendaProPanel } from '@/components/calendar/AgendaPro';
-import { ProBadge } from '@/components/pro/ProBadge';
 import { MissionDayCard } from '@/components/calendar/MissionDayCard';
 import { MonthCalendar, type DayMark } from '@/components/calendar/MonthCalendar';
 import { Button, Card, Icon, Screen, Sheet, Tappable, Text } from '@/components/ui';
@@ -164,7 +163,6 @@ export default function AgendaScreen() {
               <Text variant="bodyStrong" color={view === v ? 'primary' : 'text'}>
                 {v === 'calendar' ? 'Calendrier' : 'Réglages'}
               </Text>
-              {v === 'settings' ? <ProBadge /> : null}
             </Tappable>
           ))}
         </View>
