@@ -19,8 +19,8 @@ const icon = (outline: IconName, filled: IconName) =>
 type TabName = 'pets' | 'search' | 'missions' | 'agenda' | 'statistics' | 'wallet' | 'profile';
 /** Owner: Accueil · Recherche · Missions · Profil. */
 const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'agenda', 'statistics', 'wallet', 'profile'];
-/** Pet Sitter (founder's order, 03/12/2026): Profil · Demandes · Agenda · Statistiques (side menu only) · Portefeuille. */
-const SITTER_ORDER: TabName[] = ['profile', 'missions', 'agenda', 'statistics', 'wallet', 'pets', 'search'];
+/** Pet Sitter (founder's order, 03/12/2026): Demandes · Agenda · Statistiques (side menu only) · Portefeuille · Profil (last). */
+const SITTER_ORDER: TabName[] = ['missions', 'agenda', 'statistics', 'wallet', 'profile', 'pets', 'search'];
 
 export default function TabsLayout() {
   const role = useAppStore((s) => s.role);
