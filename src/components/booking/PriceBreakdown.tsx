@@ -17,13 +17,14 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
 }
 
 /** Owner-side price summary. */
-export function PriceBreakdown({ q }: { q: Quote }) {
+export function PriceBreakdown({ q, club }: { q: Quote; club?: boolean }) {
   const m = (c: number) => formatMoney(c, q.currency);
   return (
     <View style={styles.wrap}>
       <Line label="Prix du service" value={m(q.servicePriceCents)} />
       {q.kmFeeCents > 0 ? <Line label="Frais de déplacement (aller-retour)" value={m(q.kmFeeCents)} /> : null}
-      <Line label="Frais de service 4PetsGo (5 %)" value={m(q.ownerFeeCents)} />
+      {/* Owner Club: 2 % instead of 5 % (founder's decision, 03/12/2026). */}
+      <Line label={club ? 'Frais de service 4PetsGo · Owner Club (2 %)' : 'Frais de service 4PetsGo (5 %)'} value={m(q.ownerFeeCents)} />
       <Divider />
       <Line label="Total" value={m(q.ownerTotalCents)} strong />
     </View>

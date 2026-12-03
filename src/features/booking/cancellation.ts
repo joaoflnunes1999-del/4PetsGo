@@ -3,7 +3,7 @@
  *  > 14 days before the start: 100 % refunded · 3–14 days: 75 % · 24–72 h: 50 % · < 24 h: 0 %.
  *  Cancelled by the sitter → always 100 %, 5 % fee included.
  *  The sitter may waive the cancellation fee (compassion) → service price 100 %, but 4PetsGo keeps its 5 % fee.
- *  Owner cancels → the 5 % fee is never refunded.
+ *  Owner cancels → the 5 % fee is never refunded, except for an Owner Club member (their 2 % fee goes back too).
  */
 export function cancellationRefundRate(hoursBeforeStart: number): number {
   if (hoursBeforeStart > 14 * 24) return 1;
@@ -19,10 +19,12 @@ export function cancellationSettlement(args: {
   cancelledBy: 'owner' | 'sitter';
   commissionRate: number;
   feeWaived?: boolean;
+  /** The mission was paid as an Owner Club member. */
+  ownerClub?: boolean;
 }) {
   const rate = args.cancelledBy === 'sitter' || args.feeWaived ? 1 : cancellationRefundRate(args.hoursBeforeStart);
   const serviceRefund = Math.round(args.priceCents * rate);
-  const ownerFeeRefund = args.cancelledBy === 'sitter' ? args.ownerFeeCents : 0;
+  const ownerFeeRefund = args.cancelledBy === 'sitter' || args.ownerClub ? args.ownerFeeCents : 0;
   const retained = args.priceCents - serviceRefund;
   return {
     rate,

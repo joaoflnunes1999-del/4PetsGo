@@ -399,6 +399,8 @@ try {
     await id('stage-note-confirmed').waitFor();
     if (await id('demo-accept-sitter-marc').count()) throw new Error('Marc can still accept');
     await page.getByText('Clôturée', { exact: true }).waitFor();
+    // Owner Club card (PRD §3.8): small, never blocking, with the real price of this mission at a 2 % fee.
+    await id('club-offer').getByText(/Avec l’Owner Club, cette mission vous coûterait/).waitFor();
     await shot('mission-locked');
     // Before the hand-over, the mission can be cancelled: the sheet says what it means (not confirmed here).
     await id('mission-cancel').click();
@@ -623,7 +625,7 @@ try {
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('home-search').fill('');
   });
-  await step('Owner Club skin: crown on the owner avatar (demo toggle)', async () => {
+  await step('Owner Club: home ad, join (demo), crown, 2 % fee, « Mes économies » and « Mes alertes » with the crown seal', async () => {
     await page.getByRole('tab', { name: /Profil/ }).click();
     // Pet sub-profiles are listed in the owner's profile (handle stays private until shared).
     await id('profile-pet-Pistache').waitFor();
@@ -635,10 +637,68 @@ try {
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('profile-pets').waitFor();
     if (await id('owner-club-crown').count()) throw new Error('crown must be hidden without Owner Club');
-    await id('demo-owner-club').click();
+    await id('profile-club').waitFor(); // the gold Owner Club card
+    // Locked screens for a non-member, with what the Club would have saved.
+    await id('profile-savings').click();
+    await id('savings-locked').waitFor();
+    await id('savings-locked-note').getByText(/vous auriez économisé/).waitFor();
+    await shot('club-savings-locked');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    // The Home banner is an advertising carousel: the Owner Club first, then advice.
+    await page.getByRole('tab', { name: /Accueil/ }).click();
+    await id('home-ad-club').waitFor();
+    await page.waitForTimeout(800);
+    await shot('home-ad-club');
+    await id('home-ad-dot-meet').click();
+    await page.waitForTimeout(700);
+    await shot('home-ad-tip');
+    await id('home-ad-dot-club').click();
+    await page.waitForTimeout(700);
+    await id('home-ad-club').click();
+    await id('club-offer-page').waitFor();
+    await id('club-plan').getByText(/49,90/).first().waitFor();
+    await shot('owner-club-offer');
+    await id('club-join').click();
+    await id('club-active').waitFor();
+    await id('club-perk-fees').getByText('Actif').waitFor();
+    await shot('owner-club-member');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await page.getByRole('tab', { name: /Profil/ }).click();
     await id('owner-club-crown').waitFor();
+    await id('profile-club-icon').waitFor();
     await page.getByText('Membre Owner Club').waitFor();
+    if (await id('profile-club').count()) throw new Error('no Club card once a member');
     await shot('owner-club-crown');
+    // « Mes économies »: the locked mission is paid as a member → 3 % saved.
+    await id('profile-savings').click();
+    await id('savings-total').waitFor();
+    await shot('club-savings');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await id('profile-alerts').click();
+    await page.getByText('Aucune alerte pour l’instant').filter({ visible: true }).first().waitFor();
+    await shot('club-alerts');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    // The locked request: fee at 2 %, no Club card any more.
+    await page.getByRole('tab', { name: /Missions/ }).click();
+    await page.getByText(missionId).click();
+    await page.getByText('Frais de service 4PetsGo · Owner Club (2 %)').waitFor();
+    if (await id('club-offer').count()) throw new Error('no Club card for a member');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    // Side menu on a computer: « Mes alertes » and « Mes économies » carry the crown seal.
+    const phoneSize = page.viewportSize();
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await id('sidenav-savings').waitFor();
+    await id('sidenav-club-alerts').waitFor();
+    await id('sidenav-savings').click();
+    await id('savings-total').waitFor();
+    await shot('club-savings-desktop');
+    await page.setViewportSize(phoneSize);
+    // Back to a free account for the next steps (demo).
+    await page.getByRole('tab', { name: /Profil/ }).click();
+    await id('profile-club-icon').click();
+    await id('club-manage').click();
+    await id('club-offer-page').waitFor();
+    await page.getByRole('button', { name: 'Retour' }).first().click();
   });
   await step('owner profile: edit (photo + first name) and settings', async () => {
     await page.getByRole('tab', { name: /Profil/ }).click();

@@ -183,6 +183,8 @@ export type OwnerProfile = {
   handle: string;
   cityId: string;
   ownerClub: boolean;
+  /** Owner Club member until this time (ISO), written by the server only (Stripe webhook). */
+  clubUntil?: string;
   location?: OwnerLocation;
   /** Circular profile photo (edited from the profile's pencil). */
   photoUri?: string;
@@ -241,6 +243,8 @@ export type BookingRequest = {
   remote?: boolean;
   floorCents?: number;
   ownerName?: string;
+  /** The Owner is an Owner Club member: their request comes first in the Pet Sitter's list, with the crown. */
+  ownerClub?: boolean;
   petSummaries?: { id: string; name: string; species: Species; breedId: string; weightKg?: number }[];
   /** A cancelled mission (server): who cancelled it and when (drives the priority alert of the other party). */
   cancelledBy?: 'owner' | 'sitter';

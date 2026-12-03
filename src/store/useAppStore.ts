@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import type { LikeActivity } from '@/features/likes/likes';
+import type { ClubWatch } from '@/features/club/club';
 
 import type {
   DayLoad,
@@ -72,6 +73,8 @@ type State = {
   myShowcase?: ShowcasePhoto[];
   /** Owner: invitations to book again from Pet Sitters (server, last 30 days). */
   ownerInvites?: ClientInvite[];
+  /** Owner Club: availability alerts (favourites that free days, new Pro Pet Sitters near home), on this device. */
+  clubWatch?: ClubWatch;
   /** Priority alerts already read on this device (e.g. "cancel:<request id>"). */
   dismissedAlerts?: string[];
   /** Owner: likes on my pets' photos by other members (server), and when I last looked at them. */
@@ -196,6 +199,9 @@ type Actions = {
   markLikesSeen: () => void;
   /** Sign-out: this device forgets the account (language and showcase pages stay). */
   forgetAccount: () => void;
+  setClubWatch: (w: ClubWatch | undefined) => void;
+  /** Owner Club demo (no Supabase project): member on this device for a year, or not. */
+  setClubDemo: (member: boolean) => void;
 };
 
 /** Usernames already used locally (demo sitters and this device's profiles): a new one must differ. */
@@ -251,7 +257,7 @@ export const useAppStore = create<State & Actions>()(
 
       updateMySitter: (patch) => set((s) => (s.mySitter ? { mySitter: { ...s.mySitter, ...cleanJson(patch) } } : s)),
 
-      setOwnerClubDemo: (value) => set((s) => (s.owner ? { owner: { ...s.owner, ownerClub: value } } : s)),
+      setOwnerClubDemo: (value) => set((s) => (s.owner ? { owner: { ...s.owner, ownerClub: value, clubUntil: value ? s.owner.clubUntil : undefined } } : s)),
 
       setOwnerLocation: (location, cityId) => set((s) => (s.owner ? { owner: { ...s.owner, location, cityId } } : s)),
       setLanguage: (language) => set({ language }),
@@ -590,11 +596,11 @@ export const useAppStore = create<State & Actions>()(
         Object.values(get().directChats).forEach((c) => c.messages.forEach((m) => m.file && deletePhotoFile(m.file.uri)));
         const ownerPhoto = get().owner?.photoUri;
         if (ownerPhoto) deletePhotoFile(ownerPhoto);
-        set({ ...initial, wallet: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, introSeen: false, sync: undefined });
+        set({ ...initial, wallet: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, introSeen: false, sync: undefined });
       },
 
       setSync: (sync) => set({ sync }),
-      loadAccount: (account) => set({ ...account, profileFor: account.sync?.uid, requests: [], chats: {}, directChats: {}, authPending: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined }),
+      loadAccount: (account) => set({ ...account, profileFor: account.sync?.uid, requests: [], chats: {}, directChats: {}, authPending: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined }),
       setRemoteSitters: (remoteSitters, booked, loads) =>
         set((s) => ({ remoteSitters, remoteBooked: booked ?? s.remoteBooked, remoteLoads: loads ?? s.remoteLoads })),
       setRemoteRequests: (requests) => set({ requests }),
@@ -616,13 +622,16 @@ export const useAppStore = create<State & Actions>()(
             ...Object.fromEntries(list.map((c) => [c.requestId, c])),
           },
         })),
+      setClubWatch: (clubWatch) => set({ clubWatch }),
+      setClubDemo: (member) =>
+        set((s) => (s.owner ? { owner: { ...s.owner, ownerClub: member, clubUntil: member ? new Date(Date.now() + 365 * 86_400_000).toISOString() : undefined } } : s)),
       dismissAlert: (key) => set((s) => ({ dismissedAlerts: [...(s.dismissedAlerts ?? []).slice(-199), key] })),
       setLikeActivity: (likeActivity) => set({ likeActivity }),
       markLikesSeen: () => set((s) => ({ likesSeenAt: s.likeActivity?.[0]?.createdAt ?? new Date().toISOString() })),
       refreshPhotoUris: (byPath) =>
         set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
       forgetAccount: () =>
-        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined })),
+        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined })),
     }),
     {
       name: STORE_KEY,

@@ -22,8 +22,23 @@ export type ProState = {
 
 // deno-lint-ignore no-explicit-any
 export function subscriptionState(sub: any): ProState | undefined {
+  return readSubscription(sub, PRO_APP);
+}
+
+/** Owner Club (founder's decision, 03/12/2026): yearly only, lookup keys club_yearly_eur / club_yearly_chf. */
+export const CLUB_APP = '4petsgo-club';
+export function clubLookupKey(country: string): string {
+  return `club_yearly_${country === 'CH' ? 'chf' : 'eur'}`;
+}
+// deno-lint-ignore no-explicit-any
+export function clubSubscriptionState(sub: any): ProState | undefined {
+  return readSubscription(sub, CLUB_APP);
+}
+
+// deno-lint-ignore no-explicit-any
+function readSubscription(sub: any, app: string): ProState | undefined {
   if (!sub || sub.object !== 'subscription') return undefined;
-  if (sub.metadata?.app !== PRO_APP) return undefined; // another kind of subscription: not ours
+  if (sub.metadata?.app !== app) return undefined; // another kind of subscription: not this one
   const item = sub.items?.data?.[0];
   const interval = item?.price?.recurring?.interval ?? item?.plan?.interval;
   // Newer API versions carry the period on the item, older ones on the subscription.

@@ -15,6 +15,7 @@ export type ProfileRow = {
   handle?: string | null;
   avatar_path?: string | null;
   owner_club?: boolean;
+  club_until?: string | null;
   created_at?: string;
 };
 
@@ -274,6 +275,7 @@ export function ownerFromRow(row: ProfileRow, keep?: Pick<OwnerProfile, 'locatio
     handle: row.handle ?? '',
     cityId: row.city_id,
     ownerClub: !!row.owner_club,
+    clubUntil: und(row.club_until),
     location: keep?.location,
     photoUri,
   };

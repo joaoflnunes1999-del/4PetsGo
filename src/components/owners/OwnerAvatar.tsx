@@ -1,3 +1,4 @@
+import { isClubActive } from '@/features/club/club';
 import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
@@ -6,16 +7,17 @@ import type { OwnerProfile } from '@/domain/types';
 import { crownPlacement } from '@/features/owners/crown';
 import { colors, motion } from '@/theme';
 
-type Props = { owner: Pick<OwnerProfile, 'firstName' | 'ownerClub'> & { photoUri?: string }; size: number };
+type Props = { owner: Pick<OwnerProfile, 'firstName' | 'ownerClub' | 'clubUntil'> & { photoUri?: string }; size: number };
 
 /**
  * Circular owner photo (initials until a photo exists). Owner Club members unlock a permanent skin:
  * a filled Muted Gold crown on the rim, ≈ 20° clockwise from the top.
  */
 export function OwnerAvatar({ owner, size }: Props) {
-  const crown = owner.ownerClub ? crownPlacement(size) : undefined;
+  const member = isClubActive(owner);
+  const crown = member ? crownPlacement(size) : undefined;
   return (
-    <View style={{ width: size, height: size }} accessibilityLabel={owner.ownerClub ? `${owner.firstName}, membre Owner Club` : owner.firstName}>
+    <View style={{ width: size, height: size }} accessibilityLabel={member ? `${owner.firstName}, membre Owner Club` : owner.firstName}>
       {owner.photoUri ? (
         <Image transition={motion.imageFade} source={{ uri: owner.photoUri }} style={{ width: size, height: size, borderRadius: size / 2 }} />
       ) : (

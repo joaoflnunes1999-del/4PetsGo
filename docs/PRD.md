@@ -163,10 +163,10 @@ Sécurité : les codes ne figurent jamais dans les messages ni dans les notifica
 - conditions de rétention des fonds par Stripe (la plateforme ne présente pas ce mécanisme comme un « séquestre »).
 
 ### 3.8 Owner Club — le seul paywall de la V1
-- Abonnement annuel **49,99 €/an**, vendu via **Superwall + StoreKit** (achat intégré Apple).
+- Abonnement annuel **49,90 €/an** (CHF 49.90 en Suisse ; décision du fondateur du 03/12/2026), vendu sur le web par Stripe (mode test), puis via **Superwall + StoreKit** (achat intégré Apple) sur l'iPhone.
 - **Moment d'affichage** : uniquement côté Owner, **après qu'un Pet Sitter a accepté la mission et avant le paiement**. Il prend la forme d'une **petite carte, non bloquante**, qui reprend le **prix réel de la mission**.
-  - *Exemple : « Avec l'Owner Club, cette garde vous coûterait 198,45 € au lieu de 220,50 €. »*
-- Avantages : **−10 % sur les services éligibles** (⚠️ financement à valider, voir section 8), support prioritaire.
+  - *Exemple : « Avec l'Owner Club, cette garde vous coûterait 214,20 € au lieu de 220,50 €. »*
+- Avantages (décision du fondateur du 03/12/2026, **remplace le −10 %** : risque n°1 de la section 8) : **frais de service de 2 % au lieu de 5 %** (2 % couvrent toujours les frais de carte : aucune mission ne coûte d'argent à 4PetsGo, même avec un Pet Sitter Pro à 0 %), **frais remboursés si le membre annule**, **demandes prioritaires** (en tête de la liste du Pet Sitter, avec la couronne), **alertes de disponibilité** (favori qui libère des jours, nouveau Pet Sitter Pro près de chez soi). Rentable pour 4PetsGo jusqu'à environ 1 600 € de gardes par an et par membre. Le bonus de Paw Points n'est pas mis en avant (demande du fondateur).
 - **Skin Owner Club** : une couronne pleine en Muted Gold est affichée en permanence sur la photo de profil de l'Owner, posée sur le cercle à environ 20° dans le sens des aiguilles d'une montre (validé le 24/11/2026).
 - **Effet pour le Pet Sitter** : les missions d'un Owner Club rapportent **×1,5 Paw Points**. Ce bonus est visible avant l'acceptation et crédité à la fin de la mission. Il ne s'applique qu'aux points de la mission.
 - Bouton **« Restaurer mes achats »** dans les réglages.
@@ -324,7 +324,7 @@ Suivis dans **PostHog**. Les objectifs sont fixés à 3 mois après la publicati
 
 ## 8. Risques et points d'attention identifiés
 
-1. **💰 La réduction Owner Club de 10 % peut coûter plus que ce que gagne la plateforme.** Sur une garde de 210 €, la réduction vaut 21 €. La plateforme encaisse entre 21 € (Pet Sitter Beginner, 5 % + 5 %) et 12,60 € (Pet Sitter Master, 5 % + 1 %), avant les frais Stripe (environ 1,5 % + 0,25 €). Si la plateforme finance seule la réduction, **elle perd de l'argent sur chaque réservation Owner Club**, sauf avec un Pet Sitter Beginner, où elle est à zéro. Pistes : réduction appliquée uniquement sur les frais Owner, réduction plafonnée (par exemple 10 € par mission), ou réduction de 10 % sur les frais seulement. **⚠️ Décision à prendre avant la phase 3.**
+1. **💰 (Résolu le 03/12/2026 : frais de 2 % au lieu d'une réduction de 10 %.) La réduction Owner Club de 10 % pouvait coûter plus que ce que gagne la plateforme.** Sur une garde de 210 €, la réduction vaut 21 €. La plateforme encaisse entre 21 € (Pet Sitter Beginner, 5 % + 5 %) et 12,60 € (Pet Sitter Master, 5 % + 1 %), avant les frais Stripe (environ 1,5 % + 0,25 €). Si la plateforme finance seule la réduction, **elle perd de l'argent sur chaque réservation Owner Club**, sauf avec un Pet Sitter Beginner, où elle est à zéro. Pistes : réduction appliquée uniquement sur les frais Owner, réduction plafonnée (par exemple 10 € par mission), ou réduction de 10 % sur les frais seulement. **⚠️ Décision à prendre avant la phase 3.**
 2. **Commission de 1 % au niveau Master** : avec les frais Stripe, la marge de la plateforme sur ces missions repose presque entièrement sur les 5 % payés par l'Owner.
 3. **Apple** prélève 15 % (Small Business Program) à 30 % sur l'Owner Club. Le revenu net est d'environ 42,49 € par an et par abonné.
 4. **Bibliothèque de photos de races** : il faut des photos studio sous licence (banque d'images payante, séance photo ou génération par IA avec des droits clairs). En phase 1, la bibliothèque démarre avec les races les plus courantes et une image générique.
@@ -338,7 +338,7 @@ Suivis dans **PostHog**. Les objectifs sont fixés à 3 mois après la publicati
 ## 9. Points ouverts (⚠️ à valider avant la mise en production)
 
 1. ~~Politique d'annulation~~ — validée le 25/11/2026 (voir §3.7).
-2. Financement de la réduction Owner Club de 10 % (voir risque n°1).
+2. ~~Financement de la réduction Owner Club de 10 %~~ : remplacée par les frais de 2 % (décision du fondateur du 03/12/2026).
 3. Essai gratuit de l'Owner Club.
 4. Contenu et prix des abonnements Pet Sitter (V1.1).
 5. Seuils et valeurs définitives des Paw Points.

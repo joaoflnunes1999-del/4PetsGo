@@ -1,3 +1,5 @@
+import { ClubBadge } from '@/components/club/ClubBadge';
+import { prioritizeClub } from '@/features/club/club';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -27,7 +29,8 @@ export default function MissionsTab() {
   const [notifState, setNotifState] = useState(browserNotificationsState);
   // A Pet Sitter sees every amount with their commission already taken off.
   const shown = (cents: number) => (isSitter && mySitter ? sitterNetCents(cents, commissionRateFor(mySitter.pawPoints, mySitter.proUntil)) : cents);
-  const visible = isSitter ? requests.filter((r) => r.threads.some((t) => t.sitterId === mySitter?.id)) : requests;
+  // Pet Sitter: the open requests of Owner Club members come first, with the crown (founder's decision, 03/12/2026).
+  const visible = isSitter ? prioritizeClub(requests.filter((r) => r.threads.some((t) => t.sitterId === mySitter?.id))) : requests;
 
   return (
     <Screen
@@ -76,6 +79,7 @@ export default function MissionsTab() {
                     {SERVICE_LABELS[r.service]}
                   </Text>
                 </View>
+                {isSitter && r.ownerClub ? <ClubBadge testID={`mission-club-${r.id}`} /> : null}
                 <Badge label={badge.label} tone={badge.tone} />
               </View>
               <View style={styles.row}>

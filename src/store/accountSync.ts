@@ -11,7 +11,7 @@ import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/featu
 import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity, tabAction } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
 import { loadedDays } from '@/features/sitters/capacity';
-import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
+import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchClubUntil, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { isSupabaseConfigured, savePendingSignup, supabase } from '@/lib/supabase';
 import { pendingFromMetadata, type PendingSignup } from '@/features/account/pendingSignup';
@@ -112,6 +112,15 @@ async function loadSitters(uid: string) {
   const { mySitter } = useAppStore.getState();
   const proUntil = mine?.sitter.pro_until ?? undefined;
   if (mine && mySitter && mySitter.proUntil !== proUntil) useAppStore.setState({ mySitter: { ...mySitter, proUntil } });
+  // Owner Club of this member (written by the server only), read with the sitters.
+  const { owner } = useAppStore.getState();
+  if (owner) {
+    const clubUntil = await fetchClubUntil(uid);
+    if (clubUntil !== null && (owner.clubUntil ?? '') !== clubUntil) {
+      const fresh = useAppStore.getState().owner;
+      if (fresh) useAppStore.setState({ owner: { ...fresh, clubUntil: clubUntil || undefined, ownerClub: !!clubUntil && Date.parse(clubUntil) > Date.now() } });
+    }
+  }
   // Mission days of every sitter (and of this member when they are a sitter: their agenda shows them).
   // What each coming day holds (stays, visits, walks: agenda Pro capacity); the mission days follow from it.
   const loads = await fetchDayLoads([...others.map((r) => r.profile.id), uid]);

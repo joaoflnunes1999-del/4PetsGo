@@ -27,9 +27,12 @@ export const SITTER_COMMISSION_RATE: Record<LevelId, number> = {
   master: 0.01,
 };
 
-/** ⚠️ À valider (PRD §8 risk 1): how the 10 % discount is funded. Simulation only in phase 1. */
-export const OWNER_CLUB_DISCOUNT_RATE = 0.1;
-export const OWNER_CLUB_YEARLY_PRICE: Record<Country, number> = { FR: 4999, CH: 4999 };
+/**
+ * Owner Club (founder's decision of 03/12/2026, replaces the −10 % of the PRD): the service fee drops from 5 % to
+ * 2 % for members (`pricing_config.club_owner_fee_rate` on the server). 2 % still pays the card processing.
+ */
+export const OWNER_CLUB_FEE_RATE = 0.02;
+export const OWNER_CLUB_YEARLY_PRICE: Record<Country, number> = { FR: 4990, CH: 4990 };
 
 export const NEGOTIATION = {
   /** Max offers each party can make in one thread (the owner's initial request counts as one). */

@@ -2,7 +2,9 @@ import { Tabs } from 'expo-router';
 import type { ReactNode } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ClubWatcher } from '@/components/club/ClubWatcher';
 import { SideNav } from '@/components/navigation/SideNav';
+import { unreadClubAlerts } from '@/features/club/club';
 import { RequestNotifier, usePending } from '@/components/notifications/RequestNotifier';
 import { AnimatedIcon, TabBarSpaceContext, type IconName } from '@/components/ui';
 import { useT } from '@/i18n';
@@ -16,17 +18,19 @@ const icon = (outline: IconName, filled: IconName) =>
     return <AnimatedIcon name={focused ? filled : outline} size={26} color={String(color)} />;
   };
 
-type TabName = 'pets' | 'search' | 'missions' | 'agenda' | 'statistics' | 'clients' | 'revenues' | 'showcase' | 'wallet' | 'profile';
-/** Owner: Accueil · Recherche · Missions · Profil. */
-const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'agenda', 'statistics', 'clients', 'revenues', 'showcase', 'wallet', 'profile'];
+type TabName = 'pets' | 'search' | 'missions' | 'agenda' | 'statistics' | 'clients' | 'revenues' | 'showcase' | 'wallet' | 'profile' | 'alerts' | 'savings';
+/** Owner: Accueil · Recherche · Missions · Profil, then the Owner Club tabs (side menu only, with the crown seal). */
+const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'profile', 'alerts', 'savings', 'agenda', 'statistics', 'clients', 'revenues', 'showcase', 'wallet'];
 /**
  * Pet Sitter (founder's order, 03/12/2026): Profil · Demandes · Agenda · Statistiques · Portefeuille · Mes clients ·
  * Mes revenus · Ma vitrine (statistics and the Pro tabs in the side menu only; the Pro tabs carry the Pro seal).
  */
-const SITTER_ORDER: TabName[] = ['profile', 'missions', 'agenda', 'statistics', 'wallet', 'clients', 'revenues', 'showcase', 'pets', 'search'];
+const SITTER_ORDER: TabName[] = ['profile', 'missions', 'agenda', 'statistics', 'wallet', 'clients', 'revenues', 'showcase', 'pets', 'search', 'alerts', 'savings'];
 
 /** Tab option read by the side menu: shows the « Pro » seal next to the label. */
 const PRO = { pro: true } as object;
+/** Tab option read by the side menu: shows the Owner Club seal (crown) next to the label. */
+const CLUB = { club: true } as object;
 
 export default function TabsLayout() {
   const role = useAppStore((s) => s.role);
@@ -41,6 +45,7 @@ export default function TabsLayout() {
   const space = side ? 0 : bottom + layout.tabBarHeight + spacing.md;
   // Requests and offers waiting for this member's answer: badge on the Demandes / Missions tab.
   const pending = usePending().length;
+  const clubUnread = useAppStore((s) => unreadClubAlerts(s.clubWatch));
   const screens: Record<TabName, ReactNode> = {
     pets: <Tabs.Screen key="pets" name="pets" options={{ title: t('Accueil'), tabBarIcon: icon('mci:home-outline', 'mci:home'), href: isOwner ? undefined : null }} />,
     search: <Tabs.Screen key="search" name="search" options={{ title: t('Recherche'), tabBarIcon: icon('mci:magnify', 'mci:text-search'), href: isOwner ? undefined : null }} />,
@@ -61,6 +66,9 @@ export default function TabsLayout() {
     showcase: <Tabs.Screen key="showcase" name="showcase" options={{ title: t('Ma vitrine'), tabBarIcon: icon('mci:storefront-outline', 'mci:storefront'), href: !isOwner && side ? undefined : null, ...PRO }} />,
     // Pet Sitter: the wallet (held and available pay), founder's request of 02/12/2026.
     wallet: <Tabs.Screen key="wallet" name="wallet" options={{ title: t('Portefeuille'), tabBarIcon: icon('mci:wallet-outline', 'mci:wallet'), href: isOwner ? null : undefined }} />,
+    // Owner, side menu only: « Mes alertes » and « Mes économies » (Owner Club, with its crown seal in the menu).
+    alerts: <Tabs.Screen key="alerts" name="alerts" options={{ title: t('Mes alertes'), tabBarBadge: (isOwner && clubUnread) || undefined, tabBarIcon: icon('mci:bell-outline', 'mci:bell'), href: isOwner && side ? undefined : null, ...CLUB }} />,
+    savings: <Tabs.Screen key="savings" name="savings" options={{ title: t('Mes économies'), tabBarIcon: icon('mci:piggy-bank-outline', 'mci:piggy-bank'), href: isOwner && side ? undefined : null, ...CLUB }} />,
     profile: <Tabs.Screen key="profile" name="profile" options={{ title: t('Profil'), tabBarIcon: icon('mci:account-outline', 'mci:account') }} />,
   };
   return (
@@ -92,6 +100,7 @@ export default function TabsLayout() {
         {(isOwner ? OWNER_ORDER : SITTER_ORDER).map((name) => screens[name])}
       </Tabs>
       <RequestNotifier />
+      {isOwner ? <ClubWatcher /> : null}
     </TabBarSpaceContext.Provider>
   );
 }

@@ -31,11 +31,14 @@ export function quoteFor(args: {
   sitter: SitterProfile;
   priceCents: number;
   origin: GeoPoint;
+  /** Owner Club member: 2 % fee. */
+  ownerClub?: boolean;
 }): Quote {
   return quote({
     servicePriceCents: args.priceCents,
     kmFeeCents: travelFee({ ...args.request, origin: args.origin, sitter: args.sitter }),
     level: levelFor(args.sitter.pawPoints).id,
     country: args.request.country,
+    ownerClub: args.ownerClub,
   });
 }

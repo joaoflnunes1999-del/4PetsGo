@@ -8,6 +8,7 @@ import { sideNavWidth, type Breakpoint } from '@/features/layout/breakpoints';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
 
+import { ClubBadge } from '@/components/club/ClubBadge';
 import { ProBadge } from '@/components/pro/ProBadge';
 
 import { ProfileNavItem } from './ProfileNavItem';
@@ -60,6 +61,8 @@ export function SideNav({ state, descriptors, emitter, navigateToTab, bp }: TabB
             </Text>
             {/* 4PetsGo Pro tabs carry the seal (founder's request, 03/12/2026). */}
             {(options as { pro?: boolean }).pro ? <ProBadge /> : null}
+            {/* Owner Club tabs carry the crown seal. */}
+            {(options as { club?: boolean }).club ? <ClubBadge compact testID={`sidenav-club-${route.name}`} /> : null}
             {options.tabBarBadge ? (
               <View style={styles.badge} accessibilityLabel={`${options.tabBarBadge}`}>
                 <Text variant="badge" color="textInverse" raw>

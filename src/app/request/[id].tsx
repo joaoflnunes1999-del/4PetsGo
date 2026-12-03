@@ -1,12 +1,13 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { PriceBreakdown } from '@/components/booking/PriceBreakdown';
 import { ThreadCard } from '@/components/booking/ThreadCard';
 import { PawCoin } from '@/components/levels/PawCoin';
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { Badge, Button, Card, ConfirmSheet, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
+import { ClubBadge } from '@/components/club/ClubBadge';
 import type { OfferParty } from '@/domain/types';
 import { STAGE_BADGE, requestStage } from '@/features/booking/labels';
 import { agreedOffer } from '@/features/booking/negotiation';
@@ -17,7 +18,9 @@ import { commissionRateFor } from '@/features/pricing/sitterShare';
 import { CITIES, getCity } from '@/features/sitters/cities';
 import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
-import { spacing } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
+import { isClubActive } from '@/features/club/club';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { DEMO_MODE } from '@/config/demo';
 import { paymentsEnabled } from '@/lib/payments';
 import { refreshRequests } from '@/store/accountSync';
@@ -90,7 +93,9 @@ export default function RequestDetail() {
   const origin = owner ? getCity(owner.cityId) : CITIES.find((c) => c.country === request.country)!;
   const lockedSitter = request.lockedSitterId ? findSitter(request.lockedSitterId, mySitter) : undefined;
   const agreed = agreedOffer(request);
-  const q = lockedSitter && agreed ? quoteFor({ request, sitter: lockedSitter, priceCents: agreed.priceCents, origin }) : undefined;
+  // Owner Club member: 2 % fee instead of 5 % (founder's decision, 03/12/2026).
+  const member = viewer === 'owner' && isClubActive(owner);
+  const q = lockedSitter && agreed ? quoteFor({ request, sitter: lockedSitter, priceCents: agreed.priceCents, origin, ownerClub: member }) : undefined;
   const threads =
     viewer === 'sitter' ? request.threads.filter((t) => t.sitterId === mySitter?.id) : request.threads;
   // Agreed thread first, then active ones.
@@ -152,9 +157,12 @@ export default function RequestDetail() {
             : null}
         </View>
         {viewer === 'sitter' && request.ownerName ? (
-          <Text variant="caption" color="textMuted" testID="request-owner">
-            {`Demande de @${request.ownerName}`}
-          </Text>
+          <View style={styles.ownerRow}>
+            <Text variant="caption" color="textMuted" testID="request-owner">
+              {`Demande de @${request.ownerName}`}
+            </Text>
+            {request.ownerClub ? <ClubBadge testID="request-owner-club" /> : null}
+          </View>
         ) : null}
       </Card>
 
@@ -173,7 +181,7 @@ export default function RequestDetail() {
                 : 'Mission confirmée : en attente du paiement du propriétaire.'}
           </Text>
           {viewer === 'owner' ? (
-            <PriceBreakdown q={q} />
+            <PriceBreakdown q={q} club={member} />
           ) : (
             // The Pet Sitter sees only what they will receive (commission already taken off).
             <View style={styles.row} testID="sitter-payout">
@@ -189,6 +197,16 @@ export default function RequestDetail() {
               {lockedSitter.firstName} gagnera {missionPawPoints({ ownerClub: !!owner?.ownerClub, firstMission: lockedSitter.completedMissions === 0 })} Paw Points à la fin de la mission.
             </Text>
           </View>
+          {/* The Owner Club card (PRD §3.8): small, never blocking, with the real price of this mission. */}
+          {viewer === 'owner' && !member && !hasChat && q.ownerClubSavingsCents > 0 && (Platform.OS === 'web' || !isSupabaseConfigured) ? (
+            <Tappable accessibilityRole="button" onPress={() => router.push('/owner-club')} style={styles.clubOffer} testID="club-offer">
+              <Icon name="mci:crown" size={20} color="accent" />
+              <Text variant="caption" style={styles.flex}>
+                {`Avec l’Owner Club, cette mission vous coûterait ${formatMoney(q.ownerClubTotalCents, q.currency)} au lieu de ${formatMoney(q.ownerTotalCents, q.currency)}.`}
+              </Text>
+              <Icon name="chevron-right" size={16} color="textSubtle" />
+            </Tappable>
+          ) : null}
           {hasChat ? (
             <Button label="Ouvrir le chat de la mission" icon="message-circle" onPress={() => router.push({ pathname: '/mission/[id]', params: { id: request.id } })} testID="open-chat" />
           ) : viewer === 'owner' ? (
@@ -309,7 +327,7 @@ export default function RequestDetail() {
         visible={confirmMissionCancel}
         onClose={() => setConfirmMissionCancel(false)}
         title="Annuler cette mission ?"
-        message={cancelMissionMessage({ viewer, paid: hasChat, startDate: request.startDate, priceCents: agreed?.priceCents, currency: q?.currency })}
+        message={cancelMissionMessage({ viewer, paid: hasChat, startDate: request.startDate, priceCents: agreed?.priceCents, currency: q?.currency, club: member })}
         confirmLabel="Annuler la mission"
         destructive
         onConfirm={async () => {
@@ -322,18 +340,23 @@ export default function RequestDetail() {
 }
 
 /** What cancelling means for the viewer (mirrors the server's refund rules). */
-function cancelMissionMessage(a: { viewer: OfferParty; paid: boolean; startDate: string; priceCents?: number; currency?: Parameters<typeof formatMoney>[1] }): string {
+function cancelMissionMessage(a: { viewer: OfferParty; paid: boolean; startDate: string; priceCents?: number; currency?: Parameters<typeof formatMoney>[1]; club?: boolean }): string {
   if (a.viewer === 'sitter') return 'Le propriétaire sera remboursé intégralement, frais de service compris.';
   if (!a.paid) return 'Aucun paiement n’a été effectué. Le Pet Sitter sera prévenu.';
   const hours = (new Date(`${a.startDate}T00:00:00`).getTime() - Date.now()) / 3_600_000;
   const rate = cancellationRefundRate(hours);
-  if (rate === 0) return 'Moins de 24 h avant le début : le prix du service n’est pas remboursé. Les frais de service 4PetsGo ne sont pas remboursés.';
+  // Owner Club: the 2 % fee goes back too (founder's decision, 03/12/2026).
+  if (rate === 0) return a.club ? 'Moins de 24 h avant le début : le prix du service n’est pas remboursé. Owner Club : vos frais de service vous sont remboursés.' : 'Moins de 24 h avant le début : le prix du service n’est pas remboursé. Les frais de service 4PetsGo ne sont pas remboursés.';
   const amount = a.priceCents !== undefined && a.currency ? formatMoney(Math.round(a.priceCents * rate), a.currency) : '';
-  return `Vous serez remboursé de ${Math.round(rate * 100)} % du prix du service (${amount}). Les frais de service 4PetsGo ne sont pas remboursés.`;
+  return a.club
+    ? `Vous serez remboursé de ${Math.round(rate * 100)} % du prix du service (${amount}). Owner Club : vos frais de service vous sont remboursés.`
+    : `Vous serez remboursé de ${Math.round(rate * 100)} % du prix du service (${amount}). Les frais de service 4PetsGo ne sont pas remboursés.`;
 }
 
 const styles = StyleSheet.create({
   idRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  ownerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  clubOffer: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.accentSoft },
   flex: { flex: 1 },
   gap: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

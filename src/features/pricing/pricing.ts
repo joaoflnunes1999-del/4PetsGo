@@ -5,7 +5,7 @@ import {
   DOG_SIZE_THRESHOLDS_KG,
   KM_RATE,
   MIN_DAILY_PRICE,
-  OWNER_CLUB_DISCOUNT_RATE,
+  OWNER_CLUB_FEE_RATE,
   OWNER_FEE_RATE,
   SITTER_COMMISSION_RATE,
 } from './config';
@@ -86,7 +86,7 @@ export type Quote = {
   sitterCommissionCents: number;
   sitterPayoutCents: number;
   platformRevenueCents: number;
-  /** Owner Club simulation (⚠️ funding à valider). */
+  /** What the same mission costs with the Owner Club (2 % fee instead of 5 %), and the saving. */
   ownerClubTotalCents: number;
   ownerClubSavingsCents: number;
 };
@@ -96,15 +96,17 @@ export function quote(args: {
   kmFeeCents?: number;
   level: LevelId;
   country: Country;
+  /** Owner Club member: the 2 % fee applies. */
+  ownerClub?: boolean;
 }): Quote {
   const km = args.kmFeeCents ?? 0;
   const subtotal = args.servicePriceCents + km;
-  const ownerFee = Math.round(subtotal * OWNER_FEE_RATE);
+  const fullFee = Math.round(subtotal * OWNER_FEE_RATE);
+  const clubFee = Math.round(subtotal * OWNER_CLUB_FEE_RATE);
+  const ownerFee = args.ownerClub ? clubFee : fullFee;
   const rate = SITTER_COMMISSION_RATE[args.level];
   const commission = Math.round(subtotal * rate);
-  const clubService = Math.round(args.servicePriceCents * (1 - OWNER_CLUB_DISCOUNT_RATE));
-  const clubSubtotal = clubService + km;
-  const clubTotal = clubSubtotal + Math.round(clubSubtotal * OWNER_FEE_RATE);
+  const clubTotal = subtotal + clubFee;
   return {
     currency: currencyFor(args.country),
     servicePriceCents: args.servicePriceCents,
@@ -117,7 +119,7 @@ export function quote(args: {
     sitterPayoutCents: subtotal - commission,
     platformRevenueCents: ownerFee + commission,
     ownerClubTotalCents: clubTotal,
-    ownerClubSavingsCents: subtotal + ownerFee - clubTotal,
+    ownerClubSavingsCents: fullFee - clubFee,
   };
 }
 

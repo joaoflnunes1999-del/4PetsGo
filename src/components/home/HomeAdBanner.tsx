@@ -1,0 +1,177 @@
+import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
+import { router } from 'expo-router';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
+
+import { Icon, Tappable, Text, type IconName } from '@/components/ui';
+import { DEMO_MODE } from '@/config/demo';
+import { isClubActive } from '@/features/club/club';
+import { useBreakpoint } from '@/lib/useBreakpoint';
+import { useAppStore } from '@/store/useAppStore';
+import { colors, gradients, motion, radius, shadow, spacing } from '@/theme';
+
+type Slide = {
+  id: string;
+  kind: 'club' | 'tip';
+  icon: IconName;
+  title: string;
+  body: string;
+  cta: string;
+  onPress: () => void;
+};
+
+const ROTATE_MS = 6000;
+
+/**
+ * The Home banner as an advertising carousel (founder's request, 03/12/2026): the Owner Club for Owners who are
+ * not members yet, then short advice for a good stay. It turns every 6 s (still with « Réduire les animations »),
+ * can be swiped, and every slide leads somewhere real.
+ */
+export function HomeAdBanner() {
+  const owner = useAppStore((s) => s.owner);
+  const pets = useAppStore((s) => s.pets);
+  const bp = useBreakpoint();
+  const reduced = useReducedMotion();
+  const member = isClubActive(owner);
+  const firstPet = pets[0];
+  const careOf = () =>
+    firstPet ? router.push({ pathname: '/pet/[id]/edit', params: { id: firstPet.id, section: 'care' } }) : router.push('/pet/new');
+
+  const slides: Slide[] = [
+    // The Club can be bought on the web for now (Apple In-App Purchase on the iPhone comes later).
+    ...(!member && (Platform.OS === 'web' || DEMO_MODE)
+      ? [{ id: 'club', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Vos gardes à moindres frais', body: 'Vos frais de service à 2 % au lieu de 5 %, et vos demandes en priorité.', cta: 'Découvrir', onPress: () => router.push('/owner-club') }]
+      : []),
+    ...(member
+      ? [{ id: 'member', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Merci d’être membre', body: 'Vos frais à 2 % s’appliquent à chaque mission.', cta: 'Mes économies', onPress: () => router.push(bp === 'phone' ? '/my-savings' : '/savings') }]
+      : []),
+    { id: 'bag', kind: 'tip', icon: 'briefcase', title: 'Préparez sa valise', body: 'Croquettes habituelles, laisse et jouet préféré : il se sentira chez lui.', cta: 'Sa fiche de soins', onPress: careOf },
+    { id: 'vaccines', kind: 'tip', icon: 'shield', title: 'Vaccins à jour', body: 'Notez-les dans la fiche Santé avant une garde.', cta: 'Compléter', onPress: careOf },
+    { id: 'meet', kind: 'tip', icon: 'users', title: 'Une rencontre avant la garde', body: 'Votre animal sera plus serein s’il connaît déjà son Pet Sitter.', cta: 'Trouver un Pet Sitter', onPress: () => router.push('/search') },
+    { id: 'news', kind: 'tip', icon: 'moon', title: 'Des nouvelles dès le premier soir', body: 'Le Pet Sitter vous envoie la First Night Update après la remise.', cta: 'Mes missions', onPress: () => router.push('/missions') },
+  ];
+
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const [width, setWidth] = useState(0);
+  const [index, setIndex] = useState(0);
+  const count = slides.length;
+  const go = (i: number) => {
+    const next = ((i % count) + count) % count;
+    setIndex(next);
+    if (width) scroller.current?.scrollTo({ x: next * width, animated: !reduced });
+  };
+  // Turns by itself; a swipe or a dot restarts the timer.
+  useEffect(() => {
+    if (!width || count < 2) return;
+    const t = setTimeout(() => go(index + 1), ROTATE_MS);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, width, count]);
+
+  return (
+    <View style={styles.wrap} testID="home-banner">
+      <View style={styles.frame} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}>
+        <ScrollView
+          ref={scroller}
+          horizontal
+          pagingEnabled
+          showsHorizontalScrollIndicator={false}
+          scrollEventThrottle={32}
+          onMomentumScrollEnd={(e) => width && setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
+          onScroll={(e) => {
+            // The web has no momentum event: follow the snapped position.
+            if (Platform.OS === 'web' && width) {
+              const i = Math.round(e.nativeEvent.contentOffset.x / width);
+              if (i !== index && Math.abs(e.nativeEvent.contentOffset.x - i * width) < 2) setIndex(i);
+            }
+          }}>
+          {slides.map((s) => (
+            <Tappable
+              key={s.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${s.title}. ${s.body}`}
+              onPress={s.onPress}
+              noSpring
+              style={[styles.slide, { width: width || undefined }]}
+              testID={`home-ad-${s.id}`}>
+              <LinearGradient
+                colors={s.kind === 'club' ? gradients.gold : gradients.brand}
+                start={{ x: 0, y: 0 }}
+                end={{ x: 1, y: 1 }}
+                style={StyleSheet.absoluteFill}
+              />
+              {s.kind === 'tip' ? (
+                <Image
+                  source={require('@/assets/images/home-golden.png')}
+                  style={styles.photo}
+                  contentFit="cover"
+                  contentPosition="right"
+                  transition={motion.imageFade}
+                  accessibilityLabel="Un golden retriever souriant"
+                />
+              ) : (
+                <View style={styles.crownWrap}>
+                  <Icon name="mci:crown" size={72} color="surface" />
+                </View>
+              )}
+              <View style={styles.text}>
+                <View style={styles.titleRow}>
+                  <Icon name={s.icon} size={18} color={s.kind === 'club' ? 'accentStrong' : 'textInverse'} />
+                  <Text variant="label" color={s.kind === 'club' ? 'accentStrong' : 'textInverse'}>
+                    {s.kind === 'club' ? 'Owner Club' : 'Conseil'}
+                  </Text>
+                </View>
+                <Text variant="title" color={s.kind === 'club' ? 'text' : 'textInverse'} numberOfLines={2}>
+                  {s.title}
+                </Text>
+                <Text variant="caption" color={s.kind === 'club' ? 'text' : 'textInverse'} numberOfLines={3}>
+                  {s.body}
+                </Text>
+                <View style={[styles.cta, s.kind === 'club' ? styles.ctaClub : styles.ctaTip]}>
+                  <Text variant="label" color={s.kind === 'club' ? 'textInverse' : 'text'}>
+                    {s.cta}
+                  </Text>
+                  <Icon name="chevron-right" size={14} color={s.kind === 'club' ? 'textInverse' : 'text'} />
+                </View>
+              </View>
+            </Tappable>
+          ))}
+        </ScrollView>
+      </View>
+      {count > 1 ? (
+        <View style={styles.dots} accessibilityRole="tablist">
+          {slides.map((s, i) => (
+            <Tappable
+              key={s.id}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: i === index }}
+              accessibilityLabel={s.title}
+              onPress={() => go(i)}
+              hitSlop={8}
+              testID={`home-ad-dot-${s.id}`}>
+              <View style={[styles.dot, i === index ? styles.dotOn : null]} />
+            </Tappable>
+          ))}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  wrap: { gap: spacing.sm },
+  frame: { height: 184, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.homeBanner, ...shadow.card },
+  slide: { height: 184, overflow: 'hidden' },
+  photo: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '52%', maxWidth: 420 },
+  crownWrap: { position: 'absolute', right: spacing.xl, top: 0, bottom: 0, justifyContent: 'center', opacity: 0.9 },
+  text: { width: '58%', maxWidth: 360, gap: spacing.xxs, padding: spacing.lg, zIndex: 1 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  cta: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xxs, marginTop: spacing.xs, paddingVertical: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radius.pill },
+  ctaClub: { backgroundColor: colors.action },
+  ctaTip: { backgroundColor: colors.surface },
+  dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },
+  dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.border },
+  dotOn: { width: 20, backgroundColor: colors.action },
+});

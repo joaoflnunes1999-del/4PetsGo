@@ -1,0 +1,29 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { StyleSheet, View } from 'react-native';
+
+import { Icon, Tappable, Text } from '@/components/ui';
+import { colors, gradients, radius, shadow, spacing } from '@/theme';
+
+/** Entry to the Owner Club on the Owner's Profile: a gold card with the crown (the Owners' twin of the Pro card). */
+export function ClubCard({ onPress }: { onPress: () => void }) {
+  return (
+    <Tappable accessibilityRole="button" accessibilityLabel="Owner Club" onPress={onPress} style={styles.card} testID="profile-club">
+      <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
+      <View style={styles.seal}>
+        <Icon name="mci:crown" size={26} color="accentStrong" />
+      </View>
+      <View style={styles.body}>
+        <Text variant="bodyStrong">Rejoindre l’Owner Club</Text>
+        <Text variant="caption">Frais de service à 2 % au lieu de 5 %, demandes prioritaires et alertes de disponibilité.</Text>
+      </View>
+      <Icon name="chevron-right" size={20} />
+    </Tappable>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, overflow: 'hidden', ...shadow.card },
+  round: { borderRadius: radius.lg },
+  seal: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  body: { flex: 1, gap: spacing.xxs },
+});

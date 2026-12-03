@@ -6,6 +6,8 @@ import { LevelIcon } from '@/components/levels/LevelIcon';
 import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { PetAvatar } from '@/components/pets/PetAvatar';
+import { ClubBadge } from '@/components/club/ClubBadge';
+import { ClubCard } from '@/components/club/ClubCard';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { ProCard } from '@/components/pro/ProCard';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
@@ -13,6 +15,7 @@ import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Badge, Button, Card, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getBreed } from '@/features/pets/breeds';
+import { isClubActive } from '@/features/club/club';
 import { isProActive } from '@/features/pro/pro';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
 import { useBreakpoint } from '@/lib/useBreakpoint';
@@ -45,6 +48,10 @@ export default function ProfileTab() {
             {role === 'sitter' && isProActive(mySitter?.proUntil) ? (
               <IconButton icon="mci:check-decagram" color="accent" accessibilityLabel="4PetsGo Pro" onPress={() => router.push('/pro')} testID="profile-pro-icon" />
             ) : null}
+            {/* Owner Club member: the gold crown next to the settings, as the Pro seal for Pet Sitters. */}
+            {role === 'owner' && isClubActive(owner) ? (
+              <IconButton icon="mci:crown" color="accent" accessibilityLabel="Owner Club" onPress={() => router.push('/owner-club')} testID="profile-club-icon" />
+            ) : null}
             <IconButton icon="settings" accessibilityLabel="Réglages" onPress={() => router.push('/settings')} testID="profile-settings" />
           </View>
         ),
@@ -67,7 +74,7 @@ export default function ProfileTab() {
             <Text variant="callout" color="textMuted">
               {role === 'sitter' ? 'Pet Sitter' : `Propriétaire · ${pets.length} ${pets.length > 1 ? 'animaux' : 'animal'}`}
             </Text>
-            {role === 'owner' && owner?.ownerClub ? (
+            {role === 'owner' && isClubActive(owner) ? (
               <Text variant="caption" color="accentStrong">
                 Membre Owner Club
               </Text>
@@ -125,6 +132,16 @@ export default function ProfileTab() {
               </Text>
             </Tappable>
           </Card>
+          {/* Owner Club (founder's decision, 03/12/2026): web only until the iPhone purchase. */}
+          {(Platform.OS === 'web' || DEMO_MODE) && !isClubActive(owner) ? <ClubCard onPress={() => router.push('/owner-club')} /> : null}
+          {/* « Mes alertes » and « Mes économies » (Owner Club, with its crown seal): in the side menu on a tablet or computer. */}
+          {bp === 'phone' ? (
+            <Card style={styles.proTools}>
+              <ClubToolRow icon="bell" label="Mes alertes" onPress={() => router.push('/my-alerts')} testID="profile-alerts" />
+              <View style={styles.proToolsDivider} />
+              <ClubToolRow icon="mci:piggy-bank-outline" label="Mes économies" onPress={() => router.push('/my-savings')} testID="profile-savings" />
+            </Card>
+          ) : null}
         </View>
       ) : null}
 
@@ -205,8 +222,8 @@ export default function ProfileTab() {
             <Text variant="callout">Simuler l’abonnement Owner Club</Text>
           </View>
           <Switch
-            value={owner.ownerClub}
-            onValueChange={(v) => useAppStore.getState().setOwnerClubDemo(v)}
+            value={isClubActive(owner)}
+            onValueChange={(v) => useAppStore.getState().setClubDemo(v)}
             trackColor={{ true: colors.action, false: colors.border }}
             accessibilityLabel="Simuler l’abonnement Owner Club"
             testID="demo-owner-club"
@@ -226,6 +243,19 @@ function ProToolRow({ icon, label, onPress, testID }: { icon: IconName; label: s
         {label}
       </Text>
       <ProBadge />
+      <Icon name="chevron-right" size={20} color="textSubtle" />
+    </Tappable>
+  );
+}
+
+function ClubToolRow({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID: string }) {
+  return (
+    <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.proToolRow} testID={testID}>
+      <Icon name={icon} size={22} color="accentStrong" />
+      <Text variant="bodyStrong" style={styles.flex}>
+        {label}
+      </Text>
+      <ClubBadge />
       <Icon name="chevron-right" size={20} color="textSubtle" />
     </Tappable>
   );

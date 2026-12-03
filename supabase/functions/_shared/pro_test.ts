@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { invoiceSubscriptionId, proLookupKey, subscriptionState } from './pro.ts';
+import { clubLookupKey, clubSubscriptionState, invoiceSubscriptionId, proLookupKey, subscriptionState } from './pro.ts';
 
 Deno.test('lookup keys per plan and country', () => {
   assertEquals(proLookupKey('monthly', 'FR'), 'pro_monthly_eur');
@@ -27,4 +27,16 @@ Deno.test('subscription of an invoice', () => {
   assertEquals(invoiceSubscriptionId({ subscription: 'sub_a' }), 'sub_a');
   assertEquals(invoiceSubscriptionId({ parent: { subscription_details: { subscription: 'sub_b' } } }), 'sub_b');
   assertEquals(invoiceSubscriptionId({}), undefined);
+});
+
+Deno.test('Owner Club subscriptions are read apart from Pro ones', () => {
+  const sub = {
+    object: 'subscription', id: 'sub_c', status: 'active', currency: 'chf', cancel_at_period_end: false,
+    metadata: { app: '4petsgo-club', profile_id: 'u1' },
+    items: { data: [{ current_period_end: 1800000000, price: { recurring: { interval: 'year' } } }] },
+  };
+  const club = clubSubscriptionState(sub);
+  if (!club || club.profileId !== 'u1' || club.currency !== 'CHF' || club.plan !== 'yearly') throw new Error(JSON.stringify(club));
+  if (subscriptionState(sub)) throw new Error('a Club subscription is not Pro');
+  if (clubLookupKey('CH') !== 'club_yearly_chf' || clubLookupKey('FR') !== 'club_yearly_eur') throw new Error('lookup key');
 });

@@ -134,3 +134,32 @@ export async function openProPortal(): Promise<Result<'redirecting' | 'returned'
   if (!res.ok) return res;
   return { ok: true, value: await openStripe(res.value.url, back) };
 }
+
+// ---------------------------------------------------------------------------
+// Owner Club (Owners, web): yearly Stripe subscription, managed in Stripe's customer portal.
+// ---------------------------------------------------------------------------
+export type ClubState = { club: boolean; periodEnd?: string; cancelAtPeriodEnd?: boolean };
+
+/** Owner: subscribes on Stripe Checkout; back on `owner-club?club=success` (or `cancel`). */
+export async function subscribeClub(): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
+  const back = returnUrlFor('owner-club');
+  const res = await invoke<{ url: string }>('stripe-club', { action: 'checkout', returnUrl: back, locale: currentLanguage() });
+  if (!res.ok) return res;
+  return { ok: true, value: await openStripe(res.value.url, back) };
+}
+
+/** Owner: their Club subscription as Stripe knows it (also writes it on the server). */
+export async function refreshClub(): Promise<Result<ClubState>> {
+  const res = await invoke<{ club: boolean; state?: { periodEnd: string | null; cancelAtPeriodEnd: boolean } }>('stripe-club', { action: 'refresh' });
+  if (!res.ok) return res;
+  const st = res.value.state;
+  return { ok: true, value: { club: res.value.club, periodEnd: st?.periodEnd ?? undefined, cancelAtPeriodEnd: st?.cancelAtPeriodEnd } };
+}
+
+/** Owner: Stripe's portal (cancel, card, invoices). */
+export async function openClubPortal(): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
+  const back = returnUrlFor('owner-club');
+  const res = await invoke<{ url: string }>('stripe-club', { action: 'portal', returnUrl: back });
+  if (!res.ok) return res;
+  return { ok: true, value: await openStripe(res.value.url, back) };
+}

@@ -3,13 +3,14 @@
 //  * checkout.session.expired / async_payment_failed → the open payment is forgotten
 //  * charge.dispute.created → the Sitter's transfers for that payment are reversed (4PetsGo owns the losses)
 //  * account.updated → the connected account's state is refreshed
-//  * customer.subscription.created / updated / deleted → 4PetsGo Pro state (pro_sync_subscription)
+//  * customer.subscription.created / updated / deleted → 4PetsGo Pro (pro_sync_subscription) or Owner Club
+//    (club_sync_subscription) state
 //  * invoice.paid (first monthly invoice) → the second month is offered once (100 % coupon on the next invoice)
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { json, secret } from '../_shared/guard.ts';
 import { accountState, v1, v2, verifySignature } from '../_shared/stripe.ts';
 import { runDueJobs } from '../_shared/stripeJobs.ts';
-import { invoiceSubscriptionId, SECOND_MONTH_COUPON, subscriptionState } from '../_shared/pro.ts';
+import { clubSubscriptionState, invoiceSubscriptionId, SECOND_MONTH_COUPON, subscriptionState } from '../_shared/pro.ts';
 
 type Session = {
   id: string; payment_status: string; payment_intent: string | null; amount_total: number; currency: string;
@@ -76,6 +77,16 @@ Deno.serve(async (req) => {
       case 'customer.subscription.created':
       case 'customer.subscription.updated':
       case 'customer.subscription.deleted': {
+        const club = clubSubscriptionState(obj);
+        if (club?.profileId) {
+          const { error } = await admin.rpc('club_sync_subscription', {
+            p_profile: club.profileId, p_source: 'stripe', p_currency: club.currency,
+            p_status: event.type === 'customer.subscription.deleted' ? 'canceled' : club.status,
+            p_period_end: club.periodEnd, p_cancel_at_period_end: club.cancelAtPeriodEnd, p_stripe_subscription_id: club.subscriptionId,
+          });
+          if (error && !error.message.includes('OWNERS_ONLY')) throw error;
+          break;
+        }
         const state = subscriptionState(obj);
         if (!state?.profileId) break; // not a 4PetsGo Pro subscription
         const { error } = await admin.rpc('pro_sync_subscription', {

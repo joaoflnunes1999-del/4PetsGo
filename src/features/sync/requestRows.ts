@@ -39,7 +39,7 @@ export type OfferRow = {
 };
 export type RequestPetRow = { request_id: string; pet_id: string };
 export type PetSummaryRow = { id: string; name: string; species: Species; breed_id: string; weight_kg: number | string | null };
-export type OwnerRow = { id: string; first_name: string; handle: string | null };
+export type OwnerRow = { id: string; first_name: string; handle: string | null; club_until?: string | null };
 export type MissionRefRow = {
   request_id: string;
   cancelled_by: 'owner' | 'sitter' | null;
@@ -104,6 +104,7 @@ export function requestsFromRows(input: {
         remote: true,
         floorCents: r.floor_cents,
         ownerName: owner ? owner.handle || owner.first_name : undefined,
+        ...(owner?.club_until && Date.parse(owner.club_until) > Date.now() ? { ownerClub: true } : {}),
         petSummaries: petIds
           .map((id) => petById.get(id))
           .filter((p): p is PetSummaryRow => !!p)

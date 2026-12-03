@@ -1,5 +1,4 @@
-import { LinearGradient } from 'expo-linear-gradient';
-import { Image } from 'expo-image';
+import { HomeAdBanner } from '@/components/home/HomeAdBanner';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -20,7 +19,7 @@ import { prefetchImages } from '@/lib/prefetch';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { colors, gradients, motion, radius, shadow, spacing } from '@/theme';
+import { colors, gradients, radius, shadow, spacing } from '@/theme';
 
 /** Shortcuts to the three services (founder's mock-up of 30/11/2026). */
 const SERVICES: { type: ServiceType; label: string; icon: IconName }[] = [
@@ -177,25 +176,8 @@ export default function HomeTab() {
         ))}
       </View>
 
-      <View style={styles.banner}>
-        <LinearGradient colors={gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        <View style={styles.bannerText}>
-          <Text variant="displayS" color="textInverse" style={styles.bannerTitle}>
-            Votre animal entre de bonnes pattes{' '}!
-          </Text>
-        </View>
-        <Image
-          source={require('@/assets/images/home-golden.png')}
-          style={styles.bannerImage}
-          contentFit="cover"
-          contentPosition="right"
-          transition={motion.imageFade}
-          accessibilityLabel="Un golden retriever souriant"
-        />
-        <View style={styles.bannerHeart}>
-          <Icon name="heart" size={22} color={colors.textInverse} />
-        </View>
-      </View>
+      {/* Advertising carousel: Owner Club and advice (founder's request, 03/12/2026). */}
+      <HomeAdBanner />
 
       <View style={styles.sectionRow}>
         <Text variant="title" style={styles.flex}>

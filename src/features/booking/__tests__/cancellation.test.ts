@@ -25,3 +25,11 @@ describe('cancellation policy', () => {
     expect(waived.sitterEarnedCents).toBe(0);
   });
 });
+
+describe('Owner Club cancellation', () => {
+  it('refunds the member their 2 % fee even when they cancel', () => {
+    const s = cancellationSettlement({ priceCents: 21000, ownerFeeCents: 420, hoursBeforeStart: 100, cancelledBy: 'owner', commissionRate: 0.05, ownerClub: true });
+    expect(s.ownerFeeRefundCents).toBe(420);
+    expect(s.serviceRefundCents).toBe(15750);
+  });
+});

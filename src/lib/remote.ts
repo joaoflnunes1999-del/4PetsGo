@@ -306,6 +306,33 @@ export async function closeRemoteAccount(photoPaths: string[], uid: string): Pro
 // to them).
 // ---------------------------------------------------------------------------------------------------------------
 
+/** Owner Club: until when this member is in the Club ('' if never; null if it could not be read). */
+export async function fetchClubUntil(uid: string): Promise<string | null> {
+  const { data, error } = await supabase!.from('profiles').select('club_until').eq('id', uid).maybeSingle();
+  if (error) return null;
+  return (data?.club_until as string | null) ?? '';
+}
+
+/** Owner: price, fee and Club status of each of their missions (« Mes économies »). */
+export type OwnerMissionFee = { requestId: string; priceCents: number; ownerFeeCents: number | null; ownerClub: boolean; status: string; confirmedAt: string | null };
+export async function fetchOwnerMissionFees(uid: string): Promise<OwnerMissionFee[]> {
+  const { data, error } = await supabase!
+    .from('missions')
+    .select('request_id,price_cents,owner_fee_cents,owner_club,status,confirmed_at')
+    .eq('owner_id', uid)
+    .order('confirmed_at', { ascending: false })
+    .limit(200);
+  fail(error, 'owner missions');
+  return ((data ?? []) as { request_id: string; price_cents: number; owner_fee_cents: number | null; owner_club: boolean; status: string; confirmed_at: string | null }[]).map((r) => ({
+    requestId: r.request_id,
+    priceCents: r.price_cents,
+    ownerFeeCents: r.owner_fee_cents,
+    ownerClub: r.owner_club,
+    status: r.status,
+    confirmedAt: r.confirmed_at,
+  }));
+}
+
 export async function fetchRequests(): Promise<BookingRequest[]> {
   const db = supabase!;
   const { data: reqs, error } = await db.from('booking_requests').select('*').order('created_at', { ascending: false }).limit(200);
@@ -323,7 +350,7 @@ export async function fetchRequests(): Promise<BookingRequest[]> {
   const ownerIds = [...new Set(requests.map((r) => r.owner_id))];
   const [pets, owners] = await Promise.all([
     petIds.length ? db.from('pets').select('id,name,species,breed_id,weight_kg').in('id', petIds) : Promise.resolve({ data: [] }),
-    db.from('profiles').select('id,first_name,handle').in('id', ownerIds),
+    db.from('profiles').select('id,first_name,handle,club_until').in('id', ownerIds),
   ]);
   return requestsFromRows({
     requests,
