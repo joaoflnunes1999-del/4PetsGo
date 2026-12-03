@@ -95,34 +95,49 @@
   );
   targets.forEach(function (el) { io.observe(el); });
 
-  // Plane of the pain section (founder's requests, 03/12/2026): it climbs about 10° from left to right, big as it
-  // comes in and much smaller as it flies away (perspective: it also slows down as it recedes), and it leaves the
-  // screen entirely on the right, never vanishing inside it. Paused off-screen and with reduced motion.
+  // Plane of the pain section (founder's drawing of 03/12/2026): it comes in low on the left, at the height of the
+  // first worry card, climbs across the dog and leaves through the right edge at the height of the top of the dog's
+  // photo, as if it flew out into the real world. Big as it comes in, smaller as it goes (and slower). The path is
+  // measured on the page itself, so it is the same on every screen. Paused off-screen and with reduced motion.
   var flight = document.querySelector('.flight');
   var plane = flight && flight.querySelector('.plane');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (plane && !reduce && 'requestAnimationFrame' in window) {
-    var FLY = 7600, REST = 2200, CLIMB = 10, NOSE = -29.4; // the picture's nose points 29.4° above the horizon
-    var BIG = 1, SMALL = 0.26, visible = false, start = null, raf = 0;
-    var slope = Math.tan(CLIMB * Math.PI / 180);
+    var FLY = 7600, REST = 2200, NOSE = -29.4; // the picture's nose points 29.4° above the horizon
+    var BIG = 1, SMALL = 0.42, visible = false, start = null, raf = 0, path = null, lastCycle = -1;
+    var measurePath = function () {
+      var box = flight.getBoundingClientRect();
+      var card = flight.parentElement.querySelector('.worry');
+      var dog = flight.parentElement.querySelector('.pain-dog');
+      if (!card || !dog) return null;
+      var c = card.getBoundingClientRect(), d = dog.getBoundingClientRect();
+      var w = box.width;
+      // Two points of the drawing: near the left edge, a little below the first card's middle; on the right edge,
+      // level with the top of the dog's photo. The line is extended beyond both edges.
+      var p0 = { x: w * 0.03, y: c.top - box.top + c.height * 0.5 + 40 };
+      var p1 = { x: w, y: d.top - box.top };
+      return { p0: p0, p1: p1, w: w, angle: Math.atan2(p1.y - p0.y, p1.x - p0.x) };
+    };
+    window.addEventListener('resize', function () { path = null; });
     var frame = function (now) {
       if (start === null) start = now;
+      var cycle = Math.floor((now - start) / (FLY + REST));
       var e = (now - start) % (FLY + REST);
-      if (e < FLY) {
-        // The sky is the top of the section (title and dog), about one screen high.
-        var w = flight.clientWidth, h = Math.min(flight.clientHeight, Math.max(560, window.innerHeight * 1.05));
+      if (cycle !== lastCycle || !path) { path = measurePath(); lastCycle = cycle; }
+      if (e < FLY && path) {
         var pw = plane.clientWidth, ph = plane.clientHeight;
         var t = e / FLY;
-        var p = 1 - Math.pow(1 - t, 1.6); // fast near you, slower far away
+        var p = 1 - Math.pow(1 - t, 1.45); // fast near you, slower farther away
         var size = BIG + (SMALL - BIG) * p;
-        // From fully hidden on the left (at its big size) to fully gone on the right (at its small size).
-        var x0 = -pw * BIG * 0.6, x1 = w + pw * SMALL * 0.8; // margins include the turned picture
-        var x = x0 + (x1 - x0) * p;
-        var y0 = h * 0.62;
-        var y = y0 - (x - x0) * slope;
-        plane.style.opacity = String((1 - 0.25 * p).toFixed(3)); // a little haze far away, but it leaves the screen
+        var dx = Math.cos(path.angle), dy = Math.sin(path.angle);
+        // From fully hidden left of the screen (big) to fully out on the right (small), along the drawn line.
+        var startX = -pw * BIG * 0.62, endX = path.w + pw * SMALL * 0.85;
+        var k0 = (startX - path.p0.x) / dx, k1 = (endX - path.p0.x) / dx;
+        var k = k0 + (k1 - k0) * p;
+        var x = path.p0.x + dx * k, y = path.p0.y + dy * k;
+        plane.style.opacity = String((1 - 0.15 * p).toFixed(3));
         plane.style.transform = 'translate3d(' + (x - pw / 2).toFixed(1) + 'px,' + (y - ph / 2).toFixed(1) + 'px,0) rotate(' +
-          (-CLIMB - NOSE).toFixed(2) + 'deg) scale(' + size.toFixed(3) + ')';
+          (path.angle * 180 / Math.PI - NOSE).toFixed(2) + 'deg) scale(' + size.toFixed(3) + ')';
       } else {
         plane.style.opacity = '0';
       }
