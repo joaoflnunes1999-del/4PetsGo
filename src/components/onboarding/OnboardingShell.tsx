@@ -50,7 +50,11 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
   const insets = useSafeAreaInsets();
   const enter = useSharedValue(0);
   const reduced = useReducedMotion();
-  const { height } = useWindowDimensions();
+  const { height, width } = useWindowDimensions();
+  // Founder's request (03/12/2026): the header stays low like on the role choice. On a tablet or computer it is
+  // centred and wide enough for the subtitle to fit on one line; on a short window it gets tighter.
+  const wide = width >= 768;
+  const short = height < 700;
   // On iPhone the stack slides the page up; on the web (no stack animation) the page does it itself.
   const rise = useSharedValue(riseIn && Platform.OS === 'web' && !reduced ? 1 : 0);
   useEffect(() => {
@@ -90,12 +94,12 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
         </View>
 
         {hero ? <View style={styles.hero}>{hero(enter)}</View> : null}
-        <Animated.View style={[styles.head, head]}>
-          <Text variant="displayM" accessibilityRole="header">
+        <Animated.View style={[styles.head, wide && styles.headWide, short && styles.headShort, head]}>
+          <Text variant={short ? 'displayS' : 'displayM'} accessibilityRole="header" align={wide ? 'center' : undefined}>
             {title}
           </Text>
           {subtitle ? (
-            <Text variant="callout" color="textMuted">
+            <Text variant="callout" color="textMuted" align={wide ? 'center' : undefined}>
               {subtitle}
             </Text>
           ) : null}
@@ -147,6 +151,8 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
+  headWide: { maxWidth: layout.maxContentWidth + spacing.xxl * 6 },
+  headShort: { paddingTop: spacing.xs, paddingBottom: spacing.md },
   panel: {
     flex: 1,
     backgroundColor: colors.background,
