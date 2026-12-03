@@ -4,23 +4,31 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
+import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { ActionSheet, Button, EmptyState, Input, Screen, Tappable, Text } from '@/components/ui';
-import { useAppStore } from '@/store/useAppStore';
+import { SITTER_BIO_MAX, useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
 
-/** Owner profile editing (pencil on the Profil tab): profile photo and first name. */
-export default function EditOwnerProfile() {
+/**
+ * Profile editing (pencil on the Profil tab), Owner and Pet Sitter alike: profile photo and first name, plus the
+ * presentation for a Pet Sitter. The username is fixed to the account (founder's decision, 03/12/2026).
+ */
+export default function EditProfile() {
+  const role = useAppStore((s) => s.role);
   const owner = useAppStore((s) => s.owner);
-  const [firstName, setFirstName] = useState(owner?.firstName ?? '');
-  const [photoUri, setPhotoUri] = useState(owner?.photoUri);
+  const sitter = useAppStore((s) => s.mySitter);
+  const me = role === 'sitter' ? sitter : owner;
+  const [firstName, setFirstName] = useState(me?.firstName ?? '');
+  const [photoUri, setPhotoUri] = useState(me?.photoUri);
+  const [bio, setBio] = useState(sitter?.bio ?? '');
   const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
 
-  if (!owner) {
+  if (!me) {
     return (
       <Screen back>
-        <EmptyState icon="user-x" title="Profil introuvable" body="Créez d’abord votre profil de propriétaire." />
+        <EmptyState icon="user-x" title="Profil introuvable" body="Créez d’abord votre profil." />
       </Screen>
     );
   }
@@ -41,7 +49,8 @@ export default function EditOwnerProfile() {
   const name = firstName.trim();
   const save = async () => {
     setSaving(true);
-    await useAppStore.getState().updateOwner({ firstName: name, photoUri });
+    if (role === 'sitter') await useAppStore.getState().updateSitterProfile({ firstName: name, photoUri, bio });
+    else await useAppStore.getState().updateOwner({ firstName: name, photoUri });
     setSaving(false);
     router.back();
   };
@@ -53,7 +62,11 @@ export default function EditOwnerProfile() {
       footer={<Button label="Enregistrer" onPress={save} disabled={!name || saving} loading={saving} testID="owner-edit-save" />}>
       <View style={styles.photo}>
         <Tappable accessibilityRole="button" accessibilityLabel="Changer la photo de profil" onPress={() => setPickerOpen(true)} testID="owner-edit-photo">
-          <OwnerAvatar owner={{ ...owner, firstName: name || owner.firstName, photoUri }} size={112} />
+          {role === 'sitter' && sitter ? (
+            <SitterAvatar sitter={{ ...sitter, firstName: name || sitter.firstName, photoUri }} size={112} />
+          ) : owner ? (
+            <OwnerAvatar owner={{ ...owner, firstName: name || owner.firstName, photoUri }} size={112} />
+          ) : null}
         </Tappable>
         <Button
           label={photoUri ? 'Changer la photo de profil' : 'Ajouter une photo de profil'}
@@ -71,8 +84,19 @@ export default function EditOwnerProfile() {
       </View>
       <Input label="Prénom" value={firstName} onChangeText={setFirstName} maxLength={40} autoComplete="given-name" testID="owner-edit-firstname" />
       <Text variant="caption" color="textMuted">
-        Votre nom d’utilisateur, {owner.handle}, est unique et ne change pas.
+        Votre nom d’utilisateur, {me.handle}, est unique et ne change pas.
       </Text>
+      {role === 'sitter' ? (
+        <Input
+          label="Présentation"
+          value={bio}
+          onChangeText={setBio}
+          multiline
+          maxLength={SITTER_BIO_MAX}
+          placeholder="Votre expérience, votre logement, ce que vous aimez faire avec les animaux…"
+          testID="sitter-edit-bio"
+        />
+      ) : null}
       <ActionSheet
         visible={pickerOpen}
         onClose={() => setPickerOpen(false)}

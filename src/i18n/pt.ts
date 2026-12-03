@@ -1096,4 +1096,6 @@ export const PT: Dictionary = {
   "Plus de filtres": "Mais filtros",
   "Moins de filtres": "Menos filtros",
   "Chargement": "A carregar",
+  "Créez d’abord votre profil.": "Crie primeiro o seu perfil.",
+  "Votre expérience, votre logement, ce que vous aimez faire avec les animaux…": "A sua experiência, a sua casa, o que gosta de fazer com os animais…",
 };

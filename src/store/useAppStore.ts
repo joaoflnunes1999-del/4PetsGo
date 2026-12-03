@@ -114,6 +114,8 @@ type Actions = {
   setOwnerCountry: (country: 'FR' | 'CH') => void;
   /** Profile pencil: first name and profile photo. */
   updateOwner: (patch: { firstName?: string; photoUri?: string }) => Promise<void>;
+  /** Pet Sitter's pencil: photo, first name and presentation (the username never changes). */
+  updateSitterProfile: (patch: { firstName?: string; photoUri?: string; bio?: string }) => Promise<void>;
   sendDirectMessage: (peerId: string, peerKind: PeerKind, message: { body?: string; file?: ChatFile }) => void;
   addPet: (pet: Omit<PetProfile, 'id' | 'ownerId' | 'createdAt'>) => string;
   updatePet: (id: string, patch: Partial<PetProfile>) => void;
@@ -184,6 +186,9 @@ export const takenHandles = (s: Pick<State, 'owner' | 'mySitter'>) =>
 const chatNow = (chat: MissionChat) => new Date(Date.now() + (chat.demoOffsetHours ?? 0) * 3600_000).toISOString();
 
 /** Key of the data saved on this device (localStorage on the web). */
+/** Length of a Pet Sitter's presentation (the server accepts up to 1500). */
+export const SITTER_BIO_MAX = 600;
+
 export const STORE_KEY = '4petsgo-local-v1';
 
 const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [], directChats: {}, remoteSitters: [], remoteBooked: {} };
@@ -246,6 +251,20 @@ export const useAppStore = create<State & Actions>()(
         }
         const name = firstName ? cleanText(firstName, { maxLength: 60 }) : undefined;
         set((s) => (s.owner ? { owner: { ...s.owner, firstName: name || s.owner.firstName, photoUri: uri } } : s));
+      },
+      updateSitterProfile: async ({ firstName, photoUri, bio }) => {
+        const sitter = get().mySitter;
+        if (!sitter) return;
+        let uri = sitter.photoUri;
+        if (photoUri && photoUri !== sitter.photoUri) {
+          uri = await persistPhoto(photoUri, newId('avatar'));
+          if (sitter.photoUri) deletePhotoFile(sitter.photoUri);
+        }
+        const name = firstName ? cleanText(firstName, { maxLength: 60 }) : undefined;
+        const text = bio === undefined ? undefined : cleanText(bio, { multiline: true, maxLength: SITTER_BIO_MAX });
+        set((s) =>
+          s.mySitter ? { mySitter: { ...s.mySitter, firstName: name || s.mySitter.firstName, photoUri: uri, bio: text ?? s.mySitter.bio } } : s,
+        );
       },
       sendDirectMessage: (peerId, peerKind, { body, file }) => {
         const text = body ? cleanText(body, { multiline: true, maxLength: 2000 }) : '';

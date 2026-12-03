@@ -54,7 +54,7 @@ export default function ProfileTab() {
               </Text>
             ) : null}
           </View>
-          {role === 'owner' ? (
+          {role === 'owner' || role === 'sitter' ? (
             <Tappable accessibilityRole="button" accessibilityLabel="Modifier le profil" onPress={() => router.push('/profile/edit')} style={styles.edit} testID="profile-edit">
               <Icon name="edit-2" size={20} />
             </Tappable>

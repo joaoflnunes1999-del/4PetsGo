@@ -1006,4 +1006,6 @@ export const NL: Dictionary = {
   "Plus de filtres": "Meer filters",
   "Moins de filtres": "Minder filters",
   "Chargement": "Laden",
+  "Créez d’abord votre profil.": "Maak eerst je profiel aan.",
+  "Votre expérience, votre logement, ce que vous aimez faire avec les animaux…": "Je ervaring, je woning, wat je graag met dieren doet…",
 };

@@ -763,8 +763,21 @@ try {
     await page.waitForTimeout(700); // let the sheet finish sliding in
     await shot('levels-info');
   });
-  await step('sitter agenda: holidays hide the sitter on those days', async () => {
+  await step('sitter edits their profile: first name and presentation, the username stays', async () => {
     await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    await id('profile-edit').click();
+    await page.getByText('Votre nom d’utilisateur, Alex2026, est unique et ne change pas.').waitFor();
+    await id('owner-edit-firstname').fill('Alexandre');
+    await id('sitter-edit-bio').fill('Je garde des chiens depuis dix ans, avec un grand jardin près du lac.');
+    await shot('sitter-profile-edit');
+    await id('owner-edit-save').click();
+    await id('profile-name').getByText('Alex2026').waitFor();
+    await id('profile-edit').waitFor();
+    const s = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);
+    if (s.firstName !== 'Alexandre' || !s.bio.startsWith('Je garde')) throw new Error('sitter edit not saved: ' + s.firstName);
+  });
+  await step('sitter agenda: holidays hide the sitter on those days', async () => {
     await page.getByRole('tab', { name: /Agenda/ }).click(); // its own tab, apart from the requests
     await id('agenda-holidays-count').getByText('0').waitFor();
     await id(`agenda-day-${inDays(10)}`).click();
