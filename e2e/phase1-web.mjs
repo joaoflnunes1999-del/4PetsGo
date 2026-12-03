@@ -162,8 +162,13 @@ try {
     await id('pet-weight').fill('28');
     if (await page.getByText(/tarif|Catégorie/).count()) throw new Error('the weight field must not mention pricing');
     await id('pet-create').click();
-    await page.getByText('Le profil de Pistache est prêt').waitFor();
-    await shot('pet-profile-created');
+    // End of the sign-up: straight to the home screen (founder's request, 03/12/2026).
+    await id('home-notifications').waitFor();
+    await shot('home-after-signup');
+    await page.getByRole('tab', { name: /Profil/ }).click();
+    await id('profile-pet-Pistache').click();
+    await id('profile-checklist').getByText('Complétez le profil de Pistache').waitFor();
+    await shot('pet-profile-checklist');
   });
   await step('gallery: import 4 photos from library', async () => {
     await id('add-photos').click();
@@ -254,7 +259,7 @@ try {
     if (await id('delete-selected').count()) throw new Error('selection mode must end after deleting');
   });
   await step('search: ranked eligible sitters for a 28 kg dog in Paris', async () => {
-    await id('created-search').click();
+    await page.goto(`${BASE}/search`);
     // The address given at sign-up is already the search position: no blurred map.
     await id('search-location').getByText('12 rue des Lilas, 75011').waitFor();
     if (await id('map-gate').count()) throw new Error('the sign-up address must unlock the map');

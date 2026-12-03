@@ -91,7 +91,8 @@ function ProfileChecklist({
       <View style={styles.progressTrack}>
         <View style={[styles.progressFill, { width: `${(done / steps.length) * 100}%` }]} />
       </View>
-      <View>
+      {/* Compact (founder's request, 03/12/2026): each step is a small pill, all on one or two lines. */}
+      <View style={styles.steps}>
         {steps.map((st) => (
           <Tappable
             key={st.key}
@@ -106,12 +107,12 @@ function ProfileChecklist({
                   })
                 : onAddPhotos()
             }
-            style={styles.step}>
-            <Icon name={st.done ? 'check-circle' : 'circle'} size={20} color={st.done ? 'success' : 'textSubtle'} />
-            <Text variant="callout" color={st.done ? 'textMuted' : 'text'} style={[styles.flex, st.done ? styles.stepDone : null]}>
+            style={[styles.step, st.done ? styles.stepIsDone : null]}
+            testID={`checklist-${st.key}`}>
+            <Icon name={st.done ? 'check-circle' : 'circle'} size={16} color={st.done ? 'success' : 'textSubtle'} />
+            <Text variant="caption" color={st.done ? 'textMuted' : 'text'} style={st.done ? styles.stepDone : null}>
               {st.label}
             </Text>
-            {st.done ? null : <Icon name="chevron-right" size={18} color="textSubtle" />}
           </Tappable>
         ))}
       </View>
@@ -421,9 +422,10 @@ const styles = StyleSheet.create({
   },
   headerIcons: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   padded: { paddingHorizontal: layout.screenPadding, gap: spacing.lg },
-  checklist: { gap: spacing.md },
+  checklist: { gap: spacing.sm, paddingVertical: spacing.md },
+  steps: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   progressTrack: {
-    height: 6,
+    height: 4,
     borderRadius: radius.pill,
     backgroundColor: colors.surfaceMuted,
     overflow: 'hidden',
@@ -436,9 +438,13 @@ const styles = StyleSheet.create({
   step: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.sm,
+    gap: spacing.xs,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceMuted,
   },
+  stepIsDone: { backgroundColor: colors.successSoft },
   stepDone: { textDecorationLine: 'line-through' },
   header: {
     flexDirection: 'row',

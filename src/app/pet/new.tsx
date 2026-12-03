@@ -88,11 +88,10 @@ export default function NewPet() {
       care: { medications: [] },
     });
     if (onboarding) {
-      // Sign-up: the stack still holds the welcome and role screens. Start over from the app (Profile tab)
-      // so "Retour" and the tab bar lead to the owner's profile, not back to the role picker.
+      // Sign-up done: straight to the home screen (founder's request, 03/12/2026). The stack still holds the
+      // welcome and role screens: they are cleared so « Retour » never leads back to the role picker.
       if (router.canDismiss()) router.dismissAll();
-      router.replace('/profile');
-      router.push({ pathname: '/pet/[id]', params: { id, created: '1' } });
+      router.replace('/pets');
     } else router.replace({ pathname: '/pet/[id]', params: { id, created: '1' } });
   };
 
