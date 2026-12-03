@@ -214,14 +214,11 @@ html, body { overflow-x: clip; }
 .pain h2 { color: var(--forest-ink); }
 .pain .lead { margin: 14px auto 0; }
 .pain-stage { position: relative; margin: 52px auto 0; max-width: 900px; min-height: 420px; }
-/* The plane, seen from below while it passes overhead (founder's request, 03/12/2026): cream and soft greens like
-   the page, translucent so the text stays readable; landing.js places, sizes and foreshortens it (GPU transforms). */
+/* The plane (founder's 3D render, recoloured in the site's greens, 03/12/2026): landing.js flies it overhead and
+   lets it vanish into the distance (GPU transforms only). */
 .flight { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
-.plane { position: absolute; left: 0; top: 0; width: min(640px, 86vw); height: auto; opacity: 0; will-change: transform, opacity; transform-origin: 50% 50%; }
-.pl-beacon { animation: plBeacon 1.25s ease-in-out infinite; }
-.pl-strobe { opacity: 0; animation: plStrobe 1.5s linear infinite; }
-@keyframes plBeacon { 0%, 60%, 100% { opacity: 0.15; } 15% { opacity: 1; } }
-@keyframes plStrobe { 0%, 4%, 9%, 100% { opacity: 0; } 2%, 7% { opacity: 1; } }
+.plane { position: absolute; left: 0; top: 0; width: min(640px, 86vw); height: auto; opacity: 0; will-change: transform, opacity; transform-origin: 50% 50%;
+  filter: drop-shadow(0 18px 24px rgba(18, 48, 31, 0.12)); }
 .pain-dog { position: relative; width: 170px; height: 170px; margin: 0 auto; border-radius: 50%; border: 6px solid #fff; box-shadow: var(--shadow); overflow: visible; }
 .pain-dog img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
 .pain-dog .q { position: absolute; left: -8px; top: -6px; width: 42px; height: 42px; border-radius: 50%; background: var(--forest); color: #fff; font-weight: 800; font-size: 22px; display: grid; place-items: center; animation: wobble 2.4s ease-in-out infinite; }

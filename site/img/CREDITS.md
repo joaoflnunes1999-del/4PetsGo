@@ -14,3 +14,7 @@ The logo master is `assets/brand/logo-4k.png` (3840 px, rebuilt from the founder
 ## Police de l'horloge des téléphones
 
 - `fonts/inter-clock.woff2` : sous-ensemble (chiffres et « : ») d'**Inter SemiBold** de Rasmus Andersson (https://rsms.me/inter), sous licence SIL Open Font License 1.1.
+
+## Avion de la page douleur
+
+- `plane-720.webp`, `plane-1440.webp` : rendu 3D d'avion fourni par le fondateur le 03/12/2026 (fichier « airplane soaring through clouds, 3D render »), nuages retirés et recoloré dans les verts du site.

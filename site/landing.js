@@ -105,7 +105,7 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (plane && !reduce && 'requestAnimationFrame' in window) {
     var FLY = 9000, REST = 2600, RANGE = 5, visible = false, start = null, raf = 0;
-    var A = [0.06, 1.08], B = [0.97, -0.12]; // from behind your head (bottom left) to the horizon ahead (top right)
+    var A = [0.02, 1.1], B = [1.02, -0.14]; // from behind your head (bottom left) to the horizon ahead (top right)
     var maxAngle = Math.atan(RANGE);
     var smooth = function (a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
     var frame = function (now) {
@@ -114,7 +114,8 @@
       if (e < FLY) {
         // The sky is the top of the section (title and dog), about one screen high: on a phone the section is much
         // taller and the moment right overhead must happen where the visitor is looking.
-        var w = flight.clientWidth, h = Math.min(flight.clientHeight, Math.max(560, window.innerHeight * 1.05)), pw = plane.clientWidth;
+        var w = flight.clientWidth, h = Math.min(flight.clientHeight, Math.max(560, window.innerHeight * 1.05));
+        var pw = plane.clientWidth, ph = plane.clientHeight;
         var t = e / FLY;
         var s = (t * 2 - 1) * RANGE; // constant speed along the track
         var dist = Math.sqrt(1 + s * s);
@@ -122,13 +123,14 @@
         var u = 0.5 + angle / (2 * maxAngle); // where it is on the sky, 0 → 1
         var x = (A[0] + (B[0] - A[0]) * u) * w;
         var y = (A[1] + (B[1] - A[1]) * u) * h;
-        var heading = Math.atan2((B[1] - A[1]) * h, (B[0] - A[0]) * w) * 180 / Math.PI + 90;
+        // The picture's nose points 29.4° above the horizon: turn it onto the track.
+        var heading = Math.atan2((B[1] - A[1]) * h, (B[0] - A[0]) * w) * 180 / Math.PI + 29.4;
         var size = 1 / dist; // 1 right overhead
-        var along = size * (0.3 + 0.7 * Math.cos(angle)); // shorter when seen at a slant
-        var haze = smooth(0, 0.16, t) * (1 - smooth(0.78, 1, t));
-        plane.style.opacity = String((0.94 * haze * (0.45 + 0.55 * size)).toFixed(3));
-        plane.style.transform = 'translate3d(' + (x - pw / 2).toFixed(1) + 'px,' + (y - pw / 2).toFixed(1) + 'px,0) rotate(' +
-          heading.toFixed(2) + 'deg) scale(' + size.toFixed(3) + ',' + along.toFixed(3) + ')';
+        // It comes in clear (no clouds), and fades away into the distance at the end.
+        var haze = smooth(0, 0.12, t) * (1 - smooth(0.74, 0.97, t));
+        plane.style.opacity = String((haze * (0.55 + 0.45 * size)).toFixed(3));
+        plane.style.transform = 'translate3d(' + (x - pw / 2).toFixed(1) + 'px,' + (y - ph / 2).toFixed(1) + 'px,0) rotate(' +
+          heading.toFixed(2) + 'deg) scale(' + size.toFixed(3) + ')';
       } else {
         plane.style.opacity = '0';
       }
