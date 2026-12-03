@@ -14,7 +14,7 @@ import { ReviewCard, ReviewForm } from '@/components/chat/ReviewCard';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { FirstNightCard, FirstNightForm } from '@/components/chat/FirstNightCard';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, EmptyState, Icon, Screen, Sheet, Text, Tappable } from '@/components/ui';
+import { Button, ElasticScrollView, EmptyState, Icon, Screen, Sheet, Text, Tappable } from '@/components/ui';
 import { dayLabel } from '@/features/chat/format';
 import { tickState, type ChatParty } from '@/features/chat/types';
 import { formatRange } from '@/lib/dates';
@@ -183,7 +183,7 @@ export default function MissionChatScreen() {
 
       <PhotoReminderBanner chat={chat} days={request.days} me={me} sitterName={sitter.firstName} onSendPhoto={sendPhoto} />
 
-      <ScrollView ref={scrollRef} style={styles.body} contentContainerStyle={styles.bodyContent} testID="chat-scroll">
+      <ElasticScrollView scrollRef={scrollRef} style={styles.body} contentContainerStyle={styles.bodyContent} testID="chat-scroll">
         <SystemChip icon="lock" text="Messages et fichiers visibles uniquement par vous deux. Ils ne peuvent être ni modifiés ni supprimés." />
         {chat.messages.map((m, i) => {
           const day = dayLabel(m.createdAt);
@@ -212,7 +212,7 @@ export default function MissionChatScreen() {
         {chat.status === 'completed' ? (
           <ReviewCard chat={chat} me={me} otherName={me === 'owner' ? sitter.firstName : ownerName} onReview={() => setReviewOpen(true)} />
         ) : null}
-      </ScrollView>
+      </ElasticScrollView>
 
       {notice ? (
         <Tappable accessibilityRole="button" onPress={() => setNotice(undefined)} style={styles.notice} testID="chat-notice">

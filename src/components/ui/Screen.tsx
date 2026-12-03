@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
+import { ElasticScrollView } from './ElasticScrollView';
 import type { ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { contentMaxWidth } from '@/features/layout/breakpoints';
@@ -98,12 +99,12 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
         </View>
       ) : null}
       {scroll ? (
-        <ScrollView
+        <ElasticScrollView
           contentContainerStyle={[styles.scrollContent, { paddingBottom: footer ? spacing.xl : Math.max(insets.bottom + spacing.xxl, tabSpace + spacing.md) }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}>
           {body}
-        </ScrollView>
+        </ElasticScrollView>
       ) : (
         <View style={styles.flex}>{body}</View>
       )}

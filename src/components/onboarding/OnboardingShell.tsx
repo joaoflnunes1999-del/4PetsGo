@@ -14,7 +14,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { step as window } from '@/components/intro/timeline';
-import { Icon, RevealProvider, Tappable, Text, useRevealRegistry } from '@/components/ui';
+import { ElasticScrollView, Icon, RevealProvider, Tappable, Text, useRevealRegistry } from '@/components/ui';
 import { colors, layout, radius, shadow, spacing, gradients } from '@/theme';
 
 import { LanguagePill } from './LanguagePill';
@@ -104,9 +104,9 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
         <Animated.View style={[styles.panel, panel]}>
           {/* The footer can point to a field of the form ("go to what is missing"). */}
           <RevealProvider registry={reveal}>
-            <ScrollView ref={scroller} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ElasticScrollView scrollRef={scroller} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               {children}
-            </ScrollView>
+            </ElasticScrollView>
             {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>{footer}</View> : null}
           </RevealProvider>
         </Animated.View>

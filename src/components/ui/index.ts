@@ -17,3 +17,4 @@ export { TabBarSpaceContext, useTabBarSpace } from './tabBarSpace';
 export { RevealProvider, RevealTarget, useReveal, useRevealRegistry } from './RevealTarget';
 export { AnimatedIcon } from './AnimatedIcon';
 export { RevealImage } from './RevealImage';
+export { ElasticScrollView } from './ElasticScrollView';

@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View , type GestureResponderEvent } from 'react-native';
+import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateField } from '@/components/calendar/DateField';
@@ -10,7 +10,7 @@ import { SitterMap } from '@/components/map/SitterMap';
 import { SitterMapCard } from '@/components/map/SitterMapCard';
 import { SitterCard } from '@/components/sitters/SitterCard';
 import { openFromPress } from '@/components/motion/ExpandHost';
-import { Button, Chip, EmptyState, Icon, Screen, Sheet, Stepper, Tappable, Text, useTabBarSpace } from '@/components/ui';
+import { Button, Chip, ElasticScrollView, EmptyState, Icon, Screen, Sheet, Stepper, Tappable, Text, useTabBarSpace } from '@/components/ui';
 import type { GeoPoint, ServiceType } from '@/domain/types';
 import { petSizes } from '@/features/booking/requestPricing';
 import { currencyFor } from '@/features/pricing/pricing';
@@ -425,7 +425,7 @@ export default function SearchTab() {
           <Text variant="title" style={styles.panelTitle}>
             {shown.length} Pet Sitter{shown.length > 1 ? 's' : ''} disponible{shown.length > 1 ? 's' : ''} près de {city?.name}
           </Text>
-          <ScrollView contentContainerStyle={styles.panelList} showsVerticalScrollIndicator={false}>
+          <ElasticScrollView contentContainerStyle={styles.panelList} showsVerticalScrollIndicator={false}>
             {shown.length === 0 ? (
               <Text variant="callout" color="textMuted">
                 Essayez d’autres dates, un autre service ou une durée plus courte.
@@ -446,7 +446,7 @@ export default function SearchTab() {
                 onPress={() => setSelectedId(r.sitter.id)}
               />
             ))}
-          </ScrollView>
+          </ElasticScrollView>
           {selectedSitterIds.length ? (
             <Button
               testID="send-request-panel"
