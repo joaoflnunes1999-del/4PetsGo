@@ -828,9 +828,10 @@ try {
     await id('stats-period-7').click();
     await id('stats-impressions').getByText('50').waitFor();
     await page.goBack();
-    await id('profile-pro').getByText('Vous êtes 4PetsGo Pro').waitFor();
-    await id('profile-pro').scrollIntoViewIfNeeded();
-    await shot('profile-pro-card');
+    // Pro subscribed: no Pro card, a gold seal next to the settings (founder's request, 03/12/2026).
+    await id('profile-pro-icon').waitFor();
+    if (await id('profile-pro').count()) throw new Error('the Pro card must go once Pro is subscribed');
+    await shot('profile-pro-icon');
     await page.getByText('Voir mon profil public').click();
     await id(`pro-badge-${s.id}`).waitFor();
     await page.goBack();
@@ -865,9 +866,9 @@ try {
     await id('sidenav-pro').waitFor();
     await shot('desktop-sidenav-pro');
     await page.setViewportSize({ width: 390, height: 844 });
-    await id('profile-pro').waitFor();
+    await id('profile-pro-icon').waitFor();
     // Stop Pro (demo): the next steps check the level's commission.
-    await id('profile-pro').click();
+    await id('profile-pro-icon').click();
     await id('pro-manage').click();
     await id('pro-plans').waitFor();
     await page.goBack();

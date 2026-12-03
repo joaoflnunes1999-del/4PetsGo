@@ -38,7 +38,15 @@ export default function ProfileTab() {
     <Screen
       hero={{
         title: 'Profil',
-        right: <IconButton icon="settings" accessibilityLabel="Réglages" onPress={() => router.push('/settings')} testID="profile-settings" />,
+        right: (
+          <View style={styles.headerIcons}>
+            {/* Pro subscribed: no Pro card, only a gold seal next to the settings (founder's request, 03/12/2026). */}
+            {role === 'sitter' && isProActive(mySitter?.proUntil) ? (
+              <IconButton icon="mci:check-decagram" color="accent" accessibilityLabel="4PetsGo Pro" onPress={() => router.push('/pro')} testID="profile-pro-icon" />
+            ) : null}
+            <IconButton icon="settings" accessibilityLabel="Réglages" onPress={() => router.push('/settings')} testID="profile-settings" />
+          </View>
+        ),
       }}>
       <Card style={styles.gap}>
         <View style={styles.row}>
@@ -122,9 +130,7 @@ export default function ProfileTab() {
       {role === 'sitter' && mySitter ? (
         <>
           {/* 4PetsGo Pro, right under the identity card (founder's request, 03/12/2026). Web only until the iPhone purchase (block C). */}
-          {Platform.OS === 'web' || isProActive(mySitter.proUntil) ? (
-            <ProCard active={isProActive(mySitter.proUntil)} onPress={() => router.push('/pro')} />
-          ) : null}
+          {Platform.OS === 'web' && !isProActive(mySitter.proUntil) ? <ProCard active={false} onPress={() => router.push('/pro')} /> : null}
           <Card style={styles.gap}>
             <LevelBadge pawPoints={mySitter.pawPoints} />
             {(() => {
@@ -208,6 +214,7 @@ const styles = StyleSheet.create({
   addCircle: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   gap: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  headerIcons: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   edit: { alignSelf: 'flex-start', padding: spacing.xs },
   city: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

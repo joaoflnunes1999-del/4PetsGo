@@ -5,13 +5,13 @@ import { colors, radius, shadow } from '@/theme';
 import { Icon, type IconName } from './Icon';
 import { Tappable } from './Tappable';
 
-type Props = { icon: IconName; accessibilityLabel: string; onPress: () => void; dot?: boolean; testID?: string };
+type Props = { icon: IconName; accessibilityLabel: string; onPress: () => void; dot?: boolean; testID?: string; color?: keyof typeof colors };
 
 /** Round white header button (home and profile corners), with an optional terracotta dot. */
-export function IconButton({ icon, accessibilityLabel, onPress, dot, testID }: Props) {
+export function IconButton({ icon, accessibilityLabel, onPress, dot, testID, color }: Props) {
   return (
     <Tappable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} style={styles.button} testID={testID}>
-      <Icon name={icon} size={20} />
+      <Icon name={icon} size={20} color={color} />
       {dot ? <View style={styles.dot} /> : null}
     </Tappable>
   );
