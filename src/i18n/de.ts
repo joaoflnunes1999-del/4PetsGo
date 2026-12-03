@@ -1164,4 +1164,9 @@ export const DE: Dictionary = {
   "Vacances : {0}": "Urlaub: {0}",
   "Missions à venir : ces jours sont bloqués automatiquement. Touchez-en un (ou survolez-le) pour voir la mission.": "Kommende Aufträge: Diese Tage werden automatisch gesperrt. Tippen Sie auf einen (oder fahren Sie mit der Maus darüber), um den Auftrag zu sehen.",
   "Jours de vacances : touchez un jour pour le marquer (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.": "Urlaubstage: Tippen Sie auf einen Tag, um ihn zu markieren (oder freizugeben). An diesen Tagen erscheinen Sie nicht in der Suche und kein Owner kann sie buchen.",
+  "Bloquer mes vacances": "Meinen Urlaub sperren",
+  "Vacances le {0}": "Urlaub am {0}",
+  "Libérer ce jour": "Diesen Tag freigeben",
+  "Jour de vacances : vous n’apparaissez pas dans les recherches.": "Urlaubstag: Sie erscheinen nicht in der Suche.",
+  "Jours de vacances : touchez « Bloquer mes vacances », puis le premier et le dernier jour (ou un seul jour). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Touchez un jour de vacances pour le libérer.": "Urlaubstage: Tippen Sie auf „Meinen Urlaub sperren“, dann auf den ersten und letzten Tag (oder einen einzelnen Tag). An diesen Tagen erscheinen Sie nicht in der Suche und kein Owner kann sie buchen. Tippen Sie auf einen Urlaubstag, um ihn freizugeben.",
 };

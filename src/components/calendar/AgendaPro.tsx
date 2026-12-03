@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Chip, Icon, Sheet, Stepper, Text } from '@/components/ui';
+import { Button, Chip, Icon, Sheet, Stepper, Tappable, Text } from '@/components/ui';
 import type { AgendaRules, SitterProfile } from '@/domain/types';
 import { AGENDA_LIMITS, DEFAULT_AGENDA_RULES } from '@/features/sitters/capacity';
 import { useT } from '@/i18n';
@@ -18,15 +18,50 @@ const gapLabel = (n: number) => (n === 0 ? 'Aucune' : n === 1 ? '1 jour' : `${n}
 const noticeLabel = (n: number) => (n === 0 ? 'Aucun' : n === 7 ? '1 semaine' : n === 1 ? '1 jour' : `${n} jours`);
 
 /**
- * Agenda Pro (founder's decision of 03/12/2026): the settings the server applies while Pro (several visits and
- * walks a day, weekly days off, a pause between stays, a minimum notice) and the demand of the area.
+ * Agenda Pro (founder's decision of 03/12/2026): one « Agenda Pro » button with gold touches; the advantages only
+ * show once it is pressed (founder's request, 03/12/2026). Pro: their settings (several visits and walks a day,
+ * weekly days off, a pause between stays, a minimum notice) and the demand of the area. Free: what Pro adds.
  */
-export function AgendaProCard({ sitter, peaks, demandError }: { sitter: SitterProfile; peaks: string[]; demandError?: string }) {
+export function AgendaProButton({ sitter, pro, peaks, demandError }: { sitter: SitterProfile; pro: boolean; peaks: string[]; demandError?: string }) {
   const [open, setOpen] = useState(false);
+  const [settings, setSettings] = useState(false);
+  return (
+    <>
+      <Tappable accessibilityRole="button" accessibilityLabel="Agenda Pro" onPress={() => setOpen(true)} style={styles.button} testID="agenda-pro-button">
+        <View style={styles.seal}>
+          <Icon name="mci:check-decagram" size={18} color="accent" />
+        </View>
+        <Text variant="bodyStrong" style={styles.flex}>
+          Agenda Pro
+        </Text>
+        {!pro ? <Icon name="lock" size={16} color="accentStrong" /> : null}
+        <Icon name="chevron-right" size={18} color="accentStrong" />
+      </Tappable>
+      <Sheet visible={open} onClose={() => setOpen(false)} title="Agenda Pro">
+        {pro ? (
+          <AgendaProDetails
+            sitter={sitter}
+            peaks={peaks}
+            demandError={demandError}
+            onSettings={() => {
+              setOpen(false);
+              setSettings(true);
+            }}
+          />
+        ) : (
+          <AgendaProLocked onDiscover={() => setOpen(false)} />
+        )}
+      </Sheet>
+      {pro ? <AgendaRulesSheet visible={settings} onClose={() => setSettings(false)} sitter={sitter} /> : null}
+    </>
+  );
+}
+
+function AgendaProDetails({ sitter, peaks, demandError, onSettings }: { sitter: SitterProfile; peaks: string[]; demandError?: string; onSettings: () => void }) {
   // Values put inside a sentence are translated first (the sentence itself is translated at display).
   const t = useT();
   const r = { ...DEFAULT_AGENDA_RULES, ...sitter.agendaRules };
-  const offers = (t: string) => sitter.services.some((x) => x.type === t);
+  const offers = (x: string) => sitter.services.some((v) => v.type === x);
   const lines = [
     offers('homeVisits') ? `Visites par jour : ${r.maxVisitsPerDay}` : null,
     offers('dogWalking') ? `Promenades par jour : ${r.maxWalksPerDay}` : null,
@@ -35,13 +70,7 @@ export function AgendaProCard({ sitter, peaks, demandError }: { sitter: SitterPr
     `Préavis minimum : ${t(noticeLabel(r.minNoticeDays))}`,
   ].filter((x): x is string => !!x);
   return (
-    <Card style={styles.card} testID="agenda-pro">
-      <View style={styles.row}>
-        <Icon name="mci:check-decagram" size={20} color="primary" />
-        <Text variant="title" style={styles.flex}>
-          Agenda Pro
-        </Text>
-      </View>
+    <View style={styles.sheet} testID="agenda-pro">
       {lines.map((l) => (
         <Text key={l} variant="callout">
           {l}
@@ -66,9 +95,8 @@ export function AgendaProCard({ sitter, peaks, demandError }: { sitter: SitterPr
           Pas encore de pic de demande dans votre zone.
         </Text>
       )}
-      <Button label="Régler mon agenda" variant="secondary" icon="sliders" onPress={() => setOpen(true)} testID="agenda-pro-settings" />
-      <AgendaRulesSheet visible={open} onClose={() => setOpen(false)} sitter={sitter} />
-    </Card>
+      <Button label="Régler mon agenda" icon="sliders" onPress={onSettings} testID="agenda-pro-settings" />
+    </View>
   );
 }
 
@@ -131,15 +159,9 @@ function AgendaRulesSheet({ visible, onClose, sitter }: { visible: boolean; onCl
 }
 
 /** Free Pet Sitter: what the agenda Pro adds. */
-export function AgendaProLocked() {
+function AgendaProLocked({ onDiscover }: { onDiscover: () => void }) {
   return (
-    <Card style={styles.card} testID="agenda-pro-locked">
-      <View style={styles.row}>
-        <Icon name="lock" size={18} color="primary" />
-        <Text variant="title" style={styles.flex}>
-          Agenda Pro
-        </Text>
-      </View>
+    <View style={styles.sheet} testID="agenda-pro-locked">
       {[
         'Plusieurs visites et promenades le même jour',
         'Jours de repos chaque semaine',
@@ -148,19 +170,39 @@ export function AgendaProLocked() {
         'La demande de votre zone, jour par jour',
       ].map((l) => (
         <View key={l} style={styles.row}>
-          <Icon name="check" size={16} color="success" />
+          <Icon name="check" size={16} color="accentStrong" />
           <Text variant="callout" style={styles.flex}>
             {l}
           </Text>
         </View>
       ))}
-      <Button label="Découvrir 4PetsGo Pro" icon="mci:check-decagram" onPress={() => router.push('/pro')} testID="agenda-pro-cta" />
-    </Card>
+      <Button
+        label="Découvrir 4PetsGo Pro"
+        icon="mci:check-decagram"
+        onPress={() => {
+          onDiscover();
+          router.push('/pro');
+        }}
+        testID="agenda-pro-cta"
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { gap: spacing.sm },
+  // Gold touches (founder's request, 03/12/2026): a gold rim, a gold seal on a pale gold disc.
+  button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: 1.5,
+    borderColor: colors.accent,
+    backgroundColor: colors.surface,
+  },
+  seal: { width: 32, height: 32, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   legend: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

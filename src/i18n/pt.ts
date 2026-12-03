@@ -1254,4 +1254,9 @@ export const PT: Dictionary = {
   "Vacances : {0}": "Férias: {0}",
   "Missions à venir : ces jours sont bloqués automatiquement. Touchez-en un (ou survolez-le) pour voir la mission.": "Missões futuras: estes dias ficam bloqueados automaticamente. Toque num deles (ou passe o rato por cima) para ver a missão.",
   "Jours de vacances : touchez un jour pour le marquer (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.": "Dias de férias: toque num dia para o marcar (ou libertar). Nesses dias não aparece nas pesquisas e nenhum Owner os pode reservar.",
+  "Bloquer mes vacances": "Bloquear as minhas férias",
+  "Vacances le {0}": "Férias a {0}",
+  "Libérer ce jour": "Libertar este dia",
+  "Jour de vacances : vous n’apparaissez pas dans les recherches.": "Dia de férias: não aparece nas pesquisas.",
+  "Jours de vacances : touchez « Bloquer mes vacances », puis le premier et le dernier jour (ou un seul jour). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Touchez un jour de vacances pour le libérer.": "Dias de férias: toque em «Bloquear as minhas férias» e depois no primeiro e no último dia (ou num só dia). Nesses dias não aparece nas pesquisas e nenhum Owner os pode reservar. Toque num dia de férias para o libertar.",
 };

@@ -1164,4 +1164,9 @@ export const EN: Dictionary = {
   "Vacances : {0}": "Holidays: {0}",
   "Missions à venir : ces jours sont bloqués automatiquement. Touchez-en un (ou survolez-le) pour voir la mission.": "Upcoming missions: these days are blocked automatically. Tap one (or hover over it) to see the mission.",
   "Jours de vacances : touchez un jour pour le marquer (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.": "Holidays: tap a day to mark it (or free it). On those days you don’t appear in searches and no Owner can book them.",
+  "Bloquer mes vacances": "Block my holidays",
+  "Vacances le {0}": "Holiday on {0}",
+  "Libérer ce jour": "Free this day",
+  "Jour de vacances : vous n’apparaissez pas dans les recherches.": "Holiday: you don’t appear in searches.",
+  "Jours de vacances : touchez « Bloquer mes vacances », puis le premier et le dernier jour (ou un seul jour). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Touchez un jour de vacances pour le libérer.": "Holidays: tap « Block my holidays », then the first and last day (or a single day). On those days you don’t appear in searches and no Owner can book them. Tap a holiday to free it.",
 };

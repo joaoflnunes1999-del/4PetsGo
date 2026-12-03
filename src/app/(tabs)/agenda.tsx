@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { AgendaProCard, AgendaProLocked } from '@/components/calendar/AgendaPro';
+import { AgendaProButton } from '@/components/calendar/AgendaPro';
 import { MissionDayCard } from '@/components/calendar/MissionDayCard';
 import { MonthCalendar, type DayMark } from '@/components/calendar/MonthCalendar';
 import { Button, Card, Icon, Screen, Sheet, Tappable, Text } from '@/components/ui';
@@ -37,6 +37,8 @@ export default function AgendaScreen() {
   // A mission day touched: its missions in a sheet (on the web, hovering already shows them).
   const [missionDay, setMissionDay] = useState<DayIso>();
   const [info, setInfo] = useState(false);
+  // A holiday tapped outside « Bloquer mes vacances »: a sheet to free it.
+  const [holidayDay, setHolidayDay] = useState<DayIso>();
   const columns = Math.min(2, gridColumns(useBreakpoint()));
   // Agenda Pro: the demand of the area, day by day (server: counts only; demo: example numbers).
   const pro = isProActive(mySitter?.proUntil);
@@ -97,8 +99,9 @@ export default function AgendaScreen() {
       return;
     }
     if (day < today) return;
+    // Holidays are set only with « Bloquer mes vacances » (founder's request, 03/12/2026): a plain tap never marks one.
     if (periodMode) setPeriod((r) => selectDay(r, day, { blocked: missionDays }));
-    else save(toggleHoliday(holidays, day, missionDays));
+    else if (holidays.includes(day)) setHolidayDay(day);
   };
   const upcomingHolidays = holidays.filter((d) => d >= today).length;
   const upcomingMissions = [...missionDays].filter((d) => d >= today).length;
@@ -120,11 +123,17 @@ export default function AgendaScreen() {
               style={styles.flex}
             />
             <Button
-              label={period?.end ? `Vacances du ${formatDay(period.start)} au ${formatDay(period.end)}` : 'Touchez le premier puis le dernier jour'}
-              disabled={!period?.end}
+              label={
+                !period
+                  ? 'Touchez le premier puis le dernier jour'
+                  : period.end && period.end !== period.start
+                    ? `Vacances du ${formatDay(period.start)} au ${formatDay(period.end)}`
+                    : `Vacances le ${formatDay(period.start)}`
+              }
+              disabled={!period}
               onPress={() => {
                 if (!period) return;
-                save(addHolidayRange(holidays, period, missionDays));
+                save(addHolidayRange(holidays, { start: period.start, end: period.end ?? period.start }, missionDays));
                 setPeriodMode(false);
                 setPeriod(undefined);
               }}
@@ -159,15 +168,11 @@ export default function AgendaScreen() {
           </Tappable>
         </View>
         {!periodMode ? (
-          <Button label="Bloquer une période" variant="secondary" icon="calendar" onPress={() => setPeriodMode(true)} testID="agenda-period" />
+          <Button label="Bloquer mes vacances" variant="secondary" icon="mci:island" onPress={() => setPeriodMode(true)} testID="agenda-period" />
         ) : null}
       </Card>
 
-      {pro ? (
-        <AgendaProCard sitter={mySitter} peaks={peakDays(levels)} demandError={demand?.error} />
-      ) : Platform.OS === 'web' || !live ? (
-        <AgendaProLocked />
-      ) : null}
+      {pro || Platform.OS === 'web' || !live ? <AgendaProButton sitter={mySitter} pro={pro} peaks={peakDays(levels)} demandError={demand?.error} /> : null}
 
       <View style={[styles.months, columns > 1 ? styles.monthsGrid : null]}>
         {months.map((m) => (
@@ -210,9 +215,25 @@ export default function AgendaScreen() {
               <Icon name="mci:island" size={13} color="textMuted" />
             </View>
             <Text variant="callout" style={styles.flex}>
-              Jours de vacances : touchez un jour pour le marquer (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.
+              Jours de vacances : touchez « Bloquer mes vacances », puis le premier et le dernier jour (ou un seul jour). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Touchez un jour de vacances pour le libérer.
             </Text>
           </View>
+        </View>
+      </Sheet>
+      <Sheet visible={!!holidayDay} onClose={() => setHolidayDay(undefined)} title={holidayDay ? formatDay(holidayDay) : ''}>
+        <View style={styles.infoSheet}>
+          <Text variant="callout" color="textMuted">
+            Jour de vacances : vous n’apparaissez pas dans les recherches.
+          </Text>
+          <Button
+            label="Libérer ce jour"
+            variant="secondary"
+            onPress={() => {
+              if (holidayDay) save(toggleHoliday(holidays, holidayDay, missionDays));
+              setHolidayDay(undefined);
+            }}
+            testID="agenda-free-day"
+          />
         </View>
       </Sheet>
       <Sheet visible={!!missionDay} onClose={() => setMissionDay(undefined)} title={missionDay ? formatDay(missionDay) : ''}>

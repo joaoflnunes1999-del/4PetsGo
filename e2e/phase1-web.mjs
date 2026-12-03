@@ -836,18 +836,25 @@ try {
     await page.goBack();
     // Agenda Pro: settings and the demand of the area (demo numbers without a Supabase project).
     await page.getByRole('tab', { name: /Agenda/ }).click();
-    await id('agenda-pro').getByText('Repos : aucun jour').waitFor();
+    // One gold « Agenda Pro » button; the details only show once it is pressed.
+    if (await id('agenda-pro').count()) throw new Error('agenda Pro details must stay behind the button');
     if (!(await page.locator('[data-testid^="agenda-day-heat-"]').count())) throw new Error('demand map missing');
+    await id('agenda-pro-button').click();
+    await id('agenda-pro').getByText('Repos : aucun jour').waitFor();
     await id('agenda-pro-settings').click();
     await id('agenda-off-7').click();
     await id('agenda-notice-2').click();
     await id('agenda-pro-save').click();
+    await page.waitForTimeout(500);
+    await id('agenda-pro-button').click();
     await id('agenda-pro').getByText('Repos : Dimanche').waitFor();
     await id('agenda-pro').getByText('Préavis minimum : 2 jours').waitFor();
     const rules = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter.agendaRules);
     if (rules.weeklyOffDays.join() !== '7' || rules.minNoticeDays !== 2) throw new Error('agenda rules not saved: ' + JSON.stringify(rules));
     await page.waitForTimeout(700);
     await shot('agenda-pro');
+    await page.mouse.click(195, 60); // the backdrop closes the sheet
+    await page.waitForTimeout(500);
     await page.mouse.move(195, 400);
     await page.mouse.wheel(0, 560);
     await page.waitForTimeout(500);
@@ -874,9 +881,20 @@ try {
   });
   await step('sitter agenda: holidays hide the sitter on those days', async () => {
     await page.getByRole('tab', { name: /Agenda/ }).click(); // its own tab, apart from the requests
-    await id('agenda-pro-locked').waitFor(); // free sitter: what the agenda Pro adds
+    // Free sitter: what the agenda Pro adds, behind the gold button.
+    await id('agenda-pro-button').click();
+    await id('agenda-pro-locked').getByText('Jours de repos chaque semaine').waitFor();
+    await shot('agenda-pro-locked');
+    await page.mouse.click(195, 60); // the backdrop closes the sheet
+    await page.waitForTimeout(500);
     await id('agenda-holidays-count').getByText('0').waitFor();
+    // A plain tap never marks a holiday (founder's request, 03/12/2026): only « Bloquer mes vacances ».
     await id(`agenda-day-${inDays(10)}`).click();
+    await page.waitForTimeout(300);
+    await id('agenda-holidays-count').getByText('0').waitFor();
+    await id('agenda-period').getByText('Bloquer mes vacances').click();
+    await id(`agenda-day-${inDays(10)}`).click();
+    await id('agenda-period-save').click(); // a single day
     await id('agenda-holidays-count').getByText('1').waitFor();
     await id('agenda-period').click();
     await id(`agenda-day-${inDays(12)}`).click();
@@ -884,7 +902,8 @@ try {
     await id('agenda-period-save').click();
     await id('agenda-holidays-count').getByText('4').waitFor();
     await shot('sitter-agenda');
-    await id(`agenda-day-${inDays(10)}`).click(); // a tap frees a holiday
+    await id(`agenda-day-${inDays(10)}`).click(); // a holiday tapped: a sheet to free it
+    await id('agenda-free-day').click();
     await id('agenda-holidays-count').getByText('3').waitFor();
   });
   await step('sitter view of a request: amounts with the commission already taken off', async () => {

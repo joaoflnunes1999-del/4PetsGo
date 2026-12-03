@@ -1164,4 +1164,9 @@ export const NL: Dictionary = {
   "Vacances : {0}": "Vakantie: {0}",
   "Missions à venir : ces jours sont bloqués automatiquement. Touchez-en un (ou survolez-le) pour voir la mission.": "Komende opdrachten: deze dagen worden automatisch geblokkeerd. Tik op een dag (of beweeg erover) om de opdracht te zien.",
   "Jours de vacances : touchez un jour pour le marquer (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.": "Vakantiedagen: tik op een dag om hem te markeren (of vrij te geven). Op die dagen verschijnt u niet in de zoekresultaten en kan geen Owner ze boeken.",
+  "Bloquer mes vacances": "Mijn vakantie blokkeren",
+  "Vacances le {0}": "Vakantie op {0}",
+  "Libérer ce jour": "Deze dag vrijgeven",
+  "Jour de vacances : vous n’apparaissez pas dans les recherches.": "Vakantiedag: u verschijnt niet in de zoekresultaten.",
+  "Jours de vacances : touchez « Bloquer mes vacances », puis le premier et le dernier jour (ou un seul jour). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Touchez un jour de vacances pour le libérer.": "Vakantiedagen: tik op „Mijn vakantie blokkeren”, daarna op de eerste en laatste dag (of één dag). Op die dagen verschijnt u niet in de zoekresultaten en kan geen Owner ze boeken. Tik op een vakantiedag om hem vrij te geven.",
 };
