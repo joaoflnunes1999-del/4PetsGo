@@ -10,6 +10,7 @@ import { isSessionResponse, withLocalExpiry } from '@/features/account/sessionCl
 import { profileFromMetadata, type SocialProfile } from '@/features/account/socialProfile';
 import { cleanEmail, cleanText } from '@/features/security/sanitize';
 import { captcha, isCaptchaError } from '@/features/security/captcha';
+import { pendingMetadata, type PendingSignup } from '@/features/account/pendingSignup';
 
 /**
  * Supabase client. Only the PUBLIC values live in the app (project URL + anon/publishable key, protected by RLS);
@@ -244,13 +245,15 @@ export async function isHandleAvailable(handle: string): Promise<boolean | undef
  * Creates the account with e-mail and password (Supabase Auth). The password goes straight to Supabase over
  * HTTPS and is never stored on the device. Without a Supabase project yet, nothing is sent (local demo).
  */
-export async function signUpWithPassword(email: string, password: string): Promise<string | undefined> {
+export async function signUpWithPassword(email: string, password: string, pending?: PendingSignup): Promise<string | undefined> {
   if (!supabase) return undefined;
   // The password is sent exactly as typed (never cleaned, never stored on the device).
   // The confirmation e-mail links back to the app; until the address is confirmed the account cannot sign in.
   // Anti-bot check (Cloudflare Turnstile, verified by Supabase Auth): the token of the widget shown on the form.
   const captchaToken = await captcha.take();
-  const { error } = await supabase.auth.signUp({ email: cleanEmail(email), password, options: { emailRedirectTo: authRedirectUrl(), captchaToken } });
+  // The form travels with the account: the first sign-in creates the profile from it, on any browser or device.
+  const data = pending ? pendingMetadata(pending) : undefined;
+  const { error } = await supabase.auth.signUp({ email: cleanEmail(email), password, options: { emailRedirectTo: authRedirectUrl(), captchaToken, ...(data ? { data } : {}) } });
   if (!error) return undefined;
   if (isRateLimited(error)) return RATE_LIMITED;
   if (isCaptchaError(error.message)) return CAPTCHA_FAILED;

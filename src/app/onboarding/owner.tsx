@@ -41,13 +41,15 @@ export default function OwnerOnboarding() {
     setError(undefined);
     // The password goes to Supabase Auth only; it is never kept on the device. With Google, it is added to the
     // existing account (the member can then also sign in with their e-mail).
-    const authError = social ? await setAccountPassword(password) : await signUpWithPassword(email, password);
+    // The form travels with the new account (confirmed and signed in on another browser or phone: same profile).
+    const owner = { firstName: firstName.trim(), cityId: place.cityId, location: place.location };
+    const authError = social ? await setAccountPassword(password) : await signUpWithPassword(email, password, { v: 1, role: 'owner', owner });
     setBusy(false);
     if (authError) {
       setError(authError);
       return;
     }
-    complete({ firstName, cityId: place.cityId, location: place.location });
+    complete(owner);
     if (isSupabaseConfigured && !social) {
       useAppStore.getState().setAuthPending({ email: email.trim().toLowerCase(), next: '/pet/new?onboarding=1' });
       router.replace('/auth/check-email');

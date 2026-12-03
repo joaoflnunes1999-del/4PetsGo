@@ -192,16 +192,9 @@ export default function SitterOnboarding() {
   };
 
   const submit = async () => {
+    if (!place) return;
     setSubmitting(true);
     setSubmitError(undefined);
-    // The password goes to Supabase Auth only (once the project exists); it is never kept on the device.
-    const authError = social ? await setAccountPassword(password) : await signUpWithPassword(email, password);
-    if (authError) {
-      setSubmitting(false);
-      setSubmitError(authError);
-      return;
-    }
-    const storedPhoto = photoUri ? await persistPhoto(photoUri, `sitter-${Date.now()}`) : undefined;
     const dailyRates: Partial<Record<SizeCategory, number>> = {};
     for (const s of sizes) {
       const c = parseMoneyInput(rates[s] ?? '');
@@ -210,7 +203,6 @@ export default function SitterOnboarding() {
     const svc: SitterService[] = services.map((type) =>
       type === 'dogWalking' ? { type, walkPrice: walkCents, walkDurationsMin: [30, 60], maxDogs: 2 } : { type, dailyRates },
     );
-    if (!place) return;
     const city = getCity(place.cityId);
     // Public position rounded to about 1 km: the exact address is never shown (founder's rule).
     const profile: Omit<SitterProfile, 'handle'> & { handle: string } = {
@@ -218,7 +210,6 @@ export default function SitterOnboarding() {
       firstName: firstName.trim(),
       handle,
       age,
-      photoUri: storedPhoto,
       avatarSeed: 1,
       cityId: city.id,
       town: place.address?.city,
@@ -241,12 +232,24 @@ export default function SitterOnboarding() {
       unavailableDates: [],
       joinedAt: new Date().toISOString().slice(0, 10),
     };
-    complete(profile, {
+    const personal = {
       lastName: lastName.trim(),
       email: email.trim().toLowerCase(),
       birthDate: birthIso!,
       phone: phoneE164!,
-    });
+    };
+    // The password goes to Supabase Auth only (once the project exists); it is never kept on the device. The form
+    // travels with the new account, so confirming and signing in on another browser or phone keeps the profile.
+    const authError = social
+      ? await setAccountPassword(password)
+      : await signUpWithPassword(email, password, { v: 1, role: 'sitter', sitter: profile, personal });
+    if (authError) {
+      setSubmitting(false);
+      setSubmitError(authError);
+      return;
+    }
+    profile.photoUri = photoUri ? await persistPhoto(photoUri, `sitter-${Date.now()}`) : undefined;
+    complete(profile, personal);
     setSubmitting(false);
     if (isSupabaseConfigured && !social) {
       // The account stays locked until the address is confirmed (founder's decision, 01/12/2026).

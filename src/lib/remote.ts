@@ -33,6 +33,7 @@ import {
 } from '@/features/sync/rows';
 
 import { cleanText } from '@/features/security/sanitize';
+import { PENDING_KEY } from '@/features/account/pendingSignup';
 import type { ExtraPrices, RequestExtra } from '@/features/extras/extras';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -43,11 +44,16 @@ import { photoBytes } from './imageBytes';
 import { supabase } from './supabase';
 
 
-export async function currentUser(): Promise<{ id: string; email?: string } | undefined> {
+export async function currentUser(): Promise<{ id: string; email?: string; metadata?: Record<string, unknown> } | undefined> {
   if (!supabase) return undefined;
   const { data } = await supabase.auth.getSession();
   const u = data.session?.user;
-  return u ? { id: u.id, email: u.email ?? undefined } : undefined;
+  return u ? { id: u.id, email: u.email ?? undefined, metadata: u.user_metadata } : undefined;
+}
+
+/** The sign-up copy kept in the account is removed once the profile is on the server. */
+export async function clearPendingSignup(): Promise<void> {
+  await supabase!.auth.updateUser({ data: { [PENDING_KEY]: null } }).catch(() => undefined);
 }
 
 export async function signOutRemote(): Promise<void> {

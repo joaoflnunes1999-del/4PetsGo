@@ -11,9 +11,10 @@ import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/featu
 import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity, tabAction } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
 import { loadedDays } from '@/features/sitters/capacity';
-import { currentUser, fetchAccount, fetchClientNotes, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
+import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { pendingFromMetadata } from '@/features/account/pendingSignup';
 
 import { STORE_KEY, useAppStore } from './useAppStore';
 
@@ -128,6 +129,7 @@ export function refreshSitters(): Promise<void> {
 async function reconcile(): Promise<void> {
   const user = await currentUser();
   if (!user) return;
+  let restored = false;
   const s = useAppStore.getState();
   if (!profileOnServer(s, user.id)) {
     // The server decides first: an account that already has a profile is loaded from there.
@@ -148,6 +150,16 @@ async function reconcile(): Promise<void> {
       // device kept (an earlier, possibly deleted account, or what an old tab wrote back) is never sent to it.
       useAppStore.getState().forgetAccount();
       useAppStore.getState().setSync({ uid: user.id, hashes: {}, remoteIds: {} });
+      // Except the sign-up form, which travels with the account itself (confirmed and signed in on another browser
+      // or device: bug of 03/12/2026). The profile is created from it on the server.
+      const pending = pendingFromMetadata(user.metadata);
+      if (pending) {
+        const st = useAppStore.getState();
+        if (pending.role === 'owner') st.completeOwnerOnboarding(pending.owner);
+        else st.completeSitterOnboarding(pending.sitter, pending.personal);
+        useAppStore.setState({ profileFor: user.id });
+        restored = true;
+      }
     }
   } else {
     const paths = s.photos.map((p) => p.remotePath).filter((p): p is string => !!p);
@@ -155,6 +167,8 @@ async function reconcile(): Promise<void> {
   }
   adoptAccountId(user.id);
   await push(user.id);
+  // The sign-up copy kept in the account is no longer needed once the profile is on the server.
+  if ((restored || pendingFromMetadata(user.metadata)) && profileOnServer(useAppStore.getState(), user.id)) void clearPendingSignup();
   await loadSitters(user.id);
   await loadRequests();
   goLive(user.id);
