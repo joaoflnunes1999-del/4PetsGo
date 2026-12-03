@@ -105,12 +105,8 @@
   if (plane && !reduce && 'requestAnimationFrame' in window) {
     var FLY = 4600, NOSE = -29.4; // the picture's nose points 29.4° above the horizon
     var BIG = 1, SMALL = 0.42, visible = false, start = null, raf = 0, path = null, done = false;
-    // Speed along the line: steady, then it speeds up from mid-course (founder's request, 03/12/2026).
-    // Position = integral of the speed, normalised; a small table keeps each frame cheap.
-    var ramp = function (a, b, x) { var k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-    var TABLE = [0], N = 200, BOOST = 1.6;
-    for (var i = 1; i <= N; i++) TABLE.push(TABLE[i - 1] + 1 + BOOST * ramp(0.42, 0.66, i / N));
-    var progress = function (t) { var f = t * N, i = Math.floor(f); return i >= N ? 1 : (TABLE[i] + (TABLE[i + 1] - TABLE[i]) * (f - i)) / TABLE[N]; };
+    // The same speed from start to finish (founder's request, 03/12/2026).
+    var progress = function (t) { return Math.min(1, Math.max(0, t)); };
     var measurePath = function () {
       var box = flight.getBoundingClientRect();
       var card = flight.parentElement.querySelector('.worry');
