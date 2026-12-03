@@ -20,10 +20,11 @@ describe('4PetsGo Pro', () => {
     expect(yearlyPerMonthCents()).toBe(658);
   });
 
-  it('takes 1 % at any level while Pro, the level rate otherwise', () => {
+  it('takes 0 % at any level while Pro (even a Master saves their 1 %), the level rate otherwise', () => {
     expect(commissionRateFor(0, undefined, NOW)).toBe(0.05);
-    expect(commissionRateFor(0, future, NOW)).toBe(0.01);
-    expect(commissionRateFor(5000, future, NOW)).toBe(0.01);
+    expect(commissionRateFor(0, future, NOW)).toBe(0);
+    expect(commissionRateFor(5000, future, NOW)).toBe(0);
+    expect(commissionRateFor(5000, undefined, NOW)).toBe(0.01);
     expect(commissionRateFor(0, past, NOW)).toBe(0.05);
   });
 

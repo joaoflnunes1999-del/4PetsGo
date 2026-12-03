@@ -803,7 +803,7 @@ try {
   });
   await step('4PetsGo Pro: plans, 2nd month offered, subscribe (demo), badge and commission', async () => {
     await id('pro-plans').getByText('Le 2e mois vous est offert après le premier paiement.').waitFor();
-    await page.getByText('Commission de 1 % à tous les niveaux').first().waitFor();
+    await page.getByText('Commission de 0 % à tous les niveaux').first().waitFor();
     await id('pro-plan-yearly').click();
     await id('pro-subscribe').getByText(/79[.,]00.*\/ an/).waitFor();
     await shot('pro-paywall');

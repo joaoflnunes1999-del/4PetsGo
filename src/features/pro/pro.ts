@@ -1,6 +1,6 @@
 /**
  * 4PetsGo Pro for Pet Sitters (founder's decision of 03/12/2026): 9,90 a month or 79 a year (same figures in
- * EUR and CHF), the second month offered after the first monthly payment, 1 % commission at any level, the full
+ * EUR and CHF), the second month offered after the first monthly payment, 0 % commission at any level (1 % until 03/12/2026: a Master had no reason left to stay Pro), the full
  * statistics with the demand in their area, a Pro badge and a limited « En avant » place at the top of the search
  * list. Levels stay the earned reputation; Paw Points are never bought. The server decides who is Pro
  * (`sitter_profiles.pro_until`, written by the Stripe webhook only); these functions only read it.
@@ -10,7 +10,7 @@ import type { SitterProfile } from '@/domain/types';
 export type ProPlan = 'monthly' | 'yearly';
 
 /** Commission of a Pro Pet Sitter (same as `pricing_config.pro_commission` on the server). */
-export const PRO_COMMISSION_RATE = 0.01;
+export const PRO_COMMISSION_RATE = 0;
 
 /** Prices in cents, the same figures in EUR and CHF. */
 export const PRO_PRICE_CENTS: Record<ProPlan, number> = { monthly: 990, yearly: 7900 };

@@ -1115,7 +1115,7 @@ export const NL: Dictionary = {
   "Taux et temps de réponse": "Reactiepercentage en -tijd",
   "Voir mes statistiques": "Mijn statistieken bekijken",
   "Vos 7 derniers jours": "Uw afgelopen 7 dagen",
-  "Votre commission de 1 % s’applique aux missions confirmées à partir de maintenant.": "Uw commissie van 1 % geldt voor opdrachten die vanaf nu worden bevestigd.",
+  "Votre commission de 0 % s’applique aux missions confirmées à partir de maintenant.": "Uw commissie van 0 % geldt voor opdrachten die vanaf nu worden bevestigd.",
   "Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais. Pro vous donne les outils et la commission la plus basse.": "Uw niveau blijft de reputatie die u met uw opdrachten verdient: Paw Points zijn nooit te koop. Pro geeft u de hulpmiddelen en de laagste commissie.",
   "Votre niveau vous donne déjà la commission la plus basse : elle reste la même.": "Uw niveau geeft u al de laagste commissie: die blijft gelijk.",
   "Votre prix face à votre zone": "Uw prijs vergeleken met uw buurt",

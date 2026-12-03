@@ -11,7 +11,7 @@ import { SITTER_COMMISSION_RATE } from './config';
  */
 export function commissionRateFor(pawPoints: number, proUntil?: string | null, now = Date.now()): number {
   const byLevel = SITTER_COMMISSION_RATE[levelFor(pawPoints).id];
-  // 4PetsGo Pro: 1 % at any level (server: private.sitter_commission_for).
+  // 4PetsGo Pro: 0 % at any level (server: private.sitter_commission_for).
   return isProActive(proUntil, now) ? Math.min(byLevel, PRO_COMMISSION_RATE) : byLevel;
 }
 

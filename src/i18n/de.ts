@@ -1115,7 +1115,7 @@ export const DE: Dictionary = {
   "Taux et temps de réponse": "Antwortquote und -zeit",
   "Voir mes statistiques": "Meine Statistiken ansehen",
   "Vos 7 derniers jours": "Ihre letzten 7 Tage",
-  "Votre commission de 1 % s’applique aux missions confirmées à partir de maintenant.": "Ihre Provision von 1 % gilt für ab jetzt bestätigte Aufträge.",
+  "Votre commission de 0 % s’applique aux missions confirmées à partir de maintenant.": "Ihre Provision von 0 % gilt für ab jetzt bestätigte Aufträge.",
   "Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais. Pro vous donne les outils et la commission la plus basse.": "Ihre Stufe bleibt der Ruf, den Sie sich mit Ihren Aufträgen verdienen: Paw Points kann man nie kaufen. Pro gibt Ihnen die Werkzeuge und die niedrigste Provision.",
   "Votre niveau vous donne déjà la commission la plus basse : elle reste la même.": "Ihre Stufe gibt Ihnen bereits die niedrigste Provision: Sie bleibt gleich.",
   "Votre prix face à votre zone": "Ihr Preis im Vergleich zu Ihrer Gegend",

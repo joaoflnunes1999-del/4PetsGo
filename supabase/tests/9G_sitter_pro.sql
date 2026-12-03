@@ -1,4 +1,4 @@
--- 4PetsGo Pro: the server alone writes subscriptions and pro_until; Pro gives 1 % commission and the full statistics.
+-- 4PetsGo Pro: the server alone writes subscriptions and pro_until; Pro gives 0 % commission and the full statistics.
 create or replace function pg_temp.act(p_uid text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
@@ -28,7 +28,7 @@ begin
   perform public.pro_sync_subscription(v_c1, 'stripe', 'monthly', 'EUR', 'active', now() + interval '30 days', false, 'sub_test_1');
   assert private.is_pro(v_c1), 'active subscription makes Pro';
   assert (select pro_until from public.sitter_profiles where id = v_c1) > now() + interval '29 days';
-  assert private.sitter_commission_for(v_c1, v_cfg) = 0.01, 'Pro pays 1 %';
+  assert private.sitter_commission_for(v_c1, v_cfg) = 0, 'Pro pays 0 %';
   assert private.sitter_commission_for(v_c2, v_cfg) = (v_cfg.sitter_commission ->> private.sitter_level(
     (select paw_points from public.sitter_profiles where id = v_c2)))::numeric, 'free: the level''s rate';
 
@@ -54,7 +54,7 @@ begin
   -- Cancelled: no longer Pro.
   perform public.pro_sync_subscription(v_c1, 'stripe', 'monthly', 'EUR', 'canceled', now() + interval '10 days', false);
   assert not private.is_pro(v_c1) and (select pro_until from public.sitter_profiles where id = v_c1) is null;
-  raise notice 'sitter pro: server-only subscriptions, 1 %% commission, full stats for Pro, 7-day totals for free, second month once';
+  raise notice 'sitter pro: server-only subscriptions, 0 %% commission, full stats for Pro, 7-day totals for free, second month once';
 end $$;
 do $$
 begin

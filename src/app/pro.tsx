@@ -127,7 +127,7 @@ export default function ProScreen() {
         <Card tone="muted" style={styles.card} testID="pro-welcome">
           <Text variant="title">{pro ? 'Bienvenue dans 4PetsGo Pro' : 'Paiement reçu, activation en cours…'}</Text>
           <Text variant="callout" color="textMuted">
-            Votre commission de 1 % s’applique aux missions confirmées à partir de maintenant.
+            Votre commission de 0 % s’applique aux missions confirmées à partir de maintenant.
           </Text>
         </Card>
       ) : back === 'cancel' ? (
