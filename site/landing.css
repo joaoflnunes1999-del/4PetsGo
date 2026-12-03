@@ -76,7 +76,29 @@ html, body { overflow-x: clip; }
 .nav-links a { text-decoration: none; font-weight: 600; font-size: 15px; color: var(--ink); opacity: 0.82; }
 .nav-links a:hover { opacity: 1; }
 .nav-right { display: flex; align-items: center; gap: 10px; }
-.nav .btn { min-height: 44px; padding: 0 18px; font-size: 15px; border-radius: 999px; }
+.nav .btn { min-height: 44px; padding: 0 18px; font-size: 15px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+/* Compact island while scrolling down (founder's request, 03/12/2026): narrower and lower, the links and the
+   name fold away, then everything opens again on the way up. One long ease-out, like iOS, for every property. */
+.nav { --island-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+.nav .container { transition: max-width 0.7s var(--island-ease), height 0.55s var(--island-ease), padding 0.55s var(--island-ease), transform 0.55s var(--island-ease), background 0.35s, box-shadow 0.45s; }
+.nav-links { max-width: 640px; overflow: hidden; white-space: nowrap; transition: max-width 0.6s var(--island-ease), opacity 0.3s ease, transform 0.5s var(--island-ease); }
+.brand span { display: inline-block; max-width: 120px; overflow: hidden; white-space: nowrap; transition: max-width 0.55s var(--island-ease), opacity 0.3s ease; }
+.brand img { transition: width 0.55s var(--island-ease), height 0.55s var(--island-ease); }
+.nav .btn, .lang-menu summary { transition: min-height 0.55s var(--island-ease), height 0.55s var(--island-ease), padding 0.55s var(--island-ease), font-size 0.55s var(--island-ease), box-shadow 0.25s, background 0.2s; }
+.lang-code { display: inline-block; max-width: 24px; overflow: hidden; transition: max-width 0.5s var(--island-ease), opacity 0.25s ease; }
+.nav.compact .container { max-width: var(--island-compact, 452px); gap: 6px; height: 54px; padding: 0 7px 0 9px; transform: translateY(-4px); background: rgba(255, 255, 255, 0.9); box-shadow: 0 14px 36px rgba(18, 48, 31, 0.18), 0 0 0 1px rgba(36, 87, 58, 0.08); }
+.nav.compact .nav-links { max-width: 0; opacity: 0; transform: scale(0.96); pointer-events: none; margin: 0 auto; }
+.nav.compact .nav-right { gap: 6px; }
+/* Measuring the small width: no animation for that instant. */
+.nav.measuring *, .nav.measuring .container { transition: none !important; }
+.nav.compact .brand span { max-width: 0; opacity: 0; }
+.nav.compact .brand img { width: 34px; height: 34px; }
+.nav.compact .btn { min-height: 40px; padding: 0 15px; font-size: 14px; }
+.nav.compact .lang-menu summary { height: 40px; }
+.nav.compact .lang-code { max-width: 0; opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .nav .container, .nav-links, .brand span, .brand img, .nav .btn, .lang-menu summary, .lang-code { transition: none; }
+}
 /* Language: a globe button with a small menu (founder's request, 02/12/2026), instead of the FR / PT switch. */
 .lang-menu { position: relative; }
 .lang-menu summary { list-style: none; display: inline-flex; align-items: center; gap: 6px; height: 42px; padding: 0 12px; border-radius: 999px; cursor: pointer; color: var(--forest-deep); background: transparent; font-weight: 700; font-size: 13px; user-select: none; transition: background 0.2s; }
@@ -102,6 +124,11 @@ html, body { overflow-x: clip; }
   .lang-menu summary:hover, .lang-menu[open] summary { background: rgba(36, 87, 58, 0.08); }
   .lang-code { display: none; }
   .nav-mobile { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border-radius: 999px; color: #fff; background: linear-gradient(135deg, var(--forest), var(--forest-deep)); box-shadow: 0 6px 14px rgba(36, 87, 58, 0.28); font-size: 14px; }
+}
+@media (max-width: 900px) {
+  .nav.compact .container { height: 48px; }
+  .nav.compact .nav-mobile { height: 36px; padding: 0 12px; }
+  .nav-mobile { transition: height 0.55s var(--island-ease), padding 0.55s var(--island-ease); }
 }
 @media (max-width: 360px) { .brand span, .nav-mobile svg { display: none; } }
 

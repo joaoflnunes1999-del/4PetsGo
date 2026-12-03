@@ -1,10 +1,58 @@
 // 4PetsGo website: sticky header, scenes that play when they come into view (like the app's showcase pages).
 (function () {
   var nav = document.querySelector('.nav');
-  function onScroll() {
-    if (nav) nav.classList.toggle('scrolled', window.scrollY > 12);
+  // The island gets small while the visitor scrolls down into the content, and opens again as soon as they scroll
+  // up (founder's request, 03/12/2026). A few pixels of jitter never toggle it; at the top it is always full.
+  var lastY = window.scrollY;
+  var compact = false;
+  var ticking = false;
+  // Width of the small island: exactly the logo, the globe and the buttons in this language, measured once their
+  // small size is known (they keep their size class, so the full-size width is measured and scaled down a little).
+  function measureCompact() {
+    if (!nav) return;
+    var right = nav.querySelector('.nav-right');
+    var logo = nav.querySelector('.brand img');
+    if (!right || !logo) return;
+    var wasCompact = nav.classList.contains('compact');
+    nav.classList.add('compact', 'measuring');
+    var width = right.scrollWidth + 34 + 6 + 16 + 4;
+    if (!wasCompact) nav.classList.remove('compact');
+    nav.classList.remove('measuring');
+    nav.style.setProperty('--island-compact', Math.ceil(width) + 'px');
   }
-  onScroll();
+  measureCompact();
+  window.addEventListener('resize', measureCompact);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(measureCompact);
+  function setCompact(on) {
+    if (on === compact || !nav) return;
+    compact = on;
+    nav.classList.toggle('compact', on);
+    if (on) {
+      var menu = nav.querySelector('.lang-menu[open]');
+      if (menu) menu.removeAttribute('open');
+    }
+  }
+  function update() {
+    ticking = false;
+    var y = window.scrollY;
+    if (nav) nav.classList.toggle('scrolled', y > 12);
+    if (y < 120) {
+      setCompact(false);
+      lastY = y;
+      return;
+    }
+    var delta = y - lastY;
+    if (Math.abs(delta) < 8) return;
+    setCompact(delta > 0);
+    lastY = y;
+  }
+  function onScroll() {
+    if (!ticking) {
+      ticking = true;
+      window.requestAnimationFrame(update);
+    }
+  }
+  update();
   window.addEventListener('scroll', onScroll, { passive: true });
 
   var targets = document.querySelectorAll('.reveal, [data-scene]');
