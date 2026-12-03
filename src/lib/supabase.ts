@@ -138,6 +138,12 @@ export async function setAccountPassword(password: string): Promise<string | und
     : 'Le mot de passe n’a pas pu être enregistré. Réessayez dans un instant.';
 }
 
+/** A signed-in account (Google, Apple) keeps a copy of its sign-up form until the profile is on the server. */
+export async function savePendingSignup(pending: PendingSignup): Promise<void> {
+  const data = pendingMetadata(pending);
+  if (supabase && data) await supabase.auth.updateUser({ data }).catch(() => undefined);
+}
+
 /** Turns the one-time code of a callback link into a session. */
 export async function exchangeAuthCode(code: string): Promise<string | undefined> {
   if (!supabase) return AUTH_NOT_CONFIGURED;

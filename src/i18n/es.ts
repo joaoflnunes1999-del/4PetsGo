@@ -1285,4 +1285,5 @@ export const ES: Dictionary = {
   "Prix pour le séjour": "Precio para la estancia",
   "Chaque extra a un prix d’au moins 1 par unité.": "Cada extra tiene un precio de al menos 1 por unidad.",
   "Extra invalide.": "Extra no válido.",
+  "Votre profil n’a pas pu être enregistré sur votre compte. Vérifiez votre connexion et réessayez.": "No se pudo guardar tu perfil en tu cuenta. Comprueba tu conexión e inténtalo de nuevo.",
 };

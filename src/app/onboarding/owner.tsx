@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { saveSignupNow } from '@/store/accountSync';
 import { useState } from 'react';
 
 import { passwordFieldsError } from '@/components/auth/useSignIn';
@@ -43,13 +44,21 @@ export default function OwnerOnboarding() {
     // existing account (the member can then also sign in with their e-mail).
     // The form travels with the new account (confirmed and signed in on another browser or phone: same profile).
     const owner = { firstName: firstName.trim(), cityId: place.cityId, location: place.location };
-    const authError = social ? await setAccountPassword(password) : await signUpWithPassword(email, password, { v: 1, role: 'owner', owner });
-    setBusy(false);
+    const pending = { v: 1 as const, role: 'owner' as const, owner };
+    const authError = social ? await setAccountPassword(password) : await signUpWithPassword(email, password, pending);
     if (authError) {
+      setBusy(false);
       setError(authError);
       return;
     }
     complete(owner);
+    // Signed in with Google or Apple: the profile reaches the server before moving on (any browser finds it).
+    if (social && !(await saveSignupNow(pending))) {
+      setBusy(false);
+      setError('Votre profil n’a pas pu être enregistré sur votre compte. Vérifiez votre connexion et réessayez.');
+      return;
+    }
+    setBusy(false);
     if (isSupabaseConfigured && !social) {
       useAppStore.getState().setAuthPending({ email: email.trim().toLowerCase(), next: '/pet/new?onboarding=1' });
       router.replace('/auth/check-email');

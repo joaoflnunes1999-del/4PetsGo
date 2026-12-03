@@ -1285,4 +1285,5 @@ export const NL: Dictionary = {
   "Prix pour le séjour": "Prijs voor het verblijf",
   "Chaque extra a un prix d’au moins 1 par unité.": "Elke extra kost minstens 1 per eenheid.",
   "Extra invalide.": "Ongeldige extra.",
+  "Votre profil n’a pas pu être enregistré sur votre compte. Vérifiez votre connexion et réessayez.": "Uw profiel kon niet in uw account worden opgeslagen. Controleer uw verbinding en probeer het opnieuw.",
 };

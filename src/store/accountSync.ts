@@ -13,8 +13,8 @@ import { planSync, settledHashes } from '@/features/sync/plan';
 import { loadedDays } from '@/features/sitters/capacity';
 import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
-import { isSupabaseConfigured, supabase } from '@/lib/supabase';
-import { pendingFromMetadata } from '@/features/account/pendingSignup';
+import { isSupabaseConfigured, savePendingSignup, supabase } from '@/lib/supabase';
+import { pendingFromMetadata, type PendingSignup } from '@/features/account/pendingSignup';
 
 import { STORE_KEY, useAppStore } from './useAppStore';
 
@@ -226,6 +226,27 @@ export function pushNow(): Promise<void> {
   const uid = useAppStore.getState().sync?.uid;
   if (!isSupabaseConfigured || !uid) return Promise.resolve();
   return enqueue(() => push(uid));
+}
+
+/**
+ * Signed-in sign-up (Google, Apple): the profile must be on the server before the member moves on (founder's
+ * request, 03/12/2026: the account must exist everywhere, not only at Google). The form is also kept in the account
+ * (`pending_signup`), so another browser recreates it if this one is closed too soon. True once the server has it.
+ */
+export async function saveSignupNow(pending: PendingSignup): Promise<boolean> {
+  if (!isSupabaseConfigured) return true;
+  const user = await currentUser();
+  if (!user) return false;
+  await savePendingSignup(pending);
+  try {
+    if (useAppStore.getState().sync?.uid === user.id) await enqueue(() => push(user.id));
+    else await syncAccount(15_000);
+  } catch {
+    // Checked just below: the member is told and can try again; the copy in the account remains.
+  }
+  const ok = profileOnServer(useAppStore.getState(), user.id);
+  if (ok) void clearPendingSignup();
+  return ok;
 }
 
 let liveFor: string | undefined;
