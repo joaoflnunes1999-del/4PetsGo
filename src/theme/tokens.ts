@@ -30,6 +30,7 @@ export const palette = {
   white: '#FFFFFF',
   green: {
     50: '#EAF4E6', // soft brand surfaces
+    75: '#DFECD7', // a touch darker than the app ground: what 4PetsGo Pro unlocks
     100: '#D5EBCF',
     200: '#BFE0B7', // mint, top of the logo tile
     400: '#8DBF87', // leaf, bottom of the logo tile
@@ -101,6 +102,8 @@ export const colors = {
   brandText: palette.green[700],
   brandTint: palette.green[50],
   brandSurface: palette.green[50],
+  /** What 4PetsGo Pro unlocks: painted a little darker green than the ground (founder's request, 03/12/2026). */
+  proSurface: palette.green[75],
   cream: palette.cream,
   /** Soft cream text on the forest Pro card. */
   creamSoft: 'rgba(254, 247, 234, 0.82)',
