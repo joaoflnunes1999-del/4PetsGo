@@ -6,6 +6,7 @@
  *   node scripts/build-site.mjs [zip-path]
  */
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,6 +42,13 @@ function render(dict, name) {
   return html;
 }
 
+// Browsers keep landing.css and landing.js for an hour: each build names them with a fingerprint of their content
+// (/landing.css?v=…), so a new page never runs with the old style (founder's report, 03/12/2026: the new header
+// did not appear).
+const fingerprint = (file) => createHash('sha256').update(readFileSync(resolve(root, 'site', file))).digest('hex').slice(0, 10);
+const VERSIONED = ['landing.css', 'landing.js'].map((file) => ({ file, v: fingerprint(file) }));
+const withVersions = (html) => VERSIONED.reduce((h, { file, v }) => h.replaceAll(`"/${file}"`, `"/${file}?v=${v}"`), html);
+
 const hreflangs = [
   ...LANGS.map((l) => `<link rel="alternate" hreflang="${l.id}" href="https://4petsgo.com${l.path}">`),
   '<link rel="alternate" hreflang="x-default" href="https://4petsgo.com/">',
@@ -58,7 +66,7 @@ for (const l of LANGS) {
     /https:\/\/4petsgo\.app\/[^"]*/g,
     (url) => `${url}${url.includes('?') ? '&' : '?'}lang=${l.id}`,
   );
-  writeFileSync(resolve(dir, 'index.html'), html);
+  writeFileSync(resolve(dir, 'index.html'), withVersions(html));
 }
 console.log(`site home page written in ${LANGS.map((l) => l.id).join(', ')}`);
 
