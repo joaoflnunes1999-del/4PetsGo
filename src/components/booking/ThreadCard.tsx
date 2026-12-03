@@ -75,6 +75,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
           </Text>
         </View>
       ) : null}
+      {/* UX laws 7 and 8: Accept is the one strong action, full width (the biggest target); the others are quieter. */}
       <Button
         label={`Accepter ${formatMoney(isDemo ? offer!.priceCents : shown(offer!.priceCents), cur)}`}
         icon="check"

@@ -89,7 +89,7 @@ export function Button({
 const styles = StyleSheet.create({
   base: { borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   md: { minHeight: 52, paddingHorizontal: spacing.xl },
-  sm: { minHeight: 40, paddingHorizontal: spacing.lg, borderRadius: radius.pill },
+  sm: { minHeight: 44, paddingHorizontal: spacing.lg, borderRadius: radius.pill },
   full: { alignSelf: 'stretch' },
   auto: { alignSelf: 'flex-start' },
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

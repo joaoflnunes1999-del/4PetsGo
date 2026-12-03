@@ -70,6 +70,7 @@ export default function SearchTab() {
   const [selectedId, setSelectedId] = useState<string>();
   const [locationOpen, setLocationOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [moreFilters, setMoreFilters] = useState(false);
   const [gpsBusy, setGpsBusy] = useState(false);
   const [gpsError, setGpsError] = useState<string>();
   // Bumped whenever the owner sets a position, so the map recentres even on the same address.
@@ -180,6 +181,9 @@ export default function SearchTab() {
     </>
   );
 
+  const moreCount = [filters.maxAvgCents, filters.verifiedOnly, filters.garden, filters.noResidentPets, filters.favoritesOnly].filter(Boolean).length;
+  const showMore = moreFilters || moreCount > 0;
+
   const sheets = (
     <>
       <LocationSheet
@@ -227,60 +231,81 @@ export default function SearchTab() {
             ))}
           </View>
         </View>
-        <View style={styles.block}>
-          <Text variant="label" color="textMuted">
-            Prix moyen maximal
+        {/* UX law 8 (Hick): the two filters used most stay in view, the rest behind « Plus de filtres ». */}
+        <Tappable
+          onPress={() => setMoreFilters((v) => !v)}
+          style={styles.moreToggle}
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showMore }}
+          testID="filters-more">
+          <Text variant="label" color="primary">
+            {showMore ? 'Moins de filtres' : 'Plus de filtres'}
           </Text>
-          <View style={styles.chips}>
-            {PRICE_CHOICES.map((p) => (
-              <Chip
-                key={p}
-                label={`≤ ${p} ${currencySign}`}
-                selected={filters.maxAvgCents === p * 100}
-                onPress={() => setFilters({ maxAvgCents: filters.maxAvgCents === p * 100 ? undefined : p * 100 })}
-                testID={`filter-price-${p}`}
-              />
-            ))}
-          </View>
-        </View>
-        <View style={styles.block}>
-          <Text variant="label" color="textMuted">
-            Pet Sitter
-          </Text>
-          <View style={styles.chips}>
-            <Chip
-              label="Identité vérifiée"
-              icon="check"
-              selected={!!filters.verifiedOnly}
-              onPress={() => setFilters({ verifiedOnly: !filters.verifiedOnly })}
-              testID="filter-verified"
-            />
-            {service === 'boarding' ? (
-              <>
+          {moreCount && !showMore ? (
+            <Text variant="label" color="primary" raw>
+              · {moreCount}
+            </Text>
+          ) : null}
+          <Icon name={showMore ? 'chevron-up' : 'chevron-down'} size={16} color="primary" />
+        </Tappable>
+        {showMore ? (
+          <>
+            <View style={styles.block}>
+              <Text variant="label" color="textMuted">
+                Prix moyen maximal
+              </Text>
+              <View style={styles.chips}>
+                {PRICE_CHOICES.map((p) => (
+                  <Chip
+                    key={p}
+                    label={`≤ ${p} ${currencySign}`}
+                    selected={filters.maxAvgCents === p * 100}
+                    onPress={() => setFilters({ maxAvgCents: filters.maxAvgCents === p * 100 ? undefined : p * 100 })}
+                    testID={`filter-price-${p}`}
+                  />
+                ))}
+              </View>
+            </View>
+            <View style={styles.block}>
+              <Text variant="label" color="textMuted">
+                Pet Sitter
+              </Text>
+              <View style={styles.chips}>
                 <Chip
-                  label="Avec jardin"
-                  icon="mci:tree"
-                  selected={!!filters.garden}
-                  onPress={() => setFilters({ garden: !filters.garden })}
-                  testID="filter-garden"
+                  label="Identité vérifiée"
+                  icon="check"
+                  selected={!!filters.verifiedOnly}
+                  onPress={() => setFilters({ verifiedOnly: !filters.verifiedOnly })}
+                  testID="filter-verified"
                 />
+                {service === 'boarding' ? (
+                  <>
+                    <Chip
+                      label="Avec jardin"
+                      icon="mci:tree"
+                      selected={!!filters.garden}
+                      onPress={() => setFilters({ garden: !filters.garden })}
+                      testID="filter-garden"
+                    />
+                    <Chip
+                      label="Sans animaux au foyer"
+                      selected={!!filters.noResidentPets}
+                      onPress={() => setFilters({ noResidentPets: !filters.noResidentPets })}
+                      testID="filter-nopets"
+                    />
+                  </>
+                ) : null}
                 <Chip
-                  label="Sans animaux au foyer"
-                  selected={!!filters.noResidentPets}
-                  onPress={() => setFilters({ noResidentPets: !filters.noResidentPets })}
-                  testID="filter-nopets"
+                  label="Mes favoris"
+                  icon="heart"
+                  selected={!!filters.favoritesOnly}
+                  onPress={() => setFilters({ favoritesOnly: !filters.favoritesOnly })}
+                  testID="filter-favorites"
                 />
-              </>
-            ) : null}
-            <Chip
-              label="Mes favoris"
-              icon="heart"
-              selected={!!filters.favoritesOnly}
-              onPress={() => setFilters({ favoritesOnly: !filters.favoritesOnly })}
-              testID="filter-favorites"
-            />
-          </View>
-        </View>
+              </View>
+            </View>
+          </>
+        ) : null}
         {filterCount ? (
           <Button
             label="Réinitialiser les filtres"
@@ -549,6 +574,7 @@ const PANEL_WIDTH = 400;
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   block: { gap: spacing.sm },
+  moreToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start', minHeight: 44 },
   serviceRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   resultsTitle: { marginTop: spacing.md },

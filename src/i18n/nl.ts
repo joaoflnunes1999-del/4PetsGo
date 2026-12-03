@@ -1003,4 +1003,6 @@ export const NL: Dictionary = {
   "Monnaie": "Valuta",
   "Fixe les prix minimums. Changer de monnaie efface votre position de recherche.": "Bepaalt de minimumprijzen. Een andere valuta wist uw zoeklocatie.",
   "{0}, selon l’adresse de votre profil.": "{0}, op basis van het adres in uw profiel.",
+  "Plus de filtres": "Meer filters",
+  "Moins de filtres": "Minder filters",
 };

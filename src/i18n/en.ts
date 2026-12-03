@@ -1003,4 +1003,6 @@ export const EN: Dictionary = {
   "Monnaie": "Currency",
   "Fixe les prix minimums. Changer de monnaie efface votre position de recherche.": "Sets the minimum prices. Changing currency clears your search location.",
   "{0}, selon l’adresse de votre profil.": "{0}, based on your profile address.",
+  "Plus de filtres": "More filters",
+  "Moins de filtres": "Fewer filters",
 };

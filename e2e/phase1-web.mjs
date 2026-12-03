@@ -260,6 +260,9 @@ try {
     if (await id('map-gate').count()) throw new Error('the sign-up address must unlock the map');
     // Filters: badge with the number of active filters, then reset.
     await id('search-filters').click();
+    // Hick: the less used filters wait behind « Plus de filtres ».
+    if (await id('filter-verified').count()) throw new Error('secondary filters must start folded');
+    await id('filters-more').click();
     await id('filter-verified').click();
     await id('filter-km-5').click();
     await shot('map-filters');
