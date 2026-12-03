@@ -3,7 +3,10 @@ import { router } from 'expo-router';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { signOutRemote } from '@/lib/remote';
+import { useSignedInProfile } from '@/lib/supabase';
 import { usePrefetchRoutes } from '@/lib/usePrefetchRoutes';
+import { useAppStore } from '@/store/useAppStore';
 import { Icon, Tappable, Text } from '@/components/ui';
 import { colors, radius, shadow, spacing } from '@/theme';
 
@@ -40,6 +43,17 @@ function RoleCard({ photos, badge, title, body, onPress, testID, compact }: { ph
 /** "Créer un compte": choose how you will use 4PetsGo, in the design of the entry screen (01/12/2026). */
 export default function RoleScreen() {
   usePrefetchRoutes(['owner', 'sitter']);
+  // Signed in with Google (or Apple) but no 4PetsGo profile yet: this page was opened in place of the entry screen,
+  // and the entry screen sends such a session straight back here. « Retour » therefore cancels this sign-up: the
+  // session ends on this device and the entry screen offers every way in again (founder's report, 03/12/2026).
+  const social = useSignedInProfile();
+  const cancelSignUp = social
+    ? async () => {
+        await signOutRemote().catch(() => undefined);
+        useAppStore.getState().forgetAccount();
+        router.replace('/welcome');
+      }
+    : undefined;
   // Both choices must be visible without scrolling (founder's requests of 02/12/2026): no pet bubbles on this page,
   // and on very short screens (phone browser with its toolbars) the cards get tighter.
   const { height } = useWindowDimensions();
@@ -47,6 +61,7 @@ export default function RoleScreen() {
   return (
     <OnboardingShell
       riseIn
+      onBack={cancelSignUp}
       step={1}
       steps={3}
       title="Comment allez-vous utiliser 4PetsGo ?"
