@@ -217,14 +217,20 @@ export function pushNow(): Promise<void> {
 let liveFor: string | undefined;
 let stopLive: (() => void) | undefined;
 let refreshTimer: ReturnType<typeof setTimeout> | undefined;
+// Realtime changes come in bursts (an offer writes a thread and an offer): one read for the burst.
 const soon = () => {
   if (refreshTimer) clearTimeout(refreshTimer);
-  refreshTimer = setTimeout(() => void refreshRequests(), 400);
+  refreshTimer = setTimeout(() => void refreshRequests(), 1500);
 };
 
+/** Fallback reads when a live change was missed (cost audit, 03/12/2026: was every minute, everything, even hidden). */
+export const POLL = { requestsMs: 5 * 60_000, sittersMs: 10 * 60_000, focusMinGapMs: 2 * 60_000 };
+const pageHidden = () => Platform.OS === 'web' && typeof document !== 'undefined' && document.visibilityState === 'hidden';
+
 /**
- * Keeps requests and offers in step with the other party: Realtime changes (RLS-filtered), a refresh every minute
- * and when the app comes back to the foreground or the browser tab regains focus.
+ * Keeps requests and offers in step with the other party: Realtime changes (RLS-filtered), a fallback read every
+ * 5 minutes (sitters' agendas every 10) while the page is visible, and when the app comes back to the foreground or
+ * the browser tab regains focus (at most once every 2 minutes). The server re-checks agendas and rules anyway.
  */
 function goLive(uid: string) {
   if (liveFor === uid) return;
@@ -238,13 +244,15 @@ function goLive(uid: string) {
     unwatchMissions();
     unwatchLikes();
   };
-  // Sitters' agendas too (holidays, mission days): search and booking calendars never work on an old copy.
+  let lastAll = Date.now();
   const all = () => {
+    lastAll = Date.now();
     soon();
     void refreshSitters();
   };
-  const every = setInterval(all, 60_000);
-  const onFocus = () => all();
+  const everyRequests = setInterval(() => !pageHidden() && soon(), POLL.requestsMs);
+  const everySitters = setInterval(() => !pageHidden() && void refreshSitters(), POLL.sittersMs);
+  const onFocus = () => Date.now() - lastAll >= POLL.focusMinGapMs && all();
   let unfocus: () => void;
   if (Platform.OS === 'web' && typeof window !== 'undefined') {
     window.addEventListener('focus', onFocus);
@@ -255,7 +263,8 @@ function goLive(uid: string) {
   }
   stopLive = () => {
     unwatch();
-    clearInterval(every);
+    clearInterval(everyRequests);
+    clearInterval(everySitters);
     unfocus();
     liveFor = undefined;
   };

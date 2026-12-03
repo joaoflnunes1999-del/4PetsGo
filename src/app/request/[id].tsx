@@ -50,11 +50,22 @@ export default function RequestDetail() {
   }, [isRemote, role]);
 
   // Back from Stripe Checkout: the webhook confirms within seconds; read the requests again until the chat opens.
+  // At most 8 reads (about 3 minutes), each wait longer than the last (3, 6, 12… 45 s) with a little jitter;
+  // the live updates and the 5-minute refresh take over after that.
   useEffect(() => {
     if (!paying) return;
-    void refreshRequests();
-    const t = setInterval(() => void refreshRequests(), 3000);
-    return () => clearInterval(t);
+    let alive = true;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    const read = (n: number) => {
+      void refreshRequests();
+      if (n >= 8) return;
+      t = setTimeout(() => alive && read(n + 1), Math.min(45_000, 3000 * 2 ** n) * (0.8 + Math.random() * 0.4));
+    };
+    read(0);
+    return () => {
+      alive = false;
+      if (t) clearTimeout(t);
+    };
   }, [paying]);
 
   useEffect(() => {

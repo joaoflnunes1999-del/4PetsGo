@@ -35,9 +35,13 @@ import {
 import { cleanText } from '@/features/security/sanitize';
 import type { ExtraPrices, RequestExtra } from '@/features/extras/extras';
 
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+import { SIGNED_URL_SECONDS, splitCached, withSigned, type SignedCache } from '@/features/media/signedUrlCache';
+
+import { photoBytes } from './imageBytes';
 import { supabase } from './supabase';
 
-const SIGNED_URL_SECONDS = 60 * 60 * 24 * 7;
 
 export async function currentUser(): Promise<{ id: string; email?: string } | undefined> {
   if (!supabase) return undefined;
@@ -102,7 +106,8 @@ export async function runOp(op: SyncOp): Promise<{ handle?: string } | void> {
       const user = await currentUser();
       if (!user) return;
       const path = avatarPath(user.id);
-      fail((await db.storage.from('avatars').upload(path, await bytesOf(op.uri), { upsert: true, contentType: 'image/jpeg' })).error, 'avatar');
+      fail((await db.storage.from('avatars').upload(path, await photoBytes(op.uri), { upsert: true, contentType: 'image/jpeg' })).error, 'avatar');
+      forgetSigned('avatars', path);
       fail((await db.from('profiles').update({ avatar_path: path }).eq('id', user.id)).error, 'avatar');
       return;
     }
@@ -114,7 +119,7 @@ export async function runOp(op: SyncOp): Promise<{ handle?: string } | void> {
       return;
     case 'photo': {
       if (op.upload) {
-        const up = await db.storage.from('pet-photos').upload(op.row.storage_path, await bytesOf(op.uri), { upsert: true, contentType: 'image/jpeg' });
+        const up = await db.storage.from('pet-photos').upload(op.row.storage_path, await photoBytes(op.uri), { upsert: true, contentType: 'image/jpeg' });
         fail(up.error, 'photo');
       }
       fail((await db.from('pet_photos').upsert(op.row)).error, 'photo');
@@ -130,14 +135,37 @@ export async function runOp(op: SyncOp): Promise<{ handle?: string } | void> {
   }
 }
 
+// Signed URLs are kept and reused until close to expiry (cost audit): the same photo keeps the same URL, so it is
+// downloaded once and then served from the cache, instead of again after every refresh.
+const SIGNED_CACHE_KEY = '4petsgo-signed-urls-v1';
+let signedCache: SignedCache | undefined;
+async function loadSignedCache(): Promise<SignedCache> {
+  if (signedCache) return signedCache;
+  try {
+    signedCache = JSON.parse((await AsyncStorage.getItem(SIGNED_CACHE_KEY)) ?? '{}') as SignedCache;
+  } catch {
+    signedCache = {};
+  }
+  return signedCache;
+}
+/** A file this member just replaced (same path) gets a fresh URL next time. */
+function forgetSigned(bucket: string, path: string) {
+  if (signedCache) delete signedCache[`${bucket}/${path}`];
+}
+
 async function signedUrls(bucket: string, paths: string[]): Promise<Record<string, string>> {
   if (!paths.length) return {};
-  const { data } = await supabase!.storage.from(bucket).createSignedUrls(paths, SIGNED_URL_SECONDS);
-  const out: Record<string, string> = {};
+  const now = Date.now();
+  const { hits, missing } = splitCached(await loadSignedCache(), bucket, paths, now);
+  if (!missing.length) return hits;
+  const { data } = await supabase!.storage.from(bucket).createSignedUrls(missing, SIGNED_URL_SECONDS);
+  const fresh: Record<string, string> = {};
   (data ?? []).forEach((d) => {
-    if (d.path && d.signedUrl) out[d.path] = d.signedUrl;
+    if (d.path && d.signedUrl) fresh[d.path] = d.signedUrl;
   });
-  return out;
+  signedCache = withSigned(signedCache ?? {}, bucket, fresh, now);
+  void AsyncStorage.setItem(SIGNED_CACHE_KEY, JSON.stringify(signedCache)).catch(() => undefined);
+  return { ...hits, ...fresh };
 }
 
 export type RemoteAccount = {
@@ -196,7 +224,8 @@ export async function fetchSitters(): Promise<RemoteSitter[]> {
   if (!rows.length) return [];
   const ids = rows.map((s) => s.id);
   const [profiles, services] = await Promise.all([
-    db.from('profiles').select('*').in('id', ids),
+    // Only what a sitter card needs (no other member data is downloaded).
+    db.from('profiles').select('id,role,first_name,handle,city_id,country,avatar_path,created_at').in('id', ids).is('deleted_at', null),
     db.from('sitter_services').select('*').in('sitter_id', ids),
   ]);
   const byId = new Map(((profiles.data ?? []) as ProfileRow[]).map((p) => [p.id, p]));
@@ -476,8 +505,10 @@ export async function uploadMissionFile(missionId: string, file: ChatFile): Prom
   const safe = file.name.replace(/[^\w.-]+/g, '_').slice(-80) || 'fichier';
   const path = `${missionId}/${globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36)}-${safe}`;
   try {
-    const body = await bytesOf(file.uri);
-    const { error } = await supabase!.storage.from('mission-files').upload(path, body, { contentType: file.mime, upsert: false });
+    // Chat photos are made smaller like the others (documents are sent as they are).
+    const photo = /^image\/(jpeg|png|webp|heic)$/.test(file.mime);
+    const body = photo ? await photoBytes(file.uri) : await bytesOf(file.uri);
+    const { error } = await supabase!.storage.from('mission-files').upload(path, body, { contentType: photo ? 'image/jpeg' : file.mime, upsert: false });
     if (error) return { ok: false, error: 'Le fichier n’a pas pu être envoyé. Réessayez.' };
     return { ok: true, path };
   } catch {
@@ -710,7 +741,7 @@ export async function addShowcasePhoto(uid: string, uri: string, caption?: strin
   const db = supabase!;
   const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
   const path = `${uid}/${id}.jpg`;
-  const up = await db.storage.from('showcase').upload(path, await bytesOf(uri), { contentType: 'image/jpeg', upsert: false });
+  const up = await db.storage.from('showcase').upload(path, await photoBytes(uri), { contentType: 'image/jpeg', upsert: false });
   if (up.error) throw new Error('La photo n’a pas pu être envoyée. Réessayez.');
   const clean = caption ? cleanText(caption).slice(0, 140) : null;
   const { data, error } = await db.from('sitter_showcase_photos').insert({ sitter_id: uid, storage_path: path, caption: clean || null }).select('id').single();

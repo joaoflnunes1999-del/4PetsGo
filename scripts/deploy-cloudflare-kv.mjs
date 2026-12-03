@@ -75,8 +75,11 @@ const code = `
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', ico: 'image/x-icon', ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', md: 'text/plain; charset=utf-8', xml: 'application/xml', webmanifest: 'application/manifest+json', pdf: 'application/pdf' };
 const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY', 'permissions-policy': 'geolocation=(self), camera=(self), microphone=()' };
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+    // Cost audit: files come from Cloudflare's edge cache when they can, not from KV on every request.
+    const edge = caches.default;
+    if (request.method === 'GET') { const hit = await edge.match(request); if (hit) return hit; }
     const url = new URL(request.url);
     const lastSegment = url.pathname.split('/').pop();
     if (env.CANONICAL && env.REDIRECT_FROM.split(',').includes(url.hostname) && !url.pathname.startsWith('/auth/') && !lastSegment.includes('.')) {
@@ -97,7 +100,9 @@ export default {
     const ext = path.split('.').pop().toLowerCase();
     const hashed = path.startsWith('/_expo/static/') || /\\.[0-9a-f]{16,}\\.\\w+$/.test(path);
     const headers = { ...SECURITY, 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': hashed ? 'public, max-age=31536000, immutable' : ext === 'html' || path === '/version.json' ? 'no-cache' : 'public, max-age=3600' };
-    return new Response(request.method === 'HEAD' ? null : body, { status, headers });
+    const response = new Response(request.method === 'HEAD' ? null : body, { status, headers });
+    if (request.method === 'GET' && status === 200 && ext !== 'html' && path !== '/version.json') ctx.waitUntil(edge.put(request, response.clone()));
+    return response;
   },
 };
 `;

@@ -50,14 +50,17 @@ export default function ProScreen() {
   useEffect(() => {
     if (!live || role !== 'sitter') return;
     let alive = true;
-    let tries = back === 'success' ? 6 : 1;
+    const max = back === 'success' ? 6 : 1;
+    let tries = max;
     const check = async () => {
       const res = await refreshPro();
       if (!alive) return;
       if (res.ok) setState(res.value);
       await refreshSitters();
       tries -= 1;
-      if (alive && tries > 0 && !(res.ok && res.value.pro)) setTimeout(check, 2000);
+      // At most 6 reads, waiting longer each time (2, 4, 8, 16, 30 s) with a little jitter.
+      const wait = Math.min(30_000, 2000 * 2 ** (max - tries - 1)) * (0.8 + Math.random() * 0.4);
+      if (alive && tries > 0 && !(res.ok && res.value.pro)) setTimeout(check, wait);
     };
     void check();
     return () => {

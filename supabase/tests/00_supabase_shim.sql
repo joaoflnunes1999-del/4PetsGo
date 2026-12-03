@@ -24,7 +24,8 @@ create table storage.objects (
   id uuid primary key default gen_random_uuid(),
   bucket_id text references storage.buckets (id),
   name text not null,
-  owner uuid default nullif(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', '')::uuid
+  owner uuid default nullif(current_setting('request.jwt.claims', true)::jsonb ->> 'sub', '')::uuid,
+  created_at timestamptz not null default now()
 );
 alter table storage.objects enable row level security;
 create function storage.foldername(name text) returns text[] language sql immutable as $$
