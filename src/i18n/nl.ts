@@ -1286,4 +1286,7 @@ export const NL: Dictionary = {
   "Chaque extra a un prix d’au moins 1 par unité.": "Elke extra kost minstens 1 per eenheid.",
   "Extra invalide.": "Ongeldige extra.",
   "Votre profil n’a pas pu être enregistré sur votre compte. Vérifiez votre connexion et réessayez.": "Uw profiel kon niet in uw account worden opgeslagen. Controleer uw verbinding en probeer het opnieuw.",
+  "Connecté · {0}": "Ingelogd · {0}",
+  "Connecté avec Apple · {0}": "Ingelogd met Apple · {0}",
+  "Votre compte {0} est bien créé. Choisissez comment vous utiliserez 4PetsGo pour terminer votre profil.": "Je account {0} is aangemaakt. Kies hoe je 4PetsGo gaat gebruiken om je profiel af te ronden.",
 };

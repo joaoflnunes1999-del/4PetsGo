@@ -7,7 +7,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { CLIENT_LIMITS, createLimiter, RateLimitError, requestKind } from '@/features/security/rateLimiter';
 import { isSessionResponse, withLocalExpiry } from '@/features/account/sessionClock';
-import { profileFromMetadata, type SocialProfile } from '@/features/account/socialProfile';
+import { accountKind, profileFromMetadata, type SocialProfile } from '@/features/account/socialProfile';
 import { cleanEmail, cleanText } from '@/features/security/sanitize';
 import { captcha, isCaptchaError } from '@/features/security/captcha';
 import { pendingMetadata, type PendingSignup } from '@/features/account/pendingSignup';
@@ -276,7 +276,7 @@ export function useSignedInProfile(): SocialProfile | undefined {
     let alive = true;
     supabase?.auth.getSession().then(({ data }) => {
       const u = data.session?.user;
-      if (alive && u) setProfile(profileFromMetadata(u.user_metadata, u.email));
+      if (alive && u) setProfile({ ...profileFromMetadata(u.user_metadata, u.email), ...accountKind(u.app_metadata) });
     });
     return () => {
       alive = false;

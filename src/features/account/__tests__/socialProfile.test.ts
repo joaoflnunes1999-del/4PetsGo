@@ -20,3 +20,19 @@ describe('profile from a Google account', () => {
     expect(profileFromMetadata(undefined, undefined)).toEqual({ email: '', firstName: '', lastName: '', avatarUrl: undefined });
   });
 });
+
+describe('accountKind and signedInLabel', () => {
+  const { accountKind, signedInLabel } = jest.requireActual('../socialProfile') as typeof import('../socialProfile');
+  it('knows an e-mail account already has its password', () => {
+    expect(accountKind({ provider: 'email', providers: ['email'] })).toEqual({ provider: 'email', hasPassword: true });
+    expect(accountKind({ provider: 'google', providers: ['google'] })).toEqual({ provider: 'google', hasPassword: false });
+    expect(accountKind({ provider: 'google', providers: ['google', 'email'] })).toEqual({ provider: 'google', hasPassword: true });
+    expect(accountKind(undefined)).toEqual({ provider: undefined, hasPassword: false });
+  });
+  it('names the way in', () => {
+    expect(signedInLabel({ email: 'a@b.fr', provider: 'google' })).toBe('Connecté avec Google · a@b.fr');
+    expect(signedInLabel({ email: 'a@b.fr', provider: 'apple' })).toBe('Connecté avec Apple · a@b.fr');
+    expect(signedInLabel({ email: 'a@b.fr', provider: 'email' })).toBe('Connecté · a@b.fr');
+    expect(signedInLabel({ email: '' })).toBe('Vous êtes connecté.');
+  });
+});

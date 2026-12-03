@@ -21,6 +21,7 @@ import {
   toE164,
 } from '@/features/account/signup';
 import { uniqueHandle } from '@/features/owners/handle';
+import { signedInLabel } from '@/features/account/socialProfile';
 import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useSignedInProfile } from '@/lib/supabase';
 import { persistPhoto } from '@/store/photoStorage';
 import type { HomeDetails, ServiceType, SitterProfile, SitterService, SizeCategory, Species } from '@/domain/types';
@@ -136,7 +137,9 @@ export default function SitterOnboarding() {
   const pwError = passwordError(password);
   const confirmError = confirm && confirm !== password ? 'Les mots de passe ne correspondent pas' : undefined;
   const emailError = !social && email.trim() && !isValidEmail(email) ? 'Adresse e-mail invalide' : undefined;
-  const accountValid = (!!social || isValidEmail(email)) && !!password && !pwError && confirm === password;
+  // Signed in with an e-mail account that has no profile yet (form lost on another browser): the password exists.
+  const askPassword = !social?.hasPassword;
+  const accountValid = (!!social || isValidEmail(email)) && (!askPassword || (!!password && !pwError && confirm === password));
   const personalValid =
     firstName.trim().length >= 2 && lastName.trim().length >= 1 && hStatus === 'free' && accountValid && !!birthIso && !birthError && !!phoneE164;
   const valid =
@@ -242,7 +245,7 @@ export default function SitterOnboarding() {
     // The password goes to Supabase Auth only (once the project exists); it is never kept on the device. The form
     // travels with the new account, so confirming and signing in on another browser or phone keeps the profile.
     const pending = { v: 1 as const, role: 'sitter' as const, sitter: profile, personal };
-    const authError = social ? await setAccountPassword(password) : await signUpWithPassword(email, password, pending);
+    const authError = !social ? await signUpWithPassword(email, password, pending) : askPassword ? await setAccountPassword(password) : undefined;
     if (authError) {
       setSubmitting(false);
       setSubmitError(authError);
@@ -352,7 +355,7 @@ export default function SitterOnboarding() {
       </RevealTarget>
       {social ? (
         <Text variant="callout" color="textMuted" testID="sitter-signed-in">
-          {social.email ? `Connecté avec Google · ${social.email}` : 'Vous êtes connecté.'}
+          {signedInLabel(social)}
         </Text>
       ) : null}
       <RevealTarget id="email">
@@ -404,6 +407,8 @@ export default function SitterOnboarding() {
           testID="sitter-phone"
         />
       </RevealTarget>
+      {askPassword ? (
+        <>
       <RevealTarget id="password">
         <Input
           label="Mot de passe *"
@@ -437,6 +442,8 @@ export default function SitterOnboarding() {
         error={confirmError}
         testID="sitter-password-confirm"
       />
+        </>
+      ) : null}
       <ActionSheet
         visible={dialOpen}
         onClose={() => setDialOpen(false)}

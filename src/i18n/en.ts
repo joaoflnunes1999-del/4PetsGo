@@ -1286,4 +1286,7 @@ export const EN: Dictionary = {
   "Chaque extra a un prix d’au moins 1 par unité.": "Each extra has a price of at least 1 per unit.",
   "Extra invalide.": "Invalid extra.",
   "Votre profil n’a pas pu être enregistré sur votre compte. Vérifiez votre connexion et réessayez.": "Your profile could not be saved to your account. Check your connection and try again.",
+  "Connecté · {0}": "Signed in · {0}",
+  "Connecté avec Apple · {0}": "Signed in with Apple · {0}",
+  "Votre compte {0} est bien créé. Choisissez comment vous utiliserez 4PetsGo pour terminer votre profil.": "Your account {0} has been created. Choose how you will use 4PetsGo to finish your profile.",
 };

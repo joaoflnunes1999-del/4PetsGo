@@ -1376,4 +1376,7 @@ export const PT: Dictionary = {
   "Chaque extra a un prix d’au moins 1 par unité.": "Cada extra tem um preço de pelo menos 1 por unidade.",
   "Extra invalide.": "Extra inválido.",
   "Votre profil n’a pas pu être enregistré sur votre compte. Vérifiez votre connexion et réessayez.": "Não foi possível guardar o seu perfil na sua conta. Verifique a ligação e tente novamente.",
+  "Connecté · {0}": "Sessão iniciada · {0}",
+  "Connecté avec Apple · {0}": "Sessão iniciada com a Apple · {0}",
+  "Votre compte {0} est bien créé. Choisissez comment vous utiliserez 4PetsGo pour terminer votre profil.": "A sua conta {0} foi criada. Escolha como vai utilizar a 4PetsGo para terminar o seu perfil.",
 };

@@ -75,6 +75,12 @@ export default function RoleScreen() {
           <Text variant="bodyStrong">Me connecter</Text>
         </Tappable>
       }>
+      {/* An account without its profile (form lost on another browser, founder's report of 03/12/2026): say so. */}
+      {social?.email ? (
+        <Text variant="callout" color="textMuted" align="center" testID="role-signed-in">
+          {`Votre compte ${social.email} est bien créé. Choisissez comment vous utiliserez 4PetsGo pour terminer votre profil.`}
+        </Text>
+      ) : null}
       <RoleCard
         testID="role-owner"
         compact={compact}

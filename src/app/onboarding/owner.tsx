@@ -6,6 +6,7 @@ import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
+import { signedInLabel } from '@/features/account/socialProfile';
 import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useSignedInProfile } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import { Captcha } from '@/components/auth/Captcha';
@@ -32,7 +33,9 @@ export default function OwnerOnboarding() {
   const [error, setError] = useState<string>();
   const pw = passwordFieldsError(password, confirm);
   const emailError = !social && email.trim() && !isValidEmail(email) ? 'Adresse e-mail invalide' : undefined;
-  const passwordOk = password.length > 0 && !pw.password && password === confirm;
+  // Signed in with an e-mail account that has no profile yet (form lost on another browser): the password exists.
+  const askPassword = !social?.hasPassword;
+  const passwordOk = !askPassword || (password.length > 0 && !pw.password && password === confirm);
   const accountOk = passwordOk && (!!social || isValidEmail(email));
   const valid = firstName.trim().length >= 2 && accountOk && !!place;
 
@@ -45,7 +48,7 @@ export default function OwnerOnboarding() {
     // The form travels with the new account (confirmed and signed in on another browser or phone: same profile).
     const owner = { firstName: firstName.trim(), cityId: place.cityId, location: place.location };
     const pending = { v: 1 as const, role: 'owner' as const, owner };
-    const authError = social ? await setAccountPassword(password) : await signUpWithPassword(email, password, pending);
+    const authError = !social ? await signUpWithPassword(email, password, pending) : askPassword ? await setAccountPassword(password) : undefined;
     if (authError) {
       setBusy(false);
       setError(authError);
@@ -85,7 +88,7 @@ export default function OwnerOnboarding() {
       }>
       {social ? (
         <Text variant="callout" color="textMuted" testID="owner-signed-in">
-          {social.email ? `Connecté avec Google · ${social.email}` : 'Vous êtes connecté.'}
+          {signedInLabel(social)}
         </Text>
       ) : null}
       <Input label="Prénom" value={firstName} onChangeText={setFirstName} placeholder="Ex. Julie" autoCapitalize="words" testID="owner-firstname" />
@@ -101,6 +104,8 @@ export default function OwnerOnboarding() {
         error={emailError}
         testID="owner-email"
       />
+      {askPassword ? (
+        <>
       <Input
         label="Mot de passe"
         value={password}
@@ -129,6 +134,8 @@ export default function OwnerOnboarding() {
         error={pw.confirm}
         testID="owner-password-confirm"
       />
+        </>
+      ) : null}
       <Text variant="title">Votre adresse</Text>
       <AddressPicker value={place} onChange={setPlace} />
     </OnboardingShell>
