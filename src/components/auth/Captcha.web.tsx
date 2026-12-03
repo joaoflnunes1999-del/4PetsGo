@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useIsFocused } from 'expo-router';
 
 import { captcha, TURNSTILE_SITE_KEY } from '@/features/security/captcha';
 import { useLanguage } from '@/i18n';
@@ -32,7 +33,15 @@ function loadTurnstile(): Promise<Turnstile> {
   return loading;
 }
 
+/**
+ * Only on the screen in view: a screen prepared in advance (UX law 9) or left behind in the stack has no widget,
+ * so a single Turnstile ever feeds the token.
+ */
 export function Captcha() {
+  return useIsFocused() ? <CaptchaWidget /> : null;
+}
+
+function CaptchaWidget() {
   const host = useRef<HTMLElement | null>(null);
   const language = useLanguage();
   useEffect(() => {

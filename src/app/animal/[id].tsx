@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AnimatedIcon, EmptyState, RevealImage, Screen, Tappable, Text } from '@/components/ui';
+import { AnimatedIcon, EmptyState, RevealImage, Screen, Tappable, Text, Skeleton } from '@/components/ui';
 import { likeSummary } from '@/features/likes/likes';
 import { getBreed } from '@/features/pets/breeds';
 import { fetchPhotoLikes, fetchPublicPet, type PublicPet } from '@/lib/remote';
@@ -53,9 +53,11 @@ export default function PublicPetScreen() {
   if (pet === undefined) {
     return (
       <Screen back title="Profil de l’animal">
-        <Text variant="callout" color="textMuted" align="center">
-          Chargement…
-        </Text>
+        <View style={styles.loading} testID="animal-loading">
+          <Skeleton width={96} height={96} round />
+          <Skeleton width="45%" height={22} />
+          <Skeleton width="100%" height={320} />
+        </View>
       </Screen>
     );
   }
@@ -128,6 +130,7 @@ export default function PublicPetScreen() {
 }
 
 const styles = StyleSheet.create({
+  loading: { alignItems: 'center', gap: spacing.md },
   head: { gap: spacing.xs },
   post: { gap: spacing.sm },
   photo: { width: '100%', aspectRatio: 1, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted },

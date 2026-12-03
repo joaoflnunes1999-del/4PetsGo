@@ -79,6 +79,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
       <Button
         label={`Accepter ${formatMoney(isDemo ? offer!.priceCents : shown(offer!.priceCents), cur)}`}
         icon="check"
+        loading={busy}
         onPress={() => run(party, { type: 'accept' })}
         testID={`${isDemo ? 'demo' : 'me'}-accept-${sitter.id}`}
       />

@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,6 +29,7 @@ import { areaChanged } from '@/features/location/map';
 import { datesCovered, rankSitters } from '@/features/sitters/ranking';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateWithGps } from '@/lib/ownerLocation';
+import { prefetchImages } from '@/lib/prefetch';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
@@ -99,6 +100,9 @@ export default function SearchTab() {
         }).filter((r) => getCity(r.sitter.cityId).country === country);
   const inArea = area ? results.filter((r) => r.distanceKm <= area.radiusKm) : results;
   const shown = applyMapFilters(inArea, filters, { service, size, favorites });
+  // UX law 9: the photos of the Pet Sitters on the map are in the cache before their card or profile opens.
+  const photoKey = shown.map((r) => r.sitter.photoUri ?? '').join('|');
+  useEffect(() => prefetchImages(photoKey.split('|')), [photoKey]);
   const filterCount = activeFilterCount(filters);
   const offerArea = !!visible && !!origin && areaChanged(area ?? { center: origin, radiusKm: visible.radiusKm }, visible);
   const currencySign = currencyFor(country) === 'EUR' ? '€' : 'CHF';

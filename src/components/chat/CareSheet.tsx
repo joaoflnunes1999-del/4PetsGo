@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Icon, InfoRow, Sheet, Text } from '@/components/ui';
+import { Button, Card, Icon, InfoRow, Sheet, Text, Skeleton, SkeletonLines } from '@/components/ui';
 import type { BookingRequest, PetProfile } from '@/domain/types';
 import { fetchMissionCare } from '@/lib/remote';
 import { useAppStore } from '@/store/useAppStore';
@@ -47,9 +47,10 @@ export function CareSheet({ visible, onClose, request }: { visible: boolean; onC
           La fiche de soins n’a pas pu être chargée. Réessayez dans un instant.
         </Text>
       ) : !items ? (
-        <Text variant="callout" color="textMuted">
-          Chargement…
-        </Text>
+        <Card tone="muted" style={styles.card}>
+          <Skeleton width="40%" height={20} />
+          <SkeletonLines lines={4} testID="care-loading" />
+        </Card>
       ) : (
         items.map((it) => (
           <Card key={it.petId} tone="muted" style={styles.card} testID={`care-${it.petId}`}>

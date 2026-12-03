@@ -18,3 +18,4 @@ export { RevealProvider, RevealTarget, useReveal, useRevealRegistry } from './Re
 export { AnimatedIcon } from './AnimatedIcon';
 export { RevealImage } from './RevealImage';
 export { ElasticScrollView } from './ElasticScrollView';
+export { Skeleton, SkeletonLines } from './Skeleton';

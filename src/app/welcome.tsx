@@ -19,6 +19,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { usePrefetchRoutes } from '@/lib/usePrefetchRoutes';
 import { useSignIn } from '@/components/auth/useSignIn';
 import { ARRIVE_MS, BRAND_LOGO, BRAND_LOGO_RATIO, welcomeLogoWidth } from '@/components/intro/brandLogo';
 import { HappyPets } from '@/components/intro/HappyPets';
@@ -51,6 +52,7 @@ function useRise(enter: SharedValue<number>, from: number, to: number, distance 
  * "Continuer avec un e-mail", whose e-mail and 6-digit code are typed right here, then "Créer un compte".
  */
 export default function Welcome() {
+  usePrefetchRoutes(['role']);
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const [size, setSize] = useState({

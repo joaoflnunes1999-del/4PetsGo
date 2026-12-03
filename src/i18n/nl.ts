@@ -1005,4 +1005,5 @@ export const NL: Dictionary = {
   "{0}, selon l’adresse de votre profil.": "{0}, op basis van het adres in uw profiel.",
   "Plus de filtres": "Meer filters",
   "Moins de filtres": "Minder filters",
+  "Chargement": "Laden",
 };

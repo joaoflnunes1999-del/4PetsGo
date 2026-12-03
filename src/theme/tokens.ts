@@ -156,6 +156,10 @@ export const colors = {
   scrim: 'rgba(10, 30, 18, 0.38)',
   /** Veil over the blurred background behind sheets and dialogs (UX law 6): lighter, the blur does the rest. */
   scrimBlur: 'rgba(16, 42, 26, 0.2)',
+  // Loading placeholders (UX law 9): soft green ground with a light sweep.
+  skeleton: 'rgba(36, 87, 58, 0.08)',
+  skeletonShine: 'rgba(255, 255, 255, 0.55)',
+  skeletonClear: 'rgba(255, 255, 255, 0)',
   photoBackdrop: palette.white,
 } as const;
 
@@ -259,6 +263,7 @@ export const motion = {
   hoverOpacity: 0.82,
   /** Image fade-in, ms (expo-image `transition`). */
   imageFade: 180,
+  shimmer: 1300,
 } as const;
 
 /** Icon sizes: one scale for the whole app. */

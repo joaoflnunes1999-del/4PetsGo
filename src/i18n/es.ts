@@ -1005,4 +1005,5 @@ export const ES: Dictionary = {
   "{0}, selon l’adresse de votre profil.": "{0}, según la dirección de su perfil.",
   "Plus de filtres": "Más filtros",
   "Moins de filtres": "Menos filtros",
+  "Chargement": "Cargando",
 };

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ComponentType, type Ref } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useIsFocused } from 'expo-router';
 import { WebView as RNWebView, type WebViewMessageEvent } from 'react-native-webview';
 
 import { captcha, TURNSTILE_SITE_KEY } from '@/features/security/captcha';
@@ -34,7 +35,15 @@ callback:function(t){send({token:t})},'expired-callback':function(){send({token:
 window.resetCaptcha=function(){if(id)turnstile.reset(id)};
 </script></body></html>`;
 
+/**
+ * Only on the screen in view: a screen prepared in advance (UX law 9) or left behind in the stack has no widget,
+ * so a single Turnstile ever feeds the token.
+ */
 export function Captcha() {
+  return useIsFocused() ? <CaptchaWidget /> : null;
+}
+
+function CaptchaWidget() {
   const language = useLanguage();
   const view = useRef<Handle>(null);
   // Height of the widget: 0 while it solves itself, ~70 when Cloudflare shows its box.

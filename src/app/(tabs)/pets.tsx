@@ -1,7 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { openFromPress } from '@/components/motion/ExpandHost';
@@ -16,6 +16,7 @@ import { getCity } from '@/features/sitters/cities';
 import { distanceKm, formatDistance } from '@/features/sitters/geo';
 import { searchSittersByHandle } from '@/features/sitters/handleSearch';
 import { gridColumns } from '@/features/layout/breakpoints';
+import { prefetchImages } from '@/lib/prefetch';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
@@ -55,6 +56,8 @@ export default function HomeTab() {
       .sort((a, b) => a.km - b.km)
       .slice(0, NEARBY_COUNT);
   }, [sitters, city, mySitter]);
+  // UX law 9: the profiles one is likely to open already have their photo in the cache.
+  useEffect(() => prefetchImages([...nearby.map((n) => n.sitter.photoUri), ...results.slice(0, 6).map((s) => s.photoUri)]), [nearby, results]);
 
   // Notifications: offers waiting for the owner's answer.
   const notifications = requests.flatMap((r) =>

@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, StyleSheet, View, type GestureResponderEvent, type ViewStyle } from 'react-native';
 
+import { useDelayedFlag } from '@/lib/useDelayedFlag';
 import { colors, gradients, radius, shadow, spacing } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
@@ -47,6 +48,8 @@ export function Button({
   accessibilityHint,
 }: Props) {
   const v = styleByVariant[variant];
+  // UX law 9: a quick answer (< 400 ms) never flashes a spinner; the label stays until the wait gets long.
+  const slow = useDelayedFlag(!!loading);
   const inactive = disabled || loading;
   // v6 premium: the primary action is a forest gradient with a soft glow.
   const gradient = variant === 'primary' || variant === 'warm';
@@ -72,7 +75,7 @@ export function Button({
       {gradient ? (
         <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.gradientFill, size === 'sm' ? styles.pill : null]} />
       ) : null}
-      {loading ? (
+      {slow ? (
         <ActivityIndicator color={colors[v.fg]} />
       ) : (
         <View style={styles.content}>
