@@ -1,4 +1,5 @@
 import { Tabs } from 'expo-router';
+import type { ReactNode } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SideNav } from '@/components/navigation/SideNav';
@@ -15,6 +16,12 @@ const icon = (outline: IconName, filled: IconName) =>
     return <AnimatedIcon name={focused ? filled : outline} size={26} color={String(color)} />;
   };
 
+type TabName = 'pets' | 'search' | 'missions' | 'agenda' | 'statistics' | 'wallet' | 'profile';
+/** Owner: Accueil · Recherche · Missions · Profil. */
+const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'agenda', 'statistics', 'wallet', 'profile'];
+/** Pet Sitter (founder's order, 03/12/2026): Profil · Demandes · Agenda · Statistiques (side menu only) · Portefeuille. */
+const SITTER_ORDER: TabName[] = ['profile', 'missions', 'agenda', 'statistics', 'wallet', 'pets', 'search'];
+
 export default function TabsLayout() {
   const role = useAppStore((s) => s.role);
   const insets = useSafeAreaInsets();
@@ -28,6 +35,24 @@ export default function TabsLayout() {
   const space = side ? 0 : bottom + layout.tabBarHeight + spacing.md;
   // Requests and offers waiting for this member's answer: badge on the Demandes / Missions tab.
   const pending = usePending().length;
+  const screens: Record<TabName, ReactNode> = {
+    pets: <Tabs.Screen key="pets" name="pets" options={{ title: t('Accueil'), tabBarIcon: icon('mci:home-outline', 'mci:home'), href: isOwner ? undefined : null }} />,
+    search: <Tabs.Screen key="search" name="search" options={{ title: t('Recherche'), tabBarIcon: icon('mci:magnify', 'mci:text-search'), href: isOwner ? undefined : null }} />,
+    missions: (
+      <Tabs.Screen
+        key="missions"
+        name="missions"
+        options={{ title: t(isOwner ? 'Missions' : 'Demandes'), tabBarBadge: pending || undefined, tabBarBadgeStyle: { backgroundColor: colors.danger }, tabBarIcon: icon(isOwner ? 'mci:calendar-blank-outline' : 'mci:inbox-arrow-down-outline', isOwner ? 'mci:calendar-blank' : 'mci:inbox-arrow-down') }}
+      />
+    ),
+    // Pet Sitter: the agenda (missions and holidays) is its own tab, apart from the requests.
+    agenda: <Tabs.Screen key="agenda" name="agenda" options={{ title: t('Agenda'), tabBarIcon: icon('mci:calendar-month-outline', 'mci:calendar-month'), href: isOwner ? null : undefined }} />,
+    // Pet Sitter, side menu only (tablet, computer): statistics. The phone opens them from the Profile.
+    statistics: <Tabs.Screen key="statistics" name="statistics" options={{ title: t('Statistiques'), tabBarIcon: icon('mci:chart-box-outline', 'mci:chart-box'), href: !isOwner && side ? undefined : null }} />,
+    // Pet Sitter: the wallet (held and available pay), founder's request of 02/12/2026.
+    wallet: <Tabs.Screen key="wallet" name="wallet" options={{ title: t('Portefeuille'), tabBarIcon: icon('mci:wallet-outline', 'mci:wallet'), href: isOwner ? null : undefined }} />,
+    profile: <Tabs.Screen key="profile" name="profile" options={{ title: t('Profil'), tabBarIcon: icon('mci:account-outline', 'mci:account') }} />,
+  };
   return (
     <TabBarSpaceContext.Provider value={space}>
       <Tabs
@@ -54,19 +79,7 @@ export default function TabsLayout() {
           tabBarLabelStyle: { fontFamily: fontFamily.bodyMedium, fontWeight: '500', fontSize: 10 },
           sceneStyle: { backgroundColor: colors.background },
         }}>
-        <Tabs.Screen name="pets" options={{ title: t('Accueil'), tabBarIcon: icon('mci:home-outline', 'mci:home'), href: isOwner ? undefined : null }} />
-        <Tabs.Screen name="search" options={{ title: t('Recherche'), tabBarIcon: icon('mci:magnify', 'mci:text-search'), href: isOwner ? undefined : null }} />
-        <Tabs.Screen
-          name="missions"
-          options={{ title: t(isOwner ? 'Missions' : 'Demandes'), tabBarBadge: pending || undefined, tabBarBadgeStyle: { backgroundColor: colors.danger }, tabBarIcon: icon(isOwner ? 'mci:calendar-blank-outline' : 'mci:inbox-arrow-down-outline', isOwner ? 'mci:calendar-blank' : 'mci:inbox-arrow-down') }}
-        />
-        {/* Pet Sitter: the agenda (missions and holidays) is its own tab, apart from the requests. */}
-        <Tabs.Screen name="agenda" options={{ title: t('Agenda'), tabBarIcon: icon('mci:calendar-month-outline', 'mci:calendar-month'), href: isOwner ? null : undefined }} />
-        {/* Pet Sitter: the wallet (held and available pay), founder's request of 02/12/2026. */}
-        <Tabs.Screen name="wallet" options={{ title: t('Portefeuille'), tabBarIcon: icon('mci:wallet-outline', 'mci:wallet'), href: isOwner ? null : undefined }} />
-        {/* Pet Sitter, side menu only (tablet, computer): statistics (founder's request, 03/12/2026). The phone opens them from the Profile. */}
-        <Tabs.Screen name="statistics" options={{ title: t('Statistiques'), tabBarIcon: icon('mci:chart-box-outline', 'mci:chart-box'), href: !isOwner && side ? undefined : null }} />
-        <Tabs.Screen name="profile" options={{ title: t('Profil'), tabBarIcon: icon('mci:account-outline', 'mci:account') }} />
+        {(isOwner ? OWNER_ORDER : SITTER_ORDER).map((name) => screens[name])}
       </Tabs>
       <RequestNotifier />
     </TabBarSpaceContext.Provider>
