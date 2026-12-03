@@ -1159,4 +1159,9 @@ export const NL: Dictionary = {
   "Trait orange sous un jour : demande dans votre zone (plus il est vif, plus elle est forte).": "Oranje streep onder een dag: vraag in uw buurt (hoe feller, hoe groter).",
   "Un préavis minimum pour les nouvelles demandes": "Een minimale voorbereidingstijd voor nieuwe aanvragen",
   "Une pause entre deux gardes": "Een pauze tussen twee opvangperiodes",
+  "Comment marche l’agenda": "Zo werkt de agenda",
+  "Missions : {0}": "Opdrachten: {0}",
+  "Vacances : {0}": "Vakantie: {0}",
+  "Missions à venir : ces jours sont bloqués automatiquement. Touchez-en un (ou survolez-le) pour voir la mission.": "Komende opdrachten: deze dagen worden automatisch geblokkeerd. Tik op een dag (of beweeg erover) om de opdracht te zien.",
+  "Jours de vacances : touchez un jour pour le marquer (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.": "Vakantiedagen: tik op een dag om hem te markeren (of vrij te geven). Op die dagen verschijnt u niet in de zoekresultaten en kan geen Owner ze boeken.",
 };

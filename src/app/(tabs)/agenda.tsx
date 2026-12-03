@@ -5,7 +5,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { AgendaProCard, AgendaProLocked } from '@/components/calendar/AgendaPro';
 import { MissionDayCard } from '@/components/calendar/MissionDayCard';
 import { MonthCalendar, type DayMark } from '@/components/calendar/MonthCalendar';
-import { Button, Card, Icon, Screen, Sheet, Text } from '@/components/ui';
+import { Button, Card, Icon, Screen, Sheet, Tappable, Text } from '@/components/ui';
 import { addDays, addHolidayRange, selectDay, shiftMonth, toggleHoliday, type DayIso, type Range } from '@/features/calendar/calendar';
 import { gridColumns } from '@/features/layout/breakpoints';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
@@ -36,6 +36,7 @@ export default function AgendaScreen() {
   const [period, setPeriod] = useState<Range>();
   // A mission day touched: its missions in a sheet (on the web, hovering already shows them).
   const [missionDay, setMissionDay] = useState<DayIso>();
+  const [info, setInfo] = useState(false);
   const columns = Math.min(2, gridColumns(useBreakpoint()));
   // Agenda Pro: the demand of the area, day by day (server: counts only; demo: example numbers).
   const pro = isProActive(mySitter?.proUntil);
@@ -134,33 +135,29 @@ export default function AgendaScreen() {
         ) : undefined
       }>
       <Card style={styles.summary}>
+        {/* Icons and counts only; the explanation is behind « i » (founder's request, 03/12/2026). */}
         <View style={styles.legendRow}>
-          <View style={[styles.swatch, styles.swatchMission]}>
-            <Icon name="mci:paw" size={12} color={colors.primary} />
+          <View style={styles.count} accessibilityLabel={`Missions : ${upcomingMissions}`}>
+            <View style={[styles.swatch, styles.swatchMission]}>
+              <Icon name="mci:paw" size={12} color={colors.primary} />
+            </View>
+            <Text variant="bodyStrong" testID="agenda-missions-count">
+              {upcomingMissions}
+            </Text>
           </View>
-          <Text variant="callout" style={styles.flex}>
-            Missions
-          </Text>
-          <Text variant="bodyStrong" testID="agenda-missions-count">
-            {upcomingMissions}
-          </Text>
-        </View>
-        <View style={styles.legendRow}>
-          <View style={[styles.swatch, styles.swatchHoliday]}>
-            <Icon name="mci:island" size={13} color="textMuted" />
+          <View style={styles.count} accessibilityLabel={`Vacances : ${upcomingHolidays}`}>
+            <View style={[styles.swatch, styles.swatchHoliday]}>
+              <Icon name="mci:island" size={13} color="textMuted" />
+            </View>
+            <Text variant="bodyStrong" testID="agenda-holidays-count">
+              {upcomingHolidays}
+            </Text>
           </View>
-          <Text variant="callout" style={styles.flex}>
-            Vacances
-          </Text>
-          <Text variant="bodyStrong" testID="agenda-holidays-count">
-            {upcomingHolidays}
-          </Text>
+          <View style={styles.flex} />
+          <Tappable accessibilityRole="button" accessibilityLabel="Comment marche l’agenda" onPress={() => setInfo(true)} style={styles.info} testID="agenda-info">
+            <Icon name="info" size={20} color="primary" />
+          </Tappable>
         </View>
-        <Text variant="caption" color="textMuted">
-          Touchez un jour pour le marquer en vacances (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches
-          et aucun Owner ne peut les réserver. Les jours de mission sont bloqués automatiquement : touchez-en un (ou survolez-le)
-          pour voir la mission.
-        </Text>
         {!periodMode ? (
           <Button label="Bloquer une période" variant="secondary" icon="calendar" onPress={() => setPeriodMode(true)} testID="agenda-period" />
         ) : null}
@@ -198,6 +195,26 @@ export default function AgendaScreen() {
           testID="agenda-clear"
         />
       ) : null}
+      <Sheet visible={info} onClose={() => setInfo(false)} title="Agenda">
+        <View style={styles.infoSheet}>
+          <View style={styles.legendRow}>
+            <View style={[styles.swatch, styles.swatchMission]}>
+              <Icon name="mci:paw" size={12} color={colors.primary} />
+            </View>
+            <Text variant="callout" style={styles.flex}>
+              Missions à venir : ces jours sont bloqués automatiquement. Touchez-en un (ou survolez-le) pour voir la mission.
+            </Text>
+          </View>
+          <View style={styles.legendRow}>
+            <View style={[styles.swatch, styles.swatchHoliday]}>
+              <Icon name="mci:island" size={13} color="textMuted" />
+            </View>
+            <Text variant="callout" style={styles.flex}>
+              Jours de vacances : touchez un jour pour le marquer (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.
+            </Text>
+          </View>
+        </View>
+      </Sheet>
       <Sheet visible={!!missionDay} onClose={() => setMissionDay(undefined)} title={missionDay ? formatDay(missionDay) : ''}>
         {missionDay && missionsOf(missionDay).length ? (
           missionsOf(missionDay).map((r) => (
@@ -232,6 +249,9 @@ const styles = StyleSheet.create({
   flex2: { flex: 2 },
   footerRow: { flexDirection: 'row', gap: spacing.sm },
   summary: { gap: spacing.sm },
+  count: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginRight: spacing.lg },
+  info: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandSurface },
+  infoSheet: { gap: spacing.md },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   swatch: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   swatchMission: { backgroundColor: colors.brandSurface },

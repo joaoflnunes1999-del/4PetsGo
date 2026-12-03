@@ -1159,4 +1159,9 @@ export const EN: Dictionary = {
   "Trait orange sous un jour : demande dans votre zone (plus il est vif, plus elle est forte).": "Orange line under a day: demand in your area (the brighter, the higher).",
   "Un préavis minimum pour les nouvelles demandes": "A minimum notice for new requests",
   "Une pause entre deux gardes": "A break between two stays",
+  "Comment marche l’agenda": "How the calendar works",
+  "Missions : {0}": "Missions: {0}",
+  "Vacances : {0}": "Holidays: {0}",
+  "Missions à venir : ces jours sont bloqués automatiquement. Touchez-en un (ou survolez-le) pour voir la mission.": "Upcoming missions: these days are blocked automatically. Tap one (or hover over it) to see the mission.",
+  "Jours de vacances : touchez un jour pour le marquer (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.": "Holidays: tap a day to mark it (or free it). On those days you don’t appear in searches and no Owner can book them.",
 };

@@ -1249,4 +1249,9 @@ export const PT: Dictionary = {
   "Trait orange sous un jour : demande dans votre zone (plus il est vif, plus elle est forte).": "Traço laranja por baixo de um dia: procura na sua zona (quanto mais vivo, maior a procura).",
   "Un préavis minimum pour les nouvelles demandes": "Uma antecedência mínima para os novos pedidos",
   "Une pause entre deux gardes": "Uma pausa entre duas guardas",
+  "Comment marche l’agenda": "Como funciona a agenda",
+  "Missions : {0}": "Missões: {0}",
+  "Vacances : {0}": "Férias: {0}",
+  "Missions à venir : ces jours sont bloqués automatiquement. Touchez-en un (ou survolez-le) pour voir la mission.": "Missões futuras: estes dias ficam bloqueados automaticamente. Toque num deles (ou passe o rato por cima) para ver a missão.",
+  "Jours de vacances : touchez un jour pour le marquer (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.": "Dias de férias: toque num dia para o marcar (ou libertar). Nesses dias não aparece nas pesquisas e nenhum Owner os pode reservar.",
 };

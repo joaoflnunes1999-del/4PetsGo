@@ -1159,4 +1159,9 @@ export const DE: Dictionary = {
   "Trait orange sous un jour : demande dans votre zone (plus il est vif, plus elle est forte).": "Orangefarbener Strich unter einem Tag: Nachfrage in Ihrer Gegend (je kräftiger, desto höher).",
   "Un préavis minimum pour les nouvelles demandes": "Ein Mindestvorlauf für neue Anfragen",
   "Une pause entre deux gardes": "Eine Pause zwischen zwei Betreuungen",
+  "Comment marche l’agenda": "So funktioniert der Kalender",
+  "Missions : {0}": "Aufträge: {0}",
+  "Vacances : {0}": "Urlaub: {0}",
+  "Missions à venir : ces jours sont bloqués automatiquement. Touchez-en un (ou survolez-le) pour voir la mission.": "Kommende Aufträge: Diese Tage werden automatisch gesperrt. Tippen Sie auf einen (oder fahren Sie mit der Maus darüber), um den Auftrag zu sehen.",
+  "Jours de vacances : touchez un jour pour le marquer (ou le libérer). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver.": "Urlaubstage: Tippen Sie auf einen Tag, um ihn zu markieren (oder freizugeben). An diesen Tagen erscheinen Sie nicht in der Suche und kein Owner kann sie buchen.",
 };
