@@ -32,6 +32,7 @@ import { reviewRating } from '@/features/reviews/criteria';
 import type { DirectChat, PeerKind } from '@/features/messages/inbox';
 import type { Language } from '@/i18n/translate';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
+import type { ClientInvite } from '@/lib/remote';
 import { CITIES, getCity } from '@/features/sitters/cities';
 import { bookedDaysBySitter, withBookings } from '@/features/sitters/availability';
 import { loadsFromRequests, mergeLoads } from '@/features/sitters/capacity';
@@ -63,6 +64,11 @@ type State = {
   /** Pet Sitter: money of each mission from the server (wallet tab); absent in the demo. */
   wallet?: Record<string, ServerMissionMoney>;
   favoriteSitterIds: string[];
+  /** Pet Sitter Pro (« Mes clients »): private note per client (Owner id) and when each was last invited. */
+  clientNotes?: Record<string, string>;
+  clientInvitedAt?: Record<string, string>;
+  /** Owner: invitations to book again from Pet Sitters (server, last 30 days). */
+  ownerInvites?: ClientInvite[];
   /** Priority alerts already read on this device (e.g. "cancel:<request id>"). */
   dismissedAlerts?: string[];
   /** Owner: likes on my pets' photos by other members (server), and when I last looked at them. */
@@ -173,6 +179,9 @@ type Actions = {
   setRemoteChats: (chats: MissionChat[]) => void;
   /** Pet Sitter: the server's missions and wallet entries, by request id (wallet tab). */
   setWallet: (wallet: Record<string, ServerMissionMoney>) => void;
+  setClientNote: (ownerId: string, note: string) => void;
+  setClientData: (data: { notes?: Record<string, string>; invitedAt?: Record<string, string> }) => void;
+  setOwnerInvites: (invites: ClientInvite[]) => void;
   /** Signed photo URLs last a week: new ones at each start. */
   refreshPhotoUris: (byPath: Record<string, string>) => void;
   dismissAlert: (key: string) => void;
@@ -574,15 +583,24 @@ export const useAppStore = create<State & Actions>()(
         Object.values(get().directChats).forEach((c) => c.messages.forEach((m) => m.file && deletePhotoFile(m.file.uri)));
         const ownerPhoto = get().owner?.photoUri;
         if (ownerPhoto) deletePhotoFile(ownerPhoto);
-        set({ ...initial, wallet: undefined, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, introSeen: false, sync: undefined });
+        set({ ...initial, wallet: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, introSeen: false, sync: undefined });
       },
 
       setSync: (sync) => set({ sync }),
-      loadAccount: (account) => set({ ...account, profileFor: account.sync?.uid, requests: [], chats: {}, directChats: {}, authPending: undefined }),
+      loadAccount: (account) => set({ ...account, profileFor: account.sync?.uid, requests: [], chats: {}, directChats: {}, authPending: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined }),
       setRemoteSitters: (remoteSitters, booked, loads) =>
         set((s) => ({ remoteSitters, remoteBooked: booked ?? s.remoteBooked, remoteLoads: loads ?? s.remoteLoads })),
       setRemoteRequests: (requests) => set({ requests }),
       setWallet: (wallet) => set({ wallet }),
+      setClientNote: (ownerId, note) =>
+        set((s) => {
+          const notes = { ...s.clientNotes };
+          if (note) notes[ownerId] = note;
+          else delete notes[ownerId];
+          return { clientNotes: notes };
+        }),
+      setClientData: ({ notes, invitedAt }) => set((s) => ({ clientNotes: notes ?? s.clientNotes, clientInvitedAt: invitedAt ?? s.clientInvitedAt })),
+      setOwnerInvites: (ownerInvites) => set({ ownerInvites }),
       setRemoteChats: (list) =>
         set((s) => ({
           chats: {
@@ -596,7 +614,7 @@ export const useAppStore = create<State & Actions>()(
       refreshPhotoUris: (byPath) =>
         set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
       forgetAccount: () =>
-        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined })),
+        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined })),
     }),
     {
       name: STORE_KEY,

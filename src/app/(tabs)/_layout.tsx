@@ -16,11 +16,17 @@ const icon = (outline: IconName, filled: IconName) =>
     return <AnimatedIcon name={focused ? filled : outline} size={26} color={String(color)} />;
   };
 
-type TabName = 'pets' | 'search' | 'missions' | 'agenda' | 'statistics' | 'wallet' | 'profile';
+type TabName = 'pets' | 'search' | 'missions' | 'agenda' | 'statistics' | 'clients' | 'revenues' | 'wallet' | 'profile';
 /** Owner: Accueil · Recherche · Missions · Profil. */
-const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'agenda', 'statistics', 'wallet', 'profile'];
-/** Pet Sitter (founder's order, 03/12/2026): Profil · Demandes · Agenda · Statistiques (side menu only) · Portefeuille. */
-const SITTER_ORDER: TabName[] = ['profile', 'missions', 'agenda', 'statistics', 'wallet', 'pets', 'search'];
+const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'agenda', 'statistics', 'clients', 'revenues', 'wallet', 'profile'];
+/**
+ * Pet Sitter (founder's order, 03/12/2026): Profil · Demandes · Agenda · Statistiques · Mes clients · Mes revenus
+ * (these three in the side menu only; the last two carry the Pro seal) · Portefeuille.
+ */
+const SITTER_ORDER: TabName[] = ['profile', 'missions', 'agenda', 'statistics', 'clients', 'revenues', 'wallet', 'pets', 'search'];
+
+/** Tab option read by the side menu: shows the « Pro » seal next to the label. */
+const PRO = { pro: true } as object;
 
 export default function TabsLayout() {
   const role = useAppStore((s) => s.role);
@@ -49,6 +55,9 @@ export default function TabsLayout() {
     agenda: <Tabs.Screen key="agenda" name="agenda" options={{ title: t('Agenda'), tabBarIcon: icon('mci:calendar-month-outline', 'mci:calendar-month'), href: isOwner ? null : undefined }} />,
     // Pet Sitter, side menu only (tablet, computer): statistics. The phone opens them from the Profile.
     statistics: <Tabs.Screen key="statistics" name="statistics" options={{ title: t('Statistiques'), tabBarIcon: icon('mci:chart-box-outline', 'mci:chart-box'), href: !isOwner && side ? undefined : null }} />,
+    // Pet Sitter, side menu only: « Mes clients » and « Mes revenus » (4PetsGo Pro, with its seal in the menu).
+    clients: <Tabs.Screen key="clients" name="clients" options={{ title: t('Mes clients'), tabBarIcon: icon('mci:account-group-outline', 'mci:account-group'), href: !isOwner && side ? undefined : null, ...PRO }} />,
+    revenues: <Tabs.Screen key="revenues" name="revenues" options={{ title: t('Mes revenus'), tabBarIcon: icon('mci:finance', 'mci:finance'), href: !isOwner && side ? undefined : null, ...PRO }} />,
     // Pet Sitter: the wallet (held and available pay), founder's request of 02/12/2026.
     wallet: <Tabs.Screen key="wallet" name="wallet" options={{ title: t('Portefeuille'), tabBarIcon: icon('mci:wallet-outline', 'mci:wallet'), href: isOwner ? null : undefined }} />,
     profile: <Tabs.Screen key="profile" name="profile" options={{ title: t('Profil'), tabBarIcon: icon('mci:account-outline', 'mci:account') }} />,

@@ -75,7 +75,11 @@ export default function HomeTab() {
   // Likes on my pets' photos: who and how long ago (founder's request, 02/12/2026).
   const likes = useAppStore((st) => st.likeActivity) ?? [];
   const likesSeenAt = useAppStore((st) => st.likesSeenAt);
-  const newLikes = unseenLikes(likes, likesSeenAt).length;
+  // Invitations to book again from a Pet Sitter (4PetsGo Pro « Mes clients »); read once opened.
+  const invites = useAppStore((st) => st.ownerInvites) ?? [];
+  const dismissed = useAppStore((st) => st.dismissedAlerts) ?? [];
+  const newInvites = invites.filter((i) => !dismissed.includes(`invite:${i.id}`)).length;
+  const newLikes = unseenLikes(likes, likesSeenAt).length + newInvites;
 
   const openService = (service: ServiceType) => {
     useSearchStore.getState().set({ service });
@@ -255,7 +259,28 @@ export default function HomeTab() {
           useAppStore.getState().markLikesSeen();
         }}
         title="Notifications">
-        {notifications.length === 0 && likes.length === 0 ? (
+        {invites.map((i) => (
+          <Tappable
+            key={i.id}
+            accessibilityRole="button"
+            onPress={() => {
+              setNotifOpen(false);
+              useAppStore.getState().dismissAlert(`invite:${i.id}`);
+              router.push({ pathname: '/sitter/[id]', params: { id: i.sitterId } });
+            }}
+            style={styles.notif}
+            testID={`invite-${i.handle}`}>
+            <Icon name="calendar" size={20} color={dismissed.includes(`invite:${i.id}`) ? 'textSubtle' : 'primary'} />
+            <View style={styles.flex}>
+              <Text variant="callout">{`@${i.handle} vous propose une nouvelle garde`}</Text>
+              <Text variant="caption" color="textMuted">
+                {timeAgo(i.createdAt)}
+              </Text>
+            </View>
+            <Icon name="chevron-right" size={18} color="textSubtle" />
+          </Tappable>
+        ))}
+        {notifications.length === 0 && likes.length === 0 && invites.length === 0 ? (
           <Text variant="callout" color="textMuted" align="center">
             Rien de nouveau pour le moment.
           </Text>

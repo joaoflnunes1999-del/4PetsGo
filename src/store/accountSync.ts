@@ -11,7 +11,7 @@ import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/featu
 import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity, tabAction } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
 import { loadedDays } from '@/features/sitters/capacity';
-import { currentUser, fetchAccount, fetchDayLoads, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
+import { currentUser, fetchAccount, fetchClientNotes, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
@@ -139,7 +139,7 @@ async function reconcile(): Promise<void> {
       const same = s.sync?.uid === user.id;
       const local = dropForeignData(s, user.id);
       if (local.foreign) {
-        useAppStore.setState({ pets: local.pets, photos: local.photos, requests: [], chats: {}, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined });
+        useAppStore.setState({ pets: local.pets, photos: local.photos, requests: [], chats: {}, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined });
       }
       useAppStore.getState().setSync({ uid: user.id, hashes: same ? s.sync!.hashes : {}, remoteIds: local.foreign ? {} : (s.sync?.remoteIds ?? {}) });
       useAppStore.setState({ profileFor: useAppStore.getState().role ? user.id : undefined });
@@ -188,9 +188,17 @@ async function loadMissions() {
   );
   useAppStore.getState().setRemoteChats(await fetchMissionChats(sync.uid, petNames));
   // Pet Sitter: the money of their missions (wallet tab).
-  if (useAppStore.getState().role === 'sitter') useAppStore.getState().setWallet(await fetchWallet(sync.uid));
-  // Owner: likes on their pets' photos (bell and banner).
-  else useAppStore.getState().setLikeActivity(await fetchLikeActivity().catch(() => useAppStore.getState().likeActivity ?? []));
+  if (useAppStore.getState().role === 'sitter') {
+    useAppStore.getState().setWallet(await fetchWallet(sync.uid));
+    // « Mes clients » (Pro): private notes and when each client was last invited.
+    const [notes, invitedAt] = await Promise.all([fetchClientNotes().catch(() => undefined), fetchSentInvites(sync.uid).catch(() => undefined)]);
+    useAppStore.getState().setClientData({ notes, invitedAt });
+  } else {
+    // Owner: likes on their pets' photos (bell and banner), and invitations to book again.
+    useAppStore.getState().setLikeActivity(await fetchLikeActivity().catch(() => useAppStore.getState().likeActivity ?? []));
+    const invites = await fetchMyInvites().catch(() => undefined);
+    if (invites) useAppStore.getState().setOwnerInvites(invites);
+  }
 }
 
 /** Requests and offers again from the server (after an action, a live change, every minute, back to the app). */

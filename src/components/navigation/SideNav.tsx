@@ -8,6 +8,8 @@ import { sideNavWidth, type Breakpoint } from '@/features/layout/breakpoints';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
 
+import { ProBadge } from '@/components/pro/ProBadge';
+
 import { ProfileNavItem } from './ProfileNavItem';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
@@ -53,9 +55,11 @@ export function SideNav({ state, descriptors, emitter, navigateToTab, bp }: TabB
               pressed ? styles.pressed : null,
             ]}>
             {icon ?? <Icon name="circle" size={24} color={color} />}
-            <Text variant={wide ? 'bodyStrong' : 'caption'} raw style={{ color }} numberOfLines={1}>
+            <Text variant={wide ? 'bodyStrong' : 'caption'} raw style={[{ color }, wide && styles.label]} numberOfLines={1}>
               {label}
             </Text>
+            {/* 4PetsGo Pro tabs carry the seal (founder's request, 03/12/2026). */}
+            {(options as { pro?: boolean }).pro ? <ProBadge /> : null}
             {options.tabBarBadge ? (
               <View style={styles.badge} accessibilityLabel={`${options.tabBarBadge}`}>
                 <Text variant="badge" color="textInverse" raw>
@@ -98,5 +102,6 @@ const styles = StyleSheet.create({
   itemActive: { backgroundColor: colors.brandSurface },
   itemHover: { backgroundColor: colors.groupedBackground },
   pressed: { opacity: 0.7 },
+  label: { flexShrink: 1 },
   badge: { minWidth: 20, height: 20, paddingHorizontal: 6, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.danger },
 });

@@ -999,6 +999,76 @@ try {
     await shot('wallet-why');
     await id('wallet-held-ok').click();
   });
+  await step('« Mes clients » and « Mes revenus » (4PetsGo Pro): locked when free, notes, invitation, CSV, Pro seal in the menu', async () => {
+    await page.getByRole('tab', { name: /Profil/ }).click();
+    // Phone: both open from the Profile, each row with the Pro seal; a free Pet Sitter sees what Pro gives.
+    await id('profile-clients').getByText('Pro').waitFor();
+    await id('profile-revenues').getByText('Pro').waitFor();
+    await id('profile-clients').click();
+    await id('clients-locked').getByText('Vos notes privées sur chaque client').waitFor();
+    await shot('clients-locked');
+    await page.goBack();
+    // Pro (demo) and a finished mission with the same Owner (server wallet entry: CHF 95 available).
+    await page.evaluate(({ start }) => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      const me = raw.state.mySitter.id;
+      const now = new Date().toISOString();
+      raw.state.mySitter.proUntil = new Date(Date.now() + 30 * 86400_000).toISOString();
+      raw.state.requests.push({
+        id: '4PG-DONE01', ownerId: 'owner-x', petIds: ['pet-y'], service: 'boarding', startDate: start, days: 1, country: 'CH', currency: 'CHF',
+        createdAt: now, status: 'locked', lockedSitterId: me, lockedOfferId: 'd1', lockedAt: now, remote: true, floorCents: 2020, ownerName: 'Julie41',
+        petSummaries: [{ id: 'pet-y', name: 'Lune', species: 'cat', breedId: 'european' }],
+        threads: [{ sitterId: me, status: 'agreed', offers: [{ id: 'd1', by: 'owner', priceCents: 10000, createdAt: now, expiresAt: now, status: 'accepted' }] }],
+      });
+      raw.state.wallet = { '4PG-DONE01': { missionStatus: 'completed', entry: { amountCents: 9500, currency: 'CHF', status: 'available' } } };
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    }, { start: inDays(-3) });
+    await page.goto(`${BASE}/my-clients`);
+    const client = id('client-Julie41');
+    await client.getByText('2 missions').waitFor();
+    await client.getByText(/Teddy/).waitFor();
+    await shot('clients');
+    await client.click();
+    await id('client-note').fill('Lune a peur de l’aspirateur. Clé chez la voisine.');
+    await id('client-note-save').click();
+    await id('client-message').getByText('Note enregistrée.').waitFor();
+    await id('client-invite').click();
+    await id('client-message').getByText(/Invitation envoyée/).waitFor();
+    await id('client-invited').waitFor();
+    await shot('client-sheet');
+    const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state);
+    if (!saved.clientNotes?.['owner-x']?.includes('aspirateur') || !saved.clientInvitedAt?.['owner-x']) throw new Error('client note or invitation not saved');
+    await page.goto(`${BASE}/my-revenues`);
+    await id('revenues-upcoming-CHF').waitFor(); // Pro: 0 % commission on the mission to come
+    await page.getByText('Mois par mois').waitFor();
+    await shot('revenues');
+    const download = page.waitForEvent('download');
+    await id('revenues-export').click();
+    const csv = await (await download).createReadStream().then(async (st) => { let t = ''; for await (const c of st) t += c; return t; });
+    if (!csv.includes('Date de début;Identifiant;Service') || !/4PG-(DONE01|AGENDA)/.test(csv)) throw new Error('CSV export: ' + csv.slice(0, 200));
+    await id('revenues-exported').waitFor();
+    // Computer: both in the side menu, each with the Pro seal.
+    await page.goto(`${BASE}/agenda`);
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await id('sidenav-clients').getByText('Pro').waitFor();
+    await id('sidenav-revenues').getByText('Pro').waitFor();
+    await id('sidenav-revenues').click();
+    await id('revenues').waitFor();
+    await shot('desktop-revenues');
+    await id('sidenav-clients').click();
+    await id('clients-list').waitFor();
+    await shot('desktop-clients');
+    await page.setViewportSize({ width: 390, height: 844 });
+    // Back to a free Pet Sitter without the finished mission for the next steps.
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      delete raw.state.mySitter.proUntil;
+      raw.state.requests = raw.state.requests.filter((r) => r.id !== '4PG-DONE01');
+      delete raw.state.wallet;
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    });
+    await page.goto(`${BASE}/agenda`);
+  });
   await step('priority alert: a mission cancelled by the Owner stays until read, then never again', async () => {
     // The server's cancellation reaches the Pet Sitter as a request with cancelledBy (here written into the store).
     await page.evaluate(() => {

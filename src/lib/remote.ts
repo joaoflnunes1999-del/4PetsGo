@@ -32,6 +32,8 @@ import {
   type SitterRow,
 } from '@/features/sync/rows';
 
+import { cleanText } from '@/features/security/sanitize';
+
 import { supabase } from './supabase';
 
 const SIGNED_URL_SECONDS = 60 * 60 * 24 * 7;
@@ -623,4 +625,45 @@ export async function fetchSitterStats(days: StatsPeriod): Promise<SitterStats> 
 export async function recordSitterViews(kind: 'impression' | 'profile_view', sitterIds: string[]): Promise<void> {
   if (!sitterIds.length) return;
   await supabase!.rpc('record_sitter_views', { p_kind: kind, p_sitter_ids: sitterIds.slice(0, 60) });
+}
+
+// ---------------------------------------------------------------------------
+// « Mes clients » (4PetsGo Pro, 03/12/2026): private notes about clients and invitations to book again.
+// ---------------------------------------------------------------------------
+export async function fetchClientNotes(): Promise<Record<string, string>> {
+  const { data, error } = await supabase!.from('sitter_client_notes').select('owner_id,note').limit(1000);
+  fail(error, 'client notes');
+  return Object.fromEntries(((data ?? []) as { owner_id: string; note: string }[]).map((r) => [r.owner_id, r.note]));
+}
+
+export async function saveClientNote(uid: string, ownerId: string, note: string): Promise<void> {
+  const db = supabase!;
+  const clean = cleanText(note, { multiline: true }).slice(0, 1000);
+  const { error } = clean
+    ? await db.from('sitter_client_notes').upsert({ sitter_id: uid, owner_id: ownerId, note: clean })
+    : await db.from('sitter_client_notes').delete().eq('sitter_id', uid).eq('owner_id', ownerId);
+  if (error) throw new Error(serverErrorMessage(error));
+}
+
+/** Pet Sitter: when each client was last invited (last 30 days only matter). */
+export async function fetchSentInvites(uid: string): Promise<Record<string, string>> {
+  const { data, error } = await supabase!.from('client_invites').select('owner_id,created_at').eq('sitter_id', uid).order('created_at', { ascending: false }).limit(500);
+  fail(error, 'client invites');
+  const out: Record<string, string> = {};
+  for (const r of (data ?? []) as { owner_id: string; created_at: string }[]) out[r.owner_id] ??= r.created_at;
+  return out;
+}
+
+export async function inviteClientRemote(ownerId: string): Promise<string> {
+  const { data, error } = await supabase!.rpc('invite_client', { p_owner: ownerId });
+  if (error) throw new Error(serverErrorMessage(error));
+  return String(data);
+}
+
+export type ClientInvite = { id: string; sitterId: string; handle: string; createdAt: string };
+/** Owner: invitations to book again received in the last 30 days. */
+export async function fetchMyInvites(): Promise<ClientInvite[]> {
+  const { data, error } = await supabase!.rpc('my_client_invites');
+  fail(error, 'my invites');
+  return ((data ?? []) as { id: string; sitter_id: string; handle: string; created_at: string }[]).map((r) => ({ id: r.id, sitterId: r.sitter_id, handle: r.handle, createdAt: r.created_at }));
 }

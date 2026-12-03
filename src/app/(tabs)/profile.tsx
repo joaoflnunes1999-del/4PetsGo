@@ -6,10 +6,11 @@ import { LevelIcon } from '@/components/levels/LevelIcon';
 import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { PetAvatar } from '@/components/pets/PetAvatar';
+import { ProBadge } from '@/components/pro/ProBadge';
 import { ProCard } from '@/components/pro/ProCard';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Badge, Button, Card, Icon, IconButton, Screen, Text, Tappable } from '@/components/ui';
+import { Badge, Button, Card, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getBreed } from '@/features/pets/breeds';
 import { isProActive } from '@/features/pro/pro';
@@ -181,6 +182,14 @@ export default function ProfileTab() {
           {bp === 'phone' ? (
             <Button label="Mes statistiques" variant="secondary" icon="bar-chart-2" onPress={() => router.push('/stats')} testID="profile-stats" />
           ) : null}
+          {/* « Mes clients » and « Mes revenus » (4PetsGo Pro, with its seal): in the side menu on a tablet or computer. */}
+          {bp === 'phone' ? (
+            <Card style={styles.proTools}>
+              <ProToolRow icon="mci:account-group-outline" label="Mes clients" onPress={() => router.push('/my-clients')} testID="profile-clients" />
+              <View style={styles.proToolsDivider} />
+              <ProToolRow icon="mci:finance" label="Mes revenus" onPress={() => router.push('/my-revenues')} testID="profile-revenues" />
+            </Card>
+          ) : null}
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
         </>
       ) : null}
@@ -207,7 +216,23 @@ export default function ProfileTab() {
   );
 }
 
+function ProToolRow({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID: string }) {
+  return (
+    <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.proToolRow} testID={testID}>
+      <Icon name={icon} size={22} color="primary" />
+      <Text variant="bodyStrong" style={styles.flex}>
+        {label}
+      </Text>
+      <ProBadge />
+      <Icon name="chevron-right" size={20} color="textSubtle" />
+    </Tappable>
+  );
+}
+
 const styles = StyleSheet.create({
+  proTools: { paddingVertical: spacing.xs, gap: 0 },
+  proToolRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 44 },
+  proToolsDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   petList: { overflow: 'hidden' },
   petRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   petDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

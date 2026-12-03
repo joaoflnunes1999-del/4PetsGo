@@ -147,6 +147,8 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   ALREADY_PRO: 'Vous êtes déjà 4PetsGo Pro.',
   NO_SUBSCRIPTION: 'Aucun abonnement 4PetsGo Pro sur ce compte.',
   PRO_REQUIRED: 'Disponible avec 4PetsGo Pro.',
+  NOT_A_CLIENT: 'Vous pourrez inviter ce client une fois une mission terminée avec lui.',
+  INVITE_TOO_SOON: 'Vous avez déjà invité ce client ce mois-ci.',
   INVALID_CRITERIA: 'Notez chaque critère.',
   INVALID_PHOTO: 'Photo invalide.',
   APP_OUTDATED: 'Une nouvelle version de 4PetsGo est disponible. Rechargez la page.',
