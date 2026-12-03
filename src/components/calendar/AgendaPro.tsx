@@ -1,3 +1,4 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -8,7 +9,7 @@ import { AGENDA_LIMITS, DEFAULT_AGENDA_RULES } from '@/features/sitters/capacity
 import { useT } from '@/i18n';
 import { formatDay } from '@/lib/dates';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, gradients, radius, shadow, spacing } from '@/theme';
 
 const WEEKDAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const GAPS = [0, 1, 2, 3];
@@ -27,15 +28,29 @@ export function AgendaProButton({ sitter, pro, peaks, demandError }: { sitter: S
   const [settings, setSettings] = useState(false);
   return (
     <>
+      {/* Same look as the Profile's Pro card (founder's request, 03/12/2026): forest gradient, gold seal and pill. */}
       <Tappable accessibilityRole="button" accessibilityLabel="Agenda Pro" onPress={() => setOpen(true)} style={styles.button} testID="agenda-pro-button">
+        <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
         <View style={styles.seal}>
-          <Icon name="mci:check-decagram" size={18} color="accent" />
+          <Icon name="mci:check-decagram" size={26} color="accent" />
         </View>
-        <Text variant="bodyStrong" style={styles.flex}>
-          Agenda Pro
-        </Text>
-        {!pro ? <Icon name="lock" size={16} color="accentStrong" /> : null}
-        <Icon name="chevron-right" size={18} color="accentStrong" />
+        <View style={styles.body}>
+          <View style={styles.titleRow}>
+            <Text variant="bodyStrong" color="cream">
+              Agenda
+            </Text>
+            <View style={styles.pill}>
+              <Text variant="badge" color="text">
+                Pro
+              </Text>
+            </View>
+          </View>
+          <Text variant="caption" color="creamSoft">
+            {pro ? 'Vos réglages et la demande de votre zone.' : 'Plus de missions par jour, vos jours de repos et la demande de votre zone.'}
+          </Text>
+        </View>
+        {!pro ? <Icon name="lock" size={16} color="cream" /> : null}
+        <Icon name="chevron-right" size={20} color="cream" />
       </Tappable>
       <Sheet visible={open} onClose={() => setOpen(false)} title="Agenda Pro">
         {pro ? (
@@ -190,19 +205,20 @@ function AgendaProLocked({ onDiscover }: { onDiscover: () => void }) {
 }
 
 const styles = StyleSheet.create({
-  // Gold touches (founder's request, 03/12/2026): a gold rim, a gold seal on a pale gold disc.
-  button: {
+    button: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.lg,
+    padding: spacing.lg,
     borderRadius: radius.lg,
-    borderWidth: 1.5,
-    borderColor: colors.accent,
-    backgroundColor: colors.surface,
+    overflow: 'hidden',
+    ...shadow.action,
   },
-  seal: { width: 32, height: 32, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  round: { borderRadius: radius.lg },
+  body: { flex: 1, gap: spacing.xxs },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
+  pill: { backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 2 },
+  seal: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: colors.creamGlass, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   legend: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

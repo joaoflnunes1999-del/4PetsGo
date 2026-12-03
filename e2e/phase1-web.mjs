@@ -838,7 +838,7 @@ try {
     await page.getByRole('tab', { name: /Agenda/ }).click();
     // One gold « Agenda Pro » button; the details only show once it is pressed.
     if (await id('agenda-pro').count()) throw new Error('agenda Pro details must stay behind the button');
-    if (!(await page.locator('[data-testid^="agenda-day-heat-"]').count())) throw new Error('demand map missing');
+    await page.locator('[data-testid^="agenda-day-heat-"]').first().waitFor(); // the demand map
     await id('agenda-pro-button').click();
     await id('agenda-pro').getByText('Repos : aucun jour').waitFor();
     await id('agenda-pro-settings').click();

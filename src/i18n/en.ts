@@ -1169,4 +1169,6 @@ export const EN: Dictionary = {
   "Libérer ce jour": "Free this day",
   "Jour de vacances : vous n’apparaissez pas dans les recherches.": "Holiday: you don’t appear in searches.",
   "Jours de vacances : touchez « Bloquer mes vacances », puis le premier et le dernier jour (ou un seul jour). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Touchez un jour de vacances pour le libérer.": "Holidays: tap « Block my holidays », then the first and last day (or a single day). On those days you don’t appear in searches and no Owner can book them. Tap a holiday to free it.",
+  "Vos réglages et la demande de votre zone.": "Your settings and the demand in your area.",
+  "Plus de missions par jour, vos jours de repos et la demande de votre zone.": "More missions a day, your days off and the demand in your area.",
 };

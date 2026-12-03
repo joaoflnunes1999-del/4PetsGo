@@ -1169,4 +1169,6 @@ export const DE: Dictionary = {
   "Libérer ce jour": "Diesen Tag freigeben",
   "Jour de vacances : vous n’apparaissez pas dans les recherches.": "Urlaubstag: Sie erscheinen nicht in der Suche.",
   "Jours de vacances : touchez « Bloquer mes vacances », puis le premier et le dernier jour (ou un seul jour). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Touchez un jour de vacances pour le libérer.": "Urlaubstage: Tippen Sie auf „Meinen Urlaub sperren“, dann auf den ersten und letzten Tag (oder einen einzelnen Tag). An diesen Tagen erscheinen Sie nicht in der Suche und kein Owner kann sie buchen. Tippen Sie auf einen Urlaubstag, um ihn freizugeben.",
+  "Vos réglages et la demande de votre zone.": "Ihre Einstellungen und die Nachfrage in Ihrer Gegend.",
+  "Plus de missions par jour, vos jours de repos et la demande de votre zone.": "Mehr Aufträge pro Tag, Ihre Ruhetage und die Nachfrage in Ihrer Gegend.",
 };

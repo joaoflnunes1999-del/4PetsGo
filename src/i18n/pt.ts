@@ -1259,4 +1259,6 @@ export const PT: Dictionary = {
   "Libérer ce jour": "Libertar este dia",
   "Jour de vacances : vous n’apparaissez pas dans les recherches.": "Dia de férias: não aparece nas pesquisas.",
   "Jours de vacances : touchez « Bloquer mes vacances », puis le premier et le dernier jour (ou un seul jour). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Touchez un jour de vacances pour le libérer.": "Dias de férias: toque em «Bloquear as minhas férias» e depois no primeiro e no último dia (ou num só dia). Nesses dias não aparece nas pesquisas e nenhum Owner os pode reservar. Toque num dia de férias para o libertar.",
+  "Vos réglages et la demande de votre zone.": "As suas definições e a procura da sua zona.",
+  "Plus de missions par jour, vos jours de repos et la demande de votre zone.": "Mais missões por dia, os seus dias de descanso e a procura da sua zona.",
 };

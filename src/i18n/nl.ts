@@ -1169,4 +1169,6 @@ export const NL: Dictionary = {
   "Libérer ce jour": "Deze dag vrijgeven",
   "Jour de vacances : vous n’apparaissez pas dans les recherches.": "Vakantiedag: u verschijnt niet in de zoekresultaten.",
   "Jours de vacances : touchez « Bloquer mes vacances », puis le premier et le dernier jour (ou un seul jour). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Touchez un jour de vacances pour le libérer.": "Vakantiedagen: tik op „Mijn vakantie blokkeren”, daarna op de eerste en laatste dag (of één dag). Op die dagen verschijnt u niet in de zoekresultaten en kan geen Owner ze boeken. Tik op een vakantiedag om hem vrij te geven.",
+  "Vos réglages et la demande de votre zone.": "Uw instellingen en de vraag in uw buurt.",
+  "Plus de missions par jour, vos jours de repos et la demande de votre zone.": "Meer opdrachten per dag, uw rustdagen en de vraag in uw buurt.",
 };
