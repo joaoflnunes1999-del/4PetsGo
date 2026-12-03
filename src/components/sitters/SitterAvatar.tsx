@@ -1,10 +1,9 @@
-import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
-import { Text } from '@/components/ui';
+import { RevealImage, Text } from '@/components/ui';
 import type { SitterProfile } from '@/domain/types';
 import { DEMO_SITTER_PHOTOS } from '@/features/sitters/demoSitterPhotos';
-import { palette, motion } from '@/theme';
+import { palette } from '@/theme';
 
 /** Initials avatars (when there is no photo) stay within the brand palette. */
 const TONES = [
@@ -17,13 +16,7 @@ export function SitterAvatar({ sitter, size }: { sitter: SitterProfile; size: nu
   const source = sitter.photoUri ? { uri: sitter.photoUri } : DEMO_SITTER_PHOTOS[sitter.id];
   if (source) {
     return (
-      <Image
-            transition={motion.imageFade}
-        source={source}
-        style={[styles.photo, { width: size, height: size, borderRadius: size / 2 }]}
-        contentFit="cover"
-        accessibilityLabel={`Photo de ${sitter.firstName}`}
-      />
+      <RevealImage source={source} style={[styles.photo, { width: size, height: size, borderRadius: size / 2 }]} contentFit="cover" accessibilityLabel={`Photo de ${sitter.firstName}`} />
     );
   }
   const [bg, fg] = TONES[sitter.avatarSeed % TONES.length];

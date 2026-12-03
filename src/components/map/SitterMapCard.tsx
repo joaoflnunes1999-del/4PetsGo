@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { Rating } from '@/components/sitters/Rating';
@@ -20,7 +20,7 @@ type Props = {
   currency: Currency;
   favorite: boolean;
   onToggleFavorite: () => void;
-  onOpen: () => void;
+  onOpen: (e?: GestureResponderEvent) => void;
   /** Starts a request to this sitter alone (founder's request, 02/12/2026); absent when the member cannot send one. */
   onRequest?: () => void;
 };

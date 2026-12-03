@@ -1,15 +1,14 @@
-import { Image } from 'expo-image';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AnimatedIcon, EmptyState, Screen, Tappable, Text } from '@/components/ui';
+import { AnimatedIcon, EmptyState, RevealImage, Screen, Tappable, Text } from '@/components/ui';
 import { likeSummary } from '@/features/likes/likes';
 import { getBreed } from '@/features/pets/breeds';
 import { fetchPhotoLikes, fetchPublicPet, type PublicPet } from '@/lib/remote';
 import { toggleLike } from '@/store/likes';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, motion, radius, spacing } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
 
 type Likes = Record<string, { count: number; mine: boolean }>;
 
@@ -98,7 +97,7 @@ export default function PublicPetScreen() {
                 if (lastTap.current?.id === ph.id && now - lastTap.current.at < 350) void like(ph.id, true);
                 lastTap.current = { id: ph.id, at: now };
               }}>
-              <Image source={{ uri: ph.uri }} style={styles.photo} contentFit="cover" transition={motion.imageFade} />
+              <RevealImage source={{ uri: ph.uri }} style={styles.photo} contentFit="cover" />
             </Tappable>
             <View style={styles.bar}>
               <Tappable

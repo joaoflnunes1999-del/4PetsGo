@@ -2,8 +2,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { currentLanguage, tr } from '@/i18n';
 import * as Clipboard from 'expo-clipboard';
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Dimensions, Share, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
+import { expand, measure, rememberOrigin } from '@/components/motion/ExpandHost';
 import { GalleryGrid } from '@/components/pets/GalleryGrid';
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { usePhotoPicker } from '@/components/pets/usePhotoPicker';
@@ -22,6 +23,7 @@ import {
 import type { PetProfile } from '@/domain/types';
 import { petHandle } from '@/features/owners/handle';
 import { formatAge } from '@/features/pets/age';
+import { containRect } from '@/features/motion/expand';
 import { getBreed } from '@/features/pets/breeds';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, layout, radius, spacing } from '@/theme';
@@ -189,11 +191,16 @@ export default function PetProfileScreen() {
       await copy(); // no system share sheet (e.g. some browsers): the handle is copied instead
     }
   };
-  const openViewer = (index: number) =>
-    router.push({
-      pathname: '/pet/[id]/photo',
-      params: { id: pet.id, index: String(index) },
-    });
+  // The tapped tile grows into the full-screen viewer, and shrinks back into place on close (UX law 2).
+  const openViewer = async (index: number, e?: GestureResponderEvent) => {
+    const go = () => router.push({ pathname: '/pet/[id]/photo', params: { id: pet.id, index: String(index) } });
+    const photo = photos[index];
+    const from = await measure(e?.currentTarget);
+    if (!photo || !from) return go();
+    rememberOrigin(photo.id, from);
+    const { width, height } = Dimensions.get('window');
+    expand({ from, to: containRect(photo.width, photo.height, width, height), image: photo.uri, radiusFrom: 0, radiusTo: 0, backdrop: 'in', go });
+  };
 
   return (
     <Screen

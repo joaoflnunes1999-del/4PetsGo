@@ -1,14 +1,14 @@
-import { Image } from 'expo-image';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
-import { Icon, Tappable } from '@/components/ui';
+import { Icon, RevealImage, Tappable } from '@/components/ui';
 import type { PetPhoto } from '@/domain/types';
-import { colors, layout, motion, radius } from '@/theme';
+import { colors, layout, radius } from '@/theme';
 
 type Props = {
   photos: PetPhoto[];
-  onOpen: (index: number) => void;
+  /** Opens the viewer; the press event lets the tile grow into it (UX law 2). */
+  onOpen: (index: number, e?: GestureResponderEvent) => void;
   /** Selection mode: tapping toggles a photo instead of opening it. */
   selecting?: boolean;
   selectedIds?: string[];
@@ -39,15 +39,14 @@ export function GalleryGrid({ photos, onOpen, selecting, selectedIds = [], onTog
                 accessibilityRole={selecting ? 'checkbox' : 'imagebutton'}
                 accessibilityState={selecting ? { checked: selected } : undefined}
                 accessibilityLabel={p.caption ? `Photo : ${p.caption}` : `Photo ${i + 1}`}
-                onPress={() => (selecting ? onToggle?.(p.id) : onOpen(i))}
+                onPress={(e) => (selecting ? onToggle?.(p.id) : onOpen(i, e))}
                 onLongPress={onLongPress ? () => onLongPress(p.id) : undefined}
                 accessibilityHint={selecting ? undefined : 'Appui long pour sélectionner'}
                 style={{ marginRight: (i + 1) % columns === 0 ? 0 : gap, marginBottom: gap }}>
-                <Image
+                <RevealImage
                   source={{ uri: p.uri }}
                   style={[styles.photo, { width: size, height: size }, selecting && !selected ? styles.dimmed : null]}
                   contentFit="cover"
-                  transition={motion.imageFade}
                   recyclingKey={p.id}
                 />
                 {selecting ? (

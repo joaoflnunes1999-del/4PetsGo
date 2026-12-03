@@ -4,9 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { expand, originOf } from '@/components/motion/ExpandHost';
 import { ActionSheet, Button, ConfirmSheet, Icon, Input, Sheet, Text, Tappable } from '@/components/ui';
 import type { PetPhoto } from '@/domain/types';
 import { timeAgo } from '@/features/likes/likes';
+import { containRect } from '@/features/motion/expand';
 import { formatDateTime } from '@/lib/dates';
 import { fetchPhotoLikers } from '@/lib/remote';
 import { likesAvailable, remoteIdOf } from '@/store/likes';
@@ -56,6 +58,12 @@ export default function PhotoViewer() {
     );
   }
   const isMain = pet.mainPhotoId === photo.id;
+  // The photo shrinks back into its tile when it was opened from the grid (UX law 2).
+  const close = () => {
+    const origin = originOf(photo.id);
+    if (!origin) return router.back();
+    expand({ from: containRect(photo.width, photo.height, width, height), to: origin, image: photo.uri, radiusFrom: 0, radiusTo: 0, backdrop: 'out', go: () => router.back() });
+  };
 
   return (
     <View style={styles.root}>
@@ -81,7 +89,7 @@ export default function PhotoViewer() {
       />
 
       <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]}>
-        <Tappable accessibilityRole="button" accessibilityLabel="Fermer" hitSlop={layout.hitSlop} onPress={() => router.back()} testID="viewer-close">
+        <Tappable accessibilityRole="button" accessibilityLabel="Fermer" hitSlop={layout.hitSlop} onPress={close} testID="viewer-close">
           <Icon name="x" size={26} color="textInverse" />
         </Tappable>
         <Text variant="callout" color="textInverse">

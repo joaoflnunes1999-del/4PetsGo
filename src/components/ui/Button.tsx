@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ActivityIndicator, StyleSheet, View, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type GestureResponderEvent, type ViewStyle } from 'react-native';
 
 import { colors, gradients, radius, shadow, spacing } from '@/theme';
 
@@ -11,7 +11,7 @@ type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger' | 'warm';
 
 type Props = {
   label: string;
-  onPress: () => void;
+  onPress: (e?: GestureResponderEvent) => void;
   variant?: Variant;
   size?: 'md' | 'sm';
   icon?: IconName;

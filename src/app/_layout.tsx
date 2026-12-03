@@ -3,7 +3,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useReducedMotion } from 'react-native-reanimated';
 
+import { ExpandHost, setExpandReducedMotion } from '@/components/motion/ExpandHost';
 import { AlertsCenter } from '@/components/notifications/AlertsCenter';
 import { ServiceNotice } from '@/components/system/ServiceNotice';
 import { UpdateBanner } from '@/components/system/UpdateBanner';
@@ -24,6 +26,8 @@ export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<vo
 export default function RootLayout() {
   // System font (San Francisco): nothing to load, only the persisted store.
   const ready = useHydrated();
+  const reduced = useReducedMotion();
+  useEffect(() => setExpandReducedMotion(reduced), [reduced]);
 
   useEffect(() => {
     if (!ready) return;
@@ -46,6 +50,8 @@ export default function RootLayout() {
       </Stack>
       <UpdateBanner />
       <AlertsCenter />
+      {/* Photos and cards that grow into their screen (UX law 2). */}
+      <ExpandHost />
     </GestureHandlerRootView>
   );
 }

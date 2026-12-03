@@ -1,8 +1,6 @@
-import { Image } from 'expo-image';
-
+import { RevealImage } from '@/components/ui';
 import type { PetProfile } from '@/domain/types';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, motion } from '@/theme';
 
 import { BreedImage } from './BreedImage';
 
@@ -14,13 +12,7 @@ export function PetAvatar({ pet, size, rounded }: Props) {
   const r = rounded ?? size / 2;
   if (photo) {
     return (
-      <Image
-            transition={motion.imageFade}
-        source={{ uri: photo.uri }}
-        style={{ width: size, height: size, borderRadius: r, backgroundColor: colors.surfaceMuted }}
-        contentFit="cover"
-        accessibilityLabel={`Photo de ${pet.name}`}
-      />
+      <RevealImage source={{ uri: photo.uri }} style={{ width: size, height: size, borderRadius: r }} contentFit="cover" accessibilityLabel={`Photo de ${pet.name}`} />
     );
   }
   return <BreedImage breedId={pet.breedId} species={pet.species} size={size} rounded={r} />;

@@ -1,4 +1,4 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { Badge, Card, Icon, Text, Tappable } from '@/components/ui';
 import type { SitterProfile } from '@/domain/types';
@@ -17,7 +17,7 @@ type Props = {
   boosted: boolean;
   selected: boolean;
   onToggle: () => void;
-  onPress: () => void;
+  onPress: (e?: GestureResponderEvent) => void;
 };
 
 /** Result card: identity, then the living-situation highlights owners care about. No price (negotiated per request). */

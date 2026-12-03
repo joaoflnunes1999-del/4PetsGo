@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { openFromPress } from '@/components/motion/ExpandHost';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Button, Card, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
@@ -27,7 +28,7 @@ export default function FavoritesScreen() {
               <Tappable
                 accessibilityRole="button"
                 accessibilityLabel={`Profil de ${s.firstName}`}
-                onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: s.id } })}
+                onPress={(e) => openFromPress(e, () => router.push({ pathname: '/sitter/[id]', params: { id: s.id } }))}
                 style={styles.main}>
                 <SitterAvatar sitter={s} size={56} />
                 <View style={styles.flex}>

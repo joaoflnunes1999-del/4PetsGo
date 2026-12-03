@@ -1,7 +1,7 @@
 import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View , type GestureResponderEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DateField } from '@/components/calendar/DateField';
@@ -9,6 +9,7 @@ import { LocationSheet } from '@/components/map/LocationSheet';
 import { SitterMap } from '@/components/map/SitterMap';
 import { SitterMapCard } from '@/components/map/SitterMapCard';
 import { SitterCard } from '@/components/sitters/SitterCard';
+import { openFromPress } from '@/components/motion/ExpandHost';
 import { Button, Chip, EmptyState, Icon, Screen, Sheet, Stepper, Tappable, Text, useTabBarSpace } from '@/components/ui';
 import type { GeoPoint, ServiceType } from '@/domain/types';
 import { petSizes } from '@/features/booking/requestPricing';
@@ -118,9 +119,10 @@ export default function SearchTab() {
     const next = effectiveIds.includes(id) ? effectiveIds.filter((x) => x !== id) : [...effectiveIds, id];
     if (next.length) set({ petIds: next });
   };
-  const openProfile = (id: string) => {
+  // The tapped card grows into the profile (UX law 2).
+  const openProfile = (id: string, e?: GestureResponderEvent) => {
     useSearchStore.setState({ petIds: effectiveIds });
-    router.push({ pathname: '/sitter/[id]', params: { id } });
+    void openFromPress(e, () => router.push({ pathname: '/sitter/[id]', params: { id } }));
   };
 
   const serviceChips = (
@@ -347,7 +349,7 @@ export default function SearchTab() {
             boosted={r.boosted}
             selected={selectedSitterIds.includes(r.sitter.id)}
             onToggle={() => toggleSitter(r.sitter.id)}
-            onPress={() => openProfile(r.sitter.id)}
+            onPress={(e) => openProfile(r.sitter.id, e)}
           />
         ))}
         {sheets}
@@ -527,7 +529,7 @@ export default function SearchTab() {
             currency={currencyFor(country)}
             favorite={favorites.includes(selected.sitter.id)}
             onToggleFavorite={() => useAppStore.getState().toggleFavoriteSitter(selected.sitter.id)}
-            onOpen={() => openProfile(selected.sitter.id)}
+            onOpen={(e) => openProfile(selected.sitter.id, e)}
             onRequest={() => {
               // This sitter alone, with the search's pets and dates (still editable in the request).
               useSearchStore.setState({ petIds: effectiveIds, selectedSitterIds: [selected.sitter.id] });

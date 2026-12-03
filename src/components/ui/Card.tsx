@@ -1,9 +1,9 @@
-import { StyleSheet, View, type ViewProps } from 'react-native';
+import { StyleSheet, View, type GestureResponderEvent, type ViewProps } from 'react-native';
 
 import { colors, radius, shadow, spacing } from '@/theme';
 import { Tappable } from './Tappable';
 
-type Props = ViewProps & { onPress?: () => void; padded?: boolean; tone?: 'surface' | 'muted' | 'primarySoft' | 'accentSoft' };
+type Props = ViewProps & { onPress?: (e: GestureResponderEvent) => void; padded?: boolean; tone?: 'surface' | 'muted' | 'primarySoft' | 'accentSoft' };
 
 export function Card({ onPress, padded = true, tone = 'surface', style, children, ...rest }: Props) {
   const toneStyle = {

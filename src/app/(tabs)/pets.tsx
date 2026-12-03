@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { openFromPress } from '@/components/motion/ExpandHost';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { likeKey, timeAgo, unseenLikes } from '@/features/likes/likes';
@@ -127,11 +128,13 @@ export default function HomeTab() {
                   key={s.id}
                   accessibilityRole="button"
                   accessibilityLabel={`${s.firstName}, @${s.handle}`}
-                  onPress={() =>
-                    router.push({
-                      pathname: '/sitter/[id]',
-                      params: { id: s.id },
-                    })
+                  onPress={(e) =>
+                    openFromPress(e, () =>
+                      router.push({
+                        pathname: '/sitter/[id]',
+                        params: { id: s.id },
+                      }),
+                    )
                   }
                   style={[styles.result, i > 0 ? styles.resultDivider : null]}
                   testID={`home-result-${s.id}`}>
@@ -207,11 +210,13 @@ export default function HomeTab() {
               <Tappable
                 accessibilityRole="button"
                 accessibilityLabel={`Profil de ${sitter.firstName}`}
-                onPress={() =>
-                  router.push({
-                    pathname: '/sitter/[id]',
-                    params: { id: sitter.id },
-                  })
+                onPress={(e) =>
+                  openFromPress(e, () =>
+                    router.push({
+                      pathname: '/sitter/[id]',
+                      params: { id: sitter.id },
+                    }),
+                  )
                 }
                 style={styles.sitterMain}>
                 <SitterAvatar sitter={sitter} size={72} />
