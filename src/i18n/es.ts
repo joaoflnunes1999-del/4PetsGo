@@ -1068,4 +1068,9 @@ export const ES: Dictionary = {
   "Votre prix et votre zone": "Tu precio y tu zona",
   "Votre prix moyen": "Tu precio medio",
   "Vous n’apparaissez dans aucune recherche": "No apareces en ninguna búsqueda",
+  "Ma zone": "Mi zona",
+  "Actuellement : {0}": "Actualmente: {0}",
+  "Les propriétaires vous trouvent autour de cette position. Seule une position approximative (environ 1 km) est visible, jamais votre adresse.": "Los dueños te encuentran alrededor de esta posición. Solo se ve una posición aproximada (unos 1 km), nunca tu dirección.",
+  "Cette adresse n’est pas en Suisse ou au Liechtenstein : vos tarifs et vos paiements sont en CHF. Choisissez une adresse dans votre pays.": "Esta dirección no está en Suiza ni en Liechtenstein: tus tarifas y pagos son en CHF. Elige una dirección en tu país.",
+  "Cette adresse n’est pas en France : vos tarifs et vos paiements sont en €. Choisissez une adresse dans votre pays.": "Esta dirección no está en Francia: tus tarifas y pagos son en €. Elige una dirección en tu país.",
 };

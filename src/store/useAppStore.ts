@@ -115,7 +115,7 @@ type Actions = {
   /** Profile pencil: first name and profile photo. */
   updateOwner: (patch: { firstName?: string; photoUri?: string }) => Promise<void>;
   /** Pet Sitter's pencil: photo, first name and presentation (the username never changes). */
-  updateSitterProfile: (patch: { firstName?: string; photoUri?: string; bio?: string }) => Promise<void>;
+  updateSitterProfile: (patch: { firstName?: string; photoUri?: string; bio?: string; area?: { cityId: string; location: { lat: number; lng: number } } }) => Promise<void>;
   sendDirectMessage: (peerId: string, peerKind: PeerKind, message: { body?: string; file?: ChatFile }) => void;
   addPet: (pet: Omit<PetProfile, 'id' | 'ownerId' | 'createdAt'>) => string;
   updatePet: (id: string, patch: Partial<PetProfile>) => void;
@@ -189,6 +189,9 @@ const chatNow = (chat: MissionChat) => new Date(Date.now() + (chat.demoOffsetHou
 /** Length of a Pet Sitter's presentation (the server accepts up to 1500). */
 export const SITTER_BIO_MAX = 600;
 
+/** A Pet Sitter's public position: rounded to 0.01° (about 1 km), as at sign-up. */
+export const publicArea = (p: { lat: number; lng: number }) => ({ lat: Math.round(p.lat * 100) / 100, lng: Math.round(p.lng * 100) / 100 });
+
 export const STORE_KEY = '4petsgo-local-v1';
 
 const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [], directChats: {}, remoteSitters: [], remoteBooked: {} };
@@ -252,7 +255,7 @@ export const useAppStore = create<State & Actions>()(
         const name = firstName ? cleanText(firstName, { maxLength: 60 }) : undefined;
         set((s) => (s.owner ? { owner: { ...s.owner, firstName: name || s.owner.firstName, photoUri: uri } } : s));
       },
-      updateSitterProfile: async ({ firstName, photoUri, bio }) => {
+      updateSitterProfile: async ({ firstName, photoUri, bio, area }) => {
         const sitter = get().mySitter;
         if (!sitter) return;
         let uri = sitter.photoUri;
@@ -263,7 +266,18 @@ export const useAppStore = create<State & Actions>()(
         const name = firstName ? cleanText(firstName, { maxLength: 60 }) : undefined;
         const text = bio === undefined ? undefined : cleanText(bio, { multiline: true, maxLength: SITTER_BIO_MAX });
         set((s) =>
-          s.mySitter ? { mySitter: { ...s.mySitter, firstName: name || s.mySitter.firstName, photoUri: uri, bio: text ?? s.mySitter.bio } } : s,
+          s.mySitter
+            ? {
+                mySitter: {
+                  ...s.mySitter,
+                  firstName: name || s.mySitter.firstName,
+                  photoUri: uri,
+                  bio: text ?? s.mySitter.bio,
+                  // A new area: only a position rounded to 0.01° (about 1 km) is kept, never the address.
+                  ...(area ? { cityId: area.cityId, location: publicArea(area.location) } : null),
+                },
+              }
+            : s,
         );
       },
       sendDirectMessage: (peerId, peerKind, { body, file }) => {

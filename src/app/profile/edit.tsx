@@ -4,7 +4,9 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
+import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
+import { getCity } from '@/features/sitters/cities';
 import { ActionSheet, Button, EmptyState, Input, Screen, Tappable, Text } from '@/components/ui';
 import { SITTER_BIO_MAX, useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
@@ -21,6 +23,7 @@ export default function EditProfile() {
   const [firstName, setFirstName] = useState(me?.firstName ?? '');
   const [photoUri, setPhotoUri] = useState(me?.photoUri);
   const [bio, setBio] = useState(sitter?.bio ?? '');
+  const [place, setPlace] = useState<PickedPlace>();
   const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
@@ -47,9 +50,13 @@ export default function EditProfile() {
   };
 
   const name = firstName.trim();
+  // A Pet Sitter moves within their country: their rates and payout account are in its currency (€ or CHF).
+  const homeCountry = sitter ? getCity(sitter.cityId).country : undefined;
+  const otherCountry = !!place && !!homeCountry && (place.address?.country ?? getCity(place.cityId).country) !== homeCountry;
   const save = async () => {
     setSaving(true);
-    if (role === 'sitter') await useAppStore.getState().updateSitterProfile({ firstName: name, photoUri, bio });
+    if (role === 'sitter')
+      await useAppStore.getState().updateSitterProfile({ firstName: name, photoUri, bio, area: place && !otherCountry ? { cityId: place.cityId, location: place.location } : undefined });
     else await useAppStore.getState().updateOwner({ firstName: name, photoUri });
     setSaving(false);
     router.back();
@@ -59,7 +66,7 @@ export default function EditProfile() {
     <Screen
       back
       title="Modifier le profil"
-      footer={<Button label="Enregistrer" onPress={save} disabled={!name || saving} loading={saving} testID="owner-edit-save" />}>
+      footer={<Button label="Enregistrer" onPress={save} disabled={!name || saving || otherCountry} loading={saving} testID="owner-edit-save" />}>
       <View style={styles.photo}>
         <Tappable accessibilityRole="button" accessibilityLabel="Changer la photo de profil" onPress={() => setPickerOpen(true)} testID="owner-edit-photo">
           {role === 'sitter' && sitter ? (
@@ -97,6 +104,27 @@ export default function EditProfile() {
           testID="sitter-edit-bio"
         />
       ) : null}
+      {role === 'sitter' && sitter ? (
+        <View style={styles.area} testID="sitter-edit-area">
+          <Text variant="label" color="textMuted">
+            Ma zone
+          </Text>
+          <Text variant="callout" testID="sitter-edit-city">
+            {`Actuellement : ${getCity(place && !otherCountry ? place.cityId : sitter.cityId).name}`}
+          </Text>
+          <Text variant="caption" color="textMuted">
+            Les propriétaires vous trouvent autour de cette position. Seule une position approximative (environ 1 km) est visible, jamais votre adresse.
+          </Text>
+          <AddressPicker value={place} onChange={setPlace} />
+          {otherCountry ? (
+            <Text variant="caption" color="danger" testID="sitter-edit-country">
+              {homeCountry === 'CH'
+                ? 'Cette adresse n’est pas en Suisse ou au Liechtenstein : vos tarifs et vos paiements sont en CHF. Choisissez une adresse dans votre pays.'
+                : 'Cette adresse n’est pas en France : vos tarifs et vos paiements sont en €. Choisissez une adresse dans votre pays.'}
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
       <ActionSheet
         visible={pickerOpen}
         onClose={() => setPickerOpen(false)}
@@ -113,4 +141,5 @@ export default function EditProfile() {
 const styles = StyleSheet.create({
   photo: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md },
   center: { alignSelf: 'center' },
+  area: { gap: spacing.sm },
 });

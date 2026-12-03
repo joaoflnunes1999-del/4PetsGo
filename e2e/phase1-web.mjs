@@ -770,12 +770,22 @@ try {
     await page.getByText('Votre nom d’utilisateur, Alex2026, est unique et ne change pas.').waitFor();
     await id('owner-edit-firstname').fill('Alexandre');
     await id('sitter-edit-bio').fill('Je garde des chiens depuis dix ans, avec un grand jardin près du lac.');
+    // Moving within the country: a French address is refused (rates and payouts are in CHF), a Swiss one is kept.
+    await id('address-postal').fill('75011');
+    await id('address-save').click();
+    await id('sitter-edit-country').waitFor();
+    if (!(await id('owner-edit-save').isDisabled())) throw new Error('an address in another country must not be saved');
+    await id('address-change').click();
+    await id('address-postal').fill('1003');
+    await id('address-save').click();
+    await id('sitter-edit-city').getByText('Lausanne').waitFor();
     await shot('sitter-profile-edit');
     await id('owner-edit-save').click();
     await id('profile-name').getByText('Alex2026').waitFor();
     await id('profile-edit').waitFor();
     const s = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);
     if (s.firstName !== 'Alexandre' || !s.bio.startsWith('Je garde')) throw new Error('sitter edit not saved: ' + s.firstName);
+    if (s.cityId !== 'lausanne' || Math.round(s.location.lat * 100) !== s.location.lat * 100) throw new Error('new area not saved, or not rounded: ' + JSON.stringify(s.location));
   });
   await step('sitter statistics: funnel, response, price against the area, tips, periods', async () => {
     await id('profile-stats').click();

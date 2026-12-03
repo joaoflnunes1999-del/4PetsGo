@@ -1068,4 +1068,9 @@ export const NL: Dictionary = {
   "Votre prix et votre zone": "Je prijs en je omgeving",
   "Votre prix moyen": "Je gemiddelde prijs",
   "Vous n’apparaissez dans aucune recherche": "Je verschijnt in geen enkele zoekopdracht",
+  "Ma zone": "Mijn gebied",
+  "Actuellement : {0}": "Momenteel: {0}",
+  "Les propriétaires vous trouvent autour de cette position. Seule une position approximative (environ 1 km) est visible, jamais votre adresse.": "Eigenaren vinden je rond deze positie. Alleen een benaderde positie (ongeveer 1 km) is zichtbaar, nooit je adres.",
+  "Cette adresse n’est pas en Suisse ou au Liechtenstein : vos tarifs et vos paiements sont en CHF. Choisissez une adresse dans votre pays.": "Dit adres ligt niet in Zwitserland of Liechtenstein: je tarieven en uitbetalingen zijn in CHF. Kies een adres in je land.",
+  "Cette adresse n’est pas en France : vos tarifs et vos paiements sont en €. Choisissez une adresse dans votre pays.": "Dit adres ligt niet in Frankrijk: je tarieven en uitbetalingen zijn in €. Kies een adres in je land.",
 };
