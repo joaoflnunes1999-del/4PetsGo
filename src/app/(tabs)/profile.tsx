@@ -117,6 +117,10 @@ export default function ProfileTab() {
 
       {role === 'sitter' && mySitter ? (
         <>
+          {/* 4PetsGo Pro, right under the identity card (founder's request, 03/12/2026). Web only until the iPhone purchase (block C). */}
+          {Platform.OS === 'web' || isProActive(mySitter.proUntil) ? (
+            <ProCard active={isProActive(mySitter.proUntil)} onPress={() => router.push('/pro')} />
+          ) : null}
           <Card style={styles.gap}>
             <LevelBadge pawPoints={mySitter.pawPoints} />
             {(() => {
@@ -163,10 +167,6 @@ export default function ProfileTab() {
             </Tappable>
           </Card>
           <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={levelProgress(mySitter.pawPoints).level.id} />
-          {/* 4PetsGo Pro: bought on the web for now (iPhone: Apple In-App Purchase, next block). */}
-          {Platform.OS === 'web' || isProActive(mySitter.proUntil) ? (
-            <ProCard active={isProActive(mySitter.proUntil)} onPress={() => router.push('/pro')} />
-          ) : null}
           {/* On a tablet or computer, the statistics are in the side menu. */}
           {bp === 'phone' ? (
             <Button label="Mes statistiques" variant="secondary" icon="bar-chart-2" onPress={() => router.push('/stats')} testID="profile-stats" />
