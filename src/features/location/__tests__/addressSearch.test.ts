@@ -63,3 +63,35 @@ describe('address suggestions', () => {
     expect(fromGeoAdmin({ results: [{}] })).toEqual([]);
   });
 });
+
+describe('position → address (official directories, real answers of 03/12/2026)', () => {
+  const { reverseFromGeopf, reverseFromGeoAdmin, nearestReverse, reverseUrls } = jest.requireActual('../addressSearch') as typeof import('../addressSearch');
+  const GEOPF_STJULIEN = { features: [{ properties: { type: 'housenumber', name: '6 Place du général de gaulle', label: '6 Place du général de gaulle 74160 Saint-Julien-en-Genevois', street: 'Place du général de gaulle', postcode: '74160', city: 'Saint-Julien-en-Genevois', distance: 7 } }] };
+  const GEOADMIN_GENEVE = {
+    results: [
+      { geometry: { type: 'Point', coordinates: [6.143604, 46.204178] }, properties: { stn_label: 'Rue de la Monnaie', adr_number: '1', zip_label: '1204 Genève', com_name: 'Genève' } },
+      { geometry: { type: 'Point', coordinates: [6.1455, 46.2051] }, properties: { stn_label: 'Quai des Forces-Motrices', adr_number: '14', zip_label: '1204 Genève', com_name: 'Genève' } },
+    ],
+  };
+  it('reads the French answer', () => {
+    expect(reverseFromGeopf(GEOPF_STJULIEN)).toEqual({ country: 'FR', street: '6 Place du général de gaulle', postalCode: '74160', city: 'Saint-Julien-en-Genevois', distanceM: 7 });
+    expect(reverseFromGeopf({ features: [] })).toBeUndefined(); // a point in Switzerland: nothing in France
+  });
+  it('reads the Swiss answer and keeps the nearest building', () => {
+    const hit = reverseFromGeoAdmin(GEOADMIN_GENEVE, { lat: 46.2044, lng: 6.1432 });
+    expect(hit).toMatchObject({ country: 'CH', street: 'Rue de la Monnaie 1', postalCode: '1204', city: 'Genève' });
+    expect(hit!.distanceM).toBeLessThan(60);
+  });
+  it('near the border, the closest real address decides the country', () => {
+    const fr = { country: 'FR' as const, distanceM: 7 };
+    const ch = { country: 'CH' as const, distanceM: 900 };
+    expect(nearestReverse(fr, ch)?.country).toBe('FR');
+    expect(nearestReverse(undefined, ch)?.country).toBe('CH');
+    expect(nearestReverse(undefined, undefined)).toBeUndefined();
+  });
+  it('builds both lookups around the point', () => {
+    const u = reverseUrls({ lat: 46.2044, lng: 6.1432 });
+    expect(u.fr).toContain('lon=6.1432&lat=46.2044');
+    expect(u.ch).toContain('geometry=6.1432,46.2044');
+  });
+});

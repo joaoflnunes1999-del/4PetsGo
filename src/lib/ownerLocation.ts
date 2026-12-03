@@ -2,17 +2,19 @@ import * as Location from 'expo-location';
 import { Platform } from 'react-native';
 
 import type { OwnerLocation } from '@/domain/types';
-import { addressFromApple, addressFromNominatim, addressLabel, countryAt, type FoundAddress } from '@/features/location/country';
+import { addressFromApple, addressLabel, countryAt, type FoundAddress } from '@/features/location/country';
 import { nearestCity } from '@/features/location/map';
-import type { AddressSuggestion } from '@/features/location/addressSearch';
+import { nearestReverse, reverseFromGeoAdmin, reverseFromGeopf, reverseUrls, type AddressSuggestion } from '@/features/location/addressSearch';
 import { parsePostalCode } from '@/features/location/postalCode';
 import { CITIES } from '@/features/sitters/cities';
 
 export type LocationResult = { ok: true; location: OwnerLocation; cityId: string; address?: FoundAddress } | { ok: false; error: string };
 
 /**
- * The real address of a position: Apple's reverse geocoding on the iPhone, OpenStreetMap (Nominatim, one request
- * when the member taps "Utiliser ma position") on the web. Never more than a few seconds; undefined offline.
+ * The real address of a position: Apple's reverse geocoding on the iPhone; on the web, the official directories
+ * (Géoplateforme for France, geo.admin.ch for Switzerland and Liechtenstein; one request each, in parallel, when the
+ * member taps "Utiliser ma position"), the nearer answer wins. OpenStreetMap's Nominatim was dropped on 03/12/2026:
+ * its rules forbid app-scale use and it began refusing our requests. Never more than a few seconds; undefined offline.
  */
 async function reverseGeocode(point: { lat: number; lng: number }): Promise<FoundAddress | undefined> {
   try {
@@ -22,10 +24,15 @@ async function reverseGeocode(point: { lat: number; lng: number }): Promise<Foun
     }
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 5000);
-    const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&addressdetails=1&zoom=18&lat=${point.lat}&lon=${point.lng}&accept-language=fr`;
-    const res = await fetch(url, { signal: ctrl.signal });
+    const urls = reverseUrls(point);
+    const get = (u: string) =>
+      fetch(u, { signal: ctrl.signal })
+        .then((r) => (r.ok ? r.json() : undefined))
+        .catch(() => undefined);
+    const [fr, ch] = await Promise.all([get(urls.fr), get(urls.ch)]);
     clearTimeout(timer);
-    return res.ok ? addressFromNominatim(await res.json()) : undefined;
+    const hit = nearestReverse(reverseFromGeopf(fr), reverseFromGeoAdmin(ch, point));
+    return hit ? { country: hit.country, street: hit.street, postalCode: hit.postalCode, city: hit.city } : undefined;
   } catch {
     return undefined;
   }

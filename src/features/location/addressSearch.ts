@@ -131,3 +131,64 @@ export function mergeSuggestions(query: string, fr: AddressSuggestion[], ch: Add
     .slice(0, 6)
     .map(({ id, label, street, postalCode, city, country, point }) => ({ id, label, street, postalCode, city, country, point }));
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Position → address on the web (founder's request "find my real address", 02/12/2026). The official directories
+// again: OpenStreetMap's Nominatim refuses app-scale use (and answered 403 from our network on 03/12/2026).
+// ---------------------------------------------------------------------------------------------------------------
+
+export type ReverseHit = { country: Country; street?: string; postalCode?: string; city?: string; distanceM: number };
+
+/** The two lookups for a position: France (Géoplateforme) and Switzerland / Liechtenstein (geo.admin.ch). */
+export function reverseUrls(p: GeoPoint): { fr: string; ch: string } {
+  const d = 0.01; // the identify call needs a map extent around the point; ~30 px tolerance ≈ 100 m
+  return {
+    fr: `https://data.geopf.fr/geocodage/reverse?lon=${p.lng}&lat=${p.lat}&index=address&limit=1`,
+    ch:
+      `https://api3.geo.admin.ch/rest/services/api/MapServer/identify?geometryType=esriGeometryPoint&geometry=${p.lng},${p.lat}` +
+      `&sr=4326&layers=all:ch.swisstopo.amtliches-gebaeudeadressverzeichnis&tolerance=30` +
+      `&mapExtent=${p.lng - d},${p.lat - d},${p.lng + d},${p.lat + d}&imageDisplay=600,600,96&returnGeometry=true&geometryFormat=geojson`,
+  };
+}
+
+/** Rough distance in metres (enough to choose the nearest of a few addresses). */
+function metres(a: GeoPoint, b: GeoPoint): number {
+  const kx = 111320 * Math.cos((a.lat * Math.PI) / 180);
+  return Math.hypot((a.lng - b.lng) * kx, (a.lat - b.lat) * 110540);
+}
+
+/** Géoplateforme reverse answer → the nearest French address (overseas departments left out). */
+export function reverseFromGeopf(json: unknown): ReverseHit | undefined {
+  const f = ((json as { features?: { properties?: Record<string, unknown> }[] })?.features ?? [])[0];
+  const p = f?.properties;
+  if (!p || typeof p.postcode !== 'string' || /^9[78]/.test(p.postcode)) return undefined;
+  const street = (p.name as string | undefined) && p.name !== p.city ? (p.name as string) : undefined;
+  return { country: 'FR', street, postalCode: p.postcode, city: p.city as string | undefined, distanceM: Number(p.distance ?? 0) };
+}
+
+type GeoAdminFeature = { geometry?: { coordinates?: [number, number] }; properties?: { stn_label?: string; adr_number?: string; zip_label?: string; com_name?: string } };
+
+/** geo.admin.ch identify answer (official building addresses) → the nearest Swiss or Liechtenstein address. */
+export function reverseFromGeoAdmin(json: unknown, at: GeoPoint): ReverseHit | undefined {
+  const results = ((json as { results?: GeoAdminFeature[] })?.results ?? []).filter((r) => r?.geometry?.coordinates && r.properties?.zip_label);
+  let best: ReverseHit | undefined;
+  for (const r of results) {
+    const [lng, lat] = r.geometry!.coordinates!;
+    const p = r.properties!;
+    const m = /^(\d{4})\s+(.+)$/.exec(p.zip_label!);
+    const hit: ReverseHit = {
+      country: 'CH',
+      street: [p.stn_label, p.adr_number].filter(Boolean).join(' ') || undefined,
+      postalCode: m?.[1],
+      city: m?.[2] ?? p.com_name,
+      distanceM: Math.round(metres(at, { lat, lng })),
+    };
+    if (!best || hit.distanceM < best.distanceM) best = hit;
+  }
+  return best;
+}
+
+/** The nearer of the two answers (near the border, the country of the closest real address wins). */
+export function nearestReverse(...hits: (ReverseHit | undefined)[]): ReverseHit | undefined {
+  return hits.filter((h): h is ReverseHit => !!h).sort((a, b) => a.distanceM - b.distanceM)[0];
+}
