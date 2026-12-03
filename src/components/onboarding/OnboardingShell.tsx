@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, type ComponentRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
@@ -14,6 +14,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { step as window } from '@/components/intro/timeline';
+import { islandOnScroll, islandStart } from '@/features/layout/islandHeader';
 import { ElasticScrollView, Icon, RevealProvider, Tappable, Text, useRevealRegistry } from '@/components/ui';
 import { colors, layout, radius, shadow, spacing, gradients } from '@/theme';
 
@@ -61,6 +62,20 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
     enter.value = reduced ? 1 : withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) });
     rise.value = withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) });
   }, [enter, rise, reduced]);
+  // The header is an island that contracts to its title while the form scrolls down, and opens again on the way
+  // up (founder's request, 03/12/2026): the subtitle is never lost, only folded.
+  const island = useRef(islandStart());
+  const open = useSharedValue(1);
+  const [subHeight, setSubHeight] = useState(0);
+  const onScroll = (y: number) => {
+    const next = islandOnScroll(island.current, y);
+    if (next.compact !== island.current.compact) {
+      open.value = reduced ? (next.compact ? 0 : 1) : withTiming(next.compact ? 0 : 1, { duration: 360, easing: Easing.bezier(0.32, 0.72, 0, 1) });
+    }
+    island.current = next;
+  };
+  const fold = useAnimatedStyle(() => ({ height: subHeight ? open.value * subHeight : undefined, opacity: open.value, overflow: 'hidden' }));
+  const islandPad = useAnimatedStyle(() => ({ paddingVertical: spacing.xs + open.value * (spacing.md - spacing.xs) }));
   const page = useAnimatedStyle(() => ({ transform: [{ translateY: rise.value * height }] }));
   const head = useAnimatedStyle(() => {
     const p = window(enter.value, 0.1, 0.6);
@@ -95,20 +110,30 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
 
         {hero ? <View style={styles.hero}>{hero(enter)}</View> : null}
         <Animated.View style={[styles.head, wide && styles.headWide, short && styles.headShort, head]}>
-          <Text variant={short ? 'displayS' : 'displayM'} accessibilityRole="header" align={wide ? 'center' : undefined}>
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text variant="callout" color="textMuted" align={wide ? 'center' : undefined}>
-              {subtitle}
+          <Animated.View style={[styles.island, islandPad]} testID="onboarding-island">
+            <Text variant={short ? 'displayS' : 'displayM'} accessibilityRole="header" align={wide ? 'center' : undefined}>
+              {title}
             </Text>
-          ) : null}
+            {subtitle ? (
+              <Animated.View style={fold}>
+                <View onLayout={(e) => setSubHeight(e.nativeEvent.layout.height)} style={styles.subWrap} testID="onboarding-subtitle">
+                  <Text variant="callout" color="textMuted" align={wide ? 'center' : undefined}>
+                    {subtitle}
+                  </Text>
+                </View>
+              </Animated.View>
+            ) : null}
+          </Animated.View>
         </Animated.View>
 
         <Animated.View style={[styles.panel, panel]}>
           {/* The footer can point to a field of the form ("go to what is missing"). */}
           <RevealProvider registry={reveal}>
-            <ElasticScrollView scrollRef={scroller} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+            <ElasticScrollView
+              scrollRef={scroller}
+              onScroll={(e) => onScroll(e.nativeEvent.contentOffset.y)}
+              scrollEventThrottle={16}
+              contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               {children}
             </ElasticScrollView>
             {footer ? <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>{footer}</View> : null}
@@ -143,14 +168,20 @@ const styles = StyleSheet.create({
   dotDone: { backgroundColor: colors.action, opacity: 0.35 },
   hero: { alignItems: 'center', marginTop: spacing.md },
   head: {
-    gap: spacing.xs,
     paddingHorizontal: layout.screenPadding,
-    paddingTop: spacing.lg,
-    paddingBottom: spacing.xl,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.lg,
     maxWidth: layout.maxContentWidth,
     width: '100%',
     alignSelf: 'center',
   },
+  island: {
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.xl,
+    backgroundColor: colors.surface,
+    ...shadow.card,
+  },
+  subWrap: { position: 'absolute', left: 0, right: 0, top: 0, paddingTop: spacing.xxs },
   headWide: { maxWidth: layout.maxContentWidth + spacing.xxl * 6 },
   headShort: { paddingTop: spacing.xs, paddingBottom: spacing.md },
   panel: {
