@@ -2,13 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Button, Icon, Input, RevealTarget, Tappable, Text, useReveal } from '@/components/ui';
+import type { Country } from '@/domain/types';
+import { countryName } from '@/features/locale/countries';
 import { MIN_QUERY, type AddressSuggestion } from '@/features/location/addressSearch';
+import { postalExample, postalHasLetters } from '@/features/location/postalCode';
 import { getCity } from '@/features/sitters/cities';
 import { tr, useLanguage } from '@/i18n';
 import { searchAddresses } from '@/lib/addressSearch';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateAddress, locateWithGps, placeFromSuggestion, type LocationResult } from '@/lib/ownerLocation';
 import { colors, radius, spacing } from '@/theme';
+
+import { CountryField } from './CountryField';
 
 export type PickedPlace = Extract<LocationResult, { ok: true }>;
 
@@ -18,10 +23,12 @@ export type PickedPlace = Extract<LocationResult, { ok: true }>;
  * Switzerland suggest full addresses (founder's request, 02/12/2026: "5 Avenue Anatole France" offers
  * "5 Avenue Anatole France, 75007 Paris"); the chosen one sets the exact position, the country and the currency.
  * Without a suggestion (offline), the postal code still works. The nearest served city in that country sets
- * the minimum prices.
+ * the minimum prices. Europe (04/12/2026): the other served countries are suggested by OpenStreetMap (Photon), and a
+ * postal code alone is read in the country chosen above it (starting on the device's country).
  */
 export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChange: (place: PickedPlace | undefined) => void }) {
   const [street, setStreet] = useState('');
+  const [country, setCountry] = useState<Country>(() => value?.address?.country ?? deviceCountry());
   const [postal, setPostal] = useState('');
   const [busy, setBusy] = useState<'gps' | 'address'>();
   const [gpsError, setGpsError] = useState<string>();
@@ -54,7 +61,7 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
     // A short pause after the last key, so that each keystroke does not send a search.
     const t = setTimeout(() => {
       setSearching(true);
-      searchAddresses(q, deviceCountry(), ctrl.signal)
+      searchAddresses(q, country, ctrl.signal)
         .then((list) => !ctrl.signal.aborted && setSuggestions(list))
         .finally(() => !ctrl.signal.aborted && setSearching(false));
     }, 300);
@@ -62,12 +69,13 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
       clearTimeout(t);
       ctrl.abort();
     };
-  }, [street]);
+  }, [street, country]);
 
   const choose = (sug: AddressSuggestion) => {
     quiet.current = true;
     setStreet(sug.street ?? sug.label);
     if (sug.postalCode) setPostal(sug.postalCode);
+    setCountry(sug.country);
     setSuggestions([]);
     setPostalError(undefined);
     onChange(placeFromSuggestion(sug));
@@ -76,7 +84,7 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
   if (value) {
     const city = getCity(value.cityId);
     // The country of the address itself (Viry → France, paid in euros), not of the nearest served city.
-    const country = value.address?.country ?? city.country;
+    const placeCountry = value.address?.country ?? city.country;
     return (
       <View style={styles.chosen} testID="address-chosen">
         <View style={styles.pin}>
@@ -87,7 +95,7 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
             {value.location.label}
           </Text>
           <Text variant="caption" color="textMuted" testID="address-country">
-            {country === 'CH' ? 'Suisse ou Liechtenstein · paiements en CHF' : 'France · paiements en €'}
+            {placeCountry === 'CH' ? 'Suisse ou Liechtenstein · paiements en CHF' : `${tr(countryName(placeCountry), lang)} · paiements en €`}
           </Text>
         </View>
         <Tappable accessibilityRole="button" onPress={() => onChange(undefined)} testID="address-change">
@@ -109,13 +117,15 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
       quiet.current = true;
       if (r.address?.street) setStreet(r.address.street);
       if (r.address?.postalCode) setPostal(r.address.postalCode);
+      if (r.address?.country) setCountry(r.address.country);
       onChange(r);
     } else setGpsError(r.error);
   };
   const saveAddress = async () => {
     setBusy('address');
     setPostalError(undefined);
-    const r = await locateAddress(street, postal);
+    // France and Switzerland are told apart by the code itself (5 or 4 digits), as before Europe.
+    const r = await locateAddress(street, postal, country === 'FR' || country === 'CH' ? undefined : country);
     setBusy(undefined);
     if (r.ok) onChange(r);
     else setPostalError(r.error);
@@ -159,7 +169,7 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
                     {sug.street ?? sug.label}
                   </Text>
                   <Text variant="caption" color="textMuted" raw numberOfLines={1}>
-                    {[sug.postalCode, sug.city].filter(Boolean).join(' ')} · {tr(sug.country === 'CH' ? 'Suisse' : 'France', lang)}
+                    {[sug.postalCode, sug.city].filter(Boolean).join(' ')} · {tr(countryName(sug.country), lang)}
                   </Text>
                 </View>
               </Tappable>
@@ -170,6 +180,14 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
       <Text variant="caption" color="textMuted">
         Ou seulement votre code postal :
       </Text>
+      <CountryField
+        value={country}
+        onChange={(c) => {
+          setCountry(c);
+          setPostalError(undefined);
+        }}
+        testID="address-country-field"
+      />
       <Input
         label="Code postal *"
         value={postal}
@@ -177,9 +195,11 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
           setPostal(t);
           setPostalError(undefined);
         }}
-        placeholder="Ex. 75011 ou 1204"
-        keyboardType="number-pad"
-        maxLength={6}
+        placeholder={country === 'FR' || country === 'CH' ? 'Ex. 75011 ou 1204' : `Ex. ${postalExample(country)}`}
+        keyboardType={postalHasLetters(country) ? 'default' : /-/.test(postalExample(country)) ? 'numbers-and-punctuation' : 'number-pad'}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        maxLength={10}
         error={postalError}
         testID="address-postal"
       />

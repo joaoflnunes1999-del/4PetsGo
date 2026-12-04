@@ -902,7 +902,18 @@ try {
     await id('address-save').click();
     await id('sitter-edit-country').waitFor();
     if (!(await id('owner-edit-save').isDisabled())) throw new Error('an address in another country must not be saved');
+    // Europe (04/12/2026): a postal code is read in the country chosen above it; a German one is refused too.
     await id('address-change').click();
+    await id('address-country-field').click();
+    await id('address-country-field-DE').click();
+    await id('address-postal').fill('10115');
+    await id('address-save').click();
+    await id('address-country').getByText('Allemagne · paiements en €').waitFor();
+    await id('sitter-edit-country').waitFor();
+    await shot('sitter-edit-germany');
+    await id('address-change').click();
+    await id('address-country-field').click();
+    await id('address-country-field-CH').click();
     await id('address-postal').fill('1003');
     await id('address-save').click();
     await id('sitter-edit-city').getByText('Lausanne').waitFor();

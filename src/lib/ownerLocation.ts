@@ -1,10 +1,11 @@
 import * as Location from 'expo-location';
 import { Platform } from 'react-native';
 
-import type { OwnerLocation } from '@/domain/types';
+import type { Country, OwnerLocation } from '@/domain/types';
+import { countryName } from '@/features/locale/countries';
 import { addressFromApple, addressLabel, countryAt, type FoundAddress } from '@/features/location/country';
 import { nearestCity } from '@/features/location/map';
-import { nearestReverse, reverseFromGeoAdmin, reverseFromGeopf, reverseUrls, type AddressSuggestion } from '@/features/location/addressSearch';
+import { nearestReverse, reverseFromGeoAdmin, reverseFromGeopf, reverseFromPhoton, reverseUrls, type AddressSuggestion } from '@/features/location/addressSearch';
 import { parsePostalCode } from '@/features/location/postalCode';
 import { lookupPostalTown } from '@/lib/addressSearch';
 import { CITIES } from '@/features/sitters/cities';
@@ -13,8 +14,9 @@ export type LocationResult = { ok: true; location: OwnerLocation; cityId: string
 
 /**
  * The real address of a position: Apple's reverse geocoding on the iPhone; on the web, the official directories
- * (Géoplateforme for France, geo.admin.ch for Switzerland and Liechtenstein; one request each, in parallel, when the
- * member taps "Utiliser ma position"), the nearer answer wins. OpenStreetMap's Nominatim was dropped on 03/12/2026:
+ * (Géoplateforme for France, geo.admin.ch for Switzerland and Liechtenstein) and, for the other served countries
+ * (04/12/2026), Photon (OpenStreetMap); one request each, in parallel, when the member taps "Utiliser ma position";
+ * the nearer answer wins. OpenStreetMap's Nominatim was dropped on 03/12/2026:
  * its rules forbid app-scale use and it began refusing our requests. Never more than a few seconds; undefined offline.
  */
 async function reverseGeocode(point: { lat: number; lng: number }): Promise<FoundAddress | undefined> {
@@ -30,9 +32,9 @@ async function reverseGeocode(point: { lat: number; lng: number }): Promise<Foun
       fetch(u, { signal: ctrl.signal })
         .then((r) => (r.ok ? r.json() : undefined))
         .catch(() => undefined);
-    const [fr, ch] = await Promise.all([get(urls.fr), get(urls.ch)]);
+    const [fr, ch, eu] = await Promise.all([get(urls.fr), get(urls.ch), get(urls.eu)]);
     clearTimeout(timer);
-    const hit = nearestReverse(reverseFromGeopf(fr), reverseFromGeoAdmin(ch, point));
+    const hit = nearestReverse(reverseFromGeopf(fr), reverseFromGeoAdmin(ch, point), reverseFromPhoton(eu, point));
     return hit ? { country: hit.country, street: hit.street, postalCode: hit.postalCode, city: hit.city } : undefined;
   } catch {
     return undefined;
@@ -61,12 +63,12 @@ export async function locateWithGps(): Promise<LocationResult> {
 }
 
 /**
- * Position of a typed address (street + postal code). iOS geocodes it with Apple's service; when that is
- * unavailable (web, offline, not found) the postal code's approximate position is used. The nearest served
- * city sets the country and currency.
+ * Position of a typed address (street + postal code, in the country the member chose). iOS geocodes it with Apple's
+ * service; when that is unavailable (web, offline, not found) the postal code's town or approximate position is
+ * used. The nearest served city of that country sets the minimum prices and the currency.
  */
-export async function locateAddress(street: string, postalCode: string): Promise<LocationResult> {
-  const pc = parsePostalCode(postalCode);
+export async function locateAddress(street: string, postalCode: string, country?: Country): Promise<LocationResult> {
+  const pc = parsePostalCode(postalCode, country);
   if (!pc.ok) return { ok: false, error: pc.error };
   // The town of the postal code (« 74580 » → Viry), whose centre is closer than the rough postal-code position.
   const found = await lookupPostalTown(pc.code, pc.country);
@@ -74,7 +76,7 @@ export async function locateAddress(street: string, postalCode: string): Promise
   let point = found?.point ?? pc.approx;
   if (Platform.OS !== 'web') {
     try {
-      const [hit] = await Location.geocodeAsync(`${street.trim()} ${pc.code} ${pc.country === 'FR' ? 'France' : 'Suisse'}`.trim());
+      const [hit] = await Location.geocodeAsync(`${street.trim()} ${pc.code} ${countryName(pc.country)}`.trim());
       if (hit) point = { lat: hit.latitude, lng: hit.longitude };
     } catch {
       // keep the postal-code position

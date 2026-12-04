@@ -1,15 +1,22 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { CountryField } from '@/components/onboarding/CountryField';
 import { Button, Input, Sheet, Text } from '@/components/ui';
+import type { Country } from '@/domain/types';
+import { postalExample, postalHasLetters } from '@/features/location/postalCode';
+import { getCity } from '@/features/sitters/cities';
+import { deviceCountry } from '@/lib/deviceRegion';
 import { locateAddress, locateWithGps } from '@/lib/ownerLocation';
 import { useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
 
-/** Where to search from: the device position, or an address found by its postal code (no city lists). */
+/** Where to search from: the device position, or an address found by its postal code in the chosen country. */
 export function LocationSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [street, setStreet] = useState('');
   const [postal, setPostal] = useState('');
+  const cityId = useAppStore((st) => st.owner?.cityId);
+  const [country, setCountry] = useState<Country>(() => (cityId ? getCity(cityId).country : deviceCountry()));
   const [busy, setBusy] = useState<'gps' | 'address'>();
   const [error, setError] = useState<string>();
   const [postalError, setPostalError] = useState<string>();
@@ -26,7 +33,7 @@ export function LocationSheet({ visible, onClose }: { visible: boolean; onClose:
   const saveAddress = async () => {
     setBusy('address');
     setPostalError(undefined);
-    const r = await locateAddress(street, postal);
+    const r = await locateAddress(street, postal, country === 'FR' || country === 'CH' ? undefined : country);
     setBusy(undefined);
     if (!r.ok) return setPostalError(r.error);
     useAppStore.getState().setOwnerLocation(r.location, r.cityId);
@@ -47,6 +54,14 @@ export function LocationSheet({ visible, onClose }: { visible: boolean; onClose:
         </Text>
       </View>
       <Input label="Adresse (facultative)" value={street} onChangeText={setStreet} placeholder="Ex. 12 rue des Lilas" testID="location-street" />
+      <CountryField
+        value={country}
+        onChange={(c) => {
+          setCountry(c);
+          setPostalError(undefined);
+        }}
+        testID="location-country"
+      />
       <Input
         label="Code postal"
         value={postal}
@@ -54,9 +69,11 @@ export function LocationSheet({ visible, onClose }: { visible: boolean; onClose:
           setPostal(t);
           setPostalError(undefined);
         }}
-        placeholder="Ex. 75011 ou 1204"
-        keyboardType="number-pad"
-        maxLength={6}
+        placeholder={country === 'FR' || country === 'CH' ? 'Ex. 75011 ou 1204' : `Ex. ${postalExample(country)}`}
+        keyboardType={postalHasLetters(country) ? 'default' : /-/.test(postalExample(country)) ? 'numbers-and-punctuation' : 'number-pad'}
+        autoCapitalize="characters"
+        autoCorrect={false}
+        maxLength={10}
         error={postalError}
         testID="location-postal"
       />

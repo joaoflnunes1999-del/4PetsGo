@@ -1,4 +1,5 @@
 import type { Country, GeoPoint } from '@/domain/types';
+import { CITIES } from '@/features/sitters/cities';
 
 /**
  * Postal codes → country and an approximate position, without any network call.
@@ -55,20 +56,73 @@ const VADUZ: [number, number] = [47.141, 9.521];
 
 export type PostalResult = { ok: true; code: string; country: Country; approx: GeoPoint } | { ok: false; error: string };
 
-export function parsePostalCode(input: string): PostalResult {
+/**
+ * The other served countries (Europe, 04/12/2026): the code's format, checked on the code without spaces, and how it
+ * is written. Its town and position come from OpenStreetMap (lookupPostalTown); offline, the country's main city.
+ */
+type Format = { re: RegExp; write?: (m: RegExpExecArray) => string; example: string };
+const d = (n: number): Format => ({ re: new RegExp(`^(\\d{${n}})$`), example: '1234567'.slice(0, n) });
+const split = (re: RegExp, sep: string, example: string): Format => ({ re, write: (m) => `${m[1]}${sep}${m[2]}`, example });
+const prefixed = (prefix: string, n: number, example: string): Format => ({
+  re: new RegExp(`^(?:${prefix}-?)?(\\d{${n}})$`),
+  write: (m) => `${prefix}-${m[1]}`,
+  example,
+});
+export const POSTAL_FORMATS: Record<Exclude<Country, 'FR' | 'CH'>, Format> = {
+  DE: d(5), AT: d(4), BE: d(4), ES: d(5), IT: d(5), CY: d(4), HU: d(4), RO: d(6), BG: d(4), HR: d(5), SI: d(4),
+  EE: d(5), DK: d(4), FI: d(5), NO: d(4),
+  LU: { re: /^(?:L-?)?(\d{4})$/, write: (m) => `L-${m[1]}`, example: 'L-1009' },
+  NL: split(/^(\d{4})([A-Z]{2})$/, ' ', '1012 AB'),
+  IE: split(/^([A-Z]\d[\dW])([A-Z0-9]{4})$/, ' ', 'D02 X285'),
+  PT: { re: /^(\d{4})-?(\d{3})?$/, write: (m) => (m[2] ? `${m[1]}-${m[2]}` : m[1]), example: '1000-001' },
+  GR: split(/^(\d{3})(\d{2})$/, ' ', '105 57'),
+  MT: split(/^([A-Z]{3})(\d{4})$/, ' ', 'VLT 1117'),
+  PL: split(/^(\d{2})-?(\d{3})$/, '-', '00-950'),
+  CZ: split(/^(\d{3})(\d{2})$/, ' ', '110 00'),
+  SK: split(/^(\d{3})(\d{2})$/, ' ', '811 01'),
+  SE: split(/^(\d{3})(\d{2})$/, ' ', '111 22'),
+  LV: prefixed('LV', 4, 'LV-1050'),
+  LT: prefixed('LT', 5, 'LT-01100'),
+  GB: split(/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})$/, ' ', 'SW1A 1AA'),
+};
+
+/** An example of the country's postal code, for the field's placeholder. */
+export function postalExample(country: Country): string {
+  if (country === 'FR') return '75011';
+  if (country === 'CH') return '1204';
+  return POSTAL_FORMATS[country].example;
+}
+
+/** Whether the country's codes contain letters (the field then gets the full keyboard). */
+export const postalHasLetters = (country: Country): boolean => /[A-Z]/.test(postalExample(country));
+
+/**
+ * A postal code → its country and an approximate position. Without a country: France (5 digits) or Switzerland and
+ * Liechtenstein (4 digits), as before Europe; with the country chosen by the member, that country's format.
+ */
+export function parsePostalCode(input: string, country?: Country): PostalResult {
   const code = input.replace(/\s/g, '');
   const pt = ([lat, lng]: [number, number]) => ({ lat, lng });
-  if (/^\d{5}$/.test(code)) {
+  if (country && country !== 'FR' && country !== 'CH') {
+    const f = POSTAL_FORMATS[country];
+    const m = f.re.exec(code.toUpperCase().replace(/[‐–]/g, '-'));
+    if (!m) return { ok: false, error: `Code postal invalide. Exemple : ${f.example}` };
+    const capital = CITIES.find((c) => c.country === country)!;
+    return { ok: true, code: f.write ? f.write(m) : m[1], country, approx: { lat: capital.lat, lng: capital.lng } };
+  }
+  if (country !== 'CH' && /^\d{5}$/.test(code)) {
     if (code.startsWith('97')) return { ok: false, error: 'Les départements d’outre-mer ne sont pas encore desservis.' };
     if (code.startsWith('980')) return { ok: true, code, country: 'FR', approx: pt(MONACO) };
     const dep = FR[code.slice(0, 2)];
     return dep ? { ok: true, code, country: 'FR', approx: pt(dep) } : { ok: false, error: 'Code postal introuvable.' };
   }
-  if (/^\d{4}$/.test(code)) {
+  if (country !== 'FR' && /^\d{4}$/.test(code)) {
     const n = Number(code);
     if (n >= 9485 && n <= 9498) return { ok: true, code, country: 'CH', approx: pt(VADUZ) };
     const area = CH[code.slice(0, 2)];
     return area ? { ok: true, code, country: 'CH', approx: pt(area) } : { ok: false, error: 'Code postal introuvable.' };
   }
+  if (country === 'FR') return { ok: false, error: 'Code postal invalide. Exemple : 75011' };
+  if (country === 'CH') return { ok: false, error: 'Code postal invalide. Exemple : 1204' };
   return { ok: false, error: 'Code postal à 5 chiffres (France) ou à 4 chiffres (Suisse).' };
 }

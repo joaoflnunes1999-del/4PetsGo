@@ -1519,4 +1519,8 @@ export const PT: Dictionary = {
   "Chypre (+357)": "Chipre (+357)",
   "Malte (+356)": "Malta (+356)",
   "Cette adresse n’est pas dans votre pays ({0}) : vos tarifs y sont fixés. Choisissez une adresse dans votre pays.": "Esta morada não fica no seu país ({0}): os seus preços estão definidos para ele. Escolha uma morada no seu país.",
+  "Pays": "País",
+  "Ex. {0}": "Ex. {0}",
+  "Code postal invalide. Exemple : {0}": "Código postal inválido. Exemplo: {0}",
+  "{0} · paiements en €": "{0} · pagamentos em €",
 };

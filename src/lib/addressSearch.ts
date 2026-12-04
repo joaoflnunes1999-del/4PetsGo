@@ -1,6 +1,6 @@
 import type { Country } from '@/domain/types';
-import { fromGeoAdmin, fromGeopf, mergeSuggestions, searchUrls, type AddressSuggestion } from '@/features/location/addressSearch';
-import { postalTownUrl, townFromGeoAdmin, townFromGeopf, type PostalTown } from '@/features/location/postalTown';
+import { fromGeoAdmin, fromGeopf, fromPhoton, mergeSuggestions, searchUrls, type AddressSuggestion } from '@/features/location/addressSearch';
+import { postalTownFallbackUrl, postalTownUrl, townFromGeoAdmin, townFromGeopf, townFromPhoton, type PostalTown } from '@/features/location/postalTown';
 
 async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
   try {
@@ -12,19 +12,20 @@ async function getJson(url: string, signal: AbortSignal): Promise<unknown> {
 }
 
 /**
- * Suggestions for what the member is typing (France and Switzerland at once, see features/location/addressSearch).
+ * Suggestions for what the member is typing (France, Switzerland and the other served countries at once, see
+ * features/location/addressSearch).
  * `signal` cancels a search the next keystroke made useless; never more than 4 seconds.
  */
 export async function searchAddresses(query: string, prefer: Country, signal: AbortSignal): Promise<AddressSuggestion[]> {
-  const urls = searchUrls(query);
+  const urls = searchUrls(query, prefer);
   if (!urls) return [];
   const ctrl = new AbortController();
   const stop = () => ctrl.abort();
   signal.addEventListener('abort', stop);
   const timer = setTimeout(stop, 4000);
   try {
-    const [fr, ch] = await Promise.all([getJson(urls.fr, ctrl.signal), getJson(urls.ch, ctrl.signal)]);
-    return mergeSuggestions(query, fromGeopf(fr), fromGeoAdmin(ch), prefer);
+    const [fr, ch, eu] = await Promise.all([getJson(urls.fr, ctrl.signal), getJson(urls.ch, ctrl.signal), getJson(urls.eu, ctrl.signal)]);
+    return mergeSuggestions(query, fromGeopf(fr), fromGeoAdmin(ch), prefer, fromPhoton(eu));
   } finally {
     clearTimeout(timer);
     signal.removeEventListener('abort', stop);
@@ -37,7 +38,11 @@ export async function lookupPostalTown(code: string, country: Country): Promise<
   const timer = setTimeout(() => controller.abort(), 4000);
   try {
     const json = await getJson(postalTownUrl(code, country), controller.signal);
-    return country === 'FR' ? townFromGeopf(json, code) : townFromGeoAdmin(json, code);
+    if (country === 'FR') return townFromGeopf(json, code);
+    if (country === 'CH') return townFromGeoAdmin(json, code);
+    const found = townFromPhoton(json, code, country);
+    const fallback = found ? undefined : postalTownFallbackUrl(code, country);
+    return found ?? (fallback ? townFromPhoton(await getJson(fallback, controller.signal), code.slice(0, 4), country) : undefined);
   } finally {
     clearTimeout(timer);
   }
