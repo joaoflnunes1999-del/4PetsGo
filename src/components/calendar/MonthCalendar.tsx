@@ -14,6 +14,7 @@ const WEEK = {
   es: ['L', 'M', 'X', 'J', 'V', 'S', 'D'],
   de: ['M', 'D', 'M', 'D', 'F', 'S', 'S'],
   nl: ['M', 'D', 'W', 'D', 'V', 'Z', 'Z'],
+  it: ['L', 'M', 'M', 'G', 'V', 'S', 'D'],
 } as const;
 
 /** `rest`: a weekly day off of the agenda Pro. */

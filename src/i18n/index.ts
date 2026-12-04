@@ -5,23 +5,25 @@ import { useAppStore } from '@/store/useAppStore';
 import { DE } from './de';
 import { EN } from './en';
 import { ES } from './es';
+import { IT } from './it';
 import { NL } from './nl';
 import { PT } from './pt';
 import { languageFromCode, translate, type Language } from './translate';
 
 export type { Language } from './translate';
 
-/** Languages of the app (founder's requests of 01/12 and 02/12/2026), each named in its own language. */
+/** Languages of the app (founder's requests of 01/12, 02/12 and 04/12/2026: Italian), each named in its own language. */
 export const LANGUAGES: { id: Language; label: string }[] = [
   { id: 'fr', label: 'Français' },
   { id: 'en', label: 'English' },
   { id: 'de', label: 'Deutsch' },
   { id: 'es', label: 'Español' },
+  { id: 'it', label: 'Italiano' },
   { id: 'nl', label: 'Nederlands' },
   { id: 'pt', label: 'Português' },
 ];
 
-const DICTIONARIES: Record<Language, Record<string, string> | undefined> = { fr: undefined, pt: PT, en: EN, es: ES, de: DE, nl: NL };
+const DICTIONARIES: Record<Language, Record<string, string> | undefined> = { fr: undefined, pt: PT, en: EN, es: ES, de: DE, nl: NL, it: IT };
 
 /** Until the member picks one in the settings: the device's language when the app has it, French otherwise. */
 export function deviceLanguage(): Language {

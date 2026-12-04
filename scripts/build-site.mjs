@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Builds the 4petsgo.com home page in French (site/index.html), Portuguese, English, Spanish, German and Dutch
+ * Builds the 4petsgo.com home page in French (site/index.html), Portuguese, English, Spanish, German, Italian and Dutch
  * (site/<lang>/index.html) from site-src/index.template.html, site-src/i18n.mjs and site-src/i18n-more.mjs, then
  * zips site/ for Cloudflare.
  *   node scripts/build-site.mjs [zip-path]
@@ -13,12 +13,13 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { fr, pt } = await import(resolve(root, 'site-src/i18n.mjs'));
-const { en, es, de, nl } = await import(resolve(root, 'site-src/i18n-more.mjs'));
+const { en, es, de, nl, it } = await import(resolve(root, 'site-src/i18n-more.mjs'));
 // Order of the language menu; each language named in its own language.
 const LANGS = [
   { id: 'fr', dict: fr, label: 'Français', path: '/' },
   { id: 'en', dict: en, label: 'English', path: '/en/' },
   { id: 'de', dict: de, label: 'Deutsch', path: '/de/' },
+  { id: 'it', dict: it, label: 'Italiano', path: '/it/' },
   { id: 'es', dict: es, label: 'Español', path: '/es/' },
   { id: 'nl', dict: nl, label: 'Nederlands', path: '/nl/' },
   { id: 'pt', dict: pt, label: 'Português', path: '/pt/' },

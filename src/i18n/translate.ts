@@ -6,10 +6,10 @@
  * count ("one" when value n is 1). A placeholder glued to a word ("réalisée{2}") only captures letters.
  * Dates are converted too.
  */
-export type Language = 'fr' | 'pt' | 'en' | 'es' | 'de' | 'nl';
+export type Language = 'fr' | 'pt' | 'en' | 'es' | 'de' | 'nl' | 'it';
 export type Dictionary = Record<string, string>;
 
-const SUPPORTED: readonly Language[] = ['fr', 'pt', 'en', 'es', 'de', 'nl'];
+const SUPPORTED: readonly Language[] = ['fr', 'pt', 'en', 'es', 'de', 'nl', 'it'];
 /** A device language code ("de", "pt", "en"…) → the app's language; French when the app doesn't have it. */
 export const languageFromCode = (code?: string | null): Language => {
   const c = (code ?? '').toLowerCase().slice(0, 2) as Language;
@@ -106,6 +106,12 @@ const DATE_WORDS: Partial<Record<Language, DateWords>> = {
     ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'],
     ['jan.', 'feb.', 'mrt.', 'apr.', 'mei', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'],
     ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'],
+    { monthYear: (m, y) => `${m} ${y}`, dayDate: (d, n, m) => `${d} ${n} ${m}`, date: (n, m) => `${n} ${m}` },
+  ),
+  it: words(
+    ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'],
+    ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'],
+    ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
     { monthYear: (m, y) => `${m} ${y}`, dayDate: (d, n, m) => `${d} ${n} ${m}`, date: (n, m) => `${n} ${m}` },
   ),
 };

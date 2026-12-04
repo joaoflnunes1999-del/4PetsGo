@@ -1,11 +1,12 @@
 import { DE } from '../de';
 import { EN } from '../en';
 import { ES } from '../es';
+import { IT } from '../it';
 import { NL } from '../nl';
 import { PT } from '../pt';
 import { convertDates, languageFromCode, languageFromQuery, translate } from '../translate';
 
-const ALL = { pt: PT, en: EN, es: ES, de: DE, nl: NL };
+const ALL = { pt: PT, en: EN, es: ES, de: DE, nl: NL, it: IT };
 
 describe('every language has every interface sentence', () => {
   const keys = Object.keys(PT).sort();
@@ -46,20 +47,24 @@ describe('dates and device language', () => {
     expect(convertDates('22 déc. · 14:05', 'de')).toBe('22. Dez. · 14:05');
     expect(convertDates('novembre 2026', 'es')).toBe('noviembre de 2026');
     expect(convertDates('novembre 2026', 'nl')).toBe('november 2026');
+    expect(convertDates('mar. 22 déc.', 'it')).toBe('mar 22 dic');
+    expect(convertDates('novembre 2026', 'it')).toBe('novembre 2026');
     expect(convertDates('mer. 3 juin', 'es')).toBe('mié. 3 jun.');
     expect(convertDates('mar. 22 déc.', 'fr')).toBe('mar. 22 déc.');
   });
   it('follows the device language when the app has it', () => {
     expect(languageFromCode('de')).toBe('de');
     expect(languageFromCode('NL')).toBe('nl');
+    expect(languageFromCode('it')).toBe('it');
     expect(languageFromCode('en-GB')).toBe('en');
-    expect(languageFromCode('it')).toBe('fr');
+    expect(languageFromCode('ja')).toBe('fr');
     expect(languageFromCode(undefined)).toBe('fr');
   });
   it('reads the language a website link asks for', () => {
     expect(languageFromQuery('?lang=de')).toBe('de');
     expect(languageFromQuery('?signin=1&lang=NL')).toBe('nl');
-    expect(languageFromQuery('?lang=it')).toBeUndefined();
+    expect(languageFromQuery('?lang=it')).toBe('it');
+    expect(languageFromQuery('?lang=ja')).toBeUndefined();
     expect(languageFromQuery('?signin=1')).toBeUndefined();
   });
 });
