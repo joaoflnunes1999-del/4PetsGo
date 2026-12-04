@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Icon, Tappable, Text } from '@/components/ui';
 import { dayState, monthGrid, type DayIso, type Range } from '@/features/calendar/calendar';
-import { useLanguage } from '@/i18n';
+import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing } from '@/theme';
 
 const MONTHS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -52,8 +52,9 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
   const today = new Date().toISOString().slice(0, 10);
   return (
     <View style={styles.month}>
-      <Text variant="title" align="center" style={styles.monthTitle}>
-        {`${MONTHS_FR[month - 1]} ${year}`}
+      {/* Only the first letter in capitals (« Dezembro de 2026 », not « Dezembro De 2026 »). */}
+      <Text variant="title" align="center" style={styles.monthTitle} raw>
+        {capitalize(tr(`${MONTHS_FR[month - 1]} ${year}`, lang))}
       </Text>
       <View style={styles.week}>
         {WEEK[lang].map((d, i) => (
@@ -135,7 +136,7 @@ const CELL = 44;
 const POPOVER = 240;
 const styles = StyleSheet.create({
   month: { gap: spacing.xxs, flex: 1, minWidth: 280 },
-  monthTitle: { marginBottom: spacing.sm, textTransform: 'capitalize' },
+  monthTitle: { marginBottom: spacing.sm },
   week: { flexDirection: 'row' },
   cell: { flex: 1, height: CELL, alignItems: 'center', justifyContent: 'center' },
   cellOnTop: { zIndex: 10 },
@@ -164,3 +165,5 @@ const styles = StyleSheet.create({
   dayTextBlocked: { textDecorationLine: 'line-through' },
   todayDot: { position: 'absolute', bottom: 4, width: 4, height: 4, borderRadius: 2, backgroundColor: colors.primary },
 });
+
+const capitalize = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);

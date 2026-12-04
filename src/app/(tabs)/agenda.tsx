@@ -42,7 +42,10 @@ export default function AgendaScreen() {
   const [view, setView] = useState<'calendar' | 'holidays' | 'settings'>('calendar');
   // A holiday tapped outside « Bloquer mes vacances »: a sheet to free it.
   const [holidayDay, setHolidayDay] = useState<DayIso>();
-  const columns = Math.min(2, gridColumns(useBreakpoint()));
+  const bp = useBreakpoint();
+  const columns = Math.min(2, gridColumns(bp));
+  // On a phone the tabs share one line: no icon, the small Pro seal (founder's report, 04/12/2026).
+  const phone = bp === 'phone';
   // Agenda Pro: the demand of the area, day by day (server: counts only; demo: example numbers).
   const pro = isProActive(mySitter?.proUntil);
   const uid = useAppStore((s) => s.sync?.uid);
@@ -161,14 +164,16 @@ export default function AgendaScreen() {
                 setPeriodMode(false);
                 setPeriod(undefined);
               }}
-              style={[styles.tab, view === v ? styles.tabOn : null]}
+              style={[styles.tab, phone ? styles.tabPhone : null, view === v ? styles.tabOn : null]}
               testID={`agenda-tab-${v}`}>
-              <Icon name={v === 'calendar' ? 'calendar' : v === 'holidays' ? 'mci:island' : 'sliders'} size={16} color={view === v ? 'primary' : 'text'} />
-              <Text variant="bodyStrong" color={view === v ? 'primary' : 'text'}>
+              {phone ? null : (
+                <Icon name={v === 'calendar' ? 'calendar' : v === 'holidays' ? 'mci:island' : 'sliders'} size={16} color={view === v ? 'primary' : 'text'} />
+              )}
+              <Text variant={phone ? 'callout' : 'bodyStrong'} color={view === v ? 'primary' : 'text'} numberOfLines={1} style={phone ? styles.tabLabel : null}>
                 {v === 'calendar' ? 'Calendrier' : v === 'holidays' ? 'Vacances' : 'Réglages'}
               </Text>
               {/* The one Pro seal of the agenda: everything in « Réglages » comes with 4PetsGo Pro. */}
-              {v === 'settings' ? <ProBadge /> : null}
+              {v === 'settings' ? <ProBadge compact={phone} /> : null}
             </Tappable>
           ))}
         </View>
@@ -351,9 +356,11 @@ const styles = StyleSheet.create({
   count: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginRight: spacing.lg },
   info: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandSurface },
   infoSheet: { gap: spacing.md },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'stretch' },
   period: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   tab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted, borderWidth: 1.5, borderColor: 'transparent' },
+  tabPhone: { flex: 1, flexBasis: 0, justifyContent: 'center', gap: spacing.xxs, paddingHorizontal: spacing.xs, minWidth: 0 },
+  tabLabel: { fontWeight: '600', flexShrink: 1 },
   tabOn: { backgroundColor: colors.brandSurface, borderColor: colors.action },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   swatch: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
