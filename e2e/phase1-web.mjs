@@ -920,6 +920,8 @@ try {
     await id('home-ad-pro').waitFor();
     await page.waitForTimeout(600);
     await shot('sitter-banner-pro');
+    // The state of this free Pet Sitter, for the phones of 4petsgo.com (scripts/site-app-shots.cjs).
+    fs.writeFileSync(path.join(shots, 'sitter-state.json'), JSON.stringify({ state: await page.evaluate(() => localStorage.getItem('4petsgo-local-v1')) }));
     await id('profile-stats').click();
     await id('stats-impressions').getByText('50').waitFor(); // demo numbers without a Supabase project, 7 days
     await id('stats-locked').getByText('Statistiques complètes avec 4PetsGo Pro').waitFor();

@@ -354,6 +354,13 @@ html, body { overflow-x: clip; }
 .sitters .eyebrow { background: rgba(255, 255, 255, 0.12); color: #cfe7c6; }
 .sitters .ticks li::before { background-color: var(--gold); }
 .sitter-photo { position: relative; justify-self: center; width: min(420px, 86vw); }
+/* The Pet Sitter's Profile with the 4PetsGo Pro banner, over the photo's right edge (founder's request, 04/12/2026). */
+.sitter-phone { --w: min(190px, 40vw); position: absolute; right: -60px; top: -24px; }
+.chip-pro { left: -28px; top: 32px; }
+.float-chip .dot.pro { background: #fbe9c8; color: #8a5a12; }
+.sitters .float-chip { color: var(--ink); }
+@media (max-width: 1240px) { .sitter-phone { right: -36px; } }
+@media (max-width: 900px) { .sitter-phone { right: -12px; top: -16px; } .chip-pro { left: -8px; top: auto; bottom: 22%; } }
 .sitter-photo > img { border-radius: 28px; box-shadow: 0 40px 80px rgba(0, 0, 0, 0.35); aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
 .levels { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); display: flex; gap: 10px; background: #fff; border-radius: 20px; padding: 12px 14px; box-shadow: var(--shadow); color: var(--ink); }
 .levels figure { margin: 0; text-align: center; width: 62px; }
