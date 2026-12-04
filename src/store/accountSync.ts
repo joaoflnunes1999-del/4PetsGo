@@ -14,6 +14,7 @@ import { loadedDays } from '@/features/sitters/capacity';
 import { usesHandoverCodes } from '@/features/booking/missionFlow';
 import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchClubUntil, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
+import { adminStatus, touchActivity } from '@/lib/admin';
 import { isSupabaseConfigured, savePendingSignup, supabase } from '@/lib/supabase';
 import { pendingFromMetadata, type PendingSignup } from '@/features/account/pendingSignup';
 
@@ -270,7 +271,7 @@ const soon = () => {
 };
 
 /** Fallback reads when a live change was missed (cost audit, 03/12/2026: was every minute, everything, even hidden). */
-export const POLL = { requestsMs: 5 * 60_000, sittersMs: 10 * 60_000, focusMinGapMs: 2 * 60_000 };
+export const POLL = { requestsMs: 5 * 60_000, sittersMs: 10 * 60_000, focusMinGapMs: 2 * 60_000, activityMs: 3 * 60_000 };
 const pageHidden = () => Platform.OS === 'web' && typeof document !== 'undefined' && document.visibilityState === 'hidden';
 
 /**
@@ -297,6 +298,9 @@ function goLive(uid: string) {
     void refreshSitters();
   };
   const everyRequests = setInterval(() => !pageHidden() && soon(), POLL.requestsMs);
+  // « Online » and active members for the admin dashboard: one light call every 3 minutes, page visible only.
+  void touchActivity();
+  const everyActivity = setInterval(() => !pageHidden() && void touchActivity(), POLL.activityMs);
   const everySitters = setInterval(() => !pageHidden() && void refreshSitters(), POLL.sittersMs);
   const onFocus = () => Date.now() - lastAll >= POLL.focusMinGapMs && all();
   let unfocus: () => void;
@@ -310,10 +314,19 @@ function goLive(uid: string) {
   stopLive = () => {
     unwatch();
     clearInterval(everyRequests);
+    clearInterval(everyActivity);
     clearInterval(everySitters);
     unfocus();
     liveFor = undefined;
   };
+}
+
+/**
+ * Where a signed-in account without an Owner or Pet Sitter profile goes: the admin account to its dashboard
+ * (founder's request of 04/12/2026), anyone else to « Owner or Pet Sitter? ».
+ */
+export async function landingWithoutProfile(): Promise<'/admin' | '/onboarding/role'> {
+  return (await adminStatus()).admin ? '/admin' : '/onboarding/role';
 }
 
 /**

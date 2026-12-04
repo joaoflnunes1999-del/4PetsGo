@@ -143,6 +143,8 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   RATE_LIMITED: 'Trop de requêtes. Réessayez dans un instant.',
   INVALID_STATUS: 'Cette action n’est plus possible à cette étape de la mission.',
   EARLY_REASON_REQUIRED: 'Indiquez pourquoi la mission se termine plus tôt.',
+  ADMIN_REQUIRED: 'Cet espace est réservé au compte administrateur de 4PetsGo.',
+  MFA_REQUIRED: 'Saisissez d’abord le code de votre application d’authentification.',
   NO_CODES_FOR_SERVICE: 'Les visites et les promenades n’ont pas de codes : le Pet Sitter commence et termine la mission dans le chat.',
   CODES_REQUIRED: 'Une garde commence et se termine avec les codes de remise.',
   NOT_STARTED_YET: 'La mission commence le premier jour prévu.',
