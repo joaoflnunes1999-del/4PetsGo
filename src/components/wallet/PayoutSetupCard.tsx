@@ -63,7 +63,7 @@ export function PayoutSetupCard() {
       </View>
       <Text variant="callout" color="textMuted">
         {ready
-          ? 'Vos rémunérations sont versées automatiquement sur votre compte bancaire dès que le propriétaire saisit le code de fin.'
+          ? 'Vos rémunérations sont versées automatiquement sur votre compte bancaire dès que la mission est terminée.'
           : started
             ? 'Il manque quelques informations à Stripe pour vous verser vos rémunérations.'
             : 'Pour être payé, indiquez votre identité et votre IBAN à Stripe, notre partenaire de paiement. Cela prend environ 3 minutes.'}

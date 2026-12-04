@@ -30,6 +30,7 @@ import {
 } from '@/features/booking/negotiation';
 import type { ContractDraft } from '@/features/contract/contract';
 import { PICKUP_REASON_LABELS, type ChatFile, type ChatMessage, type ChatParty, type FirstNightUpdate, type LocalReview, type MissionChat, type PickupReason } from '@/features/chat/types';
+import { localDay, usesHandoverCodes } from '@/features/booking/missionFlow';
 import { firstNightReward } from '@/features/levels/levels';
 import { reviewRating } from '@/features/reviews/criteria';
 import type { DirectChat, PeerKind } from '@/features/messages/inbox';
@@ -180,6 +181,12 @@ type Actions = {
   enterPickupCode: (requestId: string, code: string) => 'completed' | 'invalid';
   /** Sitter types the drop-off code at hand-over → mission starts; the First Night Update appears only then. */
   enterDropoffCode: (requestId: string, code: string) => 'started' | 'invalid' | 'locked_out';
+  /** Visits and walks (no codes): the Pet Sitter starts the mission from its first day. */
+  startMissionNow: (requestId: string) => Result;
+  /** Visits and walks: the Pet Sitter ends the mission (a reason before the last day); the Owner then confirms. */
+  requestMissionEnd: (requestId: string, reason?: PickupReason) => Result;
+  /** Visits and walks: the Owner confirms the end (« Tout s'est bien passé »). */
+  confirmMissionEnd: (requestId: string) => Result;
   resetAll: () => void;
   /** Account sync (store/accountSync.ts) records what reached the server. */
   setSync: (sync: State['sync']) => void;
@@ -528,6 +535,78 @@ export const useAppStore = create<State & Actions>()(
           },
         }));
         return { ok: true, code };
+      },
+
+      startMissionNow: (requestId) => {
+        const chat = get().chats[requestId];
+        const req = get().requests.find((r) => r.id === requestId);
+        if (!chat || !req || chat.status !== 'confirmed') return { ok: false, error: 'Cette action n’est plus possible à cette étape de la mission.' };
+        if (usesHandoverCodes(req.service)) return { ok: false, error: 'Une garde commence et se termine avec les codes de remise.' };
+        if (localDay(new Date(chatNow(chat))) < req.startDate) return { ok: false, error: 'La mission commence le premier jour prévu.' };
+        const now = chatNow(chat);
+        set((s) => ({
+          chats: {
+            ...s.chats,
+            [requestId]: {
+              ...chat,
+              status: 'in_progress',
+              startedAt: now,
+              messages: [
+                ...chat.messages,
+                { id: newId('msg'), from: 'system', kind: 'event', body: 'Le Pet Sitter a commencé la mission', createdAt: now },
+                { id: newId('msg'), from: 'system', kind: 'firstNight', createdAt: now },
+              ],
+            },
+          },
+        }));
+        return { ok: true };
+      },
+
+      requestMissionEnd: (requestId, reason) => {
+        const chat = get().chats[requestId];
+        const req = get().requests.find((r) => r.id === requestId);
+        if (!chat || !req || chat.status !== 'in_progress') return { ok: false, error: 'La mission n’a pas commencé.' };
+        if (chat.endRequestedAt) return { ok: false, error: 'La fin de la mission est déjà indiquée.' };
+        const end = new Date(`${req.startDate}T12:00:00`);
+        end.setDate(end.getDate() + (req.service === 'dogWalking' ? 0 : req.days - 1));
+        const lastDay = new Date().setHours(23, 59, 59, 999) >= end.getTime();
+        const finalReason: PickupReason = lastDay ? 'completed' : (reason ?? 'completed');
+        if (!lastDay && finalReason === 'completed') return { ok: false, error: 'Indiquez pourquoi la mission se termine plus tôt.' };
+        const now = chatNow(chat);
+        set((s) => ({
+          chats: {
+            ...s.chats,
+            [requestId]: {
+              ...chat,
+              endRequestedAt: now,
+              endReason: finalReason,
+              messages: [
+                ...chat.messages,
+                { id: newId('msg'), from: 'system', kind: 'event', body: `Le Pet Sitter a terminé la mission · ${PICKUP_REASON_LABELS[finalReason]}`, createdAt: now },
+              ],
+            },
+          },
+        }));
+        return { ok: true };
+      },
+
+      confirmMissionEnd: (requestId) => {
+        const chat = get().chats[requestId];
+        if (!chat || chat.status !== 'in_progress') return { ok: false, error: 'Cette action n’est plus possible à cette étape de la mission.' };
+        if (!chat.endRequestedAt) return { ok: false, error: 'Le Pet Sitter n’a pas encore terminé la mission.' };
+        const now = chatNow(chat);
+        set((s) => ({
+          chats: {
+            ...s.chats,
+            [requestId]: {
+              ...chat,
+              status: 'completed',
+              endedAt: now,
+              messages: [...chat.messages, { id: newId('msg'), from: 'system', kind: 'event', body: 'Mission terminée', createdAt: now }],
+            },
+          },
+        }));
+        return { ok: true };
       },
 
       enterPickupCode: (requestId, code) => {

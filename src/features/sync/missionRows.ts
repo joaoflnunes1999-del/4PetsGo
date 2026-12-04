@@ -17,6 +17,9 @@ export type MissionRow = {
   started_at: string | null;
   ended_at: string | null;
   created_at: string;
+  /** Visits and walks: the Pet Sitter asked to end (older servers: absent). */
+  finish_requested_at?: string | null;
+  finish_reason?: PickupReason | null;
 };
 export type MessageRow = {
   id: string;
@@ -44,15 +47,19 @@ export type MissionRowsInput = {
   /** Signed URLs of the files of mission-files (attachments, First Night photo), by path. */
   fileUrls: Record<string, string>;
   petName: string;
+  /** Home visit or dog walk: no hand-over codes, the system messages say « mission commencée / terminée ». */
+  withoutCodes?: boolean;
   dropoffCode?: string;
   pickupCode?: string;
 };
 
-const EVENT_TEXT: Record<string, (e: EventRow, petName: string) => string> = {
+const EVENT_TEXT: Record<string, (e: EventRow, petName: string, withoutCodes: boolean) => string> = {
   confirmed: () => 'Mission verrouillée · le chat est ouvert',
-  started: (_e, pet) => `${pet} a été remis au Pet Sitter · mission commencée`,
+  started: (_e, pet, noCodes) => (noCodes ? 'Le Pet Sitter a commencé la mission' : `${pet} a été remis au Pet Sitter · mission commencée`),
   pickup_code_generated: (e) => `Code de fin de mission généré · ${PICKUP_REASON_LABELS[(e.payload?.reason as PickupReason) ?? 'completed']}`,
-  completed: () => 'Animal récupéré · mission terminée',
+  end_requested: (e) => `Le Pet Sitter a terminé la mission · ${PICKUP_REASON_LABELS[(e.payload?.reason as PickupReason) ?? 'completed']}`,
+  completed: (_e, _pet, noCodes) => (noCodes ? 'Mission terminée' : 'Animal récupéré · mission terminée'),
+  auto_ended: () => 'Terminée automatiquement 48 h après la fin indiquée par le Pet Sitter',
 };
 
 /** The chat of a mission, or undefined while it is not confirmed yet (or cancelled). */
@@ -75,7 +82,7 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
     if (e.kind === 'first_night_update' && typeof e.payload?.reward === 'number') reward = e.payload.reward;
     const text = EVENT_TEXT[e.kind];
     if (!text) continue;
-    messages.push({ id: `ev-${e.id}`, from: 'system', kind: 'event', body: text(e, i.petName), createdAt: e.created_at });
+    messages.push({ id: `ev-${e.id}`, from: 'system', kind: 'event', body: text(e, i.petName, !!i.withoutCodes), createdAt: e.created_at });
     // The First Night Update card only exists once the pet has been handed over.
     if (e.kind === 'started') messages.push({ id: `fn-${e.id}`, from: 'system', kind: 'firstNight', createdAt: e.created_at });
   }
@@ -94,6 +101,8 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
     startedAt: m.started_at ?? undefined,
     pickupCode: m.status === 'in_progress' ? i.pickupCode : undefined,
     pickupReason,
+    endRequestedAt: m.finish_requested_at ?? undefined,
+    endReason: m.finish_reason ?? undefined,
     endedAt: m.ended_at ?? undefined,
     reviews,
     confirmedAt: m.confirmed_at ?? m.created_at,

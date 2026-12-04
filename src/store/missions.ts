@@ -7,13 +7,16 @@ import type { ChatFile, ChatMessage, ChatParty, MorningAnswer, NightAnswer, Pick
 import { cleanText } from '@/features/security/sanitize';
 import {
   cancelMissionRemote,
+  confirmMissionEndRemote,
   confirmMissionRemote,
   enterDropoffRemote,
   enterPickupRemote,
   generatePickupRemote,
   markMissionReadRemote,
   missionIdOf,
+  requestMissionEndRemote,
   sendMessageRemote,
+  startMissionNowRemote,
   submitFirstNightRemote,
   submitReviewRemote,
   uploadMissionFile,
@@ -95,6 +98,34 @@ export async function enterPickupAny(requestId: string, code: string): Promise<'
   if (res.ok && res.value === 'completed') settleMissionSoon(chat.remote.missionId);
   await refreshRequests();
   return res.ok ? res.value : { error: res.error };
+}
+
+/** Visits and walks (no codes) — Pet Sitter: starts the mission from its first day; their share is held. */
+export async function startMissionAny(requestId: string): Promise<Result> {
+  const chat = chatOf(requestId);
+  if (!chat?.remote) return useAppStore.getState().startMissionNow(requestId);
+  const res = await startMissionNowRemote(chat.remote.missionId);
+  await refreshRequests();
+  return res.ok ? { ok: true } : res;
+}
+
+/** Visits and walks — Pet Sitter: ends the mission (a reason before the last day). The Owner confirms, or 48 h pass. */
+export async function requestMissionEndAny(requestId: string, reason?: PickupReason): Promise<Result> {
+  const chat = chatOf(requestId);
+  if (!chat?.remote) return useAppStore.getState().requestMissionEnd(requestId, reason);
+  const res = await requestMissionEndRemote(chat.remote.missionId, reason ?? 'completed');
+  await refreshRequests();
+  return res.ok ? { ok: true } : res;
+}
+
+/** Visits and walks — Owner: « Tout s'est bien passé » → the mission is settled (share available, Paw Points). */
+export async function confirmMissionEndAny(requestId: string): Promise<Result> {
+  const chat = chatOf(requestId);
+  if (!chat?.remote) return useAppStore.getState().confirmMissionEnd(requestId);
+  const res = await confirmMissionEndRemote(chat.remote.missionId);
+  if (res.ok) settleMissionSoon(chat.remote.missionId);
+  await refreshRequests();
+  return res.ok ? { ok: true } : res;
 }
 
 /** Shows my message at once (two grey ticks), until the server's copy replaces it. */

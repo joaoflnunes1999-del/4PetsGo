@@ -60,6 +60,37 @@ describe('mission chat from server rows', () => {
   });
 });
 
+describe('visits and walks without codes', () => {
+  it('reads the end asked by the Pet Sitter and words the events without a hand-over', () => {
+    const chat = chatFromRows({
+      ...base,
+      withoutCodes: true,
+      mission: { ...mission, finish_requested_at: '2026-12-04T18:00:00+00:00', finish_reason: 'completed' },
+      events: [
+        { id: 1, mission_id: 'm1', kind: 'started', payload: null, created_at: '2026-12-03T09:00:00+00:00' },
+        { id: 2, mission_id: 'm1', kind: 'end_requested', payload: { reason: 'completed' }, created_at: '2026-12-04T18:00:00+00:00' },
+      ],
+    })!;
+    expect(chat.endRequestedAt).toBe('2026-12-04T18:00:00+00:00');
+    expect(chat.endReason).toBe('completed');
+    const texts = chat.messages.filter((m) => m.kind === 'event').map((m) => m.body);
+    expect(texts).toEqual(['Le Pet Sitter a commencé la mission', 'Le Pet Sitter a terminé la mission · Fin de mission prévue']);
+  });
+
+  it('says when the mission ended by itself', () => {
+    const chat = chatFromRows({
+      ...base,
+      withoutCodes: true,
+      mission: { ...mission, status: 'completed' },
+      events: [
+        { id: 3, mission_id: 'm1', kind: 'completed', payload: null, created_at: '2026-12-06T18:23:00+00:00' },
+        { id: 4, mission_id: 'm1', kind: 'auto_ended', payload: null, created_at: '2026-12-06T18:23:00+00:00' },
+      ],
+    })!;
+    expect(chat.messages.map((m) => m.body)).toEqual(['Mission terminée', 'Terminée automatiquement 48 h après la fin indiquée par le Pet Sitter']);
+  });
+});
+
 describe('WhatsApp ticks', () => {
   it('turns blue once the other party read after the message', () => {
     const chat = { readAt: { sitter: '2026-12-02T11:00:00.5+00:00' } };

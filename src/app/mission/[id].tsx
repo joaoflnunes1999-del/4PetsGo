@@ -10,12 +10,14 @@ import { ChatInputBar } from '@/components/chat/ChatInputBar';
 import { CareSheet } from '@/components/chat/CareSheet';
 import { ContractCard } from '@/components/chat/ContractCard';
 import { MissionCodes } from '@/components/chat/MissionCodes';
+import { MissionProgressCard } from '@/components/chat/MissionProgressCard';
 import { PhotoReminderBanner } from '@/components/chat/PhotoReminderBanner';
 import { ReviewCard, ReviewForm } from '@/components/chat/ReviewCard';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { FirstNightCard, FirstNightForm } from '@/components/chat/FirstNightCard';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Button, ElasticScrollView, EmptyState, Icon, Screen, Sheet, Text, Tappable } from '@/components/ui';
+import { usesHandoverCodes } from '@/features/booking/missionFlow';
 import { dayLabel } from '@/features/chat/format';
 import { tickState, type ChatParty } from '@/features/chat/types';
 import { formatRange } from '@/lib/dates';
@@ -24,12 +26,15 @@ import { colors, layout, radius, spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
 import {
   answerFirstNightAny,
+  confirmMissionEndAny,
   enterDropoffAny,
   enterPickupAny,
   generatePickupAny,
   markReadAny,
+  requestMissionEndAny,
   sendFileAny,
   sendMessageAny,
+  startMissionAny,
   submitReviewAny,
 } from '@/store/missions';
 
@@ -99,6 +104,8 @@ export default function MissionChatScreen() {
     (request.petSummaries ?? []).map((p) => p.name).join(' & ') ||
     'votre animal';
   const report = (r: { ok: boolean; error?: string }) => setNotice(r.ok ? undefined : r.error);
+  // Visits and walks (founder's decision of 04/12/2026): no codes, the Pet Sitter starts and ends in the chat.
+  const withCodes = usesHandoverCodes(request.service);
 
   const attach = async () => {
     const res = await DocumentPicker.getDocumentAsync({ type: ALLOWED_FILES, copyToCacheDirectory: true, multiple: false });
@@ -146,12 +153,14 @@ export default function MissionChatScreen() {
             </Text>
           </Tappable>
         ) : null}
-        <Tappable accessibilityRole="button" accessibilityLabel="Codes de remise" onPress={() => setCodesOpen(true)} style={styles.codesBtn} testID="chat-codes">
-          <Icon name="key" size={18} color="primary" />
-          <Text variant="badge" color="primary">
-            Codes
-          </Text>
-        </Tappable>
+        {withCodes ? (
+          <Tappable accessibilityRole="button" accessibilityLabel="Codes de remise" onPress={() => setCodesOpen(true)} style={styles.codesBtn} testID="chat-codes">
+            <Icon name="key" size={18} color="primary" />
+            <Text variant="badge" color="primary">
+              Codes
+            </Text>
+          </Tappable>
+        ) : null}
       </View>
 
       {DEMO_MODE ? (
@@ -212,6 +221,19 @@ export default function MissionChatScreen() {
             </View>
           );
         })}
+        {!withCodes && chat.status !== 'completed' ? (
+          <MissionProgressCard
+            chat={chat}
+            me={me}
+            startDate={request.startDate}
+            isLastDay={isLastDay}
+            sitterName={sitter.firstName}
+            ownerName={ownerName}
+            onStart={async () => report(await startMissionAny(id))}
+            onEnd={async (reason) => report(await requestMissionEndAny(id, reason))}
+            onConfirm={async () => report(await confirmMissionEndAny(id))}
+          />
+        ) : null}
         {chat.status === 'completed' ? (
           <ReviewCard chat={chat} me={me} otherName={me === 'owner' ? sitter.firstName : ownerName} onReview={() => setReviewOpen(true)} />
         ) : null}

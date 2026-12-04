@@ -437,11 +437,11 @@ const codeCache = new Map<string, string>();
  * Every confirmed mission of the member (RLS: the Owner's and the Pet Sitter's), as chats. `petNames` names the
  * pets of each request (system messages "Teddy a été remis…").
  */
-export async function fetchMissionChats(uid: string, petNames: Record<string, string>): Promise<MissionChat[]> {
+export async function fetchMissionChats(uid: string, petNames: Record<string, string>, withoutCodes: Set<string> = new Set()): Promise<MissionChat[]> {
   const db = supabase!;
   const { data, error } = await db
     .from('missions')
-    .select('id,request_id,owner_id,sitter_id,status,confirmed_at,started_at,ended_at,created_at')
+    .select('id,request_id,owner_id,sitter_id,status,confirmed_at,started_at,ended_at,created_at,finish_requested_at,finish_reason')
     .in('status', ['confirmed', 'in_progress', 'completed'])
     .order('created_at', { ascending: false })
     .limit(100);
@@ -467,6 +467,7 @@ export async function fetchMissionChats(uid: string, petNames: Record<string, st
     missions.map(async (m) => {
       const key = `${m.id}:${m.owner_id === uid ? 'drop' : 'pick'}`;
       if (codeCache.has(key)) return;
+      if (withoutCodes.has(m.request_id)) return;
       if (m.owner_id === uid && m.status === 'confirmed') {
         const { data: code } = await db.rpc('get_dropoff_code', { p_mission_id: m.id });
         if (typeof code === 'string') codeCache.set(key, code);
@@ -488,6 +489,7 @@ export async function fetchMissionChats(uid: string, petNames: Record<string, st
         reads: ((reads.data ?? []) as ReadRow[]).filter((x) => x.mission_id === m.id),
         fileUrls,
         petName: petNames[m.request_id] || 'L’animal',
+        withoutCodes: withoutCodes.has(m.request_id),
         dropoffCode: codeCache.get(`${m.id}:drop`),
         pickupCode: codeCache.get(`${m.id}:pick`),
       }),
@@ -513,6 +515,11 @@ export async function generatePickupRemote(missionId: string, reason: string) {
 }
 export const enterPickupRemote = (missionId: string, code: string) =>
   rpc<'completed' | 'invalid' | 'locked_out'>('enter_pickup_code', { p_mission_id: missionId, p_code: code });
+// Visits and walks (no codes): the Pet Sitter starts and ends, the Owner confirms (or the mission ends 48 h later).
+export const startMissionNowRemote = (missionId: string) => rpc<'started'>('start_mission_now', { p_mission_id: missionId });
+export const requestMissionEndRemote = (missionId: string, reason: string) =>
+  rpc<string>('request_mission_end', { p_mission_id: missionId, p_reason: reason });
+export const confirmMissionEndRemote = (missionId: string) => rpc<'completed'>('confirm_mission_end', { p_mission_id: missionId });
 export const markMissionReadRemote = (missionId: string) => rpc<string>('mark_mission_read', { p_mission_id: missionId });
 export const submitFirstNightRemote = (a: { missionId: string; night: string; morning: string; comment?: string; photoPath?: string }) =>
   rpc<null>('submit_first_night_update', { p_mission_id: a.missionId, p_night: a.night, p_morning: a.morning, p_comment: a.comment ?? null, p_photo_path: a.photoPath ?? null });

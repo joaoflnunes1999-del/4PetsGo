@@ -245,8 +245,9 @@ export default function RequestDetail() {
                 <View style={styles.row} testID="payment-held-note">
                   <Icon name="shield" size={16} color="textMuted" />
                   <Text variant="caption" color="textMuted" style={styles.flex}>
-                    Paiement sécurisé par Stripe. 4PetsGo conserve le montant jusqu’à la fin de la mission : le Pet Sitter n’est payé
-                    qu’après le code de fin.
+                    {request.service === 'boarding'
+                      ? 'Paiement sécurisé par Stripe. 4PetsGo conserve le montant jusqu’à la fin de la mission : le Pet Sitter n’est payé qu’après le code de fin.'
+                      : 'Paiement sécurisé par Stripe. 4PetsGo conserve le montant jusqu’à la fin de la mission : le Pet Sitter n’est payé qu’une fois la mission terminée.'}
                   </Text>
                 </View>
               ) : null}
@@ -261,7 +262,9 @@ export default function RequestDetail() {
             <View style={styles.row} testID="awaiting-confirmation">
               <Icon name="clock" size={16} color="textMuted" />
               <Text variant="caption" color="textMuted" style={styles.flex}>
-                Le chat et les codes de remise s’ouvrent dès que le propriétaire confirme la mission.
+                {request.service === 'boarding'
+                  ? 'Le chat et les codes de remise s’ouvrent dès que le propriétaire confirme la mission.'
+                  : 'Le chat s’ouvre dès que le propriétaire confirme la mission. Vous commencerez la mission dans le chat, sans code.'}
               </Text>
             </View>
           )}

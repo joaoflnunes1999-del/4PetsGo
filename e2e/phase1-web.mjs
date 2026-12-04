@@ -628,6 +628,42 @@ try {
     await page.getByRole('tab', { name: /Missions/ }).click();
     await page.getByText(missionId).waitFor();
   });
+  await step('dog walk without codes: the Pet Sitter starts and ends, the Owner confirms « Tout s’est bien passé »', async () => {
+    // A walk confirmed for today (same pets and Pet Sitter as the boarding mission above), written into the store.
+    await page.evaluate((src) => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      const st = raw.state;
+      const d = new Date();
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      const req = st.requests.find((r) => r.id === src);
+      st.requests.push({ ...req, id: '4PG-WALK01', service: 'dogWalking', startDate: today, days: 1 });
+      st.chats['4PG-WALK01'] = {
+        requestId: '4PG-WALK01', status: 'confirmed', dropoffCode: '', dropoffAttempts: 0, confirmedAt: new Date().toISOString(),
+        messages: [], firstNight: { status: 'pending', rewardPoints: 7 },
+      };
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    }, missionId);
+    await page.goto(`${BASE}/mission/4PG-WALK01`);
+    await id('mission-step-owner-wait-start').waitFor();
+    if (await id('chat-codes').count()) throw new Error('no codes for a walk');
+    await shot('walk-owner-before-start');
+    await id('view-sitter').click();
+    await id('mission-start').click();
+    await page.getByText('Le Pet Sitter a commencé la mission').waitFor();
+    await id('mission-step-sitter-end').waitFor();
+    await id('mission-end').click(); // the walk's only day: no reason asked
+    await id('mission-step-sitter-wait-owner').getByText(/se termine automatiquement le/).waitFor();
+    await shot('walk-sitter-waiting-owner');
+    await id('view-owner').click();
+    await id('mission-step-owner-confirm').waitFor();
+    await shot('walk-owner-confirm');
+    await id('mission-confirm-end').click();
+    await page.getByText('Mission terminée', { exact: true }).waitFor();
+    await id('review-open').waitFor();
+    await shot('walk-completed');
+    await page.goto(`${BASE}/pets`);
+    await id('home-messages').waitFor();
+  });
   await step('request from a sitter profile opened from home: pet chosen, dates editable', async () => {
     await page.getByRole('tab', { name: /Accueil/ }).click();
     // Right after the reload the field can still be settling: type again until the result shows.

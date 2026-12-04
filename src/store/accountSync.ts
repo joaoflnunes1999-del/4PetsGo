@@ -11,6 +11,7 @@ import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/featu
 import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity, tabAction } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
 import { loadedDays } from '@/features/sitters/capacity';
+import { usesHandoverCodes } from '@/features/booking/missionFlow';
 import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchClubUntil, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { isSupabaseConfigured, savePendingSignup, supabase } from '@/lib/supabase';
@@ -209,7 +210,8 @@ async function loadMissions() {
       (r.petSummaries?.map((p) => p.name) ?? pets.filter((p) => r.petIds.includes(p.id)).map((p) => p.name)).join(' & '),
     ]),
   );
-  useAppStore.getState().setRemoteChats(await fetchMissionChats(sync.uid, petNames));
+  const withoutCodes = new Set(requests.filter((r) => !usesHandoverCodes(r.service)).map((r) => r.id));
+  useAppStore.getState().setRemoteChats(await fetchMissionChats(sync.uid, petNames, withoutCodes));
   // Pet Sitter: the money of their missions (wallet tab).
   if (useAppStore.getState().role === 'sitter') {
     useAppStore.getState().setWallet(await fetchWallet(sync.uid));
