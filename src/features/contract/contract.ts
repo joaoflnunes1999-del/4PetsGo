@@ -106,11 +106,17 @@ export function contractHtml(d: ContractDoc, t: (fr: string) => string): string 
   const ins = (i?: Insurance) =>
     i ? esc([i.insurer, i.policy].filter(Boolean).join(' · ')) : `${x('Assureur')} : ${blank}<br>${x('N° de contrat')} : ${blank}`;
   const items = [...d.equipment, ...Array.from({ length: Math.max(0, EQUIPMENT_LINES - d.equipment.length) }, () => undefined)];
+  // Founder's request (04/12/2026): lines to write by hand the full name, the phone number and the address of both
+  // members. The app never prints a phone number: that line is always left blank.
+  const handLines = (address?: string, town?: string) =>
+    `<span class="hand">${x('Nom complet')} : ${blank}</span><span class="hand">${x('Téléphone')} : ${blank}</span>` +
+    `<span class="hand">${x('Adresse')} : ${address ? esc(address) : blank}</span>` +
+    (address ? '' : `<span class="hand">${town ? `${esc(town)} ` : ''}${blank}</span>`);
   const copy = (label: string) => `<section class="copy">
 <header class="head"><div><div class="brand">4PetsGo</div><h1>${x('Contrat de garde')}</h1><div class="copyLabel">${x(label)}</div></div><div class="ref">${x('Mission')} ${esc(d.missionId)}<br>${esc(t(d.createdOn))}</div></header>
 <h2>${x('Les deux membres')}</h2>
-<div class="two"><div class="box"><small>${x('Propriétaire')}</small><b>${esc(d.owner.name)}</b><span>${x('Adresse')} : ${val(d.owner.address)}</span></div>
-<div class="box"><small>${x('Pet Sitter')}</small><b>${esc(d.sitter.name)}</b>${d.sitter.level ? `<span>${esc(t(d.sitter.level))}</span>` : ''}<span>${x('Adresse')} : ${d.sitter.address ? esc(d.sitter.address) : d.sitter.place ? `${esc(d.sitter.place)} ${blank}` : blank}</span>${d.sitter.home ? `<span>${esc(t(d.sitter.home))}</span>` : ''}</div></div>
+<div class="two"><div class="box"><small>${x('Propriétaire')}</small><b>${esc(d.owner.name)}</b>${handLines(d.owner.address)}</div>
+<div class="box"><small>${x('Pet Sitter')}</small><b>${esc(d.sitter.name)}</b>${d.sitter.level ? `<span>${esc(t(d.sitter.level))}</span>` : ''}${handLines(d.sitter.address, d.sitter.place)}${d.sitter.home ? `<span>${esc(t(d.sitter.home))}</span>` : ''}</div></div>
 <h2>${x('Les animaux confiés')}</h2>
 ${d.pets.map((p) => `<div class="box"><b>${esc(p.name)}</b><span>${esc(p.details)}</span><span>${x('N° d’identification (puce ou tatouage)')} : ${val(p.id)}</span></div>`).join('')}
 <h2>${x('Dates et remise')}</h2>
@@ -142,6 +148,7 @@ h2{font-size:12.5px;color:#24573A;margin:12px 0 5px;break-after:avoid}
 small{color:#5E6B62}ul{margin:0;padding-left:16px}li{margin-bottom:2px}
 .blank{display:inline-block;min-width:150px;border-bottom:1px solid #8A968D;height:12px;vertical-align:bottom}
 .lines p{margin:2px 0}.lines .blank{width:100%}
+.hand{display:flex;gap:4px;align-items:flex-end;margin-top:5px;white-space:nowrap}.hand .blank{flex:1;min-width:0}
 table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid #CFDCCB;height:16px}th{color:#5E6B62;font-weight:600}
 .price{background:#FFF6E3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .sign{border:1.5px dashed #24573A;border-radius:10px;padding:8px 10px;height:84px;display:flex;flex-direction:column;justify-content:space-between}

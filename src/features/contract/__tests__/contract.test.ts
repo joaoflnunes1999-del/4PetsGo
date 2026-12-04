@@ -56,7 +56,14 @@ describe('contrat de garde (PDF)', () => {
     expect(html).toContain('250 26 9600 123 456');
     expect(html).toContain('MAIF · A-123');
     expect(html).toContain('page-break-after:always');
-    expect(html).not.toMatch(/[Tt][ée]l[ée]phone|@[a-z]+\.[a-z]/);
+    expect(html).not.toMatch(/@[a-z]+\.[a-z]|(\+|\b0)\d[ .]?\d{2}[ .]\d{2}[ .]\d{2}[ .]\d{2}\b/);
+  });
+
+  it('leaves lines for the full name, the phone number and the address of both members (phone never printed)', () => {
+    const html = contractHtml(doc, (s) => s);
+    expect(html.match(/Nom complet : <span class="blank"><\/span>/g)).toHaveLength(4);
+    expect(html.match(/Téléphone : <span class="blank"><\/span>/g)).toHaveLength(4);
+    expect(html.match(/class="hand">Adresse : /g)).toHaveLength(4);
   });
 
   it('leaves lines to fill by hand for what the app does not know', () => {

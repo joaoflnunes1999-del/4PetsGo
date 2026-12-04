@@ -1540,4 +1540,5 @@ export const IT: Dictionary = {
   "Paiement sécurisé par Stripe. 4PetsGo conserve le montant jusqu’à la fin de la mission : le Pet Sitter n’est payé qu’une fois la mission terminée.": "Pagamento sicuro con Stripe. 4PetsGo trattiene l’importo fino alla fine della missione: il Pet Sitter viene pagato solo a missione terminata.",
   "Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la mission (code de fin pour une garde, confirmation du propriétaire ou 24 h pour une visite ou une promenade), puis elle vous est versée.": "Appena una missione è accettata, il suo compenso appare qui, in grigio. 4PetsGo lo trattiene fino alla fine della missione (codice di fine per una custodia, conferma del proprietario o 24 h per una visita o passeggiata), poi Le viene versato.",
   "Vos rémunérations sont versées automatiquement sur votre compte bancaire dès que la mission est terminée.": "I Suoi compensi vengono versati automaticamente sul Suo conto bancario appena la missione è terminata.",
+  "Nom complet": "Nome completo",
 };
