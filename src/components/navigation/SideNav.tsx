@@ -60,7 +60,7 @@ export function SideNav({ state, descriptors, emitter, navigateToTab, bp }: TabB
               {label}
             </Text>
             {/* 4PetsGo Pro tabs carry the seal (founder's request, 03/12/2026). */}
-            {(options as { pro?: boolean }).pro ? <ProBadge /> : null}
+            {(options as { pro?: boolean }).pro ? <ProBadge compact testID={`sidenav-pro-${route.name}`} /> : null}
             {/* Owner Club tabs carry the crown seal. */}
             {(options as { club?: boolean }).club ? <ClubBadge compact testID={`sidenav-club-${route.name}`} /> : null}
             {options.tabBarBadge ? (

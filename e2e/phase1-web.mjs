@@ -1132,6 +1132,20 @@ try {
     await id('clients-locked').getByText('Vos notes privées sur chaque client').waitFor();
     await shot('clients-locked');
     await page.goBack();
+    // Computer: the Pro tabs stay in the side menu for a free Pet Sitter, each with the compact Pro seal, and open
+    // on what Pro gives (founder's request, 04/12/2026, as for the Owner Club).
+    {
+      const phoneSize = page.viewportSize();
+      await page.goto(`${BASE}/agenda`);
+      await page.setViewportSize({ width: 1280, height: 800 });
+      for (const t of ['clients', 'revenues', 'showcase']) await id(`sidenav-pro-${t}`).waitFor();
+      await id('sidenav-clients').click();
+      await id('clients-locked').waitFor();
+      await shot('desktop-pro-tabs-free');
+      await page.setViewportSize(phoneSize);
+      await page.goto(`${BASE}/profile`);
+      await id('profile-clients').waitFor();
+    }
     // Pro (demo) and a finished mission with the same Owner (server wallet entry: CHF 95 available).
     await page.evaluate(({ start }) => {
       const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
@@ -1174,8 +1188,8 @@ try {
     // Computer: both in the side menu, each with the Pro seal.
     await page.goto(`${BASE}/agenda`);
     await page.setViewportSize({ width: 1280, height: 800 });
-    await id('sidenav-clients').getByText('Pro').waitFor();
-    await id('sidenav-revenues').getByText('Pro').waitFor();
+    await id('sidenav-pro-clients').waitFor();
+    await id('sidenav-pro-revenues').waitFor();
     await id('sidenav-revenues').click();
     await id('revenues').waitFor();
     await shot('desktop-revenues');
@@ -1183,7 +1197,7 @@ try {
     await id('clients-list').waitFor();
     await shot('desktop-clients');
     // « Ma vitrine » (Pro): extras and a gallery shown on the public profile; its tab carries the Pro seal.
-    await id('sidenav-showcase').getByText('Pro').waitFor();
+    await id('sidenav-pro-showcase').waitFor();
     await id('sidenav-showcase').click();
     await id('showcase-extra-bath').click();
     await id('showcase-extra-injections').click();
