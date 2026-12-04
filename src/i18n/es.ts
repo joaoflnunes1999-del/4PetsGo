@@ -1374,7 +1374,7 @@ export const ES: Dictionary = {
   "Modifier mon profil": "Editar mi perfil",
   "4PetsGo Pro": "4PetsGo Pro",
   "5 fois moins de frais": "5 veces menos gastos",
-  "Vos frais de service passent de 5 % à 1 % sur chaque mission. Pour {0} de gardes dans l’année, vous économisez {1} : plus que le prix du Club.": "Tus gastos de servicio pasan del 5 % al 1 % en cada misión. Con {0} de estancias al año, ahorras {1}: más que el precio del Club.",
+  "Sur chaque mission, vos frais de service passent de 5 % à seulement 1 % : vous payez 5 fois moins.": "En cada misión, tus gastos de servicio pasan del 5 % a solo el 1 %: pagas 5 veces menos.",
   "Vos frais passent de 5 % à 1 %, et vos demandes en priorité.": "Tus gastos pasan del 5 % al 1 %, y tus solicitudes con prioridad.",
   "5 fois moins de frais de service (1 % au lieu de 5 %), demandes prioritaires et alertes de disponibilité.": "5 veces menos gastos de servicio (1 % en lugar del 5 %), solicitudes prioritarias y alertas de disponibilidad.",
 };

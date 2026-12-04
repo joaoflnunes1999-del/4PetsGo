@@ -657,9 +657,9 @@ try {
     await id('home-ad-club').click();
     await id('club-offer-page').waitFor();
     await id('club-plan').getByText(/49,90/).first().waitFor();
-    // 1 % instead of 5 % (founder's decision of 04/12/2026), told as a yearly saving bigger than the Club's price.
+    // 1 % instead of 5 % (founder's decision of 04/12/2026): five times less.
     await id('club-perk-fees').getByText('5 fois moins de frais').waitFor();
-    await id('club-perk-fees').getByText(/Pour 1.?500,00.€ de gardes dans l’année, vous économisez 60,00.€ : plus que le prix du Club\./).waitFor();
+    await id('club-perk-fees').getByText('Sur chaque mission, vos frais de service passent de 5 % à seulement 1 % : vous payez 5 fois moins.').waitFor();
     await shot('owner-club-offer');
     await id('club-join').click();
     await id('club-active').waitFor();
