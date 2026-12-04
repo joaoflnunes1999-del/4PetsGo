@@ -5,7 +5,7 @@
  *      (taken from the E2E right after its "negotiation" step);
  *   3. node scripts/site-app-shots.cjs <state.json> <out-dir> [langs, e.g. it,de] [sitter-state.json]
  *      → <lang>-home|sitter|nego.png (390 × 797 pt, @2x); with the state of the E2E's free Pet Sitter (written by
- *      e2e/phase1-web.mjs as sitter-state.json), also <lang>-pro.png: his Profile with the 4PetsGo Pro banner;
+ *      e2e/phase1-web.mjs as sitter-state.json), also <lang>-sitter-app.png: his Profile, the banner on its first advice;
  *   4. each one gets a 47 pt status bar (its own top colour + img/statusbar-icons.webp, no time: the site draws the
  *      visitor's clock) and goes to site/img/app/<lang>/ (French at site/img/app/) as 780 × 1688 WebP.
  */
@@ -30,8 +30,10 @@ const { chromium } = require('playwright'); const fs = require('fs');
       const ss = JSON.parse(sitterState); ss.state.language = lang;
       await p.evaluate((s) => localStorage.setItem('4petsgo-local-v1', s), JSON.stringify(ss));
       await p.goto('http://localhost:8081/profile'); await p.waitForTimeout(3500);
+      // Pro stays discreet on the site (founder's request, 04/12/2026): the banner shows its first advice.
+      await p.getByTestId('home-ad-dot-answer').click(); await p.waitForTimeout(1200);
       await p.mouse.move(1, 1);
-      await p.screenshot({ path: `${out}/${lang}-pro.png` });
+      await p.screenshot({ path: `${out}/${lang}-sitter-app.png` });
     }
     await p.close();
   }
