@@ -22,7 +22,8 @@ import {
 } from '@/features/account/signup';
 import { uniqueHandle } from '@/features/owners/handle';
 import { signedInLabel } from '@/features/account/socialProfile';
-import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useSignedInProfile } from '@/lib/supabase';
+import { EmailTakenNotice } from '@/components/auth/EmailTakenNotice';
+import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useEmailTaken, useSignedInProfile } from '@/lib/supabase';
 import { persistPhoto } from '@/store/photoStorage';
 import type { HomeDetails, ServiceType, SitterProfile, SitterService, SizeCategory, Species } from '@/domain/types';
 import { MIN_DAILY_PRICE } from '@/features/pricing/config';
@@ -139,7 +140,9 @@ export default function SitterOnboarding() {
   const emailError = !social && email.trim() && !isValidEmail(email) ? 'Adresse e-mail invalide' : undefined;
   // Signed in with an e-mail account that has no profile yet (form lost on another browser): the password exists.
   const askPassword = !social?.hasPassword;
-  const accountValid = (!!social || isValidEmail(email)) && (!askPassword || (!!password && !pwError && confirm === password));
+  // An address that already has an account: say so while it is typed, and offer to sign in (04/12/2026).
+  const emailTaken = useEmailTaken(email, !social);
+  const accountValid = (!!social || (isValidEmail(email) && !emailTaken)) && (!askPassword || (!!password && !pwError && confirm === password));
   const personalValid =
     firstName.trim().length >= 2 && lastName.trim().length >= 1 && hStatus === 'free' && accountValid && !!birthIso && !birthError && !!phoneE164;
   const valid =
@@ -160,7 +163,9 @@ export default function SitterOnboarding() {
         ? ['Indiquez votre nom.', 'lastname']
         : hStatus !== 'free'
           ? ['Choisissez un nom d’utilisateur disponible.', 'handle']
-          : !accountValid
+          : emailTaken
+            ? ['Un compte existe déjà avec cette adresse e-mail.', 'email']
+            : !accountValid
             ? ['Indiquez votre e-mail et un mot de passe valide (confirmé).', social || isValidEmail(email) ? 'password' : 'email']
             : !birthIso || birthError
               ? ['Indiquez votre date de naissance (18 ans minimum).', 'birth']
@@ -371,6 +376,7 @@ export default function SitterOnboarding() {
           error={emailError}
           testID="sitter-email"
         />
+        {emailTaken ? <EmailTakenNotice testID="sitter-email-taken" /> : null}
       </RevealTarget>
       <RevealTarget id="birth">
         <Input

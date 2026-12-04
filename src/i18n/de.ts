@@ -1668,4 +1668,5 @@ export const DE: Dictionary = {
   "Virements en échec": "Fehlgeschlagene Überweisungen",
   "Oui": "Ja",
   "Non": "Nein",
+  "Un compte existe déjà avec cette adresse e-mail. Connectez-vous avec Google ou avec votre mot de passe.": "Mit dieser E-Mail-Adresse besteht bereits ein Konto. Melden Sie sich mit Google oder mit Ihrem Passwort an.",
 };

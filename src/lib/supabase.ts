@@ -247,6 +247,39 @@ export async function isHandleAvailable(handle: string): Promise<boolean | undef
   return error ? undefined : Boolean(data);
 }
 
+export const EMAIL_TAKEN = 'Un compte existe déjà avec cette adresse e-mail.';
+
+/** Is this address free for a new account? (undefined: no project, or no answer) */
+export async function isEmailAvailable(email: string): Promise<boolean | undefined> {
+  if (!supabase) return undefined;
+  const { data, error } = await supabase.rpc('email_available', { p_email: cleanEmail(email) });
+  return error ? undefined : Boolean(data);
+}
+
+/**
+ * While the address is typed in a sign-up form (500 ms pause): true once the server says it already has an account
+ * (founder's request of 04/12/2026). Nothing is asked for an invalid address or without a project.
+ */
+export function useEmailTaken(email: string, enabled: boolean): boolean {
+  const [taken, setTaken] = useState<{ email: string; taken: boolean }>();
+  const clean = cleanEmail(email);
+  const check = enabled && isSupabaseConfigured && isValidEmail(clean);
+  useEffect(() => {
+    if (!check) return;
+    let alive = true;
+    const t = setTimeout(() => {
+      isEmailAvailable(clean).then((free) => {
+        if (alive && free !== undefined) setTaken({ email: clean, taken: !free });
+      });
+    }, 500);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [clean, check]);
+  return check && taken?.email === clean && taken.taken;
+}
+
 /**
  * Creates the account with e-mail and password (Supabase Auth). The password goes straight to Supabase over
  * HTTPS and is never stored on the device. Without a Supabase project yet, nothing is sent (local demo).
@@ -259,11 +292,17 @@ export async function signUpWithPassword(email: string, password: string, pendin
   const captchaToken = await captcha.take();
   // The form travels with the account: the first sign-in creates the profile from it, on any browser or device.
   const data = pending ? pendingMetadata(pending) : undefined;
-  const { error } = await supabase.auth.signUp({ email: cleanEmail(email), password, options: { emailRedirectTo: authRedirectUrl(), captchaToken, ...(data ? { data } : {}) } });
+  const { data: created, error } = await supabase.auth.signUp({
+    email: cleanEmail(email),
+    password,
+    options: { emailRedirectTo: authRedirectUrl(), captchaToken, ...(data ? { data } : {}) },
+  });
+  // A known address: Supabase answers as if a new account was made (no identity, and no e-mail is sent).
+  if (!error && created.user && (created.user.identities?.length ?? 1) === 0) return EMAIL_TAKEN;
   if (!error) return undefined;
   if (isRateLimited(error)) return RATE_LIMITED;
   if (isCaptchaError(error.message)) return CAPTCHA_FAILED;
-  return /already/i.test(error.message) ? 'Un compte existe déjà avec cette adresse e-mail.' : 'La création du compte a échoué. Réessayez.';
+  return /already/i.test(error.message) ? EMAIL_TAKEN : 'La création du compte a échoué. Réessayez.';
 }
 
 /**

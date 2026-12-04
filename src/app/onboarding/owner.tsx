@@ -7,7 +7,8 @@ import { AddressPicker, type PickedPlace } from '@/components/onboarding/Address
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
 import { signedInLabel } from '@/features/account/socialProfile';
-import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useSignedInProfile } from '@/lib/supabase';
+import { EmailTakenNotice } from '@/components/auth/EmailTakenNotice';
+import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useEmailTaken, useSignedInProfile } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import { Captcha } from '@/components/auth/Captcha';
 
@@ -36,7 +37,9 @@ export default function OwnerOnboarding() {
   // Signed in with an e-mail account that has no profile yet (form lost on another browser): the password exists.
   const askPassword = !social?.hasPassword;
   const passwordOk = !askPassword || (password.length > 0 && !pw.password && password === confirm);
-  const accountOk = passwordOk && (!!social || isValidEmail(email));
+  // An address that already has an account: say so while it is typed, and offer to sign in (04/12/2026).
+  const emailTaken = useEmailTaken(email, !social);
+  const accountOk = passwordOk && (!!social || (isValidEmail(email) && !emailTaken));
   const valid = firstName.trim().length >= 2 && accountOk && !!place;
 
   const submit = async () => {
@@ -104,6 +107,7 @@ export default function OwnerOnboarding() {
         error={emailError}
         testID="owner-email"
       />
+      {emailTaken ? <EmailTakenNotice testID="owner-email-taken" /> : null}
       {askPassword ? (
         <>
       <Input
