@@ -139,7 +139,7 @@ export default function WalletScreen() {
           <Icon name="lock" size={28} color="textMuted" />
           <Text variant="body" align="center">
             Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la
-            mission (code de fin pour une garde, confirmation du propriétaire ou 48 h pour une visite ou une promenade), puis elle vous est versée.
+            mission (code de fin pour une garde, confirmation du propriétaire ou 24 h pour une visite ou une promenade), puis elle vous est versée.
           </Text>
           <Text variant="caption" color="textMuted" align="center">
             Les montants affichés sont ce que vous recevrez, commission 4PetsGo déduite.

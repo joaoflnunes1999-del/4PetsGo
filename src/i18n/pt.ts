@@ -1612,7 +1612,7 @@ export const PT: Dictionary = {
   "Le Pet Sitter a terminé la mission": "O Pet Sitter terminou a missão",
   "Le Pet Sitter a terminé la mission · {0}": "O Pet Sitter terminou a missão · {0}",
   "Le Pet Sitter a commencé la mission": "O Pet Sitter começou a missão",
-  "Terminée automatiquement 48 h après la fin indiquée par le Pet Sitter": "Terminada automaticamente 48 h depois do fim indicado pelo Pet Sitter",
+  "Terminée automatiquement 24 h après la fin indiquée par le Pet Sitter": "Terminada automaticamente 24 h depois do fim indicado pelo Pet Sitter",
   "Touchez « Commencer la mission » quand vous commencez. Votre rémunération est alors réservée jusqu’à la fin de la mission.": "Toque em «Começar a missão» quando começar. A sua remuneração fica então reservada até ao fim da missão.",
   "Touchez « Terminer la mission » au dernier jour. Si elle se termine plus tôt, indiquez pourquoi.": "Toque em «Terminar a missão» no último dia. Se terminar mais cedo, indique porquê.",
   "Une fois votre dernière visite ou promenade faite, touchez « Terminer la mission ». {0} confirmera que tout s’est bien passé.": "Depois da sua última visita ou passeio, toque em «Terminar a missão». {0} confirmará que correu tudo bem.",
@@ -1628,6 +1628,6 @@ export const PT: Dictionary = {
   "Les visites et les promenades n’ont pas de codes : le Pet Sitter commence et termine la mission dans le chat.": "As visitas e os passeios não têm códigos: o Pet Sitter começa e termina a missão no chat.",
   "Le chat s’ouvre dès que le propriétaire confirme la mission. Vous commencerez la mission dans le chat, sans code.": "O chat abre assim que o dono confirmar a missão. Começará a missão no chat, sem código.",
   "Paiement sécurisé par Stripe. 4PetsGo conserve le montant jusqu’à la fin de la mission : le Pet Sitter n’est payé qu’une fois la mission terminée.": "Pagamento seguro pela Stripe. A 4PetsGo guarda o montante até ao fim da missão: o Pet Sitter só é pago quando a missão termina.",
-  "Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la mission (code de fin pour une garde, confirmation du propriétaire ou 48 h pour une visite ou une promenade), puis elle vous est versée.": "Assim que uma missão é aceite, a sua remuneração aparece aqui, a cinzento. Fica retida pela 4PetsGo até ao fim da missão (código de fim numa guarda, confirmação do dono ou 48 h numa visita ou passeio) e depois é-lhe paga.",
+  "Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la mission (code de fin pour une garde, confirmation du propriétaire ou 24 h pour une visite ou une promenade), puis elle vous est versée.": "Assim que uma missão é aceite, a sua remuneração aparece aqui, a cinzento. Fica retida pela 4PetsGo até ao fim da missão (código de fim numa guarda, confirmação do dono ou 24 h numa visita ou passeio) e depois é-lhe paga.",
   "Vos rémunérations sont versées automatiquement sur votre compte bancaire dès que la mission est terminée.": "As suas remunerações são pagas automaticamente na sua conta bancária assim que a missão termina.",
 };

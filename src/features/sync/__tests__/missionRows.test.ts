@@ -87,7 +87,7 @@ describe('visits and walks without codes', () => {
         { id: 4, mission_id: 'm1', kind: 'auto_ended', payload: null, created_at: '2026-12-06T18:23:00+00:00' },
       ],
     })!;
-    expect(chat.messages.map((m) => m.body)).toEqual(['Mission terminée', 'Terminée automatiquement 48 h après la fin indiquée par le Pet Sitter']);
+    expect(chat.messages.map((m) => m.body)).toEqual(['Mission terminée', 'Terminée automatiquement 24 h après la fin indiquée par le Pet Sitter']);
   });
 });
 

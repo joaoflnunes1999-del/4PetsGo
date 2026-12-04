@@ -109,7 +109,7 @@ export async function startMissionAny(requestId: string): Promise<Result> {
   return res.ok ? { ok: true } : res;
 }
 
-/** Visits and walks — Pet Sitter: ends the mission (a reason before the last day). The Owner confirms, or 48 h pass. */
+/** Visits and walks — Pet Sitter: ends the mission (a reason before the last day). The Owner confirms, or 24 h pass. */
 export async function requestMissionEndAny(requestId: string, reason?: PickupReason): Promise<Result> {
   const chat = chatOf(requestId);
   if (!chat?.remote) return useAppStore.getState().requestMissionEnd(requestId, reason);

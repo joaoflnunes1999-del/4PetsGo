@@ -1,4 +1,4 @@
--- Home visits and walks: no codes; the Pet Sitter starts and asks to end, the Owner confirms (or 48 h pass).
+-- Home visits and walks: no codes; the Pet Sitter starts and asks to end, the Owner confirms (or 24 h pass).
 create or replace function pg_temp.act(p_uid text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
@@ -54,7 +54,7 @@ begin
   assert (select status from public.missions where id = v_m) = 'completed';
   assert (select status from public.wallet_entries where mission_id = v_m) = 'available', 'share available';
 
-  -- A walk whose Owner never answers: settled 48 hours after the request.
+  -- A walk whose Owner never answers: settled 24 hours after the request.
   perform pg_temp.act(v_owner); set local role authenticated;
   v_req2 := public.create_booking_request(array['00000000-0000-0000-0000-00000000f001']::uuid[], 'dogWalking', current_date + 199, 1,
     array[v_sitter]::uuid[], 2500);
@@ -69,12 +69,14 @@ begin
   perform public.start_mission_now(v_m2);
   perform public.request_mission_end(v_m2);
   reset role;
-  assert private.auto_end_missions() = 0, 'not before 48 h';
-  update public.missions set finish_requested_at = now() - interval '49 hours' where id = v_m2;
+  assert private.auto_end_missions() = 0, 'not right away';
+  update public.missions set finish_requested_at = now() - interval '23 hours' where id = v_m2;
+  assert private.auto_end_missions() = 0, 'not before 24 h';
+  update public.missions set finish_requested_at = now() - interval '25 hours' where id = v_m2;
   assert private.auto_end_missions() = 1;
   assert (select status from public.missions where id = v_m2) = 'completed';
 
   -- Boarding keeps its codes.
   assert not private.mission_without_codes((select m.id from public.missions m join public.booking_requests r on r.id = m.request_id where r.service = 'boarding' limit 1));
-  raise notice 'visits and walks: no codes, sitter starts and ends, owner confirms or 48 h, boarding keeps codes';
+  raise notice 'visits and walks: no codes, sitter starts and ends, owner confirms or 24 h, boarding keeps codes';
 end $$;

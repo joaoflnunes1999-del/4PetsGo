@@ -1522,7 +1522,7 @@ export const EN: Dictionary = {
   "Le Pet Sitter a terminé la mission": "The Pet Sitter has ended the mission",
   "Le Pet Sitter a terminé la mission · {0}": "The Pet Sitter has ended the mission · {0}",
   "Le Pet Sitter a commencé la mission": "The Pet Sitter has started the mission",
-  "Terminée automatiquement 48 h après la fin indiquée par le Pet Sitter": "Completed automatically 48 h after the Pet Sitter ended it",
+  "Terminée automatiquement 24 h après la fin indiquée par le Pet Sitter": "Completed automatically 24 h after the Pet Sitter ended it",
   "Touchez « Commencer la mission » quand vous commencez. Votre rémunération est alors réservée jusqu’à la fin de la mission.": "Tap “Start the mission” when you begin. Your earnings are then held until the end of the mission.",
   "Touchez « Terminer la mission » au dernier jour. Si elle se termine plus tôt, indiquez pourquoi.": "Tap “End the mission” on the last day. If it ends earlier, say why.",
   "Une fois votre dernière visite ou promenade faite, touchez « Terminer la mission ». {0} confirmera que tout s’est bien passé.": "Once your last visit or walk is done, tap “End the mission”. {0} will confirm that everything went well.",
@@ -1538,6 +1538,6 @@ export const EN: Dictionary = {
   "Les visites et les promenades n’ont pas de codes : le Pet Sitter commence et termine la mission dans le chat.": "Visits and walks have no codes: the Pet Sitter starts and ends the mission in the chat.",
   "Le chat s’ouvre dès que le propriétaire confirme la mission. Vous commencerez la mission dans le chat, sans code.": "The chat opens as soon as the owner confirms the mission. You will start the mission in the chat, without a code.",
   "Paiement sécurisé par Stripe. 4PetsGo conserve le montant jusqu’à la fin de la mission : le Pet Sitter n’est payé qu’une fois la mission terminée.": "Payment secured by Stripe. 4PetsGo holds the amount until the end of the mission: the Pet Sitter is only paid once the mission is completed.",
-  "Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la mission (code de fin pour une garde, confirmation du propriétaire ou 48 h pour une visite ou une promenade), puis elle vous est versée.": "As soon as a mission is accepted, its earnings appear here, in grey. 4PetsGo holds them until the end of the mission (end code for a boarding stay, the owner's confirmation or 48 h for a visit or walk), then they are paid to you.",
+  "Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la mission (code de fin pour une garde, confirmation du propriétaire ou 24 h pour une visite ou une promenade), puis elle vous est versée.": "As soon as a mission is accepted, its earnings appear here, in grey. 4PetsGo holds them until the end of the mission (end code for a boarding stay, the owner's confirmation or 24 h for a visit or walk), then they are paid to you.",
   "Vos rémunérations sont versées automatiquement sur votre compte bancaire dès que la mission est terminée.": "Your earnings are paid automatically to your bank account as soon as the mission is completed.",
 };

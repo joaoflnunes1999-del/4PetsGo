@@ -1522,7 +1522,7 @@ export const NL: Dictionary = {
   "Le Pet Sitter a terminé la mission": "De Pet Sitter heeft de opdracht afgerond",
   "Le Pet Sitter a terminé la mission · {0}": "De Pet Sitter heeft de opdracht afgerond · {0}",
   "Le Pet Sitter a commencé la mission": "De Pet Sitter is met de opdracht begonnen",
-  "Terminée automatiquement 48 h après la fin indiquée par le Pet Sitter": "Automatisch afgerond 48 uur nadat de Pet Sitter het einde aangaf",
+  "Terminée automatiquement 24 h après la fin indiquée par le Pet Sitter": "Automatisch afgerond 24 uur nadat de Pet Sitter het einde aangaf",
   "Touchez « Commencer la mission » quand vous commencez. Votre rémunération est alors réservée jusqu’à la fin de la mission.": "Tik op ‘Opdracht starten’ zodra u begint. Uw vergoeding wordt dan tot het einde van de opdracht vastgehouden.",
   "Touchez « Terminer la mission » au dernier jour. Si elle se termine plus tôt, indiquez pourquoi.": "Tik op de laatste dag op ‘Opdracht afronden’. Eindigt hij eerder, geef dan aan waarom.",
   "Une fois votre dernière visite ou promenade faite, touchez « Terminer la mission ». {0} confirmera que tout s’est bien passé.": "Tik na uw laatste bezoek of wandeling op ‘Opdracht afronden’. {0} bevestigt dan dat alles goed is gegaan.",
@@ -1538,6 +1538,6 @@ export const NL: Dictionary = {
   "Les visites et les promenades n’ont pas de codes : le Pet Sitter commence et termine la mission dans le chat.": "Bezoeken en wandelingen hebben geen codes: de Pet Sitter start en rondt de opdracht af in de chat.",
   "Le chat s’ouvre dès que le propriétaire confirme la mission. Vous commencerez la mission dans le chat, sans code.": "De chat opent zodra de eigenaar de opdracht bevestigt. U start de opdracht in de chat, zonder code.",
   "Paiement sécurisé par Stripe. 4PetsGo conserve le montant jusqu’à la fin de la mission : le Pet Sitter n’est payé qu’une fois la mission terminée.": "Veilige betaling via Stripe. 4PetsGo houdt het bedrag vast tot het einde van de opdracht: de Pet Sitter wordt pas betaald als de opdracht is afgerond.",
-  "Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la mission (code de fin pour une garde, confirmation du propriétaire ou 48 h pour une visite ou une promenade), puis elle vous est versée.": "Zodra een opdracht is geaccepteerd, verschijnt de vergoeding hier in grijs. 4PetsGo houdt die vast tot het einde van de opdracht (eindcode bij een oppas, bevestiging van de eigenaar of 48 uur bij een bezoek of wandeling) en betaalt die daarna aan u uit.",
+  "Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la mission (code de fin pour une garde, confirmation du propriétaire ou 24 h pour une visite ou une promenade), puis elle vous est versée.": "Zodra een opdracht is geaccepteerd, verschijnt de vergoeding hier in grijs. 4PetsGo houdt die vast tot het einde van de opdracht (eindcode bij een oppas, bevestiging van de eigenaar of 24 uur bij een bezoek of wandeling) en betaalt die daarna aan u uit.",
   "Vos rémunérations sont versées automatiquement sur votre compte bancaire dès que la mission est terminée.": "Uw vergoedingen worden automatisch op uw bankrekening gestort zodra de opdracht is afgerond.",
 };

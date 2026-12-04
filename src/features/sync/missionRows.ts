@@ -59,7 +59,7 @@ const EVENT_TEXT: Record<string, (e: EventRow, petName: string, withoutCodes: bo
   pickup_code_generated: (e) => `Code de fin de mission généré · ${PICKUP_REASON_LABELS[(e.payload?.reason as PickupReason) ?? 'completed']}`,
   end_requested: (e) => `Le Pet Sitter a terminé la mission · ${PICKUP_REASON_LABELS[(e.payload?.reason as PickupReason) ?? 'completed']}`,
   completed: (_e, _pet, noCodes) => (noCodes ? 'Mission terminée' : 'Animal récupéré · mission terminée'),
-  auto_ended: () => 'Terminée automatiquement 48 h après la fin indiquée par le Pet Sitter',
+  auto_ended: () => 'Terminée automatiquement 24 h après la fin indiquée par le Pet Sitter',
 };
 
 /** The chat of a mission, or undefined while it is not confirmed yet (or cancelled). */

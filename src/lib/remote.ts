@@ -515,7 +515,7 @@ export async function generatePickupRemote(missionId: string, reason: string) {
 }
 export const enterPickupRemote = (missionId: string, code: string) =>
   rpc<'completed' | 'invalid' | 'locked_out'>('enter_pickup_code', { p_mission_id: missionId, p_code: code });
-// Visits and walks (no codes): the Pet Sitter starts and ends, the Owner confirms (or the mission ends 48 h later).
+// Visits and walks (no codes): the Pet Sitter starts and ends, the Owner confirms (or the mission ends 24 h later).
 export const startMissionNowRemote = (missionId: string) => rpc<'started'>('start_mission_now', { p_mission_id: missionId });
 export const requestMissionEndRemote = (missionId: string, reason: string) =>
   rpc<string>('request_mission_end', { p_mission_id: missionId, p_reason: reason });

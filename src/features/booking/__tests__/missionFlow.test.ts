@@ -26,8 +26,8 @@ describe('visits and walks without hand-over codes', () => {
     expect(missionStep({ status: 'completed' }, 'owner', '2026-12-10')).toBe('done');
   });
 
-  it('without the Owner, the mission ends 48 hours after the Pet Sitter', () => {
-    expect(AUTO_END_HOURS).toBe(48);
-    expect(autoEndAt('2026-12-12T18:00:00Z').toISOString()).toBe('2026-12-14T18:00:00.000Z');
+  it('without the Owner, the mission ends 24 hours after the Pet Sitter', () => {
+    expect(AUTO_END_HOURS).toBe(24);
+    expect(autoEndAt('2026-12-12T18:00:00Z').toISOString()).toBe('2026-12-13T18:00:00.000Z');
   });
 });

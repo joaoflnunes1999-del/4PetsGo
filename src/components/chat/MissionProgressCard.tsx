@@ -27,7 +27,7 @@ const EARLY_CONSEQUENCE: Record<'early_owner' | 'early_sitter', string> = {
 /**
  * Home visits and dog walks (founder's decision of 04/12/2026): no hand-over codes, the Owner and the Pet Sitter may
  * not meet. The Pet Sitter starts the mission from its first day and ends it; the Owner confirms « Tout s'est bien
- * passé », or the mission ends by itself 48 hours later. Shown at the bottom of the chat until the mission ends.
+ * passé », or the mission ends by itself 24 hours later. Shown at the bottom of the chat until the mission ends.
  */
 export function MissionProgressCard({ chat, me, startDate, isLastDay, sitterName, ownerName, onStart, onEnd, onConfirm }: Props) {
   const [busy, setBusy] = useState(false);

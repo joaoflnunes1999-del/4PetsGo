@@ -1522,7 +1522,7 @@ export const DE: Dictionary = {
   "Le Pet Sitter a terminé la mission": "Der Pet Sitter hat den Auftrag beendet",
   "Le Pet Sitter a terminé la mission · {0}": "Der Pet Sitter hat den Auftrag beendet · {0}",
   "Le Pet Sitter a commencé la mission": "Der Pet Sitter hat den Auftrag begonnen",
-  "Terminée automatiquement 48 h après la fin indiquée par le Pet Sitter": "Automatisch abgeschlossen 48 Std. nach dem vom Pet Sitter angegebenen Ende",
+  "Terminée automatiquement 24 h après la fin indiquée par le Pet Sitter": "Automatisch abgeschlossen 24 Std. nach dem vom Pet Sitter angegebenen Ende",
   "Touchez « Commencer la mission » quand vous commencez. Votre rémunération est alors réservée jusqu’à la fin de la mission.": "Tippen Sie auf „Auftrag beginnen“, wenn Sie anfangen. Ihre Vergütung wird dann bis zum Ende des Auftrags reserviert.",
   "Touchez « Terminer la mission » au dernier jour. Si elle se termine plus tôt, indiquez pourquoi.": "Tippen Sie am letzten Tag auf „Auftrag beenden“. Endet er früher, geben Sie den Grund an.",
   "Une fois votre dernière visite ou promenade faite, touchez « Terminer la mission ». {0} confirmera que tout s’est bien passé.": "Tippen Sie nach Ihrem letzten Besuch oder Spaziergang auf „Auftrag beenden“. {0} bestätigt dann, dass alles gut gelaufen ist.",
@@ -1538,6 +1538,6 @@ export const DE: Dictionary = {
   "Les visites et les promenades n’ont pas de codes : le Pet Sitter commence et termine la mission dans le chat.": "Besuche und Spaziergänge haben keine Codes: Der Pet Sitter beginnt und beendet den Auftrag im Chat.",
   "Le chat s’ouvre dès que le propriétaire confirme la mission. Vous commencerez la mission dans le chat, sans code.": "Der Chat öffnet sich, sobald der Halter den Auftrag bestätigt. Sie beginnen den Auftrag im Chat, ohne Code.",
   "Paiement sécurisé par Stripe. 4PetsGo conserve le montant jusqu’à la fin de la mission : le Pet Sitter n’est payé qu’une fois la mission terminée.": "Sichere Zahlung über Stripe. 4PetsGo behält den Betrag bis zum Ende des Auftrags: Der Pet Sitter wird erst nach Abschluss bezahlt.",
-  "Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la mission (code de fin pour une garde, confirmation du propriétaire ou 48 h pour une visite ou une promenade), puis elle vous est versée.": "Sobald ein Auftrag angenommen ist, erscheint seine Vergütung hier in Grau. 4PetsGo behält sie bis zum Ende des Auftrags (Endcode bei einer Betreuung, Bestätigung des Halters oder 48 Std. bei einem Besuch oder Spaziergang), danach wird sie Ihnen ausgezahlt.",
+  "Dès qu’une mission est acceptée, sa rémunération apparaît ici, en gris. Elle reste retenue par 4PetsGo jusqu’à la fin de la mission (code de fin pour une garde, confirmation du propriétaire ou 24 h pour une visite ou une promenade), puis elle vous est versée.": "Sobald ein Auftrag angenommen ist, erscheint seine Vergütung hier in Grau. 4PetsGo behält sie bis zum Ende des Auftrags (Endcode bei einer Betreuung, Bestätigung des Halters oder 24 Std. bei einem Besuch oder Spaziergang), danach wird sie Ihnen ausgezahlt.",
   "Vos rémunérations sont versées automatiquement sur votre compte bancaire dès que la mission est terminée.": "Ihre Vergütungen werden automatisch auf Ihr Bankkonto überwiesen, sobald der Auftrag abgeschlossen ist.",
 };

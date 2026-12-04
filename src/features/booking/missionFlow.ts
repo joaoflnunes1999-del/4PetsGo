@@ -2,14 +2,14 @@
  * How a mission starts and ends (founder's decision of 04/12/2026). Boarding keeps the hand-over codes (drop-off
  * code at the start, pick-up code at the end). Home visits and dog walks have no codes: the Owner and the Pet Sitter
  * may not meet on the first day. The Pet Sitter taps « Commencer la mission » from the first day, then « Terminer la
- * mission »; the Owner confirms « Tout s'est bien passé », and without an answer the mission ends by itself 48 hours
+ * mission »; the Owner confirms « Tout s'est bien passé », and without an answer the mission ends by itself 24 hours
  * later. Same rules on the server (start_mission_now, request_mission_end, confirm_mission_end, auto_end_missions).
  */
 import type { ServiceType } from '@/domain/types';
 import type { ChatParty, MissionChat } from '@/features/chat/types';
 
 /** Hours after the Pet Sitter's « Terminer » after which the mission ends without the Owner. */
-export const AUTO_END_HOURS = 48;
+export const AUTO_END_HOURS = 24;
 
 export const usesHandoverCodes = (service: ServiceType) => service === 'boarding';
 
@@ -25,7 +25,7 @@ export type MissionStep =
   | 'sitter-start'
   /** Pet Sitter, during the mission: « Terminer la mission » (a reason before the last day). */
   | 'sitter-end'
-  /** Pet Sitter, end asked: waiting for the Owner (or the 48 h). */
+  /** Pet Sitter, end asked: waiting for the Owner (or the 24 h). */
   | 'sitter-wait-owner'
   /** Owner, before the start. */
   | 'owner-wait-start'
