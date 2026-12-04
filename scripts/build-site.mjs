@@ -26,7 +26,7 @@ const LANGS = [
 const template = readFileSync(resolve(root, 'site-src/index.template.html'), 'utf8');
 
 // Text values are HTML-escaped, except the few that carry inline markup (<em>) or attributes.
-const RAW = new Set(['heroTitle', 'langItems', 'hreflangs']);
+const RAW = new Set(['heroTitle', 'langItems', 'hreflangs', 'seoHead']);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function render(dict, name) {
@@ -62,13 +62,44 @@ for (const l of LANGS) {
   // App screenshots in the phones, in the page's language (the French ones at the root of img/app).
   const appImg = l.id === 'fr' ? '/img/app/' : `/img/app/${l.id}/`;
   // Links to the web app carry the page's language: the app opens in it (founder's request, 02/12/2026).
-  const html = render({ ...l.dict, langItems, hreflangs, appImg }, l.id).replace(
+  // Search engines (founder's report, 04/12/2026: Google did not know 4petsgo.com): the canonical address of each
+  // language and who 4PetsGo is (schema.org Organization and WebSite).
+  const ld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'Organization', '@id': 'https://4petsgo.com/#org', name: '4PetsGo', url: 'https://4petsgo.com/', logo: 'https://4petsgo.com/img/logo.webp', areaServed: ['FR', 'CH'] },
+      { '@type': 'WebSite', '@id': 'https://4petsgo.com/#site', name: '4PetsGo', url: 'https://4petsgo.com/', inLanguage: LANGS.map((x) => x.id), publisher: { '@id': 'https://4petsgo.com/#org' } },
+    ],
+  };
+  const seoHead = [
+    `<link rel="canonical" href="https://4petsgo.com${l.path}">`,
+    '<meta name="robots" content="index, follow">',
+    `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
+  ].join('\n  ');
+  const html = render({ ...l.dict, langItems, hreflangs, appImg, seoHead }, l.id).replace(
     /https:\/\/4petsgo\.app\/[^"]*/g,
     (url) => `${url}${url.includes('?') ? '&' : '?'}lang=${l.id}`,
   );
   writeFileSync(resolve(dir, 'index.html'), withVersions(html));
 }
 console.log(`site home page written in ${LANGS.map((l) => l.id).join(', ')}`);
+
+// robots.txt and sitemap.xml: every page, each home page with its language versions (hreflang).
+const today = new Date().toISOString().slice(0, 10);
+const alternates = LANGS.map((o) => `    <xhtml:link rel="alternate" hreflang="${o.id}" href="https://4petsgo.com${o.path}"/>`)
+  .concat('    <xhtml:link rel="alternate" hreflang="x-default" href="https://4petsgo.com/"/>')
+  .join('\n');
+const LEGAL = ['/conditions.html', '/confidentialite.html', '/pt/termos.html', '/pt/privacidade.html'];
+const urls = [
+  ...LANGS.map((l) => `  <url>\n    <loc>https://4petsgo.com${l.path}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${l.id === 'fr' ? '1.0' : '0.9'}</priority>\n${alternates}\n  </url>`),
+  ...LEGAL.map((p) => `  <url>\n    <loc>https://4petsgo.com${p}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>0.3</priority>\n  </url>`),
+];
+writeFileSync(
+  resolve(root, 'site', 'sitemap.xml'),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`,
+);
+writeFileSync(resolve(root, 'site', 'robots.txt'), 'User-agent: *\nAllow: /\n\nSitemap: https://4petsgo.com/sitemap.xml\n');
+console.log('robots.txt and sitemap.xml written');
 
 const zip = process.argv[2];
 if (zip) {
