@@ -26,7 +26,6 @@ export type Country =
   | 'RO'
   | 'LV'
   | 'BG'
-  | 'IS'
   | 'DK'
   | 'GB'
   | 'NO'

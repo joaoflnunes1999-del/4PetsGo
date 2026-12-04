@@ -2,7 +2,8 @@ import type { Country, Currency, SizeCategory } from '@/domain/types';
 
 /**
  * Countries served by 4PetsGo (founder's decisions of 04/12/2026: the European Union, plus Switzerland,
- * Liechtenstein (served as Switzerland, in francs), Norway, Iceland and the United Kingdom).
+ * Liechtenstein (served as Switzerland, in francs), Norway and the United Kingdom; Iceland blocked on 04/12/2026:
+ * Stripe does not serve it).
  *  - Currency: the euro everywhere, except Switzerland and Liechtenstein (CHF).
  *  - Minimum daily price per pet (boarding and home visits): France's prices × the country's minimum wage ÷
  *    France's (rule of three, Eurostat gross monthly minimum wages of 1 January 2026, France = 1 823 €), rounded to
@@ -54,7 +55,6 @@ export const COUNTRIES: Record<Country, CountryInfo> = {
   RO: { name: 'Roumanie', currency: 'EUR', minWageEur: 795, minDaily: prices(370, 390, 480, 570, 740) },
   LV: { name: 'Lettonie', currency: 'EUR', minWageEur: 780, minDaily: prices(360, 390, 470, 560, 730) },
   BG: { name: 'Bulgarie', currency: 'EUR', minWageEur: 620, minDaily: prices(290, 310, 370, 440, 580) },
-  IS: { name: 'Islande', currency: 'EUR', minWageEur: 2950, estimate: true, minDaily: prices(1380, 1460, 1780, 2100, 2750) },
   DK: { name: 'Danemark', currency: 'EUR', minWageEur: 2680, estimate: true, minDaily: prices(1250, 1320, 1620, 1910, 2500) },
   GB: { name: 'Royaume-Uni', currency: 'EUR', minWageEur: 2550, estimate: true, minDaily: prices(1190, 1260, 1540, 1820, 2380) },
   NO: { name: 'Norvège', currency: 'EUR', minWageEur: 2150, estimate: true, minDaily: prices(1000, 1060, 1300, 1530, 2000) },

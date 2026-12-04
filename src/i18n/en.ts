@@ -1414,7 +1414,6 @@ export const EN: Dictionary = {
   "Suède (+46)": "Sweden (+46)",
   "Norvège (+47)": "Norway (+47)",
   "Finlande (+358)": "Finland (+358)",
-  "Islande (+354)": "Iceland (+354)",
   "Pologne (+48)": "Poland (+48)",
   "Tchéquie (+420)": "Czechia (+420)",
   "Slovaquie (+421)": "Slovakia (+421)",

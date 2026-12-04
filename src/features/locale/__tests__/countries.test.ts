@@ -7,10 +7,12 @@ const SIZES = ['cat', 'dogSmall', 'dogMedium', 'dogLarge', 'dogXL'] as const;
 const round10 = (cents: number) => Math.round(cents / 10) * 10;
 
 describe('served countries (Europe, 04/12/2026)', () => {
-  it('covers the EU, Switzerland, Norway, Iceland and the United Kingdom', () => {
-    expect(COUNTRY_CODES).toHaveLength(31);
+  it('covers the EU, Switzerland, Norway and the United Kingdom, not Iceland', () => {
+    expect(COUNTRY_CODES).toHaveLength(30);
+    expect(COUNTRY_CODES).not.toContain('IS');
+    expect(servedCountry('IS')).toBeUndefined();
     expect(COUNTRY_CODES[0]).toBe('FR');
-    for (const c of ['DE', 'ES', 'IT', 'PT', 'PL', 'SE', 'BG', 'NO', 'IS', 'GB', 'CH']) expect(COUNTRY_CODES).toContain(c);
+    for (const c of ['DE', 'ES', 'IT', 'PT', 'PL', 'SE', 'BG', 'NO', 'GB', 'CH']) expect(COUNTRY_CODES).toContain(c);
   });
 
   it('pays in euros everywhere but Switzerland', () => {

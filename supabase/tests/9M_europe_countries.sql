@@ -1,4 +1,4 @@
--- Europe (04/12/2026): 31 served countries, euros except Switzerland, minimum prices scaled by the minimum wage,
+-- Europe (04/12/2026): 30 served countries (Iceland blocked), euros except Switzerland, minimum prices scaled by the minimum wage,
 -- the same km rate, fees and commissions everywhere; a member in Spain gets Spain's minimum price.
 do $$
 declare
@@ -6,7 +6,8 @@ declare
   v_cat uuid;
   v_dog uuid;
 begin
-  assert (select count(*) from public.pricing_config) = 31, 'served countries';
+  assert (select count(*) from public.pricing_config) = 30, 'served countries';
+  assert not exists (select 1 from public.pricing_config where country = 'IS'), 'Iceland blocked';
   assert (select count(*) from public.pricing_config where currency = 'CHF') = 1, 'francs in Switzerland only';
   assert (select currency from public.pricing_config where country = 'CH') = 'CHF';
   assert (select bool_and(currency = 'EUR') from public.pricing_config where country <> 'CH'), 'euros elsewhere';
@@ -31,5 +32,5 @@ begin
     raise exception 'US accepted';
   exception when foreign_key_violation then null;
   end;
-  raise notice 'europe: 31 countries, euros except CHF, minimum prices by country, the same km rate and fees';
+  raise notice 'europe: 30 countries (no Iceland), euros except CHF, minimum prices by country, the same km rate and fees';
 end $$;

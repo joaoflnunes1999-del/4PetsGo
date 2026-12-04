@@ -99,7 +99,6 @@ export const CITIES: readonly City[] = [
   { id: 'sofia', name: 'Sofia', region: 'Sofia', country: 'BG', lat: 42.6977, lng: 23.3219 },
   { id: 'plovdiv', name: 'Plovdiv', region: 'Plovdiv', country: 'BG', lat: 42.1354, lng: 24.7453 },
   { id: 'varna', name: 'Varna', region: 'Varna', country: 'BG', lat: 43.2141, lng: 27.9147 },
-  { id: 'reykjavik', name: 'Reykjavík', region: 'Höfuðborgarsvæðið', country: 'IS', lat: 64.1466, lng: -21.9426 },
   { id: 'kobenhavn', name: 'København', region: 'Hovedstaden', country: 'DK', lat: 55.6761, lng: 12.5683 },
   { id: 'aarhus', name: 'Aarhus', region: 'Midtjylland', country: 'DK', lat: 56.1629, lng: 10.2039 },
   { id: 'odense', name: 'Odense', region: 'Syddanmark', country: 'DK', lat: 55.4038, lng: 10.4024 },

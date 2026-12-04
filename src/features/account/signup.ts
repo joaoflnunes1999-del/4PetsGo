@@ -70,7 +70,6 @@ export const DIAL_CODES: readonly DialCode[] = [
   { iso: 'SE', dial: '+46', country: 'Suède', lengths: [7, 8, 9] },
   { iso: 'NO', dial: '+47', country: 'Norvège', lengths: [8] },
   { iso: 'FI', dial: '+358', country: 'Finlande', lengths: [6, 7, 8, 9, 10] },
-  { iso: 'IS', dial: '+354', country: 'Islande', lengths: [7] },
   { iso: 'PL', dial: '+48', country: 'Pologne', lengths: [9] },
   { iso: 'CZ', dial: '+420', country: 'Tchéquie', lengths: [9] },
   { iso: 'SK', dial: '+421', country: 'Slovaquie', lengths: [9] },
