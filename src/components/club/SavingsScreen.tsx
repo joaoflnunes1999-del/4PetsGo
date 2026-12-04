@@ -16,14 +16,14 @@ import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
 
 const PERKS = [
-  'Frais de service à 2 % au lieu de 5 % sur chaque mission',
+  'Frais de service à 1 % au lieu de 5 % sur chaque mission',
   'Frais remboursés si vous annulez',
   'Le total de vos économies, mission par mission',
 ];
 
 /**
  * « Mes économies » (Owner Club, founder's decision of 03/12/2026): what the Club saved on each mission paid as a
- * member (fee at 2 % instead of 5 %, or the whole fee given back on a cancellation), and the total.
+ * member (fee at 1 % instead of 5 %, or the whole fee given back on a cancellation), and the total.
  */
 export function SavingsScreen({ asTab }: { asTab?: boolean }) {
   const frame = asTab ? { hero: { title: 'Mes économies', right: <ClubBadge /> } } : { back: true, title: 'Mes économies', headerRight: <ClubBadge /> };
@@ -95,7 +95,7 @@ export function SavingsScreen({ asTab }: { asTab?: boolean }) {
         </Text>
       </Card>
       {paidAsMember.length === 0 ? (
-        <EmptyState icon="percent" title="Pas encore d’économie" body="Vos frais de service à 2 % s’appliquent dès votre prochaine mission payée." />
+        <EmptyState icon="percent" title="Pas encore d’économie" body="Vos frais de service à 1 % s’appliquent dès votre prochaine mission payée." />
       ) : (
         <View style={styles.list} testID="savings-list">
           {paidAsMember.map((m) => {

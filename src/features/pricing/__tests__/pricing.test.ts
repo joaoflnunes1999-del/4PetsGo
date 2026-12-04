@@ -82,12 +82,12 @@ describe('quote', () => {
     expect(q.sitterCommissionCents).toBe(210);
     expect(q.sitterPayoutCents).toBe(20790);
     expect(q.platformRevenueCents).toBe(1260);
-    // Owner Club: 2 % fee instead of 5 % (founder's decision of 03/12/2026).
-    expect(q.ownerClubTotalCents).toBe(21420);
-    expect(q.ownerClubSavingsCents).toBe(630);
+    // Owner Club: 1 % fee instead of 5 % (founder's decision of 04/12/2026).
+    expect(q.ownerClubTotalCents).toBe(21210);
+    expect(q.ownerClubSavingsCents).toBe(840);
     const member = quote({ servicePriceCents: 21000, level: 'master', country: 'FR', ownerClub: true });
-    expect(member.ownerFeeCents).toBe(420);
-    expect(member.ownerTotalCents).toBe(21420);
+    expect(member.ownerFeeCents).toBe(210);
+    expect(member.ownerTotalCents).toBe(21210);
   });
 
   it('applies the commission rate of each level', () => {

@@ -29,9 +29,11 @@ export const SITTER_COMMISSION_RATE: Record<LevelId, number> = {
 
 /**
  * Owner Club (founder's decision of 03/12/2026, replaces the −10 % of the PRD): the service fee drops from 5 % to
- * 2 % for members (`pricing_config.club_owner_fee_rate` on the server). 2 % still pays the card processing.
+ * 1 % for members (`pricing_config.club_owner_fee_rate` on the server; 2 % until 04/12/2026, lowered by the founder
+ * to make the Club worth it). With a Pro Pet Sitter at 0 %, 1 % does not quite pay the card processing: the yearly
+ * subscription covers that difference.
  */
-export const OWNER_CLUB_FEE_RATE = 0.02;
+export const OWNER_CLUB_FEE_RATE = 0.01;
 export const OWNER_CLUB_YEARLY_PRICE: Record<Country, number> = { FR: 4990, CH: 4990 };
 
 export const NEGOTIATION = {

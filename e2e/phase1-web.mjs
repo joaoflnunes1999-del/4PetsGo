@@ -399,7 +399,7 @@ try {
     await id('stage-note-confirmed').waitFor();
     if (await id('demo-accept-sitter-marc').count()) throw new Error('Marc can still accept');
     await page.getByText('Clôturée', { exact: true }).waitFor();
-    // Owner Club card (PRD §3.8): small, never blocking, with the real price of this mission at a 2 % fee.
+    // Owner Club card (PRD §3.8): small, never blocking, with the real price of this mission at a 1 % fee.
     await id('club-offer').getByText(/Avec l’Owner Club, cette mission vous coûterait/).waitFor();
     await shot('mission-locked');
     // Before the hand-over, the mission can be cancelled: the sheet says what it means (not confirmed here).
@@ -625,7 +625,7 @@ try {
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('home-search').fill('');
   });
-  await step('Owner Club: home ad, join (demo), crown, 2 % fee, « Mes économies » and « Mes alertes » with the crown seal', async () => {
+  await step('Owner Club: home ad, join (demo), crown, 1 % fee, « Mes économies » and « Mes alertes » with the crown seal', async () => {
     await page.getByRole('tab', { name: /Profil/ }).click();
     // Pet sub-profiles are listed in the owner's profile (handle stays private until shared).
     await id('profile-pet-Pistache').waitFor();
@@ -657,6 +657,9 @@ try {
     await id('home-ad-club').click();
     await id('club-offer-page').waitFor();
     await id('club-plan').getByText(/49,90/).first().waitFor();
+    // 1 % instead of 5 % (founder's decision of 04/12/2026), told as a yearly saving bigger than the Club's price.
+    await id('club-perk-fees').getByText('5 fois moins de frais').waitFor();
+    await id('club-perk-fees').getByText(/Pour 1.?500,00.€ de gardes dans l’année, vous économisez 60,00.€ : plus que le prix du Club\./).waitFor();
     await shot('owner-club-offer');
     await id('club-join').click();
     await id('club-active').waitFor();
@@ -669,7 +672,7 @@ try {
     await page.getByText('Membre Owner Club').waitFor();
     if (await id('profile-club').count()) throw new Error('no Club card once a member');
     await shot('owner-club-crown');
-    // « Mes économies »: the locked mission is paid as a member → 3 % saved.
+    // « Mes économies »: the locked mission is paid as a member → 4 % saved.
     await id('profile-savings').click();
     await id('savings-total').waitFor();
     await shot('club-savings');
@@ -678,10 +681,10 @@ try {
     await page.getByText('Aucune alerte pour l’instant').filter({ visible: true }).first().waitFor();
     await shot('club-alerts');
     await page.getByRole('button', { name: 'Retour' }).first().click();
-    // The locked request: fee at 2 %, no Club card any more.
+    // The locked request: fee at 1 %, no Club card any more.
     await page.getByRole('tab', { name: /Missions/ }).click();
     await page.getByText(missionId).click();
-    await page.getByText('Frais de service 4PetsGo · Owner Club (2 %)').waitFor();
+    await page.getByText('Frais de service 4PetsGo · Owner Club (1 %)').waitFor();
     if (await id('club-offer').count()) throw new Error('no Club card for a member');
     await page.getByRole('button', { name: 'Retour' }).first().click();
     // Side menu on a computer: « Mes alertes » and « Mes économies » carry the crown seal.

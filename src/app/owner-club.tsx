@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { Badge, Button, Card, EmptyState, Icon, Screen, Text, type IconName } from '@/components/ui';
-import { CLUB_PRICE_CENTS, clubSavingCents, isClubActive } from '@/features/club/club';
+import { CLUB_PRICE_CENTS, clubSavingCents, clubSavingsTotal, isClubActive } from '@/features/club/club';
 import { currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { formatDay, toIsoDay } from '@/lib/dates';
@@ -65,7 +65,8 @@ export default function OwnerClubScreen() {
   }
 
   const currency = currencyFor(getCity(owner.cityId).country);
-  const example = 21000;
+  // A year of stays that pays for the Club with room to spare (1 500 € → 60 € saved, the Club costs 49,90 €).
+  const example = 150000;
   const alertsHref = bp === 'phone' ? '/my-alerts' : '/alerts';
   const savingsHref = bp === 'phone' ? '/my-savings' : '/savings';
 
@@ -99,8 +100,8 @@ export default function OwnerClubScreen() {
     {
       id: 'fees',
       icon: 'percent',
-      title: 'Frais de service à 2 %',
-      body: `Au lieu de 5 %, sur chaque mission : pour une garde de ${formatMoney(example, currency)}, ${formatMoney(clubSavingCents(example), currency)} d’économie.`,
+      title: '5 fois moins de frais',
+      body: `Vos frais de service passent de 5 % à 1 % sur chaque mission. Pour ${formatMoney(example, currency)} de gardes dans l’année, vous économisez ${formatMoney(clubSavingsTotal([example]), currency)} : plus que le prix du Club.`,
       action: member ? { label: 'Voir mes économies', onPress: () => router.push(savingsHref) } : undefined,
     },
     {
@@ -137,7 +138,7 @@ export default function OwnerClubScreen() {
         <Card tone="muted" style={styles.card} testID="club-welcome">
           <Text variant="title">{member ? 'Bienvenue dans l’Owner Club' : 'Paiement reçu, activation en cours…'}</Text>
           <Text variant="callout" color="textMuted">
-            Vos frais de service passent à 2 % pour les missions payées à partir de maintenant.
+            Vos frais de service passent à 1 % pour les missions payées à partir de maintenant.
           </Text>
         </Card>
       ) : back === 'cancel' ? (

@@ -11,11 +11,11 @@ describe('Owner Club', () => {
     expect(isClubActive(undefined)).toBe(false);
   });
 
-  it('saves 3 % of each mission (5 % fee → 2 %), rounded like the server', () => {
-    expect(clubSavingCents(21000)).toBe(630);
-    expect(clubSavingCents(3333)).toBe(167 - 67);
-    expect(clubSavingsTotal([21000, 10000])).toBe(930);
-    expect(clubBreakEvenCents(4900)).toBe(163333);
+  it('saves 4 % of each mission (5 % fee → 1 %), rounded like the server', () => {
+    expect(clubSavingCents(21000)).toBe(840);
+    expect(clubSavingCents(3333)).toBe(167 - 33);
+    expect(clubSavingsTotal([21000, 10000])).toBe(1240);
+    expect(clubBreakEvenCents(4900)).toBe(122500);
   });
 
   it('takes a snapshot first, then alerts on freed favourite days and new Pro sitters near home', () => {

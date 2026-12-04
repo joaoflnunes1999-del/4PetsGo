@@ -14,7 +14,7 @@ export function ClubCard({ onPress }: { onPress: () => void }) {
       </View>
       <View style={styles.body}>
         <Text variant="bodyStrong">Rejoindre l’Owner Club</Text>
-        <Text variant="caption">Frais de service à 2 % au lieu de 5 %, demandes prioritaires et alertes de disponibilité.</Text>
+        <Text variant="caption">5 fois moins de frais de service (1 % au lieu de 5 %), demandes prioritaires et alertes de disponibilité.</Text>
       </View>
       <Icon name="chevron-right" size={20} />
     </Tappable>

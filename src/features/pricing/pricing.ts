@@ -86,7 +86,7 @@ export type Quote = {
   sitterCommissionCents: number;
   sitterPayoutCents: number;
   platformRevenueCents: number;
-  /** What the same mission costs with the Owner Club (2 % fee instead of 5 %), and the saving. */
+  /** What the same mission costs with the Owner Club (1 % fee instead of 5 %), and the saving. */
   ownerClubTotalCents: number;
   ownerClubSavingsCents: number;
 };
@@ -96,7 +96,7 @@ export function quote(args: {
   kmFeeCents?: number;
   level: LevelId;
   country: Country;
-  /** Owner Club member: the 2 % fee applies. */
+  /** Owner Club member: the 1 % fee applies. */
   ownerClub?: boolean;
 }): Quote {
   const km = args.kmFeeCents ?? 0;

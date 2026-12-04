@@ -93,7 +93,7 @@ export default function RequestDetail() {
   const origin = owner ? getCity(owner.cityId) : CITIES.find((c) => c.country === request.country)!;
   const lockedSitter = request.lockedSitterId ? findSitter(request.lockedSitterId, mySitter) : undefined;
   const agreed = agreedOffer(request);
-  // Owner Club member: 2 % fee instead of 5 % (founder's decision, 03/12/2026).
+  // Owner Club member: 1 % fee instead of 5 % (founder's decision, 03/12/2026).
   const member = viewer === 'owner' && isClubActive(owner);
   const q = lockedSitter && agreed ? quoteFor({ request, sitter: lockedSitter, priceCents: agreed.priceCents, origin, ownerClub: member }) : undefined;
   const threads =
@@ -345,7 +345,7 @@ function cancelMissionMessage(a: { viewer: OfferParty; paid: boolean; startDate:
   if (!a.paid) return 'Aucun paiement n’a été effectué. Le Pet Sitter sera prévenu.';
   const hours = (new Date(`${a.startDate}T00:00:00`).getTime() - Date.now()) / 3_600_000;
   const rate = cancellationRefundRate(hours);
-  // Owner Club: the 2 % fee goes back too (founder's decision, 03/12/2026).
+  // Owner Club: the 1 % fee goes back too (founder's decision, 03/12/2026).
   if (rate === 0) return a.club ? 'Moins de 24 h avant le début : le prix du service n’est pas remboursé. Owner Club : vos frais de service vous sont remboursés.' : 'Moins de 24 h avant le début : le prix du service n’est pas remboursé. Les frais de service 4PetsGo ne sont pas remboursés.';
   const amount = a.priceCents !== undefined && a.currency ? formatMoney(Math.round(a.priceCents * rate), a.currency) : '';
   return a.club

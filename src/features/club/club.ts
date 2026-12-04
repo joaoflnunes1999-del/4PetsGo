@@ -1,8 +1,9 @@
 /**
  * Owner Club (founder's decisions of 03/12/2026): a yearly subscription for Owners, 49,90 € or CHF 49.90, the
  * Owners' half of what 4PetsGo Pro is for Pet Sitters. It gives:
- *  - 4PetsGo's service fee at 2 % instead of 5 % (2 % still pays the card processing, so no mission ever costs
- *    4PetsGo money, even with a Pro Pet Sitter at 0 % commission);
+ *  - 4PetsGo's service fee at 1 % instead of 5 % (founder's decision of 04/12/2026, 2 % before): five times less;
+ *    with a Pro Pet Sitter at 0 % commission, a mission's card processing can cost a little more than 1 %, which the
+ *    yearly subscription pays for;
  *  - that fee refunded too when the member cancels;
  *  - priority: their requests come first in the Pet Sitter's list, with the crown;
  *  - availability alerts: a favourite Pet Sitter frees days, a new Pro Pet Sitter opens near home;
@@ -28,7 +29,7 @@ export function isClubActive(owner: { clubUntil?: string; ownerClub?: boolean } 
 
 export const ownerFeeRate = (member: boolean) => (member ? OWNER_CLUB_FEE_RATE : OWNER_FEE_RATE);
 
-/** What the Club saves on a mission price (the 5 % fee minus the 2 % one, each rounded as the server does). */
+/** What the Club saves on a mission price (the 5 % fee minus the 1 % one, each rounded as the server does). */
 export const clubSavingCents = (priceCents: number) =>
   Math.round(priceCents * OWNER_FEE_RATE) - Math.round(priceCents * OWNER_CLUB_FEE_RATE);
 
@@ -121,7 +122,7 @@ export function prioritizeClub<R extends { ownerClub?: boolean; status: string }
 }
 
 /**
- * Saving of one mission paid as a member: 3 % of the price (5 % fee − 2 %); a cancelled one got its fee back,
+ * Saving of one mission paid as a member: 4 % of the price (5 % fee − 1 %); a cancelled one got its fee back,
  * where a non-member would have lost the whole 5 %.
  */
 export const missionSavingCents = (priceCents: number, cancelled: boolean) =>

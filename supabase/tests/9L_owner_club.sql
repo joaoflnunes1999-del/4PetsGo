@@ -1,4 +1,4 @@
--- Owner Club: the server alone writes subscriptions and club_until; members pay a 2 % fee, refunded if they cancel.
+-- Owner Club: the server alone writes subscriptions and club_until; members pay a 1 % fee, refunded if they cancel.
 create or replace function pg_temp.act(p_uid text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
@@ -47,20 +47,20 @@ begin
   perform public.cancel_mission(v_m, 'test');
   reset role;
 
-  -- The webhook records the yearly subscription: member until the end of the period, 2 % fee.
+  -- The webhook records the yearly subscription: member until the end of the period, 1 % fee.
   perform public.club_sync_subscription(v_a1, 'stripe', 'EUR', 'active', now() + interval '1 year', false, 'sub_club_1');
   assert private.is_club(v_a1) and (select owner_club from public.profiles where id = v_a1), 'member';
   v_m := pg_temp.locked_mission(current_date + 74, 2);
   select * into v_q from public.stripe_checkout_quote(v_m, v_a1);
-  assert v_q.owner_fee_cents = 200 and v_q.amount_cents = 10200, 'club: 2 %: ' || v_q.owner_fee_cents;
+  assert v_q.owner_fee_cents = 100 and v_q.amount_cents = 10100, 'club: 1 %: ' || v_q.owner_fee_cents;
   perform private.confirm_mission_core(v_m);
-  assert (select owner_fee_cents = 200 and owner_club from public.missions where id = v_m), 'fee kept on the mission';
+  assert (select owner_fee_cents = 100 and owner_club from public.missions where id = v_m), 'fee kept on the mission';
 
-  -- The member cancels: the 2 % fee goes back too.
+  -- The member cancels: the 1 % fee goes back too.
   perform pg_temp.act(v_a1::text); set local role authenticated;
   perform public.cancel_mission(v_m, 'plans changed');
   reset role;
-  assert (select owner_fee_refund_cents from public.missions where id = v_m) = 200, 'club fee refunded on owner cancel';
+  assert (select owner_fee_refund_cents from public.missions where id = v_m) = 100, 'club fee refunded on owner cancel';
 
   -- Only the subscriber reads the subscription; the crown (club_until) is public.
   perform pg_temp.act(v_a1::text); set local role authenticated;
@@ -74,5 +74,5 @@ begin
   -- Cancelled: no longer a member, 5 % again.
   perform public.club_sync_subscription(v_a1, 'stripe', 'EUR', 'canceled', now() + interval '1 year', false);
   assert not private.is_club(v_a1) and not (select owner_club from public.profiles where id = v_a1);
-  raise notice 'owner club: server-only subscriptions, 2 %% fee for members (5 %% otherwise), fee refunded when a member cancels';
+  raise notice 'owner club: server-only subscriptions, 1 %% fee for members (5 %% otherwise), fee refunded when a member cancels';
 end $$;
