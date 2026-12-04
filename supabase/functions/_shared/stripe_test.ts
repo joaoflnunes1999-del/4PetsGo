@@ -1,5 +1,5 @@
 // deno test supabase/functions/_shared/stripe_test.ts
-import { formEncode, safeReturnUrl, verifySignature, withQuery } from './stripe.ts';
+import { formEncode, payoutSetup, safeReturnUrl, verifySignature, withQuery } from './stripe.ts';
 import { transferAmount } from './stripeJobs.ts';
 
 function assertEquals(a: unknown, b: unknown) {
@@ -43,4 +43,13 @@ Deno.test('transfer in the settlement currency', () => {
   assertEquals(transferAmount(1900, 'EUR', { currency: 'eur', exchange_rate: null }), { amount: 1900, currency: 'eur' });
   assertEquals(transferAmount(10000, 'CHF', { currency: 'eur', exchange_rate: 1.05 }), { amount: 10500, currency: 'eur' });
   assertEquals(transferAmount(1900, 'EUR', null), { amount: 1900, currency: 'eur' });
+});
+
+Deno.test('payouts account in the Pet Sitter’s own country, euros except Switzerland', () => {
+  assertEquals(payoutSetup('FR'), { country: 'FR', currency: 'EUR' });
+  assertEquals(payoutSetup('CH'), { country: 'CH', currency: 'CHF' });
+  assertEquals(payoutSetup('pl'), { country: 'PL', currency: 'EUR' });
+  assertEquals(payoutSetup('GB'), { country: 'GB', currency: 'EUR' });
+  assertEquals(payoutSetup('IS'), undefined);
+  assertEquals(payoutSetup(null), undefined);
 });

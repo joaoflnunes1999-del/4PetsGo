@@ -1523,4 +1523,5 @@ export const PT: Dictionary = {
   "Ex. {0}": "Ex. {0}",
   "Code postal invalide. Exemple : {0}": "Código postal inválido. Exemplo: {0}",
   "{0} · paiements en €": "{0} · pagamentos em €",
+  "Les paiements ne sont pas encore disponibles dans votre pays.": "Os pagamentos ainda não estão disponíveis no seu país.",
 };

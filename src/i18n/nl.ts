@@ -1433,4 +1433,5 @@ export const NL: Dictionary = {
   "Ex. {0}": "Bijv. {0}",
   "Code postal invalide. Exemple : {0}": "Ongeldige postcode. Voorbeeld: {0}",
   "{0} · paiements en €": "{0} · betalingen in €",
+  "Les paiements ne sont pas encore disponibles dans votre pays.": "Betalingen zijn nog niet beschikbaar in je land.",
 };

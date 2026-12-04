@@ -2,7 +2,7 @@
 // fees and losses: separate charges and transfers), opens Stripe's onboarding (identity, bank account), refreshes
 // its state, and opens the Express dashboard. Body: { action: 'onboard' | 'refresh' | 'dashboard', returnUrl }.
 import { guard, json, readJson } from '../_shared/guard.ts';
-import { accountState, safeReturnUrl, StripeError, v1, v2, withQuery } from '../_shared/stripe.ts';
+import { accountState, payoutSetup, safeReturnUrl, StripeError, v1, v2, withQuery } from '../_shared/stripe.ts';
 
 type Body = { action?: string; returnUrl?: string };
 
@@ -48,8 +48,10 @@ Deno.serve(async (req) => {
     if (body.action !== 'onboard') return json(400, { code: 'UNKNOWN_ACTION' });
     let accountId = existing?.account_id as string | undefined;
     if (!accountId) {
-      const country = sitter.country === 'CH' ? 'CH' : 'FR';
-      const currency = country === 'CH' ? 'CHF' : 'EUR';
+      // The Pet Sitter's own country (Europe, 04/12/2026); paid in euros, or in francs in Switzerland.
+      const setup = payoutSetup(sitter.country);
+      if (!setup) return json(409, { code: 'COUNTRY_NOT_SERVED' });
+      const { country, currency } = setup;
       const account = await v2<{ id: string }>('POST', '/v2/core/accounts', {
         contact_email: user.email,
         display_name: sitter.handle ?? undefined,

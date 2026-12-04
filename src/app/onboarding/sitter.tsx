@@ -515,7 +515,7 @@ export default function SitterOnboarding() {
             onChangeText={setWalkPrice}
             keyboardType="decimal-pad"
             suffix={currency === 'EUR' ? '€' : 'CHF'}
-            helper={`Négociable. Les frais de déplacement (${country === 'FR' ? '0,37 €' : '0,45 CHF'}/km aller-retour) sont calculés automatiquement.`}
+            helper={`Négociable. Les frais de déplacement (${country === 'CH' ? '0,45 CHF' : '0,37 €'}/km aller-retour) sont calculés automatiquement.`}
             testID="sitter-walk-price"
           />
         </RevealTarget>

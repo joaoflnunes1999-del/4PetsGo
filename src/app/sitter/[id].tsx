@@ -18,6 +18,7 @@ import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { AnimatedIcon, Badge, Button, Card, Chip, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
 import { levelProgress } from '@/features/levels/levels';
 import { SERVICE_LABELS, SIZE_LABELS } from '@/features/pricing/pricing';
+import { countryName } from '@/features/locale/countries';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
 import { SERVICE_NAMES, sitterKeyTiles } from '@/features/sitters/facts';
 import { missionChatWith } from '@/features/messages/inbox';
@@ -256,7 +257,7 @@ export default function SitterProfileScreen() {
             <View key={c.name} style={styles.cert}>
               <Icon name="award" size={16} color="primary" />
               <Text variant="body" style={styles.flex}>
-                {c.name} ({c.country === 'FR' ? 'France' : 'Suisse'})
+                {c.name} ({countryName(c.country)})
               </Text>
               <Badge
                 label={c.status === 'verified' ? 'Vérifié' : c.status === 'pending' ? 'En attente' : 'Non validé'}

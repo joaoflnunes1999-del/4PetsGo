@@ -112,3 +112,21 @@ export function accountState(account: Record<string, any>) {
     requirements_due: entries.filter((e) => e?.awaiting_action_from === 'user').length,
   };
 }
+
+/**
+ * Countries where a Pet Sitter can open their payouts account (Europe, 04/12/2026; same list as `pricing_config`;
+ * Iceland is not served: Stripe refuses transfers there). Payouts are in euros everywhere but Switzerland (CHF);
+ * verified in test mode (04/12/2026): accounts in euros with transfers requested are created in PL, SE, GB, NO, CZ, HU,
+ * RO, DK, BG, HR and DE (Iceland refused).
+ */
+export const PAYOUT_COUNTRIES = [
+  'FR', 'CH', 'LU', 'IE', 'DE', 'NL', 'BE', 'ES', 'SI', 'LT', 'PL', 'CY', 'PT', 'HR', 'GR', 'MT', 'CZ', 'SK', 'EE', 'HU',
+  'RO', 'LV', 'BG', 'DK', 'GB', 'NO', 'SE', 'AT', 'FI', 'IT',
+] as const;
+
+/** The Stripe country and currency of a Pet Sitter's connected account, from their profile's country. */
+export function payoutSetup(profileCountry: unknown): { country: string; currency: 'EUR' | 'CHF' } | undefined {
+  const c = String(profileCountry ?? '').toUpperCase();
+  if (!(PAYOUT_COUNTRIES as readonly string[]).includes(c)) return undefined;
+  return { country: c, currency: c === 'CH' ? 'CHF' : 'EUR' };
+}
