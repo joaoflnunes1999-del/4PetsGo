@@ -1337,7 +1337,6 @@ export const DE: Dictionary = {
   "Quitter l’Owner Club (démo)": "Owner Club verlassen (Demo)",
   "Rejoindre l’Owner Club": "Dem Owner Club beitreten",
   "Rejoindre l’Owner Club · {0} / an": "Dem Owner Club beitreten · {0} / Jahr",
-  "Rentabilisé dès {0} de gardes dans l’année.": "Lohnt sich ab {0} Betreuungen im Jahr.",
   "Réservé aux propriétaires d’animaux.": "Nur für Tierhalter.",
   "Sa fiche de soins": "Sein Pflegeblatt",
   "Sans engagement : résiliable à tout moment, le Club reste actif jusqu’à la fin de l’année payée. Paiement sécurisé par Stripe.": "Ohne Bindung: jederzeit kündbar, der Club bleibt bis zum Ende des bezahlten Jahres aktiv. Sichere Zahlung über Stripe.",

@@ -1337,7 +1337,6 @@ export const NL: Dictionary = {
   "Quitter l’Owner Club (démo)": "Owner Club verlaten (demo)",
   "Rejoindre l’Owner Club": "Word lid van de Owner Club",
   "Rejoindre l’Owner Club · {0} / an": "Word lid van de Owner Club · {0} / jaar",
-  "Rentabilisé dès {0} de gardes dans l’année.": "Terugverdiend vanaf {0} aan oppas per jaar.",
   "Réservé aux propriétaires d’animaux.": "Alleen voor baasjes van huisdieren.",
   "Sa fiche de soins": "Zijn verzorgingsfiche",
   "Sans engagement : résiliable à tout moment, le Club reste actif jusqu’à la fin de l’année payée. Paiement sécurisé par Stripe.": "Zonder verplichting: altijd opzegbaar, de Club blijft actief tot het einde van het betaalde jaar. Veilige betaling via Stripe.",

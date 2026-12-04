@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { Badge, Button, Card, EmptyState, Icon, Screen, Text, type IconName } from '@/components/ui';
-import { CLUB_PRICE_CENTS, clubSavingCents, isClubActive } from '@/features/club/club';
+import { CLUB_PRICE_CENTS, isClubActive } from '@/features/club/club';
 import { currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { formatDay, toIsoDay } from '@/lib/dates';
@@ -194,9 +194,6 @@ export default function OwnerClubScreen() {
           <View style={styles.priceRow}>
             <View style={styles.flex}>
               <Text variant="bodyStrong">Annuel</Text>
-              <Text variant="caption" color="textMuted">
-                {`Rentabilisé dès ${formatMoney(Math.ceil(CLUB_PRICE_CENTS / clubSavingCents(10000)) * 10000, currency)} de gardes dans l’année.`}
-              </Text>
             </View>
             <Text variant="title" raw>
               {formatMoney(CLUB_PRICE_CENTS, currency)}
