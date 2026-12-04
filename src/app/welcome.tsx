@@ -29,7 +29,7 @@ import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
 import { AnimatedIcon, Button, Icon, Input, Tappable, Text } from '@/components/ui';
 import { isSupabaseConfigured, useAuthProviders, useSignedInProfile } from '@/lib/supabase';
-import { landingWithoutProfile, syncAccount } from '@/store/accountSync';
+import { isAdminSession, landingWithoutProfile, syncAccount } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, fontFamily, gradients, layout, radius, spacing } from '@/theme';
 import { Captcha } from '@/components/auth/Captcha';
@@ -107,7 +107,12 @@ export default function Welcome() {
     // "Me connecter" (welcome?signin=1) always shows the sign-in choices, even with a Google session and no profile.
     if (!social || params.signin === '1') return;
     let alive = true;
-    syncAccount().then(async () => {
+    isAdminSession().then(async (admin) => {
+      if (admin) {
+        if (alive) router.replace('/admin' as Href);
+        return;
+      }
+      await syncAccount();
       const next = useAppStore.getState().role ? '/' : await landingWithoutProfile();
       if (alive) router.replace(next as Href);
     });

@@ -6,7 +6,7 @@ import { AuthFrame } from '@/components/auth/AuthFrame';
 import { Button, Text } from '@/components/ui';
 import { authErrorFrom, exchangeAuthCode, resendConfirmation, verifyEmailLink } from '@/lib/supabase';
 import { currentUser } from '@/lib/remote';
-import { landingWithoutProfile, syncAccount } from '@/store/accountSync';
+import { isAdminSession, landingWithoutProfile, syncAccount } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
 import { colors } from '@/theme';
 import { Captcha } from '@/components/auth/Captcha';
@@ -52,6 +52,11 @@ export default function AuthCallback() {
         }
       }
       const pending = useAppStore.getState().authPending;
+      // The admin account goes to its dashboard before anything is synced.
+      if (await isAdminSession()) {
+        if (alive) router.replace('/admin' as Href);
+        return;
+      }
       // Sends the profile made at sign-up, or loads the account already on the server.
       await syncAccount();
       if (!alive) return;

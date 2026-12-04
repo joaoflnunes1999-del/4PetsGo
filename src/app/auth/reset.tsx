@@ -1,10 +1,11 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 
 import { AuthFrame } from '@/components/auth/AuthFrame';
 import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
 import { exchangeAuthCode, updatePassword } from '@/lib/supabase';
+import { isAdminSession } from '@/store/accountSync';
 
 /** "Mot de passe oublié" link (fourpetsgo://auth/reset): choose a new password. */
 export default function ResetPassword() {
@@ -42,7 +43,7 @@ export default function ResetPassword() {
         <Text variant="body" align="center">
           Votre nouveau mot de passe est enregistré.
         </Text>
-        <Button label="Continuer" onPress={() => router.replace('/')} />
+        <Button label="Continuer" onPress={async () => router.replace((await isAdminSession()) ? ('/admin' as Href) : '/')} />
       </AuthFrame>
     );
   }

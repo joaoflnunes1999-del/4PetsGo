@@ -330,6 +330,18 @@ export async function landingWithoutProfile(): Promise<'/admin' | '/onboarding/r
 }
 
 /**
+ * Asked first, right after any sign-in and before the account sync (bug of 04/12/2026: a browser that still held
+ * another account's profile went to the normal tabs and the admin never saw the dashboard). The admin account
+ * keeps nothing of a member on the device: whatever the device held is forgotten, and nothing is synced.
+ */
+export async function isAdminSession(): Promise<boolean> {
+  if (!isSupabaseConfigured) return false;
+  if (!(await adminStatus()).admin) return false;
+  useAppStore.getState().forgetAccount();
+  return true;
+}
+
+/**
  * Awaited right after sign-in (or the e-mail confirmation), before choosing the next screen. Never waits more
  * than a few seconds: a slow or failing network must not leave the member on "Connexion en cours…" (the sync
  * carries on in the background).

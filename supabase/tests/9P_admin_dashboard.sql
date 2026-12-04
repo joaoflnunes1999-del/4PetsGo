@@ -48,5 +48,16 @@ begin
   begin insert into private.admins (user_id) values (v_owner::uuid); assert false, 'self admin';
   exception when insufficient_privilege then null; end;
   reset role;
+  -- By confirmed e-mail: an account re-created with the admin address is admin again (unconfirmed: not yet).
+  insert into private.admin_emails (email) values ('boss@example.test');
+  insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000ad02', 'Boss@Example.test');
+  perform pg_temp.act('00000000-0000-0000-0000-00000000ad02', 'aal2'); set local role authenticated;
+  assert not (public.my_admin_status() ->> 'admin')::boolean, 'unconfirmed address';
+  reset role;
+  update auth.users set email_confirmed_at = now() where id = '00000000-0000-0000-0000-00000000ad02';
+  perform pg_temp.act('00000000-0000-0000-0000-00000000ad02', 'aal2'); set local role authenticated;
+  assert (public.my_admin_status() ->> 'admin')::boolean, 'confirmed admin address';
+  assert (public.admin_dashboard(7, null) -> 'users') is not null;
+  reset role;
   raise notice 'admin dashboard: admin + second factor only, totals and funnels, no personal data';
 end $$;
