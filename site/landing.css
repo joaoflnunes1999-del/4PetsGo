@@ -356,8 +356,12 @@ html, body { overflow-x: clip; }
 .sitter-photo { position: relative; justify-self: center; width: min(420px, 86vw); }
 /* The Pet Sitter's Profile in the app, over the photo's right edge; the section sells the free sign-up and the
    earnings, Pro stays discreet (founder's requests, 04/12/2026). */
-.btn-gold { color: var(--forest-ink); background: var(--gold); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25); }
 .sitter-cta { margin-top: 24px; }
+/* 4PetsGo Pro, discreet: a small note under the free sign-up; gold belongs to Pro only. */
+.pro-note { display: flex; align-items: center; gap: 10px; margin-top: 18px; max-width: 520px; color: #c8dcc9; font-size: 14px; line-height: 1.45; }
+.pro-note p { margin: 0; }
+.pro-note strong { color: var(--gold); font-weight: 700; }
+.pro-seal { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(239, 164, 58, 0.16); color: var(--gold); }
 .sitter-phone { --w: min(190px, 40vw); position: absolute; right: -60px; top: -24px; }
 .chip-free { left: -28px; top: 32px; }
 .sitters .float-chip { color: var(--ink); }
