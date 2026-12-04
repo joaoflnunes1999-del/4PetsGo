@@ -701,6 +701,34 @@ export async function fetchMissionCare(petIds: string[]): Promise<{ petId: strin
   });
 }
 
+/**
+ * The animals of a mission, for its contract: public profile (name, breed, weight, routine) and, from the private
+ * care sheet, the identification number and special care (read by the Owner and the Pet Sitter of a confirmed
+ * mission only).
+ */
+export async function fetchContractPets(petIds: string[]): Promise<ContractPet[]> {
+  if (!petIds.length) return [];
+  const db = supabase!;
+  const [{ data: pets }, { data: cares }] = await Promise.all([
+    db.from('pets').select('id,name,species,breed_id,weight_kg,sex,routine').in('id', petIds),
+    db.from('pet_care').select('pet_id,microchip,special_care').in('pet_id', petIds),
+  ]);
+  const care = new Map(((cares ?? []) as { pet_id: string; microchip: string | null; special_care: string | null }[]).map((c) => [c.pet_id, c]));
+  return ((pets ?? []) as { id: string; name: string; species: 'dog' | 'cat'; breed_id: string; weight_kg: number | null; sex: 'male' | 'female' | null; routine: PetProfile['routine'] | null }[]).map((p) => ({
+    id: p.id,
+    name: p.name,
+    species: p.species,
+    breedId: p.breed_id,
+    weightKg: p.weight_kg ?? undefined,
+    sex: p.sex ?? undefined,
+    routine: p.routine ?? {},
+    microchip: care.get(p.id)?.microchip ?? undefined,
+    specialCare: care.get(p.id)?.special_care ?? undefined,
+  }));
+}
+
+export type ContractPet = Pick<PetProfile, 'id' | 'name' | 'species' | 'breedId' | 'weightKg' | 'sex' | 'routine'> & { microchip?: string; specialCare?: string };
+
 // ---------------------------------------------------------------------------
 // Pet Sitter statistics (03/12/2026): views are counted by the server, read back only as numbers.
 // ---------------------------------------------------------------------------

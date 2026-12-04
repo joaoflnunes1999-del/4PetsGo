@@ -426,6 +426,38 @@ try {
     await page.getByRole('button', { name: 'Fermer', exact: true }).click();
     await id('dropoff-code').waitFor({ state: 'detached' });
   });
+  await step('contrat de garde: pre-filled PDF for the Owner, filled in the app, two copies, no contact details', async () => {
+    await id('contract-card').waitFor();
+    await shot('contract-card');
+    await id('contract-fill').click();
+    await id('contract-print').waitFor();
+    await id('contract-pet').first().getByText('Pistache').waitFor();
+    await id('contract-window-18-20').click();
+    await id('contract-add-Panier').click();
+    await id('contract-add-Croquettes').click();
+    await id('contract-item-input').fill('Balle bleue');
+    await id('contract-item-add').click();
+    await id('contract-item-2').getByText('Balle bleue').waitFor();
+    await id('contract-instructions').fill('Ne pas le mouiller par forte chaleur. Urgence : 06 12 34 56 78');
+    await id('contract-owner-insurer').fill('MAIF');
+    await page.waitForTimeout(600);
+    await shot('contract-fill');
+    await id('contract-print').click();
+    // The printable page (web: an invisible frame and the print dialog): two copies, filled, no phone number.
+    await page.waitForFunction(() => [...document.querySelectorAll('iframe')].some((f) => f.contentDocument?.body?.innerHTML.includes('Exemplaire du Pet Sitter')));
+    const printed = await page.evaluate(() => [...document.querySelectorAll('iframe')].map((f) => f.contentDocument?.documentElement.outerHTML ?? '').find((h) => h.includes('Exemplaire du Pet Sitter')));
+    for (const want of ['Exemplaire du propriétaire', 'Pistache', '18 h – 20 h', 'Balle bleue', 'MAIF', 'Ne pas le mouiller par forte chaleur'])
+      if (!printed.includes(want)) throw new Error(`the contract lacks: ${want}`);
+    if ((printed.match(/class="copy"/g) ?? []).length !== 2) throw new Error('two copies expected');
+    if (/06 12 34 56 78|@[a-z]+\.[a-z]{2}/i.test(printed)) throw new Error('no phone number or e-mail in the contract');
+    const pdfCtx = await browser.newContext();
+    const pdfPage = await pdfCtx.newPage();
+    await pdfPage.setContent(printed);
+    await pdfPage.pdf({ path: path.join(shots, 'contrat-de-garde.pdf'), format: 'A4', printBackground: true });
+    await pdfCtx.close();
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await id('chat-input').waitFor();
+  });
   await step('sitter view: reply, then enter the drop-off code at hand-over', async () => {
     await id('view-sitter').click();
     await id('chat-input').fill('Avec plaisir Julie ! J’ai bien reçu l’ordonnance, je m’occupe de tout.');

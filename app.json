@@ -53,7 +53,8 @@
         {
           "locationWhenInUsePermission": "4PetsGo utilise votre position pour afficher les Pet Sitters autour de vous. Elle n’est jamais partagée ni affichée publiquement."
         }
-      ]
+      ],
+      "expo-sharing"
     ],
     "experiments": {
       "typedRoutes": true,

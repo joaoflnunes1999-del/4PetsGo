@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatBubble, SystemChip } from '@/components/chat/ChatBubble';
 import { ChatInputBar } from '@/components/chat/ChatInputBar';
 import { CareSheet } from '@/components/chat/CareSheet';
+import { ContractCard } from '@/components/chat/ContractCard';
 import { MissionCodes } from '@/components/chat/MissionCodes';
 import { PhotoReminderBanner } from '@/components/chat/PhotoReminderBanner';
 import { ReviewCard, ReviewForm } from '@/components/chat/ReviewCard';
@@ -185,6 +186,8 @@ export default function MissionChatScreen() {
 
       <ElasticScrollView scrollRef={scrollRef} style={styles.body} contentContainerStyle={styles.bodyContent} testID="chat-scroll">
         <SystemChip icon="lock" text="Messages et fichiers visibles uniquement par vous deux. Ils ne peuvent être ni modifiés ni supprimés." />
+        {/* Contrat de garde for the Owner (04/12/2026): a PDF to print in two copies, until the mission ends. */}
+        {me === 'owner' && chat.status !== 'completed' ? <ContractCard requestId={id} /> : null}
         {chat.messages.map((m, i) => {
           const day = dayLabel(m.createdAt);
           const sep = i === 0 || dayLabel(chat.messages[i - 1].createdAt) !== day ? <SystemChip key={`d-${m.id}`} text={day} /> : null;

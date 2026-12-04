@@ -28,6 +28,7 @@ import {
   respond,
   type NegotiationAction,
 } from '@/features/booking/negotiation';
+import type { ContractDraft } from '@/features/contract/contract';
 import { PICKUP_REASON_LABELS, type ChatFile, type ChatMessage, type ChatParty, type FirstNightUpdate, type LocalReview, type MissionChat, type PickupReason } from '@/features/chat/types';
 import { firstNightReward } from '@/features/levels/levels';
 import { reviewRating } from '@/features/reviews/criteria';
@@ -78,6 +79,8 @@ type State = {
   clubWatch?: ClubWatch;
   /** Priority alerts already read on this device (e.g. "cancel:<request id>"). */
   dismissedAlerts?: string[];
+  /** Contrat de garde: what the Owner filled in the app before printing, by request id (this device only). */
+  contractDrafts?: Record<string, ContractDraft>;
   /** Owner: likes on my pets' photos by other members (server), and when I last looked at them. */
   likeActivity?: LikeActivity[];
   likesSeenAt?: string;
@@ -201,6 +204,7 @@ type Actions = {
   /** Sign-out: this device forgets the account (language and showcase pages stay). */
   forgetAccount: () => void;
   setClubWatch: (w: ClubWatch | undefined) => void;
+  setContractDraft: (requestId: string, draft: ContractDraft) => void;
   /** Owner Club demo (no Supabase project): member on this device for a year, or not. */
   setClubDemo: (member: boolean) => void;
 };
@@ -626,13 +630,14 @@ export const useAppStore = create<State & Actions>()(
       setClubWatch: (clubWatch) => set({ clubWatch }),
       setClubDemo: (member) =>
         set((s) => (s.owner ? { owner: { ...s.owner, ownerClub: member, clubUntil: member ? new Date(Date.now() + 365 * 86_400_000).toISOString() : undefined } } : s)),
+      setContractDraft: (requestId, draft) => set((s) => ({ contractDrafts: { ...(s.contractDrafts ?? {}), [requestId]: draft } })),
       dismissAlert: (key) => set((s) => ({ dismissedAlerts: [...(s.dismissedAlerts ?? []).slice(-199), key] })),
       setLikeActivity: (likeActivity) => set({ likeActivity }),
       markLikesSeen: () => set((s) => ({ likesSeenAt: s.likeActivity?.[0]?.createdAt ?? new Date().toISOString() })),
       refreshPhotoUris: (byPath) =>
         set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
       forgetAccount: () =>
-        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined })),
+        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined, contractDrafts: undefined })),
     }),
     {
       name: STORE_KEY,
