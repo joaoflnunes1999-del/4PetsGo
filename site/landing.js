@@ -189,4 +189,12 @@
     document.addEventListener('click', function (e) { if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && langMenu.open) { langMenu.open = false; langMenu.querySelector('summary').focus(); } });
   }
+  // A language picked in the menu is kept for a year: the site no longer chooses one from the visitor's place
+  // (Cloudflare Worker, --geo=site), and the app links already carry it (?lang=).
+  var items = document.querySelectorAll('.lang-menu a[lang]');
+  for (var k = 0; k < items.length; k++) {
+    items[k].addEventListener('click', function (e) {
+      document.cookie = 'lang=' + e.currentTarget.getAttribute('lang') + '; Path=/; Max-Age=31536000; SameSite=Lax; Secure';
+    });
+  }
 })();

@@ -5,6 +5,9 @@
  * prefix, then a tiny Worker serves them: content type, security headers, long cache for hashed files, and
  * (with --spa) every unknown path answered by index.html (Expo Router app). The Worker keeps its custom domains.
  * --canonical=<host> --redirect-from=<host,host>: pages on those hosts are sent to the main host (301).
+ * --geo=site|app: language of a first visit from the visitor's place and browser (src/features/locale/geoLanguage.ts):
+ *   site: "/" (French) sends to /<lang>/ unless the visitor already chose (cookie `lang`) or is a search robot;
+ *   app: every page carries the cookie `geo_lang`, read by the app until the member picks a language.
  *
  *   CLOUDFLARE_ACCOUNT_ID=… node scripts/deploy-cloudflare-kv.mjs <folder> <worker-name> [--spa]
  *
@@ -12,6 +15,7 @@
  * requests. Elsewhere, set CLOUDFLARE_API_TOKEN and it is sent as a Bearer token.
  */
 import { createHash } from 'node:crypto';
+import ts from 'typescript';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
@@ -25,6 +29,14 @@ const spa = flags.includes('--spa');
 const flag = (name) => flags.find((f) => f.startsWith(`--${name}=`))?.split('=')[1] ?? '';
 const canonical = flag('canonical');
 const redirectFrom = flag('redirect-from');
+const geo = flag('geo');
+if (geo && !['site', 'app'].includes(geo)) throw new Error('--geo must be site or app');
+// The tested rule, compiled for the Worker (founder's request, 04/12/2026).
+const geoSource = ts
+  .transpileModule(readFileSync(resolve(import.meta.dirname, '../src/features/locale/geoLanguage.ts'), 'utf8'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext },
+  })
+  .outputText.replace(/^export /gm, '');
 const dir = resolve(dirArg);
 const API = `https://api.cloudflare.com/client/v4/accounts/${account}`;
 const auth = process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_API_TOKEN !== 'proxy-injected' ? { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } : {};
@@ -72,6 +84,9 @@ const previous = await api(`/workers/scripts/${worker}/settings`)
 
 // 3. The Worker that serves them.
 const code = `
+${geoSource}
+const BOT = /bot|crawl|spider|slurp|lighthouse|facebookexternalhit|preview/i;
+const cookieOf = (request, name) => (request.headers.get('cookie') || '').split(';').map((c) => c.trim()).find((c) => c.startsWith(name + '='))?.slice(name.length + 1);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', ico: 'image/x-icon', ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', md: 'text/plain; charset=utf-8', xml: 'application/xml', webmanifest: 'application/manifest+json', pdf: 'application/pdf' };
 const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'strict-origin-when-cross-origin', 'x-frame-options': 'DENY', 'permissions-policy': 'geolocation=(self), camera=(self), microphone=()' };
 export default {
@@ -84,6 +99,13 @@ export default {
     const lastSegment = url.pathname.split('/').pop();
     if (env.CANONICAL && env.REDIRECT_FROM.split(',').includes(url.hostname) && !url.pathname.startsWith('/auth/') && !lastSegment.includes('.')) {
       return new Response(null, { status: 301, headers: { location: 'https://' + env.CANONICAL + url.pathname + url.search, 'cache-control': 'no-store' } });
+    }
+    // First visit of the site's French home: the visitor's language (place + browser), unless already chosen.
+    const cf = request.cf || {};
+    const visitorLang = () => geoLanguage(cf.country, cf.regionCode, request.headers.get('accept-language'));
+    if (env.GEO === 'site' && url.pathname === '/' && !url.searchParams.has('lang') && !cookieOf(request, 'lang') && !BOT.test(request.headers.get('user-agent') || '')) {
+      const lang = visitorLang();
+      if (lang !== 'fr') return new Response(null, { status: 302, headers: { location: '/' + lang + '/' + url.search, 'cache-control': 'no-store', vary: 'accept-language' } });
     }
     let path = decodeURIComponent(url.pathname);
     if (path.endsWith('/')) path += 'index.html';
@@ -100,6 +122,8 @@ export default {
     const ext = path.split('.').pop().toLowerCase();
     const hashed = path.startsWith('/_expo/static/') || /\\.[0-9a-f]{16,}\\.\\w+$/.test(path);
     const headers = { ...SECURITY, 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': hashed ? 'public, max-age=31536000, immutable' : ext === 'html' || path === '/version.json' ? 'no-cache' : 'public, max-age=3600' };
+    // The app reads this suggestion until the member picks a language (src/i18n/index.ts).
+    if (env.GEO === 'app' && ext === 'html') headers['set-cookie'] = 'geo_lang=' + visitorLang() + '; Path=/; Max-Age=86400; SameSite=Lax; Secure';
     const response = new Response(request.method === 'HEAD' ? null : body, { status, headers });
     if (request.method === 'GET' && status === 200 && ext !== 'html' && path !== '/version.json') ctx.waitUntil(edge.put(request, response.clone()));
     return response;
@@ -122,6 +146,7 @@ form.append(
           { type: 'plain_text', name: 'SPA', text: spa ? '1' : '0' },
           { type: 'plain_text', name: 'CANONICAL', text: canonical },
           { type: 'plain_text', name: 'REDIRECT_FROM', text: redirectFrom },
+          { type: 'plain_text', name: 'GEO', text: geo },
         ],
       }),
     ],

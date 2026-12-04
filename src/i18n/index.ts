@@ -8,7 +8,7 @@ import { ES } from './es';
 import { IT } from './it';
 import { NL } from './nl';
 import { PT } from './pt';
-import { languageFromCode, translate, type Language } from './translate';
+import { languageFromCode, languageFromQuery, translate, type Language } from './translate';
 
 export type { Language } from './translate';
 
@@ -27,11 +27,21 @@ const DICTIONARIES: Record<Language, Record<string, string> | undefined> = { fr:
 
 /** Until the member picks one in the settings: the device's language when the app has it, French otherwise. */
 export function deviceLanguage(): Language {
+  // Web app: the language of the visitor's place and browser, suggested by the Cloudflare Worker (geo_lang cookie,
+  // src/features/locale/geoLanguage.ts): Ticino → Italian, Vaud → French, Portugal → Portuguese…
+  const geo = geoCookie();
+  if (geo) return geo;
   try {
     return languageFromCode(getLocales()[0]?.languageCode);
   } catch {
     return 'fr';
   }
+}
+
+function geoCookie(): Language | undefined {
+  if (typeof document === 'undefined') return undefined;
+  const raw = document.cookie.split(';').map((c) => c.trim()).find((c) => c.startsWith('geo_lang='))?.slice(9);
+  return raw ? languageFromQuery(`?lang=${raw}`) : undefined;
 }
 
 export const useLanguage = (): Language => useAppStore((s) => s.language) ?? deviceLanguage();
