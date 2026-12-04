@@ -917,6 +917,9 @@ try {
     if (s.town !== 'Morges' || Math.round(s.location.lat * 100) !== s.location.lat * 100) throw new Error('new area not saved, or not rounded: ' + JSON.stringify(s.location));
   });
   await step('free sitter statistics: 7-day totals, the rest locked behind Pro', async () => {
+    await id('home-ad-pro').waitFor();
+    await page.waitForTimeout(600);
+    await shot('sitter-banner-pro');
     await id('profile-stats').click();
     await id('stats-impressions').getByText('50').waitFor(); // demo numbers without a Supabase project, 7 days
     await id('stats-locked').getByText('Statistiques complètes avec 4PetsGo Pro').waitFor();
@@ -958,7 +961,9 @@ try {
     await page.goBack();
     // Pro subscribed: no Pro card, a gold seal next to the settings (founder's request, 03/12/2026).
     await id('profile-pro-icon').waitFor();
-    if (await id('profile-pro').count()) throw new Error('the Pro card must go once Pro is subscribed');
+    // The banner thanks a Pro instead of selling Pro (founder's request, 04/12/2026).
+    await id('home-ad-pro-member').waitFor({ state: 'attached' });
+    if (await id('home-ad-pro').count()) throw new Error('no Pro ad once Pro is subscribed');
     await shot('profile-pro-icon');
     await page.getByText('Voir mon profil public').click();
     await id(`pro-badge-${s.id}`).waitFor();
@@ -996,7 +1001,7 @@ try {
     await id('pro-manage').click();
     await id('pro-plans').waitFor();
     await page.goBack();
-    await id('profile-pro').getByText('Passer à 4PetsGo Pro').waitFor();
+    await id('home-ad-pro').waitFor({ state: 'attached' });
     if (await page.getByText('Mon agenda').count()) throw new Error('« Mon agenda » left the Profile (Agenda is a tab)');
     // Computer: statistics are in the side menu, no longer a Profile button (founder's request, 03/12/2026).
     const phoneSize = page.viewportSize();
@@ -1008,7 +1013,7 @@ try {
     await id('stats-impressions').getByText('50').waitFor();
     await shot('desktop-statistics-menu');
     await id('sidenav-profile').click();
-    await id('profile-pro').waitFor();
+    await id('sitter-banner').waitFor();
     if (await id('profile-stats').count()) throw new Error('statistics button must be in the side menu on a computer');
     await page.setViewportSize(phoneSize);
     await id('profile-stats').waitFor();

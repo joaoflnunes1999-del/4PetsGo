@@ -9,7 +9,7 @@ import { PetAvatar } from '@/components/pets/PetAvatar';
 import { ClubBadge } from '@/components/club/ClubBadge';
 import { ClubCard } from '@/components/club/ClubCard';
 import { ProBadge } from '@/components/pro/ProBadge';
-import { ProCard } from '@/components/pro/ProCard';
+import { SitterAdBanner } from '@/components/home/SitterAdBanner';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Badge, Button, Card, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
@@ -148,7 +148,8 @@ export default function ProfileTab() {
       {role === 'sitter' && mySitter ? (
         <>
           {/* 4PetsGo Pro, right under the identity card (founder's request, 03/12/2026). Web only until the iPhone purchase (block C). */}
-          {Platform.OS === 'web' && !isProActive(mySitter.proUntil) ? <ProCard active={false} onPress={() => router.push('/pro')} /> : null}
+          {/* Advertising carousel: 4PetsGo Pro and advice (founder's request, 04/12/2026), in place of the Pro card. */}
+          <SitterAdBanner />
           <Card style={styles.gap}>
             <LevelBadge pawPoints={mySitter.pawPoints} />
             {(() => {

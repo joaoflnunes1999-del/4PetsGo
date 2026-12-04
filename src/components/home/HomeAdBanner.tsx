@@ -12,9 +12,10 @@ import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, gradients, motion, radius, shadow, spacing } from '@/theme';
 
-type Slide = {
+export type AdSlide = {
   id: string;
-  kind: 'club' | 'tip';
+  /** club: gold (Owner Club), pro: forest green (4PetsGo Pro), tip: green with the golden retriever. */
+  kind: 'club' | 'pro' | 'tip';
   icon: IconName;
   title: string;
   body: string;
@@ -33,13 +34,12 @@ export function HomeAdBanner() {
   const owner = useAppStore((s) => s.owner);
   const pets = useAppStore((s) => s.pets);
   const bp = useBreakpoint();
-  const reduced = useReducedMotion();
   const member = isClubActive(owner);
   const firstPet = pets[0];
   const careOf = () =>
     firstPet ? router.push({ pathname: '/pet/[id]/edit', params: { id: firstPet.id, section: 'care' } }) : router.push('/pet/new');
 
-  const slides: Slide[] = [
+  const slides: AdSlide[] = [
     // The Club can be bought on the web for now (Apple In-App Purchase on the iPhone comes later).
     ...(!member && (Platform.OS === 'web' || DEMO_MODE)
       ? [{ id: 'club', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Vos gardes à moindres frais', body: 'Vos frais de service à 2 % au lieu de 5 %, et vos demandes en priorité.', cta: 'Découvrir', onPress: () => router.push('/owner-club') }]
@@ -52,6 +52,12 @@ export function HomeAdBanner() {
     { id: 'meet', kind: 'tip', icon: 'users', title: 'Une rencontre avant la garde', body: 'Votre animal sera plus serein s’il connaît déjà son Pet Sitter.', cta: 'Trouver un Pet Sitter', onPress: () => router.push('/search') },
     { id: 'news', kind: 'tip', icon: 'moon', title: 'Des nouvelles dès le premier soir', body: 'Le Pet Sitter vous envoie la First Night Update après la remise.', cta: 'Mes missions', onPress: () => router.push('/missions') },
   ];
+  return <AdCarousel slides={slides} testID="home-banner" />;
+}
+
+/** The turning banner itself (Owners' Home, Pet Sitters' Profile): 6 s per slide, swipe or dots. */
+export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: string }) {
+  const reduced = useReducedMotion();
 
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(0);
@@ -71,7 +77,7 @@ export function HomeAdBanner() {
   }, [index, width, count]);
 
   return (
-    <View style={styles.wrap} testID="home-banner">
+    <View style={styles.wrap} testID={testID}>
       <View style={styles.frame} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}>
         <ScrollView
           ref={scroller}
@@ -97,7 +103,7 @@ export function HomeAdBanner() {
               style={[styles.slide, { width: width || undefined }]}
               testID={`home-ad-${s.id}`}>
               <LinearGradient
-                colors={s.kind === 'club' ? gradients.gold : gradients.brand}
+                colors={s.kind === 'club' ? gradients.gold : s.kind === 'pro' ? gradients.action : gradients.brand}
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 1 }}
                 style={StyleSheet.absoluteFill}
@@ -113,23 +119,23 @@ export function HomeAdBanner() {
                 />
               ) : (
                 <View style={styles.crownWrap}>
-                  <Icon name="mci:crown" size={72} color="surface" />
+                  <Icon name={s.kind === 'pro' ? 'mci:check-decagram' : 'mci:crown'} size={72} color={s.kind === 'pro' ? 'accent' : 'surface'} />
                 </View>
               )}
               <View style={styles.text}>
                 <View style={styles.titleRow}>
-                  <Icon name={s.icon} size={18} color={s.kind === 'club' ? 'accentStrong' : 'textInverse'} />
-                  <Text variant="label" color={s.kind === 'club' ? 'accentStrong' : 'textInverse'}>
-                    {s.kind === 'club' ? 'Owner Club' : 'Conseil'}
+                  <Icon name={s.icon} size={18} color={s.kind === 'club' ? 'accentStrong' : s.kind === 'pro' ? 'accent' : 'textInverse'} />
+                  <Text variant="label" color={s.kind === 'club' ? 'accentStrong' : s.kind === 'pro' ? 'accent' : 'textInverse'}>
+                    {s.kind === 'club' ? 'Owner Club' : s.kind === 'pro' ? '4PetsGo Pro' : 'Conseil'}
                   </Text>
                 </View>
-                <Text variant="title" color={s.kind === 'club' ? 'text' : 'textInverse'} numberOfLines={2}>
+                <Text variant="title" color={s.kind === 'club' ? 'text' : s.kind === 'pro' ? 'cream' : 'textInverse'} numberOfLines={2}>
                   {s.title}
                 </Text>
-                <Text variant="caption" color={s.kind === 'club' ? 'text' : 'textInverse'} numberOfLines={3}>
+                <Text variant="caption" color={s.kind === 'club' ? 'text' : s.kind === 'pro' ? 'creamSoft' : 'textInverse'} numberOfLines={3}>
                   {s.body}
                 </Text>
-                <View style={[styles.cta, s.kind === 'club' ? styles.ctaClub : styles.ctaTip]}>
+                <View style={[styles.cta, s.kind === 'club' ? styles.ctaClub : s.kind === 'pro' ? styles.ctaPro : styles.ctaTip]}>
                   <Text variant="label" color={s.kind === 'club' ? 'textInverse' : 'text'}>
                     {s.cta}
                   </Text>
@@ -171,6 +177,7 @@ const styles = StyleSheet.create({
   cta: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xxs, marginTop: spacing.xs, paddingVertical: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radius.pill },
   ctaClub: { backgroundColor: colors.action },
   ctaTip: { backgroundColor: colors.surface },
+  ctaPro: { backgroundColor: colors.accent },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.border },
   dotOn: { width: 20, backgroundColor: colors.action },
