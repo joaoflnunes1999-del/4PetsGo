@@ -25,10 +25,10 @@ export function SitterAdBanner() {
     ...(pro
       ? [{ id: 'pro-member', kind: 'pro' as const, icon: 'mci:check-decagram' as IconName, title: 'Merci d’être Pro', body: 'Tous vos avantages Pro sont actifs.', cta: 'Mes avantages', onPress: () => router.push('/pro') }]
       : []),
-    { id: 'answer', kind: 'tip', icon: 'zap', title: 'Répondez vite', body: 'Les propriétaires choisissent souvent le premier Pet Sitter qui répond.', cta: 'Mes demandes', onPress: () => router.push('/missions') },
-    { id: 'agenda', kind: 'tip', icon: 'calendar', title: 'Un agenda à jour', body: 'Bloquez vos vacances : vous ne recevez que des demandes possibles.', cta: 'Bloquer mes vacances', onPress: () => router.push('/agenda') },
-    { id: 'first-night', kind: 'tip', icon: 'moon', title: 'La First Night Update', body: 'Envoyez-la après la remise : jusqu’à 10 Paw Points et un propriétaire rassuré.', cta: 'Mes demandes', onPress: () => router.push('/missions') },
-    { id: 'profile', kind: 'tip', icon: 'user', title: 'Un profil qui inspire confiance', body: 'Une photo souriante et une présentation complète rassurent les propriétaires.', cta: 'Modifier mon profil', onPress: () => router.push('/profile/edit') },
+    { id: 'answer', kind: 'tip', icon: 'zap', title: 'Répondez vite', body: 'Les propriétaires choisissent souvent le premier Pet Sitter qui répond.', cta: 'Mes demandes', onPress: () => router.push('/missions'), photo: require('@/assets/images/tips/answer.jpg'), photoAlt: 'Un Pet Sitter en promenade avec plusieurs chiens' },
+    { id: 'agenda', kind: 'tip', icon: 'calendar', title: 'Un agenda à jour', body: 'Bloquez vos vacances : vous ne recevez que des demandes possibles.', cta: 'Bloquer mes vacances', onPress: () => router.push('/agenda'), photo: require('@/assets/images/tips/holidays.jpg'), photoAlt: 'Un chien heureux à la plage' },
+    { id: 'first-night', kind: 'tip', icon: 'moon', title: 'La First Night Update', body: 'Envoyez-la après la remise : jusqu’à 10 Paw Points et un propriétaire rassuré.', cta: 'Mes demandes', onPress: () => router.push('/missions'), photo: require('@/assets/images/tips/night-dog.jpg'), photoAlt: 'Un chien endormi sur un lit' },
+    { id: 'profile', kind: 'tip', icon: 'user', title: 'Un profil qui inspire confiance', body: 'Une photo souriante et une présentation complète rassurent les propriétaires.', cta: 'Modifier mon profil', onPress: () => router.push('/profile/edit'), photo: require('@/assets/images/tips/trust.jpg'), photoAlt: 'Un homme qui serre son chien dans ses bras' },
   ];
   return <AdCarousel slides={slides} testID="sitter-banner" />;
 }

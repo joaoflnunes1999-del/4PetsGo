@@ -1759,4 +1759,11 @@ export const PT: Dictionary = {
   "Oui": "Sim",
   "Non": "Não",
   "Un compte existe déjà avec cette adresse e-mail. Connectez-vous avec Google ou avec votre mot de passe.": "Já existe uma conta com este e-mail. Entre com o Google ou com a sua palavra-passe.",
+  "Aucun animal pour le moment.": "Ainda sem animais.",
+  "Aucun propriétaire avec ce nom d’utilisateur.": "Nenhum dono com este nome de utilizador.",
+  "Ce propriétaire n’existe plus ou son compte a été supprimé.": "Este dono já não existe ou a conta foi apagada.",
+  "Compte supprimé · mission annulée": "Conta apagada · missão cancelada",
+  "Mission annulée par le propriétaire": "Missão cancelada pelo dono",
+  "Ses animaux": "Os seus animais",
+  "Chercher un propriétaire @…": "Procurar um dono @…",
 };

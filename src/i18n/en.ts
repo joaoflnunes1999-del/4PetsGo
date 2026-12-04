@@ -1669,4 +1669,11 @@ export const EN: Dictionary = {
   "Oui": "Yes",
   "Non": "No",
   "Un compte existe déjà avec cette adresse e-mail. Connectez-vous avec Google ou avec votre mot de passe.": "An account already exists with this e-mail address. Sign in with Google or with your password.",
+  "Aucun animal pour le moment.": "No pets yet.",
+  "Aucun propriétaire avec ce nom d’utilisateur.": "No owner with this username.",
+  "Ce propriétaire n’existe plus ou son compte a été supprimé.": "This owner no longer exists or deleted their account.",
+  "Compte supprimé · mission annulée": "Account deleted · mission cancelled",
+  "Mission annulée par le propriétaire": "Mission cancelled by the owner",
+  "Ses animaux": "Their pets",
+  "Chercher un propriétaire @…": "Find an owner @…",
 };

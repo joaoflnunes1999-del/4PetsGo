@@ -21,6 +21,9 @@ export type AdSlide = {
   body: string;
   cta: string;
   onPress: () => void;
+  /** Advice: its own photo (founder's request, 04/12/2026), else the golden retriever. */
+  photo?: number;
+  photoAlt?: string;
 };
 
 const ROTATE_MS = 6000;
@@ -47,10 +50,10 @@ export function HomeAdBanner() {
     ...(member
       ? [{ id: 'member', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Merci d’être membre', body: 'Vos frais à 1 % s’appliquent à chaque mission.', cta: 'Mes économies', onPress: () => router.push(bp === 'phone' ? '/my-savings' : '/savings') }]
       : []),
-    { id: 'bag', kind: 'tip', icon: 'briefcase', title: 'Préparez sa valise', body: 'Croquettes habituelles, laisse et jouet préféré : il se sentira chez lui.', cta: 'Sa fiche de soins', onPress: careOf },
-    { id: 'vaccines', kind: 'tip', icon: 'shield', title: 'Vaccins à jour', body: 'Notez-les dans la fiche Santé avant une garde.', cta: 'Compléter', onPress: careOf },
-    { id: 'meet', kind: 'tip', icon: 'users', title: 'Une rencontre avant la garde', body: 'Votre animal sera plus serein s’il connaît déjà son Pet Sitter.', cta: 'Trouver un Pet Sitter', onPress: () => router.push('/search') },
-    { id: 'news', kind: 'tip', icon: 'moon', title: 'Des nouvelles dès le premier soir', body: 'Le Pet Sitter vous envoie la First Night Update après la remise.', cta: 'Mes missions', onPress: () => router.push('/missions') },
+    { id: 'bag', kind: 'tip', icon: 'briefcase', title: 'Préparez sa valise', body: 'Croquettes habituelles, laisse et jouet préféré : il se sentira chez lui.', cta: 'Sa fiche de soins', onPress: careOf, photo: require('@/assets/images/tips/bowl.jpg'), photoAlt: 'Un chiot devant sa gamelle' },
+    { id: 'vaccines', kind: 'tip', icon: 'shield', title: 'Vaccins à jour', body: 'Notez-les dans la fiche Santé avant une garde.', cta: 'Compléter', onPress: careOf, photo: require('@/assets/images/tips/care-cat.jpg'), photoAlt: 'Des mains qui prennent soin d’un chat' },
+    { id: 'meet', kind: 'tip', icon: 'users', title: 'Une rencontre avant la garde', body: 'Votre animal sera plus serein s’il connaît déjà son Pet Sitter.', cta: 'Trouver un Pet Sitter', onPress: () => router.push('/search'), photo: require('@/assets/images/tips/meet.jpg'), photoAlt: 'Un couple souriant avec son chien' },
+    { id: 'news', kind: 'tip', icon: 'moon', title: 'Des nouvelles dès le premier soir', body: 'Le Pet Sitter vous envoie la First Night Update après la remise.', cta: 'Mes missions', onPress: () => router.push('/missions'), photo: require('@/assets/images/tips/sleeping-cat.jpg'), photoAlt: 'Un chat endormi' },
   ];
   return <AdCarousel slides={slides} testID="home-banner" />;
 }
@@ -110,12 +113,12 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
               />
               {s.kind === 'tip' ? (
                 <Image
-                  source={require('@/assets/images/home-golden.png')}
+                  source={s.photo ?? require('@/assets/images/home-golden.png')}
                   style={styles.photo}
                   contentFit="cover"
-                  contentPosition="right"
+                  contentPosition={s.photo ? 'center' : 'right'}
                   transition={motion.imageFade}
-                  accessibilityLabel="Un golden retriever souriant"
+                  accessibilityLabel={s.photoAlt ?? 'Un golden retriever souriant'}
                 />
               ) : (
                 <View style={styles.crownWrap}>

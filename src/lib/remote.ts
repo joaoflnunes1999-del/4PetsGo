@@ -826,3 +826,63 @@ export async function deleteShowcasePhoto(photo: ShowcasePhoto): Promise<void> {
   if (error) throw new Error(serverErrorMessage(error));
   if (photo.path) await db.storage.from('showcase').remove([photo.path]).catch(() => undefined);
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Owners by username, for Pet Sitters (founder's request of 04/12/2026): only what members already see of each
+// other (username, photo, the pets' public profiles), never an address or a contact.
+
+export type OwnerHit = { id: string; handle: string; avatarUrl?: string; pets: number };
+
+/** Owners whose username starts with (or contains) the typed text; 8 at most. */
+export async function searchOwnersByHandle(query: string): Promise<OwnerHit[]> {
+  const q = query.replace(/^@/, '').trim().replace(/[%_\\]/g, '');
+  if (!supabase || q.length < 2) return [];
+  const db = supabase;
+  const { data } = await db
+    .from('profiles')
+    .select('id,handle,avatar_path')
+    .eq('role', 'owner')
+    .is('deleted_at', null)
+    .ilike('handle', `%${q}%`)
+    .order('handle')
+    .limit(8);
+  const rows = (data ?? []) as { id: string; handle: string; avatar_path: string | null }[];
+  if (!rows.length) return [];
+  const [avatars, pets] = await Promise.all([
+    signedUrls('avatars', rows.map((r) => r.avatar_path).filter((x): x is string => !!x)),
+    db.from('pets').select('owner_id').in('owner_id', rows.map((r) => r.id)),
+  ]);
+  const count = new Map<string, number>();
+  for (const p of (pets.data ?? []) as { owner_id: string }[]) count.set(p.owner_id, (count.get(p.owner_id) ?? 0) + 1);
+  const lower = q.toLowerCase();
+  return rows
+    .map((r) => ({ id: r.id, handle: r.handle, avatarUrl: r.avatar_path ? avatars[r.avatar_path] : undefined, pets: count.get(r.id) ?? 0 }))
+    .sort((a, b) => Number(b.handle.toLowerCase().startsWith(lower)) - Number(a.handle.toLowerCase().startsWith(lower)));
+}
+
+export type PublicOwner = { id: string; handle: string; avatarUrl?: string; pets: { id: string; name: string; species: 'dog' | 'cat'; breedId: string; photoUri?: string }[] };
+
+/** An Owner's public page: username, photo and pets (their public profiles open from there). */
+export async function fetchPublicOwner(ownerId: string): Promise<PublicOwner | undefined> {
+  if (!supabase) return undefined;
+  const db = supabase;
+  const { data: p } = await db.from('profiles').select('id,handle,avatar_path,role,deleted_at').eq('id', ownerId).maybeSingle();
+  const prof = p as { id: string; handle: string; avatar_path: string | null; role: string; deleted_at: string | null } | null;
+  if (!prof || prof.deleted_at || prof.role !== 'owner') return undefined;
+  const { data: petRows } = await db.from('pets').select('id,name,species,breed_id,main_photo_id').eq('owner_id', ownerId).order('created_at');
+  const pets = (petRows ?? []) as { id: string; name: string; species: 'dog' | 'cat'; breed_id: string; main_photo_id: string | null }[];
+  const photoIds = pets.map((x) => x.main_photo_id).filter((x): x is string => !!x);
+  const { data: photos } = photoIds.length ? await db.from('pet_photos').select('id,storage_path').in('id', photoIds) : { data: [] };
+  const paths = ((photos ?? []) as { id: string; storage_path: string }[]);
+  const urls = await signedUrls('pet-photos', paths.map((x) => x.storage_path));
+  const avatar = prof.avatar_path ? (await signedUrls('avatars', [prof.avatar_path]))[prof.avatar_path] : undefined;
+  return {
+    id: prof.id,
+    handle: prof.handle,
+    avatarUrl: avatar,
+    pets: pets.map((x) => {
+      const ph = paths.find((y) => y.id === x.main_photo_id);
+      return { id: x.id, name: x.name, species: x.species, breedId: x.breed_id, photoUri: ph ? urls[ph.storage_path] : undefined };
+    }),
+  };
+}

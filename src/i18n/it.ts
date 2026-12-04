@@ -1669,4 +1669,11 @@ export const IT: Dictionary = {
   "Oui": "Sì",
   "Non": "No",
   "Un compte existe déjà avec cette adresse e-mail. Connectez-vous avec Google ou avec votre mot de passe.": "Esiste già un account con questo indirizzo e-mail. Acceda con Google o con la Sua password.",
+  "Aucun animal pour le moment.": "Ancora nessun animale.",
+  "Aucun propriétaire avec ce nom d’utilisateur.": "Nessun proprietario con questo nome utente.",
+  "Ce propriétaire n’existe plus ou son compte a été supprimé.": "Questo proprietario non esiste più o ha eliminato il suo account.",
+  "Compte supprimé · mission annulée": "Account eliminato · missione annullata",
+  "Mission annulée par le propriétaire": "Missione annullata dal proprietario",
+  "Ses animaux": "I suoi animali",
+  "Chercher un propriétaire @…": "Cerca un proprietario @…",
 };

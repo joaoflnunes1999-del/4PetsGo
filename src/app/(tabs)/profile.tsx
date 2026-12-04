@@ -10,6 +10,8 @@ import { ClubBadge } from '@/components/club/ClubBadge';
 import { ClubCard } from '@/components/club/ClubCard';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { SitterAdBanner } from '@/components/home/SitterAdBanner';
+import { SitterNotifications } from '@/components/notifications/SitterNotifications';
+import { OwnerSearch } from '@/components/profile/OwnerSearch';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Badge, Button, Card, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
@@ -52,6 +54,8 @@ export default function ProfileTab() {
             {role === 'owner' && isClubActive(owner) ? (
               <IconButton icon="mci:crown" color="accent" accessibilityLabel="Owner Club" onPress={() => router.push('/owner-club')} testID="profile-club-icon" />
             ) : null}
+            {/* The Pet Sitter's bell: new requests, counter-offers, cancellations (founder's request, 04/12/2026). */}
+            {role === 'sitter' ? <SitterNotifications /> : null}
             <IconButton icon="settings" accessibilityLabel="Réglages" onPress={() => router.push('/settings')} testID="profile-settings" />
           </View>
         ),
@@ -93,6 +97,55 @@ export default function ProfileTab() {
               {placeName}
             </Text>
           </View>
+        ) : null}
+        {/* One card for the Pet Sitter: who they are, then their level (founder's request, 04/12/2026). */}
+        {role === 'sitter' && mySitter ? (
+          <>
+            <View style={styles.cardDivider} />
+            <LevelBadge pawPoints={mySitter.pawPoints} />
+            {(() => {
+              const { level, next, progress, remaining } = levelProgress(mySitter.pawPoints);
+              return (
+                <>
+                  <Text variant="body">
+                    Niveau {level.rank} · {level.name}
+                  </Text>
+                  {next ? (
+                    <>
+                      <View style={styles.track}>
+                        <View style={[styles.fill, { width: `${Math.max(4, progress * 100)}%` }]} />
+                      </View>
+                      <Text variant="caption" color="textMuted">
+                        Encore {remaining} Paw Points pour atteindre {next.name}.
+                      </Text>
+                    </>
+                  ) : null}
+                </>
+              );
+            })()}
+            <View style={styles.levels}>
+              {LEVELS.map((l) => (
+                <View
+                  key={l.id}
+                  style={[styles.levelItem, l.id === levelProgress(mySitter.pawPoints).level.id ? null : styles.levelOther]}
+                  testID={`level-${l.id}`}>
+                  <LevelIcon level={l.id} size={40} />
+                  <Text variant="caption">{l.name}</Text>
+                </View>
+              ))}
+            </View>
+            <Tappable
+              accessibilityRole="button"
+              accessibilityLabel="Avantages de chaque niveau"
+              onPress={() => setLevelsInfo(true)}
+              style={styles.infoButton}
+              testID="levels-info">
+              <Icon name="info" size={18} color="primary" />
+              <Text variant="callout" color="primary">
+                Avantages de chaque niveau
+              </Text>
+            </Tappable>
+          </>
         ) : null}
       </Card>
 
@@ -150,51 +203,8 @@ export default function ProfileTab() {
           {/* 4PetsGo Pro, right under the identity card (founder's request, 03/12/2026). Web only until the iPhone purchase (block C). */}
           {/* Advertising carousel: 4PetsGo Pro and advice (founder's request, 04/12/2026), in place of the Pro card. */}
           <SitterAdBanner />
-          <Card style={styles.gap}>
-            <LevelBadge pawPoints={mySitter.pawPoints} />
-            {(() => {
-              const { level, next, progress, remaining } = levelProgress(mySitter.pawPoints);
-              return (
-                <>
-                  <Text variant="body">
-                    Niveau {level.rank} · {level.name}
-                  </Text>
-                  {next ? (
-                    <>
-                      <View style={styles.track}>
-                        <View style={[styles.fill, { width: `${Math.max(4, progress * 100)}%` }]} />
-                      </View>
-                      <Text variant="caption" color="textMuted">
-                        Encore {remaining} Paw Points pour atteindre {next.name}.
-                      </Text>
-                    </>
-                  ) : null}
-                </>
-              );
-            })()}
-            <View style={styles.levels}>
-              {LEVELS.map((l) => (
-                <View
-                  key={l.id}
-                  style={[styles.levelItem, l.id === levelProgress(mySitter.pawPoints).level.id ? null : styles.levelOther]}
-                  testID={`level-${l.id}`}>
-                  <LevelIcon level={l.id} size={40} />
-                  <Text variant="caption">{l.name}</Text>
-                </View>
-              ))}
-            </View>
-            <Tappable
-              accessibilityRole="button"
-              accessibilityLabel="Avantages de chaque niveau"
-              onPress={() => setLevelsInfo(true)}
-              style={styles.infoButton}
-              testID="levels-info">
-              <Icon name="info" size={18} color="primary" />
-              <Text variant="callout" color="primary">
-                Avantages de chaque niveau
-              </Text>
-            </Tappable>
-          </Card>
+          {/* Find an Owner by username (founder's request, 04/12/2026). */}
+          <OwnerSearch />
           <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={levelProgress(mySitter.pawPoints).level.id} />
           {/* On a tablet or computer, the statistics are in the side menu. */}
           {bp === 'phone' ? (
@@ -263,6 +273,7 @@ function ClubToolRow({ icon, label, onPress, testID }: { icon: IconName; label: 
 }
 
 const styles = StyleSheet.create({
+  cardDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.xs },
   proTools: { paddingVertical: spacing.xs, gap: 0 },
   proToolRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 44 },
   proToolsDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },

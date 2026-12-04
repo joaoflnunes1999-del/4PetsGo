@@ -1669,4 +1669,11 @@ export const NL: Dictionary = {
   "Oui": "Ja",
   "Non": "Nee",
   "Un compte existe déjà avec cette adresse e-mail. Connectez-vous avec Google ou avec votre mot de passe.": "Er bestaat al een account met dit e-mailadres. Log in met Google of met uw wachtwoord.",
+  "Aucun animal pour le moment.": "Nog geen dieren.",
+  "Aucun propriétaire avec ce nom d’utilisateur.": "Geen eigenaar met deze gebruikersnaam.",
+  "Ce propriétaire n’existe plus ou son compte a été supprimé.": "Deze eigenaar bestaat niet meer of heeft zijn account verwijderd.",
+  "Compte supprimé · mission annulée": "Account verwijderd · opdracht geannuleerd",
+  "Mission annulée par le propriétaire": "Opdracht geannuleerd door de eigenaar",
+  "Ses animaux": "Zijn dieren",
+  "Chercher un propriétaire @…": "Zoek een eigenaar @…",
 };
