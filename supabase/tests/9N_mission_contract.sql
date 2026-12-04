@@ -58,13 +58,8 @@ begin
   exception when raise_exception then assert sqlerrm = 'CONTRACT_CLOSED'; end;
   reset role;
 
-  -- A pet's identification number: letters, digits, spaces, dots and hyphens only.
-  update public.pets set identification_number = '250 26 9600 123 456' where id = '00000000-0000-0000-0000-00000000f001';
-  begin
-    update public.pets set identification_number = '<script>' where id = '00000000-0000-0000-0000-00000000f001';
-    assert false, 'bad id number';
-  exception when check_violation then null;
-  end;
+  -- The animal's identification number is private (pet_care.microchip), never a public column of pets.
+  assert not exists (select 1 from information_schema.columns where table_name = 'pets' and column_name = 'identification_number');
   update private.app_settings set value = 'false' where key = 'contract_required';
-  raise notice 'contract: owner then sitter, frozen, parties only, hand-over needs both, pet id number checked';
+  raise notice 'contract: owner then sitter, frozen, parties only, hand-over needs both, pet id number private';
 end $$;
