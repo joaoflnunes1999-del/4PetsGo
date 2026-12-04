@@ -1,17 +1,16 @@
 import type { Country } from '@/domain/types';
 
-/** Regions served from each country (Liechtenstein uses the Swiss franc; Monaco uses the euro). */
-const CH_REGIONS = new Set(['CH', 'LI']);
+import { servedCountry } from './countries';
 
 /**
- * Country the app starts from, read from the device's region setting (no location permission needed).
- * 4PetsGo serves France and Switzerland only: any other region falls back to France (EUR).
+ * Country the app starts from, read from the device's region setting (no location permission needed): a served
+ * country (Liechtenstein → Switzerland, Monaco → France), anywhere else France.
  */
 export function countryFromRegion(region?: string | null): Country {
-  return region && CH_REGIONS.has(region.toUpperCase()) ? 'CH' : 'FR';
+  return servedCountry(region) ?? 'FR';
 }
 
-/** Countries ordered so the device's country comes first. */
+/** The device's country first, then France and Switzerland. */
 export function countriesFor(region?: string | null): Country[] {
-  return countryFromRegion(region) === 'CH' ? ['CH', 'FR'] : ['FR', 'CH'];
+  return [...new Set<Country>([countryFromRegion(region), 'FR', 'CH'])];
 }

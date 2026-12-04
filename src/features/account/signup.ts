@@ -50,7 +50,7 @@ export function birthDateError(text: string, now = new Date()): string | undefin
 
 export type DialCode = { iso: string; dial: string; country: string; lengths: readonly number[] };
 
-/** Countries served first (France, Switzerland, Liechtenstein), then neighbours and Portugal. */
+/** Countries served first (France, Switzerland, Liechtenstein), then the other served European countries and Monaco. */
 export const DIAL_CODES: readonly DialCode[] = [
   { iso: 'FR', dial: '+33', country: 'France', lengths: [9] },
   { iso: 'CH', dial: '+41', country: 'Suisse', lengths: [9] },
@@ -63,6 +63,28 @@ export const DIAL_CODES: readonly DialCode[] = [
   { iso: 'ES', dial: '+34', country: 'Espagne', lengths: [9] },
   { iso: 'PT', dial: '+351', country: 'Portugal', lengths: [9] },
   { iso: 'GB', dial: '+44', country: 'Royaume-Uni', lengths: [10] },
+  { iso: 'NL', dial: '+31', country: 'Pays-Bas', lengths: [9] },
+  { iso: 'AT', dial: '+43', country: 'Autriche', lengths: [8, 9, 10, 11, 12, 13] },
+  { iso: 'IE', dial: '+353', country: 'Irlande', lengths: [7, 8, 9] },
+  { iso: 'DK', dial: '+45', country: 'Danemark', lengths: [8] },
+  { iso: 'SE', dial: '+46', country: 'Suède', lengths: [7, 8, 9] },
+  { iso: 'NO', dial: '+47', country: 'Norvège', lengths: [8] },
+  { iso: 'FI', dial: '+358', country: 'Finlande', lengths: [6, 7, 8, 9, 10] },
+  { iso: 'IS', dial: '+354', country: 'Islande', lengths: [7] },
+  { iso: 'PL', dial: '+48', country: 'Pologne', lengths: [9] },
+  { iso: 'CZ', dial: '+420', country: 'Tchéquie', lengths: [9] },
+  { iso: 'SK', dial: '+421', country: 'Slovaquie', lengths: [9] },
+  { iso: 'HU', dial: '+36', country: 'Hongrie', lengths: [8, 9] },
+  { iso: 'RO', dial: '+40', country: 'Roumanie', lengths: [9] },
+  { iso: 'BG', dial: '+359', country: 'Bulgarie', lengths: [8, 9] },
+  { iso: 'GR', dial: '+30', country: 'Grèce', lengths: [10] },
+  { iso: 'HR', dial: '+385', country: 'Croatie', lengths: [8, 9] },
+  { iso: 'SI', dial: '+386', country: 'Slovénie', lengths: [8] },
+  { iso: 'EE', dial: '+372', country: 'Estonie', lengths: [7, 8] },
+  { iso: 'LV', dial: '+371', country: 'Lettonie', lengths: [8] },
+  { iso: 'LT', dial: '+370', country: 'Lituanie', lengths: [8] },
+  { iso: 'CY', dial: '+357', country: 'Chypre', lengths: [8] },
+  { iso: 'MT', dial: '+356', country: 'Malte', lengths: [8] },
 ];
 
 export const dialFor = (iso: string): DialCode => DIAL_CODES.find((c) => c.iso === iso) ?? DIAL_CODES[0];

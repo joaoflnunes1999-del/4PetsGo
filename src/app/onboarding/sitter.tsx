@@ -70,7 +70,7 @@ export default function SitterOnboarding() {
   const [typedEmail, setEmail] = useState('');
   const email = social ? social.email : typedEmail;
   const [birth, setBirth] = useState('');
-  const [dialIso, setDialIso] = useState(() => (deviceCountry() === 'CH' ? 'CH' : 'FR'));
+  const [dialIso, setDialIso] = useState<string>(() => deviceCountry());
   const [dialOpen, setDialOpen] = useState(false);
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');

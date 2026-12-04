@@ -1,7 +1,39 @@
 import type { ExtraKey, ExtraPrices, RequestExtra } from '@/features/extras/extras';
 /** Core domain model. Mirrors the future Supabase schema (phase 2). */
 
-export type Country = 'FR' | 'CH';
+/** Served countries (registry with currencies and minimum prices: `features/locale/countries.ts`). */
+export type Country =
+  | 'FR'
+  | 'CH'
+  | 'LU'
+  | 'IE'
+  | 'DE'
+  | 'NL'
+  | 'BE'
+  | 'ES'
+  | 'SI'
+  | 'LT'
+  | 'PL'
+  | 'CY'
+  | 'PT'
+  | 'HR'
+  | 'GR'
+  | 'MT'
+  | 'CZ'
+  | 'SK'
+  | 'EE'
+  | 'HU'
+  | 'RO'
+  | 'LV'
+  | 'BG'
+  | 'IS'
+  | 'DK'
+  | 'GB'
+  | 'NO'
+  | 'SE'
+  | 'AT'
+  | 'FI'
+  | 'IT';
 export type Currency = 'EUR' | 'CHF';
 export type Species = 'dog' | 'cat';
 export type Sex = 'male' | 'female';

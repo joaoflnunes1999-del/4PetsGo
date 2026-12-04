@@ -3,7 +3,7 @@
  * The IO lives in src/lib/remote.ts and the reconciliation in src/store/accountSync.ts.
  */
 import { EXTRA_KEYS, isExtraKey } from '@/features/extras/extras';
-import type { HomeDetails, OwnerProfile, PersonalDetails, PetPhoto, PetProfile, Role, SitterProfile, SitterService } from '@/domain/types';
+import type { Country, HomeDetails, OwnerProfile, PersonalDetails, PetPhoto, PetProfile, Role, SitterProfile, SitterService } from '@/domain/types';
 import { getCity } from '@/features/sitters/cities';
 
 export type ProfileRow = {
@@ -11,7 +11,7 @@ export type ProfileRow = {
   role: Role;
   first_name: string;
   city_id: string;
-  country: 'FR' | 'CH';
+  country: Country;
   handle?: string | null;
   avatar_path?: string | null;
   owner_club?: boolean;

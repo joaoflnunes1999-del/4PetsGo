@@ -12,6 +12,11 @@ describe('countryAt (offline border)', () => {
     ['Bâle', 47.559, 7.588, 'CH'],
     ['Lugano', 46.004, 8.951, 'CH'],
     ['Vaduz (Liechtenstein, francs)', 47.141, 9.521, 'CH'],
+    // Europe (04/12/2026): elsewhere, the country of the nearest served city outside Switzerland.
+    ['Freiburg im Breisgau (by Basel)', 47.999, 7.842, 'DE'],
+    ['Como (next to Lugano)', 45.808, 9.085, 'IT'],
+    ['Sintra', 38.8, -9.38, 'PT'],
+    ['Alcalá de Henares', 40.48, -3.36, 'ES'],
   ])('%s', (_name, lat, lng, country) => expect(countryAt({ lat, lng })).toBe(country));
 });
 
@@ -19,7 +24,9 @@ describe('reverse geocoding', () => {
   it('maps ISO codes', () => {
     expect(countryFromIso('FR')).toBe('FR');
     expect(countryFromIso('li')).toBe('CH');
-    expect(countryFromIso('de')).toBeUndefined();
+    expect(countryFromIso('de')).toBe('DE');
+    expect(countryFromIso('mc')).toBe('FR');
+    expect(countryFromIso('jp')).toBeUndefined();
   });
   it('reads Nominatim', () => {
     const a = addressFromNominatim({ address: { house_number: '12', road: 'Rue Villa Mary', village: 'Viry', postcode: '74580', country_code: 'fr' } });

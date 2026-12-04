@@ -9,6 +9,7 @@ import { formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { LANGUAGES, useLanguage } from '@/i18n';
 import { closeRemoteAccount, signOutRemote } from '@/lib/remote';
+import { deviceCountry } from '@/lib/deviceRegion';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 
@@ -93,7 +94,13 @@ export default function SettingsScreen() {
           {role === 'owner' ? (
             <>
               <View style={styles.chips}>
-                <Chip label="EUR" selected={country === 'FR'} onPress={() => useAppStore.getState().setOwnerCountry('FR')} testID="settings-country-FR" />
+                {/* Euro: every served country but Switzerland; switching from CHF goes to the device's euro country, else France. */}
+                <Chip
+                  label="EUR"
+                  selected={country !== 'CH'}
+                  onPress={() => country === 'CH' && useAppStore.getState().setOwnerCountry(deviceCountry() === 'CH' ? 'FR' : deviceCountry())}
+                  testID="settings-country-FR"
+                />
                 <Chip label="CHF" selected={country === 'CH'} onPress={() => useAppStore.getState().setOwnerCountry('CH')} testID="settings-country-CH" />
               </View>
               <Text variant="caption" color="textMuted">

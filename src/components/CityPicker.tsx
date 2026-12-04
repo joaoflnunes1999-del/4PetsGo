@@ -1,12 +1,11 @@
 import { StyleSheet, View } from 'react-native';
 
 import { Chip, Icon, Text } from '@/components/ui';
-import type { Country } from '@/domain/types';
+import { countryName } from '@/features/locale/countries';
 import { CITIES } from '@/features/sitters/cities';
 import { deviceCountries } from '@/lib/deviceRegion';
 import { spacing } from '@/theme';
 
-const LABEL: Record<Country, string> = { FR: 'France', CH: 'Suisse' };
 
 export function CityPicker({ value, onChange }: { value?: string; onChange: (id: string) => void }) {
   return (
@@ -17,7 +16,7 @@ export function CityPicker({ value, onChange }: { value?: string; onChange: (id:
           <View style={styles.country}>
             <Icon name="map-pin" size={14} color="textMuted" />
             <Text variant="label" color="textMuted">
-              {LABEL[country]}
+              {countryName(country)}
             </Text>
           </View>
           <View style={styles.chips}>

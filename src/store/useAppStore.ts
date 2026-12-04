@@ -6,6 +6,7 @@ import type { LikeActivity } from '@/features/likes/likes';
 import type { ClubWatch } from '@/features/club/club';
 
 import type {
+  Country,
   DayLoad,
   BookingRequest,
   OfferParty,
@@ -127,7 +128,7 @@ type Actions = {
   markIntroSeen: () => void;
   setAuthPending: (pending: { email: string; next: string } | undefined) => void;
   /** Settings: country (and so currency and minimum prices). A position in the other country is cleared. */
-  setOwnerCountry: (country: 'FR' | 'CH') => void;
+  setOwnerCountry: (country: Country) => void;
   /** Profile pencil: first name and profile photo. */
   updateOwner: (patch: { firstName?: string; photoUri?: string }) => Promise<void>;
   /** Pet Sitter's pencil: photo, first name and presentation (the username never changes). */

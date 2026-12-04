@@ -6,6 +6,8 @@ import { StyleSheet, View } from 'react-native';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
+import { countryName } from '@/features/locale/countries';
+import { currentLanguage, tr } from '@/i18n';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
 import { ActionSheet, Button, EmptyState, Input, Screen, Tappable, Text } from '@/components/ui';
 import { SITTER_BIO_MAX, useAppStore } from '@/store/useAppStore';
@@ -120,7 +122,9 @@ export default function EditProfile() {
             <Text variant="caption" color="danger" testID="sitter-edit-country">
               {homeCountry === 'CH'
                 ? 'Cette adresse n’est pas en Suisse ou au Liechtenstein : vos tarifs et vos paiements sont en CHF. Choisissez une adresse dans votre pays.'
-                : 'Cette adresse n’est pas en France : vos tarifs et vos paiements sont en €. Choisissez une adresse dans votre pays.'}
+                : homeCountry === 'FR'
+                  ? 'Cette adresse n’est pas en France : vos tarifs et vos paiements sont en €. Choisissez une adresse dans votre pays.'
+                  : `Cette adresse n’est pas dans votre pays (${tr(countryName(homeCountry!), currentLanguage())}) : vos tarifs y sont fixés. Choisissez une adresse dans votre pays.`}
             </Text>
           ) : null}
         </View>

@@ -6,6 +6,10 @@
  */
 import type { Country, GeoPoint } from '@/domain/types';
 
+import { servedCountry } from '@/features/locale/countries';
+import { CITIES } from '@/features/sitters/cities';
+import { distanceKm } from '@/features/sitters/geo';
+
 import { LIECHTENSTEIN, SWITZERLAND } from './swissBorder';
 
 function inRing(p: GeoPoint, ring: readonly (readonly [number, number])[]): boolean {
@@ -18,17 +22,28 @@ function inRing(p: GeoPoint, ring: readonly (readonly [number, number])[]): bool
   return inside;
 }
 
-/** From the border alone (offline fallback): Switzerland or Liechtenstein → CH (francs), anywhere else → FR. */
+/**
+ * From the position alone (offline fallback): inside the Swiss or Liechtenstein border → CH (francs); elsewhere the
+ * country of the nearest served city outside Switzerland (never a Swiss city across the border: Viry stays French).
+ */
 export function countryAt(p: GeoPoint): Country {
-  return inRing(p, SWITZERLAND) || inRing(p, LIECHTENSTEIN) ? 'CH' : 'FR';
+  if (inRing(p, SWITZERLAND) || inRing(p, LIECHTENSTEIN)) return 'CH';
+  let best: Country = 'FR';
+  let bestKm = Infinity;
+  for (const c of CITIES) {
+    if (c.country === 'CH') continue;
+    const km = distanceKm(p, c);
+    if (km < bestKm) {
+      bestKm = km;
+      best = c.country;
+    }
+  }
+  return best;
 }
 
-/** ISO country code of an address → the app's country (Liechtenstein pays in francs). */
+/** ISO country code of an address → the app's country (Liechtenstein pays in francs, Monaco in euros). */
 export function countryFromIso(code: string | null | undefined): Country | undefined {
-  const c = (code ?? '').toLowerCase();
-  if (c === 'fr' || c === 'mc') return 'FR';
-  if (c === 'ch' || c === 'li') return 'CH';
-  return undefined;
+  return servedCountry(code);
 }
 
 export type FoundAddress = { country?: Country; street?: string; postalCode?: string; city?: string };

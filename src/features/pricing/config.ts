@@ -1,19 +1,25 @@
 import type { Country, Currency, LevelId, SizeCategory } from '@/domain/types';
+import { COUNTRIES } from '@/features/locale/countries';
 
 /**
  * Pricing configuration (PRD §3.6). Will move to the `pricing_config` table in phase 2.
  * All amounts are integer cents.
  */
-export const CURRENCY_BY_COUNTRY: Record<Country, Currency> = { FR: 'EUR', CH: 'CHF' };
+const codes = Object.keys(COUNTRIES) as Country[];
+const perCountry = <T,>(f: (c: Country) => T) => Object.fromEntries(codes.map((c) => [c, f(c)])) as Record<Country, T>;
 
-/** Minimum daily price per pet, for boarding and home visits. CH = round10(round10(FR × 4000/1350) × 0.8) — values validated by the founder. */
-export const MIN_DAILY_PRICE: Record<Country, Record<SizeCategory, number>> = {
-  FR: { cat: 850, dogSmall: 900, dogMedium: 1100, dogLarge: 1300, dogXL: 1700 },
-  CH: { cat: 2020, dogSmall: 2140, dogMedium: 2610, dogLarge: 3080, dogXL: 4030 },
-};
+/** Euro everywhere, except Switzerland and Liechtenstein (CHF). */
+export const CURRENCY_BY_COUNTRY: Record<Country, Currency> = perCountry((c) => COUNTRIES[c].currency);
 
-/** Dog walking travel fee, per km, applied to the owner ↔ sitter round trip. */
-export const KM_RATE: Record<Country, number> = { FR: 37, CH: 45 };
+/**
+ * Minimum daily price per pet, for boarding and home visits (`features/locale/countries.ts`: France's prices scaled
+ * by each country's minimum wage; CH = round10(round10(FR × 4000/1350) × 0.8), validated by the founder).
+ */
+export const MIN_DAILY_PRICE: Record<Country, Record<SizeCategory, number>> = perCountry((c) => COUNTRIES[c].minDaily);
+
+/** Dog walking travel fee, per km, applied to the owner ↔ sitter round trip: the same in every country (founder's
+ *  decision of 04/12/2026), 0,37 € or CHF 0.45. */
+export const KM_RATE: Record<Country, number> = perCountry((c) => (COUNTRIES[c].currency === 'CHF' ? 45 : 37));
 
 /** Fixed platform fee paid by the owner on top of the service price. */
 export const OWNER_FEE_RATE = 0.05;
@@ -34,7 +40,8 @@ export const SITTER_COMMISSION_RATE: Record<LevelId, number> = {
  * subscription covers that difference.
  */
 export const OWNER_CLUB_FEE_RATE = 0.01;
-export const OWNER_CLUB_YEARLY_PRICE: Record<Country, number> = { FR: 4990, CH: 4990 };
+/** The same price everywhere (founder's decision of 04/12/2026: subscriptions do not change with the country). */
+export const OWNER_CLUB_YEARLY_PRICE: Record<Country, number> = perCountry(() => 4990);
 
 export const NEGOTIATION = {
   /** Max offers each party can make in one thread (the owner's initial request counts as one). */
