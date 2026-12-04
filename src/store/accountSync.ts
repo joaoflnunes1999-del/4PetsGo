@@ -14,7 +14,7 @@ import { loadedDays } from '@/features/sitters/capacity';
 import { usesHandoverCodes } from '@/features/booking/missionFlow';
 import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchClubUntil, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
-import { adminStatus, touchActivity } from '@/lib/admin';
+import { ADMIN_ROUTE, adminStatus, touchActivity } from '@/lib/admin';
 import { isSupabaseConfigured, savePendingSignup, supabase } from '@/lib/supabase';
 import { pendingFromMetadata, type PendingSignup } from '@/features/account/pendingSignup';
 
@@ -325,8 +325,8 @@ function goLive(uid: string) {
  * Where a signed-in account without an Owner or Pet Sitter profile goes: the admin account to its dashboard
  * (founder's request of 04/12/2026), anyone else to « Owner or Pet Sitter? ».
  */
-export async function landingWithoutProfile(): Promise<'/admin' | '/onboarding/role'> {
-  return (await adminStatus()).admin ? '/admin' : '/onboarding/role';
+export async function landingWithoutProfile(): Promise<string> {
+  return (await adminStatus()).admin ? ADMIN_ROUTE : '/onboarding/role';
 }
 
 /**

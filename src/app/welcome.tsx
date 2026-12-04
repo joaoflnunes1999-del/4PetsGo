@@ -30,6 +30,7 @@ import { LanguagePill } from '@/components/onboarding/LanguagePill';
 import { AnimatedIcon, Button, Icon, Input, Tappable, Text } from '@/components/ui';
 import { isSupabaseConfigured, useAuthProviders, useSignedInProfile } from '@/lib/supabase';
 import { isAdminSession, landingWithoutProfile, syncAccount } from '@/store/accountSync';
+import { ADMIN_ROUTE } from '@/lib/admin';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, fontFamily, gradients, layout, radius, spacing } from '@/theme';
 import { Captcha } from '@/components/auth/Captcha';
@@ -109,7 +110,7 @@ export default function Welcome() {
     let alive = true;
     isAdminSession().then(async (admin) => {
       if (admin) {
-        if (alive) router.replace('/admin' as Href);
+        if (alive) router.replace(ADMIN_ROUTE as Href);
         return;
       }
       await syncAccount();

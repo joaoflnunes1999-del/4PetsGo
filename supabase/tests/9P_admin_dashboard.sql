@@ -59,5 +59,28 @@ begin
   assert (public.my_admin_status() ->> 'admin')::boolean, 'confirmed admin address';
   assert (public.admin_dashboard(7, null) -> 'users') is not null;
   reset role;
+  -- Series, insights and the accounting lines: admin + second factor only.
+  perform pg_temp.act(v_owner, 'aal2'); set local role authenticated;
+  begin perform public.admin_timeseries(12, null); assert false, 'member series';
+  exception when raise_exception then assert sqlerrm = 'ADMIN_REQUIRED'; end;
+  begin perform public.admin_missions_export(current_date - 30, current_date, null); assert false, 'member export';
+  exception when raise_exception then assert sqlerrm = 'ADMIN_REQUIRED'; end;
+  reset role;
+  perform pg_temp.act(v_admin, 'aal1'); set local role authenticated;
+  begin perform public.admin_insights(30, null); assert false, 'aal1 insights';
+  exception when raise_exception then assert sqlerrm = 'MFA_REQUIRED'; end;
+  reset role;
+  perform pg_temp.act(v_admin, 'aal2'); set local role authenticated;
+  v_out := public.admin_timeseries(12, null);
+  assert jsonb_array_length(v_out -> 'months') = 12 and jsonb_array_length(v_out -> 'days') = 30, 'series length';
+  assert (v_out -> 'months' -> 11 -> 'money') ? 'EUR';
+  v_out := public.admin_insights(null, null);
+  assert v_out ? 'averages' and v_out ? 'conversion' and v_out ? 'countries' and v_out ? 'payments_health', v_out::text;
+  v_out := public.admin_missions_export(current_date - 1000, current_date + 1, null);
+  assert jsonb_typeof(v_out) = 'array';
+  assert v_out::text !~* '(first_name|handle|@[a-z]+\.)', 'no personal data in the lines';
+  begin perform public.admin_missions_export(current_date, current_date - 1, null); assert false, 'period';
+  exception when raise_exception then assert sqlerrm = 'INVALID_PERIOD'; end;
+  reset role;
   raise notice 'admin dashboard: admin + second factor only, totals and funnels, no personal data';
 end $$;

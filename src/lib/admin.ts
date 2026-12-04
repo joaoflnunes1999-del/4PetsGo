@@ -2,7 +2,7 @@
  * Admin dashboard (founder's request of 04/12/2026): admin status, second factor (TOTP) and the numbers. The
  * server decides everything (private.admins, session aal2); the app only asks and draws.
  */
-import type { AdminDashboard } from '@/features/admin/admin';
+import type { AdminDashboard, AdminInsights, AdminSeries, MissionLine } from '@/features/admin/admin';
 import { serverErrorMessage } from '@/features/sync/requestRows';
 
 import { supabase } from './supabase';
@@ -27,6 +27,23 @@ export async function fetchAdminDashboard(days: number | null, country: string |
   if (error) return { ok: false, error: serverErrorMessage(error) };
   return { ok: true, value: data as AdminDashboard };
 }
+
+async function adminRpc<T>(name: string, args: Record<string, unknown>): Promise<{ ok: true; value: T } | { ok: false; error: string }> {
+  if (!supabase) return { ok: false, error: 'Service indisponible.' };
+  const { data, error } = await supabase.rpc(name, args);
+  if (error) return { ok: false, error: serverErrorMessage(error) };
+  return { ok: true, value: data as T };
+}
+export const fetchAdminSeries = (months: number, country: string | null) => adminRpc<AdminSeries>('admin_timeseries', { p_months: months, p_country: country });
+export const fetchAdminInsights = (days: number | null, country: string | null) => adminRpc<AdminInsights>('admin_insights', { p_days: days, p_country: country });
+export const fetchMissionLines = (from: string, to: string, country: string | null) =>
+  adminRpc<MissionLine[]>('admin_missions_export', { p_from: from, p_to: to, p_country: country });
+
+/**
+ * The dashboard's address (founder's request of 04/12/2026: not « /admin », so that nobody stumbles on it). It only
+ * hides the page: the server alone decides who reads the numbers (admin + second factor).
+ */
+export const ADMIN_ROUTE = '/k7r2-v9q4-m3x8';
 
 /** The verified TOTP factor of this account, if any. */
 export async function verifiedTotp(): Promise<string | undefined> {

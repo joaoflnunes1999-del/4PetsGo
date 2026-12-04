@@ -5,18 +5,31 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Chip, EmptyState, Input, Screen, SkeletonLines, Text } from '@/components/ui';
 import {
+  accountingSheets,
+  chartBars,
+  compactAmount,
   funnelRows,
+  monthLabel,
+  mrrCents,
+  percent,
+  SERVICE_LABELS,
   lostShare,
   missionTotals,
   PERIODS,
   platformRevenue,
   type AdminDashboard,
+  type AdminInsights,
+  type AdminSeries,
+  type MonthPoint,
   type FunnelStep,
   type MissionCounts,
   type ServiceKey,
 } from '@/features/admin/admin';
 import { formatMoney } from '@/features/pricing/pricing';
-import { adminStatus, enrollTotp, fetchAdminDashboard, verifiedTotp, verifyTotp } from '@/lib/admin';
+import { buildXlsx } from '@/features/admin/xlsx';
+import { currentLanguage, tr } from '@/i18n';
+import { adminStatus, enrollTotp, fetchAdminDashboard, fetchAdminInsights, fetchAdminSeries, fetchMissionLines, verifiedTotp, verifyTotp } from '@/lib/admin';
+import { saveXlsx } from '@/lib/saveFile';
 import { signOutRemote } from '@/lib/remote';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
@@ -152,28 +165,51 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   const [days, setDays] = useState<number | null>(30);
   const [country, setCountry] = useState<string | null>(null);
   const [data, setData] = useState<AdminDashboard>();
+  const [series, setSeries] = useState<AdminSeries>();
+  const [insights, setInsights] = useState<AdminInsights>();
   const [error, setError] = useState<string>();
+  const [exporting, setExporting] = useState(false);
+  const [exportNote, setExportNote] = useState<string>();
 
-  const load = useCallback(async () => {
-    const res = await fetchAdminDashboard(days, country);
-    if (res.ok) {
-      setData(res.value);
-      setError(undefined);
-    } else setError(res.error);
-  }, [days, country]);
+  const fetchAll = useCallback(
+    () => Promise.all([fetchAdminDashboard(days, country), fetchAdminSeries(12, country), fetchAdminInsights(days, country)]),
+    [days, country],
+  );
+  const apply = useCallback((res: Awaited<ReturnType<typeof fetchAll>>) => {
+    const [d, ser, ins] = res;
+    if (d.ok) setData(d.value);
+    if (ser.ok) setSeries(ser.value);
+    if (ins.ok) setInsights(ins.value);
+    const failed = [d, ser, ins].find((r) => !r.ok);
+    setError(failed && !failed.ok ? failed.error : undefined);
+  }, []);
+  const load = useCallback(async () => apply(await fetchAll()), [fetchAll, apply]);
   useEffect(() => {
     let alive = true;
-    fetchAdminDashboard(days, country).then((res) => {
-      if (!alive) return;
-      if (res.ok) {
-        setData(res.value);
-        setError(undefined);
-      } else setError(res.error);
-    });
+    fetchAll().then((res) => alive && apply(res));
     return () => {
       alive = false;
     };
-  }, [days, country]);
+  }, [fetchAll, apply]);
+
+  /** Accounting workbook: the last 12 months (summary, month by month, every mission, countries). */
+  const exportExcel = async () => {
+    if (!data || !series || !insights || exporting) return;
+    setExporting(true);
+    setExportNote(undefined);
+    const from = `${series.months[0]?.month ?? new Date().toISOString().slice(0, 7)}-01`;
+    const to = new Date().toISOString().slice(0, 10);
+    const lines = await fetchMissionLines(from, to, country);
+    if (!lines.ok) {
+      setExporting(false);
+      return setExportNote(lines.error);
+    }
+    const lang = currentLanguage();
+    const sheets = accountingSheets({ dashboard: data, insights, series, missions: lines.value, from, to }, (fr) => tr(fr, lang));
+    const ok = await saveXlsx(buildXlsx(sheets), `4petsgo-comptabilite-${to}${country ? `-${country}` : ''}.xlsx`);
+    setExporting(false);
+    setExportNote(ok ? undefined : tr('Le fichier n’a pas pu être créé. Réessayez.', lang));
+  };
 
   const cols = bp === 'phone' ? 2 : 4;
   return (
@@ -273,10 +309,172 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
               <Stat label="Pet Sitters payables (Stripe)" value={data.quality.sitters_payout_ready} />
             </Grid>
           </Section>
+          {series ? <Charts series={series} cols={cols} /> : null}
+          {insights ? <Insights insights={insights} cols={cols} /> : null}
+
+          <Section title="Comptabilité">
+            <Text variant="callout" color="textMuted">
+              Un classeur Excel des 12 derniers mois : résumé, chaque mois par devise (payé, frais, commissions, versé aux Pet Sitters,
+              remboursé), une ligne par mission et les pays. Sans nom ni adresse de membre.
+            </Text>
+            <Button label="Exporter vers Excel" icon="download" loading={exporting} disabled={!series || !insights} onPress={exportExcel} testID="admin-export" />
+            {exportNote ? (
+              <Text variant="caption" color="danger">
+                {exportNote}
+              </Text>
+            ) : null}
+          </Section>
           <Button label="Actualiser" variant="ghost" icon="refresh-cw" onPress={load} testID="admin-refresh" />
         </View>
       )}
     </Screen>
+  );
+}
+
+function Bars({ title, points, value, format, testID }: { title: string; points: MonthPoint[]; value: (p: MonthPoint) => number; format?: (n: number) => string; testID?: string }) {
+  const bars = chartBars(points, value);
+  const total = bars.reduce((a, b) => a + b.value, 0);
+  return (
+    <View style={styles.chart} testID={testID}>
+      <View style={styles.chartHead}>
+        <Text variant="bodyStrong" style={styles.flex}>
+          {title}
+        </Text>
+        <Text variant="caption" color="textMuted" raw>
+          {format ? format(total) : String(total)}
+        </Text>
+      </View>
+      <View style={styles.bars}>
+        {bars.map((b, i) => (
+          <View key={i} style={styles.barCol}>
+            <Text variant="caption" color="textMuted" raw style={styles.barValue} numberOfLines={1}>
+              {b.value ? (format ? format(b.value) : String(b.value)) : ''}
+            </Text>
+            <View style={styles.barTrack}>
+              <View style={[styles.barFill, { height: `${Math.max(b.ratio * 100, b.value ? 3 : 0)}%` }]} />
+            </View>
+            <Text variant="caption" color="textMuted" style={styles.barLabel}>
+              {b.label}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Charts({ series, cols }: { series: AdminSeries; cols: number }) {
+  const m = series.months;
+  const eur = (n: number) => compactAmount(n, 'EUR');
+  const chf = (n: number) => compactAmount(n, 'CHF');
+  const hasChf = m.some((p) => (p.money?.CHF?.paid ?? 0) > 0);
+  const first = m[0]?.month;
+  const last = m[m.length - 1]?.month;
+  return (
+    <Section title="Évolution sur 12 mois">
+      {first && last ? (
+        <Text variant="caption" color="textMuted">
+          {monthLabel(first)} → {monthLabel(last)}
+        </Text>
+      ) : null}
+      <View style={[styles.chartGrid, cols > 2 ? styles.chartGridWide : null]}>
+        <Bars title="Nouveaux membres" points={m} value={(p) => p.new_owners + p.new_sitters} testID="admin-chart-members" />
+        <Bars title="Demandes" points={m} value={(p) => p.requests} />
+        <Bars title="Missions payées" points={m} value={(p) => p.paid_missions} testID="admin-chart-missions" />
+        <Bars title="Revenus 4PetsGo (€)" points={m} value={(p) => (p.money?.EUR?.owner_fees ?? 0) + (p.money?.EUR?.commissions ?? 0)} format={eur} testID="admin-chart-revenue" />
+        <Bars title="Payé par les Owners (€)" points={m} value={(p) => p.money?.EUR?.paid ?? 0} format={eur} />
+        {hasChf ? <Bars title="Payé par les Owners (CHF)" points={m} value={(p) => p.money?.CHF?.paid ?? 0} format={chf} /> : null}
+      </View>
+    </Section>
+  );
+}
+
+function Insights({ insights: i, cols }: { insights: AdminInsights; cols: number }) {
+  const services: ServiceKey[] = ['boarding', 'homeVisits', 'dogWalking'];
+  return (
+    <>
+      <Section title="Conversion et fidélité">
+        <Grid cols={cols}>
+          <Stat label="Demandes avec une réponse" value={`${percent(i.conversion.answered, i.conversion.requests)} %`} />
+          <Stat label="Demandes devenues missions payées" value={`${percent(i.conversion.paid, i.conversion.requests)} %`} testID="admin-conversion" />
+          <Stat label="Temps de réponse médian" value={i.conversion.median_answer_minutes == null ? '–' : `${i.conversion.median_answer_minutes} min`} />
+          <Stat label="Owners qui reviennent" value={`${percent(i.loyalty.returning_owners, i.loyalty.owners_with_mission)} %`} sub={`${i.loyalty.returning_owners} / ${i.loyalty.owners_with_mission}`} />
+          <Stat label="Pet Sitters avec une mission" value={i.loyalty.sitters_with_mission} />
+          <Stat label="Missions Owner Club" value={i.loyalty.club_missions} />
+          <Stat label="Missions payées puis annulées" value={`${percent(i.cancellations.cancelled, i.cancellations.paid)} %`} sub={`${i.cancellations.by_owner} · ${i.cancellations.by_sitter}`} />
+          <Stat label="Abonnements, revenu mensuel estimé" value={formatMoney(mrrCents(i.subscriptions_mrr_cents), 'EUR')} testID="admin-mrr" />
+        </Grid>
+        <Text variant="caption" color="textMuted">
+          Annulées : par l’Owner · par le Pet Sitter. Revenu des abonnements estimé d’après les prix ; Stripe a les montants exacts.
+        </Text>
+      </Section>
+      <Section title="Moyennes par service">
+        <View style={styles.trow}>
+          <Text variant="label" color="textMuted" style={styles.tlabel}>
+            {' '}
+          </Text>
+          {['Missions', 'Prix moyen', 'Jours', 'Revenu 4PetsGo'].map((h) => (
+            <Text key={h} variant="label" color="textMuted" style={styles.tcell}>
+              {h}
+            </Text>
+          ))}
+        </View>
+        {services.map((k) => {
+          const a = i.averages[k];
+          return (
+            <View key={k} style={styles.trow}>
+              <Text variant="callout" style={styles.tlabel}>
+                {SERVICE_LABELS[k]}
+              </Text>
+              <Text variant="callout" raw style={styles.tcell}>
+                {String(a?.missions ?? 0)}
+              </Text>
+              <Text variant="callout" raw style={styles.tcell}>
+                {a?.avg_price == null ? '–' : formatMoney(a.avg_price, 'EUR')}
+              </Text>
+              <Text variant="callout" raw style={styles.tcell}>
+                {a?.avg_days == null ? '–' : String(a.avg_days)}
+              </Text>
+              <Text variant="callout" raw style={styles.tcell}>
+                {a?.avg_platform == null ? '–' : formatMoney(a.avg_platform, 'EUR')}
+              </Text>
+            </View>
+          );
+        })}
+      </Section>
+      <Section title="Par pays">
+        {i.countries.length ? (
+          i.countries.map((c) => (
+            <View key={c.country} style={styles.trow}>
+              <Text variant="bodyStrong" raw style={styles.tlabel}>
+                {c.country}
+              </Text>
+              <Text variant="callout" style={styles.tcell}>
+                {c.owners} Owners
+              </Text>
+              <Text variant="callout" style={styles.tcell}>
+                {c.sitters} Pet Sitters
+              </Text>
+              <Text variant="callout" style={styles.tcell}>
+                {c.paid_missions} missions
+              </Text>
+            </View>
+          ))
+        ) : (
+          <Text variant="caption" color="textMuted">
+            Aucun membre pour le moment.
+          </Text>
+        )}
+      </Section>
+      <Section title="Santé des paiements">
+        <Grid cols={cols}>
+          <Stat label="Virements en attente" value={i.payments_health.jobs_pending} />
+          <Stat label="Virements en échec" value={i.payments_health.jobs_failed} testID="admin-jobs-failed" />
+          <Stat label="Paiements commencés, non terminés" value={i.payments_health.checkout_open} />
+          <Stat label="Pet Sitters sans compte de versement" value={i.payments_health.sitters_without_payout} />
+        </Grid>
+      </Section>
+    </>
   );
 }
 
@@ -413,6 +611,16 @@ const styles = StyleSheet.create({
   fhead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   fpct: { width: 56, textAlign: 'right' },
   flex: { flex: 1 },
+  chart: { gap: spacing.xs, flexGrow: 1, flexBasis: '45%' },
+  chartGrid: { gap: spacing.lg },
+  chartGridWide: { flexDirection: 'row', flexWrap: 'wrap' },
+  chartHead: { flexDirection: 'row', alignItems: 'center' },
+  bars: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.xxs, height: 150 },
+  barCol: { flex: 1, alignItems: 'center', gap: 2 },
+  barValue: { fontSize: 9 },
+  barTrack: { width: '72%', height: 104, justifyContent: 'flex-end', borderRadius: radius.sm, overflow: 'hidden', backgroundColor: colors.groupedBackground },
+  barFill: { width: '100%', backgroundColor: colors.primary, borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm },
+  barLabel: { fontSize: 10 },
   bar: { height: 8, borderRadius: radius.pill, backgroundColor: colors.border, overflow: 'hidden' },
   fill: { height: 8, borderRadius: radius.pill, backgroundColor: colors.primary },
   fillDrop: { backgroundColor: colors.danger },

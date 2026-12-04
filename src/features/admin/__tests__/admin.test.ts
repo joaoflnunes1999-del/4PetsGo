@@ -1,4 +1,4 @@
-import { funnelRows, lostShare, missionTotals, platformRevenue } from '../admin';
+import { compactAmount, funnelRows, lostShare, missionTotals, platformRevenue } from '../admin';
 
 describe('admin dashboard', () => {
   it('turns the funnel into shares and marks where most people stop', () => {
@@ -24,6 +24,10 @@ describe('admin dashboard', () => {
     const one = { requests: 3, accepted: 2, awaiting_payment: 1, validated: 1, in_progress: 0, completed: 1, cancelled_owner: 0, cancelled_sitter: 0 };
     expect(missionTotals({ boarding: one, homeVisits: one, dogWalking: { ...one, completed: 5 } }).completed).toBe(7);
     expect(platformRevenue({ paid: 10000, refunded: 0, owner_fees: 500, commissions: 300, to_sitters: 9000, held: 0 })).toBe(800);
+  });
+
+  it('shortens amounts for the bars', () => {
+    expect([compactAmount(18000, 'EUR'), compactAmount(108000, 'EUR'), compactAmount(9000, 'CHF'), compactAmount(240000, 'CHF')]).toEqual(['180 €', '1,1 k€', 'CHF 90', 'CHF 2.4k']);
   });
 
   it('counts the share of requests lost (open ones aside)', () => {

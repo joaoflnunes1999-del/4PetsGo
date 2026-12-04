@@ -12,6 +12,7 @@ import {
   signInWithGoogle,
 } from '@/lib/supabase';
 import { isAdminSession, landingWithoutProfile, syncAccount } from '@/store/accountSync';
+import { ADMIN_ROUTE } from '@/lib/admin';
 import { useAppStore } from '@/store/useAppStore';
 
 /** choices → email (e-mail + password) → forgot → forgotSent. */
@@ -35,7 +36,7 @@ export function useSignIn(initialStep: SignInStep = 'choices') {
     // A member who just confirmed their address carries on where the sign-up left off; an account that already
     // exists on the server (another device) is loaded first.
     const pending = useAppStore.getState().authPending;
-    if (await isAdminSession()) return router.replace('/admin' as Href);
+    if (await isAdminSession()) return router.replace(ADMIN_ROUTE as Href);
     await syncAccount();
     useAppStore.getState().setAuthPending(undefined);
     // A Google or Apple account without a 4PetsGo profile yet goes straight to "Owner or Pet Sitter?".
