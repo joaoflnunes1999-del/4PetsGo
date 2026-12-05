@@ -1718,4 +1718,7 @@ export const DE: Dictionary = {
   "Tire en laisse": "Zieht an der Leine",
   "Un mot (facultatif)": "Ein paar Worte (optional)",
   "Pour l’instant, 4PetsGo est disponible partout en France et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).": "Derzeit ist 4PetsGo in ganz Frankreich verfügbar und in der Schweiz in der Region Genf (im Umkreis von 50 km um Viry).",
+  "Ce compte a été supprimé depuis un autre appareil ou navigateur. Il a aussi été retiré de celui-ci.": "Dieses Konto wurde auf einem anderen Gerät oder Browser gelöscht. Es wurde auch von diesem entfernt.",
+  "Vous avez été déconnecté : votre compte a été supprimé ou sa session a pris fin sur un autre appareil. Connectez-vous de nouveau.": "Sie wurden abgemeldet: Ihr Konto wurde gelöscht oder die Sitzung wurde auf einem anderen Gerät beendet. Bitte melden Sie sich erneut an.",
+  "Ce compte a été supprimé.": "Dieses Konto wurde gelöscht.",
 };

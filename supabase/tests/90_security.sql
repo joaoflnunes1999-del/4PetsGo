@@ -76,6 +76,8 @@ do $$
 declare v_ok boolean; i int;
 begin
   delete from private.rate_counters;
+  -- A living sign-in (9T: a deleted account's session is refused before anything else).
+  insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000a2', 'a2@test.local') on conflict do nothing;
   update private.rate_limit_rules set max_hits = 3 where bucket = 'api_write_user';
   update private.rate_limit_rules set max_hits = 2 where bucket = 'api_write_anon_ip';
   perform set_config('request.headers', '{"x-forwarded-for": "203.0.113.7, 10.0.0.1"}', true);

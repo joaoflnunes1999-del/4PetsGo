@@ -12,7 +12,9 @@ begin
   -- 90_security lowers the write limits to test them: the normal values here.
   update private.rate_limit_rules set max_hits = 120 where bucket = 'api_write_user';
   update private.rate_limit_rules set max_hits = 300 where bucket = 'api_write_ip';
-  perform set_config('request.jwt.claims', json_build_object('sub', gen_random_uuid(), 'role', 'authenticated')::text, true);
+  -- A living account (9T: a deleted one is refused before the version is even looked at).
+  insert into auth.users (id, email) values ('00000000-0000-0000-0000-00000000d9d1', 'version@test.local') on conflict do nothing;
+  perform set_config('request.jwt.claims', json_build_object('sub', '00000000-0000-0000-0000-00000000d9d1', 'role', 'authenticated')::text, true);
   perform set_config('request.method', 'POST', true);
   -- No minimum set (local tests, demo): nothing is refused.
   assert pg_temp.try('supabase-js/2.49.4') = 'ok', 'no minimum: old clients pass';

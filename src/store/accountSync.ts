@@ -15,7 +15,10 @@ import { usesHandoverCodes } from '@/features/booking/missionFlow';
 import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchClubUntil, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { ADMIN_ROUTE, adminStatus, touchActivity } from '@/lib/admin';
-import { isSupabaseConfigured, savePendingSignup, supabase } from '@/lib/supabase';
+import { isSupabaseConfigured, onAccountGone, savePendingSignup, signingOutHere, supabase } from '@/lib/supabase';
+import { endedElsewhere, type SessionEnd } from '@/features/account/accountGone';
+import { router } from 'expo-router';
+import { dropDrafts } from './drafts';
 import { pendingFromMetadata, type PendingSignup } from '@/features/account/pendingSignup';
 
 import { useSyncStatus } from './syncStatus';
@@ -423,12 +426,41 @@ function followOtherTabs() {
   });
 }
 
+/**
+ * The account was deleted in another browser or device, or its session ended there (founder's request of
+ * 05/12/2026: one e-mail, one account, everywhere): this device forgets it at once, ends its own session and goes
+ * back to the sign-in screen, which says why. Nothing of it can be written back afterwards (the store holds no
+ * account, and the server refuses the old session anyway: ACCOUNT_DELETED).
+ */
+let ending = false;
+async function endSession(kind: SessionEnd): Promise<void> {
+  if (ending) return;
+  ending = true;
+  try {
+    if (timer) clearTimeout(timer);
+    useAppStore.getState().forgetAccount();
+    dropDrafts('');
+    await supabase?.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    router.replace(`/welcome?signin=1&ended=${kind}`);
+  } finally {
+    setTimeout(() => (ending = false), 3000);
+  }
+}
+
 export function startAccountSync(): void {
   followOtherTabs();
   if (started || !supabase) return;
   started = true;
-  supabase.auth.onAuthStateChange((event) => {
-    if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') setTimeout(() => void syncAccount(), 0);
+  // The account deleted on this device (Réglages) is not « deleted elsewhere ».
+  onAccountGone(() => {
+    if (!signingOutHere) void endSession('deleted');
+  });
+  supabase.auth.onAuthStateChange((event, session) => {
+    // While ending a deleted account here, its own local sign-out is not a second event to handle.
+    // A sign-in finishing on /auth/… (link, Google) is never interrupted: its own sync sorts out the device's data.
+    const onAuthPage = Platform.OS === 'web' && typeof window !== 'undefined' && window.location.pathname.startsWith('/auth/');
+    if (!ending && !onAuthPage && endedElsewhere(event, !!session, !!useAppStore.getState().sync?.uid, signingOutHere)) setTimeout(() => void endSession('ended'), 0);
+    else if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') setTimeout(() => void syncAccount(), 0);
   });
   useAppStore.subscribe((s, prev) => {
     if (!s.sync?.uid) return;

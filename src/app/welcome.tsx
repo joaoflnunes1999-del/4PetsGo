@@ -35,6 +35,7 @@ import { ADMIN_ROUTE } from '@/lib/admin';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, fontFamily, gradients, layout, radius, spacing } from '@/theme';
 import { Captcha } from '@/components/auth/Captcha';
+import { sessionEndNotice } from '@/features/account/accountGone';
 
 const ENTRANCE_MS = 1400;
 /** After the entrance, a loop: paw prints cross behind the logo, then the logo hops. */
@@ -66,7 +67,9 @@ export default function Welcome() {
   const logoHeight = logoWidth * BRAND_LOGO_RATIO;
   // Coming from the showcase pages, the logo starts at the centre of the screen (where they left it) and glides
   // to its place before the rest comes in (founder's request, 03/12/2026).
-  const params = useLocalSearchParams<{ from?: string; signin?: string; provider?: string }>();
+  const params = useLocalSearchParams<{ from?: string; signin?: string; provider?: string; ended?: string }>();
+  // The account was deleted, or its session ended, on another device: said once here (accountSync.endSession).
+  const endedNotice = sessionEndNotice(params.ended);
   const fromIntro = params.from === 'intro';
   const [topY, setTopY] = useState<number>();
   const [logoY, setLogoY] = useState<number>();
@@ -419,6 +422,11 @@ export default function Welcome() {
               )}
             </>
           )}
+          {endedNotice && !s.error ? (
+            <Text variant="caption" color="danger" align="center" testID="session-ended">
+              {endedNotice}
+            </Text>
+          ) : null}
           {s.info ? (
             <Text variant="caption" color="success" align="center" testID="signin-info">
               {s.info}

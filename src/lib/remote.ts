@@ -41,7 +41,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SIGNED_URL_SECONDS, splitCached, withSigned, type SignedCache } from '@/features/media/signedUrlCache';
 
 import { photoBytes } from './imageBytes';
-import { supabase } from './supabase';
+import { markSigningOut, supabase } from './supabase';
 
 
 export async function currentUser(): Promise<{ id: string; email?: string; metadata?: Record<string, unknown> } | undefined> {
@@ -57,7 +57,12 @@ export async function clearPendingSignup(): Promise<void> {
 }
 
 export async function signOutRemote(): Promise<void> {
-  await supabase?.auth.signOut();
+  markSigningOut(true);
+  try {
+    await supabase?.auth.signOut();
+  } finally {
+    setTimeout(() => markSigningOut(false), 1000);
+  }
 }
 
 function fail(error: { message?: string; code?: string } | null, what: string): void {
@@ -282,6 +287,20 @@ export type CloseAccountResult = { status: 'closed'; missionsClosed: number } | 
  * and the sign-in itself is deleted (Edge Function `delete-account`, service role).
  */
 export async function closeRemoteAccount(photoPaths: string[], uid: string): Promise<CloseAccountResult> {
+  // From now on the server refuses this session (ACCOUNT_DELETED): this device asked for it, it is not « deleted
+  // elsewhere ». The flag drops back if the account stays (money still due, error).
+  markSigningOut(true);
+  try {
+    const r = await closeAccountNow(photoPaths, uid);
+    if (r.status !== 'closed') markSigningOut(false);
+    return r;
+  } catch (e) {
+    markSigningOut(false);
+    throw e;
+  }
+}
+
+async function closeAccountNow(photoPaths: string[], uid: string): Promise<CloseAccountResult> {
   const db = supabase!;
   // The showcase rows go with the account: their files are listed first, removed once the account is closed.
   const showcase = await db.from('sitter_showcase_photos').select('storage_path').eq('sitter_id', uid);

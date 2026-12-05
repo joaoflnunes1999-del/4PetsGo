@@ -176,6 +176,7 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   INVALID_CRITERIA: 'Notez chaque critère.',
   INVALID_PHOTO: 'Photo invalide.',
   APP_OUTDATED: 'Une nouvelle version de 4PetsGo est disponible. Rechargez la page.',
+  ACCOUNT_DELETED: 'Ce compte a été supprimé.',
 };
 
 export function serverErrorMessage(error: { message?: string; code?: string } | null | undefined): string {

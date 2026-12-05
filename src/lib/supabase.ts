@@ -7,6 +7,7 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 import { CLIENT_LIMITS, createLimiter, RateLimitError, requestKind } from '@/features/security/rateLimiter';
 import { isSessionResponse, withLocalExpiry } from '@/features/account/sessionClock';
+import { isAccountGone } from '@/features/account/accountGone';
 import { accountKind, profileFromMetadata, type SocialProfile } from '@/features/account/socialProfile';
 import { cleanEmail, cleanText } from '@/features/security/sanitize';
 import { captcha, isCaptchaError } from '@/features/security/captcha';
@@ -26,6 +27,31 @@ export const isSupabaseConfigured = !!url && !!anonKey;
 // Every request to the backend (Auth, Data API, Edge Functions) goes through this fetch: it is throttled per
 // kind of request and counted against a daily budget on the device, before the server's own limits (429).
 const limiter = createLimiter(CLIENT_LIMITS);
+
+// A deleted account's session (refused by the server with ACCOUNT_DELETED): whoever listens (store/accountSync)
+// forgets the account on this device. Kept here so that every request is watched, whatever the caller.
+let accountGoneListener: (() => void) | undefined;
+export function onAccountGone(listener: () => void): void {
+  accountGoneListener = listener;
+}
+/** A sign-out asked on this device (Réglages): not mistaken for a session ended elsewhere. */
+export let signingOutHere = false;
+export function markSigningOut(on: boolean): void {
+  signingOutHere = on;
+}
+const watchAccountGone = (res: Response): Response => {
+  if ((res.status === 401 || res.status === 403) && accountGoneListener) {
+    void res
+      .clone()
+      .json()
+      .then((body) => {
+        if (isAccountGone(res.status, body)) accountGoneListener?.();
+      })
+      .catch(() => undefined);
+  }
+  return res;
+};
+
 const guardedFetch: typeof fetch = (input, init) => {
   const target = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
   const method = init?.method ?? (typeof input === 'object' && 'method' in input ? input.method : 'GET');
@@ -34,7 +60,7 @@ const guardedFetch: typeof fetch = (input, init) => {
   } catch (e) {
     return Promise.reject(e);
   }
-  if (!isSessionResponse(target)) return fetch(input, init);
+  if (!isSessionResponse(target)) return fetch(input, init).then(watchAccountGone);
   // A new session: its end is set on this device's clock (a computer whose clock is wrong would otherwise
   // renew the session without end, see features/account/sessionClock.ts).
   return fetch(input, init).then(async (res) => {
