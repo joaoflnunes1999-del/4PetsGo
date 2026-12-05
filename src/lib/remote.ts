@@ -866,7 +866,9 @@ export type PublicOwner = { id: string; handle: string; avatarUrl?: string; pets
 export async function fetchPublicOwner(ownerId: string): Promise<PublicOwner | undefined> {
   if (!supabase) return undefined;
   const db = supabase;
-  const { data: p } = await db.from('profiles').select('id,handle,avatar_path,role,deleted_at').eq('id', ownerId).maybeSingle();
+  const { data: p, error } = await db.from('profiles').select('id,handle,avatar_path,role,deleted_at').eq('id', ownerId).maybeSingle();
+  // A network or server error is not « not found »: the page offers « Réessayer ».
+  if (error) throw new Error(error.message);
   const prof = p as { id: string; handle: string; avatar_path: string | null; role: string; deleted_at: string | null } | null;
   if (!prof || prof.deleted_at || prof.role !== 'owner') return undefined;
   const { data: petRows } = await db.from('pets').select('id,name,species,breed_id,main_photo_id').eq('owner_id', ownerId).order('created_at');

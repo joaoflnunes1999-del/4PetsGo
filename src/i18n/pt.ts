@@ -1766,4 +1766,7 @@ export const PT: Dictionary = {
   "Mission annulée par le propriétaire": "Missão cancelada pelo dono",
   "Ses animaux": "Os seus animais",
   "Chercher un propriétaire @…": "Procurar um dono @…",
+  "Connexion impossible": "Sem ligação",
+  "Vérifiez votre connexion internet, puis réessayez.": "Verifique a sua ligação à internet e tente de novo.",
+  "Vos demandes n’ont pas pu être chargées. Vérifiez votre connexion internet, puis réessayez.": "Não foi possível carregar os seus pedidos. Verifique a sua ligação à internet e tente de novo.",
 };

@@ -18,6 +18,7 @@ import { ADMIN_ROUTE, adminStatus, touchActivity } from '@/lib/admin';
 import { isSupabaseConfigured, savePendingSignup, supabase } from '@/lib/supabase';
 import { pendingFromMetadata, type PendingSignup } from '@/features/account/pendingSignup';
 
+import { useSyncStatus } from './syncStatus';
 import { STORE_KEY, useAppStore } from './useAppStore';
 
 const newUuid = (): string => {
@@ -197,8 +198,17 @@ function adoptAccountId(uid: string) {
 }
 
 async function loadRequests() {
-  useAppStore.getState().setRemoteRequests(await fetchRequests());
-  await loadMissions();
+  const status = useSyncStatus.getState();
+  if (status.requests !== 'loaded') status.set('loading');
+  try {
+    useAppStore.getState().setRemoteRequests(await fetchRequests());
+    await loadMissions();
+    useSyncStatus.getState().set('loaded');
+  } catch (e) {
+    // Keep what the screen shows; only a list never loaded turns into « Réessayer ».
+    if (useSyncStatus.getState().requests !== 'loaded') useSyncStatus.getState().set('error');
+    throw e;
+  }
 }
 
 /** Mission chats (block 3): read after the requests, whose pets name the system messages. */

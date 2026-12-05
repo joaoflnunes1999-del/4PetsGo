@@ -1676,4 +1676,7 @@ export const NL: Dictionary = {
   "Mission annulée par le propriétaire": "Opdracht geannuleerd door de eigenaar",
   "Ses animaux": "Zijn dieren",
   "Chercher un propriétaire @…": "Zoek een eigenaar @…",
+  "Connexion impossible": "Geen verbinding",
+  "Vérifiez votre connexion internet, puis réessayez.": "Controleer uw internetverbinding en probeer het opnieuw.",
+  "Vos demandes n’ont pas pu être chargées. Vérifiez votre connexion internet, puis réessayez.": "Uw aanvragen konden niet worden geladen. Controleer uw internetverbinding en probeer het opnieuw.",
 };

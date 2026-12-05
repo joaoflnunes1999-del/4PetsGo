@@ -6,7 +6,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { browserNotificationsState, enableBrowserNotifications } from '@/components/notifications/RequestNotifier';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Badge, Button, Card, EmptyState, Icon, Screen, Text } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, Icon, Screen, SkeletonLines, Text } from '@/components/ui';
+import { useSyncStatus } from '@/store/syncStatus';
 import { STAGE_BADGE, stageOf } from '@/features/booking/labels';
 import { agreedOffer, currentOffer, turnOf } from '@/features/booking/negotiation';
 import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
@@ -33,6 +34,7 @@ export default function MissionsTab() {
   // Pet Sitter: the open requests of Owner Club members come first, with the crown (founder's decision, 03/12/2026).
   const visible = isSitter ? prioritizeClub(requests.filter((r) => r.threads.some((t) => t.sitterId === mySitter?.id))) : requests;
 
+  const load = useSyncStatus((s) => s.requests);
   return (
     <Screen
       onRefresh={refreshAll}
@@ -48,7 +50,13 @@ export default function MissionsTab() {
           <Button label="Activer" size="sm" onPress={async () => setNotifState((await enableBrowserNotifications()) ? 'granted' : browserNotificationsState())} testID="notifications-enable" />
         </Card>
       ) : null}
-      {visible.length === 0 ? (
+      {visible.length === 0 && load === 'loading' ? (
+        <SkeletonLines lines={6} testID="missions-loading" />
+      ) : visible.length === 0 && load === 'error' ? (
+        <EmptyState icon="wifi-off" title="Connexion impossible" body="Vos demandes n’ont pas pu être chargées. Vérifiez votre connexion internet, puis réessayez.">
+          <Button label="Réessayer" icon="refresh-cw" onPress={refreshAll} testID="missions-retry" />
+        </EmptyState>
+      ) : visible.length === 0 ? (
         isSitter ? (
           <EmptyState
             icon="inbox"

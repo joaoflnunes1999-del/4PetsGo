@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Card, EmptyState, Icon, Screen, SkeletonLines, Tappable, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Icon, Screen, SkeletonLines, Tappable, Text } from '@/components/ui';
 import { getBreed } from '@/features/pets/breeds';
 import { fetchPublicOwner, type PublicOwner } from '@/lib/remote';
 import { colors, radius, spacing } from '@/theme';
@@ -16,13 +16,36 @@ import { colors, radius, spacing } from '@/theme';
 export default function OwnerPage() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [owner, setOwner] = useState<PublicOwner | null>();
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let alive = true;
-    fetchPublicOwner(id).then((o) => alive && setOwner(o ?? null));
+    fetchPublicOwner(id)
+      .then((o) => alive && setOwner(o ?? null))
+      .catch(() => alive && setFailed(true));
     return () => {
       alive = false;
     };
-  }, [id]);
+  }, [id, attempt]);
+
+  if (failed) {
+    return (
+      <Screen back title="Propriétaire">
+        <EmptyState icon="wifi-off" title="Connexion impossible" body="Vérifiez votre connexion internet, puis réessayez.">
+          <Button
+            label="Réessayer"
+            icon="refresh-cw"
+            onPress={() => {
+              setFailed(false);
+              setOwner(undefined);
+              setAttempt((n) => n + 1);
+            }}
+            testID="owner-retry"
+          />
+        </EmptyState>
+      </Screen>
+    );
+  }
 
   if (owner === undefined) {
     return (

@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AnimatedIcon, EmptyState, RevealImage, Screen, Tappable, Text, Skeleton } from '@/components/ui';
+import { AnimatedIcon, Button, EmptyState, RevealImage, Screen, Tappable, Text, Skeleton } from '@/components/ui';
 import { likeSummary } from '@/features/likes/likes';
 import { getBreed } from '@/features/pets/breeds';
 import { fetchPhotoLikes, fetchPublicPet, type PublicPet } from '@/lib/remote';
@@ -24,6 +24,9 @@ export default function PublicPetScreen() {
   const [error, setError] = useState<string>();
   const lastTap = useRef<{ id: string; at: number }>(undefined);
 
+  // A failed read (network) is not « not found »: it offers « Réessayer » (UX review, rule 7).
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let live = true;
     fetchPublicPet(id)
@@ -32,11 +35,16 @@ export default function PublicPetScreen() {
         setPet(p ?? null);
         if (p) setLikes(likeSummary(await fetchPhotoLikes(p.photos.map((x) => x.id)), uid));
       })
-      .catch(() => live && setPet(null));
+      .catch(() => live && setFailed(true));
     return () => {
       live = false;
     };
-  }, [id, uid]);
+  }, [id, uid, attempt]);
+  const retry = () => {
+    setFailed(false);
+    setPet(undefined);
+    setAttempt((n) => n + 1);
+  };
 
   const like = async (photoId: string, value: boolean) => {
     const before = likes[photoId] ?? { count: 0, mine: false };
@@ -50,6 +58,15 @@ export default function PublicPetScreen() {
     }
   };
 
+  if (failed) {
+    return (
+      <Screen back title="Profil de l’animal">
+        <EmptyState icon="wifi-off" title="Connexion impossible" body="Vérifiez votre connexion internet, puis réessayez.">
+          <Button label="Réessayer" icon="refresh-cw" onPress={retry} testID="animal-retry" />
+        </EmptyState>
+      </Screen>
+    );
+  }
   if (pet === undefined) {
     return (
       <Screen back title="Profil de l’animal">

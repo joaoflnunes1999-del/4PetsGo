@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Chip, EmptyState, Icon, type IconName, Input, Screen, Tappable, Text } from '@/components/ui';
+import { Button, Card, Chip, EmptyState, Icon, type IconName, Input, Screen, SkeletonLines, Tappable, Text } from '@/components/ui';
 import {
   EQUIPMENT_SUGGESTIONS,
   HANDOVER_WINDOWS,
@@ -195,9 +195,7 @@ export default function ContractScreen() {
 
       <Section icon="heart" title="Les animaux confiés">
         {request.remote && !remotePets ? (
-          <Text variant="caption" color="textMuted">
-            Chargement…
-          </Text>
+          <SkeletonLines lines={2} testID="contract-pets-loading" />
         ) : (
           doc.pets.map((p) => (
             <View key={p.name} style={styles.pet} testID="contract-pet">

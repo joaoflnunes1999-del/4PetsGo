@@ -87,3 +87,11 @@ Teste (iPhone, 30 s): na aba Demandes, puxa a lista para baixo → aparece a rod
 Inventário: todos os ecrãs da pilha usam a seta (`Screen back`, `OnboardingShell`, chat `mission/[id]`); a visionneuse de fotos (`pet/[id]/photo.tsx`, `fullScreenModal`) usa o X — correto, é uma janela; as folhas (`Sheet`) fecham com « Fermer », a pega e um toque fora (no computador, Esc). Trocados: **dois X que não fecham nada mas apagam** — retirar um medicamento (`pet/[id]/edit.tsx`) e retirar uma foto da vitrine (`ShowcaseGallery`). Cena: o Pet Sitter toca no X de uma foto da vitrine a pensar que fecha uma pré-visualização… e a foto desaparece.
 Correção: esses dois botões passam a ter o ícone do caixote do lixo (a confirmação da vitrine vem na regra 14).
 Teste: Profil › Ma vitrine (Pro) → cada foto mostra um caixote do lixo, não um X.
+
+### Regra 7 · Nunca um ecrã em branco — 🟡 → ✅
+Base já presente: esqueletos (`Skeleton`, `SkeletonLines`) na Recherche, no perfil público do animal, no admin, nas estatísticas; estados vazios (`EmptyState`) em Missions, Portefeuille, Messages, Favoris, Mes clients.
+Faltava:
+- **Missions / Demandes** (`app/(tabs)/missions.tsx`): logo a seguir ao login, enquanto a primeira leitura corre, aparecia « Aucune demande pour l’instant ». Cena: um Pet Sitter com 3 pedidos abre a app no comboio, vê « Aucune demande » durante 2 s e pensa que perdeu os pedidos. → esqueleto enquanto carrega, e « Connexion impossible · Réessayer » se a leitura falhar (`store/syncStatus.ts`, estado `requests` escrito por `loadRequests`).
+- **Perfil público do animal** (`app/animal/[id].tsx`) e **página do dono** (`app/owner/[id].tsx`): uma falha de rede mostrava « Profil introuvable » (como se o animal não existisse). → « Connexion impossible » com « Réessayer ».
+- **Contrato** (`app/mission/contract/[id].tsx`): o texto « Chargement… » → esqueleto.
+Teste: no browser, abre Demandes com a internet cortada (modo avião) → « Connexion impossible » e « Réessayer »; volta a ligar e toca em « Réessayer » → a lista aparece.
