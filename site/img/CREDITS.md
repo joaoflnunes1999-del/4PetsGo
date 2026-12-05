@@ -21,6 +21,6 @@ The logo master is `assets/brand/logo-4k.png` (3840 px, rebuilt from the founder
 
 ## Services section (05/12/2026)
 Same Unsplash photos as the app's advice banners (`assets/images/tips/CREDITS.md`, Unsplash License):
-- `svc-boarding.webp`: a couple with their dog at home (photo-1601758124510-52d02ddb7cbd)
+- `svc-boarding.webp`: a laughing woman hugging her shaggy dog (photo-1579119134757-5c38803f34fc, https://unsplash.com/photos/Qdt8f7Tcle0, chosen for love and trust on 05/12/2026)
 - `svc-visit.webp`: hands caring for a cat (photo-1628009368231-7bb7cfcb0def)
 - `svc-walk.webp`: a dog walker with several dogs (photo-1494947665470-20322015e3a8)
