@@ -198,3 +198,20 @@
     });
   }
 })();
+
+// The menu marks the section being read (founder's request, 05/12/2026).
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+  if (!links.length || !('IntersectionObserver' in window)) return;
+  var byId = {};
+  links.forEach(function (a) { byId[a.getAttribute('href').slice(1)] = a; });
+  var visible = {};
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting ? e.intersectionRatio : 0; });
+    var best = null, ratio = 0;
+    Object.keys(visible).forEach(function (id) { if (visible[id] > ratio) { ratio = visible[id]; best = id; } });
+    links.forEach(function (a) { a.classList.toggle('active', !!best && a === byId[best]); });
+  }, { rootMargin: '-35% 0px -50% 0px', threshold: [0, 0.01, 0.25, 0.5, 1] });
+  Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
+})();
+
