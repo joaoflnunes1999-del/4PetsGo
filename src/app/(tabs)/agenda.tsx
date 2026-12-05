@@ -6,7 +6,7 @@ import { AgendaProButton, AgendaProPanel } from '@/components/calendar/AgendaPro
 import { ProBadge } from '@/components/pro/ProBadge';
 import { MissionDayCard } from '@/components/calendar/MissionDayCard';
 import { MonthCalendar, type DayMark } from '@/components/calendar/MonthCalendar';
-import { Button, Card, Icon, Screen, Sheet, Tappable, Text } from '@/components/ui';
+import { Button, Card, ConfirmSheet, Icon, Screen, Sheet, Tappable, Text } from '@/components/ui';
 import { addDays, addHolidayRange, daysOf, selectDay, shiftMonth, toggleHoliday, type DayIso, type Range } from '@/features/calendar/calendar';
 import { gridColumns } from '@/features/layout/breakpoints';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
@@ -39,6 +39,8 @@ export default function AgendaScreen() {
   // A mission day touched: its missions in a sheet (on the web, hovering already shows them).
   const [missionDay, setMissionDay] = useState<DayIso>();
   const [info, setInfo] = useState(false);
+  // Releasing every holiday at once asks first, in red (UX review, rule 14).
+  const [confirmClear, setConfirmClear] = useState(false);
   // Pro (founder's request, 03/12/2026): the agenda has two tabs, the calendar and the Pro settings.
   const [view, setView] = useState<'calendar' | 'holidays' | 'settings'>('calendar');
   // A holiday tapped outside « Bloquer mes vacances »: a sheet to free it.
@@ -232,7 +234,7 @@ export default function AgendaScreen() {
             }}
             testID="agenda-period"
           />
-          {holidays.length ? <Button label="Libérer tous mes jours de vacances" variant="ghost" onPress={() => save([])} testID="agenda-clear" /> : null}
+          {holidays.length ? <Button label="Libérer tous mes jours de vacances" variant="ghost" onPress={() => setConfirmClear(true)} testID="agenda-clear" /> : null}
         </Card>
       ) : (
         <>
@@ -345,6 +347,18 @@ export default function AgendaScreen() {
         )}
       </Sheet>
       <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
+      <ConfirmSheet
+        visible={confirmClear}
+        title="Libérer tous vos jours de vacances ?"
+        message="Les propriétaires pourront de nouveau vous envoyer des demandes à ces dates."
+        confirmLabel="Tout libérer"
+        destructive
+        onConfirm={() => {
+          save([]);
+          setConfirmClear(false);
+        }}
+        onClose={() => setConfirmClear(false)}
+      />
     </Screen>
   );
 }

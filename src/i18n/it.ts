@@ -1680,4 +1680,10 @@ export const IT: Dictionary = {
   "Vérifiez votre connexion internet, puis réessayez.": "Controlli la connessione internet e riprovi.",
   "Vos demandes n’ont pas pu être chargées. Vérifiez votre connexion internet, puis réessayez.": "Non è stato possibile caricare le Sue richieste. Controlli la connessione internet e riprovi.",
   "Autorisez l’accès à l’appareil photo dans les Réglages pour envoyer une photo.": "Consenta l’accesso alla fotocamera nelle Impostazioni per inviare una foto.",
+  "Retirer cette photo ?": "Rimuovere questa foto?",
+  "Elle disparaît de votre vitrine et de votre profil public.": "Scompare dalla Sua vetrina e dal Suo profilo pubblico.",
+  "Retirer": "Rimuovi",
+  "Libérer tous vos jours de vacances ?": "Liberare tutti i Suoi giorni di vacanza?",
+  "Les propriétaires pourront de nouveau vous envoyer des demandes à ces dates.": "I proprietari potranno di nuovo inviarLe richieste in queste date.",
+  "Tout libérer": "Libera tutto",
 };

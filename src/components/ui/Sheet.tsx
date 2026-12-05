@@ -1,6 +1,6 @@
 import { BlurView } from 'expo-blur';
-import { useEffect, type ReactNode } from 'react';
-import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { useEffect, useMemo, type ReactNode } from 'react';
+import { Modal, PanResponder, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -31,12 +31,31 @@ export function Sheet({ visible, onClose, title, children, wide }: Props) {
     enter.set(0);
     enter.set(reduced ? withTiming(1, { duration: 120 }) : withSpring(1, { damping: 22, stiffness: 220, mass: 0.9 }));
   }, [visible, reduced, enter]);
+  // Pulled down by its handle or title, the sheet follows the finger and closes past 90 pt or on a flick
+  // (UX review, rule 14, as every iOS sheet); otherwise it springs back.
+  const drag = useSharedValue(0);
+  useEffect(() => {
+    if (visible) drag.set(0);
+  }, [visible, drag]);
+  const pan = useMemo(
+    () =>
+      PanResponder.create({
+        onMoveShouldSetPanResponder: (_e, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+        onPanResponderMove: (_e, g) => drag.set(Math.max(0, g.dy)),
+        onPanResponderRelease: (_e, g) => {
+          if (g.dy > 90 || g.vy > 0.9) onClose();
+          else drag.set(withSpring(0, { damping: 20, stiffness: 240 }));
+        },
+        onPanResponderTerminate: () => drag.set(withSpring(0, { damping: 20, stiffness: 240 })),
+      }),
+    [drag, onClose],
+  );
   const entering = useAnimatedStyle(() => {
     const v = enter.get();
-    if (reduced) return { opacity: v };
+    if (reduced) return { opacity: v, transform: [{ translateY: drag.get() }] };
     return dialog
       ? { opacity: Math.min(1, v * 1.4), transform: [{ scale: 0.94 + 0.06 * v }] }
-      : { transform: [{ translateY: (1 - v) * 420 }] };
+      : { transform: [{ translateY: (1 - v) * 420 + drag.get() }] };
   });
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
@@ -44,12 +63,14 @@ export function Sheet({ visible, onClose, title, children, wide }: Props) {
       <Tappable noSpring style={() => (dialog ? [StyleSheet.absoluteFill, styles.backdrop] : styles.backdrop)} onPress={onClose} accessibilityLabel="Fermer" />
       {dialog ? <View style={styles.dialogSpacer} pointerEvents="none" /> : null}
       <Animated.View style={[entering, styles.sheet, dialog ? [styles.dialog, wide ? styles.dialogWide : null] : { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
-        {dialog ? null : <View style={styles.handle} />}
-        {title ? (
-          <Text variant="title" align="center" style={styles.title}>
-            {title}
-          </Text>
-        ) : null}
+        <View {...(dialog ? {} : pan.panHandlers)} testID="sheet-grab">
+          {dialog ? null : <View style={styles.handle} />}
+          {title ? (
+            <Text variant="title" align="center" style={styles.title}>
+              {title}
+            </Text>
+          ) : null}
+        </View>
         {/* Long sheets (forms, city lists) scroll instead of overflowing the screen. */}
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bounces={false}>
           {children}

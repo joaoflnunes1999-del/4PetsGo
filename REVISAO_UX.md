@@ -123,3 +123,11 @@ Prova de que nada é pedido no arranque: `requestForegroundPermissionsAsync` só
 Falhava: **a câmara do chat**, se recusada, não fazia nada (`app/mission/[id].tsx`, `if (!perm.granted) return;`). Cena: o Pet Sitter toca na câmara para enviar uma foto do cão ao dono, já tinha recusado o acesso uma vez… e nada acontece, toca outra vez, nada. → mensagem em baixo do chat: « Autorisez l’accès à l’appareil photo dans les Réglages pour envoyer une photo. »
 Por decidir (texto existente): a frase da câmara no iPhone fala só da galeria do animal; recomendo acrescentar « … ou envoyer une photo dans le chat de la mission ».
 Teste (iPhone): recusa a câmara, abre um chat, toca na câmara → aparece a mensagem a explicar.
+
+### Regra 14 · Ações rápidas numa folha que sobe de baixo — 🟡 → ✅
+Base já presente: todas as ações passam por `Sheet` / `ActionSheet` / `ConfirmSheet` (nenhum `Alert.alert` com botões); toque fora fecha; ações destrutivas a vermelho com confirmação para apagar fotos do animal, cancelar uma missão, apagar a conta.
+Faltava:
+- **Fechar a deslizar para baixo**: as folhas só fechavam com « Fermer » ou um toque fora (`components/ui/Sheet.tsx`). Cena: o Owner abre « Partager le profil », tenta fechar puxando a folha para baixo como em qualquer app do iPhone… e ela não se mexe. → a pega e o título seguem o dedo; passa dos 90 pt ou um gesto rápido → fecha; senão volta ao sítio com uma mola.
+- **Retirar uma foto da vitrine** apagava logo, sem confirmação (`ShowcaseScreen`) → « Retirer cette photo ? » a vermelho.
+- **« Libérer tous mes jours de vacances »** apagava todas as férias de uma vez (`app/(tabs)/agenda.tsx`) → confirmação a vermelho.
+Teste (telemóvel): abre uma folha qualquer (por exemplo o sino do Pet Sitter) e puxa-a para baixo pela pega → fecha.

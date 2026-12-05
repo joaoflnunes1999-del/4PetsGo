@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import type { ShowcasePhoto } from '@/lib/remote';
 import { StyleSheet, View } from 'react-native';
 
 import { ProBadge } from '@/components/pro/ProBadge';
 import { ProLocked } from '@/components/pro/ProLocked';
-import { Button, Card, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
+import { Button, Card, ConfirmSheet, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
 import { EXTRAS, type ExtraKey } from '@/features/extras/extras';
 import { isProActive } from '@/features/pro/pro';
 import { useAppStore } from '@/store/useAppStore';
@@ -28,6 +29,8 @@ export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
   const sitter = useAppStore((s) => s.mySitter);
   const { photos } = useShowcase(sitter?.id);
   const editor = useShowcaseEditor();
+  // Removing a photo asks first, in red (UX review, rule 14).
+  const [toRemove, setToRemove] = useState<ShowcasePhoto>();
   const [draft, setDraft] = useState<ExtraKey[]>();
   const [saved, setSaved] = useState(false);
 
@@ -122,7 +125,7 @@ export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
           <Text variant="caption" color="textMuted">
             Vos gardes, votre logement, votre jardin : les propriétaires les voient sur votre profil.
           </Text>
-          {photos.length ? <ShowcaseGallery photos={photos} onRemove={editor.remove} testID="showcase-gallery" /> : null}
+          {photos.length ? <ShowcaseGallery photos={photos} onRemove={setToRemove} testID="showcase-gallery" /> : null}
           {photos.length < SHOWCASE_MAX ? (
             <Button label="Ajouter des photos" variant="secondary" icon="plus" onPress={editor.add} loading={editor.busy} testID="showcase-add" />
           ) : null}
@@ -135,6 +138,18 @@ export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
 
         <Button label="Voir mon profil public" variant="ghost" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: sitter.id } })} testID="showcase-public" />
       </View>
+      <ConfirmSheet
+        visible={!!toRemove}
+        title="Retirer cette photo ?"
+        message="Elle disparaît de votre vitrine et de votre profil public."
+        confirmLabel="Retirer"
+        destructive
+        onConfirm={() => {
+          if (toRemove) void editor.remove(toRemove);
+          setToRemove(undefined);
+        }}
+        onClose={() => setToRemove(undefined)}
+      />
     </Screen>
   );
 }

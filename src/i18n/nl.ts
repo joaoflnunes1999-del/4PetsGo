@@ -1680,4 +1680,10 @@ export const NL: Dictionary = {
   "Vérifiez votre connexion internet, puis réessayez.": "Controleer uw internetverbinding en probeer het opnieuw.",
   "Vos demandes n’ont pas pu être chargées. Vérifiez votre connexion internet, puis réessayez.": "Uw aanvragen konden niet worden geladen. Controleer uw internetverbinding en probeer het opnieuw.",
   "Autorisez l’accès à l’appareil photo dans les Réglages pour envoyer une photo.": "Sta cameratoegang toe in Instellingen om een foto te sturen.",
+  "Retirer cette photo ?": "Deze foto verwijderen?",
+  "Elle disparaît de votre vitrine et de votre profil public.": "Ze verdwijnt uit uw etalage en uw openbare profiel.",
+  "Retirer": "Verwijderen",
+  "Libérer tous vos jours de vacances ?": "Al uw vakantiedagen vrijgeven?",
+  "Les propriétaires pourront de nouveau vous envoyer des demandes à ces dates.": "Eigenaren kunnen u op deze data weer aanvragen sturen.",
+  "Tout libérer": "Alles vrijgeven",
 };
