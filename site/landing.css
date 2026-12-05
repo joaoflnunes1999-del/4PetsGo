@@ -214,17 +214,15 @@ html, body { overflow-x: clip; }
 .pain h2 { color: var(--forest-ink); }
 .pain .lead { margin: 14px auto 0; }
 /* Opening of the pain (founder's choices, 05/12/2026): « et lui ? » stays forest green and catches the eye with a mint
-   highlighter that paints itself in behind it; the dog asks the question itself, in a speech bubble pointing at it. */
+   highlighter that paints itself in behind it. The dog asks the question itself, in a bubble like the hero's « Coucou ! »
+   (a little bigger), popping up 0.3 s after the section comes into view, while its photo sways gently. */
 .pain-title { margin-top: 14px; font-size: clamp(40px, 5.4vw, 64px); letter-spacing: -0.02em; }
 .pain-him { position: relative; display: inline-block; white-space: nowrap; font-weight: 900; z-index: 0; }
 .pain-him::before { content: ""; position: absolute; z-index: -1; left: -0.12em; right: -0.12em; bottom: 0.04em; height: 0.48em; border-radius: 0.3em 0.5em 0.35em 0.6em;
   background: linear-gradient(100deg, rgba(141, 214, 160, 0.85), rgba(176, 228, 186, 0.75)); transform: scaleX(0) rotate(-1.5deg); transform-origin: left center;
   transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.45s; }
 .pain.in .pain-him::before { transform: scaleX(1) rotate(-1.5deg); }
-.pain-bubble { position: relative; display: inline-block; margin: 26px auto 0; max-width: min(620px, 92%); padding: 18px 26px; border-radius: 22px; background: #fff;
-  box-shadow: 0 18px 40px rgba(150, 30, 45, 0.14); font-style: italic; font-weight: 650; font-size: clamp(18px, 1.7vw, 22px); line-height: 1.4; color: #3a1217; text-wrap: balance; }
-.pain-bubble::after { content: ""; position: absolute; left: 50%; bottom: -12px; margin-left: -12px; border: 12px solid transparent; border-top-color: #fff; border-bottom: 0; }
-.pain-stage { position: relative; margin: 52px auto 0; max-width: 900px; min-height: 420px; }
+.pain-stage { position: relative; margin: 120px auto 0; max-width: 900px; min-height: 420px; }
 /* The plane (founder's 3D render, recoloured in the site's greens, 03/12/2026): landing.js flies it overhead and
    lets it vanish into the distance (GPU transforms only). */
 .flight { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; } /* behind the text and the cards */
@@ -232,6 +230,13 @@ html, body { overflow-x: clip; }
   filter: blur(2.5px) drop-shadow(0 18px 24px rgba(18, 48, 31, 0.12)); } /* slightly out of focus: the text stays the subject */
 .pain-dog { position: relative; width: 170px; height: 170px; margin: 0 auto; border-radius: 50%; border: 6px solid #fff; box-shadow: var(--shadow); overflow: visible; }
 .pain-dog img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.pain-dog { animation: sway 5s ease-in-out infinite; }
+.pain-say { position: absolute; z-index: 5; left: 50%; bottom: calc(100% + 16px); width: max-content; max-width: min(270px, 80vw); transform: translateX(-50%); }
+.pain-say > span { display: block; background: #fff; border-radius: 18px; padding: 11px 18px; font-weight: 700; font-size: clamp(15px, 1.25vw, 17px); line-height: 1.35;
+  color: var(--forest-ink); text-align: center; text-wrap: balance; box-shadow: var(--shadow-soft);
+  opacity: 0; transform: translateY(8px) scale(0.85); transform-origin: 50% 100%; }
+.pain.in .pain-say > span { animation: sayIn 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s forwards; }
+@keyframes sayIn { to { opacity: 1; transform: none; } }
 .pain-dog .q { position: absolute; left: -8px; top: -6px; width: 42px; height: 42px; border-radius: 50%; background: var(--forest); color: #fff; font-weight: 800; font-size: 22px; display: grid; place-items: center; animation: wobble 2.4s ease-in-out infinite; }
 .pain-dog .bag { position: absolute; right: -6px; bottom: 8px; width: 46px; height: 46px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: var(--shadow-soft); }
 @keyframes wobble { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg) scale(1.06); } }
@@ -445,6 +450,8 @@ footer.site .legal { margin-top: 24px; border-top: 1px solid rgba(255, 255, 255,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .pain-him::before { transform: scaleX(1) rotate(-1.5deg) !important; transition: none !important; }
+  .pain-say > span { opacity: 1 !important; transform: none !important; animation: none !important; }
+  .pain-dog { animation: none !important; }
   .reveal, .worry, .pin, .offer, .deal, .msg, .fnu { opacity: 1 !important; transform: none !important; filter: none !important; }
   .paw-trail i, .coins img, .hearts span, .flight { display: none; }
 }
