@@ -227,7 +227,7 @@
     if (!entries.some(function (e) { return e.isIntersecting; })) return;
     io.disconnect();
     grid.classList.add('go');
-    setTimeout(function () { grid.classList.add('done'); }, 1900);
+    setTimeout(function () { grid.classList.add('done'); }, 3200);
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
   io.observe(grid);
 })();
