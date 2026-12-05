@@ -1,12 +1,12 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Badge, Icon } from '@/components/ui';
+import { Icon, Text } from '@/components/ui';
 import { colors, radius } from '@/theme';
 
 /**
- * The green « Pro » seal (one per screen: on the group of what 4PetsGo Pro unlocks, founder's request 03/12/2026).
- * `compact`: the seal alone in a pale gold circle, in front of the side menu's Pro tabs (founder's request,
- * 04/12/2026: identical in style to the Owner Club crown).
+ * The « Pro » logo (founder's request, 05/12/2026, replaces the green « Pro » pill everywhere): the gold seal in a
+ * pale gold circle, followed by « Pro » in bold, like the side menu's Pro group. `compact`: the seal alone (in front
+ * of each Pro tab, identical in style to the Owner Club crown).
  */
 export function ProBadge({ testID, compact }: { testID?: string; compact?: boolean }) {
   if (compact) {
@@ -17,12 +17,18 @@ export function ProBadge({ testID, compact }: { testID?: string; compact?: boole
     );
   }
   return (
-    <View testID={testID} accessibilityLabel="4PetsGo Pro">
-      <Badge label="Pro" tone="pro" />
+    <View testID={testID} accessibilityLabel="4PetsGo Pro" style={styles.row}>
+      <View style={styles.compact}>
+        <Icon name="mci:check-decagram" size={14} color="accentStrong" />
+      </View>
+      <Text variant="bodyStrong" color="textMuted">
+        Pro
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   compact: { width: 24, height: 24, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
 });

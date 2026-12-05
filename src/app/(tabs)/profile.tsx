@@ -12,7 +12,8 @@ import { SitterAdBanner } from '@/components/home/SitterAdBanner';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Badge, Button, Card, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
+import { ProBadge } from '@/components/pro/ProBadge';
+import { Button, Card, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getBreed } from '@/features/pets/breeds';
 import { isClubActive } from '@/features/club/club';
@@ -70,7 +71,7 @@ export default function ProfileTab() {
           <View style={styles.flex}>
             <View style={styles.nameRow}>
               {/* Pro seal in front of the name (founder's request, 03/12/2026). */}
-              {role === 'sitter' && isProActive(mySitter?.proUntil) ? <Badge label="Pro" tone="pro" /> : null}
+              {role === 'sitter' && isProActive(mySitter?.proUntil) ? <ProBadge compact /> : null}
               <Text variant="displayS" raw testID="profile-name">
                 {name}
               </Text>

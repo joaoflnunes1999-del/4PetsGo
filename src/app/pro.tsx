@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { Badge, Button, Card, EmptyState, Icon, Screen, Tappable, Text, type IconName } from '@/components/ui';
+import { ProBadge } from '@/components/pro/ProBadge';
 import type { Currency, SitterProfile } from '@/domain/types';
 import { levelFor } from '@/features/levels/levels';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
@@ -142,7 +143,7 @@ export default function ProScreen() {
       {!pro ? (
         <>
       <View style={styles.hero}>
-          <Badge label="Pro" tone="pro" icon="mci:check-decagram" />
+          <ProBadge />
           <Text variant="displayM">Gagnez plus à chaque mission</Text>
           <Text variant="body" color="textMuted">
             Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais. Pro vous donne les outils et la commission la plus basse.

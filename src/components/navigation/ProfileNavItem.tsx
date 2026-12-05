@@ -2,7 +2,8 @@ import { StyleSheet, View } from 'react-native';
 
 import { LevelIcon } from '@/components/levels/LevelIcon';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Badge, Tappable, Text } from '@/components/ui';
+import { Tappable, Text } from '@/components/ui';
+import { ProBadge } from '@/components/pro/ProBadge';
 import type { SitterProfile } from '@/domain/types';
 import { levelProgress } from '@/features/levels/levels';
 import { isProActive } from '@/features/pro/pro';
@@ -40,7 +41,7 @@ export function ProfileNavItem({ sitter, focused, wide, onPress }: { sitter: Sit
           <View style={styles.nameRow}>
             {pro ? (
               <View testID="sidenav-pro">
-                <Badge label="Pro" tone="pro" />
+                <ProBadge compact />
               </View>
             ) : null}
             <Text variant="bodyStrong" raw numberOfLines={1} style={styles.flex}>
