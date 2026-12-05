@@ -40,8 +40,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "4PetsGo accède à vos photos pour que vous puissiez ajouter des souvenirs à la galerie de votre animal et choisir sa photo de profil.",
-          "cameraPermission": "4PetsGo utilise l’appareil photo pour photographier votre animal et l’ajouter directement à sa galerie.",
+          "photosPermission": "4PetsGo accède à vos photos pour que vous puissiez ajouter des souvenirs à la galerie de votre animal, choisir sa photo de profil ou envoyer une photo dans le chat de la mission.",
+          "cameraPermission": "4PetsGo utilise l’appareil photo pour photographier votre animal et l’ajouter directement à sa galerie, ou envoyer une photo dans le chat de la mission.",
           "microphonePermission": false
         }
       ],

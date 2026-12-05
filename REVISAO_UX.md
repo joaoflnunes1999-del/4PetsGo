@@ -195,6 +195,7 @@ Toques até ao valor: **Owner 8** (sem mudança) · **Pet Sitter 3** (2 se aceit
 15. Janela privada: abre o link de um pedido → entrada → depois do login, o pedido.
 
 ### 6. O que só tu podes decidir (com recomendação)
+**Decidido a 05/12/2026: regras 1, 2 e texto da câmara aplicados; regra 3 recusada.**
 - **Regra 2 (recomendo SIM)**: separadores do Pet Sitter **Demandes · Agenda · Portefeuille · Profil**, com a foto e a pata do nível no separador Profil; e a foto do Owner no separador Profil dele. Poupa 1 toque em cada abertura e põe o trabalho do dia à frente.
 - **Regra 1 (recomendo SIM)**: menu lateral do Pet Sitter com 5 entradas + um grupo « Pro » recolhido (Mes clients, Mes revenus, Ma vitrine).
 - **Regra 3 (recomendo NÃO por agora)**: botão central « + Demande » para o Owner; a Recherche já é o caminho e 4 separadores leem-se melhor.

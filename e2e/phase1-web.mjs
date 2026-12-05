@@ -460,6 +460,8 @@ try {
   });
   await step('sitter view: reply, then enter the drop-off code at hand-over', async () => {
     await id('view-sitter').click();
+    // The input keeps one draft per side (UX review, rule 12): let the view switch before typing.
+    await page.waitForTimeout(400);
     await id('chat-input').fill('Avec plaisir Julie ! J’ai bien reçu l’ordonnance, je m’occupe de tout.');
     await id('chat-send').click();
     await page.getByText(/je m’occupe de tout/).waitFor();
@@ -735,7 +737,9 @@ try {
     await shot('owner-club-member');
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await page.getByRole('tab', { name: /Profil/ }).click();
-    await id('owner-club-crown').waitFor();
+    await id('owner-club-crown').first().waitFor();
+    // The Profile tab shows the Owner's own photo, with the crown (UX review, rule 2).
+    await id('tab-profile-photo').getByTestId('owner-club-crown').first().waitFor();
     await id('profile-club-icon').waitFor();
     await page.getByText('Membre Owner Club').waitFor();
     if (await id('profile-club').count()) throw new Error('no Club card once a member');
@@ -1227,6 +1231,9 @@ try {
       const phoneSize = page.viewportSize();
       await page.goto(`${BASE}/agenda`);
       await page.setViewportSize({ width: 1280, height: 800 });
+      // Rule 1 of the UX review: the Pro tabs are folded under one « Pro » entry until it is opened.
+      if (await id('sidenav-clients').count()) throw new Error('Pro group should be folded');
+      await id('sidenav-pro-group').click();
       for (const t of ['clients', 'revenues', 'showcase']) await id(`sidenav-pro-${t}`).waitFor();
       await id('sidenav-clients').click();
       await id('clients-locked').waitFor();
@@ -1277,6 +1284,7 @@ try {
     // Computer: both in the side menu, each with the Pro seal.
     await page.goto(`${BASE}/agenda`);
     await page.setViewportSize({ width: 1280, height: 800 });
+    if (!(await id('sidenav-clients').count())) await id('sidenav-pro-group').click();
     await id('sidenav-pro-clients').waitFor();
     await id('sidenav-pro-revenues').waitFor();
     await id('sidenav-revenues').click();

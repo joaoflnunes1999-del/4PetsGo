@@ -1686,4 +1686,6 @@ export const NL: Dictionary = {
   "Libérer tous vos jours de vacances ?": "Al uw vakantiedagen vrijgeven?",
   "Les propriétaires pourront de nouveau vous envoyer des demandes à ces dates.": "Eigenaren kunnen u op deze data weer aanvragen sturen.",
   "Tout libérer": "Alles vrijgeven",
+  "Replier Pro": "Pro inklappen",
+  "Afficher Pro": "Pro tonen",
 };

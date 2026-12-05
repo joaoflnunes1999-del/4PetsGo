@@ -1686,4 +1686,6 @@ export const DE: Dictionary = {
   "Libérer tous vos jours de vacances ?": "Alle Urlaubstage freigeben?",
   "Les propriétaires pourront de nouveau vous envoyer des demandes à ces dates.": "Halter können Ihnen an diesen Tagen wieder Anfragen senden.",
   "Tout libérer": "Alle freigeben",
+  "Replier Pro": "Pro einklappen",
+  "Afficher Pro": "Pro anzeigen",
 };
