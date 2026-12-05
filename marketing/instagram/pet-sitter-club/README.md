@@ -1,9 +1,9 @@
 # Carrousel Instagram « Pet Sitter Club »
 
-4 slides 1080 × 1350 (4:5) pour recruter de jeunes Pet Sitters, inspirées du « Video Club » de Konbini.
-Choisies par le fondateur le 05/12/2026.
+5 slides 1080 × 1350 (4:5) pour recruter de jeunes Pet Sitters, inspirées du « Video Club » de Konbini.
+Photo choisie par le fondateur le 05/12/2026 : une promeneuse et ses trois petits chiens en manteau rouge, à New York.
 
-- Photos : Erik Mclean sur Unsplash (licence Unsplash, usage commercial permis) :
-  unsplash.com/photos/XxxiK_poVEM, /6Nlea0XFrrQ, /0CyB2H2ghqE, /_Veltrwpkvc.
-- ⚠️ La laisse et le collier portent la marque « Off-White » : à flouter avant une publicité payante.
-- Refaire les images : `node src/render.cjs "$PWD/src"` (écrit dans `src/out/`, à créer avant).
+- Photo : Robinson Greig sur Unsplash (licence Unsplash, usage commercial permis), unsplash.com/photos/711zTXkyDcE ;
+  slides 1 à 4 = quatre cadrages de la même photo (`src/src/rg-a…d.jpg`), slide 5 = la photo entière dans la télévision.
+- Logo blanc (`src/logo-white.png`, faisceau orange gardé) tiré de `assets/brand/logo-4k.png`.
+- Refaire les images : `mkdir -p src/out && node src/render.cjs "$PWD/src"`.
