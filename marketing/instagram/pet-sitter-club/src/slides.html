@@ -1,0 +1,45 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@600;800;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#111}
+.s{width:1080px;height:1350px;position:relative;overflow:hidden;margin-bottom:20px}
+.ph img.p{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:contrast(1.12) saturate(.78) brightness(.95)}
+.ph::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(14,26,48,.35),rgba(10,20,36,.15) 40%,rgba(6,10,18,.6));mix-blend-mode:multiply}
+.ph::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse at 50% 45%,transparent 45%,rgba(0,0,0,.55))}
+.logo{position:absolute;z-index:3;left:50%;bottom:44px;transform:translateX(-50%);width:150px;filter:drop-shadow(0 4px 14px rgba(0,0,0,.5))}
+.tag{position:absolute;z-index:3;top:48px;left:48px;font:900 44px/1 Inter;color:#fff;background:#FF4B2B;padding:16px 24px;border-radius:14px;transform:rotate(-4deg);letter-spacing:-.5px;box-shadow:0 6px 0 #14231A}
+.tag small{display:block;font-size:30px;margin-top:2px}
+/* TV slide */
+.tvs{background:#EEF0EC}
+.badge{position:absolute;top:54px;left:54px;background:#FF4B2B;border:6px solid #14231A;border-radius:22px;padding:10px 18px;transform:rotate(-3deg);font:900 38px/0.92 'Archivo Black',Inter;color:#fff;text-align:center;letter-spacing:-1px;text-shadow:3px 3px 0 #14231A}
+.brand{position:absolute;top:54px;right:54px;text-align:center}
+.brand img{width:110px;border-radius:26px;display:block;margin:0 auto 8px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
+.brand span{font:800 26px Inter;color:#14231A;letter-spacing:-.5px}
+.name{position:absolute;top:250px;left:50%;transform:translateX(-50%);background:#FF4B2B;padding:6px 34px 0;font:400 150px/1 'Archivo Black';color:#14231A;letter-spacing:-4px;z-index:2;white-space:nowrap}
+.tv{position:absolute;top:370px;left:50%;transform:translateX(-50%);width:900px;height:640px;border-radius:46px;background:linear-gradient(160deg,#c9c9cc,#8e8f93 60%,#7c7d81);box-shadow:inset 0 2px 0 #eee,inset 0 -8px 20px rgba(0,0,0,.25),0 30px 50px rgba(0,0,0,.25)}
+.screen{position:absolute;left:60px;top:46px;width:780px;height:470px;border-radius:44px/36px;overflow:hidden;background:#000;box-shadow:inset 0 0 0 10px #3a3b3f}
+.screen img{width:100%;height:100%;object-fit:cover;object-position:50% 38%;filter:contrast(1.15) saturate(.9) brightness(.9)}
+.screen::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.28) 0 2px,transparent 2px 5px),radial-gradient(ellipse at 50% 50%,transparent 55%,rgba(0,0,0,.6))}
+.screen::before{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(115deg,rgba(255,255,255,.16),transparent 35%)}
+.ctrl{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;gap:14px}
+.ctrl i{width:46px;height:14px;border-radius:5px;background:#5c5d61;display:block}
+.ctrl b{width:14px;height:14px;border-radius:50%;background:#ff3b2b;display:block;margin-left:30px}
+.grill{position:absolute;top:120px;width:34px;height:330px;background:repeating-linear-gradient(0deg,#6d6e72 0 4px,transparent 4px 10px);border-radius:8px}
+.cap{position:absolute;bottom:70px;left:0;right:0;text-align:center;font:900 50px/1.18 Inter;letter-spacing:-1px}
+.cap span{background:#FF4B2B;color:#14231A;padding:0 14px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.cap em{font-style:normal;color:#fff;background:#14231A;padding:0 14px}
+</style></head><body>
+<div class="s ph" id="s1"><img class="p" src="src/1601163728293-94fc6552f841.jpg" style="object-position:50% 60%"><div class="tag">PET SITTER<small>CLUB ✦</small></div><img class="logo" src="logo-white.png"></div>
+<div class="s ph" id="s2"><img class="p" src="src/1601163593774-be9da52fc6f5.jpg" style="object-position:50% 55%"><img class="logo" src="logo-white.png"></div>
+<div class="s ph" id="s3"><img class="p" src="src/1601163593758-295191d25481.jpg" style="object-position:50% 50%"><img class="logo" src="logo-white.png"></div>
+<div class="s tvs" id="s4">
+  <div class="badge">PET<br>SITTER<br>CLUB</div>
+  <div class="brand"><img src="icon.png"><span>4PetsGo</span></div>
+  <div class="name">ET TOI ?</div>
+  <div class="tv"><div class="grill" style="left:14px"></div><div class="grill" style="right:14px"></div>
+    <div class="screen"><img src="src/1601163593781-e28f0a2b744f.jpg"></div>
+    <div class="ctrl"><i></i><i></i><i></i><b></b></div></div>
+  <div class="cap"><span>Garde des animaux,</span><br><span>fais-toi payer.</span><br><em>Inscription gratuite · 4petsgo.app</em></div>
+</div>
+</body></html>
