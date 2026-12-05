@@ -1,7 +1,8 @@
 import { BlurView } from 'expo-blur';
-import { useEffect, useMemo, type ReactNode } from 'react';
-import { Modal, PanResponder, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import { useEffect, type ReactNode } from 'react';
+import { Modal, ScrollView, StyleSheet, View } from 'react-native';
+import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useIsWide } from '@/lib/useBreakpoint';
@@ -37,19 +38,15 @@ export function Sheet({ visible, onClose, title, children, wide }: Props) {
   useEffect(() => {
     if (visible) drag.set(0);
   }, [visible, drag]);
-  const pan = useMemo(
-    () =>
-      PanResponder.create({
-        onMoveShouldSetPanResponder: (_e, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
-        onPanResponderMove: (_e, g) => drag.set(Math.max(0, g.dy)),
-        onPanResponderRelease: (_e, g) => {
-          if (g.dy > 90 || g.vy > 0.9) onClose();
-          else drag.set(withSpring(0, { damping: 20, stiffness: 240 }));
-        },
-        onPanResponderTerminate: () => drag.set(withSpring(0, { damping: 20, stiffness: 240 })),
-      }),
-    [drag, onClose],
-  );
+  const pan = Gesture.Pan()
+    .activeOffsetY(6)
+    .onUpdate((e) => {
+      drag.set(Math.max(0, e.translationY));
+    })
+    .onEnd((e) => {
+      if (e.translationY > 90 || e.velocityY > 900) runOnJS(onClose)();
+      else drag.set(withSpring(0, { damping: 20, stiffness: 240 }));
+    });
   const entering = useAnimatedStyle(() => {
     const v = enter.get();
     if (reduced) return { opacity: v, transform: [{ translateY: drag.get() }] };
@@ -59,24 +56,29 @@ export function Sheet({ visible, onClose, title, children, wide }: Props) {
   });
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      {/* A Modal is its own root: the swipe-down gesture needs its own handler root there. */}
+      <GestureHandlerRootView style={StyleSheet.absoluteFill}>
       <BlurView intensity={28} tint="light" style={StyleSheet.absoluteFill} pointerEvents="none" />
       <Tappable noSpring style={() => (dialog ? [StyleSheet.absoluteFill, styles.backdrop] : styles.backdrop)} onPress={onClose} accessibilityLabel="Fermer" />
       {dialog ? <View style={styles.dialogSpacer} pointerEvents="none" /> : null}
       <Animated.View style={[entering, styles.sheet, dialog ? [styles.dialog, wide ? styles.dialogWide : null] : { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
-        <View {...(dialog ? {} : pan.panHandlers)} testID="sheet-grab">
-          {dialog ? null : <View style={styles.handle} />}
-          {title ? (
-            <Text variant="title" align="center" style={styles.title}>
-              {title}
-            </Text>
-          ) : null}
-        </View>
+        <GestureDetector gesture={pan.enabled(!dialog)}>
+          <View testID="sheet-grab">
+            {dialog ? null : <View style={styles.handle} />}
+            {title ? (
+              <Text variant="title" align="center" style={styles.title}>
+                {title}
+              </Text>
+            ) : null}
+          </View>
+        </GestureDetector>
         {/* Long sheets (forms, city lists) scroll instead of overflowing the screen. */}
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bounces={false}>
           {children}
         </ScrollView>
       </Animated.View>
       {dialog ? <View style={styles.dialogSpacer} pointerEvents="none" /> : null}
+      </GestureHandlerRootView>
     </Modal>
   );
 }
