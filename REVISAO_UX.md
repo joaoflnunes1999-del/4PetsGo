@@ -95,3 +95,14 @@ Faltava:
 - **Perfil público do animal** (`app/animal/[id].tsx`) e **página do dono** (`app/owner/[id].tsx`): uma falha de rede mostrava « Profil introuvable » (como se o animal não existisse). → « Connexion impossible » com « Réessayer ».
 - **Contrato** (`app/mission/contract/[id].tsx`): o texto « Chargement… » → esqueleto.
 Teste: no browser, abre Demandes com a internet cortada (modo avião) → « Connexion impossible » e « Réessayer »; volta a ligar e toca em « Réessayer » → a lista aparece.
+
+### Regra 8 · Voltar mantém o scroll e os dados — ✅ (sem alterações)
+Prova: os separadores (`app/(tabs)/_layout.tsx`) não usam `unmountOnBlur` nem `lazy: false`; cada separador fica montado e guarda a posição. A pilha nativa (`Stack`) mantém o ecrã de baixo vivo quando se abre um perfil ou um pedido; os dados vivem no store Zustand (não há nova leitura ao voltar). Teste: no Accueil desce até aos Pet Sitters, abre um, volta → estás no mesmo sítio.
+
+### Regra 9 · Tocar no separador ativo sobe ao topo; outra vez atualiza — ❌ → ✅
+Antes: nenhum `useScrollToTop` nem escuta de `tabPress` nos ecrãs (só o menu lateral emitia o evento). Cena: o Owner desce até ao fim do Accueil, toca outra vez em « Accueil » como faz no Instagram… e nada acontece.
+Correção (`components/ui/Screen.tsx`): `useScrollToTop` em todos os ecrãs com scroll (barra de baixo e menu lateral do web); se o ecrã já está no topo, o mesmo toque chama `onRefresh` (regra 5).
+Teste: no Accueil desce até ao fundo, toca em « Accueil » → sobe ao topo; toca outra vez → a roda de atualização aparece (iPhone).
+
+### Regra 10 · Páginas seguintes antes do fim — ⚪
+Prova: não há listas paginadas infinitas. A Recherche mostra os Pet Sitters de uma zona (raio limitado), Missions / Demandes e Portefeuille listam as missões da pessoa (dezenas, não milhares), o chat carrega a conversa de uma missão. Paginação só faria sentido com milhares de Pet Sitters numa cidade: fica para quando houver volume.

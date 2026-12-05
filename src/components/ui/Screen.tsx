@@ -1,8 +1,8 @@
-import { router } from 'expo-router';
+import { router, useNavigation, useScrollToTop } from 'expo-router';
 import { ElasticScrollView } from './ElasticScrollView';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { KeyboardAvoidingView, Platform, RefreshControl, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { contentMaxWidth } from '@/features/layout/breakpoints';
@@ -77,6 +77,26 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
         }
       }
     : undefined;
+  // Tapping the active tab scrolls back to the top; tapped again at the top, it refreshes (UX review, rule 9,
+  // as Instagram). The side menu of the web app sends the same tab press.
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const atTop = useRef(true);
+  useScrollToTop(scrollRef);
+  const navigation = useNavigation();
+  const refreshRef = useRef(refresh);
+  useEffect(() => {
+    refreshRef.current = refresh;
+  });
+  useEffect(() => {
+    type Nav = { getState?: () => { type?: string }; getParent?: () => Nav | undefined; addListener?: (e: 'tabPress', cb: () => void) => () => void; isFocused?: () => boolean };
+    let tabs: Nav | undefined = navigation as unknown as Nav;
+    while (tabs && tabs.getState?.()?.type !== 'tab') tabs = tabs.getParent?.();
+    if (!tabs?.addListener) return;
+    return tabs.addListener('tabPress', () => {
+      const me = navigation as unknown as Nav;
+      if (me.isFocused?.() && atTop.current) void refreshRef.current?.();
+    });
+  }, [navigation]);
   const insets = useSafeAreaInsets();
   // iPhone: 560 pt column as before. Web on a larger window: wider column, header and footer aligned with it.
   const maxWidth = contentMaxWidth(useBreakpoint(), wide);
@@ -117,6 +137,11 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
       ) : null}
       {scroll ? (
         <ElasticScrollView
+          scrollRef={scrollRef}
+          onScroll={(e) => {
+            atTop.current = e.nativeEvent.contentOffset.y <= 4;
+          }}
+          scrollEventThrottle={64}
           contentContainerStyle={[styles.scrollContent, { paddingBottom: footer ? spacing.xl : Math.max(insets.bottom + spacing.xxl, tabSpace + spacing.md) }]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
