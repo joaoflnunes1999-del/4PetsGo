@@ -160,6 +160,7 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   ALREADY_PAID: 'Cette mission est déjà payée.',
   SITTERS_ONLY: 'Réservé aux Pet Sitters.',
   COUNTRY_NOT_SERVED: 'Les paiements ne sont pas encore disponibles dans votre pays.',
+  COUNTRY_NOT_OPEN: 'Pour l’instant, 4PetsGo est disponible uniquement en France.',
   SITTER_MIN_NOTICE: 'Ce Pet Sitter demande un délai plus long avant le début de la mission. Choisissez des dates plus tardives.',
   SITTER_DAY_OFF: 'Ce Pet Sitter ne travaille pas l’un de ces jours. Choisissez d’autres dates.',
   ALREADY_PRO: 'Vous êtes déjà 4PetsGo Pro.',

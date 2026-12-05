@@ -3,18 +3,21 @@ import { StyleSheet, View } from 'react-native';
 
 import { ActionSheet, Icon, Tappable, Text } from '@/components/ui';
 import type { Country } from '@/domain/types';
-import { COUNTRY_CODES, countryName } from '@/features/locale/countries';
+import { OPEN_COUNTRY_CODES, countryName } from '@/features/locale/countries';
 import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing } from '@/theme';
 
 /**
  * The country of an address typed by hand (Europe, 04/12/2026): its postal codes, its minimum prices and its
- * currency follow. Starts on the device's country; the list is sorted by name in the member's language.
+ * currency follow. Starts on the device's country; the list is sorted by name in the member's language and holds
+ * only the open countries (France first, 05/12/2026: hidden while France is the only one).
  */
 export function CountryField({ value, onChange, testID }: { value: Country; onChange: (c: Country) => void; testID: string }) {
   const [open, setOpen] = useState(false);
   const lang = useLanguage();
-  const sorted = [...COUNTRY_CODES].sort((a, b) => tr(countryName(a), lang).localeCompare(tr(countryName(b), lang), lang));
+  const sorted = [...OPEN_COUNTRY_CODES].sort((a, b) => tr(countryName(a), lang).localeCompare(tr(countryName(b), lang), lang));
+  // France first (05/12/2026): with a single open country there is nothing to choose.
+  if (sorted.length < 2) return null;
   return (
     <View style={styles.wrap}>
       <Text variant="label" color="textMuted" style={styles.label}>

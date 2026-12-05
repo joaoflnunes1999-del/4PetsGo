@@ -1688,4 +1688,5 @@ export const NL: Dictionary = {
   "Tout libérer": "Alles vrijgeven",
   "Replier Pro": "Pro inklappen",
   "Afficher Pro": "Pro tonen",
+  "Pour l’instant, 4PetsGo est disponible uniquement en France.": "Voorlopig is 4PetsGo alleen beschikbaar in Frankrijk.",
 };

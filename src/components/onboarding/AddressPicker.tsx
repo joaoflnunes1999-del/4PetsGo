@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Button, Icon, Input, RevealTarget, Tappable, Text, useReveal } from '@/components/ui';
 import type { Country } from '@/domain/types';
-import { countryName } from '@/features/locale/countries';
+import { countryName, isOpenCountry } from '@/features/locale/countries';
 import { MIN_QUERY, type AddressSuggestion } from '@/features/location/addressSearch';
 import { postalExample, postalHasLetters } from '@/features/location/postalCode';
 import { getCity } from '@/features/sitters/cities';
@@ -34,6 +34,8 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
   const [gpsError, setGpsError] = useState<string>();
   const [postalError, setPostalError] = useState<string>();
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([]);
+  // France first (05/12/2026): an address in a country that is not open yet is not taken.
+  const [closed, setClosed] = useState(false);
   const [searching, setSearching] = useState(false);
   // Text set by "Utiliser ma position" or a chosen suggestion is not searched again.
   const quiet = useRef(false);
@@ -62,7 +64,7 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
     const t = setTimeout(() => {
       setSearching(true);
       searchAddresses(q, country, ctrl.signal)
-        .then((list) => !ctrl.signal.aborted && setSuggestions(list))
+        .then((list) => !ctrl.signal.aborted && setSuggestions(list.filter((sug) => isOpenCountry(sug.country))))
         .finally(() => !ctrl.signal.aborted && setSearching(false));
     }, 300);
     return () => {
@@ -71,6 +73,18 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
     };
   }, [street, country]);
 
+  /** Passes the place on, only in an open country (France first, 05/12/2026). */
+  const accept = (place: PickedPlace) => {
+    const c = place.address?.country ?? getCity(place.cityId).country;
+    if (!isOpenCountry(c)) {
+      setClosed(true);
+      onChange(undefined);
+      return;
+    }
+    setClosed(false);
+    onChange(place);
+  };
+
   const choose = (sug: AddressSuggestion) => {
     quiet.current = true;
     setStreet(sug.street ?? sug.label);
@@ -78,7 +92,7 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
     setCountry(sug.country);
     setSuggestions([]);
     setPostalError(undefined);
-    onChange(placeFromSuggestion(sug));
+    accept(placeFromSuggestion(sug));
   };
 
   if (value) {
@@ -117,8 +131,8 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
       quiet.current = true;
       if (r.address?.street) setStreet(r.address.street);
       if (r.address?.postalCode) setPostal(r.address.postalCode);
-      if (r.address?.country) setCountry(r.address.country);
-      onChange(r);
+      if (r.address?.country && isOpenCountry(r.address.country)) setCountry(r.address.country);
+      accept(r);
     } else setGpsError(r.error);
   };
   const saveAddress = async () => {
@@ -127,12 +141,17 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
     // France and Switzerland are told apart by the code itself (5 or 4 digits), as before Europe.
     const r = await locateAddress(street, postal, country === 'FR' || country === 'CH' ? undefined : country);
     setBusy(undefined);
-    if (r.ok) onChange(r);
+    if (r.ok) accept(r);
     else setPostalError(r.error);
   };
 
   return (
     <View style={styles.wrap}>
+      {closed ? (
+        <Text variant="callout" color="danger" testID="address-closed-country">
+          Pour l’instant, 4PetsGo est disponible uniquement en France.
+        </Text>
+      ) : null}
       <Button label="Utiliser ma position" icon="navigation" variant="secondary" loading={busy === 'gps'} onPress={useGps} testID="address-gps" />
       {gpsError ? (
         <Text variant="caption" color="danger">
@@ -195,7 +214,7 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
           setPostal(t);
           setPostalError(undefined);
         }}
-        placeholder={country === 'FR' || country === 'CH' ? 'Ex. 75011 ou 1204' : `Ex. ${postalExample(country)}`}
+        placeholder={(country === 'FR' || country === 'CH') && isOpenCountry('CH') ? 'Ex. 75011 ou 1204' : `Ex. ${postalExample(country)}`}
         keyboardType={postalHasLetters(country) ? 'default' : /-/.test(postalExample(country)) ? 'numbers-and-punctuation' : 'number-pad'}
         autoCapitalize="characters"
         autoCorrect={false}

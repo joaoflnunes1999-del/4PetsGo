@@ -1688,4 +1688,5 @@ export const EN: Dictionary = {
   "Tout libérer": "Free them all",
   "Replier Pro": "Collapse Pro",
   "Afficher Pro": "Show Pro",
+  "Pour l’instant, 4PetsGo est disponible uniquement en France.": "For now, 4PetsGo is only available in France.",
 };

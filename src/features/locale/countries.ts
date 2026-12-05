@@ -79,3 +79,27 @@ export function servedCountry(code: string | null | undefined): Country | undefi
 }
 
 export const countryName = (c: Country): string => COUNTRIES[c].name;
+
+/**
+ * Countries open to new members (founder's decision of 05/12/2026: launch in France first, the trade mark being filed
+ * in France). The other countries stay configured above (prices, Stripe, addresses): reopening one is adding it here
+ * and `update public.pricing_config set open = true where country = …` on the server
+ * (migration `…_open_countries.sql`), which refuses any other country.
+ */
+export const LAUNCH_COUNTRIES: readonly Country[] = ['FR'];
+
+/**
+ * Connected to the real project, the launch countries only; without a project (local demo, E2E) every configured
+ * country stays open, so that the demo and the tests keep their Swiss and European members.
+ */
+export const openCountries = (connected: boolean): readonly Country[] => (connected ? LAUNCH_COUNTRIES : COUNTRY_CODES);
+
+export const OPEN_COUNTRIES = openCountries(!!process.env.EXPO_PUBLIC_SUPABASE_URL);
+
+export const isOpenCountry = (c: Country | undefined): c is Country => !!c && OPEN_COUNTRIES.includes(c);
+
+/** The open countries, France first, then by name. */
+export const OPEN_COUNTRY_CODES: Country[] = COUNTRY_CODES.filter(isOpenCountry);
+
+/** « France », « France ou Suisse »…: where 4PetsGo can be used, for the messages. */
+export const openCountriesLabel = (): string => OPEN_COUNTRY_CODES.map(countryName).join(', ');

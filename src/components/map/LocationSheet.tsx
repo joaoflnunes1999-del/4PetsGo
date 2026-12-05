@@ -5,11 +5,15 @@ import { CountryField } from '@/components/onboarding/CountryField';
 import { Button, Input, Sheet, Text } from '@/components/ui';
 import type { Country } from '@/domain/types';
 import { postalExample, postalHasLetters } from '@/features/location/postalCode';
+import { isOpenCountry } from '@/features/locale/countries';
 import { getCity } from '@/features/sitters/cities';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateAddress, locateWithGps } from '@/lib/ownerLocation';
 import { useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
+
+/** France first (05/12/2026): a position or an address in a country that is not open yet is not taken. */
+const CLOSED = 'Pour l’instant, 4PetsGo est disponible uniquement en France.';
 
 /** Where to search from: the device position, or an address found by its postal code in the chosen country. */
 export function LocationSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -27,6 +31,7 @@ export function LocationSheet({ visible, onClose }: { visible: boolean; onClose:
     const r = await locateWithGps();
     setBusy(undefined);
     if (!r.ok) return setError(r.error);
+    if (!isOpenCountry(r.address?.country ?? getCity(r.cityId).country)) return setError(CLOSED);
     useAppStore.getState().setOwnerLocation(r.location, r.cityId);
     onClose();
   };
@@ -36,6 +41,7 @@ export function LocationSheet({ visible, onClose }: { visible: boolean; onClose:
     const r = await locateAddress(street, postal, country === 'FR' || country === 'CH' ? undefined : country);
     setBusy(undefined);
     if (!r.ok) return setPostalError(r.error);
+    if (!isOpenCountry(r.address?.country ?? getCity(r.cityId).country)) return setPostalError(CLOSED);
     useAppStore.getState().setOwnerLocation(r.location, r.cityId);
     onClose();
   };
@@ -69,7 +75,7 @@ export function LocationSheet({ visible, onClose }: { visible: boolean; onClose:
           setPostal(t);
           setPostalError(undefined);
         }}
-        placeholder={country === 'FR' || country === 'CH' ? 'Ex. 75011 ou 1204' : `Ex. ${postalExample(country)}`}
+        placeholder={(country === 'FR' || country === 'CH') && isOpenCountry('CH') ? 'Ex. 75011 ou 1204' : `Ex. ${postalExample(country)}`}
         keyboardType={postalHasLetters(country) ? 'default' : /-/.test(postalExample(country)) ? 'numbers-and-punctuation' : 'number-pad'}
         autoCapitalize="characters"
         autoCorrect={false}
