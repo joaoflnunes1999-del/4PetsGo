@@ -215,19 +215,18 @@
   Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
 })();
 
-// Services: a diagonal sweep reveals the three cards once (founder's drawing, 05/12/2026).
+// Services: the three cards rise one after another, photos settling from a slight zoom (once).
 (function () {
   var grid = document.querySelector('.svc-grid');
   if (!grid || !('IntersectionObserver' in window)) return;
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var r = grid.getBoundingClientRect();
   if (r.top < window.innerHeight * 0.9 && r.bottom > 0) return; // already on screen when the page opens: no hiding
-  grid.classList.add('sweep');
+  grid.classList.add('rise');
   var io = new IntersectionObserver(function (entries) {
     if (!entries.some(function (e) { return e.isIntersecting; })) return;
     io.disconnect();
     grid.classList.add('go');
-    setTimeout(function () { grid.classList.add('done'); }, 3200);
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
   io.observe(grid);
 })();

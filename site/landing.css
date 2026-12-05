@@ -506,15 +506,13 @@ footer.site .legal { margin-top: 24px; border-top: 1px solid rgba(255, 255, 255,
 .svc-cta { text-align: center; margin-top: 40px; }
 @media (max-width: 960px) { .svc-grid { grid-template-columns: 1fr; max-width: 520px; margin-left: auto; margin-right: auto; } }
 
-/* Diagonal sweep of the three service cards (founder's drawing, 05/12/2026): from the top-left to the bottom-right,
-   once, as soon as the section enters the screen. A soft-edged mask slides across the whole grid; the cards rise a
-   little as it passes. Only set up by landing.js (no script, or « Réduire les animations »: the cards are simply there). */
-.svc-grid.sweep { -webkit-mask-image: linear-gradient(120deg, #000 42%, transparent 58%); mask-image: linear-gradient(120deg, #000 42%, transparent 58%);
-  -webkit-mask-size: 320% 320%; mask-size: 320% 320%; -webkit-mask-position: 100% 100%; mask-position: 100% 100%; }
-.svc-grid.sweep .svc-card { transform: translateY(18px); }
-.svc-grid.sweep.go { animation: svcSweep 3s cubic-bezier(0.45, 0.05, 0.25, 1) forwards; }
-.svc-grid.sweep.go .svc-card { transition: transform 2s cubic-bezier(0.22, 1, 0.36, 1); transform: none; }
-.svc-grid.sweep.go .svc-card:nth-child(2) { transition-delay: 0.35s; }
-.svc-grid.sweep.go .svc-card:nth-child(3) { transition-delay: 0.7s; }
-@keyframes svcSweep { from { -webkit-mask-position: 100% 100%; mask-position: 100% 100%; } to { -webkit-mask-position: 0% 0%; mask-position: 0% 0%; } }
-.svc-grid.sweep.done { -webkit-mask-image: none; mask-image: none; animation: none; }
+/* Service cards entrance (05/12/2026, replaces the diagonal sweep the founder did not like): once, as the section
+   enters the screen, the three cards rise one after another (0.18 s apart) while each photo settles from a slight zoom,
+   iOS-like expo ease. Only set up by landing.js (no script, or « Réduire les animations »: the cards are simply there). */
+.svc-grid.rise .svc-card { opacity: 0; transform: translateY(46px) scale(0.96); }
+.svc-grid.rise .svc-photo img { transform: scale(1.18); }
+.svc-grid.rise.go .svc-card { opacity: 1; transform: none;
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1); }
+.svc-grid.rise.go .svc-photo img { transform: none; transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.svc-grid.rise.go .svc-card:nth-child(2), .svc-grid.rise.go .svc-card:nth-child(2) .svc-photo img { transition-delay: 0.18s; }
+.svc-grid.rise.go .svc-card:nth-child(3), .svc-grid.rise.go .svc-card:nth-child(3) .svc-photo img { transition-delay: 0.36s; }
