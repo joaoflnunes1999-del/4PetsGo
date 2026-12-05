@@ -93,8 +93,10 @@ export default {
   async fetch(request, env, ctx) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
     // Cost audit: files come from Cloudflare's edge cache when they can, not from KV on every request.
+    // The cache key carries the published version: a new publication never serves a file cached before it.
     const edge = caches.default;
-    if (request.method === 'GET') { const hit = await edge.match(request); if (hit) return hit; }
+    const edgeKey = new Request(request.url + (request.url.includes('?') ? '&' : '?') + '__v=' + env.VERSION, { method: 'GET' });
+    if (request.method === 'GET') { const hit = await edge.match(edgeKey); if (hit) return hit; }
     const url = new URL(request.url);
     const lastSegment = url.pathname.split('/').pop();
     if (env.CANONICAL && env.REDIRECT_FROM.split(',').includes(url.hostname) && !url.pathname.startsWith('/auth/') && !lastSegment.includes('.')) {
@@ -125,7 +127,7 @@ export default {
     // The app reads this suggestion until the member picks a language (src/i18n/index.ts).
     if (env.GEO === 'app' && ext === 'html') headers['set-cookie'] = 'geo_lang=' + visitorLang() + '; Path=/; Max-Age=86400; SameSite=Lax; Secure';
     const response = new Response(request.method === 'HEAD' ? null : body, { status, headers });
-    if (request.method === 'GET' && status === 200 && ext !== 'html' && path !== '/version.json') ctx.waitUntil(edge.put(request, response.clone()));
+    if (request.method === 'GET' && status === 200 && ext !== 'html' && path !== '/version.json') ctx.waitUntil(edge.put(edgeKey, response.clone()));
     return response;
   },
 };

@@ -7,7 +7,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -48,7 +48,12 @@ function render(dict, name) {
 // did not appear).
 const fingerprint = (file) => createHash('sha256').update(readFileSync(resolve(root, 'site', file))).digest('hex').slice(0, 10);
 const VERSIONED = ['landing.css', 'landing.js'].map((file) => ({ file, v: fingerprint(file) }));
-const withVersions = (html) => VERSIONED.reduce((h, { file, v }) => h.replaceAll(`"/${file}"`, `"/${file}?v=${v}"`), html);
+// The same for every image of the page (founder's report, 05/12/2026: the new phone screenshot did not appear).
+const imageVersions = (html) =>
+  html.replace(/\/img\/[\w./-]+\.(?:webp|png|jpe?g|svg|gif)(?=[\s",)])/g, (path) =>
+    existsSync(resolve(root, 'site', path.slice(1))) ? `${path}?v=${fingerprint(path.slice(1))}` : path,
+  );
+const withVersions = (html) => imageVersions(VERSIONED.reduce((h, { file, v }) => h.replaceAll(`"/${file}"`, `"/${file}?v=${v}"`), html));
 
 const hreflangs = [
   ...LANGS.map((l) => `<link rel="alternate" hreflang="${l.id}" href="https://4petsgo.com${l.path}">`),
