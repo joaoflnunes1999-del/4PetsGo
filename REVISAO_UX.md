@@ -82,3 +82,8 @@ Prova: `app/_layout.tsx` usa a pilha nativa do Expo Router (`Stack`, `headerShow
 Antes: nenhum `RefreshControl` em toda a app (`grep RefreshControl` vazio). Cena: o Owner espera a resposta de um Pet Sitter na aba Missions, puxa a lista para baixo como no WhatsApp… e nada acontece; fica sem saber se a lista está atualizada.
 Correção: `Screen` ganha `onRefresh` com o `RefreshControl` nativo (cor da marca); `refreshAll` (`store/accountSync.ts`) relê pedidos, missões, carteira e agendas. Ligado a: Accueil, Missions / Demandes, Portefeuille, Agenda, Profil, Messages. No web o gesto não existe (o tempo real e a releitura ao voltar à página mantêm tudo atualizado).
 Teste (iPhone, 30 s): na aba Demandes, puxa a lista para baixo → aparece a roda verde e fecha-se quando a lista é relida.
+
+### Regra 6 · X fecha, seta volta — 🟡 → ✅
+Inventário: todos os ecrãs da pilha usam a seta (`Screen back`, `OnboardingShell`, chat `mission/[id]`); a visionneuse de fotos (`pet/[id]/photo.tsx`, `fullScreenModal`) usa o X — correto, é uma janela; as folhas (`Sheet`) fecham com « Fermer », a pega e um toque fora (no computador, Esc). Trocados: **dois X que não fecham nada mas apagam** — retirar um medicamento (`pet/[id]/edit.tsx`) e retirar uma foto da vitrine (`ShowcaseGallery`). Cena: o Pet Sitter toca no X de uma foto da vitrine a pensar que fecha uma pré-visualização… e a foto desaparece.
+Correção: esses dois botões passam a ter o ícone do caixote do lixo (a confirmação da vitrine vem na regra 14).
+Teste: Profil › Ma vitrine (Pro) → cada foto mostra um caixote do lixo, não um X.

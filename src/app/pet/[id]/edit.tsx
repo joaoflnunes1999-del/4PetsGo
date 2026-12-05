@@ -272,7 +272,7 @@ export default function EditPet() {
                   accessibilityRole="button"
                   accessibilityLabel={`Retirer le traitement ${i + 1}`}
                   onPress={() => setC({ medications: draft.care.medications.filter((x) => x.id !== m.id) })}>
-                  <Icon name="x" color="textMuted" />
+                  <Icon name="trash-2" color="textMuted" />
                 </Tappable>
               </View>
               <Input label="Nom du médicament" value={m.name} onChangeText={(t) => setMed(m.id, { name: t })} />

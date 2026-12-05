@@ -17,7 +17,7 @@ export function ShowcaseGallery({ photos, onRemove, testID }: { photos: Showcase
               <RevealImage source={p.uri} style={[styles.photo, { width: size, height: size }]} />
               {onRemove ? (
                 <Tappable accessibilityRole="button" accessibilityLabel="Retirer cette photo" onPress={() => onRemove(p)} style={styles.remove} testID={`showcase-remove-${p.id}`}>
-                  <Icon name="x" size={16} color="textInverse" />
+                  <Icon name="trash-2" size={14} color="textInverse" />
                 </Tappable>
               ) : null}
             </View>
