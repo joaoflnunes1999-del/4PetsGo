@@ -70,6 +70,14 @@ export const gradients = {
   logoGround: ['#CFE7C6', '#A9D2A1', '#8CBE86'] as const,
   /** Home ground (top → bottom): a breath of mint melting into cream-white. */
   home: ['#E3F1DC', '#EEF6EA', '#F2F7EE'] as const,
+  /**
+   * Advice banners (founder's request, 05/12/2026): the photo fills the whole banner and a forest veil, solid under
+   * the text, melts away towards the right (left → right), like a magazine cover.
+   */
+  tipVeil: ['rgba(24,61,40,0.96)', 'rgba(31,74,49,0.84)', 'rgba(36,87,58,0.3)', 'rgba(36,87,58,0)'] as const,
+  tipVeilStops: [0, 0.34, 0.62, 1] as const,
+  /** Soft shade at the bottom of the advice photo, so the dots and the edge stay calm. */
+  tipShade: ['rgba(0,0,0,0)', 'rgba(0,0,0,0.18)'] as const,
   /** Rewards: Paw Points, levels. */
   gold: ['#F8C46C', palette.gold[500]] as const,
 } as const;
@@ -128,6 +136,8 @@ export const colors = {
   homeBackground: palette.ink[50],
   homeBanner: palette.green[500],
   homeBannerAccent: palette.green[200],
+  /** A light glass pill on a dark photo veil (advice banners). */
+  glassOnDark: 'rgba(255,255,255,0.16)',
   tabActive: palette.green[700],
   /** Search map: leaf pins, gold selected pin, forest "Voir le profil". */
   mapPin: palette.green[500],

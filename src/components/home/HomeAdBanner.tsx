@@ -62,6 +62,8 @@ export function HomeAdBanner() {
 export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: string }) {
   const reduced = useReducedMotion();
 
+  // Tablet and computer: a taller banner, a wider photo and larger text (founder's request, 05/12/2026).
+  const wide = useBreakpoint() !== 'phone';
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
@@ -81,7 +83,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
 
   return (
     <View style={styles.wrap} testID={testID}>
-      <View style={styles.frame} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}>
+      <View style={[styles.frame, wide && styles.frameWide]} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}>
         <ScrollView
           ref={scroller}
           horizontal
@@ -103,39 +105,46 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
               accessibilityLabel={`${s.title}. ${s.body}`}
               onPress={s.onPress}
               noSpring
-              style={[styles.slide, { width: width || undefined }]}
+              style={[styles.slide, wide && styles.slideWide, { width: width || undefined }]}
               testID={`home-ad-${s.id}`}>
-              <LinearGradient
-                colors={s.kind === 'club' ? gradients.gold : s.kind === 'pro' ? gradients.action : gradients.brand}
-                start={{ x: 0, y: 0 }}
-                end={{ x: 1, y: 1 }}
-                style={StyleSheet.absoluteFill}
-              />
               {s.kind === 'tip' ? (
-                <Image
-                  source={s.photo ?? require('@/assets/images/home-golden.png')}
-                  style={styles.photo}
-                  contentFit="cover"
-                  contentPosition={s.photo ? 'center' : 'right'}
-                  transition={motion.imageFade}
-                  accessibilityLabel={s.photoAlt ?? 'Un golden retriever souriant'}
-                />
+                <>
+                  {/* Advice: the photo is the whole banner, under a forest veil that clears towards the right. */}
+                  <Image
+                    source={s.photo ?? require('@/assets/images/home-golden.png')}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="cover"
+                    contentPosition={wide ? { right: 0, top: '35%' } : { right: '20%', top: '35%' }}
+                    transition={motion.imageFade}
+                    accessibilityLabel={s.photoAlt ?? 'Un golden retriever souriant'}
+                  />
+                  <LinearGradient colors={gradients.tipShade} start={{ x: 0.5, y: 0.4 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
+                  <LinearGradient colors={gradients.tipVeil} locations={gradients.tipVeilStops} start={{ x: 0, y: 0.5 }} end={{ x: wide ? 0.72 : 1.1, y: 0.5 }} style={StyleSheet.absoluteFill} />
+                </>
               ) : (
-                <View style={styles.crownWrap}>
-                  <Icon name={s.kind === 'pro' ? 'mci:check-decagram' : 'mci:crown'} size={72} color={s.kind === 'pro' ? 'accent' : 'surface'} />
-                </View>
+                <>
+                  <LinearGradient
+                    colors={s.kind === 'club' ? gradients.gold : gradients.action}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={StyleSheet.absoluteFill}
+                  />
+                  <View style={styles.crownWrap}>
+                    <Icon name={s.kind === 'pro' ? 'mci:check-decagram' : 'mci:crown'} size={72} color={s.kind === 'pro' ? 'accent' : 'surface'} />
+                  </View>
+                </>
               )}
-              <View style={styles.text}>
-                <View style={styles.titleRow}>
+              <View style={[styles.text, wide && styles.textWide]}>
+                <View style={[styles.titleRow, s.kind === 'tip' && styles.tipLabel]}>
                   <Icon name={s.icon} size={18} color={s.kind === 'club' ? 'accentStrong' : s.kind === 'pro' ? 'accent' : 'textInverse'} />
                   <Text variant="label" color={s.kind === 'club' ? 'accentStrong' : s.kind === 'pro' ? 'accent' : 'textInverse'}>
                     {s.kind === 'club' ? 'Owner Club' : s.kind === 'pro' ? '4PetsGo Pro' : 'Conseil'}
                   </Text>
                 </View>
-                <Text variant="title" color={s.kind === 'club' ? 'text' : s.kind === 'pro' ? 'cream' : 'textInverse'} numberOfLines={2}>
+                <Text variant={wide ? 'displayS' : 'title'} color={s.kind === 'club' ? 'text' : s.kind === 'pro' ? 'cream' : 'textInverse'} numberOfLines={2}>
                   {s.title}
                 </Text>
-                <Text variant="caption" color={s.kind === 'club' ? 'text' : s.kind === 'pro' ? 'creamSoft' : 'textInverse'} numberOfLines={3}>
+                <Text variant={wide ? 'callout' : 'caption'} color={s.kind === 'club' ? 'text' : s.kind === 'pro' ? 'creamSoft' : 'textInverse'} numberOfLines={3}>
                   {s.body}
                 </Text>
                 <View style={[styles.cta, s.kind === 'club' ? styles.ctaClub : s.kind === 'pro' ? styles.ctaPro : styles.ctaTip]}>
@@ -173,9 +182,12 @@ const styles = StyleSheet.create({
   wrap: { gap: spacing.sm },
   frame: { height: 184, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.homeBanner, ...shadow.card },
   slide: { height: 184, overflow: 'hidden' },
-  photo: { position: 'absolute', right: 0, top: 0, bottom: 0, width: '52%', maxWidth: 420 },
+  frameWide: { height: 224 },
+  slideWide: { height: 224 },
+  tipLabel: { alignSelf: 'flex-start', paddingVertical: 4, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.glassOnDark, marginBottom: spacing.xxs },
   crownWrap: { position: 'absolute', right: spacing.xl, top: 0, bottom: 0, justifyContent: 'center', opacity: 0.9 },
-  text: { width: '58%', maxWidth: 360, gap: spacing.xxs, padding: spacing.lg, zIndex: 1 },
+  text: { flex: 1, justifyContent: 'center', width: '64%', maxWidth: 360, gap: spacing.xxs, padding: spacing.lg, zIndex: 1 },
+  textWide: { flex: 1, width: '50%', maxWidth: 520, justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.xl },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   cta: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xxs, marginTop: spacing.xs, paddingVertical: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radius.pill },
   ctaClub: { backgroundColor: colors.action },
