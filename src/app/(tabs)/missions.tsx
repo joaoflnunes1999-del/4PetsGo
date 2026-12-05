@@ -1,4 +1,5 @@
 import { ClubBadge } from '@/components/club/ClubBadge';
+import { OwnerSearch } from '@/components/profile/OwnerSearch';
 import { prioritizeClub } from '@/features/club/club';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -41,6 +42,8 @@ export default function MissionsTab() {
       hero={{
         title: isSitter ? 'Demandes' : 'Missions',
       }}>
+      {/* Find an Owner by username: in the Demandes tab (founder's request, 05/12/2026; on the Profile before). */}
+      {isSitter ? <OwnerSearch /> : null}
       {notifState === 'default' ? (
         <Card style={styles.notif} testID="notifications-card">
           <Icon name="bell" size={20} color="primary" />

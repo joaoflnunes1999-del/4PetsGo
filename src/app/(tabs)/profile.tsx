@@ -11,7 +11,6 @@ import { ClubCard } from '@/components/club/ClubCard';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { SitterAdBanner } from '@/components/home/SitterAdBanner';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
-import { OwnerSearch } from '@/components/profile/OwnerSearch';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Badge, Button, Card, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
@@ -205,8 +204,6 @@ export default function ProfileTab() {
           {/* 4PetsGo Pro, right under the identity card (founder's request, 03/12/2026). Web only until the iPhone purchase (block C). */}
           {/* Advertising carousel: 4PetsGo Pro and advice (founder's request, 04/12/2026), in place of the Pro card. */}
           <SitterAdBanner />
-          {/* Find an Owner by username (founder's request, 04/12/2026). */}
-          <OwnerSearch />
           <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={levelProgress(mySitter.pawPoints).level.id} />
           {/* On a tablet or computer, the statistics are in the side menu. */}
           {bp === 'phone' ? (
