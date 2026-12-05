@@ -1679,4 +1679,5 @@ export const ES: Dictionary = {
   "Connexion impossible": "Sin conexión",
   "Vérifiez votre connexion internet, puis réessayez.": "Comprueba tu conexión a internet e inténtalo de nuevo.",
   "Vos demandes n’ont pas pu être chargées. Vérifiez votre connexion internet, puis réessayez.": "No se han podido cargar tus solicitudes. Comprueba tu conexión a internet e inténtalo de nuevo.",
+  "Autorisez l’accès à l’appareil photo dans les Réglages pour envoyer une photo.": "Permite el acceso a la cámara en Ajustes para enviar una foto.",
 };

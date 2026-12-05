@@ -1769,4 +1769,5 @@ export const PT: Dictionary = {
   "Connexion impossible": "Sem ligação",
   "Vérifiez votre connexion internet, puis réessayez.": "Verifique a sua ligação à internet e tente de novo.",
   "Vos demandes n’ont pas pu être chargées. Vérifiez votre connexion internet, puis réessayez.": "Não foi possível carregar os seus pedidos. Verifique a sua ligação à internet e tente de novo.",
+  "Autorisez l’accès à l’appareil photo dans les Réglages pour envoyer une photo.": "Autorize o acesso à câmara nas Definições para enviar uma fotografia.",
 };

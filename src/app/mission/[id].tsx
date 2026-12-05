@@ -123,7 +123,8 @@ export default function MissionChatScreen() {
   };
   const camera = async () => {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) return;
+    // Refused: say why nothing opened, never a button that does nothing (UX review, rule 13).
+    if (!perm.granted) return setNotice('Autorisez l’accès à l’appareil photo dans les Réglages pour envoyer une photo.');
     const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['images'], quality: 0.7 });
     if (res.canceled || !res.assets?.length) return;
     const a = res.assets[0];

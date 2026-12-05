@@ -1679,4 +1679,5 @@ export const NL: Dictionary = {
   "Connexion impossible": "Geen verbinding",
   "Vérifiez votre connexion internet, puis réessayez.": "Controleer uw internetverbinding en probeer het opnieuw.",
   "Vos demandes n’ont pas pu être chargées. Vérifiez votre connexion internet, puis réessayez.": "Uw aanvragen konden niet worden geladen. Controleer uw internetverbinding en probeer het opnieuw.",
+  "Autorisez l’accès à l’appareil photo dans les Réglages pour envoyer une photo.": "Sta cameratoegang toe in Instellingen om een foto te sturen.",
 };
