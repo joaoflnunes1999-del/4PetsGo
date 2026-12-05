@@ -8,7 +8,6 @@ import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { ClubBadge } from '@/components/club/ClubBadge';
 import { ClubCard } from '@/components/club/ClubCard';
-import { ProBadge } from '@/components/pro/ProBadge';
 import { SitterAdBanner } from '@/components/home/SitterAdBanner';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
@@ -205,20 +204,6 @@ export default function ProfileTab() {
           {/* Advertising carousel: 4PetsGo Pro and advice (founder's request, 04/12/2026), in place of the Pro card. */}
           <SitterAdBanner />
           <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={levelProgress(mySitter.pawPoints).level.id} />
-          {/* On a tablet or computer, the statistics are in the side menu. */}
-          {bp === 'phone' ? (
-            <Button label="Mes statistiques" variant="secondary" icon="bar-chart-2" onPress={() => router.push('/stats')} testID="profile-stats" />
-          ) : null}
-          {/* « Mes clients », « Mes revenus » and « Ma vitrine » (4PetsGo Pro, with its seal): in the side menu on a tablet or computer. */}
-          {bp === 'phone' ? (
-            <Card style={styles.proTools}>
-              <ProToolRow icon="mci:account-group-outline" label="Mes clients" onPress={() => router.push('/my-clients')} testID="profile-clients" />
-              <View style={styles.proToolsDivider} />
-              <ProToolRow icon="mci:finance" label="Mes revenus" onPress={() => router.push('/my-revenues')} testID="profile-revenues" />
-              <View style={styles.proToolsDivider} />
-              <ProToolRow icon="mci:storefront-outline" label="Ma vitrine" onPress={() => router.push('/my-showcase')} testID="profile-showcase" />
-            </Card>
-          ) : null}
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
         </>
       ) : null}
@@ -245,18 +230,6 @@ export default function ProfileTab() {
   );
 }
 
-function ProToolRow({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID: string }) {
-  return (
-    <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.proToolRow} testID={testID}>
-      <Icon name={icon} size={22} color="primary" />
-      <Text variant="bodyStrong" style={styles.flex}>
-        {label}
-      </Text>
-      <ProBadge />
-      <Icon name="chevron-right" size={20} color="textSubtle" />
-    </Tappable>
-  );
-}
 
 function ClubToolRow({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID: string }) {
   return (

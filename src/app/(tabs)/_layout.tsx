@@ -61,8 +61,8 @@ export default function TabsLayout() {
     ),
     // Pet Sitter: the agenda (missions and holidays) is its own tab, apart from the requests.
     agenda: <Tabs.Screen key="agenda" name="agenda" options={{ title: t('Agenda'), tabBarIcon: icon('mci:calendar-month-outline', 'mci:calendar-month'), href: isOwner ? null : undefined }} />,
-    // Pet Sitter, side menu only (tablet, computer): statistics. The phone opens them from the Profile.
-    statistics: <Tabs.Screen key="statistics" name="statistics" options={{ title: t('Statistiques'), tabBarIcon: icon('mci:chart-box-outline', 'mci:chart-box'), href: !isOwner && side ? undefined : null }} />,
+    // Pet Sitter: statistics, a tab everywhere (on the phone too since 05/12/2026, with the Pro tools inside).
+    statistics: <Tabs.Screen key="statistics" name="statistics" options={{ title: t('Statistiques'), tabBarIcon: icon('mci:chart-box-outline', 'mci:chart-box'), href: isOwner ? null : undefined }} />,
     // Pet Sitter, side menu only: « Mes clients » and « Mes revenus » (4PetsGo Pro, with its seal in the menu).
     clients: <Tabs.Screen key="clients" name="clients" options={{ title: t('Mes clients'), tabBarIcon: icon('mci:account-group-outline', 'mci:account-group'), href: !isOwner && side ? undefined : null, ...PRO }} />,
     revenues: <Tabs.Screen key="revenues" name="revenues" options={{ title: t('Mes revenus'), tabBarIcon: icon('mci:finance', 'mci:finance'), href: !isOwner && side ? undefined : null, ...PRO }} />,
