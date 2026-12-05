@@ -1,4 +1,5 @@
 import type { Country, Currency, SizeCategory } from '@/domain/types';
+import { distanceKm } from '@/features/sitters/geo';
 
 /**
  * Countries served by 4PetsGo (founder's decisions of 04/12/2026: the European Union, plus Switzerland,
@@ -81,12 +82,16 @@ export function servedCountry(code: string | null | undefined): Country | undefi
 export const countryName = (c: Country): string => COUNTRIES[c].name;
 
 /**
- * Countries open to new members (founder's decision of 05/12/2026: launch in France first, the trade mark being filed
- * in France). The other countries stay configured above (prices, Stripe, addresses): reopening one is adding it here
- * and `update public.pricing_config set open = true where country = …` on the server
- * (migration `…_open_countries.sql`), which refuses any other country.
+ * Where 4PetsGo opens first (founder's decisions of 05/12/2026): the trade mark is filed in France, and the launch
+ * covers all of France plus the Swiss side of the Geneva area: in Switzerland, only within LAUNCH_ZONE (50 km around
+ * Viry, 74580, where the founder lives; correction of the same day: France is open everywhere). The other countries stay configured above (prices, Stripe, addresses): reopening one is adding it
+ * here and `update public.pricing_config set open = true where country = …` on the server
+ * (migrations `…_open_countries.sql`, `…_launch_zone.sql`), which refuses any other country or place.
  */
-export const LAUNCH_COUNTRIES: readonly Country[] = ['FR'];
+export const LAUNCH_COUNTRIES: readonly Country[] = ['FR', 'CH'];
+
+/** 50 km around Viry (74580, Haute-Savoie): Geneva, Annecy, Annemasse, Thonon, Nyon, Gland… */
+export const LAUNCH_ZONE = { center: { lat: 46.123037, lng: 6.033171 }, radiusKm: 50, countries: ['CH'] as readonly Country[] } as const;
 
 /**
  * Connected to the real project, the launch countries only; without a project (local demo, E2E) every configured
@@ -94,12 +99,29 @@ export const LAUNCH_COUNTRIES: readonly Country[] = ['FR'];
  */
 export const openCountries = (connected: boolean): readonly Country[] => (connected ? LAUNCH_COUNTRIES : COUNTRY_CODES);
 
-export const OPEN_COUNTRIES = openCountries(!!process.env.EXPO_PUBLIC_SUPABASE_URL);
+const CONNECTED = !!process.env.EXPO_PUBLIC_SUPABASE_URL;
+
+export const OPEN_COUNTRIES = openCountries(CONNECTED);
+
+/** Inside the launch zone (always true without a project: demo, E2E). */
+export function inLaunchZone(p: { lat: number; lng: number }, connected: boolean = CONNECTED): boolean {
+  if (!connected) return true;
+  return distanceKm(p, LAUNCH_ZONE.center) <= LAUNCH_ZONE.radiusKm;
+}
 
 export const isOpenCountry = (c: Country | undefined): c is Country => !!c && OPEN_COUNTRIES.includes(c);
 
 /** The open countries, France first, then by name. */
 export const OPEN_COUNTRY_CODES: Country[] = COUNTRY_CODES.filter(isOpenCountry);
 
-/** « France », « France ou Suisse »…: where 4PetsGo can be used, for the messages. */
-export const openCountriesLabel = (): string => OPEN_COUNTRY_CODES.map(countryName).join(', ');
+/** Countries open only inside the launch zone (Switzerland); the other open countries are open everywhere. */
+export const zoneOnly = (c: Country): boolean => LAUNCH_ZONE.countries.includes(c);
+
+/** A place where a member can join: an open country and, in Switzerland with the real project, inside the launch zone. */
+export function isOpenPlace(country: Country | undefined, p: { lat: number; lng: number }, connected: boolean = CONNECTED): boolean {
+  if (!country || !openCountries(connected).includes(country)) return false;
+  return !zoneOnly(country) || inLaunchZone(p, connected);
+}
+
+/** What the app says outside the launch zone (French key, translated on display). */
+export const CLOSED_PLACE_MESSAGE = 'Pour l’instant, 4PetsGo est disponible partout en France et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).';

@@ -5,15 +5,15 @@ import { CountryField } from '@/components/onboarding/CountryField';
 import { Button, Input, Sheet, Text } from '@/components/ui';
 import type { Country } from '@/domain/types';
 import { postalExample, postalHasLetters } from '@/features/location/postalCode';
-import { isOpenCountry } from '@/features/locale/countries';
+import { CLOSED_PLACE_MESSAGE, isOpenCountry, isOpenPlace } from '@/features/locale/countries';
 import { getCity } from '@/features/sitters/cities';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateAddress, locateWithGps } from '@/lib/ownerLocation';
 import { useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
 
-/** France first (05/12/2026): a position or an address in a country that is not open yet is not taken. */
-const CLOSED = 'Pour l’instant, 4PetsGo est disponible uniquement en France.';
+/** Geneva area first (05/12/2026): a position or an address outside the launch zone is not taken. */
+const CLOSED = CLOSED_PLACE_MESSAGE;
 
 /** Where to search from: the device position, or an address found by its postal code in the chosen country. */
 export function LocationSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
@@ -31,7 +31,7 @@ export function LocationSheet({ visible, onClose }: { visible: boolean; onClose:
     const r = await locateWithGps();
     setBusy(undefined);
     if (!r.ok) return setError(r.error);
-    if (!isOpenCountry(r.address?.country ?? getCity(r.cityId).country)) return setError(CLOSED);
+    if (!isOpenPlace(r.address?.country ?? getCity(r.cityId).country, r.location)) return setError(CLOSED);
     useAppStore.getState().setOwnerLocation(r.location, r.cityId);
     onClose();
   };
@@ -41,7 +41,7 @@ export function LocationSheet({ visible, onClose }: { visible: boolean; onClose:
     const r = await locateAddress(street, postal, country === 'FR' || country === 'CH' ? undefined : country);
     setBusy(undefined);
     if (!r.ok) return setPostalError(r.error);
-    if (!isOpenCountry(r.address?.country ?? getCity(r.cityId).country)) return setPostalError(CLOSED);
+    if (!isOpenPlace(r.address?.country ?? getCity(r.cityId).country, r.location)) return setPostalError(CLOSED);
     useAppStore.getState().setOwnerLocation(r.location, r.cityId);
     onClose();
   };

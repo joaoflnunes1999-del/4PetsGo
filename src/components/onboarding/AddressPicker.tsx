@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Button, Icon, Input, RevealTarget, Tappable, Text, useReveal } from '@/components/ui';
 import type { Country } from '@/domain/types';
-import { countryName, isOpenCountry } from '@/features/locale/countries';
+import { CLOSED_PLACE_MESSAGE, countryName, isOpenCountry, isOpenPlace } from '@/features/locale/countries';
 import { MIN_QUERY, type AddressSuggestion } from '@/features/location/addressSearch';
 import { postalExample, postalHasLetters } from '@/features/location/postalCode';
 import { getCity } from '@/features/sitters/cities';
@@ -64,7 +64,7 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
     const t = setTimeout(() => {
       setSearching(true);
       searchAddresses(q, country, ctrl.signal)
-        .then((list) => !ctrl.signal.aborted && setSuggestions(list.filter((sug) => isOpenCountry(sug.country))))
+        .then((list) => !ctrl.signal.aborted && setSuggestions(list.filter((sug) => isOpenPlace(sug.country, sug.point))))
         .finally(() => !ctrl.signal.aborted && setSearching(false));
     }, 300);
     return () => {
@@ -73,10 +73,10 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
     };
   }, [street, country]);
 
-  /** Passes the place on, only in an open country (France first, 05/12/2026). */
+  /** Passes the place on, only in the launch zone (Geneva area, 05/12/2026). */
   const accept = (place: PickedPlace) => {
     const c = place.address?.country ?? getCity(place.cityId).country;
-    if (!isOpenCountry(c)) {
+    if (!isOpenPlace(c, place.location)) {
       setClosed(true);
       onChange(undefined);
       return;
@@ -149,7 +149,7 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
     <View style={styles.wrap}>
       {closed ? (
         <Text variant="callout" color="danger" testID="address-closed-country">
-          Pour l’instant, 4PetsGo est disponible uniquement en France.
+          {CLOSED_PLACE_MESSAGE}
         </Text>
       ) : null}
       <Button label="Utiliser ma position" icon="navigation" variant="secondary" loading={busy === 'gps'} onPress={useGps} testID="address-gps" />

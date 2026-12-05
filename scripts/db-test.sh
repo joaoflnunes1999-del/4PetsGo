@@ -15,8 +15,8 @@ echo "migrations applied: $(ls supabase/migrations/*.sql | wc -l)"
 # 90_security.sql sets its own limits to test them.
 psql -q -v ON_ERROR_STOP=1 -d "$DB" -c "update private.rate_limit_rules set max_hits = 1000000" >/dev/null
 # The tests written before France-first (05/12/2026) create members in Switzerland and elsewhere: every configured
-# country is open for them; 9R_open_countries.sql puts the launch setting back (France only) and tests it.
-psql -q -v ON_ERROR_STOP=1 -d "$DB" -c "update public.pricing_config set open = true" >/dev/null
+# country is open for them, with no launch zone; 9R_open_countries.sql puts the launch setting back and tests it.
+psql -q -v ON_ERROR_STOP=1 -d "$DB" -c "update public.pricing_config set open = true" -c "update private.app_settings set value = 'null' where key = 'launch_zone'" >/dev/null
 for f in supabase/tests/[1-9]*.sql; do
   if out=$(psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$f" 2>&1); then
     echo "$out" | grep -E "NOTICE" | sed 's/.*NOTICE:  /  ✓ /' || true

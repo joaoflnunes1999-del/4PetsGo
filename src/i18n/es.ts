@@ -1717,4 +1717,5 @@ export const ES: Dictionary = {
   "Ses besoins": "Sus necesidades",
   "Tire en laisse": "Tira de la correa",
   "Un mot (facultatif)": "Unas palabras (opcional)",
+  "Pour l’instant, 4PetsGo est disponible partout en France et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).": "Por ahora, 4PetsGo está disponible en toda Francia y, en Suiza, en la región de Ginebra (a menos de 50 km de Viry).",
 };

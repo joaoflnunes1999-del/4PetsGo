@@ -1717,4 +1717,5 @@ export const NL: Dictionary = {
   "Ses besoins": "Behoeften",
   "Tire en laisse": "Trekt aan de lijn",
   "Un mot (facultatif)": "Een paar woorden (optioneel)",
+  "Pour l’instant, 4PetsGo est disponible partout en France et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).": "Voorlopig is 4PetsGo beschikbaar in heel Frankrijk en, in Zwitserland, in de regio Genève (binnen 50 km van Viry).",
 };
