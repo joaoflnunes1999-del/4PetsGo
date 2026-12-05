@@ -1123,9 +1123,7 @@ try {
     await id('sidenav-profile').click();
     await id('sitter-banner').waitFor();
     await id('sidenav-statistics').click();
-    // Every screen size: the Pro tools are folded under « Pro » in the statistics, no longer in the side menu.
-    await id('stats-pro-group').waitFor();
-    if (await id('sidenav-pro-group').count()) throw new Error('no Pro group in the side menu any more');
+    if (await id('stats-pro-group').count()) throw new Error('on a computer the Pro tools are in the side menu, not in the statistics');
     await page.setViewportSize(phoneSize);
     await id('stats-pro-group').waitFor();
   });
@@ -1251,15 +1249,17 @@ try {
     await id('clients-locked').getByText('Vos notes privées sur chaque client').waitFor();
     await shot('clients-locked');
     await page.goBack();
-    // Computer: the same « Pro ▾ » in the Statistiques tab (founder's request, 05/12/2026), opening on what Pro gives.
+    // Computer: the Pro tabs stay in the side menu for a free Pet Sitter, each with the compact Pro seal, and open
+    // on what Pro gives (founder's request, 04/12/2026, as for the Owner Club).
     {
       const phoneSize = page.viewportSize();
-      await page.goto(`${BASE}/statistics`);
+      await page.goto(`${BASE}/agenda`);
       await page.setViewportSize({ width: 1280, height: 800 });
-      if (await id('stats-pro-clients').count()) throw new Error('Pro group should be folded');
-      await id('stats-pro-group').click();
-      for (const t of ['clients', 'revenues', 'showcase']) await id(`stats-pro-${t}`).waitFor();
-      await id('stats-pro-clients').click();
+      // Rule 1 of the UX review: the Pro tabs are folded under one « Pro » entry until it is opened.
+      if (await id('sidenav-clients').count()) throw new Error('Pro group should be folded');
+      await id('sidenav-pro-group').click();
+      for (const t of ['clients', 'revenues', 'showcase']) await id(`sidenav-pro-${t}`).waitFor();
+      await id('sidenav-clients').click();
       await id('clients-locked').waitFor();
       await shot('desktop-pro-tabs-free');
       await page.setViewportSize(phoneSize);
@@ -1305,22 +1305,21 @@ try {
     const csv = await (await download).createReadStream().then(async (st) => { let t = ''; for await (const c of st) t += c; return t; });
     if (!csv.includes('Date de début;Identifiant;Service') || !/4PG-(DONE01|AGENDA)/.test(csv)) throw new Error('CSV export: ' + csv.slice(0, 200));
     await id('revenues-exported').waitFor();
-    // Computer: both open from « Pro ▾ » in Statistiques.
-    await page.goto(`${BASE}/statistics`);
+    // Computer: both in the side menu, each with the Pro seal.
+    await page.goto(`${BASE}/agenda`);
     await page.setViewportSize({ width: 1280, height: 800 });
-    await id('stats-pro-group').click();
-    await id('stats-pro-revenues').click();
+    if (!(await id('sidenav-clients').count())) await id('sidenav-pro-group').click();
+    await id('sidenav-pro-clients').waitFor();
+    await id('sidenav-pro-revenues').waitFor();
+    await id('sidenav-revenues').click();
     await id('revenues').waitFor();
     await shot('desktop-revenues');
-    await page.goto(`${BASE}/statistics`);
-    await id('stats-pro-group').click();
-    await id('stats-pro-clients').click();
+    await id('sidenav-clients').click();
     await id('clients-list').waitFor();
     await shot('desktop-clients');
-    // « Ma vitrine » (Pro): extras and a gallery shown on the public profile.
-    await page.goto(`${BASE}/statistics`);
-    await id('stats-pro-group').click();
-    await id('stats-pro-showcase').click();
+    // « Ma vitrine » (Pro): extras and a gallery shown on the public profile; its tab carries the Pro seal.
+    await id('sidenav-pro-showcase').waitFor();
+    await id('sidenav-showcase').click();
     await id('showcase-extra-bath').click();
     await id('showcase-extra-injections').click();
     await id('showcase-extras-save').click();
