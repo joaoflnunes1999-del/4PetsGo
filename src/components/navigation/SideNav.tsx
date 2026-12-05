@@ -112,7 +112,15 @@ export function SideNav({ state, descriptors, emitter, navigateToTab, bp }: TabB
   };
   return (
     <View style={[styles.nav, { width: sideNavWidth(bp) }]} accessibilityRole="tablist">
-      {/* The 4PetsGo logo heads the menu (founder's request, 05/12/2026). */}
+      {/* The member's profile heads the menu (founder's request, 05/12/2026). */}
+      {state.routes.map((route, index) => (route.name === 'profile' ? renderRoute(route, index) : null))}
+      {state.routes.map((route, index) => {
+        // The profile entry heads the menu, rendered apart (founder's request, 05/12/2026).
+        if (route.name === 'profile') return null;
+        return renderRoute(route, index);
+      })}
+      <View style={styles.spacer} />
+      {/* The 4PetsGo logo at the bottom of the menu (founder's request, 05/12/2026). */}
       <View style={[styles.brand, !wide && styles.brandRail]} testID="sidenav-brand">
         <Logo size={wide ? 40 : 44} />
         {wide ? (
@@ -121,14 +129,6 @@ export function SideNav({ state, descriptors, emitter, navigateToTab, bp }: TabB
           </Text>
         ) : null}
       </View>
-      {state.routes.map((route, index) => {
-        // The profile entry sits at the bottom of the menu (founder's request, 05/12/2026).
-        if (route.name === 'profile') return null;
-        return renderRoute(route, index);
-      })}
-      {/* Bottom of the menu: the member's profile (founder's request, 05/12/2026). */}
-      <View style={styles.spacer} />
-      {state.routes.map((route, index) => (route.name === 'profile' ? renderRoute(route, index) : null))}
     </View>
   );
 }
@@ -143,7 +143,7 @@ const styles = StyleSheet.create({
     borderRightWidth: StyleSheet.hairlineWidth,
     borderRightColor: colors.border,
   },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, marginBottom: spacing.lg },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.sm, marginTop: spacing.lg },
   spacer: { flex: 1 },
   brandRail: { justifyContent: 'center', paddingHorizontal: 0 },
   item: {
