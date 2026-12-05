@@ -21,6 +21,7 @@ import { allSitters, findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { colors, gradients, radius, shadow, spacing } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
+import { toggleFavorite } from '@/store/favorites';
 
 /** Shortcuts to the three services (founder's mock-up of 30/11/2026). */
 const SERVICES: { type: ServiceType; label: string; icon: IconName }[] = [
@@ -225,7 +226,7 @@ export default function HomeTab() {
                 accessibilityRole="button"
                 accessibilityLabel={fav ? `Retirer ${sitter.firstName} des favoris` : `Ajouter ${sitter.firstName} aux favoris`}
                 accessibilityState={{ selected: fav }}
-                onPress={() => useAppStore.getState().toggleFavoriteSitter(sitter.id)}
+                onPress={() => toggleFavorite(sitter.id)}
                 style={styles.heart}
                 testID={`favorite-${sitter.id}`}>
                 <AnimatedIcon name={fav ? 'mci:heart' : 'mci:heart-outline'} size={24} color={colors.favorite} />

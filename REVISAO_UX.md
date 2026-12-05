@@ -106,3 +106,9 @@ Teste: no Accueil desce até ao fundo, toca em « Accueil » → sobe ao topo; t
 
 ### Regra 10 · Páginas seguintes antes do fim — ⚪
 Prova: não há listas paginadas infinitas. A Recherche mostra os Pet Sitters de uma zona (raio limitado), Missions / Demandes e Portefeuille listam as missões da pessoa (dezenas, não milhares), o chat carrega a conversa de uma missão. Paginação só faria sentido com milhares de Pet Sitters numa cidade: fica para quando houver volume.
+
+### Regra 11 · Ações que mudam no próprio toque — 🟡 → ✅
+Base já presente (lei 9, Doherty): favoritos mudam logo (guardados no aparelho); gostos nas fotos mudam logo e **voltam atrás com aviso** se o servidor recusar (`app/animal/[id].tsx`, `like`); mensagens do chat aparecem logo com 2 visto cinzentos e somem com aviso em baixo do chat se o envio falhar (`store/missions.ts`, `showPending`).
+Faltava: a vibração leve no próprio gesto, como no Instagram, no coração dos Pet Sitters (Accueil, Recherche, perfil, Favoris) e no gosto de uma foto. → `toggleFavorite` (`store/favorites.ts`) e `like` chamam `haptic('light')`.
+Escolha consciente: **aceitar, contrapropor, pagar e os códigos esperam pelo servidor** (botão com indicador após 400 ms): mexem em dinheiro e num acordo com outra pessoa; mostrar « aceite » antes de o servidor confirmar seria enganar.
+Teste (iPhone): no Accueil, toca no coração de um Pet Sitter → enche-se logo e sentes um toque leve.

@@ -8,6 +8,7 @@ import { Button, Card, EmptyState, Icon, Screen, Tappable, Text } from '@/compon
 import { sitterPlaceName } from '@/features/sitters/cities';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
+import { toggleFavorite } from '@/store/favorites';
 
 /** The owner's favourite Pet Sitters (hearts on the home screen, the map card and the profile). */
 export default function FavoritesScreen() {
@@ -45,7 +46,7 @@ export default function FavoritesScreen() {
               <Tappable
                 accessibilityRole="button"
                 accessibilityLabel={`Retirer ${s.firstName} des favoris`}
-                onPress={() => useAppStore.getState().toggleFavoriteSitter(s.id)}
+                onPress={() => toggleFavorite(s.id)}
                 style={styles.heart}
                 testID={`favorites-remove-${s.id}`}>
                 <Icon name="mci:heart" size={24} color={colors.favorite} />

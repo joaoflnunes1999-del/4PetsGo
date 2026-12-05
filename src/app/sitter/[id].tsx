@@ -29,6 +29,7 @@ import { NEW_SITTER_BOOST_MISSIONS } from '@/features/sitters/ranking';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { colors, layout, radius, spacing } from '@/theme';
+import { toggleFavorite } from '@/store/favorites';
 
 /**
  * Public sitter profile. Order (founder's request): identity (name, age, city) → 4 key tiles
@@ -82,7 +83,7 @@ export default function SitterProfileScreen() {
               accessibilityRole="button"
               accessibilityLabel={favorite ? `Retirer ${sitter.firstName} des favoris` : `Ajouter ${sitter.firstName} aux favoris`}
               accessibilityState={{ selected: favorite }}
-              onPress={() => useAppStore.getState().toggleFavoriteSitter(sitter.id)}
+              onPress={() => toggleFavorite(sitter.id)}
               style={styles.messageButton}
               testID="sitter-favorite">
               <AnimatedIcon name={favorite ? 'mci:heart' : 'mci:heart-outline'} size={24} color={colors.favorite} />

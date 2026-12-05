@@ -6,6 +6,7 @@ import { AnimatedIcon, Button, EmptyState, RevealImage, Screen, Tappable, Text, 
 import { likeSummary } from '@/features/likes/likes';
 import { getBreed } from '@/features/pets/breeds';
 import { fetchPhotoLikes, fetchPublicPet, type PublicPet } from '@/lib/remote';
+import { haptic } from '@/lib/haptics';
 import { toggleLike } from '@/store/likes';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
@@ -49,7 +50,8 @@ export default function PublicPetScreen() {
   const like = async (photoId: string, value: boolean) => {
     const before = likes[photoId] ?? { count: 0, mine: false };
     if (before.mine === value) return;
-    // Shown at once, put back if the server refuses.
+    // Shown at once, put back if the server refuses; a light tick on the iPhone (UX review, rule 11).
+    if (value) haptic('light');
     setLikes((l) => ({ ...l, [photoId]: { count: before.count + (value ? 1 : -1), mine: value } }));
     const res = await toggleLike(photoId, value);
     if (!res.ok) {

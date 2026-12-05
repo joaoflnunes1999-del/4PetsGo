@@ -37,6 +37,7 @@ import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { colors, layout, radius, shadow, spacing } from '@/theme';
+import { toggleFavorite } from '@/store/favorites';
 
 const SERVICE_TABS = [
   { value: 'boarding', label: 'Garde', icon: 'home' },
@@ -569,7 +570,7 @@ export default function SearchTab() {
             averageCents={size ? averageRecentPrice(selected.sitter, service, size) : undefined}
             currency={currencyFor(country)}
             favorite={favorites.includes(selected.sitter.id)}
-            onToggleFavorite={() => useAppStore.getState().toggleFavoriteSitter(selected.sitter.id)}
+            onToggleFavorite={() => toggleFavorite(selected.sitter.id)}
             onOpen={(e) => openProfile(selected.sitter.id, e)}
             onRequest={() => {
               // This sitter alone, with the search's pets and dates (still editable in the request).
