@@ -231,3 +231,23 @@
   io.observe(grid);
 })();
 
+
+// Scroll cue: shown 1.2 s after load when the visitor is still at the top; gone for good at the first scroll.
+(function () {
+  var cue = document.querySelector('.scroll-cue');
+  if (!cue) return;
+  var done = false;
+  function hide() { if (done) return; done = true; cue.classList.add('gone'); cue.classList.remove('show');
+    window.removeEventListener('scroll', onScroll); setTimeout(function () { cue.style.display = 'none'; }, 700); }
+  function onScroll() { if (window.scrollY > 40) hide(); }
+  if (window.scrollY > 40 || location.hash) { cue.style.display = 'none'; return; }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  setTimeout(function () { if (!done && window.scrollY <= 40) cue.classList.add('show'); }, 1200);
+  cue.addEventListener('click', function (e) {
+    var t = document.getElementById('douleur'); if (!t) return;
+    e.preventDefault();
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: t.getBoundingClientRect().top + window.scrollY - 70, behavior: reduce ? 'auto' : 'smooth' });
+    hide();
+  });
+})();

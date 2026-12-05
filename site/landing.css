@@ -516,3 +516,30 @@ footer.site .legal { margin-top: 24px; border-top: 1px solid rgba(255, 255, 255,
 .svc-grid.rise.go .svc-photo img { transform: none; transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1); }
 .svc-grid.rise.go .svc-card:nth-child(2), .svc-grid.rise.go .svc-card:nth-child(2) .svc-photo img { transition-delay: 0.18s; }
 .svc-grid.rise.go .svc-card:nth-child(3), .svc-grid.rise.go .svc-card:nth-child(3) .svc-photo img { transition-delay: 0.36s; }
+
+/* Scroll cue (05/12/2026): a small frosted pill at the bottom of the first screen, like Apple or Airbnb pages,
+   so visitors know the page goes on. Appears 1.2 s after load, only at the top of the page; fades away at the
+   first scroll and never comes back; a tap scrolls to the next section. Mouse with a moving wheel on computers,
+   bouncing chevron on touch screens. Static with « Réduire les animations ». */
+.scroll-cue { position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom)); z-index: 40;
+  display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px 9px 12px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4);
+  border: 1px solid rgba(36, 87, 58, 0.12); box-shadow: 0 8px 28px rgba(20, 35, 26, 0.12);
+  color: var(--forest); font-size: 14px; font-weight: 600; text-decoration: none;
+  opacity: 0; transform: translate(-50%, 14px); pointer-events: none;
+  transition: opacity 0.6s cubic-bezier(0.32, 0.72, 0, 1), transform 0.6s cubic-bezier(0.32, 0.72, 0, 1); }
+.scroll-cue.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+.scroll-cue.gone { opacity: 0; transform: translate(-50%, 10px); pointer-events: none; }
+.scroll-cue:hover { background: rgba(255, 255, 255, 0.92); }
+.scroll-mouse { width: 18px; height: 26px; border: 2px solid currentColor; border-radius: 10px; position: relative; flex: none; }
+.scroll-mouse span { position: absolute; left: 50%; top: 4px; width: 3px; height: 6px; margin-left: -1.5px; border-radius: 2px; background: currentColor;
+  animation: wheel 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+@keyframes wheel { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 70% { opacity: 0; transform: translateY(8px); } 100% { opacity: 0; transform: translateY(8px); } }
+.scroll-chev { display: none; flex: none; animation: nudge 1.8s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: translateY(-1px); } 50% { transform: translateY(3px); } }
+/* Touch screens: the hero buttons reach the bottom of the screen, so the cue becomes a round chevron in the
+   bottom-right corner (label kept for screen readers), clear of the buttons. */
+@media (hover: none), (pointer: coarse) { .scroll-mouse, .scroll-label { display: none; } .scroll-chev { display: block; width: 20px; height: 20px; }
+  .scroll-cue { left: auto; right: 16px; padding: 0; width: 46px; height: 46px; justify-content: center; transform: translateY(14px); }
+  .scroll-cue.show { transform: none; } .scroll-cue.gone { transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { .scroll-mouse span, .scroll-chev { animation: none; } .scroll-mouse span { opacity: 1; } .scroll-cue { transition: opacity 0.3s; } }
