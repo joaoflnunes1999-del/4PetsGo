@@ -14,6 +14,7 @@ import { commissionRateFor, sitterNetCents } from '@/features/pricing/sitterShar
 import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
+import { refreshAll } from '@/store/accountSync';
 
 export default function MissionsTab() {
   const role = useAppStore((s) => s.role);
@@ -34,6 +35,7 @@ export default function MissionsTab() {
 
   return (
     <Screen
+      onRefresh={refreshAll}
       hero={{
         title: isSitter ? 'Demandes' : 'Missions',
       }}>

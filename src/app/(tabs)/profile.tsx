@@ -24,6 +24,7 @@ import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
+import { refreshAll } from '@/store/accountSync';
 
 export default function ProfileTab() {
   const bp = useBreakpoint();
@@ -42,6 +43,7 @@ export default function ProfileTab() {
 
   return (
     <Screen
+      onRefresh={refreshAll}
       hero={{
         title: 'Profil',
         right: (

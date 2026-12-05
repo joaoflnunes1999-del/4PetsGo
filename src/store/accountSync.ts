@@ -233,6 +233,14 @@ export function refreshRequests(): Promise<void> {
   return enqueue(loadRequests);
 }
 
+/**
+ * Pull to refresh (UX review, rule 5): requests, missions, wallet and the sitters' agendas from the server. In
+ * the demo (no project) there is nothing to read: it resolves at once and the indicator closes.
+ */
+export async function refreshAll(): Promise<void> {
+  await Promise.all([refreshRequests(), refreshSitters()]);
+}
+
 /** Sends this device's pending changes now (e.g. the pets, before a request names them). */
 export function pushNow(): Promise<void> {
   const uid = useAppStore.getState().sync?.uid;

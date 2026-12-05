@@ -7,6 +7,7 @@ import { dayLabel, formatTime } from '@/features/chat/format';
 import { buildInbox } from '@/features/messages/inbox';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
+import { refreshAll } from '@/store/accountSync';
 
 /**
  * Every conversation, most recent first (like WhatsApp). Only mission chats: members write to each other once a
@@ -28,7 +29,7 @@ export default function MessagesScreen() {
   const today = dayLabel(new Date().toISOString());
 
   return (
-    <Screen back title="Messages">
+    <Screen back title="Messages" onRefresh={refreshAll}>
       {rows.length === 0 ? (
         <EmptyState icon="message-circle" title="Aucune conversation" body="La messagerie s’ouvre avec un Pet Sitter dès qu’une mission est confirmée. Vous retrouverez ici le chat de vos missions.">
           <Button label="Trouver un Pet Sitter" onPress={() => router.push('/search')} testID="messages-search" />

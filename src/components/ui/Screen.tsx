@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { ElasticScrollView } from './ElasticScrollView';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { KeyboardAvoidingView, Platform, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { contentMaxWidth } from '@/features/layout/breakpoints';
@@ -37,6 +37,12 @@ type Props = {
   hero?: { title: string; subtitle?: string; right?: ReactNode; titleVariant?: 'displayL' | 'displayM' };
   /** Web app on a tablet or computer: a wider column for grids and lists (forms keep a reading width). */
   wide?: boolean;
+  /**
+   * Pull to refresh (UX review, rule 5): lists that change (requests, missions, wallet, messages…) reload from the
+   * server with the platform's own indicator. On the web, the pull gesture does not exist: Realtime and the
+   * reload when the page comes back keep them fresh.
+   */
+  onRefresh?: () => Promise<unknown>;
 };
 
 function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset, maxWidth }: NonNullable<Props['hero']> & { topInset: number; maxWidth: number }) {
@@ -59,7 +65,18 @@ function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset, max
   );
 }
 
-export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background, backgroundGradient, wide }: Props) {
+export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background, backgroundGradient, wide, onRefresh }: Props) {
+  const [refreshing, setRefreshing] = useState(false);
+  const refresh = onRefresh
+    ? async () => {
+        setRefreshing(true);
+        try {
+          await onRefresh();
+        } finally {
+          setRefreshing(false);
+        }
+      }
+    : undefined;
   const insets = useSafeAreaInsets();
   // iPhone: 560 pt column as before. Web on a larger window: wider column, header and footer aligned with it.
   const maxWidth = contentMaxWidth(useBreakpoint(), wide);
@@ -102,7 +119,8 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
         <ElasticScrollView
           contentContainerStyle={[styles.scrollContent, { paddingBottom: footer ? spacing.xl : Math.max(insets.bottom + spacing.xxl, tabSpace + spacing.md) }]}
           keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}>
+          showsVerticalScrollIndicator={false}
+          refreshControl={refresh ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.primary} colors={[colors.primary]} /> : undefined}>
           {body}
         </ElasticScrollView>
       ) : (

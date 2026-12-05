@@ -12,6 +12,7 @@ import { formatRange } from '@/lib/dates';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
+import { refreshAll } from '@/store/accountSync';
 
 const AWAITING = { label: 'Paiement en attente', icon: 'clock' as const };
 const STATE: Record<WalletState, { label: string; icon: 'lock' | 'check-circle' | 'send' }> = {
@@ -51,6 +52,7 @@ export default function WalletScreen() {
 
   return (
     <Screen
+      onRefresh={refreshAll}
       hero={{
         title: 'Portefeuille',
         right: <IconButton icon="bar-chart-2" accessibilityLabel="Mes statistiques" onPress={() => router.push(bp === 'phone' ? '/stats' : '/statistics')} testID="wallet-stats" />,

@@ -20,6 +20,7 @@ import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { colors, gradients, radius, shadow, spacing } from '@/theme';
+import { refreshAll } from '@/store/accountSync';
 
 /** Shortcuts to the three services (founder's mock-up of 30/11/2026). */
 const SERVICES: { type: ServiceType; label: string; icon: IconName }[] = [
@@ -86,7 +87,7 @@ export default function HomeTab() {
   };
 
   return (
-    <Screen background={colors.homeBackground} backgroundGradient={gradients.home} wide>
+    <Screen background={colors.homeBackground} backgroundGradient={gradients.home} wide onRefresh={refreshAll}>
       <View style={styles.topRow}>
         {/* Founder's wording, including the waving hand: the one emoji allowed in the interface. */}
         <Text variant="body" style={styles.flex}>

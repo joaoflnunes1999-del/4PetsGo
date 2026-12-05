@@ -1,0 +1,84 @@
+# Revisão UX da 4PetsGo · 15 regras (Lei de Jakob)
+
+> **Versão de segurança:** tudo o que existia antes desta revisão é o commit `fc31b05` da branch
+> `claude/4petsgo-animal-profiles-d2065s` (já no GitHub). Para voltar atrás: `git checkout fc31b05`,
+> ou reverter os commits `ux: …` um a um. A app publicada (versão `20261204232703`) não muda até o fundador dizer «publica».
+>
+> **Testes:** sem Mac nesta sessão. Tudo é testado no Expo Web com Playwright (390 × 844 e 1280 × 860).
+> O que só existe no iPhone (deslizar da borda, puxar para atualizar nativo, vibração) é verificado no código
+> e marcado «a testar no iPhone».
+
+## Fase 0 · Conhecer a app
+
+### Stack em 3 linhas
+- Expo SDK 58 · React Native 0.88 · TypeScript; corre no iPhone e no web (`react-native-web`: telemóvel < 768 px igual ao iPhone, tablet e computador com menu lateral `SideNav`).
+- Navegação: Expo Router (pilha nativa + separadores); modais próprios `Sheet` / `ActionSheet` / `ConfirmSheet`.
+- Estado: Zustand persistente (AsyncStorage / localStorage); dados no Supabase (Postgres + RLS, tempo real, Storage), pagamentos Stripe.
+
+### Mapa da app (antes)
+```
+Arranque
+├─ intro (4 páginas de valor, 1.ª vez)
+└─ welcome (entrar: Apple · Google · e-mail) ─ « Créer un compte » → onboarding/role
+     ├─ onboarding/owner → pet/new (espécie → « Parlez-nous de lui ») → Accueil
+     └─ onboarding/sitter → Demandes
+
+OWNER · separadores: Accueil · Recherche · Missions · Profil
+│                      (computador: + Mes alertes, Mes économies com o selo Club)
+├─ Accueil (pets) ─ Mensagens (messages) · Favoritos (favorites) · Sino (folha)
+│   ├─ pesquisa por @ → sitter/[id] → request/new
+│   ├─ 3 tuiles de serviço → Recherche
+│   ├─ banner (Owner Club → owner-club · conselhos → fiche de soins / Recherche / Missions)
+│   └─ Pet Sitters perto → sitter/[id]
+├─ Recherche (mapa) ─ pin → ficha → « Envoyer une demande » → request/new
+│   └─ lista → seleção múltipla → request/new
+├─ Missions ─ request/[id] (negociação → pagar → chat mission/[id] → contrato, avis)
+└─ Profil ─ pet/[id] (galeria, about, edit, photo) · profile/edit · settings · owner-club · my-alerts · my-savings
+
+PET SITTER · separadores (telemóvel): Profil · Demandes · Agenda · Portefeuille
+│              (computador: + Statistiques · Mes clients · Mes revenus · Ma vitrine)
+├─ Profil ─ sino (folha) · banner (Pro / conselhos) · pesquisa @ → owner/[id] → animal/[id]
+│   └─ stats · my-clients · my-revenues · my-showcase · sitter/[id] público · profile/edit · settings · pro
+├─ Demandes (missions) ─ request/[id] (aceitar / contrapropor) → chat mission/[id]
+├─ Agenda ─ Calendário · Férias · Réglages (Pro)
+└─ Portefeuille ─ request/[id] · stats
+
+ADMIN · /k7r2-v9q4-m3x8 (só a conta admin, com 2.º fator)
+```
+
+### Utilizador típico e as 3 ações diárias
+- **Owner** (pessoa com cão/gato que viaja): 1) ver se há resposta dos Pet Sitters (Missions), 2) falar com o Pet Sitter e ver fotos durante a guarda (chat), 3) procurar e pedir um Pet Sitter.
+- **Pet Sitter**: 1) responder a pedidos novos (Demandes), 2) gerir a missão no chat (códigos, fotos, First Night), 3) ver agenda e dinheiro.
+
+### Tempo até ao valor (toques, conta já criada)
+- **Owner → « Envoyer la demande »**: abrir (Accueil) → tuile « Garde à domicile » (1) → pin no mapa (2) → « Envoyer une demande » (3) → campo de datas (4) → 1.º dia (5) → último dia (6) → « Valider » (7) → « Envoyer » (8). **8 toques.**
+- **Pet Sitter → responder**: abrir (abre no **Profil**) → separador Demandes (1) → pedido (2) → « Accepter » (3). **3 toques** (2 se a app abrisse em Demandes).
+
+### Base já existente: as «9 leis» de 03/12/2026 (inventário)
+| Lei | Onde está | Onde falta (encontrado nesta revisão) |
+|---|---|---|
+| 1 Toque que reage (`Tappable`, vibração) | todos os toques (nenhum `Pressable` direto nos ecrãs) | gosto na foto e favorito sem vibração própria → regra 11 |
+| 2 Abrir a crescer (`ExpandHost`) | cartões de Pet Sitter, galeria | — |
+| 3 Ícones com fundido (`AnimatedIcon`) | corações, olho, separadores | — |
+| 4 Elástico no fim (`ElasticScrollView`) | `Screen`, chat, inscrição, painel da Recherche | — |
+| 5 Imagens reveladas (`RevealImage`) | avatares, galeria, animal público | — |
+| 6 Fundo desfocado (`Sheet`) | todas as folhas | fechar a deslizar para baixo → regra 14 |
+| 7 Fitts | botões ≥ 44 pt | — |
+| 8 Hick | filtros, Réglages | — |
+| 9 Doherty (`Skeleton`, otimista, < 400 ms) | Recherche, animal público, admin, perfis | contrato « Chargement… » texto; erros sem « Réessayer » no animal e no dono → regra 7 |
+
+## Regras
+(atualizado no fim de cada regra)
+
+### Regras 1 a 3 · Navegação: propostas à espera de decisão (nada mudado)
+- **Regra 1 · No máximo 5 separadores** — 🟡. Telemóvel ✅ (Owner 4, Pet Sitter 4: `app/(tabs)/_layout.tsx`, `OWNER_ORDER`, `SITTER_ORDER`). Computador: o menu lateral do Pet Sitter Pro tem **8 entradas** (Profil, Demandes, Agenda, Statistiques, Portefeuille, Mes clients, Mes revenus, Ma vitrine): nada parece mais importante que o resto. **Proposta**: 5 entradas fixas (Demandes, Agenda, Portefeuille, Statistiques, Profil) + um grupo « Pro » recolhido com Mes clients, Mes revenus, Ma vitrine.
+- **Regra 2 · Início à esquerda, Perfil à direita com a foto** — ❌ para o Pet Sitter (Perfil é o 1.º: decisão de 03/12). Cena: o Pet Sitter abre a app para responder a um pedido e cai no Perfil; tem de procurar o separador Demandes (+1 toque, sempre). **Proposta**: Demandes · Agenda · Portefeuille · Profil (com a foto e a pata do nível). Owner ✅ (Accueil à esquerda, Profil à direita) mas o separador Profil usa um ícone genérico: **proposta** — a foto da pessoa no separador.
+- **Regra 3 · Criar ao centro** — 🟡. O Owner cria pedidos, mas só a partir da Recherche ou de um perfil. **Proposta** (opcional): substituir nada; acrescentar um botão central « + Demande » na barra do Owner (5 separadores). Recomendo **não** fazer agora: a Recherche já é o caminho natural e 4 separadores leem-se melhor. Pet Sitter ⚪ (não cria nada).
+
+### Regra 4 · Deslizar da borda volta atrás — ✅ (a testar no iPhone)
+Prova: `app/_layout.tsx` usa a pilha nativa do Expo Router (`Stack`, `headerShown: false`), sem `gestureEnabled: false` em nenhum ecrã; o gesto de borda do iOS continua ativo com o cabeçalho próprio (`Screen back`). Os carrosséis (`AdCarousel`, galerias) estão dentro de margens de 16 pt e não começam na borda. Nada a corrigir. Teste: abre um Pet Sitter a partir do Accueil e desliza da borda esquerda → volta ao Accueil.
+
+### Regra 5 · Puxar para atualizar — ❌ → ✅
+Antes: nenhum `RefreshControl` em toda a app (`grep RefreshControl` vazio). Cena: o Owner espera a resposta de um Pet Sitter na aba Missions, puxa a lista para baixo como no WhatsApp… e nada acontece; fica sem saber se a lista está atualizada.
+Correção: `Screen` ganha `onRefresh` com o `RefreshControl` nativo (cor da marca); `refreshAll` (`store/accountSync.ts`) relê pedidos, missões, carteira e agendas. Ligado a: Accueil, Missions / Demandes, Portefeuille, Agenda, Profil, Messages. No web o gesto não existe (o tempo real e a releitura ao voltar à página mantêm tudo atualizado).
+Teste (iPhone, 30 s): na aba Demandes, puxa a lista para baixo → aparece a roda verde e fecha-se quando a lista é relida.

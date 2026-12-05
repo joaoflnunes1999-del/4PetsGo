@@ -20,6 +20,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
+import { refreshAll } from '@/store/accountSync';
 
 const MONTHS_AHEAD = 6;
 
@@ -114,6 +115,7 @@ export default function AgendaScreen() {
 
   return (
     <Screen
+      onRefresh={refreshAll}
       hero={{ title: 'Agenda' }}
       wide
       footer={
