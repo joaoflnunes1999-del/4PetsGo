@@ -112,3 +112,8 @@ Base já presente (lei 9, Doherty): favoritos mudam logo (guardados no aparelho)
 Faltava: a vibração leve no próprio gesto, como no Instagram, no coração dos Pet Sitters (Accueil, Recherche, perfil, Favoris) e no gosto de uma foto. → `toggleFavorite` (`store/favorites.ts`) e `like` chamam `haptic('light')`.
 Escolha consciente: **aceitar, contrapropor, pagar e os códigos esperam pelo servidor** (botão com indicador após 400 ms): mexem em dinheiro e num acordo com outra pessoa; mostrar « aceite » antes de o servidor confirmar seria enganar.
 Teste (iPhone): no Accueil, toca no coração de um Pet Sitter → enche-se logo e sentes um toque leve.
+
+### Regra 12 · Rascunhos guardados — 🟡 → ✅
+Antes: só o contrato guardava o rascunho (`contractDrafts`). Tudo o resto vivia em `useState` e perdia-se ao sair. Cena: uma Pet Sitter preenche metade da inscrição (18 campos), vai à app do banco ver o IBAN, volta… e o formulário está vazio. Ou: o Owner escreve uma mensagem longa no chat, recebe uma chamada, e a mensagem desaparece.
+Correção: `useDraft` (`store/drafts.ts`, guardado no aparelho, chave própria `4petsgo-drafts`), mesmo uso que `useState`. Aplicado a: mensagem do chat (por missão), avaliação (critérios e comentário), First Night Update, nova demande (preço proposto e nota), inscrição Owner (nome, e-mail, morada) e inscrição Pet Sitter (todos os campos menos a palavra-passe). Apagados quando enviados (`dropDrafts`) e **todos** ao sair da conta ou ao apagá-la (outra pessoa pode usar o aparelho).
+Teste: no chat, escreve « Bonjour », volta atrás, reabre a missão → « Bonjour » continua lá.

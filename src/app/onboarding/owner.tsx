@@ -2,6 +2,8 @@ import { router } from 'expo-router';
 import { saveSignupNow } from '@/store/accountSync';
 import { useState } from 'react';
 
+import { dropDrafts, useDraft } from '@/store/drafts';
+
 import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
@@ -22,14 +24,15 @@ export default function OwnerOnboarding() {
   const complete = useAppStore((s) => s.completeOwnerOnboarding);
   // Already signed in with Google or Apple: the account exists, only the profile is missing.
   const social = useSignedInProfile();
-  const [typedFirstName, setFirstName] = useState<string>();
+  // The form is kept on the device until the account is made (UX review, rule 12); never the password.
+  const [typedFirstName, setFirstName] = useDraft<string | undefined>('signup:owner:firstName', undefined);
   const firstName = typedFirstName ?? social?.firstName ?? '';
-  const [typedEmail, setEmail] = useState('');
+  const [typedEmail, setEmail] = useDraft('signup:owner:email', '');
   const email = social ? social.email : typedEmail;
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false);
-  const [place, setPlace] = useState<PickedPlace>();
+  const [place, setPlace] = useDraft<PickedPlace | undefined>('signup:owner:place', undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const pw = passwordFieldsError(password, confirm);
@@ -58,6 +61,7 @@ export default function OwnerOnboarding() {
       return;
     }
     complete(owner);
+    dropDrafts('signup:owner:');
     // Signed in with Google or Apple: the profile reaches the server before moving on (any browser finds it).
     if (social && !(await saveSignupNow(pending))) {
       setBusy(false);

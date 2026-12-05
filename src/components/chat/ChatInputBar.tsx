@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,13 +5,14 @@ import { Icon, Tappable } from '@/components/ui';
 import { cleanText, stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing, typography } from '@/theme';
+import { useDraft } from '@/store/drafts';
 
-type Props = { onSend: (text: string) => void; onAttach: () => void; onCamera: () => void };
+type Props = { onSend: (text: string) => void; onAttach: () => void; onCamera: () => void; /** Kept on the device until sent (UX review, rule 12). */ draftKey?: string };
 
 /** WhatsApp-like composer: attach + camera on the left of a rounded field, round send button on the right. */
-export function ChatInputBar({ onSend, onAttach, onCamera }: Props) {
+export function ChatInputBar({ onSend, onAttach, onCamera, draftKey }: Props) {
   const insets = useSafeAreaInsets();
-  const [text, setText] = useState('');
+  const [text, setText] = useDraft(draftKey ?? 'chat:none', '');
   const lang = useLanguage();
   const canSend = text.trim().length > 0;
   const send = () => {

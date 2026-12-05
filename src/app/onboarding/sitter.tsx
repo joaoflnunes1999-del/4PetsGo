@@ -3,6 +3,8 @@ import { saveSignupNow } from '@/store/accountSync';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
+
+import { dropDrafts, useDraft } from '@/store/drafts';
 import { StyleSheet, Switch, View } from 'react-native';
 
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
@@ -61,19 +63,20 @@ export default function SitterOnboarding() {
   // Signed in with Google or Apple (founder's decision of 01/12/2026): first name, last name, e-mail and photo come
   // from that account; the Pet Sitter only adds a password, birth date, phone and the pet-sitting details.
   const social = useSignedInProfile();
-  const [typedFirstName, setFirstName] = useState<string>();
-  const [typedLastName, setLastName] = useState<string>();
+  // The form is kept on the device until the profile is published (UX review, rule 12); never the password.
+  const [typedFirstName, setFirstName] = useDraft<string | undefined>('signup:sitter:firstName', undefined);
+  const [typedLastName, setLastName] = useDraft<string | undefined>('signup:sitter:lastName', undefined);
   const firstName = typedFirstName ?? social?.firstName ?? '';
   const lastName = typedLastName ?? social?.lastName ?? '';
   // Username: suggested from the first name until edited by hand; free whatever the case (founder, 01/12/2026).
   const [handleSeed] = useState(() => Math.random());
-  const [handleTyped, setHandleTyped] = useState<string>();
-  const [typedEmail, setEmail] = useState('');
+  const [handleTyped, setHandleTyped] = useDraft<string | undefined>('signup:sitter:handle', undefined);
+  const [typedEmail, setEmail] = useDraft('signup:sitter:email', '');
   const email = social ? social.email : typedEmail;
-  const [birth, setBirth] = useState('');
-  const [dialIso, setDialIso] = useState<string>(() => deviceCountry());
+  const [birth, setBirth] = useDraft('signup:sitter:birth', '');
+  const [dialIso, setDialIso] = useDraft<string>('signup:sitter:dial', deviceCountry());
   const [dialOpen, setDialOpen] = useState(false);
-  const [phone, setPhone] = useState('');
+  const [phone, setPhone] = useDraft('signup:sitter:phone', '');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -85,17 +88,17 @@ export default function SitterOnboarding() {
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
   const taken = takenHandles({ owner, mySitter });
-  const [place, setPlace] = useState<PickedPlace>();
+  const [place, setPlace] = useDraft<PickedPlace | undefined>('signup:sitter:place', undefined);
   const cityId = place?.cityId;
-  const [bio, setBio] = useState('');
-  const [experience, setExperience] = useState(1);
-  const [services, setServices] = useState<ServiceType[]>([]);
-  const [species, setSpecies] = useState<Species[]>(['dog', 'cat']);
-  const [dogSizes, setDogSizes] = useState<SizeCategory[]>(['dogSmall', 'dogMedium']);
-  const [rates, setRates] = useState<Partial<Record<SizeCategory, string>>>({});
-  const [walkPrice, setWalkPrice] = useState('');
-  const [radius, setRadius] = useState(10);
-  const [home, setHome] = useState<HomeDetails>({
+  const [bio, setBio] = useDraft('signup:sitter:bio', '');
+  const [experience, setExperience] = useDraft('signup:sitter:experience', 1);
+  const [services, setServices] = useDraft<ServiceType[]>('signup:sitter:services', []);
+  const [species, setSpecies] = useDraft<Species[]>('signup:sitter:species', ['dog', 'cat']);
+  const [dogSizes, setDogSizes] = useDraft<SizeCategory[]>('signup:sitter:dogSizes', ['dogSmall', 'dogMedium']);
+  const [rates, setRates] = useDraft<Partial<Record<SizeCategory, string>>>('signup:sitter:rates', {});
+  const [walkPrice, setWalkPrice] = useDraft('signup:sitter:walkPrice', '');
+  const [radius, setRadius] = useDraft('signup:sitter:radius', 10);
+  const [home, setHome] = useDraft<HomeDetails>('signup:sitter:home', {
     housing: 'apartment',
     surfaceM2: 50,
     balcony: false,
@@ -103,7 +106,7 @@ export default function SitterOnboarding() {
     children: false,
     canSeparate: true,
   });
-  const [surface, setSurface] = useState('50');
+  const [surface, setSurface] = useDraft('signup:sitter:surface', '50');
 
   // Before a city is picked, the device's region (system settings) decides the country and currency.
   const country = cityId ? getCity(cityId).country : deviceCountry();
@@ -258,6 +261,7 @@ export default function SitterOnboarding() {
     }
     profile.photoUri = photoUri ? await persistPhoto(photoUri, `sitter-${Date.now()}`) : undefined;
     complete(profile, personal);
+    dropDrafts('signup:sitter:');
     // Signed in with Google or Apple: the profile reaches the server before moving on (any browser finds it).
     if (social && !(await saveSignupNow(pending))) {
       setSubmitting(false);

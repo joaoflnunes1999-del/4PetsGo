@@ -15,6 +15,7 @@ import { EXTRA_KEYS, extraInfo, extrasForSitter, extrasTotal, type ExtraPrices, 
 import { isProActive } from '@/features/pro/pro';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { refreshSitters } from '@/store/accountSync';
+import { dropDrafts, useDraft } from '@/store/drafts';
 import { sendRequestAny } from '@/store/requests';
 import { useSearchStore } from '@/store/useSearchStore';
 import { spacing } from '@/theme';
@@ -28,8 +29,9 @@ export default function NewRequest() {
   const allPets = useAppStore((s) => s.pets);
   const mySitter = useAppStore((s) => s.mySitter);
   const { service, petIds, startDate, days, selectedSitterIds, clearSelection, editRequest } = useSearchStore();
-  const [proposal, setProposal] = useState('');
-  const [note, setNote] = useState('');
+  // The proposed price and the note are kept on the device until the request leaves (UX review, rule 12).
+  const [proposal, setProposal] = useDraft('request:new:proposal', '');
+  const [note, setNote] = useDraft('request:new:note', '');
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
   const [extrasDraft, setExtrasDraft] = useState<ExtrasDraft>({});
@@ -116,6 +118,7 @@ export default function NewRequest() {
     }
     clearSelection();
     router.dismissAll();
+    dropDrafts('request:new:');
     router.replace({ pathname: '/request/[id]', params: { id: res.id } });
   };
 

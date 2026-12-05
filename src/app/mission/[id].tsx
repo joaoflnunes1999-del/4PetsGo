@@ -24,6 +24,7 @@ import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, layout, radius, spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
+import { dropDrafts } from '@/store/drafts';
 import {
   answerFirstNightAny,
   confirmMissionEndAny,
@@ -248,7 +249,7 @@ export default function MissionChatScreen() {
         </Tappable>
       ) : null}
       {chat.status === 'completed' ? null : (
-        <ChatInputBar onSend={async (t) => report(await sendMessageAny(id, me, t))} onAttach={attach} onCamera={camera} />
+        <ChatInputBar draftKey={`chat:${id}:${me}`} onSend={async (t) => report(await sendMessageAny(id, me, t))} onAttach={attach} onCamera={camera} />
       )}
 
       <CareSheet visible={careOpen} onClose={() => setCareOpen(false)} request={request} />
@@ -277,11 +278,13 @@ export default function MissionChatScreen() {
 
       <Sheet visible={reviewOpen} onClose={() => setReviewOpen(false)} title="Votre avis">
         <ReviewForm
+          draftKey={`review:${id}:${me}`}
           role={me}
           otherName={me === 'owner' ? sitter.firstName : ownerName}
           onSubmit={async (criteria, comment) => {
             const r = await submitReviewAny(id, me, criteria, comment);
             report(r);
+            if (r.ok) dropDrafts(`review:${id}:${me}`);
             if (r.ok) setReviewOpen(false);
           }}
         />
@@ -289,8 +292,10 @@ export default function MissionChatScreen() {
 
       <Sheet visible={fnuOpen} onClose={() => setFnuOpen(false)} title="First Night Update">
         <FirstNightForm
+          draftKey={`fnu:${id}`}
           onSubmit={async (a) => {
             const res = await answerFirstNightAny(id, a);
+            if (res.ok) dropDrafts(`fnu:${id}`);
             report(res);
             if (res.ok) setFnuOpen(false);
           }}

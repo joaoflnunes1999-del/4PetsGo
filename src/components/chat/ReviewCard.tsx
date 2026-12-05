@@ -1,10 +1,10 @@
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Icon, Input, Text, Tappable } from '@/components/ui';
 import type { ChatParty, MissionChat } from '@/features/chat/types';
 import { REVIEW_CRITERIA, REVIEW_PUBLISH_DAYS } from '@/features/reviews/criteria';
 import { colors, radius, shadow, spacing } from '@/theme';
+import { useDraft } from '@/store/drafts';
 
 export function Stars({ value, size = 16 }: { value: number; size?: number }) {
   return (
@@ -74,9 +74,10 @@ export function ReviewCard({ chat, me, otherName, onReview }: CardProps) {
 }
 
 /** Review form: 4 criteria with tappable stars + optional comment. */
-export function ReviewForm({ role, otherName, onSubmit }: { role: ChatParty; otherName: string; onSubmit: (c: Record<string, number>, comment: string) => void }) {
-  const [criteria, setCriteria] = useState<Record<string, number>>({});
-  const [comment, setComment] = useState('');
+export function ReviewForm({ role, otherName, onSubmit, draftKey = 'review:none' }: { role: ChatParty; otherName: string; onSubmit: (c: Record<string, number>, comment: string) => void; draftKey?: string }) {
+  // Kept on the device until sent (UX review, rule 12).
+  const [criteria, setCriteria] = useDraft<Record<string, number>>(`${draftKey}:criteria`, {});
+  const [comment, setComment] = useDraft(`${draftKey}:comment`, '');
   const items = REVIEW_CRITERIA[role];
   const complete = items.every((c) => criteria[c.key]);
   return (

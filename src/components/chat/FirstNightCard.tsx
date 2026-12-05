@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PawCoin } from '@/components/levels/PawCoin';
@@ -8,6 +7,7 @@ import { formatTime } from '@/features/chat/format';
 import { FIRST_NIGHT_REWARD, countWords, firstNightReward } from '@/features/levels/levels';
 import { MORNING_LABELS, NIGHT_LABELS, type FirstNightUpdate, type MorningAnswer, type NightAnswer } from '@/features/chat/types';
 import { colors, radius, shadow, spacing, motion } from '@/theme';
+import { useDraft } from '@/store/drafts';
 
 type Props = {
   update: FirstNightUpdate;
@@ -114,13 +114,16 @@ function QA({ q, a }: { q: string; a: string }) {
 export function FirstNightForm({
   onSubmit,
   onPickPhoto,
+  draftKey = 'fnu:none',
 }: {
   onSubmit: (a: { night: NightAnswer; morning: MorningAnswer; comment?: string }) => void;
   onPickPhoto?: () => void;
+  draftKey?: string;
 }) {
-  const [night, setNight] = useState<NightAnswer>();
-  const [morning, setMorning] = useState<MorningAnswer>();
-  const [comment, setComment] = useState('');
+  // Kept on the device until sent (UX review, rule 12).
+  const [night, setNight] = useDraft<NightAnswer | undefined>(`${draftKey}:night`, undefined);
+  const [morning, setMorning] = useDraft<MorningAnswer | undefined>(`${draftKey}:morning`, undefined);
+  const [comment, setComment] = useDraft(`${draftKey}:comment`, '');
   return (
     <View style={styles.form}>
       <Text variant="bodyStrong">Comment a-t-il passé sa première nuit ?</Text>

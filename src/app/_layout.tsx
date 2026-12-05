@@ -11,6 +11,7 @@ import { ServiceNotice } from '@/components/system/ServiceNotice';
 import { UpdateBanner } from '@/components/system/UpdateBanner';
 import { applyLanguageFromUrl } from '@/lib/urlLanguage';
 import { startAccountSync } from '@/store/accountSync';
+import '@/store/drafts';
 import { useHydrated } from '@/store/useAppStore';
 import { colors } from '@/theme';
 
