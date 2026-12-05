@@ -12,6 +12,8 @@ import { ContractCard } from '@/components/chat/ContractCard';
 import { MissionCodes } from '@/components/chat/MissionCodes';
 import { MissionProgressCard } from '@/components/chat/MissionProgressCard';
 import { PhotoReminderBanner } from '@/components/chat/PhotoReminderBanner';
+import { WalkUpdateCard, WalkUpdateForm, WalkUpdatePrompt } from '@/components/chat/WalkUpdateCard';
+import { walkMinutes, walkProgress } from '@/features/chat/walkUpdates';
 import { ReviewCard, ReviewForm } from '@/components/chat/ReviewCard';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { FirstNightCard, FirstNightForm } from '@/components/chat/FirstNightCard';
@@ -27,6 +29,7 @@ import { DEMO_MODE } from '@/config/demo';
 import { dropDrafts } from '@/store/drafts';
 import {
   answerFirstNightAny,
+  sendWalkUpdateAny,
   confirmMissionEndAny,
   enterDropoffAny,
   enterPickupAny,
@@ -59,6 +62,7 @@ export default function MissionChatScreen() {
   const [codesOpen, setCodesOpen] = useState(false);
   const [careOpen, setCareOpen] = useState(false);
   const [fnuOpen, setFnuOpen] = useState(false);
+  const [walkOpen, setWalkOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   // An action refused by the server (network, rate limit, wrong step): said in the chat, never silent.
   const [notice, setNotice] = useState<string>();
@@ -72,7 +76,7 @@ export default function MissionChatScreen() {
   useEffect(() => {
     const t = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50);
     return () => clearTimeout(t);
-  }, [count, fnuStatus, chat?.status, chat?.reviews]);
+  }, [count, fnuStatus, chat?.status, chat?.reviews, chat?.walkUpdates?.length]);
 
   // Open on my screen: the other party's messages are read (their ticks turn blue).
   const viewer: ChatParty = role === 'sitter' ? 'sitter' : 'owner';
@@ -215,7 +219,10 @@ export default function MissionChatScreen() {
                 onAnswer={me === 'sitter' ? () => setFnuOpen(true) : undefined}
               />
             );
-          else content = <ChatBubble key={m.id} message={m} mine={m.from === me} ticks={tickState(chat, me, m.createdAt)} />;
+          else if (m.kind === 'walkUpdate') {
+            const w = chat.walkUpdates?.find((x) => x.index === m.walkIndex);
+            content = w ? <WalkUpdateCard key={m.id} update={w} total={chat.walksTotal ?? 1} sitterName={sitter.firstName} /> : null;
+          } else content = <ChatBubble key={m.id} message={m} mine={m.from === me} ticks={tickState(chat, me, m.createdAt)} />;
           return (
             <View key={`w-${m.id}`}>
               {sep}
@@ -223,6 +230,8 @@ export default function MissionChatScreen() {
             </View>
           );
         })}
+        {/* Dog walk (05/12/2026): the next Walk Update, sent during the walk. */}
+        <WalkUpdatePrompt chat={chat} me={me} petName={petName} sitterName={sitter.firstName} onOpen={() => setWalkOpen(true)} />
         {!withCodes && chat.status !== 'completed' ? (
           <MissionProgressCard
             chat={chat}
@@ -287,6 +296,20 @@ export default function MissionChatScreen() {
             report(r);
             if (r.ok) dropDrafts(`review:${id}:${me}`);
             if (r.ok) setReviewOpen(false);
+          }}
+        />
+      </Sheet>
+
+      <Sheet visible={walkOpen} onClose={() => setWalkOpen(false)} title="Walk Update">
+        <WalkUpdateForm
+          draftKey={`walk:${id}`}
+          onSubmit={async (a) => {
+            const p = walkProgress(chat);
+            if (!p) return setWalkOpen(false);
+            const res = await sendWalkUpdateAny(id, { index: p.next, ...a, durationMin: walkMinutes(p.since, Date.now()) });
+            if (res.ok) dropDrafts(`walk:${id}`);
+            report(res);
+            if (res.ok) setWalkOpen(false);
           }}
         />
       </Sheet>

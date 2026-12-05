@@ -91,6 +91,37 @@ describe('visits and walks without codes', () => {
   });
 });
 
+describe('Walk Updates', () => {
+  it('shows each walk update as a card, with its photo, and no First Night Update', () => {
+    const chat = chatFromRows({
+      ...base,
+      mission,
+      withoutCodes: true,
+      fileUrls: { 'm1/walk.jpg': 'https://signed/walk.jpg' },
+      events: [{ id: 1, mission_id: 'm1', kind: 'started', payload: null, created_at: '2026-12-03T09:00:00+00:00' }],
+      walk: {
+        total: 2,
+        updates: [
+          {
+            mission_id: 'm1', walk_index: 1, pee: true, poo: false, mood: 'playful', dogs: 'none', comment: 'Super',
+            photo_path: 'm1/walk.jpg', duration_min: 22, reward: 7, created_at: '2026-12-03T09:25:00+00:00',
+          },
+        ],
+      },
+    })!;
+    expect(chat.walksTotal).toBe(2);
+    expect(chat.walkUpdates).toHaveLength(1);
+    expect(chat.walkUpdates![0]).toMatchObject({ index: 1, pee: true, durationMin: 22, rewardPoints: 7, photo: { uri: 'https://signed/walk.jpg' } });
+    expect(chat.messages.map((m) => m.kind)).toEqual(['event', 'walkUpdate']);
+    expect(chat.messages[1].walkIndex).toBe(1);
+  });
+
+  it('a mission that is not a walk has no Walk Update', () => {
+    const chat = chatFromRows({ ...base, mission })!;
+    expect(chat.walkUpdates).toBeUndefined();
+  });
+});
+
 describe('WhatsApp ticks', () => {
   it('turns blue once the other party read after the message', () => {
     const chat = { readAt: { sitter: '2026-12-02T11:00:00.5+00:00' } };

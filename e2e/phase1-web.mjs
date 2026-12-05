@@ -641,7 +641,7 @@ try {
       st.requests.push({ ...req, id: '4PG-WALK01', service: 'dogWalking', startDate: today, days: 1 });
       st.chats['4PG-WALK01'] = {
         requestId: '4PG-WALK01', status: 'confirmed', dropoffCode: '', dropoffAttempts: 0, confirmedAt: new Date().toISOString(),
-        messages: [], firstNight: { status: 'pending', rewardPoints: 7 },
+        messages: [], firstNight: { status: 'pending', rewardPoints: 7 }, walkUpdates: [], walksTotal: 1,
       };
       localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
     }, missionId);
@@ -652,6 +652,24 @@ try {
     await id('view-sitter').click();
     await id('mission-start').click();
     await page.getByText('Le Pet Sitter a commencé la mission').waitFor();
+    // Walk Update (05/12/2026): during the walk, a quick report instead of the First Night Update.
+    if (await id('fnu-pending').count()) throw new Error('no First Night Update for a walk');
+    await id('walk-update-prompt').waitFor();
+    await id('walk-clock').waitFor();
+    await shot('walk-update-prompt');
+    await id('walk-update-open').click();
+    await id('walk-pee').click();
+    await id('walk-mood-playful').click();
+    await id('walk-dogs-none').click();
+    await id('walk-comment').fill('Très belle promenade au parc');
+    await shot('walk-update-form');
+    await id('walk-submit').click();
+    await id('walk-update-1').waitFor();
+    await id('walk-update-reward-1').getByText('+7').waitFor();
+    if (await id('walk-update-prompt').count()) throw new Error('only one walk: no more prompt');
+    // The Owner hears of it right away.
+    await id('walk-notification').waitFor();
+    await shot('walk-update-sent');
     await id('mission-step-sitter-end').waitFor();
     await id('mission-end').click(); // the walk's only day: no reason asked
     await id('mission-step-sitter-wait-owner').getByText(/se termine automatiquement le/).waitFor();

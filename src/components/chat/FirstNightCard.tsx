@@ -147,12 +147,12 @@ export function FirstNightForm({
 }
 
 /** Encourages a detailed comment: 7 Paw Points, or 10 with more than 15 words. */
-function RewardHint({ comment }: { comment: string }) {
+export function RewardHint({ comment, testID = 'fnu-reward-hint' }: { comment: string; testID?: string }) {
   const words = countWords(comment);
   const detailed = words >= FIRST_NIGHT_REWARD.detailedMinWords;
   const reward = firstNightReward({ answers: 2, comment });
   return (
-    <View style={[styles.hint, detailed ? styles.hintDone : null]} testID="fnu-reward-hint">
+    <View style={[styles.hint, detailed ? styles.hintDone : null]} testID={testID}>
       <PawCoin size={20} />
       <Text variant="caption" style={styles.flex}>
         {detailed

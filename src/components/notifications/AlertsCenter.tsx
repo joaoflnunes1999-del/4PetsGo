@@ -42,6 +42,8 @@ export function AlertsCenter() {
   const mySitter = useAppStore((s) => s.mySitter);
   const likes = useAppStore((s) => s.likeActivity);
   const likesSeenAt = useAppStore((s) => s.likesSeenAt);
+  const chats = useAppStore((s) => s.chats);
+  const pets = useAppStore((s) => s.pets);
   const lang = useLanguage();
   const insets = useSafeAreaInsets();
 
@@ -97,6 +99,33 @@ export function AlertsCenter() {
     };
   }, [likes, likesSeenAt, lang]);
 
+  // Walk Update (05/12/2026): the Owner hears of each new one, during the walk (not those already there at opening).
+  const walkKnown = useRef<Set<string> | null>(null);
+  const [walkBanner, setWalkBanner] = useState<{ requestId: string; index: number; petName: string }>();
+  useEffect(() => {
+    if (role === 'sitter') return;
+    const all = Object.entries(chats ?? {}).flatMap(([requestId, c]) => (c.walkUpdates ?? []).map((w) => ({ requestId, index: w.index })));
+    if (!walkKnown.current) {
+      walkKnown.current = new Set(all.map((w) => `${w.requestId}:${w.index}`));
+      return;
+    }
+    const fresh = all.find((w) => !walkKnown.current!.has(`${w.requestId}:${w.index}`));
+    for (const w of all) walkKnown.current.add(`${w.requestId}:${w.index}`);
+    if (!fresh) return;
+    const req = requests.find((r) => r.id === fresh.requestId);
+    const petName =
+      pets.filter((p) => req?.petIds.includes(p.id)).map((p) => p.name).join(' & ') || (req?.petSummaries ?? []).map((p) => p.name).join(' & ') || '';
+    browserNotify('Walk Update', tr(walkBody(petName), lang), `walk:${fresh.requestId}:${fresh.index}`, false, () =>
+      router.push({ pathname: '/mission/[id]', params: { id: fresh.requestId } }),
+    );
+    const show = setTimeout(() => setWalkBanner({ ...fresh, petName }), 0);
+    const hide = setTimeout(() => setWalkBanner(undefined), 8000);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
+  }, [chats, role, requests, pets, lang]);
+
   if (alert) {
     return (
       <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
@@ -135,6 +164,31 @@ export function AlertsCenter() {
     );
   }
 
+  if (walkBanner) {
+    return (
+      <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
+        <Tappable
+          accessibilityRole="button"
+          onPress={() => {
+            setWalkBanner(undefined);
+            router.push({ pathname: '/mission/[id]', params: { id: walkBanner.requestId } });
+          }}
+          style={[styles.card, styles.row]}
+          testID="walk-notification">
+          <View style={[styles.icon, styles.iconWalk]}>
+            <Icon name="mci:dog-side" size={18} color="textInverse" />
+          </View>
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">Walk Update</Text>
+            <Text variant="caption" color="textMuted" numberOfLines={1}>
+              {walkBody(walkBanner.petName)}
+            </Text>
+          </View>
+        </Tappable>
+      </View>
+    );
+  }
+
   if (!likeBanner) return null;
   return (
     <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
@@ -159,6 +213,9 @@ export function AlertsCenter() {
     </View>
   );
 }
+
+/** « Des nouvelles de la promenade de Pistache » (French key, translated on display). */
+const walkBody = (petName: string) => (petName ? `Des nouvelles de la promenade de ${petName}` : 'Des nouvelles de la promenade');
 
 /** What the alert says (French keys, translated on display). */
 function alertTexts(kind: 'cancelled' | 'closed', by: 'owner' | 'sitter', ended: boolean, who: string, day: string) {
@@ -197,4 +254,5 @@ const styles = StyleSheet.create({
   icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
   iconDanger: { backgroundColor: colors.danger },
   iconLike: { backgroundColor: colors.accent },
+  iconWalk: { backgroundColor: colors.success },
 });

@@ -5,7 +5,7 @@
  * code and the Pet Sitter's pick-up code are read through their RPCs and passed in.
  */
 import { firstNightReward } from '@/features/levels/levels';
-import { PICKUP_REASON_LABELS, type ChatMessage, type ChatParty, type LocalReview, type MissionChat, type MorningAnswer, type NightAnswer, type PickupReason } from '@/features/chat/types';
+import { PICKUP_REASON_LABELS, type ChatMessage, type ChatParty, type LocalReview, type MissionChat, type MorningAnswer, type NightAnswer, type PickupReason, type WalkDogs, type WalkMood, type WalkUpdate } from '@/features/chat/types';
 
 export type MissionRow = {
   id: string;
@@ -34,6 +34,19 @@ export type MessageRow = {
 };
 export type EventRow = { id: number; mission_id: string; kind: string; payload: Record<string, unknown> | null; created_at: string };
 export type FirstNightRow = { mission_id: string; night: NightAnswer; morning: MorningAnswer; comment: string | null; photo_path: string | null; created_at: string };
+export type WalkUpdateRow = {
+  mission_id: string;
+  walk_index: number;
+  pee: boolean;
+  poo: boolean;
+  mood: WalkMood;
+  dogs: WalkDogs;
+  comment: string | null;
+  photo_path: string | null;
+  duration_min: number | null;
+  reward: number;
+  created_at: string;
+};
 export type ReviewRow = { mission_id: string; author_role: ChatParty; criteria: Record<string, number>; rating: number | string; comment: string | null; created_at: string };
 export type ReadRow = { mission_id: string; member_id: string; read_at: string };
 
@@ -49,6 +62,8 @@ export type MissionRowsInput = {
   petName: string;
   /** Home visit or dog walk: no hand-over codes, the system messages say « mission commencée / terminée ». */
   withoutCodes?: boolean;
+  /** Dog walk: Walk Updates instead of the First Night Update, and how many walks the mission has. */
+  walk?: { total: number; updates: WalkUpdateRow[] };
   dropoffCode?: string;
   pickupCode?: string;
 };
@@ -83,9 +98,25 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
     const text = EVENT_TEXT[e.kind];
     if (!text) continue;
     messages.push({ id: `ev-${e.id}`, from: 'system', kind: 'event', body: text(e, i.petName, !!i.withoutCodes), createdAt: e.created_at });
-    // The First Night Update card only exists once the pet has been handed over.
-    if (e.kind === 'started') messages.push({ id: `fn-${e.id}`, from: 'system', kind: 'firstNight', createdAt: e.created_at });
+    // The First Night Update card only exists once the pet has been handed over (not for a walk: Walk Updates).
+    if (e.kind === 'started' && !i.walk) messages.push({ id: `fn-${e.id}`, from: 'system', kind: 'firstNight', createdAt: e.created_at });
   }
+  const walkUpdates: WalkUpdate[] = (i.walk?.updates ?? [])
+    .slice()
+    .sort((a, b) => a.walk_index - b.walk_index)
+    .map((w) => ({
+      index: w.walk_index,
+      pee: w.pee,
+      poo: w.poo,
+      mood: w.mood,
+      dogs: w.dogs,
+      comment: w.comment ?? undefined,
+      photo: w.photo_path && i.fileUrls[w.photo_path] ? { name: 'photo.jpg', mime: 'image/jpeg', uri: i.fileUrls[w.photo_path] } : undefined,
+      durationMin: w.duration_min ?? undefined,
+      sentAt: w.created_at,
+      rewardPoints: w.reward,
+    }));
+  for (const w of walkUpdates) messages.push({ id: `wu-${w.index}`, from: 'sitter', kind: 'walkUpdate', walkIndex: w.index, createdAt: w.sentAt });
   messages.sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
 
   const fn = i.firstNight;
@@ -118,6 +149,7 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
           rewardPoints: reward ?? firstNightReward({ answers: 2, comment: fn.comment ?? undefined }),
         }
       : { status: 'pending', rewardPoints: firstNightReward({ answers: 2 }) },
+    ...(i.walk ? { walkUpdates, walksTotal: Math.max(1, i.walk.total) } : {}),
     remote: { missionId: m.id, ownerId: m.owner_id, sitterId: m.sitter_id },
     readAt: Object.fromEntries(i.reads.map((r) => [r.member_id === m.owner_id ? 'owner' : 'sitter', r.read_at])),
   };

@@ -3,7 +3,7 @@
  * mission is confirmed, to type the hand-over codes). On the server when the chat comes from it (`chat.remote`),
  * for both parties in real time; on this device for demo chats (demo, E2E). Screens call only these functions.
  */
-import type { ChatFile, ChatMessage, ChatParty, MorningAnswer, NightAnswer, PickupReason } from '@/features/chat/types';
+import type { ChatFile, ChatMessage, ChatParty, MorningAnswer, NightAnswer, PickupReason, WalkUpdate } from '@/features/chat/types';
 import { cleanText } from '@/features/security/sanitize';
 import {
   cancelMissionRemote,
@@ -18,6 +18,7 @@ import {
   sendMessageRemote,
   startMissionNowRemote,
   submitFirstNightRemote,
+  submitWalkUpdateRemote,
   submitReviewRemote,
   uploadMissionFile,
 } from '@/lib/remote';
@@ -180,6 +181,34 @@ export async function answerFirstNightAny(requestId: string, answer: { night: Ni
     night: answer.night,
     morning: answer.morning,
     comment: cleanText(answer.comment, { multiline: true, maxLength: 600 }) || undefined,
+  });
+  await refreshRequests();
+  return res.ok ? { ok: true } : res;
+}
+
+/**
+ * Walk Update (05/12/2026): sent by the Pet Sitter during a dog walk. The photo goes to mission-files first; the
+ * server checks the walk, credits the Paw Points and the Owner sees it live.
+ */
+export async function sendWalkUpdateAny(requestId: string, update: Omit<WalkUpdate, 'sentAt' | 'rewardPoints'>): Promise<Result> {
+  const chat = chatOf(requestId);
+  if (!chat?.remote) return useAppStore.getState().sendWalkUpdate(requestId, update);
+  let photoPath: string | undefined;
+  if (update.photo) {
+    const up = await uploadMissionFile(chat.remote.missionId, update.photo);
+    if (!up.ok) return up;
+    photoPath = up.path;
+  }
+  const res = await submitWalkUpdateRemote({
+    missionId: chat.remote.missionId,
+    index: update.index,
+    pee: update.pee,
+    poo: update.poo,
+    mood: update.mood,
+    dogs: update.dogs,
+    comment: cleanText(update.comment, { multiline: true, maxLength: 600 }) || undefined,
+    photoPath,
+    durationMin: update.durationMin,
   });
   await refreshRequests();
   return res.ok ? { ok: true } : res;

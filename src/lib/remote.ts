@@ -8,7 +8,7 @@ import type { ChatFile, MissionChat } from '@/features/chat/types';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import { likeFromRow, type LikeActivity, type LikeRow } from '@/features/likes/likes';
 import { statsFromJson, type SitterStats, type StatsPeriod } from '@/features/stats/sitterStats';
-import { chatFromRows, type EventRow, type FirstNightRow, type MessageRow, type MissionRow, type ReadRow, type ReviewRow } from '@/features/sync/missionRows';
+import { chatFromRows, type EventRow, type FirstNightRow, type MessageRow, type MissionRow, type ReadRow, type ReviewRow, type WalkUpdateRow } from '@/features/sync/missionRows';
 import type { SyncOp } from '@/features/sync/plan';
 import {
   requestsFromRows,
@@ -437,7 +437,13 @@ const codeCache = new Map<string, string>();
  * Every confirmed mission of the member (RLS: the Owner's and the Pet Sitter's), as chats. `petNames` names the
  * pets of each request (system messages "Teddy a été remis…").
  */
-export async function fetchMissionChats(uid: string, petNames: Record<string, string>, withoutCodes: Set<string> = new Set()): Promise<MissionChat[]> {
+export async function fetchMissionChats(
+  uid: string,
+  petNames: Record<string, string>,
+  withoutCodes: Set<string> = new Set(),
+  /** Dog walks: request id → number of walks (Walk Updates). */
+  walks: Map<string, number> = new Map(),
+): Promise<MissionChat[]> {
   const db = supabase!;
   const { data, error } = await db
     .from('missions')
@@ -449,17 +455,25 @@ export async function fetchMissionChats(uid: string, petNames: Record<string, st
   const missions = (data ?? []) as MissionRow[];
   if (!missions.length) return [];
   const ids = missions.map((m) => m.id);
-  const [messages, events, nights, reviews, reads] = await Promise.all([
+  const walkIds = missions.filter((m) => walks.has(m.request_id)).map((m) => m.id);
+  const [messages, events, nights, reviews, reads, walkRes] = await Promise.all([
     db.from('messages').select('*').in('mission_id', ids).order('created_at').limit(5000),
     db.from('mission_events').select('id,mission_id,kind,payload,created_at').in('mission_id', ids).order('id').limit(2000),
     db.from('first_night_reports').select('mission_id,night,morning,comment,photo_path,created_at').in('mission_id', ids),
     db.from('reviews').select('mission_id,author_role,criteria,rating,comment,created_at').in('mission_id', ids),
     db.from('mission_reads').select('mission_id,member_id,read_at').in('mission_id', ids),
+    walkIds.length
+      ? db.from('walk_updates').select('mission_id,walk_index,pee,poo,mood,dogs,comment,photo_path,duration_min,reward,created_at').in('mission_id', walkIds)
+      : Promise.resolve({ data: [] as WalkUpdateRow[], error: null }),
   ]);
+  // An older server without Walk Updates answers an error: the chats still load.
+  const walkRows = (walkRes.error ? [] : (walkRes.data ?? [])) as WalkUpdateRow[];
   fail(messages.error ?? events.error, 'chat');
   const msgRows = (messages.data ?? []) as MessageRow[];
   const nightRows = (nights.data ?? []) as FirstNightRow[];
-  const paths = [...msgRows.map((m) => m.attachment_path), ...nightRows.map((n) => n.photo_path)].filter((p): p is string => !!p);
+  const paths = [...msgRows.map((m) => m.attachment_path), ...nightRows.map((n) => n.photo_path), ...walkRows.map((w) => w.photo_path)].filter(
+    (p): p is string => !!p,
+  );
   const fileUrls = paths.length ? await signedUrls('mission-files', paths) : {};
 
   // Codes through their RPCs only: the Owner's drop-off code before the hand-over, the sitter's pick-up code during.
@@ -490,6 +504,7 @@ export async function fetchMissionChats(uid: string, petNames: Record<string, st
         fileUrls,
         petName: petNames[m.request_id] || 'L’animal',
         withoutCodes: withoutCodes.has(m.request_id),
+        walk: walks.has(m.request_id) ? { total: walks.get(m.request_id) ?? 1, updates: walkRows.filter((w) => w.mission_id === m.id) } : undefined,
         dropoffCode: codeCache.get(`${m.id}:drop`),
         pickupCode: codeCache.get(`${m.id}:pick`),
       }),
@@ -521,6 +536,29 @@ export const requestMissionEndRemote = (missionId: string, reason: string) =>
   rpc<string>('request_mission_end', { p_mission_id: missionId, p_reason: reason });
 export const confirmMissionEndRemote = (missionId: string) => rpc<'completed'>('confirm_mission_end', { p_mission_id: missionId });
 export const markMissionReadRemote = (missionId: string) => rpc<string>('mark_mission_read', { p_mission_id: missionId });
+export const submitWalkUpdateRemote = (a: {
+  missionId: string;
+  index: number;
+  pee: boolean;
+  poo: boolean;
+  mood: string;
+  dogs: string;
+  comment?: string;
+  photoPath?: string;
+  durationMin?: number;
+}) =>
+  rpc<number>('submit_walk_update', {
+    p_mission_id: a.missionId,
+    p_walk_index: a.index,
+    p_pee: a.pee,
+    p_poo: a.poo,
+    p_mood: a.mood,
+    p_dogs: a.dogs,
+    p_comment: a.comment ?? null,
+    p_photo_path: a.photoPath ?? null,
+    p_duration_min: a.durationMin ?? null,
+  });
+
 export const submitFirstNightRemote = (a: { missionId: string; night: string; morning: string; comment?: string; photoPath?: string }) =>
   rpc<null>('submit_first_night_update', { p_mission_id: a.missionId, p_night: a.night, p_morning: a.morning, p_comment: a.comment ?? null, p_photo_path: a.photoPath ?? null });
 export const submitReviewRemote = (missionId: string, criteria: Record<string, number>, comment?: string) =>
@@ -560,7 +598,7 @@ export async function uploadMissionFile(missionId: string, file: ChatFile): Prom
 export function watchMissions(uid: string, onChange: () => void): () => void {
   const db = supabase!;
   let channel = db.channel(`missions-${uid}`);
-  for (const table of ['missions', 'messages', 'mission_events', 'first_night_reports', 'reviews', 'mission_reads']) {
+  for (const table of ['missions', 'messages', 'mission_events', 'first_night_reports', 'reviews', 'mission_reads', 'walk_updates']) {
     channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, onChange);
   }
   channel.subscribe();

@@ -29,7 +29,7 @@ import {
   type NegotiationAction,
 } from '@/features/booking/negotiation';
 import type { ContractDraft } from '@/features/contract/contract';
-import { PICKUP_REASON_LABELS, type ChatFile, type ChatMessage, type ChatParty, type FirstNightUpdate, type LocalReview, type MissionChat, type PickupReason } from '@/features/chat/types';
+import { PICKUP_REASON_LABELS, type ChatFile, type ChatMessage, type ChatParty, type FirstNightUpdate, type LocalReview, type MissionChat, type PickupReason, type WalkUpdate } from '@/features/chat/types';
 import { localDay, usesHandoverCodes } from '@/features/booking/missionFlow';
 import { firstNightReward } from '@/features/levels/levels';
 import { reviewRating } from '@/features/reviews/criteria';
@@ -171,6 +171,8 @@ type Actions = {
   sendChatMessage: (requestId: string, from: ChatParty, body: string) => void;
   sendChatFile: (requestId: string, from: ChatParty, file: ChatFile) => void;
   answerFirstNight: (requestId: string, answer: Pick<FirstNightUpdate, 'night' | 'morning' | 'comment' | 'photo'>) => Result;
+  /** Dog walk (demo on this device): a Walk Update sent during the walk. */
+  sendWalkUpdate: (requestId: string, update: Omit<WalkUpdate, 'sentAt' | 'rewardPoints'>) => Result;
   /** Sitter generates the pick-up code (always available while in progress). Early end needs a reason. */
   generatePickupCode: (requestId: string, reason?: PickupReason) => { ok: true; code: string } | { ok: false; error: string };
   /** Dev-only: move the demo clock forward to show the 48 h photo reminders. */
@@ -455,6 +457,8 @@ export const useAppStore = create<State & Actions>()(
             { id: newId('msg'), from: 'system', kind: 'event', body: 'Mission verrouillée · le chat est ouvert', createdAt: now },
           ],
           firstNight: { status: 'pending', rewardPoints: firstNightReward({ answers: 2 }) },
+          // A dog walk gets Walk Updates (one per walk) instead of the First Night Update.
+          ...(req.service === 'dogWalking' ? { walkUpdates: [], walksTotal: Math.max(1, req.days) } : {}),
         };
         set((s) => ({ chats: { ...s.chats, [requestId]: chat } }));
         return { ok: true };
@@ -554,7 +558,8 @@ export const useAppStore = create<State & Actions>()(
               messages: [
                 ...chat.messages,
                 { id: newId('msg'), from: 'system', kind: 'event', body: 'Le Pet Sitter a commencé la mission', createdAt: now },
-                { id: newId('msg'), from: 'system', kind: 'firstNight', createdAt: now },
+                // A dog walk has Walk Updates instead of the First Night Update.
+                ...(req.service === 'dogWalking' ? [] : [{ id: newId('msg'), from: 'system' as const, kind: 'firstNight' as const, createdAt: now }]),
               ],
             },
           },
@@ -669,6 +674,28 @@ export const useAppStore = create<State & Actions>()(
                 answeredAt: now,
                 rewardPoints: firstNightReward({ answers: 2, comment: answer.comment }),
               },
+            },
+          },
+        }));
+        return { ok: true };
+      },
+
+      sendWalkUpdate: (requestId, update) => {
+        const chat = get().chats[requestId];
+        if (!chat?.walkUpdates) return { ok: false, error: 'Chat introuvable.' };
+        if (chat.status !== 'in_progress' || chat.endRequestedAt) return { ok: false, error: 'Le Walk Update s’envoie pendant la promenade.' };
+        if (update.index < 1 || update.index > (chat.walksTotal ?? 1)) return { ok: false, error: 'Cette promenade n’existe pas.' };
+        if (chat.walkUpdates.some((w) => w.index === update.index)) return { ok: false, error: 'Le Walk Update de cette promenade a déjà été envoyé.' };
+        const now = chatNow(chat);
+        const comment = cleanText(update.comment, { multiline: true, maxLength: 600 }) || undefined;
+        const w: WalkUpdate = { ...update, comment, sentAt: now, rewardPoints: firstNightReward({ answers: 2, comment }) };
+        set((s) => ({
+          chats: {
+            ...s.chats,
+            [requestId]: {
+              ...chat,
+              walkUpdates: [...(chat.walkUpdates ?? []), w],
+              messages: [...chat.messages, { id: newId('msg'), from: 'sitter', kind: 'walkUpdate', walkIndex: w.index, createdAt: now }],
             },
           },
         }));

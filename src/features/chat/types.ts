@@ -15,8 +15,10 @@ export type ChatFile = { name: string; mime: string; uri: string; size?: number;
 export type ChatMessage = {
   id: string;
   from: ChatParty | 'system';
-  kind: 'text' | 'file' | 'event' | 'firstNight';
+  kind: 'text' | 'file' | 'event' | 'firstNight' | 'walkUpdate';
   body?: string;
+  /** Walk Update: which walk of the mission (1, 2…). */
+  walkIndex?: number;
   file?: ChatFile;
   createdAt: string;
 };
@@ -32,6 +34,38 @@ export type FirstNightUpdate = {
   photo?: ChatFile;
   answeredAt?: string;
   rewardPoints: number;
+};
+
+export type WalkMood = 'calm' | 'playful' | 'pulls' | 'tired';
+export type WalkDogs = 'fine' | 'avoided' | 'none';
+
+/**
+ * Walk Update (plan approved by the founder on 05/12/2026): sent by the Pet Sitter during a dog walk, one per walk.
+ */
+export type WalkUpdate = {
+  index: number;
+  pee: boolean;
+  poo: boolean;
+  mood: WalkMood;
+  dogs: WalkDogs;
+  comment?: string;
+  photo?: ChatFile;
+  durationMin?: number;
+  sentAt: string;
+  rewardPoints: number;
+};
+
+export const WALK_MOOD_LABELS: Record<WalkMood, string> = {
+  calm: 'Calme',
+  playful: 'Joueur',
+  pulls: 'Tire en laisse',
+  tired: 'Fatigué',
+};
+
+export const WALK_DOGS_LABELS: Record<WalkDogs, string> = {
+  fine: 'Bien avec les autres chiens',
+  avoided: 'A évité les autres chiens',
+  none: 'Aucun autre chien croisé',
 };
 
 export type MissionChat = {
@@ -53,6 +87,9 @@ export type MissionChat = {
   confirmedAt: string;
   messages: ChatMessage[];
   firstNight: FirstNightUpdate;
+  /** Dog walk: the Walk Updates sent so far, and how many walks the mission has. */
+  walkUpdates?: WalkUpdate[];
+  walksTotal?: number;
   /** Mission on the server (phase 2, block 3): ids for the RPCs; absent for a demo chat on this device. */
   remote?: { missionId: string; ownerId: string; sitterId: string };
   /** When each party last read the chat (WhatsApp ticks: blue once the other party has read a message). */

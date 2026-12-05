@@ -222,7 +222,8 @@ async function loadMissions() {
     ]),
   );
   const withoutCodes = new Set(requests.filter((r) => !usesHandoverCodes(r.service)).map((r) => r.id));
-  useAppStore.getState().setRemoteChats(await fetchMissionChats(sync.uid, petNames, withoutCodes));
+  const walks = new Map(requests.filter((r) => r.service === 'dogWalking').map((r) => [r.id, r.days] as const));
+  useAppStore.getState().setRemoteChats(await fetchMissionChats(sync.uid, petNames, withoutCodes, walks));
   // Pet Sitter: the money of their missions (wallet tab).
   if (useAppStore.getState().role === 'sitter') {
     useAppStore.getState().setWallet(await fetchWallet(sync.uid));
