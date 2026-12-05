@@ -131,3 +131,76 @@ Faltava:
 - **Retirar uma foto da vitrine** apagava logo, sem confirmação (`ShowcaseScreen`) → « Retirer cette photo ? » a vermelho.
 - **« Libérer tous mes jours de vacances »** apagava todas as férias de uma vez (`app/(tabs)/agenda.tsx`) → confirmação a vermelho.
 Teste (telemóvel): abre uma folha qualquer (por exemplo o sino do Pet Sitter) e puxa-a para baixo pela pega → fecha.
+
+### Regra 15 · Links abrem o conteúdo exato, mesmo sem sessão — ❌ → ✅ (links) · ⚪ (push)
+Antes: um link partilhado (`https://4petsgo.app/request/4PG-…`, `/mission/…`, `/sitter/…`, `/animal/…`, `/owner/…`) aberto num aparelho sem conta mostrava « Demande introuvable » ou um ecrã vazio; depois do login, a pessoa caía no Accueil e tinha de procurar o pedido. Cena: o Pet Sitter recebe por e-mail o link de um pedido, abre-o no telemóvel onde ainda não entrou, vê « introuvable », entra… e está no Profil, sem o pedido.
+Correção: `DeepLinkGate` (montado em `app/_layout.tsx`): numa página de membro sem conta, guarda o caminho e abre « Me connecter »; depois do login (e-mail, Google, link do e-mail, ecrã de entrada) `takeReturnTo` leva ao conteúdo exato. Só caminhos da própria app (`safeReturnTo`, testado em `features/navigation/__tests__/deepLink.test.ts`: nunca outro site). O « voltar » de um ecrã aberto assim leva ao Accueil quando não há histórico (`Screen back`: `router.canGoBack() ? back : replace('/')`). Notificações push ainda não existem (⚪).
+Teste: numa janela privada, abre o link de um pedido → aparece o ecrã de entrada; entra → abre esse pedido.
+
+---
+
+## Relatório final
+
+### 1. Nota de UX
+**Antes: 46 / 100 · Depois: 89 / 100** (regras aplicáveis: 14 — a 10 não se aplica; inteira se cumpre, metade se parcial).
+Antes, a base técnica era boa (as « 9 leis »), mas faltavam os gestos que toda a gente faz sem pensar (puxar para atualizar, tocar no separador para subir, fechar uma folha a deslizar) e várias situações deixavam a pessoa sem saber o que se passava (lista vazia a carregar, link perdido, rascunho apagado). Depois, só ficam por decidir as 3 regras de navegação, que mudam decisões anteriores.
+
+### 2. Tabela das 15 regras
+| # | Regra | Antes | Depois | Impacto | Onde a pessoa ficava confusa | Ficheiros |
+|---|---|---|---|---|---|---|
+| 1 | ≤ 5 separadores | 🟡 | 🟡 (proposta) | 🟠 | menu lateral do Pet Sitter Pro com 8 entradas | — (por decidir) |
+| 2 | Início à esquerda, Perfil à direita com foto | 🟡 | 🟡 (proposta) | 🔴 | Pet Sitter abre a app no Perfil e procura os pedidos | — (por decidir) |
+| 3 | Criar ao centro | 🟡 | 🟡 (proposta) | 🟢 | Owner sem botão « nova demande » | — (por decidir) |
+| 4 | Deslizar da borda volta | ✅ | ✅ | — | — | — |
+| 5 | Puxar para atualizar | ❌ | ✅ | 🟠 | puxar a lista de pedidos não fazia nada | `Screen.tsx`, `accountSync.ts`, 6 ecrãs |
+| 6 | X fecha, seta volta | 🟡 | ✅ | 🟢 | X que apagava fotos e medicamentos | `ShowcaseGallery.tsx`, `pet/[id]/edit.tsx` |
+| 7 | Nunca ecrã em branco | 🟡 | ✅ | 🔴 | « Aucune demande » enquanto carregava; « introuvable » sem rede | `missions.tsx`, `syncStatus.ts`, `animal/[id]`, `owner/[id]`, contrato |
+| 8 | Scroll mantido | ✅ | ✅ | — | — | — |
+| 9 | Toque no separador sobe / atualiza | ❌ | ✅ | 🟢 | tocar outra vez em « Accueil » não fazia nada | `Screen.tsx` |
+| 10 | Páginas antes do fim | ⚪ | ⚪ | — | listas curtas | — |
+| 11 | Ações otimistas + vibração | 🟡 | ✅ | 🟢 | coração sem resposta tátil | `store/favorites.ts`, `animal/[id]`, 4 ecrãs |
+| 12 | Rascunhos guardados | 🟡 | ✅ | 🔴 | inscrição e mensagens perdidas ao sair | `store/drafts.ts`, chat, avis, First Night, demande, inscrições |
+| 13 | Permissões no momento certo | 🟡 | ✅ | 🟠 | câmara do chat recusada: nada acontecia | `mission/[id].tsx` |
+| 14 | Folhas de baixo, destrutivas confirmadas | 🟡 | ✅ | 🟠 | folha não fechava a deslizar; vitrine e férias apagadas sem perguntar | `Sheet.tsx`, `ShowcaseScreen.tsx`, `agenda.tsx` |
+| 15 | Links abrem o conteúdo | ❌ | ✅ | 🔴 | link partilhado → « introuvable », depois Accueil | `DeepLinkGate.tsx`, `deepLink.ts`, `useSignIn`, `callback`, `welcome` |
+
+Cálculo: antes 2 ✅ (regras 4, 8) + 9 🟡 × 0,5 + 3 ❌ (5, 9, 15) = 6,5 / 14 = **46**; depois 11 ✅ + 3 🟡 × 0,5 (regras 1 a 3, por decidir) = 12,5 / 14 = **89**.
+
+### 3. Mapa da app depois
+Igual ao da Fase 0 (nenhum separador mudou: as regras 1 a 3 esperam a tua decisão), com:
+- `owner/[id]` acessível pela pesquisa @ do Pet Sitter (antes desta revisão);
+- qualquer página de membro aberta sem conta → `welcome?signin=1` → a mesma página depois do login.
+Toques até ao valor: **Owner 8** (sem mudança) · **Pet Sitter 3** (2 se aceitares a proposta da regra 2).
+
+### 4. Os 3 momentos em que mais pessoas desistiam
+1. **O link perdido** — « Recebes por e-mail o link de um pedido, tocas, a app diz *introuvable*; entras e estás no Accueil, sem o pedido. » → agora entras e abre-se o pedido.
+2. **A lista vazia que mente** — « Abres Demandes no comboio, a rede demora, vês *Aucune demande pour l’instant* e fechas a app. » → agora vês o esqueleto da lista e, se a rede falhar, « Connexion impossible · Réessayer ».
+3. **O formulário apagado** — « Estás a meio da inscrição de Pet Sitter, sais para ver o IBAN, voltas e está tudo vazio. » → agora tudo o que escreveste continua lá (menos a palavra-passe).
+
+### 5. 15 testes de 30 segundos (telemóvel)
+1. Pet Sitter no computador: conta as entradas do menu lateral (hoje 8) — decide a proposta da regra 1.
+2. Pet Sitter: abre a app → hoje cai no Profil (regra 2, por decidir).
+3. Owner: procura um botão central para criar uma demande → não há (regra 3, por decidir).
+4. iPhone: abre um Pet Sitter e desliza da borda esquerda → volta.
+5. iPhone: em Demandes, puxa para baixo → roda verde, lista relida.
+6. Ma vitrine: cada foto tem um caixote do lixo (não um X).
+7. Modo avião: abre Demandes → « Connexion impossible · Réessayer ».
+8. Accueil: desce, abre um Pet Sitter, volta → mesma posição.
+9. Accueil: desce até ao fim, toca em « Accueil » → sobe; toca outra vez → atualiza.
+10. (Não se aplica.)
+11. iPhone: toca no coração de um Pet Sitter → enche-se logo, com um toque leve.
+12. Chat: escreve « Bonjour », volta atrás, reabre → o texto continua lá.
+13. iPhone: recusa a câmara, toca na câmara do chat → mensagem a explicar.
+14. Abre uma folha e puxa-a para baixo → fecha; « Libérer tous mes jours de vacances » → pede confirmação a vermelho.
+15. Janela privada: abre o link de um pedido → entrada → depois do login, o pedido.
+
+### 6. O que só tu podes decidir (com recomendação)
+- **Regra 2 (recomendo SIM)**: separadores do Pet Sitter **Demandes · Agenda · Portefeuille · Profil**, com a foto e a pata do nível no separador Profil; e a foto do Owner no separador Profil dele. Poupa 1 toque em cada abertura e põe o trabalho do dia à frente.
+- **Regra 1 (recomendo SIM)**: menu lateral do Pet Sitter com 5 entradas + um grupo « Pro » recolhido (Mes clients, Mes revenus, Ma vitrine).
+- **Regra 3 (recomendo NÃO por agora)**: botão central « + Demande » para o Owner; a Recherche já é o caminho e 4 separadores leem-se melhor.
+- **Texto da câmara no iPhone** (recomendo SIM): acrescentar « … ou envoyer une photo dans le chat de la mission ».
+
+### 7. Próximos passos (para a 4PetsGo, por impacto)
+1. **Pedido em menos toques para o Owner** (8 → 4): datas da última pesquisa já preenchidas na demande e « Envoyer » logo na ficha do mapa quando datas e animal já são conhecidos.
+2. **Notificações push** (iPhone e web push) que abrem o pedido ou o chat exato, usando o `DeepLinkGate` desta revisão — hoje só há notificações com a app aberta.
+3. **Primeira resposta do Pet Sitter em 1 toque**: botões « Accepter » / « Contre-proposer » diretamente no cartão do pedido em Demandes, sem abrir o detalhe.

@@ -30,6 +30,7 @@ import { LanguagePill } from '@/components/onboarding/LanguagePill';
 import { AnimatedIcon, Button, Icon, Input, Tappable, Text } from '@/components/ui';
 import { isSupabaseConfigured, useAuthProviders, useSignedInProfile } from '@/lib/supabase';
 import { isAdminSession, landingWithoutProfile, syncAccount } from '@/store/accountSync';
+import { takeReturnTo } from '@/components/navigation/DeepLinkGate';
 import { ADMIN_ROUTE } from '@/lib/admin';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, fontFamily, gradients, layout, radius, spacing } from '@/theme';
@@ -114,7 +115,7 @@ export default function Welcome() {
         return;
       }
       await syncAccount();
-      const next = useAppStore.getState().role ? '/' : await landingWithoutProfile();
+      const next = useAppStore.getState().role ? (takeReturnTo() ?? '/') : await landingWithoutProfile();
       if (alive) router.replace(next as Href);
     });
     return () => {

@@ -12,6 +12,7 @@ import { UpdateBanner } from '@/components/system/UpdateBanner';
 import { applyLanguageFromUrl } from '@/lib/urlLanguage';
 import { startAccountSync } from '@/store/accountSync';
 import '@/store/drafts';
+import { DeepLinkGate } from '@/components/navigation/DeepLinkGate';
 import { useHydrated } from '@/store/useAppStore';
 import { colors } from '@/theme';
 
@@ -49,6 +50,8 @@ export default function RootLayout() {
         {/* The showcase pages hand the logo over to the entry screen: a fade keeps it in place. */}
         <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
       </Stack>
+      {/* A member page opened without an account: sign-in first, then that page (UX review, rule 15). */}
+      <DeepLinkGate />
       <UpdateBanner />
       <AlertsCenter />
       {/* Photos and cards that grow into their screen (UX law 2). */}

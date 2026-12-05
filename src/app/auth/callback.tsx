@@ -7,6 +7,7 @@ import { Button, Text } from '@/components/ui';
 import { authErrorFrom, exchangeAuthCode, resendConfirmation, verifyEmailLink } from '@/lib/supabase';
 import { currentUser } from '@/lib/remote';
 import { isAdminSession, landingWithoutProfile, syncAccount } from '@/store/accountSync';
+import { takeReturnTo } from '@/components/navigation/DeepLinkGate';
 import { ADMIN_ROUTE } from '@/lib/admin';
 import { useAppStore } from '@/store/useAppStore';
 import { colors } from '@/theme';
@@ -64,7 +65,7 @@ export default function AuthCallback() {
       useAppStore.getState().setAuthPending(undefined);
       // A Google or Apple account without a 4PetsGo profile yet goes straight to "Owner or Pet Sitter?".
       const role = useAppStore.getState().role;
-      const next = role ? (pending?.next ?? '/') : await landingWithoutProfile();
+      const next = role ? (takeReturnTo() ?? pending?.next ?? '/') : await landingWithoutProfile();
       if (!alive) return;
       router.replace(next as Href);
     };
