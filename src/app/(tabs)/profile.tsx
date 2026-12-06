@@ -14,7 +14,8 @@ import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { ProToolsGroup } from '@/components/pro/ProToolsGroup';
-import { Button, Card, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
+import { Button, Card, ConfirmSheet, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
+import { signOutRemote } from '@/lib/remote';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getBreed } from '@/features/pets/breeds';
 import { isClubActive } from '@/features/club/club';
@@ -28,6 +29,8 @@ import { refreshAll } from '@/store/accountSync';
 
 export default function ProfileTab() {
   const bp = useBreakpoint();
+  const linked = useAppStore((s) => !!s.sync?.uid);
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   const role = useAppStore((s) => s.role);
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
@@ -230,6 +233,25 @@ export default function ProfileTab() {
         </Card>
       ) : null}
 
+      {/* Sign out at the bottom of the Profile (founder's request, 06/12/2026), as in Réglages; real accounts only. */}
+      {linked ? (
+        <>
+          <Button label="Se déconnecter" variant="ghost" icon="log-out" onPress={() => setConfirmSignOut(true)} testID="profile-signout" />
+          <ConfirmSheet
+            visible={confirmSignOut}
+            onClose={() => setConfirmSignOut(false)}
+            title="Se déconnecter ?"
+            message="Vous pourrez vous reconnecter à tout moment avec votre compte."
+            confirmLabel="Se déconnecter"
+            onConfirm={async () => {
+              setConfirmSignOut(false);
+              await signOutRemote();
+              useAppStore.getState().forgetAccount();
+              router.replace('/welcome');
+            }}
+          />
+        </>
+      ) : null}
     </Screen>
   );
 }

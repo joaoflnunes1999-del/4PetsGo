@@ -21,7 +21,6 @@ import {
 import type { Currency } from '@/domain/types';
 import { isProActive } from '@/features/pro/pro';
 import { ProSection } from '@/components/pro/ProSection';
-import { useBreakpoint } from '@/lib/useBreakpoint';
 import { fetchSitterStats } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
@@ -36,7 +35,6 @@ const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'aoû
  */
 export function StatsScreen({ asTab }: { asTab?: boolean }) {
   // A tab of the side menu on a tablet or computer (founder's request, 03/12/2026), a pushed screen on the phone.
-  const bp = useBreakpoint();
   const frame = asTab ? { hero: { title: 'Statistiques' } } : { back: true, title: 'Mes statistiques' };
   const role = useAppStore((s) => s.role);
   const sitter = useAppStore((s) => s.mySitter);

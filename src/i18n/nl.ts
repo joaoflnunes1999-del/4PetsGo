@@ -1721,4 +1721,6 @@ export const NL: Dictionary = {
   "Ce compte a été supprimé depuis un autre appareil ou navigateur. Il a aussi été retiré de celui-ci.": "Dit account is verwijderd op een ander apparaat of in een andere browser. Het is ook van dit apparaat verwijderd.",
   "Vous avez été déconnecté : votre compte a été supprimé ou sa session a pris fin sur un autre appareil. Connectez-vous de nouveau.": "U bent afgemeld: uw account is verwijderd of de sessie is op een ander apparaat beëindigd. Meld u opnieuw aan.",
   "Ce compte a été supprimé.": "Dit account is verwijderd.",
+  "Se déconnecter ?": "Afmelden?",
+  "Vous pourrez vous reconnecter à tout moment avec votre compte.": "U kunt op elk moment opnieuw inloggen met uw account.",
 };

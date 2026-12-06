@@ -1721,4 +1721,6 @@ export const IT: Dictionary = {
   "Ce compte a été supprimé depuis un autre appareil ou navigateur. Il a aussi été retiré de celui-ci.": "Questo account è stato eliminato da un altro dispositivo o browser. È stato rimosso anche da questo.",
   "Vous avez été déconnecté : votre compte a été supprimé ou sa session a pris fin sur un autre appareil. Connectez-vous de nouveau.": "È stato disconnesso: il Suo account è stato eliminato o la sessione è terminata su un altro dispositivo. Acceda di nuovo.",
   "Ce compte a été supprimé.": "Questo account è stato eliminato.",
+  "Se déconnecter ?": "Uscire dall’account?",
+  "Vous pourrez vous reconnecter à tout moment avec votre compte.": "Potrà accedere di nuovo in qualsiasi momento con il Suo account.",
 };

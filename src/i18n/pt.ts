@@ -1811,4 +1811,6 @@ export const PT: Dictionary = {
   "Ce compte a été supprimé depuis un autre appareil ou navigateur. Il a aussi été retiré de celui-ci.": "Esta conta foi apagada noutro dispositivo ou navegador. Também foi retirada deste.",
   "Vous avez été déconnecté : votre compte a été supprimé ou sa session a pris fin sur un autre appareil. Connectez-vous de nouveau.": "Sessão terminada: a sua conta foi apagada ou a sessão terminou noutro dispositivo. Inicie sessão novamente.",
   "Ce compte a été supprimé.": "Esta conta foi apagada.",
+  "Se déconnecter ?": "Terminar sessão?",
+  "Vous pourrez vous reconnecter à tout moment avec votre compte.": "Pode voltar a entrar a qualquer momento com a sua conta.",
 };
