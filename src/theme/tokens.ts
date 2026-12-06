@@ -162,6 +162,20 @@ export const colors = {
   introSage: '#BCDCB3',
   introCream: '#C6E1BC',
   introMint: '#B3D7AB',
+  /** Showcase pages, current design (06/12/2026): one ground per page, gold for the Owner Club, forest for Pro. */
+  introHello: '#C3E2B9',
+  introPain: '#D4EACC',
+  introTrust: '#C8E4BF',
+  introPrice: '#D0E8C6',
+  introNews: '#BFDFB5',
+  introClub: '#F6E3BA',
+  introPro: palette.green[700],
+  /** Highlighter strokes under the end of a title (mint on green pages, honey on the Club page). */
+  introMark: '#A8DDB5',
+  introMarkGold: '#FFD98A',
+  /** Text on the forest Pro page. */
+  introProText: '#FFF7E6',
+  introProMuted: '#D9EAD9',
   favorite: palette.gold[500],
   /** Chat (WhatsApp-like) */
   chatBackground: palette.chat.wallpaper,

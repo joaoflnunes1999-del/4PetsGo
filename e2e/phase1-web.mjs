@@ -56,21 +56,34 @@ async function pickRange(fieldId, start, end) {
 try {
   await page.goto(BASE);
   await step('showcase pages before sign-in (motion scenes)', async () => {
-    await id('intro-page-pain').waitFor(); // the pain page comes first
-    await page.waitForTimeout(3400); // the four worries have landed
+    // Seven pages since 06/12/2026: presentation, pain (with the plane), trust, price, news, Owner Club, Pro.
+    await id('intro-page-hello').waitFor();
+    await id('intro-zone').waitFor();
+    await page.waitForTimeout(2800);
+    await shot('intro-hello');
+    await id('intro-next').click();
+    await page.getByText('Tu pars… et moi, qui va s’occuper de moi ?').waitFor();
+    await page.waitForTimeout(4800); // the plane has crossed, the worries have landed
     await shot('intro-pain');
     await id('intro-next').click();
-    await page.getByText('Des Pet Sitters de confiance, près de chez vous').waitFor();
+    await page.getByText('Identité vérifiée').first().waitFor();
     await page.waitForTimeout(1600); // let the pins land
     await shot('intro-trust');
     await id('intro-next').click();
-    await page.getByText('Le juste prix, fixé ensemble').waitFor();
     await page.waitForTimeout(3200); // the agreement pill appears around 2.6 s
     await shot('intro-price');
     await id('intro-next').click();
-    await page.getByText('Des nouvelles à chaque étape').waitFor();
     await page.waitForTimeout(3300);
     await shot('intro-news');
+    await id('intro-next').click();
+    await id('intro-club-calendar').waitFor();
+    await page.getByText('1 % de frais au lieu de 5 %').waitFor();
+    await page.waitForTimeout(2800);
+    await shot('intro-club');
+    await id('intro-next').click();
+    await page.getByText('0 % de commission').waitFor();
+    await page.waitForTimeout(2400);
+    await shot('intro-pro');
     if (await id('intro-skip').count()) throw new Error('"Passer" is gone on the last page');
     await id('intro-start').click();
   });
@@ -88,6 +101,12 @@ try {
     await id('welcome-language').click();
     await id('welcome-language-fr').click();
     await page.getByText('Continuer avec un e-mail').waitFor();
+    // The « i » opens the showcase pages again; « Passer » comes back here.
+    await id('welcome-discover').click();
+    await id('intro-page-hello').waitFor();
+    await id('intro-skip').click();
+    await id('welcome-discover').waitFor();
+    await page.waitForTimeout(1200);
     // Sign-in right on the entry screen: Google, or e-mail + password (founder's decision, 01/12/2026).
     await id('welcome-google').waitFor();
     await id('welcome-email').click();

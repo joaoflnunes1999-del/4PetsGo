@@ -14,6 +14,7 @@ import Animated, {
   useSharedValue,
   withDelay,
   withRepeat,
+  withSequence,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
@@ -234,7 +235,19 @@ export default function Welcome() {
       <StatusBar style="dark" />
       <LinearGradient colors={gradients.logoGround} style={StyleSheet.absoluteFill} pointerEvents="none" />
       {/* Language right away, before any account (founder's request, 01/12/2026). */}
-      <LanguagePill style={[styles.language, { top: insets.top + spacing.sm }]} />
+      <View style={[styles.language, { top: insets.top + spacing.sm }]}>
+        {/* The showcase pages again, any time (founder's request, 06/12/2026). */}
+        <Tappable
+          accessibilityRole="button"
+          accessibilityLabel="Découvrir 4PetsGo"
+          onPress={() => router.push('/intro?from=welcome' as Href)}
+          style={styles.info}
+          testID="welcome-discover">
+          <Icon name="info" size={20} color="action" />
+        </Tappable>
+        <LanguagePill />
+      </View>
+      {fromIntro ? <DiscoverHint top={insets.top + spacing.sm + 46} /> : null}
       <View style={[styles.top, { paddingTop: insets.top + topPad }]} onLayout={(e) => setTopY(e.nativeEvent.layout.y)}>
         <Animated.View style={[styles.logoSlot, arrival]} onLayout={(e) => setLogoY(e.nativeEvent.layout.y)}>
           <PawTrail progress={paws} size={logoWidth} />
@@ -446,9 +459,40 @@ export default function Welcome() {
 // One line of tagline.
 const TAGLINE_LINE = 27;
 
+/** Right after the showcase pages: where to find them again (« Découvrir 4PetsGo » under the « i »), for 5 s. */
+function DiscoverHint({ top }: { top: number }) {
+  const shown = useSharedValue(0);
+  const reduced = useReducedMotion();
+  useEffect(() => {
+    shown.set(withSequence(withDelay(1200, withTiming(1, { duration: reduced ? 0 : 300 })), withDelay(5000, withTiming(0, { duration: reduced ? 0 : 400 }))));
+  }, [shown, reduced]);
+  const style = useAnimatedStyle(() => ({ opacity: shown.value, transform: [{ translateY: (1 - shown.value) * -6 }] }));
+  return (
+    <Animated.View style={[styles.hint, { top }, style]} pointerEvents="none" testID="welcome-discover-hint">
+      <View style={styles.hintArrow} />
+      <Text variant="caption" color="textInverse" style={styles.hintText}>
+        Découvrir 4PetsGo
+      </Text>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: gradients.logoGround[2] },
-  language: { position: 'absolute', right: layout.screenPadding, zIndex: 3 },
+  language: { position: 'absolute', right: layout.screenPadding, zIndex: 3, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  hint: { position: 'absolute', right: layout.screenPadding + 40, zIndex: 3, backgroundColor: colors.action, borderRadius: radius.md, paddingHorizontal: spacing.sm + 2, paddingVertical: spacing.xs + 2 },
+  hintArrow: { position: 'absolute', top: -5, right: 14, width: 10, height: 10, backgroundColor: colors.action, transform: [{ rotate: '45deg' }] },
+  hintText: { fontWeight: '700' },
+  info: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: colors.surface,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 2,
+    borderColor: colors.accent,
+  },
   top: {
     flex: 1,
     alignItems: 'center',
