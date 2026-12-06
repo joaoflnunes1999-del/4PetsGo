@@ -68,7 +68,7 @@ export const CITIES = [
       ["Combien coûte un pet sitter à Saint-Julien-en-Genevois ?", "Le prix est libre et se fixe dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo sont de 5 % du prix convenu."],
       ["Le Pet Sitter peut-il passer chaque jour voir mon chat ?", "Oui, c'est la visite à domicile : le Pet Sitter vient chez vous nourrir votre chat, changer la litière et jouer avec lui. Il commence et termine la mission dans l'application et vous confirmez."],
     ],
-    near: ['geneve', 'annemasse', 'annecy', 'thonon-les-bains'],
+    near: ['viry', 'valleiry', 'collonges-sous-saleve', 'neydens', 'vulbens', 'geneve', 'annemasse', 'annecy'],
   },
   {
     slug: 'annemasse',
@@ -88,7 +88,7 @@ export const CITIES = [
       ["Combien coûte un pet sitter à Annemasse ?", "Vous proposez un prix et le Pet Sitter répond, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite ; pour une promenade, les frais de trajet sont calculés au kilomètre. S'ajoutent les frais de service 4PetsGo de 5 %."],
       ["Comment savoir comment se passe la promenade ?", "Pendant chaque promenade, le Pet Sitter envoie un Walk Update : une photo, la durée, l'humeur de votre chien et ses besoins. Vous le recevez tout de suite dans l'application."],
     ],
-    near: ['geneve', 'saint-julien-en-genevois', 'thonon-les-bains', 'annecy'],
+    near: ['gaillard', 'geneve', 'saint-julien-en-genevois', 'thonon-les-bains', 'annecy'],
   },
   {
     slug: 'thonon-les-bains',
@@ -109,6 +109,126 @@ export const CITIES = [
       ["Que se passe-t-il si le Pet Sitter annule ?", "Si le Pet Sitter annule, vous êtes remboursé intégralement, frais de service compris, et vous pouvez envoyer une nouvelle demande à d'autres Pet Sitters."],
     ],
     near: ['annemasse', 'geneve', 'saint-julien-en-genevois', 'annecy'],
+  },
+  {
+    slug: 'viry',
+    name: 'Viry',
+    country: 'FR',
+    area: 'Haute-Savoie, 74580',
+    intro: [
+      "À Viry (74580) et dans ses hameaux, beaucoup de foyers ont un chien ou un chat, et beaucoup d'habitants travaillent à Genève avec de longues journées. 4PetsGo vous aide à trouver un Pet Sitter tout près de chez vous, à Viry ou dans les villages voisins du Genevois.",
+      "Garde chez le Pet Sitter pendant vos vacances, visite à domicile pour votre chat ou promenade de votre chien en semaine : vous fixez le prix ensemble dans l'application et le Pet Sitter n'est payé qu'à la fin de la mission.",
+    ],
+    places: ['Valleiry', 'Vulbens', 'Chênex', 'Savigny', 'Jonzier-Épagny', 'Dingy-en-Vuache', 'Saint-Julien-en-Genevois', 'Feigères', 'Neydens'],
+    walks:
+      "Entre champs, bois et chemins agricoles, la campagne autour de Viry se prête aux longues promenades loin de la circulation, avec le Vuache et le Salève à l'horizon pour les chiens qui aiment marcher.",
+    local:
+      "Dans un village, il n'y a souvent ni pension ni service de garde à côté. Un Pet Sitter de Viry ou des communes voisines évite les longs trajets à votre animal, et la visite à domicile permet à votre chat de rester dans sa maison.",
+    faq: [
+      ["Combien coûte un pet sitter à Viry ?", "Le prix se fixe librement dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 5 % s'ajoutent au prix convenu."],
+      ["Le Pet Sitter peut-il venir dans un hameau de Viry ?", "Oui : vous indiquez le service et vos dates, et les Pet Sitters des environs reçoivent la demande. Pour une promenade, les frais de trajet sont calculés au kilomètre et affichés avant d'accepter."],
+    ],
+    near: ['valleiry', 'vulbens', 'saint-julien-en-genevois', 'neydens', 'geneve'],
+  },
+  {
+    slug: 'valleiry',
+    name: 'Valleiry',
+    country: 'FR',
+    area: 'Haute-Savoie, 74520',
+    intro: [
+      "Valleiry grandit vite et accueille beaucoup de jeunes familles, souvent avec un chien ou un chat. Quand vous partez en voyage ou que vos journées s'allongent, 4PetsGo vous met en relation avec des Pet Sitters de Valleiry et des villages autour.",
+      "Vous envoyez une demande à plusieurs Pet Sitters, comparez leurs profils et leurs réponses, puis échangez dans le chat de la mission sans jamais partager votre numéro.",
+    ],
+    places: ['Viry', 'Vulbens', 'Chênex', 'Vers', 'Dingy-en-Vuache', 'Savigny', 'Jonzier-Épagny', 'Saint-Julien-en-Genevois'],
+    walks:
+      "Les chemins qui partent vers les champs et le pied du Vuache offrent de belles promenades en pleine nature, à adapter à la saison et à l'énergie de votre chien.",
+    local:
+      "Avec les enfants, l'école et le travail de l'autre côté de la frontière, les semaines sont chargées : un Pet Sitter qui sort votre chien en journée lui évite de rester seul trop longtemps, et vous recevez un Walk Update avec une photo pendant la balade.",
+    faq: [
+      ["Combien coûte un pet sitter à Valleiry ?", "Vous proposez un prix, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite, et le Pet Sitter accepte ou fait une contre-proposition. Les frais de service 4PetsGo sont de 5 %."],
+      ["Puis-je faire promener mon chien tous les jours ?", "Oui : une demande de promenade peut porter sur une ou plusieurs sorties par jour. Pendant chaque promenade, le Pet Sitter vous envoie un Walk Update avec une photo et la durée."],
+    ],
+    near: ['viry', 'vulbens', 'saint-julien-en-genevois', 'neydens', 'geneve'],
+  },
+  {
+    slug: 'collonges-sous-saleve',
+    name: 'Collonges-sous-Salève',
+    country: 'FR',
+    area: 'Haute-Savoie, 74160',
+    intro: [
+      "Au pied du Salève, à la frontière de Genève, Collonges-sous-Salève est un village où l'on vit volontiers avec un chien. 4PetsGo vous aide à trouver un Pet Sitter à Collonges, à Bossey, à Archamps ou dans les communes autour pour garder, visiter ou promener votre animal.",
+      "Le prix est fixé ensemble, le paiement reste bloqué par 4PetsGo jusqu'à la fin de la mission, et vous suivez le séjour avec le First Night Update puis des photos régulières.",
+    ],
+    places: ['Bossey', 'Archamps', 'Saint-Julien-en-Genevois', 'Beaumont', 'Présilly', 'Neydens', 'Troinex', 'Veyrier'],
+    walks:
+      "Les sentiers du Salève commencent presque au bout de la rue : de quoi offrir à votre chien de vraies sorties en forêt, et des tours plus courts dans le village pour les jours de pluie.",
+    local:
+      "Si votre chien est habitué aux grandes balades, un Pet Sitter du coin garde son rythme pendant votre absence. Pour un chat, la visite à domicile lui laisse son jardin et ses habitudes.",
+    faq: [
+      ["Combien coûte un pet sitter à Collonges-sous-Salève ?", "Le prix est libre et se négocie dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 5 % s'ajoutent."],
+      ["Un Pet Sitter de Genève peut-il garder mon animal ?", "Oui. 4PetsGo est ouvert dans toute la France et, en Suisse, dans la région de Genève. Chacun est payé dans sa monnaie par la plateforme."],
+    ],
+    near: ['saint-julien-en-genevois', 'neydens', 'geneve', 'annemasse', 'viry'],
+  },
+  {
+    slug: 'neydens',
+    name: 'Neydens',
+    country: 'FR',
+    area: 'Haute-Savoie, 74160',
+    intro: [
+      "Neydens, entre Saint-Julien-en-Genevois et le Salève, est une petite commune où beaucoup de familles ont un animal de compagnie. 4PetsGo vous met en relation avec des Pet Sitters de Neydens et des villages voisins pour la garde, les visites à domicile et les promenades.",
+      "Chaque Pet Sitter a un profil avec son logement, son expérience et ses avis. Vous choisissez, fixez le prix ensemble et payez en ligne : l'argent n'est versé qu'à la fin de la mission.",
+    ],
+    places: ['Saint-Julien-en-Genevois', 'Feigères', 'Présilly', 'Beaumont', 'Archamps', 'Collonges-sous-Salève', 'Viry', 'Cruseilles'],
+    walks:
+      "Les chemins entre les hameaux et les premières pentes du Salève permettent des balades variées, du petit tour avant le travail à la longue promenade du week-end.",
+    local:
+      "Proche de l'autoroute et de Genève, Neydens est pratique pour les Pet Sitters qui travaillent dans la région : une visite rapide en fin de journée pour nourrir votre chat ou sortir votre chien est souvent possible.",
+    faq: [
+      ["Combien coûte un pet sitter à Neydens ?", "Vous proposez votre prix, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite, et vous trouvez un accord avec le Pet Sitter. Les frais de service 4PetsGo sont de 5 %."],
+      ["Comment se passe la remise des clés pour une visite ?", "Vous vous mettez d'accord avec le Pet Sitter dans le chat de la mission. Pour une visite, le Pet Sitter commence et termine la mission dans l'application, et vous confirmez que tout s'est bien passé."],
+    ],
+    near: ['saint-julien-en-genevois', 'collonges-sous-saleve', 'viry', 'valleiry', 'annecy'],
+  },
+  {
+    slug: 'vulbens',
+    name: 'Vulbens',
+    country: 'FR',
+    area: 'Haute-Savoie, 74520',
+    intro: [
+      "Au pied du Vuache, Vulbens est un village tranquille où chiens et chats ont de l'espace. Quand vous vous absentez, 4PetsGo vous aide à trouver un Pet Sitter à Vulbens ou dans les communes voisines, sans devoir conduire votre animal loin de chez lui.",
+      "Garde, visite à domicile ou promenade : vous choisissez le service, proposez votre prix et échangez avec le Pet Sitter dans l'application. Le paiement reste bloqué jusqu'à la fin.",
+    ],
+    places: ['Valleiry', 'Viry', 'Chênex', 'Dingy-en-Vuache', 'Savigny', 'Chevrier', 'Jonzier-Épagny', 'Vers'],
+    walks:
+      "Les sentiers du Vuache et les chemins de campagne vers le Rhône offrent de belles promenades nature ; le Pet Sitter adapte la sortie à l'âge et à la forme de votre chien.",
+    local:
+      "Dans les petits villages, trouver quelqu'un de confiance pour garder son animal passe souvent par le bouche-à-oreille. 4PetsGo ajoute des profils vérifiables, des avis après chaque mission et un paiement sécurisé.",
+    faq: [
+      ["Combien coûte un pet sitter à Vulbens ?", "Le prix se fixe dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo (5 %) s'ajoutent au prix convenu."],
+      ["Mon chat peut-il rester à la maison ?", "Oui, c'est la visite à domicile : le Pet Sitter passe chez vous une ou plusieurs fois par jour pour les repas, la litière et un moment de jeu."],
+    ],
+    near: ['valleiry', 'viry', 'saint-julien-en-genevois', 'neydens', 'geneve'],
+  },
+  {
+    slug: 'gaillard',
+    name: 'Gaillard',
+    country: 'FR',
+    area: 'Haute-Savoie, 74240',
+    intro: [
+      "Collée à Genève et à Annemasse, Gaillard est une commune où l'on passe la frontière tous les jours. 4PetsGo vous met en relation avec des Pet Sitters de Gaillard, d'Ambilly, d'Annemasse ou de Genève pour garder, visiter ou promener votre chien ou votre chat.",
+      "Vous voyez le profil de chaque Pet Sitter, fixez le prix ensemble et payez en ligne. Vous suivez la mission dans un chat dédié, avec des photos et le First Night Update pour une garde.",
+    ],
+    places: ['Ambilly', 'Annemasse', 'Ville-la-Grand', 'Étrembières', 'Thônex', 'Chêne-Bourg', 'Moillesulaz', 'Vétraz-Monthoux'],
+    walks:
+      "Les bords du Foron et de l'Arve, et la voie verte du Grand Genève toute proche, permettent de belles promenades en ville comme vers la campagne genevoise.",
+    local:
+      "En appartement et avec des horaires de frontalier, un chien a besoin de sortir pendant la journée : un Pet Sitter de Gaillard peut le promener une ou plusieurs fois par jour pendant que vous travaillez.",
+    faq: [
+      ["Combien coûte un pet sitter à Gaillard ?", "Le prix est libre et se négocie avec le Pet Sitter, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 5 % s'ajoutent."],
+      ["Puis-je choisir un Pet Sitter côté suisse ?", "Oui. 4PetsGo est ouvert dans toute la France et dans la région de Genève : un Pet Sitter de Thônex ou de Chêne-Bourg peut garder votre animal, chacun payé dans sa monnaie."],
+    ],
+    near: ['annemasse', 'geneve', 'thonon-les-bains', 'saint-julien-en-genevois', 'annecy'],
   },
   {
     slug: 'paris',
