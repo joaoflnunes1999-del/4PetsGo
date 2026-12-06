@@ -87,17 +87,17 @@ function PageText({ x, index, width, page }: { x: SharedValue<number>; index: nu
         </View>
       ) : null}
       {/* The highlighted end of the title: both halves are translated, then drawn as one sentence. */}
-      <Text variant={big ? 'displayL' : 'displayM'} accessibilityRole="header" color={forest ? 'introProText' : 'text'} raw>
+      <Text variant={big ? 'displayL' : 'displayM'} accessibilityRole="header" color={forest ? 'introProText' : 'text'} style={big ? null : styles.title} raw>
         {tr(page.title, language)}{' '}
         <Text
           variant={big ? 'displayL' : 'displayM'}
           raw
-          color={forest ? 'accent' : 'text'}
-          style={forest ? null : { backgroundColor: page.tone === 'gold' ? colors.introMarkGold : colors.introMark }}>
+          style={[big ? null : styles.title, forest ? null : { backgroundColor: page.tone === 'gold' ? colors.introMarkGold : colors.introMark }]}
+          color={forest ? 'accent' : 'text'}>
           {tr(page.mark, language)}
         </Text>
       </Text>
-      <Text variant={big ? 'displayS' : 'body'} color={forest ? 'introProMuted' : 'text'} style={big ? styles.bigBody : null}>
+      <Text variant={big ? 'displayS' : 'body'} color={forest ? 'introProMuted' : 'text'} style={big ? styles.bigBody : styles.body}>
         {page.body}
       </Text>
     </Animated.View>
@@ -299,6 +299,9 @@ const styles = StyleSheet.create({
   },
   pageTop: { justifyContent: 'flex-start', gap: spacing.lg },
   bigBody: { fontWeight: '400', lineHeight: 27 },
+  /** The other pages: a little bigger than the screens' Title 2 and Body (founder's request, 06/12/2026). */
+  title: { fontSize: 27, lineHeight: 33 },
+  body: { fontSize: 19, lineHeight: 25 },
   scene: { alignItems: 'center', justifyContent: 'center' },
   text: {
     gap: spacing.sm,

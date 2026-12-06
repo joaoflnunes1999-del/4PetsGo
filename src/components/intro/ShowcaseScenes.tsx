@@ -219,11 +219,11 @@ const CAL = [2, 3, 3, 3, 3, 2, 1, 1, 2, 2, 1, 2, 3, 3];
 const CHOSEN = [2, 3, 4];
 const LEVEL = [colors.surface, colors.plannerFree1, colors.plannerFree2, colors.plannerFree3];
 
-function Seal({ t, icon }: { t: SharedValue<number>; icon: IconName }) {
+function Seal({ t, icon, small }: { t: SharedValue<number>; icon: IconName; small?: boolean }) {
   const style = useAnimatedStyle(() => popStyle(t.value, 0, 0.16));
   return (
-    <Animated.View style={[styles.seal, style]}>
-      <Icon name={icon} size={34} color="textInverse" />
+    <Animated.View style={[styles.seal, small ? styles.sealSmall : null, style]}>
+      <Icon name={icon} size={small ? 24 : 34} color="textInverse" />
     </Animated.View>
   );
 }
@@ -247,7 +247,7 @@ export function ClubScene({ active, width, height }: SceneProps) {
   const t = useOnce(active, 2800);
   return (
     <View style={[styles.stage, styles.column, { width, height }]} pointerEvents="none">
-      <Seal t={t} icon="mci:crown" />
+      <Seal t={t} icon="mci:crown" small={height < 260} />
       <View style={styles.calendar} testID="intro-club-calendar">
         {CAL.map((level, i) => (
           <Day key={i} t={t} index={i} level={level} chosen={CHOSEN.includes(i)} />
@@ -267,7 +267,7 @@ export function ProScene({ active, width, height }: SceneProps) {
   const t = useOnce(active, 2400);
   return (
     <View style={[styles.stage, styles.column, { width, height }]} pointerEvents="none">
-      <Seal t={t} icon="mci:check-decagram" />
+      <Seal t={t} icon="mci:check-decagram" small={height < 260} />
       <SceneCard t={t} from={0.2} icon="mci:percent" tone="green" title="0 % de commission" sub="Tout ce que vous négociez est pour vous" compact={height < 330} />
       <SceneCard t={t} from={0.3} icon="mci:chart-box-outline" tone="green" title="Statistiques complètes" sub="Et la demande dans votre zone" compact={height < 330} />
       <SceneCard t={t} from={0.4} icon="mci:calendar-star" tone="green" title="Agenda Pro et « En avant »" sub="Plusieurs visites par jour, en tête de recherche" compact={height < 330} />
@@ -330,6 +330,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     ...shadow.floating,
   },
+  sealSmall: { width: 48, height: 48, borderRadius: 24, borderWidth: 3 },
   calendar: {
     width: '100%',
     flexDirection: 'row',
