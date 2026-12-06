@@ -27,7 +27,8 @@ import { playLoop, step } from './timeline';
 type SceneProps = { active: boolean; width: number; height: number };
 
 const COIN = require('@/assets/images/paw-coin.png');
-const GOLDEN = require('@/assets/images/home-golden.png');
+/** « Première nuit »: a cat fast asleep (Unsplash, assets/images/tips/CREDITS.md; founder's request, 06/12/2026). */
+const FIRST_NIGHT = require('@/assets/images/tips/sleeping-cat.jpg');
 /** Pain page: a sad cavalier waiting, head on its paws (Unsplash, see assets/images/CREDITS.md). */
 const SAD_DOG = require('@/assets/images/sad-dog.jpg');
 
@@ -366,7 +367,7 @@ export function NewsScene({ active, width, height }: SceneProps) {
     <View style={[styles.stage, { width, height }]} pointerEvents="none">
       <View style={[styles.photoCard, { width: cardW, height: height * 0.86, left: (width - cardW) / 2, top: height * 0.06 }]}>
         <Animated.View style={[StyleSheet.absoluteFill, photo]}>
-          <Image source={GOLDEN} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="right" />
+          <Image source={FIRST_NIGHT} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition="center" />
         </Animated.View>
         <Animated.View style={[styles.report, report]}>
           <View style={styles.reportIcon}>
