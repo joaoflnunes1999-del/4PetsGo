@@ -14,7 +14,7 @@ import { colors, radius, spacing } from '@/theme';
 const PERKS = [
   'Prévenu quand un Pet Sitter favori libère des jours',
   'Prévenu quand un Pet Sitter Pro s’installe près de chez vous',
-  'Toutes vos alertes au même endroit',
+  'Toutes vos alertes au même endroit',  'L’agenda de tous les Pet Sitters pour planifier vos vacances',
 ];
 
 /**
@@ -45,7 +45,7 @@ export function AlertsScreen({ asTab }: { asTab?: boolean }) {
   if (!member) {
     return (
       <Screen {...frame}>
-        <ClubLocked title="Mes alertes avec l’Owner Club" perks={PERKS} testID="alerts-locked" />
+        <ClubLocked title="Mes alertes avec l’Owner Club" perks={PERKS} preview={<AlertsPreview />} testID="alerts-locked" />
       </Screen>
     );
   }
@@ -80,6 +80,32 @@ export function AlertsScreen({ asTab }: { asTab?: boolean }) {
         </View>
       )}
     </Screen>
+  );
+}
+
+/** What the screen looks like for a member, shown greyed behind the Club card (example lines, never real data). */
+function AlertsPreview() {
+  const rows = [
+    { icon: 'calendar' as const, title: 'Votre Pet Sitter favori est de nouveau disponible', sub: 'À partir du 15 févr. · il y a 2 h' },
+    { icon: 'mci:map-marker-star-outline' as const, title: 'Nouveau Pet Sitter Pro près de chez vous', sub: 'à 3 km · hier' },
+    { icon: 'calendar' as const, title: 'Votre Pet Sitter favori a libéré une semaine', sub: 'Du 1 au 7 mars · il y a 3 j' },
+  ];
+  return (
+    <View style={styles.list}>
+      {rows.map((r) => (
+        <Card key={r.title + r.sub} style={styles.row}>
+          <View style={styles.icon}>
+            <Icon name={r.icon} size={18} color="accentStrong" />
+          </View>
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">{r.title}</Text>
+            <Text variant="caption" color="textMuted">
+              {r.sub}
+            </Text>
+          </View>
+        </Card>
+      ))}
+    </View>
   );
 }
 

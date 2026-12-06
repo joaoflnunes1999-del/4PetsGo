@@ -136,6 +136,10 @@ export const colors = {
   homeBackground: palette.ink[50],
   homeBanner: palette.green[500],
   homeBannerAccent: palette.green[200],
+  /** Owner Club planner: a day with few, some, many Pet Sitters free. */
+  plannerFree1: palette.green[50],
+  plannerFree2: palette.green[200],
+  plannerFree3: palette.green[400],
   /** A light glass pill on a dark photo veil (advice banners). */
   glassOnDark: 'rgba(255,255,255,0.16)',
   tabActive: palette.green[700],

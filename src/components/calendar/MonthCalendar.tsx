@@ -6,8 +6,8 @@ import { dayState, monthGrid, type DayIso, type Range } from '@/features/calenda
 import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing } from '@/theme';
 
-const MONTHS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-const WEEK = {
+export const MONTHS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+export const WEEK = {
   fr: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
   pt: ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'],
   en: ['M', 'T', 'W', 'T', 'F', 'S', 'S'],

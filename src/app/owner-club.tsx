@@ -66,6 +66,7 @@ export default function OwnerClubScreen() {
 
   const currency = currencyFor(getCity(owner.cityId).country);
   const alertsHref = bp === 'phone' ? '/my-alerts' : '/alerts';
+  const plannerHref = bp === 'phone' ? '/my-planner' : '/planner';
   const savingsHref = bp === 'phone' ? '/my-savings' : '/savings';
 
   const join = async () => {
@@ -95,6 +96,13 @@ export default function OwnerClubScreen() {
   };
 
   const perks: Perk[] = [
+    {
+      id: 'planner',
+      icon: 'mci:calendar-heart',
+      title: 'L’agenda de tous les Pet Sitters',
+      body: 'Avant de réserver vos vacances, voyez quand les Pet Sitters près de chez vous sont libres et trouvez la période qui « matche ».',
+      action: member ? { label: 'Planifier mes vacances', onPress: () => router.push(plannerHref) } : undefined,
+    },
     {
       id: 'fees',
       icon: 'percent',

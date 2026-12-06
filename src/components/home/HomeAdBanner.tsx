@@ -45,10 +45,10 @@ export function HomeAdBanner() {
   const slides: AdSlide[] = [
     // The Club can be bought on the web for now (Apple In-App Purchase on the iPhone comes later).
     ...(!member && (Platform.OS === 'web' || DEMO_MODE)
-      ? [{ id: 'club', kind: 'club' as const, icon: 'mci:crown' as IconName, title: '5 fois moins de frais', body: 'Vos frais passent de 5 % à 1 %, et vos demandes en priorité.', cta: 'Découvrir', onPress: () => router.push('/owner-club') }]
+      ? [{ id: 'club', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Vos vacances, au bon moment', body: 'L’agenda de tous les Pet Sitters, 1 % de frais au lieu de 5 % et vos demandes en priorité.', cta: 'Découvrir', onPress: () => router.push('/owner-club') }]
       : []),
     ...(member
-      ? [{ id: 'member', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Merci d’être membre', body: 'Vos frais à 1 % s’appliquent à chaque mission.', cta: 'Mes économies', onPress: () => router.push(bp === 'phone' ? '/my-savings' : '/savings') }]
+      ? [{ id: 'member', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Merci d’être membre', body: 'Planifiez vos vacances avec l’agenda de tous les Pet Sitters.', cta: 'Planifier mes vacances', onPress: () => router.push(bp === 'phone' ? '/my-planner' : '/planner') }]
       : []),
     { id: 'bag', kind: 'tip', icon: 'briefcase', title: 'Préparez sa valise', body: 'Croquettes habituelles, laisse et jouet préféré : il se sentira chez lui.', cta: 'Sa fiche de soins', onPress: careOf, photo: require('@/assets/images/tips/bowl.jpg'), photoAlt: 'Un chiot devant sa gamelle' },
     { id: 'vaccines', kind: 'tip', icon: 'shield', title: 'Vaccins à jour', body: 'Notez-les dans la fiche Santé avant une garde.', cta: 'Compléter', onPress: careOf, photo: require('@/assets/images/tips/care-cat.jpg'), photoAlt: 'Des mains qui prennent soin d’un chat' },

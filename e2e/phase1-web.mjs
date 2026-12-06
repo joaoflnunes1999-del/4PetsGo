@@ -731,6 +731,14 @@ try {
     await id('savings-locked').waitFor();
     await id('savings-locked-note').getByText(/vous auriez économisé/).waitFor();
     await shot('club-savings-locked');
+    // Every Club tool opens greyed for a non-member (founder's request, 06/12/2026): the real screen, blurred, behind the card.
+    await id('savings-locked-preview').waitFor();
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await id('profile-planner').click();
+    await id('planner-locked').waitFor();
+    await id('planner-locked-preview').waitFor();
+    await page.waitForTimeout(500);
+    await shot('club-planner-locked');
     await page.getByRole('button', { name: 'Retour' }).first().click();
     // The Home banner is an advertising carousel: the Owner Club first, then advice.
     await page.getByRole('tab', { name: /Accueil/ }).click();
@@ -771,6 +779,22 @@ try {
     await page.getByText('Aucune alerte pour l’instant').filter({ visible: true }).first().waitFor();
     await shot('club-alerts');
     await page.getByRole('button', { name: 'Retour' }).first().click();
+    // « Planifier mes vacances »: free Pet Sitters per day, best periods, the « match » and a request ready to send.
+    await id('profile-planner').click();
+    await id('planner').waitFor();
+    await id('planner-compared').getByText(/Pet Sitter/).waitFor();
+    await id('planner-length-7').click();
+    const best = id('planner-best').locator('[data-testid^="planner-best-2"]').first();
+    await best.waitFor();
+    await best.click();
+    await id('planner-match-count').getByText(/Match avec \d+ Pet Sitter/).waitFor();
+    await page.waitForTimeout(400);
+    await shot('club-planner-match');
+    await id('planner-match').locator('[data-testid^="planner-ask-"]').first().click();
+    await page.waitForURL(/request\/new/);
+    await page.goBack();
+    await id('planner').waitFor();
+    await page.getByRole('button', { name: 'Retour' }).first().click();
     // The locked request: fee at 1 %, no Club card any more.
     await page.getByRole('tab', { name: /Missions/ }).click();
     await page.getByText(missionId).click();
@@ -785,6 +809,10 @@ try {
     await id('sidenav-savings').click();
     await id('savings-total').waitFor();
     await shot('club-savings-desktop');
+    await id('sidenav-club-planner').waitFor();
+    await id('sidenav-planner').click();
+    await id('planner').waitFor();
+    await shot('club-planner-desktop');
     await page.setViewportSize(phoneSize);
     // Back to a free account for the next steps (demo).
     await page.getByRole('tab', { name: /Profil/ }).click();

@@ -19,16 +19,16 @@ const icon = (outline: IconName, filled: IconName) =>
     return <AnimatedIcon name={focused ? filled : outline} size={26} color={String(color)} />;
   };
 
-type TabName = 'pets' | 'search' | 'missions' | 'agenda' | 'statistics' | 'clients' | 'revenues' | 'showcase' | 'wallet' | 'profile' | 'alerts' | 'savings';
+type TabName = 'pets' | 'search' | 'missions' | 'agenda' | 'statistics' | 'clients' | 'revenues' | 'showcase' | 'wallet' | 'profile' | 'planner' | 'alerts' | 'savings';
 /** Owner: Accueil · Recherche · Missions · Profil, then the Owner Club tabs (side menu only, with the crown seal). */
-const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'profile', 'alerts', 'savings', 'agenda', 'statistics', 'clients', 'revenues', 'showcase', 'wallet'];
+const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'profile', 'planner', 'alerts', 'savings', 'agenda', 'statistics', 'clients', 'revenues', 'showcase', 'wallet'];
 /**
  * Pet Sitter (UX review, rules 1 and 2, approved by the founder on 05/12/2026): Demandes · Agenda · Statistiques ·
  * Portefeuille · Profil, the day's work first and the Profile last, with their photo; then the Pro tabs (Mes clients,
  * Mes revenus, Ma vitrine), grouped and folded under « Pro » in the side menu. Statistics and the Pro tabs are in the
  * side menu only.
  */
-const SITTER_ORDER: TabName[] = ['missions', 'agenda', 'statistics', 'wallet', 'profile', 'clients', 'revenues', 'showcase', 'pets', 'search', 'alerts', 'savings'];
+const SITTER_ORDER: TabName[] = ['missions', 'agenda', 'statistics', 'wallet', 'profile', 'clients', 'revenues', 'showcase', 'pets', 'search', 'planner', 'alerts', 'savings'];
 
 /** Tab option read by the side menu: shows the « Pro » seal next to the label. */
 const PRO = { pro: true } as object;
@@ -70,6 +70,7 @@ export default function TabsLayout() {
     // Pet Sitter: the wallet (held and available pay), founder's request of 02/12/2026.
     wallet: <Tabs.Screen key="wallet" name="wallet" options={{ title: t('Portefeuille'), tabBarIcon: icon('mci:wallet-outline', 'mci:wallet'), href: isOwner ? null : undefined }} />,
     // Owner, side menu only: « Mes alertes » and « Mes économies » (Owner Club, with its crown seal in the menu).
+    planner: <Tabs.Screen key="planner" name="planner" options={{ title: t('Planifier mes vacances'), tabBarIcon: icon('mci:calendar-heart', 'mci:calendar-heart'), href: isOwner && side ? undefined : null, ...CLUB }} />,
     alerts: <Tabs.Screen key="alerts" name="alerts" options={{ title: t('Mes alertes'), tabBarBadge: (isOwner && clubUnread) || undefined, tabBarIcon: icon('mci:bell-outline', 'mci:bell'), href: isOwner && side ? undefined : null, ...CLUB }} />,
     savings: <Tabs.Screen key="savings" name="savings" options={{ title: t('Mes économies'), tabBarIcon: icon('mci:piggy-bank-outline', 'mci:piggy-bank'), href: isOwner && side ? undefined : null, ...CLUB }} />,
     profile: <Tabs.Screen key="profile" name="profile" options={{ title: t('Profil'), tabBarIcon: ({ focused, color }) => <ProfileTabIcon focused={focused} color={String(color)} /> }} />,

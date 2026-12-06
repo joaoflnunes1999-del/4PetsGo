@@ -194,9 +194,11 @@ export default function ProfileTab() {
           </Card>
           {/* Owner Club (founder's decision, 03/12/2026): web only until the iPhone purchase. */}
           {(Platform.OS === 'web' || DEMO_MODE) && !isClubActive(owner) ? <ClubCard onPress={() => router.push('/owner-club')} /> : null}
-          {/* « Mes alertes » and « Mes économies » (Owner Club, with its crown seal): in the side menu on a tablet or computer. */}
+          {/* « Planifier mes vacances », « Mes alertes » and « Mes économies » (Owner Club, with its crown seal): in the side menu on a tablet or computer. */}
           {bp === 'phone' ? (
             <Card style={styles.proTools}>
+              <ClubToolRow icon="mci:calendar-heart" label="Planifier mes vacances" onPress={() => router.push('/my-planner')} testID="profile-planner" />
+              <View style={styles.proToolsDivider} />
               <ClubToolRow icon="bell" label="Mes alertes" onPress={() => router.push('/my-alerts')} testID="profile-alerts" />
               <View style={styles.proToolsDivider} />
               <ClubToolRow icon="mci:piggy-bank-outline" label="Mes économies" onPress={() => router.push('/my-savings')} testID="profile-savings" />

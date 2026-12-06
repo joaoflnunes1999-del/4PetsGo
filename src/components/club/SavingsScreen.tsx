@@ -18,7 +18,7 @@ import { colors, radius, spacing } from '@/theme';
 const PERKS = [
   'Frais de service à 1 % au lieu de 5 % sur chaque mission',
   'Frais remboursés si vous annulez',
-  'Le total de vos économies, mission par mission',
+  'Le total de vos économies, mission par mission',  'L’agenda de tous les Pet Sitters pour planifier vos vacances',
 ];
 
 /**
@@ -73,6 +73,7 @@ export function SavingsScreen({ asTab }: { asTab?: boolean }) {
           title="Mes économies avec l’Owner Club"
           perks={PERKS}
           note={could > 0 ? `Avec l’Owner Club, vous auriez économisé ${formatMoney(could, currency)} sur vos missions.` : undefined}
+          preview={<SavingsPreview currency={currency} />}
           testID="savings-locked"
         />
       </Screen>
@@ -122,6 +123,45 @@ export function SavingsScreen({ asTab }: { asTab?: boolean }) {
         </View>
       )}
     </Screen>
+  );
+}
+
+/** What the screen looks like for a member, shown greyed behind the Club card (example amounts, never real data). */
+function SavingsPreview({ currency }: { currency: 'EUR' | 'CHF' }) {
+  const rows = [
+    { title: 'Garde de 7 jours', price: 25200 },
+    { title: 'Visites, 5 jours', price: 9000 },
+    { title: 'Garde de 3 jours', price: 10800 },
+  ];
+  return (
+    <>
+      <Card style={styles.total}>
+        <Text variant="callout" color="textMuted">
+          Économisé grâce à l’Owner Club
+        </Text>
+        <Text variant="displayM" raw>
+          {formatMoney(rows.reduce((sum, r) => sum + clubSavingCents(r.price), 0), currency)}
+        </Text>
+      </Card>
+      <View style={styles.list}>
+        {rows.map((r) => (
+          <Card key={r.title} style={styles.row}>
+            <View style={styles.icon}>
+              <Icon name="percent" size={18} color="accentStrong" />
+            </View>
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">{r.title}</Text>
+              <Text variant="caption" color="textMuted" raw>
+                {formatMoney(r.price, currency)}
+              </Text>
+            </View>
+            <Text variant="bodyStrong" color="success" raw>
+              {`−${formatMoney(clubSavingCents(r.price), currency)}`}
+            </Text>
+          </Card>
+        ))}
+      </View>
+    </>
   );
 }
 

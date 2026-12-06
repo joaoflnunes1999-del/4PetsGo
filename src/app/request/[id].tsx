@@ -202,7 +202,7 @@ export default function RequestDetail() {
             <Tappable accessibilityRole="button" onPress={() => router.push('/owner-club')} style={styles.clubOffer} testID="club-offer">
               <Icon name="mci:crown" size={20} color="accent" />
               <Text variant="caption" style={styles.flex}>
-                {`Avec l’Owner Club, cette mission vous coûterait ${formatMoney(q.ownerClubTotalCents, q.currency)} au lieu de ${formatMoney(q.ownerTotalCents, q.currency)}.`}
+                {`Avec l’Owner Club, cette mission vous coûterait ${formatMoney(q.ownerClubTotalCents, q.currency)} au lieu de ${formatMoney(q.ownerTotalCents, q.currency)}, et vous verriez l’agenda de tous les Pet Sitters.`}
               </Text>
               <Icon name="chevron-right" size={16} color="textSubtle" />
             </Tappable>
