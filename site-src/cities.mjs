@@ -326,7 +326,7 @@ export const CITIES = [
       "L'été, beaucoup de Bordelais partent vers l'océan. Si votre animal ne vous suit pas, un Pet Sitter de votre quartier peut le garder ou passer chez vous pendant votre absence.",
     faq: [
       ["Combien coûte un pet sitter à Bordeaux ?", "Vous proposez un prix, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite, et vous trouvez un accord avec le Pet Sitter. Les frais de service 4PetsGo sont de 5 %."],
-      ["Puis-je annuler une garde ?", "Oui, avant la remise de votre animal. Le prix vous est remboursé selon le délai : 100 % plus de 14 jours avant, puis 75 %, 50 % ou rien à l'approche de la date ; les frais de service 4PetsGo restent dus. Si c'est le Pet Sitter qui annule, vous êtes remboursé intégralement."],
+      ["Puis-je annuler une garde ?", "Oui, avant la remise de votre animal. Le prix vous est remboursé selon le délai : 100 % plus de 7 jours avant, puis 75 %, 50 % ou rien à l'approche de la date ; les frais de service 4PetsGo restent dus. Si c'est le Pet Sitter qui annule, vous êtes remboursé intégralement."],
     ],
     near: ['toulouse', 'paris', 'lyon', 'marseille'],
   },

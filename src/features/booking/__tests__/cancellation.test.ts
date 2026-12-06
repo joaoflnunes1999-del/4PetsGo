@@ -1,9 +1,10 @@
-import { cancellationRefundRate, cancellationSettlement } from '../cancellation';
+import { cancellationBrackets, cancellationRefundRate, cancellationSettlement, isStartSoon } from '../cancellation';
 
 describe('cancellation policy', () => {
   it('applies the validated brackets', () => {
-    expect(cancellationRefundRate(15 * 24)).toBe(1);
-    expect(cancellationRefundRate(14 * 24)).toBe(0.75);
+    expect(cancellationRefundRate(8 * 24)).toBe(1);
+    expect(cancellationRefundRate(7 * 24)).toBe(0.75);
+    expect(cancellationRefundRate(10 * 24)).toBe(1);
     expect(cancellationRefundRate(72)).toBe(0.75);
     expect(cancellationRefundRate(71)).toBe(0.5);
     expect(cancellationRefundRate(24)).toBe(0.5);
@@ -31,5 +32,17 @@ describe('Owner Club cancellation', () => {
     const s = cancellationSettlement({ priceCents: 21000, ownerFeeCents: 210, hoursBeforeStart: 100, cancelledBy: 'owner', commissionRate: 0.05, ownerClub: true });
     expect(s.ownerFeeRefundCents).toBe(210);
     expect(s.serviceRefundCents).toBe(15750);
+  });
+});
+
+describe('cancellation brackets shown before paying', () => {
+  it('match the refund rule', () => {
+    const rates = cancellationBrackets().map((b) => b.rate);
+    expect(rates).toEqual([cancellationRefundRate(8 * 24), cancellationRefundRate(5 * 24), cancellationRefundRate(48), cancellationRefundRate(10)]);
+  });
+  it('flags a mission within 7 days', () => {
+    const now = new Date('2026-12-06T12:00:00').getTime();
+    expect(isStartSoon('2026-12-12', now)).toBe(true);
+    expect(isStartSoon('2026-12-20', now)).toBe(false);
   });
 });

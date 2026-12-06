@@ -26,6 +26,7 @@ import { paymentsEnabled } from '@/lib/payments';
 import { refreshRequests } from '@/store/accountSync';
 import { cancellationRefundRate } from '@/features/booking/cancellation';
 import { cancelMissionAny, confirmMissionAny, payMissionAny } from '@/store/missions';
+import { CancellationTerms } from '@/components/booking/CancellationTerms';
 import { cancelAny, respondAny } from '@/store/requests';
 
 
@@ -39,6 +40,8 @@ export default function RequestDetail() {
   const { refreshExpiry } = useAppStore.getState();
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  // « J'ai lu les conditions d'annulation » must be ticked before paying (founder's decision, 06/12/2026).
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [confirmError, setConfirmError] = useState<string>();
   const hasChat = useAppStore((s) => !!s.chats[id]);
   const chatStatus = useAppStore((s) => s.chats[id]?.status);
@@ -219,8 +222,11 @@ export default function RequestDetail() {
                   </Text>
                 </View>
               ) : (
+                <>
+                <CancellationTerms startDate={request.startDate} accepted={termsAccepted} onToggle={() => setTermsAccepted(!termsAccepted)} />
                 <Button
                   label={payments && q ? `Payer ${formatMoney(q.ownerTotalCents, q.currency)}` : 'Confirmer la mission'}
+                  disabled={!termsAccepted}
                   icon={payments ? 'credit-card' : 'check-circle'}
                   loading={confirming}
                   onPress={async () => {
@@ -240,6 +246,7 @@ export default function RequestDetail() {
                   }}
                   testID="confirm-mission"
                 />
+                </>
               )}
               {payments && !paying ? (
                 <View style={styles.row} testID="payment-held-note">

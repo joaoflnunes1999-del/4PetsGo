@@ -148,10 +148,10 @@ begin
 end $$;
 
 do $$ begin
-  assert private.cancellation_refund_rate(15 * 24) = 1.0 and private.cancellation_refund_rate(14 * 24) = 0.75
+  assert private.cancellation_refund_rate(8 * 24) = 1.0 and private.cancellation_refund_rate(7 * 24) = 0.75
      and private.cancellation_refund_rate(72) = 0.75 and private.cancellation_refund_rate(71) = 0.5
      and private.cancellation_refund_rate(24) = 0.5 and private.cancellation_refund_rate(23) = 0, 'brackets';
-  raise notice 'cancellation brackets: >14 d 100 %%, 3–14 d 75 %%, 24–72 h 50 %%, <24 h 0 %%';
+  raise notice 'cancellation brackets: >7 d 100 %%, 3–7 d 75 %%, 24–72 h 50 %%, <24 h 0 %%';
 end $$;
 
 do $$
@@ -165,8 +165,8 @@ begin
   assert (select refund_cents from public.missions where id = v_m) = 6000 and (select cancellation_fee_cents from public.missions where id = v_m) = 0;
   assert (select owner_fee_refund_cents from public.missions where id = v_m) = 0, 'owner cancels: 5 % fee kept';
 
-  -- Owner cancels 7 days ahead → 75 % refunded, 25 % retained for the sitter (minus commission).
-  v_m := pg_temp.new_confirmed_mission('00000000-0000-0000-0000-0000000000c1', current_date + 7, 8000);
+  -- Owner cancels 5 days ahead → 75 % refunded, 25 % retained for the sitter (minus commission).
+  v_m := pg_temp.new_confirmed_mission('00000000-0000-0000-0000-0000000000c1', current_date + 5, 8000);
   perform pg_temp.act('00000000-0000-0000-0000-0000000000a1'); set local role authenticated;
   perform public.cancel_mission(v_m, 'Voyage annulé');
   reset role;

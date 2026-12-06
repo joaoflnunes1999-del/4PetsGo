@@ -76,13 +76,13 @@ begin
   raise notice 'close account (sitter): missions cancelled (full refund) or ended pro rata, money first, records kept anonymous';
 end $$;
 
--- B. The Owner closes: the cancellation rules apply (75 %% ten days before, fee kept); open requests end.
+-- B. The Owner closes: the cancellation rules apply (75 %% five days before, fee kept); open requests end.
 do $$
 declare
   o text := '00000000-0000-0000-0000-0000000000d4'; s text := '00000000-0000-0000-0000-0000000000c1';
   m1 uuid; v_open text; r jsonb;
 begin
-  m1 := pg_temp.mission(o, '00000000-0000-0000-0000-00000000f004', s, current_date + 10, 2);
+  m1 := pg_temp.mission(o, '00000000-0000-0000-0000-00000000f004', s, current_date + 5, 2);
   perform pg_temp.pay(m1, o);
   perform pg_temp.act(o); set local role authenticated;
   v_open := public.create_booking_request(array['00000000-0000-0000-0000-00000000f004']::uuid[], 'boarding', current_date + 47, 2,

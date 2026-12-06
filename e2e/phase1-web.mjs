@@ -428,6 +428,9 @@ try {
     await page.getByText('Aucun paiement n’a été effectué. Le Pet Sitter sera prévenu.').waitFor({ state: 'detached' });
   });
   await step('owner: confirm mission → chat opens, no First Night Update before the hand-over', async () => {
+    // The cancellation conditions are shown before every payment and must be read (06/12/2026).
+    await page.getByText('Plus de 7 jours avant').first().waitFor();
+    await id('cancel-terms-accept').click();
     await id('confirm-mission').click();
     await id('chat-input').waitFor();
     await page.getByText('Mission verrouillée · le chat est ouvert').waitFor();

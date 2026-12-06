@@ -1,12 +1,13 @@
 /**
  * Cancellation before the drop-off (founder rules, 25/11/2026). Mirrors private.cancellation_refund_rate (SQL).
- *  > 14 days before the start: 100 % refunded · 3–14 days: 75 % · 24–72 h: 50 % · < 24 h: 0 %.
+ *  > 7 days before the start: 100 % refunded · 3–7 days: 75 % · 24–72 h: 50 % · < 24 h: 0 % (founder's decision of
+ *  06/12/2026, for every service; 14 days before).
  *  Cancelled by the sitter → always 100 %, 5 % fee included.
  *  The sitter may waive the cancellation fee (compassion) → service price 100 %, but 4PetsGo keeps its 5 % fee.
  *  Owner cancels → the 5 % fee is never refunded, except for an Owner Club member (their 1 % fee goes back too).
  */
 export function cancellationRefundRate(hoursBeforeStart: number): number {
-  if (hoursBeforeStart > 14 * 24) return 1;
+  if (hoursBeforeStart > 7 * 24) return 1;
   if (hoursBeforeStart >= 72) return 0.75;
   if (hoursBeforeStart >= 24) return 0.5;
   return 0;
@@ -33,4 +34,19 @@ export function cancellationSettlement(args: {
     cancellationFeeCents: retained,
     sitterEarnedCents: retained - Math.round(retained * args.commissionRate),
   };
+}
+
+/** The brackets, as shown to the Owner before every payment (same values as cancellationRefundRate). */
+export function cancellationBrackets(): { label: string; rate: number }[] {
+  return [
+    { label: 'Plus de 7 jours avant', rate: 1 },
+    { label: 'De 7 à 3 jours avant', rate: 0.75 },
+    { label: 'De 72 h à 24 h avant', rate: 0.5 },
+    { label: 'Moins de 24 h avant', rate: 0 },
+  ];
+}
+
+/** A mission that starts within 7 days: the conditions are shown in gold (« Mission proche »). */
+export function isStartSoon(startDate: string, now = Date.now()): boolean {
+  return new Date(`${startDate}T00:00:00`).getTime() - now <= 7 * 24 * 3_600_000;
 }
