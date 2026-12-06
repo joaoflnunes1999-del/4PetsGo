@@ -13,6 +13,15 @@
 .light::after{background:linear-gradient(180deg,transparent 60%,rgba(20,35,26,.6))}
 .light .top{color:#14231A;text-shadow:none}
 .light .top em{color:#14231A;background:#EFA43A;padding:0 14px;border-radius:6px}
+
+.kicker{position:absolute;z-index:3;left:56px;right:56px;font:900 78px/1.02 Inter;letter-spacing:-3px;color:#FFF6E3;text-shadow:0 4px 24px rgba(0,0,0,.4)}
+.chips{display:flex;flex-direction:column;align-items:flex-start;gap:18px;margin-top:22px}
+.chip{display:inline-flex;align-items:center;gap:16px;padding:14px 28px 14px 22px;border-radius:22px;font:900 64px/1 Inter;letter-spacing:-2px;text-shadow:none;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.chip.gold{background:#EFA43A;color:#14231A;transform:rotate(-3deg)}
+.chip.cream{background:#FFF6E3;color:#24573A;transform:rotate(2deg);margin-left:40px}
+.chip svg{flex:none}
+.hl{display:inline-block;position:relative;background:#EFA43A;color:#14231A;padding:4px 22px 10px;border-radius:18px;transform:rotate(-2.5deg);text-shadow:none;margin-top:12px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.smile{position:absolute;left:8%;right:8%;bottom:-46px;width:84%;height:46px;filter:drop-shadow(0 3px 8px rgba(0,0,0,.35))}
 .tvs{background:radial-gradient(ellipse at 50% 40%,#F3F8EE,#D6E9CE 75%)}
 .logo-tv{filter:drop-shadow(0 2px 3px rgba(20,35,26,.55)) drop-shadow(0 6px 16px rgba(20,35,26,.45))}
 .brand{position:absolute;top:54px;right:54px;width:84px;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.15)}
@@ -28,10 +37,10 @@
   <div class="bottom" style="text-align:right"><span class="pill">Je te montre<i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span></div>
   <img class="logo" src="logo-white.png"></div>
 <div class="s ph" id="s2"><img class="p" src="src/t9.jpg">
-  <div class="bottom">Tu choisis tes dates<br>et tes prix…</div>
+  <div class="kicker" style="top:80px">Tu choisis…<div class="chips"><span class="chip gold"><svg viewBox="0 0 24 24" width="44" height="44"><rect x="3" y="5" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M3 10h18M8 3v4M16 3v4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="15" r="1.8" fill="currentColor"/></svg>tes dates</span><span class="chip cream"><svg viewBox="0 0 24 24" width="44" height="44"><path d="M3 12V4h8l10 10-8 8z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/><circle cx="7.5" cy="8.5" r="1.8" fill="currentColor"/></svg>et tes prix…</span></div></div>
   <img class="logo" src="logo-white.png"></div>
 <div class="s ph" id="s3"><img class="p" src="src/q2.jpg">
-  <div class="bottom">…eux s'occupent<br>de te faire sourire.</div>
+  <div class="kicker" style="bottom:200px">…eux s'occupent<br>de te faire<br><span class="hl">sourire.<svg class="smile" viewBox="0 0 300 60" preserveAspectRatio="none"><path d="M10 14 Q150 70 290 10" fill="none" stroke="#FFF6E3" stroke-width="9" stroke-linecap="round"/></svg></span></div>
   <img class="logo" src="logo-white.png"></div>
 <div class="s tvs" id="s4">
   <div class="q"><span>ET SI C'ÉTAIT TOI ?</span></div>
