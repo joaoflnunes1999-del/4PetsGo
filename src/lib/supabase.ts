@@ -12,6 +12,7 @@ import { accountKind, profileFromMetadata, type SocialProfile } from '@/features
 import { cleanEmail, cleanText } from '@/features/security/sanitize';
 import { captcha, isCaptchaError } from '@/features/security/captcha';
 import { pendingMetadata, type PendingSignup } from '@/features/account/pendingSignup';
+import { currentLanguage } from '@/i18n';
 
 /**
  * Supabase client. Only the PUBLIC values live in the app (project URL + anon/publishable key, protected by RLS);
@@ -317,11 +318,12 @@ export async function signUpWithPassword(email: string, password: string, pendin
   // Anti-bot check (Cloudflare Turnstile, verified by Supabase Auth): the token of the widget shown on the form.
   const captchaToken = await captcha.take();
   // The form travels with the account: the first sign-in creates the profile from it, on any browser or device.
-  const data = pending ? pendingMetadata(pending) : undefined;
+  // `lang`: the confirmation e-mail (our own, sent by the auth-email function) is written in the member's language.
+  const data = { ...(pending ? pendingMetadata(pending) : undefined), lang: currentLanguage() };
   const { data: created, error } = await supabase.auth.signUp({
     email: cleanEmail(email),
     password,
-    options: { emailRedirectTo: authRedirectUrl(), captchaToken, ...(data ? { data } : {}) },
+    options: { emailRedirectTo: authRedirectUrl(), captchaToken, data },
   });
   // A known address: Supabase answers as if a new account was made (no identity, and no e-mail is sent).
   if (!error && created.user && (created.user.identities?.length ?? 1) === 0) return EMAIL_TAKEN;

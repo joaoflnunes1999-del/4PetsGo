@@ -4,14 +4,15 @@ import { useEffect, useState } from 'react';
 import { AuthFrame } from '@/components/auth/AuthFrame';
 import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
-import { exchangeAuthCode, updatePassword } from '@/lib/supabase';
+import { exchangeAuthCode, updatePassword, verifyEmailLink } from '@/lib/supabase';
 import { isAdminSession } from '@/store/accountSync';
 import { ADMIN_ROUTE } from '@/lib/admin';
 
 /** "Mot de passe oublié" link (fourpetsgo://auth/reset): choose a new password. */
 export default function ResetPassword() {
-  const { code } = useLocalSearchParams<{ code?: string }>();
-  const [ready, setReady] = useState(!code);
+  // `code` (older e-mails, PKCE) or `token_hash` (our own e-mails, which link to 4petsgo.com: works in any browser).
+  const { code, token_hash: tokenHash } = useLocalSearchParams<{ code?: string; token_hash?: string }>();
+  const [ready, setReady] = useState(!code && !tokenHash);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false);
@@ -22,12 +23,12 @@ export default function ResetPassword() {
   const valid = password.length > 0 && password === confirm && !errors.password;
 
   useEffect(() => {
-    if (!code) return;
-    exchangeAuthCode(code).then((e) => {
+    if (!code && !tokenHash) return;
+    (tokenHash ? verifyEmailLink(tokenHash, 'recovery') : exchangeAuthCode(code!)).then((e) => {
       if (e) setError('Le lien a expiré. Demandez un nouvel e-mail depuis « Mot de passe oublié ? ».');
       setReady(true);
     });
-  }, [code]);
+  }, [code, tokenHash]);
 
   const save = async () => {
     setBusy(true);
