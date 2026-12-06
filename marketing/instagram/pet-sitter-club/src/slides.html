@@ -9,7 +9,7 @@
 .top{position:absolute;z-index:3;top:70px;left:56px;right:56px;font:900 96px/1.04 Inter;letter-spacing:-3.5px;color:#FFF6E3;text-shadow:0 4px 24px rgba(0,0,0,.35)}
 .top em{font-style:normal;color:#EFA43A}
 .bottom{position:absolute;z-index:3;left:56px;right:56px;bottom:190px;font:800 48px/1.15 Inter;letter-spacing:-1px;color:#FFF6E3;text-shadow:0 3px 18px rgba(0,0,0,.4)}
-.pill{display:inline-flex;align-items:center;gap:14px;background:#EFA43A;color:#14231A;padding:16px 28px;border-radius:999px;font:900 44px Inter;letter-spacing:-1px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.pill{display:inline-flex;align-items:center;gap:18px;background:rgba(255,246,227,.92);color:#14231A;padding:10px 10px 10px 32px;border-radius:999px;font:800 40px Inter;letter-spacing:-.8px;box-shadow:0 12px 30px rgba(0,0,0,.22);backdrop-filter:blur(8px)}.pill i{display:grid;place-items:center;width:64px;height:64px;border-radius:50%;background:#24573A;color:#FFF6E3}
 .light::after{background:linear-gradient(180deg,transparent 60%,rgba(20,35,26,.6))}
 .light .top{color:#14231A;text-shadow:none}
 .light .top em{color:#14231A;background:#EFA43A;padding:0 14px;border-radius:6px}
@@ -24,7 +24,7 @@
 </style></head><body>
 <div class="s ph light" id="s1"><img class="p" src="src/fun-a.jpg">
   <div class="top">Le meilleur job<br><em>existe.</em></div>
-  <div class="bottom"><span class="pill">Je te montre <span style="font-size:52px">→</span></span></div>
+  <div class="bottom" style="text-align:right"><span class="pill">Je te montre<i><svg viewBox="0 0 24 24" width="30" height="30"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i></span></div>
   <img class="logo" src="logo-white.png"></div>
 <div class="s ph" id="s2"><img class="p" src="src/fun-b.jpg">
   <div class="bottom">Tes horaires, tes prix,<br>ton quartier…</div>
