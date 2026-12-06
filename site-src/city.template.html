@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta name="theme-color" content="#CFE7C6">
+  <link rel="icon" href="/img/favicon.png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="canonical" href="{{url}}">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:image" content="https://4petsgo.com/img/hug.webp">
+  <meta property="og:url" content="{{url}}">
+  <script type="application/ld+json">{{ld}}</script>
+  <link rel="stylesheet" href="/landing.css">
+</head>
+<body class="city-page">
+  <header class="nav">
+    <div class="container">
+      <a class="brand" href="/"><img src="/img/apple-touch-icon.png" alt=""><span>4PetsGo</span></a>
+      <nav class="nav-links" aria-label="Menu">
+        <a href="/#services">Services</a>
+        <a href="/#confiance">Confiance</a>
+        <a href="/#comment">Comment ça marche</a>
+        <a href="/#pet-sitters">Pet Sitter</a>
+        <a href="/#faq">Questions</a>
+      </nav>
+      <div class="nav-right">
+        <a class="btn btn-primary" href="/welcome?signin=1">Me connecter</a>
+        <a class="btn btn-light" href="/onboarding/role">Créer un compte</a>
+        <a class="nav-mobile" href="/welcome?signin=1"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="8.2" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4.5 20.2c1.2-3.6 4-5.4 7.5-5.4s6.3 1.8 7.5 5.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Me connecter</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="city-hero">
+      <div class="container">
+        <div class="city-copy">
+          <nav class="crumbs" aria-label="Fil d'Ariane"><a href="/">4PetsGo</a><span aria-hidden="true">›</span><span>Pet sitter {{name}}</span></nav>
+          <h1>Pet sitter à {{name}}</h1>
+          <p class="lead">Garde de chien ou de chat, visite à domicile et promenade à {{name}} et autour, avec des Pet Sitters de confiance. Le prix se fixe ensemble, dès {{price}} par jour.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="/onboarding/role">Trouver mon Pet Sitter</a>
+            <a class="btn btn-ghost" href="/onboarding/sitter">Devenir Pet Sitter à {{name}}</a>
+          </div>
+          <div class="hero-trust">
+            <span>✓ Paiement bloqué jusqu'à la fin</span><span>★ Avis après chaque mission</span><span>🔒 Numéro jamais partagé</span>
+          </div>
+        </div>
+        <figure class="city-photo"><img src="/img/hug.webp" alt="Un homme et son chien, front contre front" width="1200" height="900" fetchpriority="high"></figure>
+      </div>
+    </section>
+
+    <section class="section city-body">
+      <div class="container narrow">
+        <div class="reveal">
+          <h2>Faire garder son animal à {{name}}</h2>
+          {{intro}}
+        </div>
+
+        <div class="tiles city-svc">
+          <a class="tile reveal" href="/onboarding/role"><img src="/img/svc-boarding.webp" alt="" loading="lazy"><h3>Garde chez le Pet Sitter</h3><p>Votre chien ou votre chat vit chez le Pet Sitter pendant votre absence. Une seule garde à la fois, des photos au moins toutes les 48 h.</p></a>
+          <a class="tile reveal" href="/onboarding/role"><img src="/img/svc-visit.webp" alt="" loading="lazy"><h3>Visite à domicile</h3><p>Le Pet Sitter passe chez vous : repas, litière, eau fraîche, jeux. Idéal pour les chats qui aiment leurs habitudes.</p></a>
+          <a class="tile reveal" href="/onboarding/role"><img src="/img/svc-walk.webp" alt="" loading="lazy"><h3>Promenade</h3><p>Une ou plusieurs sorties par jour pour votre chien, avec un Walk Update et une photo pendant la balade.</p></a>
+        </div>
+
+        <div class="city-price reveal">
+          <div>
+            <span class="eyebrow">Combien ça coûte ?</span>
+            <p class="big">Dès {{price}} <small>par jour et par animal</small></p>
+          </div>
+          <p>Vous proposez votre prix dans la demande et le Pet Sitter accepte ou fait une contre-proposition. Seuls les frais de service 4PetsGo de 5 % s'ajoutent au prix convenu. Le Pet Sitter n'est payé qu'à la fin de la mission.</p>
+        </div>
+
+        <div class="reveal">
+          <h2>Quartiers et communes autour de {{name}}</h2>
+          <div class="places">{{places}}</div>
+        </div>
+
+        <div class="reveal">
+          <h2>Promenades à {{name}}</h2>
+          <p>{{walks}}</p>
+          <p>{{local}}</p>
+        </div>
+
+        <div class="reveal">
+          <h2>Comment ça marche</h2>
+          <ol class="city-steps">
+            <li><strong>Créez le profil de votre animal</strong> : race, âge, habitudes et fiche de soins privée.</li>
+            <li><strong>Envoyez votre demande</strong> à un ou plusieurs Pet Sitters près de {{name}}, avec vos dates et votre prix.</li>
+            <li><strong>Fixez le prix ensemble</strong> et payez en ligne : l'argent reste bloqué jusqu'à la fin.</li>
+            <li><strong>Suivez le séjour</strong> dans le chat : First Night Update, photos et codes de remise.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="section faq">
+      <div class="container">
+        <h2 class="reveal">Questions sur le pet sitting à {{name}}</h2>
+        {{faq}}
+      </div>
+    </section>
+
+    <section class="section city-more">
+      <div class="container narrow reveal">
+        <h2>Vous êtes Pet Sitter à {{name}} ?</h2>
+        <p class="lead">Gagnez de l'argent en gardant des animaux près de chez vous. Inscription gratuite, sans abonnement ni frais d'entrée : une commission n'est prélevée que quand vous êtes payé.</p>
+        <a class="btn btn-primary" href="/onboarding/sitter">Devenir Pet Sitter gratuitement</a>
+        <h3>Pet sitting dans les villes voisines</h3>
+        <div class="near-list">{{near}}</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site">
+    <div class="container">
+      <div class="cols">
+        <div>
+          <a class="brand" href="/"><img src="/img/apple-touch-icon.png" alt="">4PetsGo</a>
+          <p style="margin-top:10px;max-width:340px">Des Pet Sitters de confiance, près de chez vous. Partout en France.</p>
+        </div>
+        <nav aria-label="Liens">
+          <a href="/confidentialite.html">Confidentialité</a>
+          <a href="/conditions.html">Conditions d'utilisation</a>
+          <a href="mailto:4petsgo@gmail.com">Contact</a>
+        </nav>
+      </div>
+      {{cityLinks}}
+      <div class="legal">© <span id="year">2026</span> 4PetsGo · Éditeur : João Frederico Lourenço Nunes, 128 Chemin Vy Darri, 74580 Viry, France · 4petsgo@gmail.com<br>Hébergement : Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA.</div>
+    </div>
+  </footer>
+  <script src="/landing.js" defer></script>
+</body>
+</html>
