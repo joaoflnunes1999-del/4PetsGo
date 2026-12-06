@@ -25,6 +25,7 @@ import {
 import { uniqueHandle } from '@/features/owners/handle';
 import { signedInLabel } from '@/features/account/socialProfile';
 import { EmailTakenNotice } from '@/components/auth/EmailTakenNotice';
+import { useMemberRedirect } from '@/components/onboarding/useMemberRedirect';
 import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useEmailTaken, useSignedInProfile } from '@/lib/supabase';
 import { persistPhoto } from '@/store/photoStorage';
 import type { HomeDetails, ServiceType, SitterProfile, SitterService, SizeCategory, Species } from '@/domain/types';
@@ -63,6 +64,8 @@ export default function SitterOnboarding() {
   // Signed in with Google or Apple (founder's decision of 01/12/2026): first name, last name, e-mail and photo come
   // from that account; the Pet Sitter only adds a password, birth date, phone and the pet-sitting details.
   const social = useSignedInProfile();
+  // Already a member (site link opened while signed in): straight to the tabs (06/12/2026).
+  useMemberRedirect(!!social);
   // The form is kept on the device until the profile is published (UX review, rule 12); never the password.
   const [typedFirstName, setFirstName] = useDraft<string | undefined>('signup:sitter:firstName', undefined);
   const [typedLastName, setLastName] = useDraft<string | undefined>('signup:sitter:lastName', undefined);

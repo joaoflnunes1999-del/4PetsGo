@@ -1,14 +1,12 @@
 import { Image } from 'expo-image';
-import { router, type Href } from 'expo-router';
-import { useEffect } from 'react';
+import { router } from 'expo-router';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { useMemberRedirect } from '@/components/onboarding/useMemberRedirect';
 import { signOutRemote } from '@/lib/remote';
 import { useSignedInProfile } from '@/lib/supabase';
 import { usePrefetchRoutes } from '@/lib/usePrefetchRoutes';
-import { ADMIN_ROUTE } from '@/lib/admin';
-import { isAdminSession } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
 import { Icon, Tappable, Text } from '@/components/ui';
 import { colors, radius, shadow, spacing } from '@/theme';
@@ -50,17 +48,8 @@ export default function RoleScreen() {
   // and the entry screen sends such a session straight back here. « Retour » therefore cancels this sign-up: the
   // session ends on this device and the entry screen offers every way in again (founder's report, 03/12/2026).
   const social = useSignedInProfile();
-  // The admin account has no profile on purpose: it never stays here, whatever led to this page (04/12/2026).
-  useEffect(() => {
-    if (!social) return;
-    let alive = true;
-    isAdminSession().then((admin) => {
-      if (admin && alive) router.replace(ADMIN_ROUTE as Href);
-    });
-    return () => {
-      alive = false;
-    };
-  }, [social]);
+  // A member who already has a profile goes to their tabs; the admin account to its dashboard (04/12/2026).
+  const { checked } = useMemberRedirect(!!social);
   const cancelSignUp = social
     ? async () => {
         await signOutRemote().catch(() => undefined);
@@ -90,7 +79,7 @@ export default function RoleScreen() {
         </Tappable>
       }>
       {/* An account without its profile (form lost on another browser, founder's report of 03/12/2026): say so. */}
-      {social?.email ? (
+      {social?.email && checked ? (
         <Text variant="callout" color="textMuted" align="center" testID="role-signed-in">
           {`Votre compte ${social.email} est bien créé. Choisissez comment vous utiliserez 4PetsGo pour terminer votre profil.`}
         </Text>

@@ -10,6 +10,7 @@ import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
 import { signedInLabel } from '@/features/account/socialProfile';
 import { EmailTakenNotice } from '@/components/auth/EmailTakenNotice';
+import { useMemberRedirect } from '@/components/onboarding/useMemberRedirect';
 import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useEmailTaken, useSignedInProfile } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import { Captcha } from '@/components/auth/Captcha';
@@ -24,6 +25,8 @@ export default function OwnerOnboarding() {
   const complete = useAppStore((s) => s.completeOwnerOnboarding);
   // Already signed in with Google or Apple: the account exists, only the profile is missing.
   const social = useSignedInProfile();
+  // Already a member (site link opened while signed in): straight to the tabs (06/12/2026).
+  useMemberRedirect(!!social);
   // The form is kept on the device until the account is made (UX review, rule 12); never the password.
   const [typedFirstName, setFirstName] = useDraft<string | undefined>('signup:owner:firstName', undefined);
   const firstName = typedFirstName ?? social?.firstName ?? '';
