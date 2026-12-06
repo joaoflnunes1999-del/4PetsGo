@@ -131,7 +131,6 @@ export function HelloScene({ active, width, height }: SceneProps) {
   const small = big * 0.8;
   const row = Math.min(width, big + small * 1.7);
   const left0 = (width - row) / 2;
-  const zone = useAnimatedStyle(() => riseStyle(t.value, 0.62));
   return (
     <View style={[styles.stage, { width, height, justifyContent: 'center', gap: spacing.lg }]} pointerEvents="none">
       <View style={{ width, height: big + 8 }}>
@@ -144,12 +143,6 @@ export function HelloScene({ active, width, height }: SceneProps) {
         <Chip t={t} from={0.42} icon="mci:door-open" label="Visite" />
         <Chip t={t} from={0.49} icon="mci:paw" label="Promenade" />
       </View>
-      <Animated.View style={[styles.zone, zone]} testID="intro-zone">
-        <Icon name="map-pin" size={14} color="action" />
-        <Text variant="caption" color="action" style={styles.bold}>
-          Partout en France · région de Genève
-        </Text>
-      </Animated.View>
     </View>
   );
 }
@@ -166,13 +159,18 @@ const WORRIES: { icon: IconName; title: string; sub: string }[] = [
 
 export function PainScene({ active, width, height }: SceneProps) {
   const t = useOnce(active, 4600);
-  const photo = Math.min(92, height * 0.22);
+  // A big photo of the dog, its words above it (founder's request, 06/12/2026).
+  // The cards keep only their title below 440 pt, so the photo takes what is left (bubble ≈ 60 pt, 3 cards).
+  const compact = height < 440;
+  // Very short screens (iPhone SE): two worries only, so nothing ever covers the title.
+  const worries = height < 300 ? WORRIES.slice(0, 2) : WORRIES;
+  const photo = Math.max(72, Math.min(170, height - 60 - worries.length * (compact ? 50 : 66) - spacing.lg));
   const planeW = Math.min(300, width * 0.72);
   const planeH = planeW * PLANE_RATIO;
   // One pass, same speed from start to finish: in from the left, a little under the first card, out on the right
   // level with the top of the dog's photo; a 13° climb, big entering, smaller leaving.
   const climb = (13 * Math.PI) / 180;
-  const exitY = spacing.sm;
+  const exitY = 60;
   const plane = useAnimatedStyle(() => {
     const p = step(t.value, 0, 1);
     const startX = -planeW * 0.6;
@@ -193,18 +191,19 @@ export function PainScene({ active, width, height }: SceneProps) {
         <Image source={PLANE} style={[StyleSheet.absoluteFill, Platform.OS === 'web' ? styles.planeBlur : null]} contentFit="contain" blurRadius={Platform.OS === 'web' ? 0 : 1} />
       </Animated.View>
       <View style={styles.dogRow}>
+        <Animated.View style={[styles.say, say]}>
+          <Text variant="callout" style={styles.bold}>
+            Tu pars… et moi, qui va s’occuper de moi ?
+          </Text>
+          <View style={styles.sayTail} />
+        </Animated.View>
         <Animated.View style={[styles.dog, { width: photo, height: photo, borderRadius: photo / 2 }, dog]}>
           <Image source={SAD_DOG} style={StyleSheet.absoluteFill} contentFit="cover" />
         </Animated.View>
-        <Animated.View style={[styles.say, say]}>
-          <Text variant="caption" style={styles.bold}>
-            Tu pars… et moi, qui va s’occuper de moi ?
-          </Text>
-        </Animated.View>
       </View>
       <View style={styles.cards}>
-        {WORRIES.map((w, i) => (
-          <SceneCard key={w.title} t={t} from={0.12 + i * 0.08} icon={w.icon} tone="red" title={w.title} sub={w.sub} compact={height < 330} />
+        {worries.map((w, i) => (
+          <SceneCard key={w.title} t={t} from={0.12 + i * 0.08} icon={w.icon} tone="red" title={w.title} sub={w.sub} compact={compact} />
         ))}
       </View>
     </View>
@@ -306,29 +305,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     ...shadow.card,
   },
-  zone: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 2,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surface,
-  },
   plane: { position: 'absolute', top: 0, left: 0, zIndex: 0 },
   planeBlur: { filter: 'blur(2px)' } as object,
-  dogRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.sm, marginTop: spacing.xs, zIndex: 1 },
+  dogRow: { alignItems: 'center', gap: spacing.sm + 2, zIndex: 1 },
   dog: { overflow: 'hidden', borderWidth: 4, borderColor: colors.surface, ...shadow.floating },
   say: {
-    flexShrink: 1,
-    maxWidth: 200,
+    maxWidth: 280,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs + 2,
+    paddingVertical: spacing.sm,
     borderRadius: radius.lg,
-    borderTopLeftRadius: radius.xs,
     backgroundColor: colors.surface,
     ...shadow.card,
   },
+  sayTail: { position: 'absolute', bottom: -6, alignSelf: 'center', width: 12, height: 12, backgroundColor: colors.surface, transform: [{ rotate: '45deg' }] },
   cards: { width: '100%', gap: spacing.sm, marginTop: spacing.sm, zIndex: 1 },
   seal: {
     width: 68,

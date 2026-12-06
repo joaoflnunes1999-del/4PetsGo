@@ -195,7 +195,8 @@ export default function IntroScreen() {
         animated: true,
       });
   };
-  const sceneHeight = Math.max(220, size.height * 0.52);
+  // The pain page has a short text: its scene (big dog photo, plane, worries) gets more room.
+  const sceneHeight = (key: string) => Math.max(220, size.height * (key === 'pain' ? 0.6 : 0.52));
   const sceneWidth = Math.min(size.width, layout.maxContentWidth) - layout.screenPadding * 2;
 
   return (
@@ -239,10 +240,10 @@ export default function IntroScreen() {
               {PAGES.map((p, i) => (
                 <View key={p.key} style={[styles.page, { width: size.width, height: size.height }]} testID={`intro-page-${p.key}`}>
                   <View
-                    style={[styles.scene, { width: sceneWidth, height: sceneHeight }]}
+                    style={[styles.scene, { width: sceneWidth, height: sceneHeight(p.key) }]}
                     accessibilityElementsHidden
                     importantForAccessibility="no-hide-descendants">
-                    <p.Scene active={page === i} width={sceneWidth} height={sceneHeight} />
+                    <p.Scene active={page === i} width={sceneWidth} height={sceneHeight(p.key)} />
                   </View>
                   <PageText x={x} index={i} width={size.width} page={p} />
                 </View>

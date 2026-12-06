@@ -58,7 +58,6 @@ try {
   await step('showcase pages before sign-in (motion scenes)', async () => {
     // Seven pages since 06/12/2026: presentation, pain (with the plane), trust, price, news, Owner Club, Pro.
     await id('intro-page-hello').waitFor();
-    await id('intro-zone').waitFor();
     await page.waitForTimeout(2800);
     await shot('intro-hello');
     await id('intro-next').click();
