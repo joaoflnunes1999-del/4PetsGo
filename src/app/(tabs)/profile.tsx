@@ -13,6 +13,7 @@ import { SitterNotifications } from '@/components/notifications/SitterNotificati
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { ProBadge } from '@/components/pro/ProBadge';
+import { ProToolsGroup } from '@/components/pro/ProToolsGroup';
 import { Button, Card, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getBreed } from '@/features/pets/breeds';
@@ -204,6 +205,8 @@ export default function ProfileTab() {
           {/* 4PetsGo Pro, right under the identity card (founder's request, 03/12/2026). Web only until the iPhone purchase (block C). */}
           {/* Advertising carousel: 4PetsGo Pro and advice (founder's request, 04/12/2026), in place of the Pro card. */}
           <SitterAdBanner />
+          {/* Phone: the Pro tools under « Pro ▾ » (in the side menu on a tablet or computer). */}
+          {bp === 'phone' ? <ProToolsGroup /> : null}
           <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={levelProgress(mySitter.pawPoints).level.id} />
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
         </>

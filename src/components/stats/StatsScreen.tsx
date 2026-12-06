@@ -21,7 +21,6 @@ import {
 import type { Currency } from '@/domain/types';
 import { isProActive } from '@/features/pro/pro';
 import { ProSection } from '@/components/pro/ProSection';
-import { ProToolsGroup } from '@/components/pro/ProToolsGroup';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { fetchSitterStats } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -76,8 +75,6 @@ export function StatsScreen({ asTab }: { asTab?: boolean }) {
 
   return (
     <Screen {...frame}>
-      {/* Phone: the Pro tools under « Pro ▾ » (in the side menu on a tablet or computer). */}
-      {asTab && bp === 'phone' ? <ProToolsGroup /> : null}
       <View style={styles.periods}>
         {STATS_PERIODS.filter((p) => pro || p === 7 || canBuy).map((p) =>
           pro || p === 7 ? (

@@ -1026,9 +1026,10 @@ try {
     await shot('sitter-banner-pro');
     // The state of this free Pet Sitter, for the phones of 4petsgo.com (scripts/site-app-shots.cjs).
     fs.writeFileSync(path.join(shots, 'sitter-state.json'), JSON.stringify({ state: await page.evaluate(() => localStorage.getItem('4petsgo-local-v1')) }));
-    // Phone: statistics are a tab of their own (founder's request, 05/12/2026), with the Pro tools folded under « Pro ».
+    // Phone: the Pro tools are folded under « Pro » in the Profile, not in Statistiques (founder's request, 06/12/2026).
+    await id('profile-pro-group').waitFor();
     await page.getByRole('tab', { name: /Statistiques/ }).click();
-    await id('stats-pro-group').waitFor();
+    await id('stats-impressions').waitFor();
     await id('stats-impressions').getByText('50').waitFor(); // demo numbers without a Supabase project, 7 days
     await id('stats-locked').getByText('Statistiques complètes avec 4PetsGo Pro').waitFor();
     if (await id('stats-tips').count()) throw new Error('tips are part of Pro');
@@ -1123,9 +1124,8 @@ try {
     await id('sidenav-profile').click();
     await id('sitter-banner').waitFor();
     await id('sidenav-statistics').click();
-    if (await id('stats-pro-group').count()) throw new Error('on a computer the Pro tools are in the side menu, not in the statistics');
     await page.setViewportSize(phoneSize);
-    await id('stats-pro-group').waitFor();
+    await id('stats-impressions').waitFor();
   });
   await step('sitter agenda: holidays hide the sitter on those days', async () => {
     await page.getByRole('tab', { name: /Agenda/ }).click(); // its own tab, apart from the requests
@@ -1238,14 +1238,14 @@ try {
     await id('wallet-held-ok').click();
   });
   await step('« Mes clients » and « Mes revenus » (4PetsGo Pro): locked when free, notes, invitation, CSV, Pro seal in the menu', async () => {
-    await page.getByRole('tab', { name: /Statistiques/ }).click();
-    // Phone: the Pro tools open from « Pro » (seal and chevron) at the top of Statistiques; a free Pet Sitter sees what Pro gives.
-    if (await id('stats-pro-clients').count()) throw new Error('Pro tools should be folded');
-    await id('stats-pro-group').click();
-    for (const t of ['clients', 'revenues', 'showcase']) await id(`stats-pro-${t}`).waitFor();
+    await page.getByRole('tab', { name: /Profil/ }).click();
+    // Phone: the Pro tools open from « Pro » (seal and chevron) in the Profile; a free Pet Sitter sees what Pro gives.
+    if (await id('profile-pro-clients').count()) throw new Error('Pro tools should be folded');
+    await id('profile-pro-group').click();
+    for (const t of ['clients', 'revenues', 'showcase']) await id(`profile-pro-${t}`).waitFor();
     await page.waitForTimeout(800); // the wallet sheet finishes fading out
-    await shot('phone-stats-pro-group');
-    await id('stats-pro-clients').click();
+    await shot('phone-profile-pro-group');
+    await id('profile-pro-clients').click();
     await id('clients-locked').getByText('Vos notes privées sur chaque client').waitFor();
     await shot('clients-locked');
     await page.goBack();
@@ -1263,8 +1263,8 @@ try {
       await id('clients-locked').waitFor();
       await shot('desktop-pro-tabs-free');
       await page.setViewportSize(phoneSize);
-      await page.goto(`${BASE}/statistics`);
-      await id('stats-pro-group').waitFor();
+      await page.goto(`${BASE}/profile`);
+      await id('profile-pro-group').waitFor();
     }
     // Pro (demo) and a finished mission with the same Owner (server wallet entry: CHF 95 available).
     await page.evaluate(({ start }) => {

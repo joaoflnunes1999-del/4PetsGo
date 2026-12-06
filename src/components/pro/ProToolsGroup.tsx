@@ -9,8 +9,8 @@ import { ProBadge } from './ProBadge';
 
 /**
  * The Pet Sitter's Pro tools on a phone (founder's request, 05/12/2026): « Pro » with its seal and a chevron, like the
- * side menu's group, folded by default; it opens on « Mes clients », « Mes revenus » and « Ma vitrine ». Shown at the
- * top of the Statistiques tab (they were on the Profile before).
+ * side menu's group, folded by default; it opens on « Mes clients », « Mes revenus » and « Ma vitrine ». Shown in the
+ * Profile tab (founder's request, 06/12/2026: no longer at the top of the Statistiques tab).
  */
 export function ProToolsGroup() {
   const [open, setOpen] = useState(false);
@@ -22,7 +22,7 @@ export function ProToolsGroup() {
         accessibilityState={{ expanded: open }}
         onPress={() => setOpen((o) => !o)}
         style={styles.header}
-        testID="stats-pro-group">
+        testID="profile-pro-group">
         <ProBadge compact />
         <Text variant="bodyStrong" color="textMuted" style={styles.flex}>
           Pro
@@ -32,11 +32,11 @@ export function ProToolsGroup() {
       {open ? (
         <View>
           <View style={styles.divider} />
-          <Row icon="mci:account-group-outline" label="Mes clients" onPress={() => router.push('/my-clients')} testID="stats-pro-clients" />
+          <Row icon="mci:account-group-outline" label="Mes clients" onPress={() => router.push('/my-clients')} testID="profile-pro-clients" />
           <View style={styles.divider} />
-          <Row icon="mci:finance" label="Mes revenus" onPress={() => router.push('/my-revenues')} testID="stats-pro-revenues" />
+          <Row icon="mci:finance" label="Mes revenus" onPress={() => router.push('/my-revenues')} testID="profile-pro-revenues" />
           <View style={styles.divider} />
-          <Row icon="mci:storefront-outline" label="Ma vitrine" onPress={() => router.push('/my-showcase')} testID="stats-pro-showcase" />
+          <Row icon="mci:storefront-outline" label="Ma vitrine" onPress={() => router.push('/my-showcase')} testID="profile-pro-showcase" />
         </View>
       ) : null}
     </Card>
