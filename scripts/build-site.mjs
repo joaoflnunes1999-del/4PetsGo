@@ -82,9 +82,10 @@ for (const l of LANGS) {
     '<meta name="robots" content="index, follow">',
     `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
   ].join('\n  ');
+  // Links to the app pages (same domain since 06/12/2026) carry the page's language.
   const html = render({ ...l.dict, langItems, hreflangs, appImg, seoHead }, l.id).replace(
-    /https:\/\/4petsgo\.app\/[^"]*/g,
-    (url) => `${url}${url.includes('?') ? '&' : '?'}lang=${l.id}`,
+    /href="(\/(?:welcome|onboarding|auth)[^"]*)"/g,
+    (_, url) => `href="${url}${url.includes('?') ? '&' : '?'}lang=${l.id}"`,
   );
   writeFileSync(resolve(dir, 'index.html'), withVersions(html));
 }

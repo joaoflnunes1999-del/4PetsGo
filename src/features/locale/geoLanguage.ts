@@ -1,5 +1,5 @@
 /**
- * Language of a first visit to 4petsgo.com or 4petsgo.app (founder's request, 04/12/2026: "Portugal → Portuguese,
+ * Language of a first visit to 4petsgo.com (site and app) (founder's request, 04/12/2026: "Portugal → Portuguese,
  * Ticino → Italian, Vaud → French, as precise as possible"). Cloudflare gives each request the visitor's country
  * and region (ISO 3166-2 subdivision: Swiss canton, Belgian province, Canadian province); the browser gives the
  * languages its owner reads (Accept-Language).

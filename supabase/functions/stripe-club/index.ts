@@ -39,7 +39,7 @@ Deno.serve(async (req) => {
       return json(200, { club: !!state && ['active', 'trialing', 'past_due'].includes(state.status), state });
     }
 
-    const back = safeReturnUrl(body.returnUrl, 'https://4petsgo.app/owner-club');
+    const back = safeReturnUrl(body.returnUrl, 'https://4petsgo.com/owner-club');
 
     if (body.action === 'portal') {
       if (!known) return json(409, { code: 'NO_SUBSCRIPTION' });

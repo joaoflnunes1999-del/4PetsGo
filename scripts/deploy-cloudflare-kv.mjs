@@ -30,7 +30,9 @@ const flag = (name) => flags.find((f) => f.startsWith(`--${name}=`))?.split('=')
 const canonical = flag('canonical');
 const redirectFrom = flag('redirect-from');
 const geo = flag('geo');
-if (geo && !['site', 'app'].includes(geo)) throw new Error('--geo must be site or app');
+if (geo && !geo.split(',').every((g) => ['site', 'app'].includes(g))) throw new Error('--geo must be site, app or site,app');
+// --spa-index=/app.html : the page served for every app route when the site holds index.html (one domain, 06/12/2026).
+const spaIndex = flag('spa-index') || '/index.html';
 // The tested rule, compiled for the Worker (founder's request, 04/12/2026).
 const geoSource = ts
   .transpileModule(readFileSync(resolve(import.meta.dirname, '../src/features/locale/geoLanguage.ts'), 'utf8'), {
@@ -105,7 +107,7 @@ export default {
     // First visit of the site's French home: the visitor's language (place + browser), unless already chosen.
     const cf = request.cf || {};
     const visitorLang = () => geoLanguage(cf.country, cf.regionCode, request.headers.get('accept-language'));
-    if (env.GEO === 'site' && url.pathname === '/' && !url.searchParams.has('lang') && !cookieOf(request, 'lang') && !BOT.test(request.headers.get('user-agent') || '')) {
+    if ((env.GEO || '').split(',').includes('site') && url.pathname === '/' && !url.searchParams.has('lang') && !cookieOf(request, 'lang') && !BOT.test(request.headers.get('user-agent') || '')) {
       const lang = visitorLang();
       if (lang !== 'fr') return new Response(null, { status: 302, headers: { location: '/' + lang + '/' + url.search, 'cache-control': 'no-store', vary: 'accept-language' } });
     }
@@ -119,13 +121,13 @@ export default {
     let status = 200;
     const isFile = path.startsWith('/_expo/') || path.startsWith('/assets/') || last.includes('.');
     if (!body && isFile) { console.log(JSON.stringify({ miss: path, version: env.VERSION })); return new Response('Not found', { status: 404, headers: { ...SECURITY, 'cache-control': 'no-store' } }); }
-    if (!body && env.SPA === '1') { path = '/index.html'; body = await read(path); }
+    if (!body && env.SPA === '1') { path = env.SPA_INDEX || '/index.html'; body = await read(path); }
     if (!body) { status = 404; path = '/404.html'; body = await read(path); if (!body) return new Response('Not found', { status: 404, headers: SECURITY }); }
     const ext = path.split('.').pop().toLowerCase();
     const hashed = path.startsWith('/_expo/static/') || /\\.[0-9a-f]{16,}\\.\\w+$/.test(path);
     const headers = { ...SECURITY, 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': hashed ? 'public, max-age=31536000, immutable' : ext === 'html' || path === '/version.json' ? 'no-cache' : 'public, max-age=3600' };
     // The app reads this suggestion until the member picks a language (src/i18n/index.ts).
-    if (env.GEO === 'app' && ext === 'html') headers['set-cookie'] = 'geo_lang=' + visitorLang() + '; Path=/; Max-Age=86400; SameSite=Lax; Secure';
+    if ((env.GEO || '').split(',').includes('app') && ext === 'html') headers['set-cookie'] = 'geo_lang=' + visitorLang() + '; Path=/; Max-Age=86400; SameSite=Lax; Secure';
     const response = new Response(request.method === 'HEAD' ? null : body, { status, headers });
     if (request.method === 'GET' && status === 200 && ext !== 'html' && path !== '/version.json') ctx.waitUntil(edge.put(edgeKey, response.clone()));
     return response;
@@ -146,6 +148,7 @@ form.append(
           { type: 'kv_namespace', name: 'FILES', namespace_id: ns.id },
           { type: 'plain_text', name: 'VERSION', text: version },
           { type: 'plain_text', name: 'SPA', text: spa ? '1' : '0' },
+          { type: 'plain_text', name: 'SPA_INDEX', text: spaIndex },
           { type: 'plain_text', name: 'CANONICAL', text: canonical },
           { type: 'plain_text', name: 'REDIRECT_FROM', text: redirectFrom },
           { type: 'plain_text', name: 'GEO', text: geo },

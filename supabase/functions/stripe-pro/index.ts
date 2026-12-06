@@ -40,7 +40,7 @@ Deno.serve(async (req) => {
       return json(200, { pro: !!state && ['active', 'trialing', 'past_due'].includes(state.status), state });
     }
 
-    const back = safeReturnUrl(body.returnUrl, 'https://4petsgo.app/pro');
+    const back = safeReturnUrl(body.returnUrl, 'https://4petsgo.com/pro');
 
     if (body.action === 'portal') {
       if (!known) return json(409, { code: 'NO_SUBSCRIPTION' });

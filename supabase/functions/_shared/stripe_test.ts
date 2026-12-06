@@ -33,9 +33,11 @@ Deno.test('webhook signature: valid, tampered, expired', async () => {
 Deno.test('return URLs: only the app', () => {
   assertEquals(safeReturnUrl('https://app.4petsgo.com/wallet'), 'https://app.4petsgo.com/wallet');
   assertEquals(safeReturnUrl('fourpetsgo://request/ABC'), 'fourpetsgo://request/ABC');
-  assertEquals(safeReturnUrl('https://evil.example/app.4petsgo.com/'), 'https://4petsgo.app/');
+  assertEquals(safeReturnUrl('https://evil.example/app.4petsgo.com/'), 'https://4petsgo.com/');
   assertEquals(safeReturnUrl('https://4petsgo.app/request/1'), 'https://4petsgo.app/request/1');
-  assertEquals(safeReturnUrl('https://4petsgo.app.evil.example/'), 'https://4petsgo.app/');
+  assertEquals(safeReturnUrl('https://4petsgo.app.evil.example/'), 'https://4petsgo.com/');
+  assertEquals(safeReturnUrl('https://4petsgo.com/request/1'), 'https://4petsgo.com/request/1');
+  assertEquals(safeReturnUrl('https://4petsgo.com.evil.example/'), 'https://4petsgo.com/');
   assertEquals(withQuery('https://app.4petsgo.com/wallet?x=1', { stripe: 'return' }), 'https://app.4petsgo.com/wallet?x=1&stripe=return');
 });
 

@@ -20,7 +20,7 @@ const WebView = RNWebView as unknown as ComponentType<{
 
 /**
  * Cloudflare Turnstile in the iPhone app (founder's request, 02/12/2026): the widget runs in a small WebView whose
- * page claims 4petsgo.app (a domain allowed for the site key). Managed mode: most of the time it solves itself;
+ * page claims 4petsgo.com (a domain allowed for the site key). Managed mode: most of the time it solves itself;
  * when Cloudflare has a doubt, the member ticks a box. Its token goes to `captcha` (one Supabase call).
  */
 const page = (sitekey: string, language: string) => `<!doctype html><html><head>
@@ -64,7 +64,7 @@ function CaptchaWidget() {
       <WebView
         ref={view}
         originWhitelist={['*']}
-        source={{ html: page(TURNSTILE_SITE_KEY, language), baseUrl: 'https://4petsgo.app' }}
+        source={{ html: page(TURNSTILE_SITE_KEY, language), baseUrl: 'https://4petsgo.com' }}
         onMessage={onMessage}
         style={styles.web}
         scrollEnabled={false}

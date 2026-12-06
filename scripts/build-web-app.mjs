@@ -1,18 +1,22 @@
 #!/usr/bin/env node
 /**
- * Builds the web version of the app for https://4petsgo.app (real accounts: reads EXPO_PUBLIC_* from .env),
- * checks the bundle holds no secret key, and zips it for Cloudflare (Workers static assets, "New deployment").
- *   node scripts/build-web-app.mjs <out-dir> [zip-path]
+ * Builds the web version of the app (real accounts: reads EXPO_PUBLIC_* from .env), checks the bundle holds no
+ * secret key, and zips it for Cloudflare (Workers static assets, "New deployment").
+ *   node scripts/build-web-app.mjs <out-dir> [zip-path] [--with-site]
+ * --with-site (06/12/2026, app and site on https://4petsgo.com): the site (scripts/build-site.mjs) is added at the
+ * root, the app's page becomes app.html, served by the Worker for every app route (deploy with --spa-index=/app.html).
  * Every path the app does not know as a file is served 404.html, a copy of index.html (single-page app, Expo Router);
  * the icon fonts move from assets/node_modules to assets/vendor (Cloudflare refuses node_modules folders).
  */
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, existsSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const [outArg, zipArg] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const withSite = args.includes('--with-site');
+const [outArg, zipArg] = args.filter((a) => !a.startsWith('--'));
 if (!outArg) throw new Error('usage: node scripts/build-web-app.mjs <out-dir> [zip-path]');
 const out = resolve(outArg);
 
@@ -52,7 +56,23 @@ if (leftover(out)) throw new Error('a node_modules folder is still in the build'
 
 // Single-page app: every route (/pet/…, /auth/callback?code=…) must load index.html. Cloudflare serves 404.html
 // for unknown paths (Workers "404-page", or Pages); it is the app itself, which then opens the right screen.
-copyFileSync(resolve(out, 'index.html'), resolve(out, '404.html'));
+if (withSite) {
+  // One domain for both: the site keeps /, /<lang>/, its pages and files; the app's page is app.html.
+  renameSync(resolve(out, 'index.html'), resolve(out, 'app.html'));
+  execFileSync('node', ['scripts/build-site.mjs'], { cwd: root, stdio: 'inherit' });
+  const site = resolve(root, 'site');
+  const siteFiles = (dir) =>
+    readdirSync(dir).flatMap((f) => {
+      const p = resolve(dir, f);
+      return statSync(p).isDirectory() ? siteFiles(p) : [p];
+    });
+  for (const file of siteFiles(site)) {
+    const rel = file.slice(site.length + 1);
+    if (existsSync(resolve(out, rel))) throw new Error(`site and app both have ${rel}`);
+    mkdirSync(dirname(resolve(out, rel)), { recursive: true });
+    copyFileSync(file, resolve(out, rel));
+  }
+} else copyFileSync(resolve(out, 'index.html'), resolve(out, '404.html'));
 writeFileSync(
   resolve(out, '_headers'),
   [
