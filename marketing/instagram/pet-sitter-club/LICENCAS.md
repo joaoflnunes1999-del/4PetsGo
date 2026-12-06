@@ -6,7 +6,7 @@ sem Unsplash+ nem cadeado, e o identificador da imagem corresponde ao usado.
 | Slide | Foto | Autor | Página | Publicada |
 |---|---|---|---|---|
 | 1 | Mulher a rir, lambida pelo cão | Tamas Pap (@tamasp) | https://unsplash.com/photos/Qdt8f7Tcle0 | 15/01/2020 |
-| 2 | Mulher com telemóvel e cão num campo | Sameeksha Rai (@sameeksharai) | https://unsplash.com/photos/3Sqz9kvFhHM | 17/03/2024 |
+| 2 | Jovem a abraçar um gatinho cinzento | Japheth Mast (@japhethmast) | https://unsplash.com/photos/Ga6z9QD8yvw | 03/08/2017 |
 | 3 | Homem e cão na relva | Jordan Heinz (@so1arsp4rq) | https://unsplash.com/photos/5H_OvTW8Hio | 21/06/2026 |
 | 4 | Televisão (só a televisão) | Diego González (@gonzalezgonzalezdiego) | https://unsplash.com/photos/-I8lDurtfAo | 10/11/2019 |
 | 4 | Bulldog no ecrã | **origem desconhecida** (imagem enviada pelo fundador) | — | — |
@@ -24,4 +24,4 @@ sem Unsplash+ nem cadeado, e o identificador da imagem corresponde ao usado.
 3. Esta verificação não é um parecer jurídico. Para uma campanha paga importante, confirmar com um jurista.
 
 Crédito sugerido (facultativo) na legenda do post:
-« Fotos: Tamas Pap, Sameeksha Rai, Jordan Heinz e Diego González no Unsplash »
+« Fotos: Tamas Pap, Japheth Mast, Jordan Heinz e Diego González no Unsplash »
