@@ -89,11 +89,14 @@ function AlertsPreview() {
     { icon: 'calendar' as const, title: 'Votre Pet Sitter favori est de nouveau disponible', sub: 'À partir du 15 févr. · il y a 2 h' },
     { icon: 'mci:map-marker-star-outline' as const, title: 'Nouveau Pet Sitter Pro près de chez vous', sub: 'à 3 km · hier' },
     { icon: 'calendar' as const, title: 'Votre Pet Sitter favori a libéré une semaine', sub: 'Du 1 au 7 mars · il y a 3 j' },
+    { icon: 'mci:map-marker-star-outline' as const, title: 'Nouveau Pet Sitter Pro près de chez vous', sub: 'à 3 km · hier' },
+    { icon: 'calendar' as const, title: 'Votre Pet Sitter favori est de nouveau disponible', sub: 'À partir du 15 févr. · il y a 2 h' },
+    { icon: 'calendar' as const, title: 'Votre Pet Sitter favori a libéré une semaine', sub: 'Du 1 au 7 mars · il y a 3 j' },
   ];
   return (
     <View style={styles.list}>
-      {rows.map((r) => (
-        <Card key={r.title + r.sub} style={styles.row}>
+      {rows.map((r, i) => (
+        <Card key={i} style={styles.row}>
           <View style={styles.icon}>
             <Icon name={r.icon} size={18} color="accentStrong" />
           </View>

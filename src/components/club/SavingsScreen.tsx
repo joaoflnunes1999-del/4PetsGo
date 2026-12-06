@@ -132,6 +132,8 @@ function SavingsPreview({ currency }: { currency: 'EUR' | 'CHF' }) {
     { title: 'Garde de 7 jours', price: 25200 },
     { title: 'Visites, 5 jours', price: 9000 },
     { title: 'Garde de 3 jours', price: 10800 },
+    { title: 'Garde de 7 jours', price: 23800 },
+    { title: 'Visites, 5 jours', price: 8500 },
   ];
   return (
     <>
@@ -145,7 +147,7 @@ function SavingsPreview({ currency }: { currency: 'EUR' | 'CHF' }) {
       </Card>
       <View style={styles.list}>
         {rows.map((r) => (
-          <Card key={r.title} style={styles.row}>
+          <Card key={r.title + r.price} style={styles.row}>
             <View style={styles.icon}>
               <Icon name="percent" size={18} color="accentStrong" />
             </View>
