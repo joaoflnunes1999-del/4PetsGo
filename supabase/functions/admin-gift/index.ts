@@ -28,14 +28,17 @@ Deno.serve(async (req) => {
   if (body instanceof Response) return body;
   // The admin's own session: the database checks admin + second factor on every call.
   const asAdmin = createClient(secret('SUPABASE_URL'), secret('SUPABASE_ANON_KEY'), {
-    global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } },
+    // « 4petsgo/server »: the database refuses writes from clients without the app's version tag (check_request,
+    // min_app_version); this function speaks for the admin, so it names itself.
+    global: { headers: { Authorization: req.headers.get('Authorization') ?? '', 'X-Client-Info': '4petsgo/server' } },
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const months = Number(body.months);
   if (!(GIFT_MONTHS as readonly number[]).includes(months)) return json(400, { code: 'INVALID_DURATION' });
 
   if (body.action === 'test') {
-    const { data: status } = await asAdmin.rpc('my_admin_status');
+    const { data: status, error: statusError } = await asAdmin.rpc('my_admin_status');
+    if (statusError) console.error('my_admin_status', statusError.message);
     if (!status?.admin) return json(403, { code: 'ADMIN_REQUIRED' });
     if (!status?.mfa) return json(403, { code: 'MFA_REQUIRED' });
     const kind: GiftKind = body.kind === 'pro' ? 'pro' : 'club';
@@ -53,6 +56,7 @@ Deno.serve(async (req) => {
   const { data: gift, error } = await asAdmin.rpc('admin_grant_membership', { p_email: body.email, p_months: months });
   if (error) {
     const code = ['ADMIN_REQUIRED', 'MFA_REQUIRED', 'MEMBER_NOT_FOUND', 'INVALID_DURATION', 'RATE_LIMITED'].find((c) => error.message.includes(c)) ?? 'GRANT_FAILED';
+    console.error('admin_grant_membership', error.message);
     return json(code === 'MEMBER_NOT_FOUND' ? 404 : code === 'RATE_LIMITED' ? 429 : code.endsWith('REQUIRED') ? 403 : 500, { code, message: error.message });
   }
   const lang = giftLang(gift.language, gift.country);
@@ -61,6 +65,7 @@ Deno.serve(async (req) => {
     return json(200, { gift, emailed: true, lang, id });
   } catch (e) {
     // The membership is given either way; the admin sees that the e-mail failed.
+    console.error('gift e-mail', String(e));
     return json(200, { gift, emailed: false, lang, error: String(e) });
   }
 });
