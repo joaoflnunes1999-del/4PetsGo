@@ -25,6 +25,7 @@ export type NegotiationErrorCode =
   | 'BELOW_MINIMUM'
   | 'INVALID_PRICE'
   | 'EXTRA_BELOW_MINIMUM'
+  | 'NO_TRIAL'
   | 'UNKNOWN_SITTER';
 
 export class NegotiationError extends Error {
@@ -43,6 +44,7 @@ export const NEGOTIATION_ERROR_MESSAGES: Record<NegotiationErrorCode, string> = 
   BELOW_MINIMUM: 'Le prix ne peut pas être inférieur au prix minimum de 4PetsGo.',
   INVALID_PRICE: 'Montant invalide.',
   EXTRA_BELOW_MINIMUM: 'Chaque extra a un prix d’au moins 1 par unité.',
+  NO_TRIAL: 'Cette demande n’a pas de nuit d’essai.',
   UNKNOWN_SITTER: 'Pet Sitter introuvable pour cette demande.',
 };
 
@@ -60,7 +62,7 @@ const newOfferId = () => `of_${Date.now().toString(36)}_${(offerSeq++).toString(
 
 const addHours = (iso: string, h: number) => new Date(new Date(iso).getTime() + h * 3600_000).toISOString();
 
-function makeOffer(by: OfferParty, priceCents: number, now: string, message?: string, extraPrices?: ExtraPrices): Offer {
+function makeOffer(by: OfferParty, priceCents: number, now: string, message?: string, extraPrices?: ExtraPrices, trialCents?: number): Offer {
   return {
     id: newOfferId(),
     by,
@@ -70,6 +72,7 @@ function makeOffer(by: OfferParty, priceCents: number, now: string, message?: st
     expiresAt: addHours(now, NEGOTIATION.offerTtlHours),
     status: 'pending',
     ...(extraPrices && Object.keys(extraPrices).length ? { extraPrices } : {}),
+    ...(trialCents !== undefined ? { trialCents } : {}),
   };
 }
 
@@ -93,6 +96,9 @@ export function createRequest(args: {
   extras?: RequestExtra[];
   extraPrices?: ExtraPrices;
   extrasBySitter?: Record<string, RequestExtra[]>;
+  /** « Nuit d'essai » (boarding): the night and the Owner's price for it (0 = free). */
+  trialDate?: string;
+  trialCents?: number;
   floorCents: number;
   note?: string;
   now: string;
@@ -117,6 +123,7 @@ export function createRequest(args: {
     createdAt: args.now,
     status: 'open',
     ...(args.extras?.length ? { extras: args.extras } : {}),
+    ...(args.trialDate && args.trialCents !== undefined ? { trialDate: args.trialDate } : {}),
     threads: sitterIds.map((sitterId) => {
       const extras = args.extrasBySitter?.[sitterId] ?? [];
       const o = withExtras(args.initialPrices[sitterId], extras, args.extraPrices);
@@ -124,7 +131,11 @@ export function createRequest(args: {
         sitterId,
         status: 'negotiating' as const,
         ...(extras.length ? { extras } : {}),
-        offers: [makeOffer('owner', o.priceCents, args.now, args.note, o.extraPrices)],
+        offers: [
+          args.trialDate && args.trialCents !== undefined
+            ? makeOffer('owner', o.priceCents + args.trialCents, args.now, args.note, o.extraPrices, args.trialCents)
+            : makeOffer('owner', o.priceCents, args.now, args.note, o.extraPrices),
+        ],
       };
     }),
   };
@@ -178,8 +189,11 @@ function withAutoClose(request: BookingRequest): BookingRequest {
 export type NegotiationAction =
   | { type: 'accept' }
   | { type: 'decline' }
-  /** priceCents: the stay; extraPrices: each extra of the thread (the offer's total adds them). */
-  | { type: 'counter'; priceCents: number; message?: string; extraPrices?: ExtraPrices };
+  /** Nuit d'essai: the Pet Sitter offers it (0 €) and accepts; or the deal is made without it. */
+  | { type: 'accept_free_trial' }
+  | { type: 'accept_without_trial' }
+  /** priceCents: the stay; extraPrices: each extra of the thread; trialCents: the trial night (the offer's total adds them). */
+  | { type: 'counter'; priceCents: number; message?: string; extraPrices?: ExtraPrices; trialCents?: number };
 
 /**
  * One party answers the current offer of a thread.
@@ -196,12 +210,45 @@ export function respond(
   if (!thread) throw new NegotiationError('UNKNOWN_SITTER');
   if (thread.status !== 'negotiating') throw new NegotiationError('THREAD_CLOSED');
   if (turnOf(thread) !== args.party) throw new NegotiationError('NOT_YOUR_TURN');
-  const offer = currentOffer(thread)!;
+  let offer = currentOffer(thread)!;
+  let base = request;
+  let action = args.action;
+  if (action.type === 'accept_free_trial' || action.type === 'accept_without_trial') {
+    if (offer.trialCents === undefined || !request.trialDate) throw new NegotiationError('NO_TRIAL');
+    const free = action.type === 'accept_free_trial';
+    const { trialCents: dropped, ...rest } = offer;
+    const changed: Offer = { ...rest, priceCents: offer.priceCents - (dropped ?? 0), ...(free ? { trialCents: 0 } : {}) };
+    base = {
+      ...request,
+      ...(free ? {} : { trialDate: undefined }),
+      threads: request.threads.map((th) =>
+        th.sitterId === args.sitterId ? { ...th, offers: th.offers.map((x) => (x.id === offer.id ? changed : x)) } : th,
+      ),
+    };
+    offer = changed;
+    action = { type: 'accept' };
+  }
+  return respondNow(base, args.sitterId, args.party, action, args.floorCents, args.now, offer);
+}
 
+function respondNow(
+  request: BookingRequest,
+  sitterId: string,
+  party: OfferParty,
+  action: NegotiationAction,
+  floorCents: number,
+  now: string,
+  offer: Offer,
+): BookingRequest {
+  const thread = request.threads.find((th) => th.sitterId === sitterId)!;
+  const args = { sitterId, party, action, floorCents, now };
   const replaceThread = (next: NegotiationThread) =>
     request.threads.map((th) => (th.sitterId === args.sitterId ? next : th));
 
   switch (args.action.type) {
+    case 'accept_free_trial':
+    case 'accept_without_trial':
+      throw new NegotiationError('NO_TRIAL');
     case 'accept': {
       const agreed: NegotiationThread = {
         ...thread,
@@ -240,6 +287,8 @@ export function respond(
       if (!Number.isFinite(price) || price <= 0) throw new NegotiationError('INVALID_PRICE');
       if (price < args.floorCents) throw new NegotiationError('BELOW_MINIMUM');
       if (offersLeft(thread, args.party) <= 0) throw new NegotiationError('MAX_ROUNDS');
+      const trial = offer.trialCents === undefined ? undefined : (args.action.trialCents ?? offer.trialCents);
+      if (trial !== undefined && (!Number.isFinite(trial) || trial < 0)) throw new NegotiationError('INVALID_PRICE');
       const o = withExtras(price, thread.extras, args.action.extraPrices);
       return {
         ...request,
@@ -247,7 +296,7 @@ export function respond(
           ...thread,
           offers: [
             ...thread.offers.map((x) => (x.id === offer.id ? { ...x, status: 'countered' as const } : x)),
-            makeOffer(args.party, o.priceCents, args.now, args.action.message, o.extraPrices),
+            makeOffer(args.party, o.priceCents + (trial ?? 0), args.now, args.action.message, o.extraPrices, trial),
           ],
         }),
       };

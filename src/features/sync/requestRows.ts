@@ -22,6 +22,7 @@ export type RequestRow = {
   locked_at: string | null;
   created_at: string;
   extras?: unknown;
+  trial_date?: string | null;
 };
 export type ThreadRow = { request_id: string; sitter_id: string; status: BookingRequest['threads'][number]['status']; extras?: unknown };
 export type OfferRow = {
@@ -36,6 +37,7 @@ export type OfferRow = {
   expires_at: string;
   status: Offer['status'];
   extra_prices?: Record<string, number> | null;
+  trial_cents?: number | null;
 };
 export type RequestPetRow = { request_id: string; pet_id: string };
 export type PetSummaryRow = { id: string; name: string; species: Species; breed_id: string; weight_kg: number | string | null };
@@ -98,9 +100,11 @@ export function requestsFromRows(input: {
                 expiresAt: o.expires_at,
                 status: o.status,
                 ...(o.extra_prices && Object.keys(o.extra_prices).length ? { extraPrices: o.extra_prices as ExtraPrices } : {}),
+                ...(typeof o.trial_cents === 'number' ? { trialCents: o.trial_cents } : {}),
               })),
           })),
         ...(cleanExtras(r.extras).length ? { extras: cleanExtras(r.extras) } : {}),
+        ...(r.trial_date ? { trialDate: r.trial_date } : {}),
         remote: true,
         floorCents: r.floor_cents,
         ownerName: owner ? owner.handle || owner.first_name : undefined,
@@ -130,6 +134,13 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   UNKNOWN_SITTER: 'Pet Sitter introuvable pour cette demande.',
   EXTRA_BELOW_MINIMUM: 'Chaque extra a un prix d’au moins 1 par unité.',
   INVALID_EXTRAS: 'Extra invalide.',
+  TRIAL_BOARDING_ONLY: 'La nuit d’essai existe seulement pour la garde.',
+  INVALID_TRIAL_DATE: 'La nuit d’essai a lieu entre 2 et 14 jours avant la garde.',
+  INVALID_TRIAL: 'Prix de la nuit d’essai invalide.',
+  NO_TRIAL: 'Cette demande n’a pas de nuit d’essai.',
+  TRIAL_NOT_YET: 'Possible après la nuit d’essai.',
+  TRIAL_REPORT_SENT: 'Le bilan de la nuit d’essai a déjà été envoyé.',
+  TRIAL_DATE_PASSED: 'La date de la nuit d’essai est passée : le paiement n’est plus possible. Annulez et envoyez une nouvelle demande.',
   SHOWCASE_FULL: 'Votre vitrine compte déjà 12 photos.',
   SITTER_SERVICE_UNAVAILABLE: 'Ce Pet Sitter ne propose pas ce service.',
   SITTER_UNAVAILABLE_DATES: 'Ce Pet Sitter n’est pas disponible à ces dates (vacances ou mission). Choisissez d’autres dates.',

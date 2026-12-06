@@ -5,7 +5,7 @@
  * code and the Pet Sitter's pick-up code are read through their RPCs and passed in.
  */
 import { firstNightReward } from '@/features/levels/levels';
-import { PICKUP_REASON_LABELS, type ChatMessage, type ChatParty, type LocalReview, type MissionChat, type MorningAnswer, type NightAnswer, type PickupReason, type WalkDogs, type WalkMood, type WalkUpdate } from '@/features/chat/types';
+import { PICKUP_REASON_LABELS, type ChatMessage, type ChatParty, type LocalReview, type MissionChat, type MorningAnswer, type NightAnswer, type PickupReason, type TrialReport, type WalkDogs, type WalkMood, type WalkUpdate } from '@/features/chat/types';
 
 export type MissionRow = {
   id: string;
@@ -20,6 +20,10 @@ export type MissionRow = {
   /** Visits and walks: the Pet Sitter asked to end (older servers: absent). */
   finish_requested_at?: string | null;
   finish_reason?: PickupReason | null;
+  /** « Nuit d'essai » (older servers: absent). */
+  trial_date?: string | null;
+  trial_cents?: number | null;
+  trial_status?: 'pending' | 'continued' | null;
 };
 export type MessageRow = {
   id: string;
@@ -47,6 +51,7 @@ export type WalkUpdateRow = {
   reward: number;
   created_at: string;
 };
+export type TrialReportRow = { mission_id: string; slept: TrialReport['slept']; ate: TrialReport['ate']; mood: TrialReport['mood']; comment: string | null; created_at: string };
 export type ReviewRow = { mission_id: string; author_role: ChatParty; criteria: Record<string, number>; rating: number | string; comment: string | null; created_at: string };
 export type ReadRow = { mission_id: string; member_id: string; read_at: string };
 
@@ -64,6 +69,7 @@ export type MissionRowsInput = {
   withoutCodes?: boolean;
   /** Dog walk: Walk Updates instead of the First Night Update, and how many walks the mission has. */
   walk?: { total: number; updates: WalkUpdateRow[] };
+  trialReport?: TrialReportRow;
   dropoffCode?: string;
   pickupCode?: string;
 };
@@ -74,6 +80,8 @@ const EVENT_TEXT: Record<string, (e: EventRow, petName: string, withoutCodes: bo
   pickup_code_generated: (e) => `Code de fin de mission généré · ${PICKUP_REASON_LABELS[(e.payload?.reason as PickupReason) ?? 'completed']}`,
   end_requested: (e) => `Le Pet Sitter a terminé la mission · ${PICKUP_REASON_LABELS[(e.payload?.reason as PickupReason) ?? 'completed']}`,
   completed: (_e, _pet, noCodes) => (noCodes ? 'Mission terminée' : 'Animal récupéré · mission terminée'),
+  trial_report: () => 'Bilan de la nuit d’essai envoyé',
+  trial_continued: () => 'Le propriétaire continue après la nuit d’essai',
   auto_ended: () => 'Terminée automatiquement 24 h après la fin indiquée par le Pet Sitter',
 };
 
@@ -150,6 +158,26 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
         }
       : { status: 'pending', rewardPoints: firstNightReward({ answers: 2 }) },
     ...(i.walk ? { walkUpdates, walksTotal: Math.max(1, i.walk.total) } : {}),
+    ...(m.trial_date && m.trial_cents !== null && m.trial_cents !== undefined
+      ? {
+          trial: {
+            date: m.trial_date,
+            cents: m.trial_cents,
+            status: m.trial_status === 'pending' ? ('pending' as const) : ('continued' as const),
+            ...(i.trialReport
+              ? {
+                  report: {
+                    slept: i.trialReport.slept,
+                    ate: i.trialReport.ate,
+                    mood: i.trialReport.mood,
+                    comment: i.trialReport.comment ?? undefined,
+                    sentAt: i.trialReport.created_at,
+                  },
+                }
+              : {}),
+          },
+        }
+      : {}),
     remote: { missionId: m.id, ownerId: m.owner_id, sitterId: m.sitter_id },
     readAt: Object.fromEntries(i.reads.map((r) => [r.member_id === m.owner_id ? 'owner' : 'sitter', r.read_at])),
   };

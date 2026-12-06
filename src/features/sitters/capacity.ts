@@ -87,7 +87,7 @@ export function blockedDays(s: Sitter, job: Job, today: string, horizon = 400, n
 
 /** Loads of the locked requests of this device that the server does not report (demo, local requests). */
 export function loadsFromRequests(
-  requests: Pick<BookingRequest, 'status' | 'lockedSitterId' | 'startDate' | 'days' | 'service' | 'remote'>[],
+  requests: (Pick<BookingRequest, 'status' | 'lockedSitterId' | 'startDate' | 'days' | 'service' | 'remote'> & { trialDate?: string })[],
 ): Record<string, Record<string, DayLoad>> {
   const out: Record<string, Record<string, DayLoad>> = {};
   requests
@@ -101,6 +101,8 @@ export function loadsFromRequests(
         else if (r.service === 'homeVisits') l.visits += 1;
         else l.walks += r.days;
       }
+      // The trial night (« Nuit d'essai ») takes the night too.
+      if (r.trialDate) ((out[r.lockedSitterId!] ??= {})[r.trialDate] ??= { boarding: false, visits: 0, walks: 0 }).boarding = true;
     });
   return out;
 }

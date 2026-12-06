@@ -191,6 +191,8 @@ export type SitterProfile = {
   proUntil?: string;
   /** « Ma vitrine » (Pro): paid extras this Pet Sitter offers (shown and requested only while Pro). */
   extras?: ExtraKey[];
+  /** Trial nights this Pet Sitter offered (0 €): the badge « Nuit d'essai offerte ». */
+  freeTrials?: number;
   joinedAt: string;
 };
 
@@ -235,6 +237,8 @@ export type Offer = {
   status: OfferStatus;
   /** Price of each extra of the thread (per unit, or for the stay); priceCents is the total, extras included. */
   extraPrices?: ExtraPrices;
+  /** « Nuit d'essai »: its price in this offer (0 = offered by the Pet Sitter); absent = no trial night. */
+  trialCents?: number;
 };
 
 export type ThreadStatus = 'negotiating' | 'agreed' | 'declined' | 'expired' | 'closed';
@@ -269,6 +273,8 @@ export type BookingRequest = {
   threads: NegotiationThread[];
   /** Extras the Owner asked for (each thread keeps those its Pet Sitter offers). */
   extras?: RequestExtra[];
+  /** « Nuit d'essai » asked for (boarding): the night, 2 to 14 days before the stay. */
+  trialDate?: string;
   /** Requests on the server (phase 2, block 2): minimum price set by the server, and what the other party needs
    * to see (the Pet Sitter does not have the Owner's pets on their device). */
   remote?: boolean;

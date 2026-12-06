@@ -3,10 +3,12 @@
  * mission is confirmed, to type the hand-over codes). On the server when the chat comes from it (`chat.remote`),
  * for both parties in real time; on this device for demo chats (demo, E2E). Screens call only these functions.
  */
-import type { ChatFile, ChatMessage, ChatParty, MorningAnswer, NightAnswer, PickupReason, WalkUpdate } from '@/features/chat/types';
+import type { ChatFile, ChatMessage, ChatParty, MorningAnswer, NightAnswer, PickupReason, TrialReport, WalkUpdate } from '@/features/chat/types';
 import { cleanText } from '@/features/security/sanitize';
 import {
   cancelMissionRemote,
+  continueAfterTrialRemote,
+  submitTrialReportRemote,
   confirmMissionEndRemote,
   confirmMissionRemote,
   enterDropoffRemote,
@@ -25,7 +27,7 @@ import {
 import { payMission, settleMissionSoon } from '@/lib/payments';
 
 import { refreshRequests } from './accountSync';
-import { useAppStore, type Result } from './useAppStore';
+import { chatNow, useAppStore, type Result } from './useAppStore';
 
 const chatOf = (requestId: string) => useAppStore.getState().chats[requestId];
 const uid = () => useAppStore.getState().sync?.uid;
@@ -245,4 +247,40 @@ export async function markReadAny(requestId: string, me: ChatParty): Promise<voi
   } finally {
     marking = false;
   }
+}
+
+/** « Nuit d'essai » — Pet Sitter: the report of the night (no photo), from the day of the night. */
+export async function sendTrialReportAny(requestId: string, report: Omit<TrialReport, 'sentAt'>): Promise<Result> {
+  const chat = chatOf(requestId);
+  if (!chat?.trial) return { ok: false, error: 'Cette mission n’a pas de nuit d’essai.' };
+  const comment = report.comment ? cleanText(report.comment, { multiline: true, maxLength: 600 }) || undefined : undefined;
+  if (!chat.remote) {
+    const now = chatNow(chat);
+    if (now.slice(0, 10) < chat.trial.date) return { ok: false, error: 'Possible après la nuit d’essai.' };
+    if (chat.trial.report) return { ok: false, error: 'Le bilan de la nuit d’essai a déjà été envoyé.' };
+    const msg: ChatMessage = { id: `tr-${Date.now()}`, from: 'system', kind: 'event', body: 'Bilan de la nuit d’essai envoyé', createdAt: now };
+    useAppStore.setState((s) => ({
+      chats: { ...s.chats, [requestId]: { ...chat, trial: { ...chat.trial!, report: { ...report, comment, sentAt: now } }, messages: [...chat.messages, msg] } },
+    }));
+    return { ok: true };
+  }
+  const res = await submitTrialReportRemote(chat.remote.missionId, { ...report, comment });
+  await refreshRequests();
+  return res.ok ? { ok: true } : res;
+}
+
+/** « Nuit d'essai » — Owner: « On continue » (the usual cancellation conditions apply from now on). */
+export async function continueAfterTrialAny(requestId: string): Promise<Result> {
+  const chat = chatOf(requestId);
+  if (!chat?.trial) return { ok: false, error: 'Cette mission n’a pas de nuit d’essai.' };
+  if (!chat.remote) {
+    const now = chatNow(chat);
+    if (now.slice(0, 10) < chat.trial.date) return { ok: false, error: 'Possible après la nuit d’essai.' };
+    const msg: ChatMessage = { id: `tc-${Date.now()}`, from: 'system', kind: 'event', body: 'Le propriétaire continue après la nuit d’essai', createdAt: now };
+    useAppStore.setState((s) => ({ chats: { ...s.chats, [requestId]: { ...chat, trial: { ...chat.trial!, status: 'continued' }, messages: [...chat.messages, msg] } } }));
+    return { ok: true };
+  }
+  const res = await continueAfterTrialRemote(chat.remote.missionId);
+  await refreshRequests();
+  return res.ok ? { ok: true } : res;
 }

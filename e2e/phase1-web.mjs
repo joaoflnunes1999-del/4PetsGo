@@ -971,6 +971,50 @@ try {
     await shot('negotiation-extras');
     await page.goto(`${BASE}/settings`); // where the next step starts
   });
+  await step('nuit d’essai: the Owner asks for a trial night, the Pet Sitter offers it, report, « On continue »', async () => {
+    await page.goto(`${BASE}/sitter/sitter-zoe-pro`);
+    await id('sitter-request').click();
+    // A stay in 3 days: the only possible trial night is tomorrow (2 to 14 days before, never today).
+    await pickRange('request-date-field', inDays(3), inDays(5));
+    await id('trial-toggle').click();
+    await id(`trial-day-${inDays(1)}`).click();
+    await id('trial-price').fill('11');
+    await page.getByText('nuit d’essai comprise').first().waitFor();
+    await shot('request-trial');
+    await id('request-send').click();
+    await id('mission-id').waitFor();
+    await id('request-trial').waitFor();
+    await id('thread-trial-sitter-zoe-pro').getByText(/11[.,]00/).waitFor();
+    // The Pet Sitter (demo answer) offers the trial night: 0 €, and the deal is made.
+    await shot('negotiation-trial');
+    await id('demo-free-trial-sitter-zoe-pro').click();
+    await id('locked-card').waitFor();
+    await id('price-trial').getByText('Gratuite').waitFor();
+    await id('cancel-terms-trial').waitFor();
+    await shot('locked-trial');
+    await id('cancel-terms-accept').click();
+    await id('confirm-mission').click();
+    await id('trial-card-before').waitFor();
+    // Tomorrow: the Pet Sitter sends the report (no photo), the Owner continues.
+    await id('demo-advance').click();
+    await id('view-sitter').click();
+    await id('trial-report-open').click();
+    await id('trial-slept-well').click();
+    await id('trial-ate-all').click();
+    await id('trial-mood-playful').click();
+    await id('trial-comment').fill('Il a dormi au pied du lit et joué avec la balle.');
+    await shot('trial-report-form');
+    await id('trial-report-send').click();
+    await id('trial-card-decide').waitFor();
+    await id('view-owner').click();
+    await id('trial-report').getByText('Toute la nuit').waitFor();
+    await shot('trial-decide');
+    await id('trial-continue').click();
+    await id('trial-card-continued').waitFor();
+    await page.getByText('Le propriétaire continue après la nuit d’essai').waitFor();
+    await shot('trial-continued');
+    await page.goto(`${BASE}/settings`);
+  });
   await step('reset local data', async () => {
     await id('reset').click();
     await page.getByRole('button', { name: 'Tout effacer' }).click();

@@ -10,6 +10,9 @@ import { SERVICE_LABELS, currencyFor, formatMoney, parseMoneyInput } from '@/fea
 import { getCity } from '@/features/sitters/cities';
 import { busyDays, datesCovered, isAvailableOn } from '@/features/sitters/ranking';
 import { DateField } from '@/components/calendar/DateField';
+import { TrialNightPicker, trialPriceOf, type TrialDraft } from '@/components/booking/TrialNightPicker';
+import { isValidTrialDate, trialDays } from '@/features/booking/trialNight';
+import { toIsoDay } from '@/lib/dates';
 import { ExtrasPicker, extraPriceOf, type ExtrasDraft } from '@/components/extras/ExtrasPicker';
 import { EXTRA_KEYS, extraInfo, extrasForSitter, extrasTotal, type ExtraPrices, type RequestExtra } from '@/features/extras/extras';
 import { isProActive } from '@/features/pro/pro';
@@ -35,6 +38,8 @@ export default function NewRequest() {
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
   const [extrasDraft, setExtrasDraft] = useState<ExtrasDraft>({});
+  const [trialDraft, setTrialDraft] = useState<TrialDraft>({ on: false, price: '' });
+  const [today] = useState(() => toIsoDay(new Date()));
 
   // Opened straight from a sitter's profile (home screen), no pet is chosen yet: default to the first eligible one.
   const eligiblePets = allPets.filter((p) => service !== 'dogWalking' || p.species === 'dog');
@@ -102,6 +107,13 @@ export default function NewRequest() {
   const extrasError = asked.some((e) => extraPriceOf(extrasDraft[e.key], currency).error);
   const extrasBySitter = Object.fromEntries(sitters.map((s) => [s.id, extrasForSitter(asked, { extras: s.extras, pro: isProActive(s.proUntil) })]));
 
+  // « Nuit d'essai » (boarding): a night 2 to 14 days before, free for every Pet Sitter contacted.
+  const trialChoices = service === 'boarding' ? trialDays(startDate, today).filter((d) => sitters.every((s) => !busyDays(s, { service: 'boarding', units: 1 }).has(d))) : [];
+  const trialOn = trialDraft.on && service === 'boarding';
+  const trialPrice = trialPriceOf(trialDraft);
+  const trialDate = trialOn && trialDraft.date && trialChoices.includes(trialDraft.date) && isValidTrialDate(service, startDate, trialDraft.date, today) ? trialDraft.date : undefined;
+  const trialError = trialOn && (!trialDate || !!trialPrice.error);
+
   const send = async () => {
     const initialPrices: Record<string, number> = {};
     for (const s of sitters) {
@@ -110,7 +122,8 @@ export default function NewRequest() {
     setSending(true);
     // Signed in: the request goes to the server and reaches the Pet Sitters at once; demo: on this device.
     const res = await sendRequestAny({ petIds: pets.map((p) => p.id), service, startDate, days, initialPrices, floorCents: floor, proposedCents: proposalCents, note: note.trim() || undefined,
-      ...(asked.length ? { extras: asked, extraPrices, extrasBySitter } : {}) });
+      ...(asked.length ? { extras: asked, extraPrices, extrasBySitter } : {}),
+      ...(trialOn && trialDate ? { trialDate, trialCents: trialPrice.cents ?? 0 } : {}) });
     setSending(false);
     if (!res.ok) {
       setError(res.error);
@@ -137,7 +150,7 @@ export default function NewRequest() {
             label={`Envoyer à ${sitters.length} Pet Sitter${sitters.length > 1 ? 's' : ''}`}
             onPress={send}
             loading={sending}
-            disabled={!!proposalError || extrasError || sitters.length === 0}
+            disabled={!!proposalError || extrasError || trialError || sitters.length === 0}
             testID="request-send"
           />
         </>
@@ -214,7 +227,14 @@ export default function NewRequest() {
               {s.firstName}
             </Text>
             <View style={styles.right}>
-              <Text variant="number">{formatMoney((proposalCents && !proposalError ? proposalCents : listed) + (extrasTotal(extrasBySitter[s.id], extraPrices) ?? 0), currency)}</Text>
+              <Text variant="number">
+                {formatMoney((proposalCents && !proposalError ? proposalCents : listed) + (extrasTotal(extrasBySitter[s.id], extraPrices) ?? 0) + (trialOn ? (trialPrice.cents ?? 0) : 0), currency)}
+              </Text>
+              {trialOn ? (
+                <Text variant="caption" color="textMuted">
+                  nuit d’essai comprise
+                </Text>
+              ) : null}
               {extrasBySitter[s.id]?.length ? (
                 <Text variant="caption" color="textMuted">
                   extras compris
@@ -245,6 +265,10 @@ export default function NewRequest() {
           testID="request-proposal"
         />
       </Card>
+
+      {service === 'boarding' && trialChoices.length ? (
+        <TrialNightPicker draft={trialDraft} onChange={setTrialDraft} days={trialChoices} currency={currency} />
+      ) : null}
 
       {offered.length ? <ExtrasPicker offered={offered} draft={extrasDraft} onChange={setExtrasDraft} currency={currency} offeredBy={offeredBy} /> : null}
 

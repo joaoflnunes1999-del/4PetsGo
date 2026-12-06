@@ -36,6 +36,16 @@ export type FirstNightUpdate = {
   rewardPoints: number;
 };
 
+export type TrialReport = {
+  slept: 'well' | 'some' | 'badly';
+  ate: 'all' | 'some' | 'nothing';
+  mood: 'calm' | 'playful' | 'anxious' | 'adapting';
+  comment?: string;
+  sentAt: string;
+};
+
+export type TrialNight = { date: string; cents: number; status: 'pending' | 'continued'; report?: TrialReport };
+
 export type WalkMood = 'calm' | 'playful' | 'pulls' | 'tired';
 export type WalkDogs = 'fine' | 'avoided' | 'none';
 
@@ -90,6 +100,8 @@ export type MissionChat = {
   /** Dog walk: the Walk Updates sent so far, and how many walks the mission has. */
   walkUpdates?: WalkUpdate[];
   walksTotal?: number;
+  /** « Nuit d'essai » of a stay: the night, its price, the Owner's choice and the Pet Sitter's report. */
+  trial?: TrialNight;
   /** Mission on the server (phase 2, block 3): ids for the RPCs; absent for a demo chat on this device. */
   remote?: { missionId: string; ownerId: string; sitterId: string };
   /** When each party last read the chat (WhatsApp ticks: blue once the other party has read a message). */

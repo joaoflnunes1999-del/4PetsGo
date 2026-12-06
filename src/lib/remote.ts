@@ -8,7 +8,7 @@ import type { ChatFile, MissionChat } from '@/features/chat/types';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import { likeFromRow, type LikeActivity, type LikeRow } from '@/features/likes/likes';
 import { statsFromJson, type SitterStats, type StatsPeriod } from '@/features/stats/sitterStats';
-import { chatFromRows, type EventRow, type FirstNightRow, type MessageRow, type MissionRow, type ReadRow, type ReviewRow, type WalkUpdateRow } from '@/features/sync/missionRows';
+import { chatFromRows, type EventRow, type FirstNightRow, type MessageRow, type MissionRow, type ReadRow, type ReviewRow, type TrialReportRow, type WalkUpdateRow } from '@/features/sync/missionRows';
 import type { SyncOp } from '@/features/sync/plan';
 import {
   requestsFromRows,
@@ -403,6 +403,8 @@ export const createBookingRequest = (a: {
   note?: string;
   extras?: RequestExtra[];
   extraPrices?: ExtraPrices;
+  trialDate?: string;
+  trialCents?: number;
 }) =>
   rpc<string>('create_booking_request', {
     p_pet_ids: a.petIds,
@@ -414,9 +416,19 @@ export const createBookingRequest = (a: {
     p_note: a.note ?? null,
     // Sent only with extras, so that a server without them still answers the same request.
     ...(a.extras?.length ? { p_extras: a.extras, p_extra_prices: a.extraPrices ?? {} } : {}),
+    // Sent only with a trial night (« Nuit d'essai », boarding).
+    ...(a.trialDate && a.trialCents !== undefined ? { p_extras: a.extras ?? [], p_extra_prices: a.extraPrices ?? {}, p_trial_date: a.trialDate, p_trial_cents: a.trialCents } : {}),
   });
 
-export const respondToOfferRemote = (a: { requestId: string; sitterId: string; action: 'accept' | 'decline' | 'counter'; priceCents?: number; message?: string; extraPrices?: ExtraPrices }) =>
+export const respondToOfferRemote = (a: {
+  requestId: string;
+  sitterId: string;
+  action: 'accept' | 'decline' | 'counter' | 'accept_free_trial' | 'accept_without_trial';
+  priceCents?: number;
+  message?: string;
+  extraPrices?: ExtraPrices;
+  trialCents?: number;
+}) =>
   rpc<string>('respond_to_offer', {
     p_request_id: a.requestId,
     p_sitter_id: a.sitterId,
@@ -424,6 +436,7 @@ export const respondToOfferRemote = (a: { requestId: string; sitterId: string; a
     p_price_cents: a.priceCents ?? null,
     p_message: a.message ?? null,
     ...(a.extraPrices && Object.keys(a.extraPrices).length ? { p_extra_prices: a.extraPrices } : {}),
+    ...(a.trialCents !== undefined ? { p_extra_prices: a.extraPrices ?? null, p_trial_cents: a.trialCents } : {}),
   });
 
 export const cancelBookingRequestRemote = (requestId: string) => rpc<null>('cancel_booking_request', { p_request_id: requestId });
@@ -466,7 +479,7 @@ export async function fetchMissionChats(
   const db = supabase!;
   const { data, error } = await db
     .from('missions')
-    .select('id,request_id,owner_id,sitter_id,status,confirmed_at,started_at,ended_at,created_at,finish_requested_at,finish_reason')
+    .select('id,request_id,owner_id,sitter_id,status,confirmed_at,started_at,ended_at,created_at,finish_requested_at,finish_reason,trial_date,trial_cents,trial_status')
     .in('status', ['confirmed', 'in_progress', 'completed'])
     .order('created_at', { ascending: false })
     .limit(100);
@@ -475,7 +488,8 @@ export async function fetchMissionChats(
   if (!missions.length) return [];
   const ids = missions.map((m) => m.id);
   const walkIds = missions.filter((m) => walks.has(m.request_id)).map((m) => m.id);
-  const [messages, events, nights, reviews, reads, walkRes] = await Promise.all([
+  const trialIds = missions.filter((m) => m.trial_date).map((m) => m.id);
+  const [messages, events, nights, reviews, reads, walkRes, trialRes] = await Promise.all([
     db.from('messages').select('*').in('mission_id', ids).order('created_at').limit(5000),
     db.from('mission_events').select('id,mission_id,kind,payload,created_at').in('mission_id', ids).order('id').limit(2000),
     db.from('first_night_reports').select('mission_id,night,morning,comment,photo_path,created_at').in('mission_id', ids),
@@ -484,7 +498,11 @@ export async function fetchMissionChats(
     walkIds.length
       ? db.from('walk_updates').select('mission_id,walk_index,pee,poo,mood,dogs,comment,photo_path,duration_min,reward,created_at').in('mission_id', walkIds)
       : Promise.resolve({ data: [] as WalkUpdateRow[], error: null }),
+    trialIds.length
+      ? db.from('trial_night_reports').select('mission_id,slept,ate,mood,comment,created_at').in('mission_id', trialIds)
+      : Promise.resolve({ data: [] as TrialReportRow[], error: null }),
   ]);
+  const trialRows = (trialRes.error ? [] : (trialRes.data ?? [])) as TrialReportRow[];
   // An older server without Walk Updates answers an error: the chats still load.
   const walkRows = (walkRes.error ? [] : (walkRes.data ?? [])) as WalkUpdateRow[];
   fail(messages.error ?? events.error, 'chat');
@@ -524,6 +542,7 @@ export async function fetchMissionChats(
         petName: petNames[m.request_id] || 'L’animal',
         withoutCodes: withoutCodes.has(m.request_id),
         walk: walks.has(m.request_id) ? { total: walks.get(m.request_id) ?? 1, updates: walkRows.filter((w) => w.mission_id === m.id) } : undefined,
+        trialReport: trialRows.find((x) => x.mission_id === m.id),
         dropoffCode: codeCache.get(`${m.id}:drop`),
         pickupCode: codeCache.get(`${m.id}:pick`),
       }),
@@ -536,6 +555,10 @@ export async function missionIdOf(requestId: string): Promise<string | undefined
   const { data } = await supabase!.from('missions').select('id').eq('request_id', requestId).maybeSingle();
   return (data as { id?: string } | null)?.id;
 }
+
+export const submitTrialReportRemote = (missionId: string, r: { slept: string; ate: string; mood: string; comment?: string }) =>
+  rpc<null>('submit_trial_report', { p_mission_id: missionId, p_slept: r.slept, p_ate: r.ate, p_mood: r.mood, p_comment: r.comment ?? null });
+export const continueAfterTrialRemote = (missionId: string) => rpc<null>('continue_after_trial', { p_mission_id: missionId });
 
 export const cancelMissionRemote = (missionId: string, reason: string) =>
   rpc<null>('cancel_mission', { p_mission_id: missionId, p_reason: reason });
@@ -617,7 +640,7 @@ export async function uploadMissionFile(missionId: string, file: ChatFile): Prom
 export function watchMissions(uid: string, onChange: () => void): () => void {
   const db = supabase!;
   let channel = db.channel(`missions-${uid}`);
-  for (const table of ['missions', 'messages', 'mission_events', 'first_night_reports', 'reviews', 'mission_reads', 'walk_updates']) {
+  for (const table of ['missions', 'messages', 'mission_events', 'first_night_reports', 'reviews', 'mission_reads', 'walk_updates', 'trial_night_reports']) {
     channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, onChange);
   }
   channel.subscribe();

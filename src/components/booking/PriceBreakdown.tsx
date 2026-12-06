@@ -17,11 +17,20 @@ function Line({ label, value, strong }: { label: string; value: string; strong?:
 }
 
 /** Owner-side price summary. */
-export function PriceBreakdown({ q, club }: { q: Quote; club?: boolean }) {
+export function PriceBreakdown({ q, club, trialCents }: { q: Quote; club?: boolean; trialCents?: number }) {
   const m = (c: number) => formatMoney(c, q.currency);
   return (
     <View style={styles.wrap}>
-      <Line label="Prix du service" value={m(q.servicePriceCents)} />
+      {trialCents !== undefined ? (
+        <>
+          <Line label="Prix de la garde" value={m(q.servicePriceCents - trialCents)} />
+          <View testID="price-trial">
+            <Line label="Nuit d’essai" value={trialCents === 0 ? 'Gratuite' : m(trialCents)} />
+          </View>
+        </>
+      ) : (
+        <Line label="Prix du service" value={m(q.servicePriceCents)} />
+      )}
       {q.kmFeeCents > 0 ? <Line label="Frais de déplacement (aller-retour)" value={m(q.kmFeeCents)} /> : null}
       {/* Owner Club: 1 % instead of 5 % (founder's decision, 03/12/2026). */}
       <Line label={club ? 'Frais de service 4PetsGo · Owner Club (1 %)' : 'Frais de service 4PetsGo (5 %)'} value={m(q.ownerFeeCents)} />

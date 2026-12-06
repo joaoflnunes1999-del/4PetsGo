@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Icon, Tappable, Text } from '@/components/ui';
 import { cancellationBrackets, isStartSoon } from '@/features/booking/cancellation';
+import { formatDay } from '@/lib/dates';
 import { colors, radius, spacing } from '@/theme';
 
 /**
@@ -10,7 +11,7 @@ import { colors, radius, spacing } from '@/theme';
  * 06/12/2026), with « J'ai lu les conditions d'annulation » to tick before paying. Green as a rule, gold « Garde
  * proche » when the mission starts within 7 days.
  */
-export function CancellationTerms({ startDate, accepted, onToggle }: { startDate: string; accepted: boolean; onToggle: () => void }) {
+export function CancellationTerms({ startDate, accepted, onToggle, trialDate }: { startDate: string; accepted: boolean; onToggle: () => void; trialDate?: string }) {
   // The moment the box is shown (read once, outside render).
   const [now] = useState(() => Date.now());
   const days = Math.max(0, Math.ceil((new Date(`${startDate}T00:00:00`).getTime() - now) / 86_400_000));
@@ -23,6 +24,15 @@ export function CancellationTerms({ startDate, accepted, onToggle }: { startDate
           {soon ? 'Mission proche : lisez les conditions d’annulation' : 'Conditions d’annulation'}
         </Text>
       </View>
+      {/* Nuit d'essai: the conditions apply only once the Owner chooses « On continue » (founder's decision, 06/12/2026). */}
+      {trialDate ? (
+        <View style={styles.trial} testID="cancel-terms-trial">
+          <Icon name="mci:weather-night" size={16} color="primary" />
+          <Text variant="caption" style={styles.flex}>
+            {`Avec la nuit d’essai du ${formatDay(trialDate)} : tant que vous n’avez pas choisi « On continue », annuler la garde vous rembourse 100 % du prix de la garde. La nuit d’essai reste due au Pet Sitter. Les conditions ci-dessous s’appliquent ensuite.`}
+          </Text>
+        </View>
+      ) : null}
       <Text variant="caption" color="textMuted">
         {days <= 1 ? 'Votre mission commence demain. Si vous annulez :' : `Votre mission commence dans ${days} jours. Si vous annulez :`}
       </Text>
@@ -56,6 +66,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   line: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: 2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   flex: { flex: 1 },
+  trial: { flexDirection: 'row', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.brandSurface },
   bold: { fontWeight: '700' },
   check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.primary },

@@ -20,6 +20,7 @@ import type {
   SitterProfile,
 } from '@/domain/types';
 import {
+  agreedOffer,
   applyExpiry,
   cancelRequest,
   createRequest,
@@ -156,6 +157,8 @@ type Actions = {
     extras?: RequestExtra[];
     extraPrices?: ExtraPrices;
     extrasBySitter?: Record<string, RequestExtra[]>;
+    trialDate?: string;
+    trialCents?: number;
   }) => { ok: true; id: string } | { ok: false; error: string };
   respondToOffer: (args: {
     requestId: string;
@@ -223,7 +226,7 @@ export const takenHandles = (s: Pick<State, 'owner' | 'mySitter'>) =>
   [...DEMO_SITTERS.map((x) => x.handle), s.owner?.handle, s.mySitter?.handle].filter((h): h is string => !!h);
 
 /** Chat clock (real time, shifted by the dev-only demo offset). */
-const chatNow = (chat: MissionChat) => new Date(Date.now() + (chat.demoOffsetHours ?? 0) * 3600_000).toISOString();
+export const chatNow = (chat: MissionChat) => new Date(Date.now() + (chat.demoOffsetHours ?? 0) * 3600_000).toISOString();
 
 /** Key of the data saved on this device (localStorage on the web). */
 /** Length of a Pet Sitter's presentation (the server accepts up to 1500). */
@@ -459,6 +462,11 @@ export const useAppStore = create<State & Actions>()(
           firstNight: { status: 'pending', rewardPoints: firstNightReward({ answers: 2 }) },
           // A dog walk gets Walk Updates (one per walk) instead of the First Night Update.
           ...(req.service === 'dogWalking' ? { walkUpdates: [], walksTotal: Math.max(1, req.days) } : {}),
+          // « Nuit d'essai » of the agreed offer.
+          ...(() => {
+            const o = agreedOffer(req);
+            return req.trialDate && o?.trialCents !== undefined ? { trial: { date: req.trialDate, cents: o.trialCents, status: 'pending' as const } } : {};
+          })(),
         };
         set((s) => ({ chats: { ...s.chats, [requestId]: chat } }));
         return { ok: true };

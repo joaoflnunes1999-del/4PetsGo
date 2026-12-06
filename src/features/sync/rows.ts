@@ -36,6 +36,7 @@ export type SitterRow = {
   town?: string | null;
   pro_until?: string | null;
   extras?: string[];
+  free_trials?: number;
   max_visits_per_day?: number;
   max_walks_per_day?: number;
   weekly_off_days?: number[];
@@ -320,6 +321,7 @@ export function sitterFromRows(profile: ProfileRow, s: SitterRow, services: Serv
     unavailableDates: s.unavailable_dates ?? [],
     proUntil: und(s.pro_until),
     extras: (s.extras ?? []).filter(isExtraKey),
+    ...(s.free_trials ? { freeTrials: s.free_trials } : {}),
     agendaRules:
       s.max_visits_per_day === undefined
         ? undefined

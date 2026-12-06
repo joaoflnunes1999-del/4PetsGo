@@ -42,6 +42,9 @@ export async function sendRequestAny(input: {
   extras?: RequestExtra[];
   extraPrices?: ExtraPrices;
   extrasBySitter?: Record<string, RequestExtra[]>;
+  /** « Nuit d'essai » (boarding): the night and the Owner's price (0 = free). */
+  trialDate?: string;
+  trialCents?: number;
 }): Promise<{ ok: true; id: string } | { ok: false; error: string }> {
   if (!isSupabaseConfigured) return useAppStore.getState().sendRequest(input);
   if (!(await ensureLinked())) return { ok: false, error: NOT_LINKED };
@@ -68,6 +71,8 @@ export async function sendRequestAny(input: {
     note: input.note,
     extras: input.extras,
     extraPrices: input.extraPrices,
+    trialDate: input.trialDate,
+    trialCents: input.trialCents,
   });
   if (!res.ok) return res;
   await refreshRequests();
@@ -86,6 +91,7 @@ export async function respondAny(args: { requestId: string; sitterId: string; pa
     priceCents: a.type === 'counter' ? a.priceCents : undefined,
     message: a.type === 'counter' ? a.message : undefined,
     extraPrices: a.type === 'counter' ? a.extraPrices : undefined,
+    trialCents: a.type === 'counter' ? a.trialCents : undefined,
   });
   await refreshRequests();
   return res.ok ? { ok: true } : res;

@@ -18,17 +18,23 @@ import { ReviewCard, ReviewForm } from '@/components/chat/ReviewCard';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { FirstNightCard, FirstNightForm } from '@/components/chat/FirstNightCard';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, ElasticScrollView, EmptyState, Icon, Screen, Sheet, Text, Tappable } from '@/components/ui';
+import { Button, ConfirmSheet, ElasticScrollView, EmptyState, Icon, Screen, Sheet, Text, Tappable } from '@/components/ui';
+import { TrialNightCard, TrialReportForm } from '@/components/chat/TrialNightCard';
+import { commissionRateFor, sitterNetCents } from '@/features/pricing/sitterShare';
+import { useNow } from '@/lib/useNow';
 import { usesHandoverCodes } from '@/features/booking/missionFlow';
 import { dayLabel } from '@/features/chat/format';
 import { tickState, type ChatParty } from '@/features/chat/types';
-import { formatRange } from '@/lib/dates';
+import { formatRange, toIsoDay } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, layout, radius, spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
 import { dropDrafts } from '@/store/drafts';
 import {
   answerFirstNightAny,
+  cancelMissionAny,
+  continueAfterTrialAny,
+  sendTrialReportAny,
   sendWalkUpdateAny,
   confirmMissionEndAny,
   enterDropoffAny,
@@ -64,6 +70,9 @@ export default function MissionChatScreen() {
   const [fnuOpen, setFnuOpen] = useState(false);
   const [walkOpen, setWalkOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
+  const [trialReportOpen, setTrialReportOpen] = useState(false);
+  const [trialCancelOpen, setTrialCancelOpen] = useState(false);
+  const nowMs = useNow();
   // An action refused by the server (network, rate limit, wrong step): said in the chat, never silent.
   const [notice, setNotice] = useState<string>();
   /** Dev-only: look at the same chat as the owner or as the sitter. */
@@ -187,7 +196,7 @@ export default function MissionChatScreen() {
               </Text>
             </Tappable>
           ))}
-          {chat.status === 'in_progress' ? (
+          {chat.status === 'in_progress' || (chat.trial && chat.status === 'confirmed') ? (
             <Tappable onPress={() => useAppStore.getState().advanceDemoClock(id, 24)} style={styles.viewChip} testID="demo-advance" accessibilityRole="button">
               <Text variant="badge" color="info">
                 +24 h
@@ -203,6 +212,21 @@ export default function MissionChatScreen() {
         <SystemChip icon="lock" text="Messages et fichiers visibles uniquement par vous deux. Ils ne peuvent être ni modifiés ni supprimés." />
         {/* Contrat de garde for the Owner (04/12/2026): a PDF to print in two copies, until the mission ends. */}
         {me === 'owner' && chat.status !== 'completed' ? <ContractCard requestId={id} /> : null}
+        {/* Nuit d'essai (06/12/2026): before the stay, the night, its report and the Owner's choice. */}
+        {chat.trial && chat.status === 'confirmed' ? (
+          <TrialNightCard
+            trial={chat.trial}
+            me={me}
+            today={toIsoDay(new Date(nowMs + (chat.demoOffsetHours ?? 0) * 3_600_000))}
+            currency={request.currency}
+            sitterNetCents={mySitter ? sitterNetCents(chat.trial.cents, commissionRateFor(mySitter.pawPoints, mySitter.proUntil)) : undefined}
+            petName={petName}
+            sitterName={sitter.firstName}
+            onReport={() => setTrialReportOpen(true)}
+            onContinue={async () => report(await continueAfterTrialAny(id))}
+            onCancel={() => setTrialCancelOpen(true)}
+          />
+        ) : null}
         {chat.messages.map((m, i) => {
           const day = dayLabel(m.createdAt);
           const sep = i === 0 || dayLabel(chat.messages[i - 1].createdAt) !== day ? <SystemChip key={`d-${m.id}`} text={day} /> : null;
@@ -314,6 +338,28 @@ export default function MissionChatScreen() {
         />
       </Sheet>
 
+      <Sheet visible={trialReportOpen} onClose={() => setTrialReportOpen(false)} title="Bilan de la nuit d’essai">
+        <TrialReportForm
+          onSubmit={async (r) => {
+            const res = await sendTrialReportAny(id, r);
+            if (res.ok) setTrialReportOpen(false);
+            return res.ok ? undefined : res.error;
+          }}
+        />
+      </Sheet>
+      <ConfirmSheet
+        visible={trialCancelOpen}
+        onClose={() => setTrialCancelOpen(false)}
+        title="Annuler la garde ?"
+        message="Le prix de la garde vous est remboursé à 100 %. La nuit d’essai reste due au Pet Sitter."
+        confirmLabel="Annuler la garde"
+        destructive
+        onConfirm={async () => {
+          const r = await cancelMissionAny(id, 'trial');
+          report(r);
+          if (r.ok) router.replace({ pathname: '/request/[id]', params: { id } });
+        }}
+      />
       <Sheet visible={fnuOpen} onClose={() => setFnuOpen(false)} title="First Night Update">
         <FirstNightForm
           draftKey={`fnu:${id}`}

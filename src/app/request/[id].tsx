@@ -16,7 +16,7 @@ import { missionPawPoints } from '@/features/levels/levels';
 import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
 import { CITIES, getCity } from '@/features/sitters/cities';
-import { formatRange } from '@/lib/dates';
+import { formatDay, formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
 import { isClubActive } from '@/features/club/club';
@@ -25,6 +25,7 @@ import { DEMO_MODE } from '@/config/demo';
 import { paymentsEnabled } from '@/lib/payments';
 import { refreshRequests } from '@/store/accountSync';
 import { cancellationRefundRate } from '@/features/booking/cancellation';
+import { trialCancellation } from '@/features/booking/trialNight';
 import { cancelMissionAny, confirmMissionAny, payMissionAny } from '@/store/missions';
 import { CancellationTerms } from '@/components/booking/CancellationTerms';
 import { cancelAny, respondAny } from '@/store/requests';
@@ -45,6 +46,7 @@ export default function RequestDetail() {
   const [confirmError, setConfirmError] = useState<string>();
   const hasChat = useAppStore((s) => !!s.chats[id]);
   const chatStatus = useAppStore((s) => s.chats[id]?.status);
+  const chatTrial = useAppStore((s) => s.chats[id]?.trial);
   const [confirmMissionCancel, setConfirmMissionCancel] = useState(false);
   const isRemote = useAppStore((s) => !!s.requests.find((r) => r.id === id)?.remote);
   // Stripe switched on: the Owner confirms by paying (the paid webhook confirms the mission on the server).
@@ -133,6 +135,12 @@ export default function RequestDetail() {
             {request.service === 'dogWalking' ? ` · ${request.days} promenade${request.days > 1 ? 's' : ''}` : ` · ${request.days} jour${request.days > 1 ? 's' : ''}`}
           </Text>
         </View>
+        {request.trialDate ? (
+          <View style={styles.row} testID="request-trial">
+            <Icon name="mci:weather-night" size={16} color="primary" />
+            <Text variant="callout">{`Nuit d’essai · ${formatDay(request.trialDate)}`}</Text>
+          </View>
+        ) : null}
         <View style={styles.pets}>
           {pets.map((p) => (
             <View key={p.id} style={styles.row}>
@@ -184,7 +192,7 @@ export default function RequestDetail() {
                 : 'Mission confirmée : en attente du paiement du propriétaire.'}
           </Text>
           {viewer === 'owner' ? (
-            <PriceBreakdown q={q} club={member} />
+            <PriceBreakdown q={q} club={member} trialCents={request.trialDate ? agreed?.trialCents : undefined} />
           ) : (
             // The Pet Sitter sees only what they will receive (commission already taken off).
             <View style={styles.row} testID="sitter-payout">
@@ -223,7 +231,12 @@ export default function RequestDetail() {
                 </View>
               ) : (
                 <>
-                <CancellationTerms startDate={request.startDate} accepted={termsAccepted} onToggle={() => setTermsAccepted(!termsAccepted)} />
+                <CancellationTerms
+                  startDate={request.startDate}
+                  trialDate={request.trialDate && agreed?.trialCents !== undefined ? request.trialDate : undefined}
+                  accepted={termsAccepted}
+                  onToggle={() => setTermsAccepted(!termsAccepted)}
+                />
                 <Button
                   label={payments && q ? `Payer ${formatMoney(q.ownerTotalCents, q.currency)}` : 'Confirmer la mission'}
                   disabled={!termsAccepted}
@@ -337,7 +350,15 @@ export default function RequestDetail() {
         visible={confirmMissionCancel}
         onClose={() => setConfirmMissionCancel(false)}
         title="Annuler cette mission ?"
-        message={cancelMissionMessage({ viewer, paid: hasChat, startDate: request.startDate, priceCents: agreed?.priceCents, currency: q?.currency, club: member })}
+        message={cancelMissionMessage({
+          viewer,
+          paid: hasChat,
+          startDate: request.startDate,
+          priceCents: agreed?.priceCents,
+          currency: q?.currency,
+          club: member,
+          trial: chatTrial ? { date: chatTrial.date, cents: chatTrial.cents, continued: chatTrial.status === 'continued' } : undefined,
+        })}
         confirmLabel="Annuler la mission"
         destructive
         onConfirm={async () => {
@@ -350,9 +371,29 @@ export default function RequestDetail() {
 }
 
 /** What cancelling means for the viewer (mirrors the server's refund rules). */
-function cancelMissionMessage(a: { viewer: OfferParty; paid: boolean; startDate: string; priceCents?: number; currency?: Parameters<typeof formatMoney>[1]; club?: boolean }): string {
+function cancelMissionMessage(a: {
+  viewer: OfferParty;
+  paid: boolean;
+  startDate: string;
+  priceCents?: number;
+  currency?: Parameters<typeof formatMoney>[1];
+  club?: boolean;
+  trial?: { date: string; cents: number; continued: boolean };
+}): string {
   if (a.viewer === 'sitter') return 'Le propriétaire sera remboursé intégralement, frais de service compris.';
   if (!a.paid) return 'Aucun paiement n’a été effectué. Le Pet Sitter sera prévenu.';
+  if (a.trial && !a.trial.continued && a.priceCents !== undefined && a.currency) {
+    const r = trialCancellation({
+      priceCents: a.priceCents,
+      trialCents: a.trial.cents,
+      continued: false,
+      hoursBeforeStart: (new Date(`${a.startDate}T00:00:00`).getTime() - Date.now()) / 3_600_000,
+      hoursBeforeTrial: (new Date(`${a.trial.date}T00:00:00`).getTime() - Date.now()) / 3_600_000,
+    });
+    return r.retainedCents > 0
+      ? `Nuit d’essai : vous serez remboursé de ${formatMoney(r.refundCents, a.currency)} (100 % du prix de la garde). La nuit d’essai reste due au Pet Sitter.`
+      : `Nuit d’essai : vous serez remboursé de ${formatMoney(r.refundCents, a.currency)} (100 % du prix de la garde).`;
+  }
   const hours = (new Date(`${a.startDate}T00:00:00`).getTime() - Date.now()) / 3_600_000;
   const rate = cancellationRefundRate(hours);
   // Owner Club: the 1 % fee goes back too (founder's decision, 03/12/2026).

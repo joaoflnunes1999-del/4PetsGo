@@ -23,14 +23,19 @@ type Props = {
   currentExtraPrices?: ExtraPrices;
   /** Minimum price of an extra as typed (1 € for the Owner; what the Pet Sitter receives from 1 € for them). */
   extraFloorCents?: number;
-  onSubmit: (priceCents: number, extraPrices: ExtraPrices) => string | undefined | Promise<string | undefined>; // returns an error message, if any
+  /** « Nuit d'essai »: its current price (as typed); a second price to counter (0 = free). */
+  currentTrialCents?: number;
+  onSubmit: (priceCents: number, extraPrices: ExtraPrices, trialCents?: number) => string | undefined | Promise<string | undefined>; // returns an error message, if any
 };
 
 /**
  * A counter-offer: the price of the stay (≥ the minimum) and, with extras, a price for each (founder's decision of
  * 03/12/2026: e.g. 154 € for the stay and 3 € per bath). Empty fields keep the current prices.
  */
-export function CounterOfferSheet({ visible, onClose, currency, floorCents, currentCents, offersLeft, title, netAmounts, extras = [], currentExtraPrices, extraFloorCents = EXTRA_MIN_CENTS, onSubmit }: Props) {
+export function CounterOfferSheet({ visible, onClose, currency, floorCents, currentCents, offersLeft, title, netAmounts, extras = [], currentExtraPrices, extraFloorCents = EXTRA_MIN_CENTS, currentTrialCents, onSubmit }: Props) {
+  const [trialValue, setTrialValue] = useState('');
+  const trialCents = trialValue ? parseMoneyInput(trialValue) : currentTrialCents;
+  const trialError = trialValue && (trialCents === undefined || Number.isNaN(trialCents) || trialCents < 0) ? 'Montant invalide' : undefined;
   const [value, setValue] = useState('');
   const [extraValues, setExtraValues] = useState<Record<string, string>>({});
   const [serverError, setServerError] = useState<string>();
@@ -47,8 +52,8 @@ export function CounterOfferSheet({ visible, onClose, currency, floorCents, curr
     if (Number.isNaN(c)) return extraValues[e.key] ? 'Montant invalide' : 'Indiquez un prix';
     return c < extraFloorCents ? `Au moins ${formatMoney(extraFloorCents, currency)}` : undefined;
   };
-  const changed = !!value || Object.values(extraValues).some(Boolean);
-  const invalid = !!localError || extras.some((e) => extraError(e));
+  const changed = !!value || !!trialValue || Object.values(extraValues).some(Boolean);
+  const invalid = !!localError || !!trialError || extras.some((e) => extraError(e));
 
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
@@ -56,7 +61,7 @@ export function CounterOfferSheet({ visible, onClose, currency, floorCents, curr
         Offre actuelle : {formatMoney(currentCents, currency)} · Il vous reste {offersLeft} proposition{offersLeft > 1 ? 's' : ''}
       </Text>
       <Input
-        label={extras.length ? 'Garde' : undefined}
+        label={extras.length || currentTrialCents !== undefined ? 'Garde' : undefined}
         value={value}
         onChangeText={(t) => {
           setValue(t);
@@ -92,15 +97,32 @@ export function CounterOfferSheet({ visible, onClose, currency, floorCents, curr
           </View>
         );
       })}
+      {currentTrialCents !== undefined ? (
+        <Input
+          label="Nuit d’essai"
+          value={trialValue}
+          onChangeText={(t) => {
+            setTrialValue(t);
+            setServerError(undefined);
+          }}
+          keyboardType="decimal-pad"
+          placeholder={formatMoney(currentTrialCents, currency)}
+          suffix={currency === 'EUR' ? '€' : 'CHF'}
+          error={trialError}
+          helper="0 = nuit d’essai gratuite"
+          testID="counter-trial"
+        />
+      ) : null}
       <Button
         label="Envoyer la contre-proposition"
         disabled={!changed || invalid}
         onPress={async () => {
           const prices: ExtraPrices = Object.fromEntries(extras.map((e) => [e.key, extraCents(e)]));
-          const err = await onSubmit(cents, prices);
+          const err = await onSubmit(cents, prices, currentTrialCents !== undefined ? trialCents : undefined);
           if (err) setServerError(err);
           else {
             setValue('');
+            setTrialValue('');
             setExtraValues({});
             onClose();
           }
