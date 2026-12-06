@@ -18,3 +18,19 @@ export function crownPlacement(avatarSize: number, angleDeg = OWNER_CLUB_CROWN_A
     rotateDeg: angleDeg,
   };
 }
+
+/**
+ * Owner Club "skin", premium version (founder's choice C, 06/12/2026, like the Pro seal): a thin gold ring around
+ * the photo and a round gold medal with a white crown on its top-right rim. Sizes grow with the photo, with a floor
+ * so the crown stays readable on the small tab icon.
+ */
+export function clubBadgePlacement(avatarSize: number) {
+  const ring = Math.max(2, Math.round(avatarSize * 0.035));
+  const gap = Math.max(1, Math.round(avatarSize * 0.02));
+  const medal = Math.max(14, Math.round(avatarSize * 0.38));
+  // The medal's centre sits on the rim, 45° clockwise from the top.
+  const r = avatarSize / 2 + gap + ring / 2;
+  const c = avatarSize / 2 + r * Math.SQRT1_2;
+  const top = avatarSize / 2 - r * Math.SQRT1_2;
+  return { ring, gap, medal, medalLeft: c - medal / 2, medalTop: top - medal / 2, crownSize: Math.round(medal * 0.56), medalBorder: Math.max(1.5, Math.round(medal * 0.08)) };
+}
