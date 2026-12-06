@@ -39,8 +39,11 @@ type Tone = 'green' | 'gold' | 'forest';
  * pain, the three answers, the Club and Pro. Also opened from the « i » of the entry screen. The end of each title
  * gets a highlighter stroke, as on the site.
  */
+/** Pages whose scene starts right under the logo and takes more of the height (founder's request, 06/12/2026). */
+const TOP_SCENE: Record<string, number> = { hello: 0.58, pain: 0.7 };
+
 const PAGES = [
-  { key: 'hello', Scene: HelloScene, tone: 'green', title: 'Bienvenue sur', mark: '4PetsGo', body: 'Des Pet Sitters de confiance près de chez vous, pour la garde, les visites et les promenades.' },
+  { key: 'hello', Scene: HelloScene, tone: 'green', big: true, title: 'Bienvenue sur', mark: '4PetsGo', body: 'Des Pet Sitters de confiance près de chez vous, pour la garde, les visites et les promenades.' },
   // The pain first (founder's request, 01/12/2026): why people turn to pet sitting.
   { key: 'pain', Scene: PainScene, tone: 'green', title: 'Vous partez…', mark: 'et lui ?', body: 'Qui va s’occuper de lui, et comment savoir qu’il va bien ?' },
   {
@@ -55,7 +58,7 @@ const PAGES = [
   { key: 'news', Scene: NewsScene, tone: 'green', title: 'Des nouvelles', mark: 'à chaque étape', body: 'Le récit de sa première nuit, une photo toutes les 48 h et un chat rien que pour vous deux.' },
   { key: 'club', Scene: ClubScene, tone: 'gold', badge: 'Owner Club', title: 'Vos vacances,', mark: 'au bon moment', body: 'L’agenda de tous les Pet Sitters pour choisir vos dates.' },
   { key: 'pro', Scene: ProScene, tone: 'forest', badge: '4PetsGo Pro', title: 'Pet Sitter ?', mark: 'Gagnez plus', body: 'Inscription gratuite. Pro en option, quand vous voulez aller plus loin.' },
-] as const satisfies readonly { key: string; Scene: unknown; tone: Tone; title: string; mark: string; body: string; badge?: string }[];
+] as const satisfies readonly { key: string; Scene: unknown; tone: Tone; title: string; mark: string; body: string; badge?: string; big?: boolean }[];
 
 const GROUNDS = [colors.introHello, colors.introPain, colors.introTrust, colors.introPrice, colors.introNews, colors.introClub, colors.introPro];
 
@@ -71,6 +74,8 @@ function PageText({ x, index, width, page }: { x: SharedValue<number>; index: nu
   });
   const forest = page.tone === 'forest';
   const badge = 'badge' in page ? page.badge : undefined;
+  // The presentation page: bigger words, to use the room (founder's request, 06/12/2026).
+  const big = 'big' in page && page.big;
   return (
     <Animated.View style={[styles.text, style]}>
       {badge ? (
@@ -82,17 +87,17 @@ function PageText({ x, index, width, page }: { x: SharedValue<number>; index: nu
         </View>
       ) : null}
       {/* The highlighted end of the title: both halves are translated, then drawn as one sentence. */}
-      <Text variant="displayM" accessibilityRole="header" color={forest ? 'introProText' : 'text'} raw>
+      <Text variant={big ? 'displayL' : 'displayM'} accessibilityRole="header" color={forest ? 'introProText' : 'text'} raw>
         {tr(page.title, language)}{' '}
         <Text
-          variant="displayM"
+          variant={big ? 'displayL' : 'displayM'}
           raw
           color={forest ? 'accent' : 'text'}
           style={forest ? null : { backgroundColor: page.tone === 'gold' ? colors.introMarkGold : colors.introMark }}>
           {tr(page.mark, language)}
         </Text>
       </Text>
-      <Text variant="body" color={forest ? 'introProMuted' : 'text'}>
+      <Text variant={big ? 'displayS' : 'body'} color={forest ? 'introProMuted' : 'text'} style={big ? styles.bigBody : null}>
         {page.body}
       </Text>
     </Animated.View>
@@ -196,7 +201,7 @@ export default function IntroScreen() {
       });
   };
   // The pain page has a short text: its scene (big dog photo, plane, worries) gets more room.
-  const sceneHeight = (key: string) => Math.max(220, size.height * (key === 'pain' ? 0.6 : 0.52));
+  const sceneHeight = (key: string) => Math.max(220, size.height * (TOP_SCENE[key] ?? 0.52));
   const sceneWidth = Math.min(size.width, layout.maxContentWidth) - layout.screenPadding * 2;
 
   return (
@@ -238,7 +243,7 @@ export default function IntroScreen() {
               scrollEventThrottle={16}
               testID="intro-pager">
               {PAGES.map((p, i) => (
-                <View key={p.key} style={[styles.page, { width: size.width, height: size.height }]} testID={`intro-page-${p.key}`}>
+                <View key={p.key} style={[styles.page, TOP_SCENE[p.key] ? styles.pageTop : null, { width: size.width, height: size.height }]} testID={`intro-page-${p.key}`}>
                   <View
                     style={[styles.scene, { width: sceneWidth, height: sceneHeight(p.key) }]}
                     accessibilityElementsHidden
@@ -292,6 +297,8 @@ const styles = StyleSheet.create({
     gap: spacing.xl,
     paddingBottom: spacing.xl,
   },
+  pageTop: { justifyContent: 'flex-start', gap: spacing.lg },
+  bigBody: { fontWeight: '400', lineHeight: 27 },
   scene: { alignItems: 'center', justifyContent: 'center' },
   text: {
     gap: spacing.sm,

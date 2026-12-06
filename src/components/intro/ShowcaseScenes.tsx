@@ -127,7 +127,7 @@ function Chip({ t, from, icon, label }: { t: SharedValue<number>; from: number; 
 
 export function HelloScene({ active, width, height }: SceneProps) {
   const t = useOnce(active, 2600);
-  const big = Math.min(124, width * 0.36, height * 0.42);
+  const big = Math.min(190, width * 0.46, height * 0.62);
   const small = big * 0.8;
   const row = Math.min(width, big + small * 1.7);
   const left0 = (width - row) / 2;
@@ -163,14 +163,14 @@ export function PainScene({ active, width, height }: SceneProps) {
   // The cards keep only their title below 440 pt, so the photo takes what is left (bubble ≈ 60 pt, 3 cards).
   const compact = height < 440;
   // Very short screens (iPhone SE): two worries only, so nothing ever covers the title.
-  const worries = height < 300 ? WORRIES.slice(0, 2) : WORRIES;
-  const photo = Math.max(72, Math.min(170, height - 60 - worries.length * (compact ? 50 : 66) - spacing.lg));
+  const worries = height < 330 ? WORRIES.slice(0, 2) : WORRIES;
+  const photo = Math.max(72, Math.min(230, width * 0.62, height - 76 - worries.length * (compact ? 50 : 66) - spacing.lg));
   const planeW = Math.min(300, width * 0.72);
   const planeH = planeW * PLANE_RATIO;
   // One pass, same speed from start to finish: in from the left, a little under the first card, out on the right
   // level with the top of the dog's photo; a 13° climb, big entering, smaller leaving.
   const climb = (13 * Math.PI) / 180;
-  const exitY = 60;
+  const exitY = 72;
   const plane = useAnimatedStyle(() => {
     const p = step(t.value, 0, 1);
     const startX = -planeW * 0.6;
@@ -307,7 +307,7 @@ const styles = StyleSheet.create({
   },
   plane: { position: 'absolute', top: 0, left: 0, zIndex: 0 },
   planeBlur: { filter: 'blur(2px)' } as object,
-  dogRow: { alignItems: 'center', gap: spacing.sm + 2, zIndex: 1 },
+  dogRow: { alignItems: 'center', gap: spacing.sm + 2, marginTop: spacing.md, zIndex: 1 },
   dog: { overflow: 'hidden', borderWidth: 4, borderColor: colors.surface, ...shadow.floating },
   say: {
     maxWidth: 280,
