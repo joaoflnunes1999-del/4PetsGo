@@ -1026,8 +1026,8 @@ try {
     await shot('sitter-banner-pro');
     // The state of this free Pet Sitter, for the phones of 4petsgo.com (scripts/site-app-shots.cjs).
     fs.writeFileSync(path.join(shots, 'sitter-state.json'), JSON.stringify({ state: await page.evaluate(() => localStorage.getItem('4petsgo-local-v1')) }));
-    // Phone: the Pro tools are folded under « Pro » in the Profile, not in Statistiques (founder's request, 06/12/2026).
-    await id('profile-pro-group').waitFor();
+    // Phone: « Ma vitrine » at the top of the Profile; the other Pro tools in their tabs (founder's request, 06/12/2026).
+    await id('pro-tool-showcase').waitFor();
     await page.getByRole('tab', { name: /Statistiques/ }).click();
     await id('stats-impressions').waitFor();
     await id('stats-impressions').getByText('50').waitFor(); // demo numbers without a Supabase project, 7 days
@@ -1238,14 +1238,16 @@ try {
     await id('wallet-held-ok').click();
   });
   await step('« Mes clients » and « Mes revenus » (4PetsGo Pro): locked when free, notes, invitation, CSV, Pro seal in the menu', async () => {
-    await page.getByRole('tab', { name: /Profil/ }).click();
-    // Phone: the Pro tools open from « Pro » (seal and chevron) in the Profile; a free Pet Sitter sees what Pro gives.
-    if (await id('profile-pro-clients').count()) throw new Error('Pro tools should be folded');
-    await id('profile-pro-group').click();
-    for (const t of ['clients', 'revenues', 'showcase']) await id(`profile-pro-${t}`).waitFor();
+    // Phone: each Pro tool at the top of its tab: « Mes revenus » in Portefeuille, « Ma vitrine » in Profil,
+    // « Mes clients » in Demandes (founder's request, 06/12/2026); a free Pet Sitter sees what Pro gives.
     await page.waitForTimeout(800); // the wallet sheet finishes fading out
-    await shot('phone-profile-pro-group');
-    await id('profile-pro-clients').click();
+    await id('pro-tool-revenues').waitFor();
+    await shot('phone-wallet-pro-tool');
+    await page.getByRole('tab', { name: /Profil/ }).click();
+    await id('pro-tool-showcase').waitFor();
+    await page.getByRole('tab', { name: /Demandes/ }).click();
+    await shot('phone-requests-pro-tool');
+    await id('pro-tool-clients').click();
     await id('clients-locked').getByText('Vos notes privées sur chaque client').waitFor();
     await shot('clients-locked');
     await page.goBack();
@@ -1264,7 +1266,7 @@ try {
       await shot('desktop-pro-tabs-free');
       await page.setViewportSize(phoneSize);
       await page.goto(`${BASE}/profile`);
-      await id('profile-pro-group').waitFor();
+      await id('pro-tool-showcase').waitFor();
     }
     // Pro (demo) and a finished mission with the same Owner (server wallet entry: CHF 95 available).
     await page.evaluate(({ start }) => {

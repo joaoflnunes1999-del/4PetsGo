@@ -10,6 +10,7 @@ import { commissionRateFor } from '@/features/pricing/sitterShare';
 import { walletLines, walletTotals, type WalletState } from '@/features/wallet/wallet';
 import { formatRange } from '@/lib/dates';
 import { useBreakpoint } from '@/lib/useBreakpoint';
+import { ProToolLink } from '@/components/pro/ProToolLink';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
@@ -57,6 +58,8 @@ export default function WalletScreen() {
         title: 'Portefeuille',
         right: <IconButton icon="bar-chart-2" accessibilityLabel="Mes statistiques" onPress={() => router.push(bp === 'phone' ? '/stats' : '/statistics')} testID="wallet-stats" />,
       }}>
+      {/* Phone: « Mes revenus » (Pro) at the top of Portefeuille (founder's request, 06/12/2026). */}
+      {bp === 'phone' ? <ProToolLink tool="revenues" /> : null}
       {shown.map((t) => (
         <Card key={t.currency} style={styles.balance} testID={`wallet-balance-${t.currency}`}>
           <Text variant="label" color="textMuted">
