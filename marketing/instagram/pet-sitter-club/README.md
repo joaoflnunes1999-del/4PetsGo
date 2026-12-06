@@ -9,7 +9,7 @@ avec des photos qui font rire. Version du 05/12/2026 demandée par le fondateur.
 4. Vraie télévision cathodique détourée (photo) avec le bouledogue fourni par le fondateur dans l'écran, « ET SI C'ÉTAIT TOI ? », « Fais-toi payer pour garder nos meilleurs amis. »,
    « Inscription gratuite · 4petsgo.app ».
 
-Petit logo blanc en bas de chaque photo, logo vert forêt (`src/logo-forest.png`) en bas de la slide 4 (`src/logo-white.png`, tiré de `assets/brand/logo-4k.png`).
+Petit logo blanc en bas de chaque slide (ombré sur la slide 4) (`src/logo-white.png`, tiré de `assets/brand/logo-4k.png`).
 
 Photos (licence Unsplash, usage commercial permis) : Tamas Pap (unsplash.com/photos/Qdt8f7Tcle0),
 Sameeksha Rai (unsplash.com/photos/3Sqz9kvFhHM), Jordan Heinz (unsplash.com/photos/5H_OvTW8Hio) ; télévision : Diego González
