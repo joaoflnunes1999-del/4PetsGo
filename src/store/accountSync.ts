@@ -10,6 +10,7 @@
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
 import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity, tabAction } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
+import { currentLanguage } from '@/i18n';
 import { loadedDays } from '@/features/sitters/capacity';
 import { usesHandoverCodes } from '@/features/booking/missionFlow';
 import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchClubUntil, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
@@ -55,6 +56,7 @@ function syncInput(uid: string) {
     photos: s.photos,
     hashes: s.sync?.uid === uid ? s.sync.hashes : {},
     remoteIds: s.sync?.remoteIds ?? {},
+    language: currentLanguage(),
   };
 }
 
@@ -464,7 +466,7 @@ export function startAccountSync(): void {
   });
   useAppStore.subscribe((s, prev) => {
     if (!s.sync?.uid) return;
-    if (s.pets === prev.pets && s.photos === prev.photos && s.owner === prev.owner && s.mySitter === prev.mySitter && s.personal === prev.personal && s.role === prev.role) return;
+    if (s.pets === prev.pets && s.photos === prev.photos && s.owner === prev.owner && s.mySitter === prev.mySitter && s.personal === prev.personal && s.role === prev.role && s.language === prev.language) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       const uid = useAppStore.getState().sync?.uid;

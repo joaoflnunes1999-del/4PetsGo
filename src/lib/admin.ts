@@ -79,3 +79,47 @@ export async function touchActivity(): Promise<void> {
     // Never blocks anything.
   }
 }
+
+// ---- Memberships given by the admin (founder's request, 06/12/2026) -----------------------------------------
+export type GiftKind = 'club' | 'pro';
+export type AdminMember = {
+  id?: string;
+  email: string;
+  profile: boolean;
+  role?: 'owner' | 'sitter';
+  handle?: string;
+  first_name?: string;
+  country?: string;
+  language?: string | null;
+  kind?: GiftKind;
+  until?: string | null;
+};
+export type AdminGift = { id: string; kind: GiftKind; months: number; starts_at: string; ends_at: string; created_at: string; revoked_at: string | null; handle: string; email: string | null };
+export const GIFT_DURATIONS = [1, 3, 6, 9, 12] as const;
+
+export const adminFindMember = (email: string) => adminRpc<AdminMember | null>('admin_find_member', { p_email: email });
+export const adminListGifts = () => adminRpc<AdminGift[]>('admin_list_gifts', { p_limit: 30 });
+export const adminRevokeGift = (id: string) => adminRpc<null>('admin_revoke_gift', { p_gift: id });
+
+async function giftFunction<T>(body: Record<string, unknown>): Promise<{ ok: true; value: T } | { ok: false; error: string }> {
+  if (!supabase) return { ok: false, error: 'Service indisponible.' };
+  const { data, error } = await supabase.functions.invoke('admin-gift', { body });
+  if (error) {
+    let code = '';
+    try {
+      code = ((await (error as { context?: Response }).context?.json()) as { code?: string })?.code ?? '';
+    } catch {
+      code = '';
+    }
+    return { ok: false, error: serverErrorMessage({ message: code || error.message }) };
+  }
+  return { ok: true, value: data as T };
+}
+
+/** Gives the membership (Club for an Owner, Pro for a Pet Sitter) and sends the congratulations e-mail. */
+export const adminGiveMembership = (email: string, months: number) =>
+  giftFunction<{ gift: AdminMember & { months: number }; emailed: boolean; lang: string; error?: string }>({ action: 'grant', email, months });
+
+/** Sends a sample of the e-mail to the admin's own address (gives nothing). */
+export const adminTestGiftEmail = (kind: GiftKind, months: number, lang: string) =>
+  giftFunction<{ sent: boolean; to: string }>({ action: 'test', kind, months, lang });

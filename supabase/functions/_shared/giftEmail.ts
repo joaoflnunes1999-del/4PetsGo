@@ -142,8 +142,12 @@ const COPY: Record<GiftLang, Copy> = {
   },
 };
 
-/** The member's language if we have it, else French. */
-export const giftLang = (lang: string | null | undefined): GiftLang => (GIFT_LANGS.includes(lang as GiftLang) ? (lang as GiftLang) : 'fr');
+/** The language of a country, for a member who never sent theirs (older app versions). */
+const COUNTRY_LANG: Record<string, GiftLang> = { PT: 'pt', ES: 'es', DE: 'de', AT: 'de', IT: 'it', NL: 'nl', GB: 'en', IE: 'en', MT: 'en' };
+
+/** The member's app language if we have it, else their country's, else French. */
+export const giftLang = (lang: string | null | undefined, country?: string | null): GiftLang =>
+  GIFT_LANGS.includes(lang as GiftLang) ? (lang as GiftLang) : (COUNTRY_LANG[country ?? ''] ?? 'fr');
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 

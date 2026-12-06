@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { GiftsSection } from '@/components/admin/GiftsSection';
 import { Button, Card, Chip, EmptyState, Input, Screen, SkeletonLines, Text } from '@/components/ui';
 import {
   accountingSheets,
@@ -324,6 +325,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
               </Text>
             ) : null}
           </Section>
+          <GiftsSection />
           <Button label="Actualiser" variant="ghost" icon="refresh-cw" onPress={load} testID="admin-refresh" />
         </View>
       )}
