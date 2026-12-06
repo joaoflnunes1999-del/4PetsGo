@@ -43,7 +43,7 @@ export function ClubLocked({ title, perks, note, preview, testID }: { title: str
     <View style={[styles.wrap, { minHeight: cardHeight + spacing.xl }]}>
       <View style={styles.preview} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" testID={testID ? `${testID}-preview` : undefined}>
         <View style={styles.previewInner}>{preview}</View>
-        <BlurView intensity={60} tint="light" style={StyleSheet.absoluteFill} />
+        <BlurView intensity={30} tint="light" style={StyleSheet.absoluteFill} />
       </View>
       {card}
     </View>
@@ -57,5 +57,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
   preview: { overflow: 'hidden' },
-  previewInner: { opacity: 0.35, gap: spacing.md },
+  previewInner: { opacity: 0.45, gap: spacing.md },
 });
