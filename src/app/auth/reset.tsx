@@ -7,8 +7,14 @@ import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
 import { exchangeAuthCode, updatePassword, verifyEmailLink } from '@/lib/supabase';
 import { isAdminSession } from '@/store/accountSync';
 import { ADMIN_ROUTE } from '@/lib/admin';
+import { currentUser } from '@/lib/remote';
 
-/** "Mot de passe oublié" link (fourpetsgo://auth/reset): choose a new password. */
+/**
+ * "Mot de passe oublié" link (fourpetsgo://auth/reset): choose a new password. Only for the account of the link
+ * (founder's report, 06/12/2026): a link that fails (expired, already used) never shows the form, so a session of
+ * another account open in this browser can never get its password changed; the account's address is shown above
+ * the form.
+ */
 export default function ResetPassword() {
   // `code` (older e-mails, PKCE) or `token_hash` (our own e-mails, which link to 4petsgo.com: works in any browser).
   const { code, token_hash: tokenHash } = useLocalSearchParams<{ code?: string; token_hash?: string }>();
@@ -19,15 +25,28 @@ export default function ResetPassword() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [done, setDone] = useState(false);
+  const [linkFailed, setLinkFailed] = useState(false);
+  const [account, setAccount] = useState<string>();
   const errors = passwordFieldsError(password, confirm);
   const valid = password.length > 0 && password === confirm && !errors.password;
 
   useEffect(() => {
     if (!code && !tokenHash) return;
-    (tokenHash ? verifyEmailLink(tokenHash, 'recovery') : exchangeAuthCode(code!)).then((e) => {
-      if (e) setError('Le lien a expiré. Demandez un nouvel e-mail depuis « Mot de passe oublié ? ».');
+    let alive = true;
+    (tokenHash ? verifyEmailLink(tokenHash, 'recovery') : exchangeAuthCode(code!)).then(async (e) => {
+      if (!alive) return;
+      if (e) {
+        setLinkFailed(true);
+        return;
+      }
+      const user = await currentUser().catch(() => undefined);
+      if (!alive) return;
+      setAccount(user?.email);
       setReady(true);
     });
+    return () => {
+      alive = false;
+    };
   }, [code, tokenHash]);
 
   const save = async () => {
@@ -49,8 +68,28 @@ export default function ResetPassword() {
       </AuthFrame>
     );
   }
+  if (linkFailed) {
+    return (
+      <AuthFrame icon="alert-circle" title="Ce lien a expiré" testID="reset-link-failed">
+        <Text variant="body" align="center">
+          Ce lien n’est plus valable ou a déjà été utilisé. Demandez un nouvel e-mail depuis « Mot de passe oublié ? ».
+        </Text>
+        <Button label="Recevoir un nouveau lien" onPress={() => router.replace('/welcome?signin=1' as Href)} testID="reset-new-link" />
+      </AuthFrame>
+    );
+  }
   return (
     <AuthFrame icon="lock" title="Nouveau mot de passe" testID="reset-password">
+      {account ? (
+        <Text variant="callout" color="textMuted" align="center" testID="reset-account">
+          Pour le compte
+        </Text>
+      ) : null}
+      {account ? (
+        <Text variant="title" align="center" raw>
+          {account}
+        </Text>
+      ) : null}
       <Input
         label="Nouveau mot de passe"
         value={password}

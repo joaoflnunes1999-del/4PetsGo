@@ -1791,4 +1791,6 @@ export const DE: Dictionary = {
   "Offrir un abonnement": "Ein Abo schenken",
   "Owner Club pour un propriétaire, 4PetsGo Pro pour un Pet Sitter. La durée s’ajoute à la fin de l’abonnement actuel, et le membre reçoit un e-mail de félicitations dans sa langue.": "Owner Club für Halter, 4PetsGo Pro für Pet Sitter. Die Dauer wird an das Ende des aktuellen Abos angehängt, und das Mitglied erhält eine Glückwunsch-E-Mail in seiner Sprache.",
   "pas d’abonnement": "kein Abo",
+  "Pour le compte": "Für das Konto",
+  "Ce lien n’est plus valable ou a déjà été utilisé. Demandez un nouvel e-mail depuis « Mot de passe oublié ? ».": "Dieser Link ist nicht mehr gültig oder wurde bereits verwendet. Fordern Sie über „Passwort vergessen?“ eine neue E-Mail an.",
 };

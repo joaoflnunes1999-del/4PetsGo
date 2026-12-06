@@ -1791,4 +1791,6 @@ export const NL: Dictionary = {
   "Offrir un abonnement": "Een abonnement geven",
   "Owner Club pour un propriétaire, 4PetsGo Pro pour un Pet Sitter. La durée s’ajoute à la fin de l’abonnement actuel, et le membre reçoit un e-mail de félicitations dans sa langue.": "Owner Club voor een eigenaar, 4PetsGo Pro voor een oppas. De duur komt bij het einde van het huidige abonnement, en het lid krijgt een felicitatie-e-mail in zijn taal.",
   "pas d’abonnement": "geen abonnement",
+  "Pour le compte": "Voor het account",
+  "Ce lien n’est plus valable ou a déjà été utilisé. Demandez un nouvel e-mail depuis « Mot de passe oublié ? ».": "Deze link is niet meer geldig of is al gebruikt. Vraag een nieuwe e-mail aan via ‘Wachtwoord vergeten?’.",
 };
