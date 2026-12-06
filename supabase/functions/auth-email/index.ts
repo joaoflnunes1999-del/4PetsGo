@@ -5,7 +5,7 @@
 // Switched on in Supabase › Authentication › Hooks › Send Email (HTTPS, this function's URL).
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 
-import { authEmail, authLang, authLink, verifyHook, type AuthAction } from '../_shared/authEmail.ts';
+import { authEmail, authLang, authLink, checkHook, hookKeys, type AuthAction } from '../_shared/authEmail.ts';
 import { secret } from '../_shared/guard.ts';
 
 type Payload = {
@@ -30,7 +30,14 @@ async function send(to: string, mail: { subject: string; html: string; text: str
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return fail(405, 'Method not allowed');
   const body = await req.text();
-  if (!(await verifyHook(secret('SEND_EMAIL_HOOK_SECRET'), req.headers, body))) return fail(401, 'Invalid signature');
+  const hookSecret = secret('SEND_EMAIL_HOOK_SECRET');
+  const check = await checkHook(hookSecret, req.headers, body);
+  if (check !== 'ok') {
+    // The reason and the shape of the saved secret, never its value.
+    const shape = hookSecret.trim().startsWith('v1,whsec_') ? 'v1,whsec_' : hookSecret.trim().startsWith('whsec_') ? 'whsec_' : 'other';
+    console.error('auth-email signature refused', JSON.stringify({ check, shape, keys: hookKeys(hookSecret).length, length: hookSecret.length }));
+    return fail(401, `Invalid signature (${check})`);
+  }
   let p: Payload;
   try {
     p = JSON.parse(body);
@@ -67,6 +74,7 @@ Deno.serve(async (req) => {
       await send(to, authEmail({ action, lang, firstName, link: authLink(action, d.token_hash, d.redirect_to) }));
     }
   } catch (e) {
+    console.error('auth-email send failed', String(e));
     return fail(500, String(e));
   }
   return new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } });

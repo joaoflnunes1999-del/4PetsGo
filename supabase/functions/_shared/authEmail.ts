@@ -200,23 +200,51 @@ export function authEmail({ action, lang, firstName, link, code }: AuthEmailInpu
 const b64 = (bytes: ArrayBuffer) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
 const unb64 = (s: string) => Uint8Array.from(atob(s), (ch) => ch.charCodeAt(0));
 
+/** The keys of the hook's secret, however it was pasted: « v1,whsec_… », « whsec_… » or the bare key, in quotes or
+ * with spaces, several separated by « | » or spaces (rotation). */
+export function hookKeys(secretValue: string): string[] {
+  return secretValue
+    .replace(/["'\s]+/g, ' ')
+    .split(/[ |]+/)
+    .map((k) => k.replace(/^v1,/, '').replace(/^whsec_/, ''))
+    .filter((k) => k.length >= 16);
+}
+
+/** Why a signature was refused, for the logs (never the secret). */
+export type HookCheck = 'ok' | 'missing_headers' | 'too_old' | 'no_key' | 'mismatch';
+
 /**
- * True when the request was signed with the hook's secret ("v1,whsec_…" from Supabase › Authentication › Hooks)
- * less than 5 minutes ago. Anyone else calling the function is refused.
+ * 'ok' when the request was signed with one of the hook's secrets ("v1,whsec_…" from Supabase › Authentication ›
+ * Hooks) less than 5 minutes ago. Anyone else calling the function is refused.
  */
-export async function verifyHook(secretValue: string, headers: Headers, body: string, now = Date.now()): Promise<boolean> {
+export async function checkHook(secretValue: string, headers: Headers, body: string, now = Date.now()): Promise<HookCheck> {
   const id = headers.get('webhook-id');
   const ts = headers.get('webhook-timestamp');
   const sigs = headers.get('webhook-signature');
-  if (!id || !ts || !sigs) return false;
-  if (Math.abs(now / 1000 - Number(ts)) > 300) return false;
-  const key = await crypto.subtle.importKey('raw', unb64(secretValue.replace(/^v1,/, '').replace(/^whsec_/, '')), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const expected = b64(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${id}.${ts}.${body}`)));
-  return sigs.split(' ').some((s) => {
-    const v = s.split(',')[1] ?? '';
-    if (v.length !== expected.length) return false;
-    let diff = 0;
-    for (let i = 0; i < v.length; i++) diff |= v.charCodeAt(i) ^ expected.charCodeAt(i);
-    return diff === 0;
-  });
+  if (!id || !ts || !sigs) return 'missing_headers';
+  if (Math.abs(now / 1000 - Number(ts)) > 300) return 'too_old';
+  const keys = hookKeys(secretValue);
+  if (!keys.length) return 'no_key';
+  const given = sigs.split(' ').map((s) => s.split(',')[1] ?? '');
+  for (const k of keys) {
+    let raw: Uint8Array;
+    try {
+      raw = unb64(k);
+    } catch {
+      continue;
+    }
+    const key = await crypto.subtle.importKey('raw', raw, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+    const expected = b64(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(`${id}.${ts}.${body}`)));
+    const same = given.some((v) => {
+      if (v.length !== expected.length) return false;
+      let diff = 0;
+      for (let i = 0; i < v.length; i++) diff |= v.charCodeAt(i) ^ expected.charCodeAt(i);
+      return diff === 0;
+    });
+    if (same) return 'ok';
+  }
+  return 'mismatch';
 }
+
+export const verifyHook = async (secretValue: string, headers: Headers, body: string, now = Date.now()) =>
+  (await checkHook(secretValue, headers, body, now)) === 'ok';

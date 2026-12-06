@@ -1,6 +1,6 @@
 import { assert, assertEquals, assertStringIncludes } from 'jsr:@std/assert@1';
 
-import { authEmail, authLang, authLink, linkOrigin, verifyHook, AUTH_LANGS } from './authEmail.ts';
+import { authEmail, authLang, authLink, checkHook, linkOrigin, verifyHook, AUTH_LANGS } from './authEmail.ts';
 
 Deno.test('links stay on our domains and carry the token hash', () => {
   assertEquals(authLink('signup', 'abc', 'https://4petsgo.com/auth/callback'), 'https://4petsgo.com/auth/callback?token_hash=abc&type=signup');
@@ -47,4 +47,11 @@ Deno.test('hook signature: valid, wrong secret, too old', async () => {
   assert(!(await verifyHook(secretValue, h, '{"a":2}')));
   assert(!(await verifyHook(`v1,whsec_${btoa('other-secret-other-secret')}`, h, body)));
   assert(!(await verifyHook(secretValue, h, body, Date.now() + 10 * 60_000)));
+  // However the secret was pasted: quotes, spaces, without « v1, », bare, with an older one (rotation).
+  const bare = secretValue.replace('v1,whsec_', '');
+  for (const v of [` "${secretValue}" \n`, `whsec_${bare}`, bare, `v1,whsec_${btoa('old-secret-old-secret-x')} | ${secretValue}`]) {
+    assertEquals(await checkHook(v, h, body), 'ok', v.slice(0, 12));
+  }
+  assertEquals(await checkHook('', h, body), 'no_key');
+  assertEquals(await checkHook(secretValue, new Headers(), body), 'missing_headers');
 });
