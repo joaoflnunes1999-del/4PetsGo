@@ -7,7 +7,7 @@ avec des photos qui font rire. Version du 05/12/2026 demandée par le fondateur.
 2. Jeune femme en pull bordeaux qui serre un chaton gris : « Tu choisis… » + étiquettes « tes dates » et « et tes prix… »
 3. Homme souriant allongé dans l'herbe, joue contre joue avec un petit terrier : « …eux s'occupent de te faire sourire. »
 4. Vraie télévision cathodique détourée (photo) avec le bouledogue fourni par le fondateur dans l'écran, « ET SI C'ÉTAIT TOI ? », « Fais-toi payer pour garder les loulous. »,
-   « Inscription gratuite · 4petsgo.app ».
+   « Inscription gratuite · 4petsgo.com ».
 
 Petit logo blanc en bas de chaque slide (ombré sur la slide 4) (`src/logo-white.png`, tiré de `assets/brand/logo-4k.png`).
 
