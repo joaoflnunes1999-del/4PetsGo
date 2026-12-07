@@ -1326,9 +1326,8 @@ try {
     await id('mission-id').getByText('4PG-AGENDA').waitFor();
   });
   await step('wallet: an accepted mission is held (greyed, with why), commission already taken off', async () => {
-    await page.goto(`${BASE}/agenda`);
     // Phone: the wallet opens from the Profile (founder's request, 07/12/2026: the Accueil feed took its tab).
-    await page.getByRole('tab', { name: /Profil/ }).click();
+    await page.goto(`${BASE}/profile`);
     await id('profile-wallet').click();
     await id('wallet-held-CHF').getByText('CHF 114.00').waitFor(); // 4PG-AGENDA: CHF 120 agreed, 5 % commission
     await id('wallet-available-CHF').getByText('CHF 0.00').waitFor();
