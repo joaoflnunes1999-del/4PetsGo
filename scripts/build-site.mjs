@@ -152,7 +152,7 @@ const today = new Date().toISOString().slice(0, 10);
 const alternates = LANGS.map((o) => `    <xhtml:link rel="alternate" hreflang="${o.id}" href="https://4petsgo.com${o.path}"/>`)
   .concat('    <xhtml:link rel="alternate" hreflang="x-default" href="https://4petsgo.com/"/>')
   .join('\n');
-const LEGAL = ['/conditions.html', '/confidentialite.html', '/pt/termos.html', '/pt/privacidade.html'];
+const LEGAL = ['/conditions.html', '/confidentialite.html', '/cookies.html', '/pt/termos.html', '/pt/privacidade.html', '/pt/cookies.html'];
 const urls = [
   ...LANGS.map((l) => `  <url>\n    <loc>https://4petsgo.com${l.path}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${l.id === 'fr' ? '1.0' : '0.9'}</priority>\n${alternates}\n  </url>`),
   ...CITIES.map((c) => `  <url>\n    <loc>https://4petsgo.com/pet-sitter/${c.slug}/</loc>\n    <lastmod>${today}</lastmod>\n    <priority>0.8</priority>\n  </url>`),

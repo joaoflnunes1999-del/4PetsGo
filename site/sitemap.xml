@@ -182,12 +182,22 @@
     <priority>0.3</priority>
   </url>
   <url>
+    <loc>https://4petsgo.com/cookies.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://4petsgo.com/pt/termos.html</loc>
     <lastmod>2026-12-07</lastmod>
     <priority>0.3</priority>
   </url>
   <url>
     <loc>https://4petsgo.com/pt/privacidade.html</loc>
+    <lastmod>2026-12-07</lastmod>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://4petsgo.com/pt/cookies.html</loc>
     <lastmod>2026-12-07</lastmod>
     <priority>0.3</priority>
   </url>

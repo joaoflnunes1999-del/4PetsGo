@@ -2011,4 +2011,7 @@ export const PT: Dictionary = {
   "Ajouter ma position": "Adicionar a minha posição",
   "Les photos n’ont pas pu être chargées.": "Não foi possível carregar as fotos.",
   "Aucune nouvelle photo près de chez vous pour l’instant. Ajoutez celles de vos animaux depuis leur profil !": "Ainda não há fotos novas perto de si. Adicione as dos seus animais a partir do perfil deles!",
+  "Conditions d’utilisation": "Termos de utilização",
+  "Politique de confidentialité": "Política de privacidade",
+  "Politique de cookies": "Política de cookies",
 };

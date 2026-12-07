@@ -1,6 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -8,12 +9,23 @@ import { Button, Card, Chip, ConfirmSheet, Icon, type IconName, Screen, Sheet, T
 import { isOpenCountry } from '@/features/locale/countries';
 import { formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
-import { LANGUAGES, useLanguage } from '@/i18n';
+import { LANGUAGES, currentLanguage, useLanguage } from '@/i18n';
 import { closeRemoteAccount, signOutRemote } from '@/lib/remote';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 import { walletPath } from '@/lib/walletPath';
+
+const LEGAL = {
+  terms: { fr: '/conditions.html', pt: '/pt/termos.html' },
+  privacy: { fr: '/confidentialite.html', pt: '/pt/privacidade.html' },
+  cookies: { fr: '/cookies.html', pt: '/pt/cookies.html' },
+} as const;
+
+/** Opens a legal page of the site in the browser (a new tab on the web). */
+function openLegal(page: keyof typeof LEGAL) {
+  return WebBrowser.openBrowserAsync(`https://4petsgo.com${LEGAL[page][currentLanguage() === 'pt' ? 'pt' : 'fr']}`);
+}
 
 function Row({ icon, label, value, onPress, children, testID }: { icon: IconName; label: string; value?: string; onPress?: () => void; children?: ReactNode; testID?: string }) {
   const body = (
@@ -180,6 +192,10 @@ export default function SettingsScreen() {
 
       <Section title="À propos">
         <Row icon="info" label="Version" value={Constants.expoConfig?.version ?? '—'} />
+        {/* The legal pages of 4petsgo.com (in Portuguese for a Portuguese-speaking member, in French otherwise). */}
+        <Row icon="file-text" label="Conditions d’utilisation" onPress={() => void openLegal('terms')} testID="settings-terms" />
+        <Row icon="shield" label="Politique de confidentialité" onPress={() => void openLegal('privacy')} testID="settings-privacy" />
+        <Row icon="mci:cookie-outline" label="Politique de cookies" onPress={() => void openLegal('cookies')} testID="settings-cookies" />
       </Section>
 
       <ConfirmSheet

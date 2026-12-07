@@ -1921,4 +1921,7 @@ export const ES: Dictionary = {
   "Ajouter ma position": "Añadir mi ubicación",
   "Les photos n’ont pas pu être chargées.": "No se han podido cargar las fotos.",
   "Aucune nouvelle photo près de chez vous pour l’instant. Ajoutez celles de vos animaux depuis leur profil !": "Todavía no hay fotos nuevas cerca de usted. ¡Añada las de sus animales desde su perfil!",
+  "Conditions d’utilisation": "Condiciones de uso",
+  "Politique de confidentialité": "Política de privacidad",
+  "Politique de cookies": "Política de cookies",
 };

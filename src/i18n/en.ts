@@ -1921,4 +1921,7 @@ export const EN: Dictionary = {
   "Ajouter ma position": "Add my location",
   "Les photos n’ont pas pu être chargées.": "The photos could not be loaded.",
   "Aucune nouvelle photo près de chez vous pour l’instant. Ajoutez celles de vos animaux depuis leur profil !": "No new photos near you yet. Add your pets' photos from their profile!",
+  "Conditions d’utilisation": "Terms of use",
+  "Politique de confidentialité": "Privacy policy",
+  "Politique de cookies": "Cookie policy",
 };

@@ -1921,4 +1921,7 @@ export const NL: Dictionary = {
   "Ajouter ma position": "Mijn locatie toevoegen",
   "Les photos n’ont pas pu être chargées.": "De foto's konden niet worden geladen.",
   "Aucune nouvelle photo près de chez vous pour l’instant. Ajoutez celles de vos animaux depuis leur profil !": "Nog geen nieuwe foto's bij u in de buurt. Voeg die van uw dieren toe via hun profiel!",
+  "Conditions d’utilisation": "Gebruiksvoorwaarden",
+  "Politique de confidentialité": "Privacybeleid",
+  "Politique de cookies": "Cookiebeleid",
 };
