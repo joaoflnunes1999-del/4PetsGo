@@ -1339,6 +1339,7 @@ try {
     await id('wallet-held-ok').click();
   });
   await step('Pet Sitter home: Accueil tab first, member search moved there, empty feed in the demo', async () => {
+    await page.goBack(); // the wallet is its own screen on the phone, pushed from the Profile
     await page.getByRole('tab', { name: /Accueil/ }).click();
     await id('owner-search').waitFor();
     await page.getByText('Votre fil est vide').waitFor();
@@ -1352,6 +1353,7 @@ try {
     await page.waitForTimeout(800); // the wallet sheet finishes fading out
     await id('pro-tool-revenues').waitFor();
     await shot('phone-wallet-pro-tool');
+    await page.goBack();
     await page.getByRole('tab', { name: /Profil/ }).click();
     await id('pro-tool-showcase').waitFor();
     await page.getByRole('tab', { name: /Demandes/ }).click();
