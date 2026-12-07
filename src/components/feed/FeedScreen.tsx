@@ -3,10 +3,11 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { SitterAdBanner } from '@/components/home/SitterAdBanner';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
 import { OwnerSearch } from '@/components/profile/OwnerSearch';
 import { AnimatedIcon, Button, Card, EmptyState, Icon, RevealImage, Screen, Skeleton, Tappable, Text } from '@/components/ui';
-import { SUGGESTION_LABEL, clientOwnerIds, hasNew, storyOrder } from '@/features/feed/feed';
+import { SUGGESTION_LABEL, bannerIndex, newestOf, clientOwnerIds, hasNew, storyOrder } from '@/features/feed/feed';
 import { likeSummary, timeAgo } from '@/features/likes/likes';
 import { getBreed } from '@/features/pets/breeds';
 import { getCity } from '@/features/sitters/cities';
@@ -43,6 +44,9 @@ export function FeedScreen() {
   const [failed, setFailed] = useState(false);
   const [error, setError] = useState<string>();
   const lastTap = useRef<{ id: string; at: number }>(undefined);
+  // The newest photo shown at the previous load: the photos posted after it come above the banner, which moves
+  // down as they arrive (founder's request, 07/12/2026).
+  const [lastVisit, setLastVisit] = useState<string>();
   const feed = live ? loaded : EMPTY;
   const suggestions = live ? loadedSuggestions : [];
 
@@ -65,6 +69,10 @@ export function FeedScreen() {
         setSuggestions(s);
         setLikes(l);
         setFailed(false);
+        // Read once the stored state is loaded, before this load is recorded.
+        setLastVisit(useFeedStore.getState().seenUpTo ?? '');
+        const newest = newestOf(f.posts);
+        if (newest) useFeedStore.getState().setSeenUpTo(newest);
       })
       .catch(() => alive && setFailed(true));
     return () => {
@@ -130,12 +138,16 @@ export function FeedScreen() {
         </EmptyState>
       ) : null}
 
-      {posts.map((post) => {
+      {posts.length === 0 && feed ? <SitterAdBanner /> : null}
+      {posts.map((post, i) => {
         const pet = petById.get(post.petId);
         if (!pet) return null;
+        const banner = i === bannerIndex(posts, lastVisit) ? <SitterAdBanner key="ad" /> : null;
         const l = likes[post.photoId] ?? { count: 0, mine: false };
         return (
-          <Card key={post.photoId} style={styles.post} testID={`feed-post-${post.photoId}`}>
+          <View key={post.photoId} style={styles.postWrap}>
+          {banner}
+          <Card style={styles.post} testID={`feed-post-${post.photoId}`}>
             <Tappable accessibilityRole="button" accessibilityLabel={pet.name} onPress={() => openPet(pet.id)} style={styles.postHead}>
               {pet.avatarUri ? <Image source={{ uri: pet.avatarUri }} style={styles.avatar} contentFit="cover" /> : <View style={[styles.avatar, styles.noImg]} />}
               <View style={styles.flex}>
@@ -176,8 +188,10 @@ export function FeedScreen() {
               </Text>
             ) : null}
           </Card>
+          </View>
         );
       })}
+      {posts.length > 0 && bannerIndex(posts, lastVisit) >= posts.length ? <SitterAdBanner /> : null}
 
       {feed && !failed && posts.length === 0 ? (
         <EmptyState icon="mci:paw" title="Votre fil est vide" body="Suivez les animaux de vos clients et ceux près de chez vous : leurs nouvelles photos arriveront ici." />
@@ -247,6 +261,7 @@ const styles = StyleSheet.create({
   storyName: { maxWidth: 70, textAlign: 'center' },
   noImg: { backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
   post: { gap: spacing.sm },
+  postWrap: { gap: spacing.md },
   postHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   avatar: { width: 38, height: 38, borderRadius: radius.pill },
   client: { backgroundColor: colors.brandSurface, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 3 },

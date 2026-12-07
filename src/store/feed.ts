@@ -15,6 +15,9 @@ import { useAppStore } from './useAppStore';
 type FeedState = {
   follows: string[];
   seen: Record<string, string>;
+  /** The newest photo already shown in the feed: the photos posted after it come above the banner. */
+  seenUpTo?: string;
+  setSeenUpTo: (at: string) => void;
   setFollows: (ids: string[]) => void;
   markSeen: (petId: string, at?: string) => void;
   clear: () => void;
@@ -27,7 +30,8 @@ export const useFeedStore = create<FeedState>()(
       seen: {},
       setFollows: (follows) => set({ follows }),
       markSeen: (petId, at = new Date().toISOString()) => set((s) => ({ seen: { ...s.seen, [petId]: at } })),
-      clear: () => set({ follows: [], seen: {} }),
+      setSeenUpTo: (seenUpTo) => set({ seenUpTo }),
+      clear: () => set({ follows: [], seen: {}, seenUpTo: undefined }),
     }),
     { name: '4petsgo-feed', storage: createJSONStorage(() => AsyncStorage), version: 1 },
   ),

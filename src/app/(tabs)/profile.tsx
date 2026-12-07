@@ -8,7 +8,6 @@ import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { ClubBadge } from '@/components/club/ClubBadge';
 import { ClubCard } from '@/components/club/ClubCard';
-import { SitterAdBanner } from '@/components/home/SitterAdBanner';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
@@ -211,9 +210,7 @@ export default function ProfileTab() {
 
       {role === 'sitter' && mySitter ? (
         <>
-          {/* 4PetsGo Pro, right under the identity card (founder's request, 03/12/2026). Web only until the iPhone purchase (block C). */}
-          {/* Advertising carousel: 4PetsGo Pro and advice (founder's request, 04/12/2026), in place of the Pro card. */}
-          <SitterAdBanner />
+          {/* The advertising carousel (4PetsGo Pro and advice) moved to the Accueil feed (founder's request, 07/12/2026). */}
           <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={levelProgress(mySitter.pawPoints).level.id} />
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
         </>

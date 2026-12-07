@@ -35,3 +35,15 @@ export function toggledFollows(ids: string[], petId: string, follow: boolean): s
   const rest = ids.filter((x) => x !== petId);
   return follow ? [petId, ...rest] : rest;
 }
+
+/**
+ * Where the advertising banner sits in the feed (founder's request of 07/12/2026): under the photos newer than the
+ * newest one already shown, so each new photo pushes it down; on top when nothing is new (or the first time).
+ */
+export function bannerIndex(posts: { createdAt: string }[], seenUpTo?: string): number {
+  if (!seenUpTo) return 0;
+  return posts.filter((p) => p.createdAt > seenUpTo).length;
+}
+
+/** The newest photo of a feed (what is « already shown » after this load). */
+export const newestOf = (posts: { createdAt: string }[]): string | undefined => posts.reduce<string | undefined>((m, p) => (!m || p.createdAt > m ? p.createdAt : m), undefined);

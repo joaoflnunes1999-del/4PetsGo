@@ -1,4 +1,4 @@
-import { clientOwnerIds, hasNew, storyOrder, toggledFollows } from '../feed';
+import { bannerIndex, newestOf, clientOwnerIds, hasNew, storyOrder, toggledFollows } from '../feed';
 
 describe('pet feed', () => {
   it('marks a pet as new until its latest photo has been seen', () => {
@@ -23,5 +23,15 @@ describe('pet feed', () => {
   it('follows without duplicates, newest first', () => {
     expect(toggledFollows(['a', 'b'], 'b', true)).toEqual(['b', 'a']);
     expect(toggledFollows(['a', 'b'], 'a', false)).toEqual(['b']);
+  });
+  it('knows the newest photo', () => {
+    expect(newestOf([{ createdAt: 'a' }, { createdAt: 'c' }, { createdAt: 'b' }])).toBe('c');
+    expect(newestOf([])).toBeUndefined();
+  });
+  it('puts the banner under the photos newer than the newest one already shown', () => {
+    const posts = [{ createdAt: '2026-12-07T12:00:00Z' }, { createdAt: '2026-12-07T09:00:00Z' }, { createdAt: '2026-12-06T09:00:00Z' }];
+    expect(bannerIndex(posts, '2026-12-07T08:00:00Z')).toBe(2);
+    expect(bannerIndex(posts, '2026-12-07T13:00:00Z')).toBe(0);
+    expect(bannerIndex(posts, undefined)).toBe(0);
   });
 });

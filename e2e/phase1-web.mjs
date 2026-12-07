@@ -1114,12 +1114,15 @@ try {
     if (s.town !== 'Morges' || Math.round(s.location.lat * 100) !== s.location.lat * 100) throw new Error('new area not saved, or not rounded: ' + JSON.stringify(s.location));
   });
   await step('free sitter statistics: 7-day totals, the rest locked behind Pro', async () => {
+    // The advertising carousel is on the Accueil feed since 07/12/2026 (founder's request).
+    await page.getByRole('tab', { name: /Accueil/ }).click();
     await id('home-ad-pro').waitFor();
     await page.waitForTimeout(600);
     await shot('sitter-banner-pro');
     // The state of this free Pet Sitter, for the phones of 4petsgo.com (scripts/site-app-shots.cjs).
     fs.writeFileSync(path.join(shots, 'sitter-state.json'), JSON.stringify({ state: await page.evaluate(() => localStorage.getItem('4petsgo-local-v1')) }));
     // Phone: « Ma vitrine » at the top of the Profile; the other Pro tools in their tabs (founder's request, 06/12/2026).
+    await page.getByRole('tab', { name: /Profil/ }).click();
     await id('pro-tool-showcase').waitFor();
     await page.getByRole('tab', { name: /Statistiques/ }).click();
     await id('stats-impressions').waitFor();
@@ -1163,10 +1166,12 @@ try {
     await page.getByRole('tab', { name: /Profil/ }).click(); // statistics are a tab now
     // Pro subscribed: no Pro card, a gold seal next to the settings (founder's request, 03/12/2026).
     await id('profile-pro-icon').waitFor();
-    // The banner thanks a Pro instead of selling Pro (founder's request, 04/12/2026).
+    await shot('profile-pro-icon');
+    // The banner (on the Accueil feed since 07/12/2026) thanks a Pro instead of selling Pro (founder's request, 04/12/2026).
+    await page.getByRole('tab', { name: /Accueil/ }).click();
     await id('home-ad-pro-member').waitFor({ state: 'attached' });
     if (await id('home-ad-pro').count()) throw new Error('no Pro ad once Pro is subscribed');
-    await shot('profile-pro-icon');
+    await page.getByRole('tab', { name: /Profil/ }).click();
     await page.getByText('Voir mon profil public').click();
     await id(`pro-badge-${s.id}`).waitFor();
     await page.goBack();
@@ -1203,8 +1208,10 @@ try {
     await id('pro-manage').click();
     await id('pro-plans').waitFor();
     await page.goBack();
-    await id('home-ad-pro').waitFor({ state: 'attached' });
     if (await page.getByText('Mon agenda').count()) throw new Error('« Mon agenda » left the Profile (Agenda is a tab)');
+    await page.getByRole('tab', { name: /Accueil/ }).click();
+    await id('home-ad-pro').waitFor({ state: 'attached' });
+    await page.getByRole('tab', { name: /Profil/ }).click();
     // Computer: statistics are in the side menu, no longer a Profile button (founder's request, 03/12/2026).
     const phoneSize = page.viewportSize();
     await page.setViewportSize({ width: 1280, height: 800 });
@@ -1214,7 +1221,7 @@ try {
     await id('sidenav-statistics').click();
     await id('stats-impressions').getByText('50').waitFor();
     await shot('desktop-statistics-menu');
-    await id('sidenav-profile').click();
+    await id('sidenav-feed').click();
     await id('sitter-banner').waitFor();
     await id('sidenav-statistics').click();
     await page.setViewportSize(phoneSize);
