@@ -1,16 +1,31 @@
-import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Image } from "expo-image";
+import { router } from "expo-router";
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { StyleSheet, View } from "react-native";
 
-import { AnimatedIcon, Button, Card, RevealImage, Tappable, Text } from '@/components/ui';
-import { likeSummary, timeAgo } from '@/features/likes/likes';
-import { haptic } from '@/lib/haptics';
-import { fetchPhotoLikes, type FeedPet, type FeedPost } from '@/lib/remote';
-import { useFeedStore } from '@/store/feed';
-import { toggleLike } from '@/store/likes';
-import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { ProBadge } from "@/components/pro/ProBadge";
+import {
+  AnimatedIcon,
+  Button,
+  Card,
+  RevealImage,
+  Tappable,
+  Text,
+} from "@/components/ui";
+import { likeSummary, timeAgo } from "@/features/likes/likes";
+import { haptic } from "@/lib/haptics";
+import { fetchPhotoLikes, type FeedPet, type FeedPost } from "@/lib/remote";
+import { useFeedStore } from "@/store/feed";
+import { toggleLike } from "@/store/likes";
+import { useAppStore } from "@/store/useAppStore";
+import { colors, radius, spacing } from "@/theme";
 
 type Likes = Record<string, { count: number; mine: boolean }>;
 
@@ -18,6 +33,8 @@ type Likes = Record<string, { count: number; mine: boolean }>;
  * The photo posts of the feed, like Instagram (Pet Sitter and Owner homes, 07/12/2026): the pet and its owner, the
  * photo (double tap to like), likes. `banner` goes before the post at `bannerAt` (the Pet Sitter's advertising
  * carousel, which moves down as new photos arrive); `clientIds` marks the pets of the Pet Sitter's clients.
+ * A Pet Sitter Pro's showcase photo (Owners' feed, 07/12/2026) carries the Pro seal and opens their profile; it has
+ * no likes (likes are for pets' photos).
  */
 export function FeedPosts({
   posts,
@@ -43,12 +60,15 @@ export function FeedPosts({
   const [error, setError] = useState<string>();
   const lastTap = useRef<{ id: string; at: number }>(undefined);
   const petById = useMemo(() => new Map(pets.map((p) => [p.id, p])), [pets]);
-  const ids = posts.map((p) => p.photoId).join(',');
+  const ids = posts
+    .filter((p) => !petById.get(p.petId)?.sitter)
+    .map((p) => p.photoId)
+    .join(",");
 
   useEffect(() => {
     if (!uid || !ids) return;
     let alive = true;
-    fetchPhotoLikes(ids.split(','))
+    fetchPhotoLikes(ids.split(","))
       .then((rows) => alive && setLikes(likeSummary(rows, uid)))
       .catch(() => undefined);
     return () => {
@@ -59,17 +79,22 @@ export function FeedPosts({
   const like = async (photoId: string, value: boolean) => {
     const before = likes[photoId] ?? { count: 0, mine: false };
     if (before.mine === value) return;
-    if (value) haptic('light');
-    setLikes((l) => ({ ...l, [photoId]: { count: before.count + (value ? 1 : -1), mine: value } }));
+    if (value) haptic("light");
+    setLikes((l) => ({
+      ...l,
+      [photoId]: { count: before.count + (value ? 1 : -1), mine: value },
+    }));
     const res = await toggleLike(photoId, value);
     if (!res.ok) {
       setLikes((l) => ({ ...l, [photoId]: before }));
       setError(res.error);
     }
   };
+  const openSitter = (sitterId: string) =>
+    router.push({ pathname: "/sitter/[id]", params: { id: sitterId } });
   const openPet = (petId: string) => {
     useFeedStore.getState().markSeen(petId);
-    router.push({ pathname: '/animal/[id]', params: { id: petId } });
+    router.push({ pathname: "/animal/[id]", params: { id: petId } });
   };
 
   const at = bannerAt ?? -1;
@@ -82,52 +107,168 @@ export function FeedPosts({
         return (
           <Fragment key={post.photoId}>
             {i === at ? banner : null}
-            <Card style={styles.post} testID={`feed-post-${post.photoId}`}>
-              <Tappable accessibilityRole="button" accessibilityLabel={pet.name} onPress={() => openPet(pet.id)} style={styles.postHead}>
-                {pet.avatarUri ? <Image source={{ uri: pet.avatarUri }} style={styles.avatar} contentFit="cover" /> : <View style={[styles.avatar, styles.noImg]} />}
-                <View style={styles.flex}>
-                  <Text variant="bodyStrong" raw>
-                    {pet.name}
+            {pet.sitter ? (
+              <Card style={styles.post} testID={`feed-post-${post.photoId}`}>
+                <Tappable
+                  accessibilityRole="button"
+                  accessibilityLabel={pet.name}
+                  onPress={() => openSitter(pet.ownerId)}
+                  style={styles.postHead}
+                >
+                  {pet.avatarUri ? (
+                    <Image
+                      source={{ uri: pet.avatarUri }}
+                      style={styles.avatar}
+                      contentFit="cover"
+                    />
+                  ) : (
+                    <View style={[styles.avatar, styles.noImg]} />
+                  )}
+                  <View style={styles.flex}>
+                    <View style={styles.nameRow}>
+                      <ProBadge compact />
+                      <Text variant="bodyStrong" raw>
+                        {pet.ownerHandle ? `@${pet.ownerHandle}` : pet.name}
+                      </Text>
+                    </View>
+                    <View style={styles.nameRow}>
+                      <Text variant="caption" color="textMuted" raw>
+                        Pet Sitter Pro ·
+                      </Text>
+                      <Text variant="caption" color="textMuted">
+                        {timeAgo(post.createdAt)}
+                      </Text>
+                    </View>
+                  </View>
+                </Tappable>
+                <Tappable
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel={`Profil de ${pet.name}`}
+                  onPress={() => openSitter(pet.ownerId)}
+                >
+                  <RevealImage
+                    source={{ uri: post.uri }}
+                    style={styles.photo}
+                    contentFit="cover"
+                  />
+                </Tappable>
+                {post.caption ? (
+                  <Text variant="callout" raw>
+                    {post.caption}
                   </Text>
-                  <Text variant="caption" color="textMuted" raw>
-                    {[pet.ownerHandle ? `@${pet.ownerHandle}` : '', timeAgo(post.createdAt)].filter(Boolean).join(' · ')}
-                  </Text>
-                </View>
-                {clientIds?.has(pet.ownerId) ? (
-                  <View style={styles.client}>
-                    <Text variant="caption" color="primary" style={styles.bold}>
-                      Votre client
+                ) : null}
+                <Button
+                  label="Voir le profil"
+                  variant="secondary"
+                  size="sm"
+                  icon="user"
+                  onPress={() => openSitter(pet.ownerId)}
+                  testID={`feed-sitter-${post.photoId}`}
+                />
+              </Card>
+            ) : (
+              <Card style={styles.post} testID={`feed-post-${post.photoId}`}>
+                <Tappable
+                  accessibilityRole="button"
+                  accessibilityLabel={pet.name}
+                  onPress={() => openPet(pet.id)}
+                  style={styles.postHead}
+                >
+                  {pet.avatarUri ? (
+                    <Image
+                      source={{ uri: pet.avatarUri }}
+                      style={styles.avatar}
+                      contentFit="cover"
+                    />
+                  ) : (
+                    <View style={[styles.avatar, styles.noImg]} />
+                  )}
+                  <View style={styles.flex}>
+                    <Text variant="bodyStrong" raw>
+                      {pet.name}
+                    </Text>
+                    <Text variant="caption" color="textMuted" raw>
+                      {[
+                        pet.ownerHandle ? `@${pet.ownerHandle}` : "",
+                        timeAgo(post.createdAt),
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </Text>
                   </View>
-                ) : null}
-              </Tappable>
-              <Tappable
-                accessibilityRole="imagebutton"
-                accessibilityLabel="Toucher deux fois pour aimer"
-                onPress={() => {
-                  const now = Date.now();
-                  if (lastTap.current?.id === post.photoId && now - lastTap.current.at < 350) void like(post.photoId, true);
-                  lastTap.current = { id: post.photoId, at: now };
-                }}>
-                <RevealImage source={{ uri: post.uri }} style={styles.photo} contentFit="cover" />
-              </Tappable>
-              <View style={styles.bar}>
-                <Tappable accessibilityRole="button" accessibilityLabel={l.mine ? 'Je n’aime plus' : 'J’aime'} onPress={() => void like(post.photoId, !l.mine)} testID={`feed-like-${post.photoId}`}>
-                  <AnimatedIcon name={l.mine ? 'mci:heart' : 'mci:heart-outline'} size={26} color={l.mine ? 'danger' : 'text'} />
+                  {clientIds?.has(pet.ownerId) ? (
+                    <View style={styles.client}>
+                      <Text
+                        variant="caption"
+                        color="primary"
+                        style={styles.bold}
+                      >
+                        Votre client
+                      </Text>
+                    </View>
+                  ) : null}
                 </Tappable>
-                <Text variant="bodyStrong">{l.count === 0 ? 'Soyez le premier à aimer' : l.count === 1 ? '1 j’aime' : `${l.count} j’aime`}</Text>
-              </View>
-              {post.caption ? (
-                <Text variant="callout" raw>
-                  {post.caption}
-                </Text>
-              ) : null}
-            </Card>
+                <Tappable
+                  accessibilityRole="imagebutton"
+                  accessibilityLabel="Toucher deux fois pour aimer"
+                  onPress={() => {
+                    const now = Date.now();
+                    if (
+                      lastTap.current?.id === post.photoId &&
+                      now - lastTap.current.at < 350
+                    )
+                      void like(post.photoId, true);
+                    lastTap.current = { id: post.photoId, at: now };
+                  }}
+                >
+                  <RevealImage
+                    source={{ uri: post.uri }}
+                    style={styles.photo}
+                    contentFit="cover"
+                  />
+                </Tappable>
+                <View style={styles.bar}>
+                  <Tappable
+                    accessibilityRole="button"
+                    accessibilityLabel={l.mine ? "Je n’aime plus" : "J’aime"}
+                    onPress={() => void like(post.photoId, !l.mine)}
+                    testID={`feed-like-${post.photoId}`}
+                  >
+                    <AnimatedIcon
+                      name={l.mine ? "mci:heart" : "mci:heart-outline"}
+                      size={26}
+                      color={l.mine ? "danger" : "text"}
+                    />
+                  </Tappable>
+                  <Text variant="bodyStrong">
+                    {l.count === 0
+                      ? "Soyez le premier à aimer"
+                      : l.count === 1
+                        ? "1 j’aime"
+                        : `${l.count} j’aime`}
+                  </Text>
+                </View>
+                {post.caption ? (
+                  <Text variant="callout" raw>
+                    {post.caption}
+                  </Text>
+                ) : null}
+              </Card>
+            )}
           </Fragment>
         );
       })}
       {posts.length > 0 && at >= posts.length ? banner : null}
-      {hasMore && onMore ? <Button label="Voir plus de photos" variant="secondary" icon="chevron-down" loading={loadingMore} onPress={onMore} testID="feed-more" /> : null}
+      {hasMore && onMore ? (
+        <Button
+          label="Voir plus de photos"
+          variant="secondary"
+          icon="chevron-down"
+          loading={loadingMore}
+          onPress={onMore}
+          testID="feed-more"
+        />
+      ) : null}
       {error ? (
         <Text variant="caption" color="danger">
           {error}
@@ -139,14 +280,34 @@ export function FeedPosts({
 
 const styles = StyleSheet.create({
   // A readable column on a computer, like Instagram on the web.
-  column: { gap: spacing.md, width: '100%', maxWidth: 600, alignSelf: 'center' },
+  column: {
+    gap: spacing.md,
+    width: "100%",
+    maxWidth: 600,
+    alignSelf: "center",
+  },
   flex: { flex: 1 },
-  bold: { fontWeight: '700' },
-  noImg: { backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
+  bold: { fontWeight: "700" },
+  noImg: {
+    backgroundColor: colors.surfaceMuted,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   post: { gap: spacing.sm },
-  postHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  postHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   avatar: { width: 38, height: 38, borderRadius: radius.pill },
-  client: { backgroundColor: colors.brandSurface, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 3 },
-  photo: { width: '100%', aspectRatio: 1, borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
-  bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  client: {
+    backgroundColor: colors.brandSurface,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+  },
+  photo: {
+    width: "100%",
+    aspectRatio: 1,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceMuted,
+  },
+  bar: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
 });

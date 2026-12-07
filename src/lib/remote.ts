@@ -977,7 +977,8 @@ export async function fetchPublicOwner(ownerId: string): Promise<PublicOwner | u
 // Pet Sitters follow pets (founder's request of 07/12/2026): a home feed of the new photos of the pets they follow.
 // Galleries are public to signed-in members; follows are read by their owner only (RLS), counts by RPC.
 
-export type FeedPet = { id: string; name: string; species: 'dog' | 'cat'; ownerId: string; ownerHandle?: string; avatarUri?: string; lastPhotoAt?: string };
+/** A pet of the feed, or (`sitter`) a Pet Sitter Pro whose showcase photos reach the Owners near them (07/12/2026). */
+export type FeedPet = { id: string; name: string; species: 'dog' | 'cat'; ownerId: string; ownerHandle?: string; avatarUri?: string; lastPhotoAt?: string; sitter?: boolean };
 export type FeedPost = { photoId: string; petId: string; uri: string; caption?: string; createdAt: string };
 
 export async function fetchFollowedPetIds(uid: string): Promise<string[]> {
@@ -1035,20 +1036,29 @@ export async function fetchNearbyFeed(before?: string, limit = 30): Promise<{ pe
   const db = supabase!;
   const { data, error } = await db.rpc('nearby_feed', { p_limit: limit, p_before: before ?? null });
   fail(error, 'feed');
-  const rows = (data ?? []) as { photo_id: string; pet_id: string; owner_id: string; storage_path: string; caption: string | null; created_at: string; pet_name: string; species: 'dog' | 'cat'; owner_handle: string | null; main_photo_path: string | null; followed: boolean }[];
-  const urls = await signedUrls('pet-photos', [...new Set(rows.flatMap((r) => [r.storage_path, r.main_photo_path ?? '']).filter(Boolean))]);
+  type Row = { photo_id: string; pet_id: string | null; owner_id: string; storage_path: string; caption: string | null; created_at: string; pet_name: string; species: 'dog' | 'cat' | null; owner_handle: string | null; main_photo_path: string | null; followed: boolean; kind?: 'pet' | 'sitter'; avatar_path?: string | null };
+  const rows = (data ?? []) as Row[];
+  const isSitter = (r: Row) => r.kind === 'sitter';
+  // A Pet Sitter Pro's showcase photo lives in `showcase`, their photo in `avatars`; a pet's photos in `pet-photos`.
+  const [petUrls, showUrls, avatarUrls] = await Promise.all([
+    signedUrls('pet-photos', [...new Set(rows.filter((r) => !isSitter(r)).flatMap((r) => [r.storage_path, r.main_photo_path ?? '']).filter(Boolean))]),
+    signedUrls('showcase', [...new Set(rows.filter(isSitter).map((r) => r.storage_path))]),
+    signedUrls('avatars', [...new Set(rows.filter(isSitter).map((r) => r.avatar_path ?? '').filter(Boolean))]),
+  ]);
+  const uri = (r: Row) => (isSitter(r) ? showUrls : petUrls)[r.storage_path];
+  const keyOf = (r: Row) => (isSitter(r) ? `sitter:${r.owner_id}` : (r.pet_id ?? ''));
   const pets = new Map<string, FeedPet>();
   for (const r of rows) {
-    if (pets.has(r.pet_id)) continue;
-    pets.set(r.pet_id, {
-      id: r.pet_id, name: r.pet_name, species: r.species, ownerId: r.owner_id, ownerHandle: r.owner_handle ?? undefined,
-      avatarUri: (r.main_photo_path && urls[r.main_photo_path]) || urls[r.storage_path], lastPhotoAt: r.created_at,
-    });
+    const key = keyOf(r);
+    if (pets.has(key)) continue;
+    pets.set(key, isSitter(r)
+      ? { id: key, name: r.pet_name, species: 'dog', ownerId: r.owner_id, ownerHandle: r.owner_handle ?? undefined, avatarUri: (r.avatar_path && avatarUrls[r.avatar_path]) || undefined, lastPhotoAt: r.created_at, sitter: true }
+      : { id: key, name: r.pet_name, species: r.species ?? 'dog', ownerId: r.owner_id, ownerHandle: r.owner_handle ?? undefined, avatarUri: (r.main_photo_path && petUrls[r.main_photo_path]) || petUrls[r.storage_path], lastPhotoAt: r.created_at });
   }
   return {
     pets: [...pets.values()],
-    posts: rows.filter((r) => urls[r.storage_path]).map((r) => ({ photoId: r.photo_id, petId: r.pet_id, uri: urls[r.storage_path], caption: r.caption ?? undefined, createdAt: r.created_at })),
-    followed: [...new Set(rows.filter((r) => r.followed).map((r) => r.pet_id))],
+    posts: rows.filter((r) => uri(r)).map((r) => ({ photoId: r.photo_id, petId: keyOf(r), uri: uri(r), caption: r.caption ?? undefined, createdAt: r.created_at })),
+    followed: [...new Set(rows.filter((r) => r.followed && r.pet_id).map((r) => r.pet_id as string))],
   };
 }
 
