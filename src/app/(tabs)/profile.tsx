@@ -13,7 +13,7 @@ import { SitterNotifications } from '@/components/notifications/SitterNotificati
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { ProBadge } from '@/components/pro/ProBadge';
-import { ProToolLink } from '@/components/pro/ProToolLink';
+import { LinkCard, ProToolLink } from '@/components/pro/ProToolLink';
 import { Button, Card, ConfirmSheet, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
 import { signOutRemote } from '@/lib/remote';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
@@ -67,6 +67,8 @@ export default function ProfileTab() {
       }}>
       {/* Phone: « Ma vitrine » (Pro) at the top of the Profile (founder's request, 06/12/2026). */}
       {role === 'sitter' && mySitter && bp === 'phone' ? <ProToolLink tool="showcase" /> : null}
+      {/* Phone: the wallet opens from the Profile (founder's request, 07/12/2026: Accueil took its tab). */}
+      {role === 'sitter' && bp === 'phone' ? <LinkCard icon="mci:wallet-outline" label="Mon portefeuille" href="/wallet" testID="profile-wallet" /> : null}
       <Card style={styles.gap}>
         <View style={styles.row}>
           {role === 'sitter' && mySitter ? (

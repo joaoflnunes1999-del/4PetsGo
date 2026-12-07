@@ -35,6 +35,21 @@ export function ProToolLink({ tool }: { tool: ProTool }) {
   );
 }
 
+/** The same row without the Pro seal: the Pet Sitter's wallet in their Profile on a phone (07/12/2026). */
+export function LinkCard({ icon, label, href, testID }: { icon: IconName; label: string; href: string; testID?: string }) {
+  return (
+    <Card style={styles.card}>
+      <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={() => router.push(href as never)} style={styles.row} testID={testID}>
+        <Icon name={icon} size={22} color="primary" />
+        <Text variant="bodyStrong" style={styles.flex}>
+          {label}
+        </Text>
+        <Icon name="chevron-right" size={20} color="textSubtle" />
+      </Tappable>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
   card: { paddingVertical: spacing.xs, gap: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 44 },

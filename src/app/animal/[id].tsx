@@ -5,7 +5,8 @@ import { StyleSheet, View } from 'react-native';
 import { AnimatedIcon, Button, EmptyState, RevealImage, Screen, Tappable, Text, Skeleton } from '@/components/ui';
 import { likeSummary } from '@/features/likes/likes';
 import { getBreed } from '@/features/pets/breeds';
-import { fetchPhotoLikes, fetchPublicPet, type PublicPet } from '@/lib/remote';
+import { fetchPetCounts, fetchPhotoLikes, fetchPublicPet, type PublicPet } from '@/lib/remote';
+import { toggleFollow, useFeedStore } from '@/store/feed';
 import { haptic } from '@/lib/haptics';
 import { toggleLike } from '@/store/likes';
 import { useAppStore } from '@/store/useAppStore';
@@ -24,6 +25,24 @@ export default function PublicPetScreen() {
   const [likes, setLikes] = useState<Likes>({});
   const [error, setError] = useState<string>();
   const lastTap = useRef<{ id: string; at: number }>(undefined);
+  // Pet Sitters follow pets (founder's request of 07/12/2026): « Suivre » and the page's counts, numbers only.
+  const isSitter = useAppStore((s) => s.role === 'sitter');
+  const following = useFeedStore((s) => s.follows.includes(id));
+  const [counts, setCounts] = useState<{ photos: number; followers: number; likes: number }>();
+  useEffect(() => {
+    if (!uid) return;
+    let live = true;
+    fetchPetCounts(id).then((c) => live && setCounts(c)).catch(() => undefined);
+    useFeedStore.getState().markSeen(id);
+    return () => {
+      live = false;
+    };
+  }, [id, uid, following]);
+  const follow = async () => {
+    if (!following) haptic('light');
+    const res = await toggleFollow(id, !following);
+    if (!res.ok) setError(res.error);
+  };
 
   // A failed read (network) is not « not found »: it offers « Réessayer » (UX review, rule 7).
   const [failed, setFailed] = useState(false);
@@ -102,6 +121,33 @@ export default function PublicPetScreen() {
             {pet.bio}
           </Text>
         ) : null}
+        {counts ? (
+          <View style={styles.counts} testID="animal-counts">
+            {[
+              [counts.photos, counts.photos > 1 ? 'photos' : 'photo'],
+              [counts.followers, counts.followers > 1 ? 'abonnés' : 'abonné'],
+              [counts.likes, 'j’aime'],
+            ].map(([n, label]) => (
+              <View key={String(label)} style={styles.count}>
+                <Text variant="title" raw>
+                  {String(n)}
+                </Text>
+                <Text variant="caption" color="textMuted">
+                  {String(label)}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        {isSitter ? (
+          <Button
+            label={following ? 'Suivi' : 'Suivre'}
+            icon={following ? 'check' : 'plus'}
+            variant={following ? 'secondary' : 'primary'}
+            onPress={() => void follow()}
+            testID="animal-follow"
+          />
+        ) : null}
       </View>
 
       {pet.photos.length === 0 ? <EmptyState icon="image" title="Aucune photo pour l’instant" body="Les photos de l’animal apparaîtront ici." /> : null}
@@ -151,6 +197,8 @@ export default function PublicPetScreen() {
 const styles = StyleSheet.create({
   loading: { alignItems: 'center', gap: spacing.md },
   head: { gap: spacing.xs },
+  counts: { flexDirection: 'row', gap: spacing.xl, marginVertical: spacing.sm },
+  count: { alignItems: 'center' },
   post: { gap: spacing.sm },
   photo: { width: '100%', aspectRatio: 1, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted },
   bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

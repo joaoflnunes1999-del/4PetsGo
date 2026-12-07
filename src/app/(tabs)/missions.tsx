@@ -1,5 +1,4 @@
 import { ClubBadge } from '@/components/club/ClubBadge';
-import { OwnerSearch } from '@/components/profile/OwnerSearch';
 import { ProToolLink } from '@/components/pro/ProToolLink';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { prioritizeClub } from '@/features/club/club';
@@ -45,10 +44,8 @@ export default function MissionsTab() {
       hero={{
         title: isSitter ? 'Demandes' : 'Missions',
       }}>
-      {/* Find an Owner by username: in the Demandes tab (founder's request, 05/12/2026; on the Profile before). */}
       {/* Phone: « Mes clients » (Pro) at the top of Demandes (founder's request, 06/12/2026). */}
       {isSitter && bp === 'phone' ? <ProToolLink tool="clients" /> : null}
-      {isSitter ? <OwnerSearch /> : null}
       {notifState === 'default' ? (
         <Card style={styles.notif} testID="notifications-card">
           <Icon name="bell" size={20} color="primary" />

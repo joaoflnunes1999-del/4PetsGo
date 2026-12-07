@@ -1320,7 +1320,9 @@ try {
   });
   await step('wallet: an accepted mission is held (greyed, with why), commission already taken off', async () => {
     await page.goto(`${BASE}/agenda`);
-    await page.getByRole('tab', { name: /Portefeuille/ }).click(); // its own tab for Pet Sitters
+    // Phone: the wallet opens from the Profile (founder's request, 07/12/2026: the Accueil feed took its tab).
+    await page.getByRole('tab', { name: /Profil/ }).click();
+    await id('profile-wallet').click();
     await id('wallet-held-CHF').getByText('CHF 114.00').waitFor(); // 4PG-AGENDA: CHF 120 agreed, 5 % commission
     await id('wallet-available-CHF').getByText('CHF 0.00').waitFor();
     await id('wallet-state-4PG-AGENDA-held').waitFor();
@@ -1329,6 +1331,14 @@ try {
     await page.getByText(/reste retenue par 4PetsGo jusqu’à la fin de la mission/).waitFor();
     await shot('wallet-why');
     await id('wallet-held-ok').click();
+  });
+  await step('Pet Sitter home: Accueil tab first, member search moved there, empty feed in the demo', async () => {
+    await page.getByRole('tab', { name: /Accueil/ }).click();
+    await id('owner-search').waitFor();
+    await page.getByText('Votre fil est vide').waitFor();
+    await shot('sitter-feed-empty');
+    await page.getByRole('tab', { name: /Profil/ }).click();
+    await id('profile-wallet').click();
   });
   await step('« Mes clients » and « Mes revenus » (4PetsGo Pro): locked when free, notes, invitation, CSV, Pro seal in the menu', async () => {
     // Phone: each Pro tool at the top of its tab: « Mes revenus » in Portefeuille, « Ma vitrine » in Profil,
