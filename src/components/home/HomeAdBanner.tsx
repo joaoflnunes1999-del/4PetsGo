@@ -30,8 +30,8 @@ const ROTATE_MS = 6000;
 
 /**
  * The Home banner as an advertising carousel (founder's request, 03/12/2026): the Owner Club for Owners who are
- * not members yet, then short advice for a good stay. It turns every 6 s (still with « Réduire les animations »),
- * can be swiped, and every slide leads somewhere real.
+ * not members yet (nothing about the Club once a member, 07/12/2026), then short advice for a good stay. It turns
+ * every 6 s (still with « Réduire les animations »), can be swiped, and every slide leads somewhere real.
  */
 export function HomeAdBanner() {
   const owner = useAppStore((s) => s.owner);
@@ -46,9 +46,7 @@ export function HomeAdBanner() {
     ...(!member && (Platform.OS === 'web' || DEMO_MODE)
       ? [{ id: 'club', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Vos vacances, au bon moment', body: 'L’agenda de tous les Pet Sitters, 1 % de frais au lieu de 5 % et vos demandes en priorité.', cta: 'Découvrir', onPress: () => router.push('/owner-club') }]
       : []),
-    ...(member
-      ? [{ id: 'member', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Merci d’être membre', body: 'Planifiez vos vacances avec l’agenda de tous les Pet Sitters.', cta: 'Planifier mes vacances', onPress: () => router.push('/my-planner') }]
-      : []),
+    // An Owner Club member sees no Club slide at all (founder's request, 07/12/2026): only the advice.
     { id: 'bag', kind: 'tip', icon: 'briefcase', title: 'Préparez sa valise', body: 'Croquettes habituelles, laisse et jouet préféré : il se sentira chez lui.', cta: 'Sa fiche de soins', onPress: careOf, photo: require('@/assets/images/tips/bowl.jpg'), photoAlt: 'Un chiot devant sa gamelle' },
     { id: 'vaccines', kind: 'tip', icon: 'shield', title: 'Vaccins à jour', body: 'Notez-les dans la fiche Santé avant une garde.', cta: 'Compléter', onPress: careOf, photo: require('@/assets/images/tips/care-cat.jpg'), photoAlt: 'Des mains qui prennent soin d’un chat' },
     { id: 'meet', kind: 'tip', icon: 'users', title: 'Une rencontre avant la garde', body: 'Votre animal sera plus serein s’il connaît déjà son Pet Sitter.', cta: 'Trouver un Pet Sitter', onPress: () => router.push('/search'), photo: require('@/assets/images/tips/meet.jpg'), photoAlt: 'Un couple souriant avec son chien' },
