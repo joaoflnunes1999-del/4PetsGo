@@ -1,6 +1,14 @@
-import { bannerIndex, newestOf, clientOwnerIds, hasNew, storyOrder, toggledFollows } from '../feed';
+import { bannerIndex, mergePages, newestOf, clientOwnerIds, hasNew, storyOrder, toggledFollows } from '../feed';
 
 describe('pet feed', () => {
+  it('the next page joins the feed without doubles, newest first', () => {
+    const a = { pets: [{ id: 'p1' }], posts: [{ photoId: 'x3', createdAt: '2026-12-07T10:00:00Z' }, { photoId: 'x2', createdAt: '2026-12-07T09:00:00Z' }] };
+    const b = { pets: [{ id: 'p1' }, { id: 'p2' }], posts: [{ photoId: 'x2', createdAt: '2026-12-07T09:00:00Z' }, { photoId: 'x1', createdAt: '2026-12-07T08:00:00Z' }] };
+    const m = mergePages(a, b);
+    expect(m.posts.map((p) => p.photoId)).toEqual(['x3', 'x2', 'x1']);
+    expect(m.pets.map((p) => p.id)).toEqual(['p1', 'p2']);
+  });
+
   it('marks a pet as new until its latest photo has been seen', () => {
     expect(hasNew({ id: 'a', lastPhotoAt: '2026-12-07T10:00:00Z' }, {})).toBe(true);
     expect(hasNew({ id: 'a', lastPhotoAt: '2026-12-07T10:00:00Z' }, { a: '2026-12-07T11:00:00Z' })).toBe(false);

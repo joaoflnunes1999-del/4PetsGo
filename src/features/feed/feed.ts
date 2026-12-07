@@ -47,3 +47,16 @@ export function bannerIndex(posts: { createdAt: string }[], seenUpTo?: string): 
 
 /** The newest photo of a feed (what is « already shown » after this load). */
 export const newestOf = (posts: { createdAt: string }[]): string | undefined => posts.reduce<string | undefined>((m, p) => (!m || p.createdAt > m ? p.createdAt : m), undefined);
+
+/** The next page of the feed appended to the ones already shown: no photo twice, newest first, pets known once. */
+export function mergePages<P extends { id: string }, Q extends { photoId: string; createdAt: string }>(
+  a: { pets: P[]; posts: Q[] },
+  b: { pets: P[]; posts: Q[] },
+): { pets: P[]; posts: Q[] } {
+  const ids = new Set(a.posts.map((p) => p.photoId));
+  const petIds = new Set(a.pets.map((p) => p.id));
+  return {
+    pets: [...a.pets, ...b.pets.filter((p) => !petIds.has(p.id))],
+    posts: [...a.posts, ...b.posts.filter((p) => !ids.has(p.photoId))].sort((x, y) => y.createdAt.localeCompare(x.createdAt)),
+  };
+}

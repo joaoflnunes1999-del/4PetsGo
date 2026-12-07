@@ -81,6 +81,22 @@ describe('account sync plan', () => {
     expect(planSync({ ...loaded, hashes }, uuid).ops).toEqual([]);
   });
 
+  it('the Owner zone for the feed leaves rounded to 0.01°, once, and is removed when the position is cleared', () => {
+    const located = { ...owner, location: { lat: 48.85661, lng: 2.35222, source: 'gps' as const, label: 'Paris' } };
+    const done = settle(base({ owner: located }));
+    expect(done.sent).toContain('area');
+    const first = planSync(base({ owner: located }), uuid);
+    expect(first.ops.some((o) => o.kind === 'area')).toBe(false); // the profile goes first
+    const ready = planSync(base({ owner: located, hashes: { profile: done.hashes.profile } }), uuid).ops.find((o) => o.kind === 'area');
+    expect(ready?.kind === 'area' && ready.row).toEqual({ member_id: UID, lat: 48.86, lng: 2.35 });
+    expect(planSync(base({ owner: located, hashes: done.hashes, remoteIds: done.remoteIds }), uuid).ops).toEqual([]);
+    const cleared = planSync(base({ hashes: done.hashes, remoteIds: done.remoteIds }), uuid).ops.find((o) => o.kind === 'area');
+    expect(cleared?.kind === 'area' && cleared.row).toBeNull();
+    // An account loaded from the server still sends the zone of this device.
+    const hashes = settledHashes(base({ owner: located }), uuid);
+    expect(planSync(base({ owner: located, hashes }), uuid).ops.map((o) => o.kind)).toContain('area');
+  });
+
   it('a pet round-trips through its row', () => {
     const row = petRow(UID, uuid(), pet);
     const back = petFromRows({ ...row, weight_kg: '28.00' as unknown as number });

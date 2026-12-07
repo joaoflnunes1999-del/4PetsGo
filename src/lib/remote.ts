@@ -113,6 +113,10 @@ export async function runOp(op: SyncOp): Promise<{ handle?: string } | void> {
     case 'personal':
       fail((await db.from('personal_details').upsert(op.row)).error, 'personal');
       return;
+    case 'area':
+      if (op.row) fail((await db.from('member_areas').upsert(op.row)).error, 'area');
+      else fail((await db.from('member_areas').delete().eq('member_id', (await currentUser())?.id ?? '')).error, 'area');
+      return;
     case 'avatar': {
       const user = await currentUser();
       if (!user) return;
@@ -1020,6 +1024,31 @@ export async function fetchFeed(petIds: string[], limit = 30): Promise<{ pets: F
       };
     }),
     posts: photos.filter((ph) => urls[ph.storage_path]).map((ph) => ({ photoId: ph.id, petId: ph.pet_id, uri: urls[ph.storage_path], caption: ph.caption ?? undefined, createdAt: ph.created_at })),
+  };
+}
+
+/**
+ * The photo feed by proximity (founder's decision of 07/12/2026): every photo within 30 km of this member, their own
+ * pets' and the pets they follow, from 24 h before their account was created, newest first (`before`: next page).
+ */
+export async function fetchNearbyFeed(before?: string, limit = 30): Promise<{ pets: FeedPet[]; posts: FeedPost[]; followed: string[] }> {
+  const db = supabase!;
+  const { data, error } = await db.rpc('nearby_feed', { p_limit: limit, p_before: before ?? null });
+  fail(error, 'feed');
+  const rows = (data ?? []) as { photo_id: string; pet_id: string; owner_id: string; storage_path: string; caption: string | null; created_at: string; pet_name: string; species: 'dog' | 'cat'; owner_handle: string | null; main_photo_path: string | null; followed: boolean }[];
+  const urls = await signedUrls('pet-photos', [...new Set(rows.flatMap((r) => [r.storage_path, r.main_photo_path ?? '']).filter(Boolean))]);
+  const pets = new Map<string, FeedPet>();
+  for (const r of rows) {
+    if (pets.has(r.pet_id)) continue;
+    pets.set(r.pet_id, {
+      id: r.pet_id, name: r.pet_name, species: r.species, ownerId: r.owner_id, ownerHandle: r.owner_handle ?? undefined,
+      avatarUri: (r.main_photo_path && urls[r.main_photo_path]) || urls[r.storage_path], lastPhotoAt: r.created_at,
+    });
+  }
+  return {
+    pets: [...pets.values()],
+    posts: rows.filter((r) => urls[r.storage_path]).map((r) => ({ photoId: r.photo_id, petId: r.pet_id, uri: urls[r.storage_path], caption: r.caption ?? undefined, createdAt: r.created_at })),
+    followed: [...new Set(rows.filter((r) => r.followed).map((r) => r.pet_id))],
   };
 }
 

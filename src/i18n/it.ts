@@ -1913,4 +1913,12 @@ export const IT: Dictionary = {
   "abonné": "follower",
   "j’aime": "mi piace",
   "{0} · {1}": "{0} · {1}",
+  "Les nouvelles photos des animaux à moins de 30 km et de ceux que vous suivez arriveront ici.": "Le nuove foto degli animali entro 30 km e di quelli che segue appariranno qui.",
+  "Voir plus de photos": "Vedi altre foto",
+  "Photos près de chez vous": "Foto vicino a Lei",
+  "Ajoutez votre position pour voir les photos près de chez vous": "Aggiunga la Sua posizione per vedere le foto vicino a Lei",
+  "Les nouvelles photos des animaux à moins de 30 km apparaîtront ici. Votre adresse n’est jamais affichée.": "Le nuove foto degli animali entro 30 km appariranno qui. Il Suo indirizzo non viene mai mostrato.",
+  "Ajouter ma position": "Aggiungi la mia posizione",
+  "Les photos n’ont pas pu être chargées.": "Non è stato possibile caricare le foto.",
+  "Aucune nouvelle photo près de chez vous pour l’instant. Ajoutez celles de vos animaux depuis leur profil !": "Ancora nessuna nuova foto vicino a Lei. Aggiunga quelle dei Suoi animali dal loro profilo!",
 };

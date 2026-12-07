@@ -1,3 +1,5 @@
+import { OwnerNearbyFeed } from '@/components/feed/OwnerNearbyFeed';
+import { useNearbyFeed } from '@/components/feed/useNearbyFeed';
 import { HomeAdBanner } from '@/components/home/HomeAdBanner';
 import { router } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
@@ -35,6 +37,7 @@ const NEARBY_COUNT = 3;
 /** Home tab ("Accueil"), reproduced from the founder's mock-up of 30/11/2026. */
 export default function HomeTab() {
   const columns = gridColumns(useBreakpoint());
+  const feed = useNearbyFeed();
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
   const remoteSitters = useAppStore((s) => s.remoteSitters);
@@ -88,7 +91,14 @@ export default function HomeTab() {
   };
 
   return (
-    <Screen background={colors.homeBackground} backgroundGradient={gradients.home} wide onRefresh={refreshAll}>
+    <Screen
+      background={colors.homeBackground}
+      backgroundGradient={gradients.home}
+      wide
+      onRefresh={async () => {
+        feed.reload();
+        await refreshAll();
+      }}>
       <View style={styles.topRow}>
         {/* Founder's wording, including the waving hand: the one emoji allowed in the interface. */}
         <Text variant="body" style={styles.flex}>
@@ -235,6 +245,9 @@ export default function HomeTab() {
           );
         })}
       </View>
+
+      {/* The photos of the pets within 30 km and of one's own pets (founder's decision of 07/12/2026). */}
+      <OwnerNearbyFeed feed={feed} />
 
       <Sheet
         visible={notifOpen}

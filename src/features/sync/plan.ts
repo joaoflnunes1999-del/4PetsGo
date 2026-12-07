@@ -28,6 +28,8 @@ export type SyncOp =
   | { kind: 'profile'; key: 'profile'; hash: string; row: ProfileRow; insert: boolean }
   | { kind: 'sitter'; key: 'sitter'; hash: string; row: SitterRow; services: ServiceRow[] }
   | { kind: 'personal'; key: 'personal'; hash: string; row: PersonalRow }
+  /** The Owner's approximate zone for the feed (07/12/2026): rounded to 0.01°, `row: null` removes it. */
+  | { kind: 'area'; key: 'area'; hash: string; row: AreaRow | null }
   | { kind: 'avatar'; key: 'avatar'; hash: string; uri: string }
   | { kind: 'pet'; key: string; hash: string; row: PetRow }
   | { kind: 'care'; key: string; hash: string; row: PetCareRow }
@@ -81,6 +83,13 @@ export function planSync(input: SyncInput, newUuid: () => string): SyncPlan {
     const hash = stableHash(row);
     if (hashes.personal !== hash) ops.push({ kind: 'personal', key: 'personal', hash, row });
   }
+  // The Owner's zone for the photo feed (Pet Sitters already have their public area): only a rounded point leaves.
+  if (role === 'owner') {
+    const loc = owner?.location;
+    const row = loc ? areaRow(uid, loc) : null;
+    const hash = row ? stableHash(row) : '';
+    if ((hashes.area ?? '') !== hash) ops.push({ kind: 'area', key: 'area', hash, row });
+  }
   const photoUri = person.photoUri;
   // A photo that came from our server (signed Storage URL) is already there; a Google photo is copied once.
   if (photoUri && !photoUri.includes('/storage/v1/object/') && hashes.avatar !== photoUri) ops.push({ kind: 'avatar', key: 'avatar', hash: photoUri, uri: photoUri });
@@ -133,9 +142,18 @@ export function settledHashes(input: SyncInput, newUuid: () => string): Record<s
   const hashes = { ...input.hashes };
   for (let pass = 0; pass < 6; pass++) {
     const { ops } = planSync({ ...input, hashes }, newUuid);
-    const writes = ops.filter((o) => o.kind !== 'deletePet' && o.kind !== 'deletePhoto' && o.kind !== 'avatar');
+    // The zone lives only on the device until it is sent: never settled without being sent.
+    const writes = ops.filter((o) => o.kind !== 'deletePet' && o.kind !== 'deletePhoto' && o.kind !== 'avatar' && o.kind !== 'area');
     if (!writes.length) break;
     for (const op of writes) hashes[op.key] = op.hash;
   }
   return hashes;
+}
+
+export type AreaRow = { member_id: string; lat: number; lng: number };
+
+/** The zone sent for the feed: the position rounded to 0.01° (about 1 km); the server rounds it again. */
+export function areaRow(uid: string, at: { lat: number; lng: number }): AreaRow {
+  const r = (x: number) => Math.round(x * 100) / 100;
+  return { member_id: uid, lat: r(at.lat), lng: r(at.lng) };
 }
