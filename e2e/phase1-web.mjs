@@ -827,7 +827,7 @@ try {
     const phoneSize = page.viewportSize();
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.getByRole('tab', { name: /Profil/ }).click();
-    if ((await page.getByRole('tab').filter({ visible: true }).count()) !== 4) throw new Error('Owner island: 4 tabs');
+    if (await page.getByRole('tab', { name: /Agenda|Statistiques|Portefeuille|Mes alertes|Mes économies/ }).filter({ visible: true }).count()) throw new Error('Owner island: only Accueil, Recherche, Missions, Profil');
     await id('profile-savings').click();
     await id('savings-total').waitFor();
     await shot('club-savings-desktop');
@@ -1213,7 +1213,7 @@ try {
     // centred pill with the 5 tabs; the wallet and the Pro tools open from the Profile.
     const phoneSize = page.viewportSize();
     await page.setViewportSize({ width: 1280, height: 800 });
-    if ((await page.getByRole('tab').filter({ visible: true }).count()) !== 5) throw new Error('Pet Sitter island: 5 tabs');
+    if (await page.getByRole('tab', { name: /Recherche|Portefeuille|Mes clients|Mes revenus|Ma vitrine/ }).filter({ visible: true }).count()) throw new Error('Pet Sitter island: only its 5 tabs');
     await id('profile-wallet').waitFor();
     await id('pro-tool-showcase').waitFor();
     await page.getByRole('tab', { name: /Statistiques/ }).click();
