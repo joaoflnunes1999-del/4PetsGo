@@ -1,0 +1,31 @@
+// Erases the stories older than 24 h (founder's decision of 07/12/2026): their photo and thumbnail files in
+// `pet-photos`, then their rows (likes go with them). Called every hour by pg_cron (header x-cron-secret, checked
+// against Vault inside the database); nothing else can call it.
+import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
+import { json, secret } from '../_shared/guard.ts';
+
+Deno.serve(async (req) => {
+  const cronSecret = req.headers.get('x-cron-secret');
+  if (!cronSecret) return json(401, { code: 'UNAUTHENTICATED' });
+  const admin = createClient(secret('SUPABASE_URL'), secret('SUPABASE_SERVICE_ROLE_KEY'), {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+  const { data: ok } = await admin.rpc('stories_cron_secret_ok', { p_secret: cronSecret });
+  if (ok !== true) return json(401, { code: 'UNAUTHENTICATED' });
+
+  let purged = 0;
+  // A few batches per call at most: the next hour picks up the rest.
+  for (let round = 0; round < 5; round++) {
+    const { data, error } = await admin.rpc('stories_to_purge', { p_limit: 200 });
+    if (error) return json(500, { code: 'PURGE_FAILED', purged });
+    const rows = (data ?? []) as { id: string; storage_path: string; thumb_path: string | null }[];
+    if (!rows.length) break;
+    const paths = rows.flatMap((r) => [r.storage_path, r.thumb_path ?? '']).filter(Boolean);
+    const removed = await admin.storage.from('pet-photos').remove(paths);
+    if (removed.error) return json(500, { code: 'PURGE_FAILED', purged });
+    const { data: n, error: delError } = await admin.rpc('stories_purged', { p_ids: rows.map((r) => r.id) });
+    if (delError) return json(500, { code: 'PURGE_FAILED', purged });
+    purged += (n as number) ?? 0;
+  }
+  return json(200, { purged });
+});

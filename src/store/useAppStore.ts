@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { isExpired, profileRoom, storyExpiry } from '@/features/photos/stories';
 import type { LikeActivity } from '@/features/likes/likes';
 import type { ClubWatch } from '@/features/club/club';
 
@@ -142,7 +143,10 @@ type Actions = {
   addPet: (pet: Omit<PetProfile, 'id' | 'ownerId' | 'createdAt'>) => string;
   updatePet: (id: string, patch: Partial<PetProfile>) => void;
   deletePet: (id: string) => void;
-  addPhotos: (petId: string, assets: { uri: string; width?: number; height?: number }[]) => Promise<string[]>;
+  /** `kind`: 'profile' (kept, 6 per pet: only the room left is added) or 'story' (24 h, then erased). */
+  addPhotos: (petId: string, assets: { uri: string; width?: number; height?: number }[], kind?: 'profile' | 'story') => Promise<string[]>;
+  /** Removes the stories older than 24 h from this device (and, through the sync, from the server). */
+  pruneStories: () => void;
   updatePhoto: (id: string, patch: Pick<PetPhoto, 'caption'>) => void;
   deletePhoto: (id: string) => void;
   setMainPhoto: (petId: string, photoId: string | undefined) => void;
@@ -356,15 +360,26 @@ export const useAppStore = create<State & Actions>()(
         set((s) => ({ pets: s.pets.filter((p) => p.id !== id), photos: s.photos.filter((ph) => ph.petId !== id) }));
       },
 
-      addPhotos: async (petId, assets) => {
+      addPhotos: async (petId, assets, kind = 'profile') => {
         const created: PetPhoto[] = [];
-        for (const a of assets) {
+        const take = kind === 'profile' ? assets.slice(0, profileRoom(get().photos, petId)) : assets;
+        for (const a of take) {
           const id = newId('ph');
           const uri = await persistPhoto(a.uri, id);
-          created.push({ id, petId, uri, width: a.width, height: a.height, createdAt: new Date().toISOString() });
+          const createdAt = new Date().toISOString();
+          created.push({ id, petId, uri, width: a.width, height: a.height, createdAt, ...(kind === 'story' ? { kind, expiresAt: storyExpiry(createdAt) } : null) });
         }
         set((s) => ({ photos: [...s.photos, ...created] }));
         return created.map((c) => c.id);
+      },
+
+      pruneStories: () => {
+        const now = Date.now();
+        const expired = get().photos.filter((p) => isExpired(p, now));
+        if (!expired.length) return;
+        expired.forEach((ph) => deletePhotoFile(ph.uri));
+        const ids = new Set(expired.map((p) => p.id));
+        set((s) => ({ photos: s.photos.filter((p) => !ids.has(p.id)) }));
       },
 
       updatePhoto: (id, patch) => set((s) => ({ photos: s.photos.map((p) => (p.id === id ? { ...p, ...cleanJson(patch) } : p)) })),

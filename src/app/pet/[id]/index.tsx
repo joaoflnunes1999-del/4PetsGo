@@ -1,12 +1,15 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { currentLanguage, tr } from '@/i18n';
 import * as Clipboard from 'expo-clipboard';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Dimensions, Share, StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { expand, measure, rememberOrigin } from '@/components/motion/ExpandHost';
 import { GalleryGrid } from '@/components/pets/GalleryGrid';
 import { PetAvatar } from '@/components/pets/PetAvatar';
+import { ClubSkin } from '@/components/club/ClubSkin';
+import { isClubActive } from '@/features/club/club';
+import { activeStories, hoursLeft, PROFILE_PHOTO_LIMIT, profilePhotos, storyExpiry } from '@/features/photos/stories';
 import { usePhotoPicker } from '@/components/pets/usePhotoPicker';
 import {
   ActionSheet,
@@ -148,16 +151,21 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 export default function PetProfileScreen() {
-  const { id, created } = useLocalSearchParams<{
+  const { id, created, add } = useLocalSearchParams<{
     id: string;
     created?: string;
+    /** `story`: opened from « Ma story » of the feed: the story sheet opens at once. */
+    add?: string;
   }>();
   const pet = useAppStore((s) => s.pets.find((p) => p.id === id));
   const allPhotos = useAppStore((s) => s.photos);
-  const photos = useMemo(
-    () => allPhotos.filter((p) => p.petId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [allPhotos, id],
-  );
+  // The profile keeps 6 photos; stories live 24 h (founder's decision of 07/12/2026).
+  const photos = useMemo(() => profilePhotos(allPhotos, id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [allPhotos, id]);
+  const stories = useMemo(() => activeStories(allPhotos, id), [allPhotos, id]);
+  const storyEnd = stories.map((s) => s.expiresAt ?? storyExpiry(s.createdAt)).sort().pop();
+  const full = photos.length >= PROFILE_PHOTO_LIMIT;
+  const [addKind, setAddKind] = useState<'profile' | 'story' | undefined>(add === 'story' ? 'story' : undefined);
+  useEffect(() => useAppStore.getState().pruneStories(), []);
   const [shareOpen, setShareOpen] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -283,7 +291,9 @@ export default function PetProfileScreen() {
         ) : null}
 
         <View style={styles.header}>
-          <PetAvatar pet={pet} size={92} />
+          <ClubSkin size={92} member={!!owner && isClubActive(owner)} testID="pet-club-skin">
+            <PetAvatar pet={pet} size={92} />
+          </ClubSkin>
           <View style={styles.stats}>
             <Stat value={String(photos.length)} label={photos.length > 1 ? 'photos' : 'photo'} />
             <Stat value={age ?? '—'} label="âge" />
@@ -296,6 +306,16 @@ export default function PetProfileScreen() {
             {breed.name}
             {pet.sex ? ` · ${pet.sex === 'male' ? 'Mâle' : 'Femelle'}` : ''}
           </Text>
+          {owner && isClubActive(owner) ? (
+            <Text variant="caption" color="accentStrong" style={styles.bold}>
+              Membre Owner Club
+            </Text>
+          ) : null}
+          {storyEnd ? (
+            <Text variant="caption" color="accentStrong" style={styles.bold} testID="pet-story-live">
+              {`Story en ligne · encore ${hoursLeft(storyEnd)} h`}
+            </Text>
+          ) : null}
           {pet.bio ? <Text variant="body">{pet.bio}</Text> : null}
         </View>
 
@@ -323,6 +343,28 @@ export default function PetProfileScreen() {
         </View>
       </View>
 
+      <View style={[styles.padded, styles.galleryHead]}>
+        <Text variant="title" style={styles.flex}>
+          Photos du profil
+        </Text>
+        <View style={styles.countPill} testID="profile-photo-count">
+          <Text variant="caption" style={styles.bold}>{`${photos.length} / ${PROFILE_PHOTO_LIMIT}`}</Text>
+        </View>
+      </View>
+      {full ? (
+        <View style={styles.padded}>
+          <Card style={styles.fullCard} testID="profile-full">
+            <Icon name="info" size={20} color="primary" />
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">Profil complet</Text>
+              <Text variant="callout" color="textMuted">
+                Retirez une photo (appui long) pour en ajouter une autre, ou publiez-la en story : elle sera vue 24 h.
+              </Text>
+            </View>
+          </Card>
+          <Button label="Publier une story" icon="clock" onPress={() => setAddKind('story')} testID="profile-full-story" />
+        </View>
+      ) : null}
       <View style={styles.galleryWrap}>
         {picker.busy ? <ActivityIndicator color={colors.primary} /> : null}
         {photos.length === 0 ? (
@@ -380,21 +422,45 @@ export default function PetProfileScreen() {
         <Button label="Fermer" variant="ghost" onPress={() => setShareOpen(false)} testID="share-close" />
       </Sheet>
 
+      {/* First: a story (24 h) or a profile photo (kept, 6 at most). Then: camera or library. */}
       <ActionSheet
         visible={sheet}
         onClose={() => setSheet(false)}
-        title="Ajouter des photos"
+        title={`Ajouter une photo de ${pet.name}`}
+        actions={[
+          {
+            label: 'Publier une story · visible 24 h',
+            icon: 'clock',
+            onPress: () => setTimeout(() => setAddKind('story'), 250),
+            testID: 'add-story',
+          },
+          ...(full
+            ? []
+            : [
+                {
+                  label: `Ajouter au profil · ${photos.length} / ${PROFILE_PHOTO_LIMIT}`,
+                  icon: 'grid' as const,
+                  onPress: () => setTimeout(() => setAddKind('profile'), 250),
+                  testID: 'add-profile',
+                },
+              ]),
+        ]}
+      />
+      <ActionSheet
+        visible={!!addKind}
+        onClose={() => setAddKind(undefined)}
+        title={addKind === 'story' ? 'Publier une story' : 'Ajouter au profil'}
         actions={[
           {
             label: 'Prendre une photo',
             icon: 'camera',
-            onPress: picker.fromCamera,
+            onPress: () => picker.fromCamera({ kind: addKind }),
             testID: 'sheet-camera',
           },
           {
             label: 'Choisir dans la photothèque',
             icon: 'image',
-            onPress: picker.fromLibrary,
+            onPress: () => picker.fromLibrary({ kind: addKind, max: addKind === 'profile' ? PROFILE_PHOTO_LIMIT - photos.length : 5 }),
             testID: 'sheet-library',
           },
           ...(pet.mainPhotoId
@@ -414,6 +480,10 @@ export default function PetProfileScreen() {
 
 const styles = StyleSheet.create({
   selectBar: { flexDirection: 'row', gap: spacing.sm },
+  bold: { fontWeight: '700' },
+  galleryHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingBottom: 0 },
+  countPill: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 3 },
+  fullCard: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', marginBottom: spacing.sm },
   aboutPill: {
     flexDirection: 'row',
     alignItems: 'center',

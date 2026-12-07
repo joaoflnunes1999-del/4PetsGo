@@ -1,6 +1,22 @@
-import { bannerIndex, mergePages, newestOf, clientOwnerIds, hasNew, storyOrder, toggledFollows } from '../feed';
+import { bannerIndex, mergePages, storyBubbles, newestOf, clientOwnerIds, hasNew, storyOrder, toggledFollows } from '../feed';
 
 describe('pet feed', () => {
+  it('story row: one bubble per pet with a live story, unseen first, then followed, then newest', () => {
+    const now = Date.parse('2026-12-07T12:00:00Z');
+    const posts = [
+      { petId: 'a', createdAt: '2026-12-07T10:00:00Z', photoKind: 'story', expiresAt: '2026-12-08T10:00:00Z' },
+      { petId: 'a', createdAt: '2026-12-07T11:00:00Z', photoKind: 'story', expiresAt: '2026-12-08T11:00:00Z' },
+      { petId: 'b', createdAt: '2026-12-07T09:00:00Z', photoKind: 'story', expiresAt: '2026-12-08T09:00:00Z' },
+      { petId: 'c', createdAt: '2026-12-07T11:30:00Z', photoKind: 'profile' },
+      { petId: 'd', createdAt: '2026-12-06T09:00:00Z', photoKind: 'story', expiresAt: '2026-12-07T09:00:00Z' },
+      { petId: 'e', createdAt: '2026-12-07T08:00:00Z', photoKind: 'story', expiresAt: '2026-12-08T08:00:00Z' },
+    ];
+    const pets = ['a', 'b', 'c', 'd', 'e'].map((id) => ({ id }));
+    const row = storyBubbles(posts, pets, { a: '2026-12-07T11:30:00Z' }, ['e'], now);
+    expect(row.map((r) => r.pet.id)).toEqual(['e', 'b', 'a']);
+    expect(row.find((r) => r.pet.id === 'a')).toMatchObject({ at: '2026-12-07T11:00:00Z', isNew: false });
+  });
+
   it('the next page joins the feed without doubles, newest first', () => {
     const a = { pets: [{ id: 'p1' }], posts: [{ photoId: 'x3', createdAt: '2026-12-07T10:00:00Z' }, { photoId: 'x2', createdAt: '2026-12-07T09:00:00Z' }] };
     const b = { pets: [{ id: 'p1' }, { id: 'p2' }], posts: [{ photoId: 'x2', createdAt: '2026-12-07T09:00:00Z' }, { photoId: 'x1', createdAt: '2026-12-07T08:00:00Z' }] };

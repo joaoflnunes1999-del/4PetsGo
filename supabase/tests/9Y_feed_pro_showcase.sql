@@ -42,7 +42,7 @@ begin
   select * into r from public.nearby_feed() where photo_id = '00000000-0000-0000-0000-00000000bc02';
   assert r.kind = 'sitter' and r.owner_id = '00000000-0000-0000-0000-00000000ba02' and r.pet_id is null
     and r.pet_name = 'Paul' and r.owner_handle is not null and r.caption = 'Balade en forêt', 'Pro within 30 km: in the feed';
-  assert (select count(*) from public.nearby_feed() where photo_id = '00000000-0000-0000-0000-00000000bc12') = 1, 'older photos too for an older account';
+  assert (select count(*) from public.nearby_feed() where photo_id = '00000000-0000-0000-0000-00000000bc12') = 0, 'the feed is the last 24 h';
   assert (select count(*) from public.nearby_feed() where owner_id = '00000000-0000-0000-0000-00000000ba03') = 0, 'a free Pet Sitter: not in the feed';
   assert (select count(*) from public.nearby_feed() where owner_id = '00000000-0000-0000-0000-00000000ba04') = 0, 'beyond 30 km: not in the feed';
 

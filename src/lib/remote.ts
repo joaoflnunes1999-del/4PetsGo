@@ -40,7 +40,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { SIGNED_URL_SECONDS, splitCached, withSigned, type SignedCache } from '@/features/media/signedUrlCache';
 
-import { photoBytes } from './imageBytes';
+import { photoBytes, thumbBytes } from './imageBytes';
+import { thumbPathOf } from '@/features/media/resize';
 import { markSigningOut, supabase } from './supabase';
 
 
@@ -136,13 +137,17 @@ export async function runOp(op: SyncOp): Promise<{ handle?: string } | void> {
       if (op.upload) {
         const up = await db.storage.from('pet-photos').upload(op.row.storage_path, await photoBytes(op.uri), { upsert: true, contentType: 'image/jpeg' });
         fail(up.error, 'photo');
+        if (op.row.thumb_path) {
+          const th = await db.storage.from('pet-photos').upload(op.row.thumb_path, await thumbBytes(op.uri), { upsert: true, contentType: 'image/jpeg' });
+          fail(th.error, 'photo');
+        }
       }
       fail((await db.from('pet_photos').upsert(op.row)).error, 'photo');
       return;
     }
     case 'deletePhoto':
       fail((await db.from('pet_photos').delete().eq('id', op.remoteId)).error, 'photo');
-      if (op.path) await db.storage.from('pet-photos').remove([op.path]);
+      if (op.path) await db.storage.from('pet-photos').remove([op.path, thumbPathOf(op.path)]);
       return;
     case 'deletePet':
       fail((await db.from('pets').delete().eq('id', op.remoteId)).error, 'pet');
@@ -221,7 +226,10 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
     personal: (personal.data ?? undefined) as PersonalRow | undefined,
     pets: petRows,
     care,
-    photos: photoRows.filter((x) => urls[x.storage_path]).map((x) => ({ ...x, url: urls[x.storage_path] })),
+    // An expired story is erased by the server within the hour: never brought back to the device.
+    photos: photoRows
+      .filter((x) => urls[x.storage_path] && !(x.kind === 'story' && x.expires_at && Date.parse(x.expires_at) <= Date.now()))
+      .map((x) => ({ ...x, url: urls[x.storage_path] })),
   };
 }
 
@@ -315,9 +323,9 @@ async function closeAccountNow(photoPaths: string[], uid: string): Promise<Close
     return { status: 'wallet_pending', pendingCents: r.pending_cents ?? 0, currency: r.currency ?? 'EUR', missionsClosed: r.missions_closed ?? 0 };
   }
   // Best effort: the account is closed whatever happens to the files.
-  if (photoPaths.length) await db.storage.from('pet-photos').remove(photoPaths).catch(() => undefined);
+  if (photoPaths.length) await db.storage.from('pet-photos').remove(photoPaths.flatMap((x) => [x, thumbPathOf(x)])).catch(() => undefined);
   await db.storage.from('avatars').remove([avatarPath(uid)]).catch(() => undefined);
-  const showcasePaths = ((showcase.data ?? []) as { storage_path: string }[]).map((x) => x.storage_path);
+  const showcasePaths = ((showcase.data ?? []) as { storage_path: string }[]).flatMap((x) => [x.storage_path, thumbPathOf(x.storage_path)]);
   if (showcasePaths.length) await db.storage.from('showcase').remove(showcasePaths).catch(() => undefined);
   await db.functions.invoke('delete-account', { body: {} }).catch(() => undefined);
   return { status: 'closed', missionsClosed: r.missions_closed ?? 0 };
@@ -726,7 +734,8 @@ export type PublicPet = {
   bio?: string;
   ownerId: string;
   ownerHandle?: string;
-  photos: { id: string; uri: string; caption?: string }[];
+  /** The live stories first (`expiresAt`), then the profile photos (07/12/2026). */
+  photos: { id: string; uri: string; caption?: string; expiresAt?: string }[];
 };
 
 /** Another member's pet and its gallery (read-only), e.g. the Pet Sitter looking at the pets of a request. */
@@ -736,10 +745,13 @@ export async function fetchPublicPet(petId: string): Promise<PublicPet | undefin
   if (!pet) return undefined;
   const p = pet as { id: string; name: string; species: 'dog' | 'cat'; breed_id: string; bio: string | null; owner_id: string };
   const [{ data: photos }, { data: owner }] = await Promise.all([
-    db.from('pet_photos').select('id,storage_path,caption,created_at').eq('pet_id', petId).order('created_at', { ascending: false }).limit(60),
+    // Expired stories are not readable (RLS); the live ones come first.
+    db.from('pet_photos').select('id,storage_path,caption,created_at,kind,expires_at').eq('pet_id', petId).order('created_at', { ascending: false }).limit(60),
     db.from('profiles').select('id,first_name,handle').eq('id', p.owner_id).maybeSingle(),
   ]);
-  const rows = (photos ?? []) as { id: string; storage_path: string; caption: string | null }[];
+  const all = (photos ?? []) as { id: string; storage_path: string; caption: string | null; kind?: string; expires_at?: string | null }[];
+  const live = (r: (typeof all)[number]) => r.kind === 'story' && !!r.expires_at && Date.parse(r.expires_at) > Date.now();
+  const rows = [...all.filter(live), ...all.filter((r) => r.kind !== 'story')];
   const urls = await signedUrls('pet-photos', rows.map((r) => r.storage_path));
   return {
     id: p.id,
@@ -749,7 +761,7 @@ export async function fetchPublicPet(petId: string): Promise<PublicPet | undefin
     bio: p.bio ?? undefined,
     ownerId: p.owner_id,
     ownerHandle: (owner as OwnerRow | null)?.handle ?? undefined,
-    photos: rows.filter((r) => urls[r.storage_path]).map((r) => ({ id: r.id, uri: urls[r.storage_path], caption: r.caption ?? undefined })),
+    photos: rows.filter((r) => urls[r.storage_path]).map((r) => ({ id: r.id, uri: urls[r.storage_path], caption: r.caption ?? undefined, ...(live(r) ? { expiresAt: r.expires_at as string } : null) })),
   };
 }
 
@@ -895,10 +907,13 @@ export async function addShowcasePhoto(uid: string, uri: string, caption?: strin
   const path = `${uid}/${id}.jpg`;
   const up = await db.storage.from('showcase').upload(path, await photoBytes(uri), { contentType: 'image/jpeg', upsert: false });
   if (up.error) throw new Error('La photo n’a pas pu être envoyée. Réessayez.');
+  // A light thumbnail for the feed (07/12/2026); the gallery still works without it.
+  const thumb = thumbPathOf(path);
+  const th = await db.storage.from('showcase').upload(thumb, await thumbBytes(uri), { contentType: 'image/jpeg', upsert: false });
   const clean = caption ? cleanText(caption).slice(0, 140) : null;
-  const { data, error } = await db.from('sitter_showcase_photos').insert({ sitter_id: uid, storage_path: path, caption: clean || null }).select('id').single();
+  const { data, error } = await db.from('sitter_showcase_photos').insert({ sitter_id: uid, storage_path: path, caption: clean || null, ...(th.error ? null : { thumb_path: thumb }) }).select('id').single();
   if (error) {
-    await db.storage.from('showcase').remove([path]).catch(() => undefined);
+    await db.storage.from('showcase').remove([path, thumb]).catch(() => undefined);
     throw new Error(serverErrorMessage(error));
   }
   return { id: (data as { id: string }).id, uri, caption: clean || undefined, path };
@@ -908,7 +923,7 @@ export async function deleteShowcasePhoto(photo: ShowcasePhoto): Promise<void> {
   const db = supabase!;
   const { error } = await db.from('sitter_showcase_photos').delete().eq('id', photo.id);
   if (error) throw new Error(serverErrorMessage(error));
-  if (photo.path) await db.storage.from('showcase').remove([photo.path]).catch(() => undefined);
+  if (photo.path) await db.storage.from('showcase').remove([photo.path, thumbPathOf(photo.path)]).catch(() => undefined);
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -978,8 +993,9 @@ export async function fetchPublicOwner(ownerId: string): Promise<PublicOwner | u
 // Galleries are public to signed-in members; follows are read by their owner only (RLS), counts by RPC.
 
 /** A pet of the feed, or (`sitter`) a Pet Sitter Pro whose showcase photos reach the Owners near them (07/12/2026). */
-export type FeedPet = { id: string; name: string; species: 'dog' | 'cat'; ownerId: string; ownerHandle?: string; avatarUri?: string; lastPhotoAt?: string; sitter?: boolean };
-export type FeedPost = { photoId: string; petId: string; uri: string; caption?: string; createdAt: string };
+export type FeedPet = { id: string; name: string; species: 'dog' | 'cat'; ownerId: string; ownerHandle?: string; avatarUri?: string; lastPhotoAt?: string; sitter?: boolean; club?: boolean };
+/** `uri`: the light thumbnail when there is one; `fullUri`: the whole photo, loaded only when opened (07/12/2026). */
+export type FeedPost = { photoId: string; petId: string; uri: string; fullUri?: string; caption?: string; createdAt: string; photoKind?: 'story' | 'profile' | 'showcase'; expiresAt?: string };
 
 export async function fetchFollowedPetIds(uid: string): Promise<string[]> {
   const { data, error } = await supabase!.from('pet_follows').select('pet_id').eq('follower_id', uid).order('created_at', { ascending: false }).limit(500);
@@ -1036,16 +1052,17 @@ export async function fetchNearbyFeed(before?: string, limit = 30): Promise<{ pe
   const db = supabase!;
   const { data, error } = await db.rpc('nearby_feed', { p_limit: limit, p_before: before ?? null });
   fail(error, 'feed');
-  type Row = { photo_id: string; pet_id: string | null; owner_id: string; storage_path: string; caption: string | null; created_at: string; pet_name: string; species: 'dog' | 'cat' | null; owner_handle: string | null; main_photo_path: string | null; followed: boolean; kind?: 'pet' | 'sitter'; avatar_path?: string | null };
+  type Row = { photo_id: string; pet_id: string | null; owner_id: string; storage_path: string; caption: string | null; created_at: string; pet_name: string; species: 'dog' | 'cat' | null; owner_handle: string | null; main_photo_path: string | null; followed: boolean; kind?: 'pet' | 'sitter'; avatar_path?: string | null; thumb_path?: string | null; photo_kind?: 'story' | 'profile' | 'showcase'; expires_at?: string | null; owner_club?: boolean };
   const rows = (data ?? []) as Row[];
   const isSitter = (r: Row) => r.kind === 'sitter';
   // A Pet Sitter Pro's showcase photo lives in `showcase`, their photo in `avatars`; a pet's photos in `pet-photos`.
   const [petUrls, showUrls, avatarUrls] = await Promise.all([
-    signedUrls('pet-photos', [...new Set(rows.filter((r) => !isSitter(r)).flatMap((r) => [r.storage_path, r.main_photo_path ?? '']).filter(Boolean))]),
-    signedUrls('showcase', [...new Set(rows.filter(isSitter).map((r) => r.storage_path))]),
+    signedUrls('pet-photos', [...new Set(rows.filter((r) => !isSitter(r)).flatMap((r) => [r.storage_path, r.thumb_path ?? '', r.main_photo_path ?? '']).filter(Boolean))]),
+    signedUrls('showcase', [...new Set(rows.filter(isSitter).flatMap((r) => [r.storage_path, r.thumb_path ?? '']).filter(Boolean))]),
     signedUrls('avatars', [...new Set(rows.filter(isSitter).map((r) => r.avatar_path ?? '').filter(Boolean))]),
   ]);
-  const uri = (r: Row) => (isSitter(r) ? showUrls : petUrls)[r.storage_path];
+  const full = (r: Row) => (isSitter(r) ? showUrls : petUrls)[r.storage_path];
+  const uri = (r: Row) => (r.thumb_path && (isSitter(r) ? showUrls : petUrls)[r.thumb_path]) || full(r);
   const keyOf = (r: Row) => (isSitter(r) ? `sitter:${r.owner_id}` : (r.pet_id ?? ''));
   const pets = new Map<string, FeedPet>();
   for (const r of rows) {
@@ -1053,11 +1070,11 @@ export async function fetchNearbyFeed(before?: string, limit = 30): Promise<{ pe
     if (pets.has(key)) continue;
     pets.set(key, isSitter(r)
       ? { id: key, name: r.pet_name, species: 'dog', ownerId: r.owner_id, ownerHandle: r.owner_handle ?? undefined, avatarUri: (r.avatar_path && avatarUrls[r.avatar_path]) || undefined, lastPhotoAt: r.created_at, sitter: true }
-      : { id: key, name: r.pet_name, species: r.species ?? 'dog', ownerId: r.owner_id, ownerHandle: r.owner_handle ?? undefined, avatarUri: (r.main_photo_path && petUrls[r.main_photo_path]) || petUrls[r.storage_path], lastPhotoAt: r.created_at });
+      : { id: key, name: r.pet_name, species: r.species ?? 'dog', ownerId: r.owner_id, ownerHandle: r.owner_handle ?? undefined, avatarUri: (r.main_photo_path && petUrls[r.main_photo_path]) || uri(r), lastPhotoAt: r.created_at, club: !!r.owner_club });
   }
   return {
     pets: [...pets.values()],
-    posts: rows.filter((r) => uri(r)).map((r) => ({ photoId: r.photo_id, petId: keyOf(r), uri: uri(r), caption: r.caption ?? undefined, createdAt: r.created_at })),
+    posts: rows.filter((r) => uri(r)).map((r) => ({ photoId: r.photo_id, petId: keyOf(r), uri: uri(r), fullUri: full(r), caption: r.caption ?? undefined, createdAt: r.created_at, photoKind: r.photo_kind, expiresAt: r.expires_at ?? undefined })),
     followed: [...new Set(rows.filter((r) => r.followed && r.pet_id).map((r) => r.pet_id as string))],
   };
 }

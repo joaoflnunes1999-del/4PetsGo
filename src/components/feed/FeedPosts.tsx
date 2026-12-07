@@ -10,15 +10,19 @@ import {
 } from "react";
 import { StyleSheet, View } from "react-native";
 
+import { ClubSkin } from "@/components/club/ClubSkin";
 import { ProBadge } from "@/components/pro/ProBadge";
 import {
   AnimatedIcon,
   Button,
   Card,
+  Icon,
   RevealImage,
+  Sheet,
   Tappable,
   Text,
 } from "@/components/ui";
+import { hoursLeft } from "@/features/photos/stories";
 import { likeSummary, timeAgo } from "@/features/likes/likes";
 import { haptic } from "@/lib/haptics";
 import { fetchPhotoLikes, type FeedPet, type FeedPost } from "@/lib/remote";
@@ -58,6 +62,8 @@ export function FeedPosts({
   const uid = useAppStore((s) => s.sync?.uid);
   const [likes, setLikes] = useState<Likes>({});
   const [error, setError] = useState<string>();
+  // The whole photo, loaded only when opened (the feed shows light thumbnails, 07/12/2026).
+  const [full, setFull] = useState<string>();
   const lastTap = useRef<{ id: string; at: number }>(undefined);
   const petById = useMemo(() => new Map(pets.map((p) => [p.id, p])), [pets]);
   const ids = posts
@@ -174,15 +180,21 @@ export function FeedPosts({
                   onPress={() => openPet(pet.id)}
                   style={styles.postHead}
                 >
-                  {pet.avatarUri ? (
-                    <Image
-                      source={{ uri: pet.avatarUri }}
-                      style={styles.avatar}
-                      contentFit="cover"
-                    />
-                  ) : (
-                    <View style={[styles.avatar, styles.noImg]} />
-                  )}
+                  <ClubSkin
+                    size={38}
+                    member={!!pet.club}
+                    testID={`feed-club-${post.photoId}`}
+                  >
+                    {pet.avatarUri ? (
+                      <Image
+                        source={{ uri: pet.avatarUri }}
+                        style={styles.avatar}
+                        contentFit="cover"
+                      />
+                    ) : (
+                      <View style={[styles.avatar, styles.noImg]} />
+                    )}
+                  </ClubSkin>
                   <View style={styles.flex}>
                     <Text variant="bodyStrong" raw>
                       {pet.name}
@@ -208,25 +220,57 @@ export function FeedPosts({
                     </View>
                   ) : null}
                 </Tappable>
-                <Tappable
-                  accessibilityRole="imagebutton"
-                  accessibilityLabel="Toucher deux fois pour aimer"
-                  onPress={() => {
-                    const now = Date.now();
-                    if (
-                      lastTap.current?.id === post.photoId &&
-                      now - lastTap.current.at < 350
-                    )
-                      void like(post.photoId, true);
-                    lastTap.current = { id: post.photoId, at: now };
-                  }}
-                >
-                  <RevealImage
-                    source={{ uri: post.uri }}
-                    style={styles.photo}
-                    contentFit="cover"
-                  />
-                </Tappable>
+                {post.photoKind === "story" && post.expiresAt ? (
+                  <View
+                    style={[styles.storyChip, styles.kindChip]}
+                    testID={`feed-story-badge-${post.photoId}`}
+                  >
+                    <Icon name="clock" size={12} color="accentStrong" />
+                    <Text
+                      variant="caption"
+                      color="accentStrong"
+                      style={styles.bold}
+                    >
+                      {`Story · encore ${hoursLeft(post.expiresAt)} h`}
+                    </Text>
+                  </View>
+                ) : post.photoKind === "profile" ? (
+                  <View style={[styles.client, styles.kindChip]}>
+                    <Text variant="caption" color="primary" style={styles.bold}>
+                      Nouvelle photo du profil
+                    </Text>
+                  </View>
+                ) : null}
+                <View>
+                  <Tappable
+                    accessibilityRole="imagebutton"
+                    accessibilityLabel="Toucher deux fois pour aimer"
+                    onPress={() => {
+                      const now = Date.now();
+                      if (
+                        lastTap.current?.id === post.photoId &&
+                        now - lastTap.current.at < 350
+                      )
+                        void like(post.photoId, true);
+                      lastTap.current = { id: post.photoId, at: now };
+                    }}
+                  >
+                    <RevealImage
+                      source={{ uri: post.uri }}
+                      style={styles.photo}
+                      contentFit="cover"
+                    />
+                  </Tappable>
+                  <Tappable
+                    accessibilityRole="button"
+                    accessibilityLabel="Voir la photo entière"
+                    onPress={() => setFull(post.fullUri ?? post.uri)}
+                    style={styles.expand}
+                    testID={`feed-full-${post.photoId}`}
+                  >
+                    <Icon name="maximize-2" size={16} color="textInverse" />
+                  </Tappable>
+                </View>
                 <View style={styles.bar}>
                   <Tappable
                     accessibilityRole="button"
@@ -274,6 +318,16 @@ export function FeedPosts({
           {error}
         </Text>
       ) : null}
+      <Sheet visible={!!full} onClose={() => setFull(undefined)} title="Photo">
+        {full ? (
+          <Image
+            source={{ uri: full }}
+            style={styles.fullPhoto}
+            contentFit="contain"
+            testID="feed-full-photo"
+          />
+        ) : null}
+      </Sheet>
     </View>
   );
 }
@@ -308,6 +362,28 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surfaceMuted,
   },
+  kindChip: { alignSelf: "flex-start" },
+  storyChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    backgroundColor: colors.accentSoft,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 3,
+  },
+  expand: {
+    position: "absolute",
+    right: spacing.sm,
+    top: spacing.sm,
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.scrim,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  fullPhoto: { width: "100%", aspectRatio: 1 },
   bar: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
 });

@@ -1,3 +1,4 @@
+import { profileRoom } from '@/features/photos/stories';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -35,11 +36,18 @@ export default function EditPet() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [photoSheet, setPhotoSheet] = useState(false);
   const picker = usePhotoPicker(id);
+  const [fullNote, setFullNote] = useState(false);
 
   if (!pet || !draft) return null;
 
   // The profile photo is saved immediately (it is also added to the gallery).
   const setProfileFrom = async (source: 'camera' | 'library') => {
+    // 6 profile photos at most (07/12/2026): a full profile first lets one go.
+    if (profileRoom(useAppStore.getState().photos, pet.id) === 0) {
+      setFullNote(true);
+      return;
+    }
+    setFullNote(false);
     const ids = source === 'camera' ? await picker.fromCamera({ single: true }) : await picker.fromLibrary({ single: true });
     if (ids[0]) useAppStore.getState().setMainPhoto(pet.id, ids[0]);
   };
@@ -87,6 +95,11 @@ export default function EditPet() {
       {picker.error ? (
         <Text variant="caption" color="danger">
           {picker.error}
+        </Text>
+      ) : null}
+      {fullNote ? (
+        <Text variant="caption" color="danger" testID="edit-profile-full">
+          Profil complet : retirez d’abord une photo du profil (appui long sur la photo) pour en ajouter une.
         </Text>
       ) : null}
       <Input

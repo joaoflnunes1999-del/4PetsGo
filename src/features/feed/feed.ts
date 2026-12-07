@@ -60,3 +60,27 @@ export function mergePages<P extends { id: string }, Q extends { photoId: string
     posts: [...a.posts, ...b.posts.filter((p) => !ids.has(p.photoId))].sort((x, y) => y.createdAt.localeCompare(x.createdAt)),
   };
 }
+
+/**
+ * The story row (07/12/2026): each pet with a story still live in the feed, once, with its newest story; not yet
+ * seen first, then the pets followed, then the newest. `isNew`: a story posted after the member last opened the pet.
+ */
+export function storyBubbles<P extends { id: string }>(
+  posts: { petId: string; createdAt: string; photoKind?: string; expiresAt?: string }[],
+  pets: P[],
+  seen: Record<string, string>,
+  follows: string[] = [],
+  now = Date.now(),
+): { pet: P; at: string; isNew: boolean }[] {
+  const latest = new Map<string, string>();
+  for (const p of posts) {
+    if (p.photoKind !== 'story' || (p.expiresAt && Date.parse(p.expiresAt) <= now)) continue;
+    if (!latest.has(p.petId) || p.createdAt > latest.get(p.petId)!) latest.set(p.petId, p.createdAt);
+  }
+  const byId = new Map(pets.map((p) => [p.id, p]));
+  return [...latest.entries()]
+    .filter(([id]) => byId.has(id))
+    .map(([id, at]) => ({ pet: byId.get(id)!, at, isNew: !seen[id] || at > seen[id], followed: follows.includes(id) }))
+    .sort((a, b) => Number(b.isNew) - Number(a.isNew) || Number(b.followed) - Number(a.followed) || b.at.localeCompare(a.at))
+    .map(({ pet, at, isNew }) => ({ pet, at, isNew }));
+}

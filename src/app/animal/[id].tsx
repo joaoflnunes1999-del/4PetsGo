@@ -1,8 +1,9 @@
+import { hoursLeft } from '@/features/photos/stories';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AnimatedIcon, Button, EmptyState, RevealImage, Screen, Tappable, Text, Skeleton } from '@/components/ui';
+import { AnimatedIcon, Button, Icon, EmptyState, RevealImage, Screen, Tappable, Text, Skeleton } from '@/components/ui';
 import { likeSummary } from '@/features/likes/likes';
 import { getBreed } from '@/features/pets/breeds';
 import { fetchPetCounts, fetchPhotoLikes, fetchPublicPet, type PublicPet } from '@/lib/remote';
@@ -156,6 +157,14 @@ export default function PublicPetScreen() {
         const l = likes[ph.id] ?? { count: 0, mine: false };
         return (
           <View key={ph.id} style={styles.post} testID={`public-photo-${ph.id}`}>
+            {ph.expiresAt ? (
+              <View style={styles.storyChip} testID={`public-story-${ph.id}`}>
+                <Icon name="clock" size={12} color="accentStrong" />
+                <Text variant="caption" color="accentStrong" style={styles.storyText}>
+                  {`Story · encore ${hoursLeft(ph.expiresAt)} h`}
+                </Text>
+              </View>
+            ) : null}
             <Tappable
               accessibilityRole="imagebutton"
               accessibilityLabel="Toucher deux fois pour aimer"
@@ -195,6 +204,8 @@ export default function PublicPetScreen() {
 }
 
 const styles = StyleSheet.create({
+  storyChip: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: colors.accentSoft, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 3 },
+  storyText: { fontWeight: '700' },
   loading: { alignItems: 'center', gap: spacing.md },
   head: { gap: spacing.xs },
   counts: { flexDirection: 'row', gap: spacing.xl, marginVertical: spacing.sm },

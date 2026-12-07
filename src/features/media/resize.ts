@@ -11,3 +11,10 @@ export function fitWithin(width: number, height: number, max = UPLOAD_MAX_SIDE):
   const k = max / Math.max(width, height);
   return { width: Math.round(width * k), height: Math.round(height * k) };
 }
+
+/** Light thumbnail for the feed and the grids (07/12/2026): about 30 KB; the full photo loads only when opened. */
+export const THUMB_MAX_SIDE = 480;
+export const THUMB_QUALITY = 0.6;
+
+/** Storage key of a photo's thumbnail: next to it, `…/<id>_t.jpg`. */
+export const thumbPathOf = (path: string) => path.replace(/\.jpg$/i, '') + '_t.jpg';

@@ -1,3 +1,4 @@
+import { profilePhotos } from '@/features/photos/stories';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -23,10 +24,8 @@ export default function PhotoViewer() {
   const pet = useAppStore((s) => s.pets.find((p) => p.id === id));
   const allPhotos = useAppStore((s) => s.photos);
   const { setMainPhoto, updatePhoto, deletePhoto } = useAppStore.getState();
-  const photos = useMemo(
-    () => allPhotos.filter((p) => p.petId === id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    [allPhotos, id],
-  );
+  // The profile photos, as in the grid (stories are seen in the feed).
+  const photos = useMemo(() => profilePhotos(allPhotos, id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [allPhotos, id]);
   const start = Math.min(Number(index ?? 0), Math.max(photos.length - 1, 0));
   const [current, setCurrent] = useState(start);
   const [menu, setMenu] = useState(false);

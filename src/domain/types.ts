@@ -113,6 +113,13 @@ export type PetPhoto = {
   createdAt: string;
   /** Storage key once the photo is on the server (its `uri` is then a signed URL, refreshed at each start). */
   remotePath?: string;
+  /** 'profile' (kept, 6 per pet; the default for older photos) or 'story' (24 h in the feed, then erased). */
+  kind?: 'profile' | 'story';
+  /** A story's end (24 h after it was published). */
+  expiresAt?: string;
+  /** The light thumbnail's storage key and signed URL, when the photo has one. */
+  thumbPath?: string;
+  thumbUri?: string;
 };
 
 export type HomeDetails = {

@@ -1,20 +1,21 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { SitterAdBanner } from '@/components/home/SitterAdBanner';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
 import { OwnerSearch } from '@/components/profile/OwnerSearch';
-import { Button, Card, EmptyState, Icon, Screen, Skeleton, Tappable, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Screen, Skeleton, Tappable, Text } from '@/components/ui';
 import { FeedPosts } from '@/components/feed/FeedPosts';
+import { StoryRow } from '@/components/feed/StoryRow';
 import { useNearbyFeed } from '@/components/feed/useNearbyFeed';
-import { SUGGESTION_LABEL, bannerIndex, clientOwnerIds, hasNew, storyOrder } from '@/features/feed/feed';
+import { SUGGESTION_LABEL, bannerIndex, clientOwnerIds } from '@/features/feed/feed';
 import { getBreed } from '@/features/pets/breeds';
 import { getCity } from '@/features/sitters/cities';
 import { currentLanguage, tr } from '@/i18n';
 import { haptic } from '@/lib/haptics';
-import { fetchFeed, fetchFollowSuggestions, fetchFollowedPetIds, type FeedPet, type FollowSuggestion } from '@/lib/remote';
+import { fetchFollowSuggestions, fetchFollowedPetIds, type FollowSuggestion } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { toggleFollow, useFeedStore } from '@/store/feed';
 import { useAppStore } from '@/store/useAppStore';
@@ -34,12 +35,10 @@ export function FeedScreen() {
   const myId = useAppStore((s) => s.mySitter?.id);
   const requests = useAppStore((s) => s.requests);
   const follows = useFeedStore((s) => s.follows);
-  const seen = useFeedStore((s) => s.seen);
   const live = isSupabaseConfigured && !!uid;
   const lang = useAppStore((s) => s.language) ?? currentLanguage();
   const feed = useNearbyFeed();
 
-  const [storyPets, setStoryPets] = useState<FeedPet[]>([]);
   const [loadedSuggestions, setSuggestions] = useState<FollowSuggestion[]>();
   const [error, setError] = useState<string>();
   const suggestions = live ? loadedSuggestions : [];
@@ -54,14 +53,12 @@ export function FeedScreen() {
     if (!live || !uid) return; // demo: no other members, an empty feed
     let alive = true;
     (async () => {
-      const ids = await fetchFollowedPetIds(uid);
-      const [f, s] = await Promise.all([fetchFeed(ids, 60), fetchFollowSuggestions()]);
-      return { ids, f, s };
+      const [ids, s] = await Promise.all([fetchFollowedPetIds(uid), fetchFollowSuggestions()]);
+      return { ids, s };
     })()
-      .then(({ ids, f, s }) => {
+      .then(({ ids, s }) => {
         if (!alive) return;
         useFeedStore.getState().setFollows(ids);
-        setStoryPets(f.pets);
         setSuggestions(s);
       })
       .catch(() => undefined);
@@ -71,7 +68,6 @@ export function FeedScreen() {
   }, [live, uid, version]);
 
   const clients = useMemo(() => clientOwnerIds(requests, myId), [requests, myId]);
-  const stories = useMemo(() => storyOrder(storyPets.filter((p) => follows.includes(p.id)), seen), [storyPets, follows, seen]);
   const toFollow = (suggestions ?? []).filter((s) => !follows.includes(s.petId));
 
   const follow = async (petId: string, value: boolean) => {
@@ -89,20 +85,7 @@ export function FeedScreen() {
     <Screen onRefresh={load} hero={{ subtitle: 'Bonjour', title: `${firstName ?? ''} 👋`, right: <SitterNotifications /> }}>
       <OwnerSearch />
 
-      {stories.length ? (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.stories} testID="feed-stories">
-          {stories.map((p) => (
-            <Tappable key={p.id} accessibilityRole="button" accessibilityLabel={p.name} onPress={() => openPet(p.id)} style={styles.story} testID={`feed-story-${p.id}`}>
-              <View style={[styles.ring, hasNew(p, seen) ? styles.ringNew : styles.ringSeen]}>
-                {p.avatarUri ? <Image source={{ uri: p.avatarUri }} style={styles.storyImg} contentFit="cover" /> : <View style={[styles.storyImg, styles.noImg]}><Icon name={p.species === 'cat' ? 'mci:cat' : 'mci:dog'} size={26} color="textSubtle" /></View>}
-              </View>
-              <Text variant="caption" numberOfLines={1} raw style={styles.storyName}>
-                {p.name}
-              </Text>
-            </Tappable>
-          ))}
-        </ScrollView>
-      ) : null}
+      <StoryRow posts={feed.posts} pets={feed.pets} />
 
       {!feed.loaded ? (
         <View style={styles.loading} testID="feed-loading">

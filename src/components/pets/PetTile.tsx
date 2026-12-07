@@ -1,3 +1,4 @@
+import { profilePhotos } from '@/features/photos/stories';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon, Text, Tappable } from '@/components/ui';
@@ -11,7 +12,7 @@ import { PetAvatar } from './PetAvatar';
 
 /** Grid tile: circular profile photo (brand rule), name and breed underneath. */
 export function PetTile({ pet, size, onPress }: { pet: PetProfile; size: number; onPress: () => void }) {
-  const count = useAppStore((s) => s.photos.filter((p) => p.petId === pet.id).length);
+  const count = useAppStore((s) => profilePhotos(s.photos, pet.id).length);
   const age = formatAge(pet);
   const photo = Math.min(size - spacing.xl, 150);
   return (

@@ -97,6 +97,10 @@ export type PhotoRow = {
   height: number | null;
   caption: string | null;
   created_at?: string;
+  /** Sent only for a story or a photo with a thumbnail (an older photo's row keeps the same fingerprint). */
+  kind?: 'profile' | 'story';
+  thumb_path?: string | null;
+  expires_at?: string | null;
 };
 
 export type PersonalRow = { id: string; last_name: string; birth_date: string; phone: string };
@@ -225,6 +229,8 @@ export function photoRow(uid: string, remoteId: string, petRemoteId: string, ph:
     width: nul(ph.width),
     height: nul(ph.height),
     caption: nul(ph.caption),
+    ...(ph.kind === 'story' ? { kind: 'story' as const } : null),
+    ...(ph.thumbPath ? { thumb_path: ph.thumbPath } : null),
   };
 }
 
@@ -269,6 +275,8 @@ export function photoFromRow(row: PhotoRow, uri: string): PetPhoto & { remotePat
     caption: und(row.caption),
     createdAt: row.created_at ?? new Date().toISOString(),
     remotePath: row.storage_path,
+    ...(row.kind === 'story' ? { kind: 'story' as const, expiresAt: und(row.expires_at) } : null),
+    ...(row.thumb_path ? { thumbPath: row.thumb_path } : null),
   };
 }
 

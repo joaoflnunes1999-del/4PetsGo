@@ -45,7 +45,7 @@ begin
   exception when insufficient_privilege then null; end;
   -- Her own pet's photos are in her feed, both of them (account older than the photos).
   select count(*) into v_n from public.nearby_feed() where pet_id = '00000000-0000-0000-0000-00000000ab01';
-  assert v_n = 2, 'own pets appear in one''s feed';
+  assert v_n = 1, 'own pets appear in one''s feed (the last 24 h: the photo of 3 days ago is no longer news)';
 
   -- Léa, in Lyon (~390 km): not in her feed, and she cannot read Olga's zone.
   reset role; perform pg_temp.act('00000000-0000-0000-0000-00000000aa02'); set local role authenticated;
@@ -67,12 +67,14 @@ begin
   reset role; perform pg_temp.act('00000000-0000-0000-0000-00000000aa04'); set local role authenticated;
   assert (select count(*) from public.nearby_feed() where pet_id = '00000000-0000-0000-0000-00000000ab01') = 0, 'Lyon sitter: not near';
   insert into public.pet_follows (follower_id, pet_id) values (auth.uid(), '00000000-0000-0000-0000-00000000ab01');
-  assert (select count(*) from public.nearby_feed() where pet_id = '00000000-0000-0000-0000-00000000ab01' and followed) = 2,
+  assert (select count(*) from public.nearby_feed() where pet_id = '00000000-0000-0000-0000-00000000ab01' and followed) = 1,
     'followed pets appear wherever they are';
   -- Paging.
   assert (select count(*) from public.nearby_feed(1)) = 1, 'limit';
-  assert (select count(*) from public.nearby_feed(30, now() - interval '1 day') where pet_id = '00000000-0000-0000-0000-00000000ab01') = 1,
+  assert (select count(*) from public.nearby_feed(30, now() - interval '1 hour') where pet_id = '00000000-0000-0000-0000-00000000ab01') = 1,
     'p_before: older photos only';
+  assert (select count(*) from public.nearby_feed(30, now() - interval '3 hours') where pet_id = '00000000-0000-0000-0000-00000000ab01') = 0,
+    'p_before: nothing before it';
   reset role;
   -- A closed account keeps no zone.
   update public.profiles set deleted_at = now() where id = '00000000-0000-0000-0000-00000000aa02';

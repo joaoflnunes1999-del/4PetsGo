@@ -3,6 +3,7 @@
  * Each synced row leaves a hash in `hashes` ('profile', 'sitter', 'personal', 'avatar', 'pet:<id>', 'care:<id>',
  * 'photo:<id>'): an unchanged row is never sent again, and a hash whose object disappeared becomes a delete.
  */
+import { thumbPathOf } from '@/features/media/resize';
 import type { OwnerProfile, PersonalDetails, PetPhoto, PetProfile, Role, SitterProfile } from '@/domain/types';
 
 import {
@@ -113,9 +114,15 @@ export function planSync(input: SyncInput, newUuid: () => string): SyncPlan {
     if (!petIds.has(ph.petId)) continue;
     photoIds.add(ph.id);
     if (!hashes[`pet:${ph.petId}`]) continue;
-    const row = photoRow(uid, rid(ph.id), rid(ph.petId), ph);
-    const hash = stableHash(row);
+    let row = photoRow(uid, rid(ph.id), rid(ph.petId), ph);
+    let hash = stableHash(row);
     const known = hashes[`photo:${ph.id}`];
+    // A photo taken on this device gets a light thumbnail next to it (07/12/2026); one sent before that keeps its
+    // fingerprint and is never sent again for it.
+    if (!ph.remotePath && !row.thumb_path && known !== hash) {
+      row = { ...row, thumb_path: thumbPathOf(row.storage_path) };
+      hash = stableHash(row);
+    }
     if (known !== hash) ops.push({ kind: 'photo', key: `photo:${ph.id}`, hash, row, uri: ph.uri, upload: !known && !ph.remotePath });
   }
 

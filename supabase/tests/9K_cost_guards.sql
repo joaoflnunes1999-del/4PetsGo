@@ -19,17 +19,17 @@ begin
   end loop;
   begin insert into storage.objects (bucket_id, name) values ('avatars', v_owner || '/a4.jpg'); assert false, 'avatar quota';
   exception when insufficient_privilege then null; end;
-  -- Pet photos: 60 uploads an hour.
-  for i in 1..60 loop
+  -- Pet photos: 120 uploads an hour (a photo and its thumbnail, since 07/12/2026).
+  for i in 1..120 loop
     insert into storage.objects (bucket_id, name) values ('pet-photos', v_owner || '/p/' || i || '.jpg');
   end loop;
-  begin insert into storage.objects (bucket_id, name) values ('pet-photos', v_owner || '/p/61.jpg'); assert false, 'hourly quota';
+  begin insert into storage.objects (bucket_id, name) values ('pet-photos', v_owner || '/p/121.jpg'); assert false, 'hourly quota';
   exception when insufficient_privilege then null; end;
   reset role;
   -- An hour later the member can upload again.
   update storage.objects set created_at = now() - interval '2 hours' where owner = v_owner;
   perform pg_temp.act(v_owner::text); set local role authenticated;
-  insert into storage.objects (bucket_id, name) values ('pet-photos', v_owner || '/p/61.jpg');
+  insert into storage.objects (bucket_id, name) values ('pet-photos', v_owner || '/p/121.jpg');
   reset role;
 
   -- A payment job that keeps failing stops after 10 attempts, with a growing pause.
