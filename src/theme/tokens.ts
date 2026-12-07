@@ -314,4 +314,6 @@ export const layout = {
   /** Floating tab bar ("island"): height, and its gap to the screen edges. */
   tabBarHeight: 64,
   tabBarInset: 16,
+  /** The floating island stays a centred pill of at most this width on a tablet or computer (07/12/2026). */
+  tabBarMaxWidth: 560,
 } as const;

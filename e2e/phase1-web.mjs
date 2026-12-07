@@ -822,18 +822,20 @@ try {
     await page.getByText('Frais de service 4PetsGo · Owner Club (1 %)').waitFor();
     if (await id('club-offer').count()) throw new Error('no Club card for a member');
     await page.getByRole('button', { name: 'Retour' }).first().click();
-    // Side menu on a computer: « Mes alertes » and « Mes économies » carry the crown seal.
+    // Computer: the same floating island as the phone (no side menu since 07/12/2026); the Club tools open from
+    // the Profile.
     const phoneSize = page.viewportSize();
     await page.setViewportSize({ width: 1440, height: 900 });
-    await id('sidenav-savings').waitFor();
-    await id('sidenav-club-alerts').waitFor();
-    await id('sidenav-savings').click();
+    await page.getByRole('tab', { name: /Profil/ }).click();
+    if ((await page.getByRole('tab').count()) !== 4) throw new Error('Owner island: 4 tabs');
+    await id('profile-savings').click();
     await id('savings-total').waitFor();
     await shot('club-savings-desktop');
-    await id('sidenav-club-planner').waitFor();
-    await id('sidenav-planner').click();
+    await page.goBack();
+    await id('profile-planner').click();
     await id('planner').waitFor();
     await shot('club-planner-desktop');
+    await page.goBack();
     await page.setViewportSize(phoneSize);
     // Back to a free account for the next steps (demo).
     await page.getByRole('tab', { name: /Profil/ }).click();
@@ -1197,11 +1199,6 @@ try {
     await page.waitForTimeout(500);
     await shot('agenda-pro-demand');
     await page.getByRole('tab', { name: /Profil/ }).click();
-    // Computer: the profile entry of the side menu carries the Pro seal in front of the username.
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await id('sidenav-pro').waitFor();
-    await shot('desktop-sidenav-pro');
-    await page.setViewportSize({ width: 390, height: 844 });
     await id('profile-pro-icon').waitFor();
     // Stop Pro (demo): the next steps check the level's commission.
     await id('profile-pro-icon').click();
@@ -1212,18 +1209,19 @@ try {
     await page.getByRole('tab', { name: /Accueil/ }).click();
     await id('home-ad-pro').waitFor({ state: 'attached' });
     await page.getByRole('tab', { name: /Profil/ }).click();
-    // Computer: statistics are in the side menu, no longer a Profile button (founder's request, 03/12/2026).
+    // Computer: the same floating island as the phone (founder's request, 07/12/2026: no more side menu), a
+    // centred pill with the 5 tabs; the wallet and the Pro tools open from the Profile.
     const phoneSize = page.viewportSize();
     await page.setViewportSize({ width: 1280, height: 800 });
-    // Side menu: the profile entry shows the photo with the level, the username and the Paw Points progress.
-    await id('sidenav-profile').getByText('Alex2026').waitFor();
-    await id('sidenav-level').getByText(/Beginner/).waitFor();
-    await id('sidenav-statistics').click();
+    if ((await page.getByRole('tab').count()) !== 5) throw new Error('Pet Sitter island: 5 tabs');
+    await id('profile-wallet').waitFor();
+    await id('pro-tool-showcase').waitFor();
+    await page.getByRole('tab', { name: /Statistiques/ }).click();
     await id('stats-impressions').getByText('50').waitFor();
-    await shot('desktop-statistics-menu');
-    await id('sidenav-feed').click();
+    await shot('desktop-island-statistics');
+    await page.getByRole('tab', { name: /Accueil/ }).click();
     await id('sitter-banner').waitFor();
-    await id('sidenav-statistics').click();
+    await page.getByRole('tab', { name: /Statistiques/ }).click();
     await page.setViewportSize(phoneSize);
     await id('stats-impressions').waitFor();
   });
@@ -1362,23 +1360,9 @@ try {
     await id('clients-locked').getByText('Vos notes privées sur chaque client').waitFor();
     await shot('clients-locked');
     await page.goBack();
-    // Computer: the Pro tabs stay in the side menu for a free Pet Sitter, each with the compact Pro seal, and open
-    // on what Pro gives (founder's request, 04/12/2026, as for the Owner Club).
-    {
-      const phoneSize = page.viewportSize();
-      await page.goto(`${BASE}/agenda`);
-      await page.setViewportSize({ width: 1280, height: 800 });
-      // Rule 1 of the UX review: the Pro tabs are folded under one « Pro » entry until it is opened.
-      if (await id('sidenav-clients').count()) throw new Error('Pro group should be folded');
-      await id('sidenav-pro-group').click();
-      for (const t of ['clients', 'revenues', 'showcase']) await id(`sidenav-pro-${t}`).waitFor();
-      await id('sidenav-clients').click();
-      await id('clients-locked').waitFor();
-      await shot('desktop-pro-tabs-free');
-      await page.setViewportSize(phoneSize);
-      await page.goto(`${BASE}/profile`);
-      await id('pro-tool-showcase').waitFor();
-    }
+    // An old side-menu address opens the tool's own screen (the side menu is gone since 07/12/2026).
+    await page.goto(`${BASE}/clients`);
+    await id('clients-locked').waitFor();
     // Pro (demo) and a finished mission with the same Owner (server wallet entry: CHF 95 available).
     await page.evaluate(({ start }) => {
       const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
@@ -1418,21 +1402,19 @@ try {
     const csv = await (await download).createReadStream().then(async (st) => { let t = ''; for await (const c of st) t += c; return t; });
     if (!csv.includes('Date de début;Identifiant;Service') || !/4PG-(DONE01|AGENDA)/.test(csv)) throw new Error('CSV export: ' + csv.slice(0, 200));
     await id('revenues-exported').waitFor();
-    // Computer: both in the side menu, each with the Pro seal.
-    await page.goto(`${BASE}/agenda`);
+    // Computer: the same tools, opened from the top of Demandes, Portefeuille and Profil.
     await page.setViewportSize({ width: 1280, height: 800 });
-    if (!(await id('sidenav-clients').count())) await id('sidenav-pro-group').click();
-    await id('sidenav-pro-clients').waitFor();
-    await id('sidenav-pro-revenues').waitFor();
-    await id('sidenav-revenues').click();
-    await id('revenues').waitFor();
-    await shot('desktop-revenues');
-    await id('sidenav-clients').click();
+    await page.goto(`${BASE}/missions`);
+    await id('pro-tool-clients').click();
     await id('clients-list').waitFor();
     await shot('desktop-clients');
-    // « Ma vitrine » (Pro): extras and a gallery shown on the public profile; its tab carries the Pro seal.
-    await id('sidenav-pro-showcase').waitFor();
-    await id('sidenav-showcase').click();
+    await page.goto(`${BASE}/my-wallet`);
+    await id('pro-tool-revenues').click();
+    await id('revenues').waitFor();
+    await shot('desktop-revenues');
+    // « Ma vitrine » (Pro): extras and a gallery shown on the public profile.
+    await page.goto(`${BASE}/profile`);
+    await id('pro-tool-showcase').click();
     await id('showcase-extra-bath').click();
     await id('showcase-extra-injections').click();
     await id('showcase-extras-save').click();

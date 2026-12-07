@@ -10,7 +10,6 @@ import { getCity } from '@/features/sitters/cities';
 import { formatDay, toIsoDay } from '@/lib/dates';
 import { openClubPortal, refreshClub, subscribeClub, type ClubState } from '@/lib/payments';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { useBreakpoint } from '@/lib/useBreakpoint';
 import { refreshSitters } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, gradients, radius, shadow, spacing } from '@/theme';
@@ -23,7 +22,6 @@ type Perk = { id: string; icon: IconName; title: string; body: string; action?: 
  * events; this screen only opens Stripe and reads the result. Once a member, it shows what was bought.
  */
 export default function OwnerClubScreen() {
-  const bp = useBreakpoint();
   const { club: back } = useLocalSearchParams<{ club?: string }>();
   const role = useAppStore((s) => s.role);
   const owner = useAppStore((s) => s.owner);
@@ -65,9 +63,9 @@ export default function OwnerClubScreen() {
   }
 
   const currency = currencyFor(getCity(owner.cityId).country);
-  const alertsHref = bp === 'phone' ? '/my-alerts' : '/alerts';
-  const plannerHref = bp === 'phone' ? '/my-planner' : '/planner';
-  const savingsHref = bp === 'phone' ? '/my-savings' : '/savings';
+  const alertsHref = '/my-alerts';
+  const plannerHref = '/my-planner';
+  const savingsHref = '/my-savings';
 
   const join = async () => {
     setError(undefined);

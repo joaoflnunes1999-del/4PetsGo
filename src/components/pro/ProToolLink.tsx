@@ -15,9 +15,9 @@ const TOOLS = {
 export type ProTool = keyof typeof TOOLS;
 
 /**
- * One Pet Sitter Pro tool on a phone, at the top of the tab it belongs to (founder's request, 06/12/2026):
- * « Mes clients » in Demandes, « Mes revenus » in Portefeuille, « Ma vitrine » in Profil. On a tablet or computer
- * they are in the side menu's « Pro » group.
+ * One Pet Sitter Pro tool at the top of the screen it belongs to (founder's request, 06/12/2026), on every screen
+ * size since the side menu was replaced by the floating island (07/12/2026): « Mes clients » in Demandes,
+ * « Mes revenus » in Portefeuille, « Ma vitrine » in Profil.
  */
 export function ProToolLink({ tool }: { tool: ProTool }) {
   const t = TOOLS[tool];
@@ -35,7 +35,7 @@ export function ProToolLink({ tool }: { tool: ProTool }) {
   );
 }
 
-/** The same row without the Pro seal: the Pet Sitter's wallet in their Profile on a phone (07/12/2026). */
+/** The same row without the Pro seal: the Pet Sitter's wallet in their Profile (07/12/2026). */
 export function LinkCard({ icon, label, href, testID }: { icon: IconName; label: string; href: string; testID?: string }) {
   return (
     <Card style={styles.card}>

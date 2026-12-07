@@ -35,7 +35,7 @@ const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'aoû
  * earnings, and what to do better. Counts only: who saw them is never shown.
  */
 export function StatsScreen({ asTab }: { asTab?: boolean }) {
-  // A tab of the side menu on a tablet or computer (founder's request, 03/12/2026), a pushed screen on the phone.
+  // A tab of the floating island (`asTab`), or a pushed screen (/stats, older links).
   const frame = asTab ? { hero: { title: 'Statistiques' } } : { back: true, title: 'Mes statistiques' };
   const role = useAppStore((s) => s.role);
   const sitter = useAppStore((s) => s.mySitter);

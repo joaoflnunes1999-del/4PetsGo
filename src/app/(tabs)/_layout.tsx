@@ -1,15 +1,14 @@
 import { Tabs } from 'expo-router';
 import type { ReactNode } from 'react';
+import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClubWatcher } from '@/components/club/ClubWatcher';
 import { ProfileTabIcon } from '@/components/navigation/ProfileTabIcon';
-import { SideNav } from '@/components/navigation/SideNav';
 import { unreadClubAlerts } from '@/features/club/club';
 import { RequestNotifier, usePending } from '@/components/notifications/RequestNotifier';
 import { AnimatedIcon, TabBarSpaceContext, type IconName } from '@/components/ui';
 import { useT } from '@/i18n';
-import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, fontFamily, layout, radius, shadow, spacing } from '@/theme';
 
@@ -19,20 +18,14 @@ const icon = (outline: IconName, filled: IconName) =>
     return <AnimatedIcon name={focused ? filled : outline} size={26} color={String(color)} />;
   };
 
-type TabName = 'feed' | 'pets' | 'search' | 'missions' | 'agenda' | 'statistics' | 'clients' | 'revenues' | 'showcase' | 'wallet' | 'profile' | 'planner' | 'alerts' | 'savings';
-/** Owner: Accueil · Recherche · Missions · Profil, then the Owner Club tabs (side menu only, with the crown seal). */
-const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'profile', 'planner', 'alerts', 'savings', 'agenda', 'statistics', 'clients', 'revenues', 'showcase', 'wallet', 'feed'];
+type TabName = 'feed' | 'pets' | 'search' | 'missions' | 'agenda' | 'statistics' | 'profile';
+/** Owner: Accueil · Recherche · Missions · Profil (the other routes are hidden). */
+const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'profile', 'agenda', 'statistics', 'feed'];
 /**
  * Pet Sitter (founder's request of 07/12/2026, after the UX review of 05/12/2026): Accueil (the feed of the pets they
- * follow) · Demandes · Agenda · Statistiques · Profil on the phone; the Portefeuille opens from the Profile there and
- * stays in the side menu on a tablet or computer, with the Pro tabs folded under « Pro ».
+ * follow) · Demandes · Agenda · Statistiques · Profil, on every screen size; the Portefeuille opens from the Profile.
  */
-const SITTER_ORDER: TabName[] = ['feed', 'missions', 'agenda', 'statistics', 'wallet', 'profile', 'clients', 'revenues', 'showcase', 'pets', 'search', 'planner', 'alerts', 'savings'];
-
-/** Tab option read by the side menu: shows the « Pro » seal next to the label. */
-const PRO = { pro: true } as object;
-/** Tab option read by the side menu: shows the Owner Club seal (crown) next to the label. */
-const CLUB = { club: true } as object;
+const SITTER_ORDER: TabName[] = ['feed', 'missions', 'agenda', 'statistics', 'profile', 'pets', 'search'];
 
 export default function TabsLayout() {
   const role = useAppStore((s) => s.role);
@@ -41,10 +34,11 @@ export default function TabsLayout() {
   const isOwner = role !== 'sitter';
   // Floating island fixed above the home indicator (founder's request, 01/12/2026).
   const bottom = Math.max(insets.bottom, layout.tabBarInset);
-  // Web app on a tablet or computer: side navigation instead of the floating island (iPhone unchanged).
-  const bp = useBreakpoint();
-  const side = bp !== 'phone';
-  const space = side ? 0 : bottom + layout.tabBarHeight + spacing.md;
+  // The same floating island everywhere: iPhone, tablet and computer (founder's request, 07/12/2026: no more side
+  // menu). On a wide window it stays a centred pill of at most `layout.tabBarMaxWidth`.
+  const { width } = useWindowDimensions();
+  const sideInset = Math.max(layout.tabBarInset, (width - layout.tabBarMaxWidth) / 2);
+  const space = bottom + layout.tabBarHeight + spacing.md;
   // Requests and offers waiting for this member's answer: badge on the Demandes / Missions tab.
   const pending = usePending().length;
   const clubUnread = useAppStore((s) => unreadClubAlerts(s.clubWatch));
@@ -63,31 +57,22 @@ export default function TabsLayout() {
     agenda: <Tabs.Screen key="agenda" name="agenda" options={{ title: t('Agenda'), tabBarIcon: icon('mci:calendar-month-outline', 'mci:calendar-month'), href: isOwner ? null : undefined }} />,
     // Pet Sitter: statistics, a tab everywhere (on the phone too since 05/12/2026, with the Pro tools inside).
     statistics: <Tabs.Screen key="statistics" name="statistics" options={{ title: t('Statistiques'), tabBarIcon: icon('mci:chart-box-outline', 'mci:chart-box'), href: isOwner ? null : undefined }} />,
-    // Pet Sitter, side menu only: « Mes clients » and « Mes revenus » (4PetsGo Pro, with its seal in the menu).
-    clients: <Tabs.Screen key="clients" name="clients" options={{ title: t('Mes clients'), tabBarIcon: icon('mci:account-group-outline', 'mci:account-group'), href: !isOwner && side ? undefined : null, ...PRO }} />,
-    revenues: <Tabs.Screen key="revenues" name="revenues" options={{ title: t('Mes revenus'), tabBarIcon: icon('mci:finance', 'mci:finance'), href: !isOwner && side ? undefined : null, ...PRO }} />,
-    showcase: <Tabs.Screen key="showcase" name="showcase" options={{ title: t('Ma vitrine'), tabBarIcon: icon('mci:storefront-outline', 'mci:storefront'), href: !isOwner && side ? undefined : null, ...PRO }} />,
-    // Pet Sitter: the wallet (held and available pay), founder's request of 02/12/2026.
-    wallet: <Tabs.Screen key="wallet" name="wallet" options={{ title: t('Portefeuille'), tabBarIcon: icon('mci:wallet-outline', 'mci:wallet'), href: !isOwner && side ? undefined : null }} />,
-    // Owner, side menu only: « Mes alertes » and « Mes économies » (Owner Club, with its crown seal in the menu).
-    planner: <Tabs.Screen key="planner" name="planner" options={{ title: t('Planifier mes vacances'), tabBarIcon: icon('mci:calendar-heart', 'mci:calendar-heart'), href: isOwner && side ? undefined : null, ...CLUB }} />,
-    alerts: <Tabs.Screen key="alerts" name="alerts" options={{ title: t('Mes alertes'), tabBarBadge: (isOwner && clubUnread) || undefined, tabBarIcon: icon('mci:bell-outline', 'mci:bell'), href: isOwner && side ? undefined : null, ...CLUB }} />,
-    savings: <Tabs.Screen key="savings" name="savings" options={{ title: t('Mes économies'), tabBarIcon: icon('mci:piggy-bank-outline', 'mci:piggy-bank'), href: isOwner && side ? undefined : null, ...CLUB }} />,
-    profile: <Tabs.Screen key="profile" name="profile" options={{ title: t('Profil'), tabBarIcon: ({ focused, color }) => <ProfileTabIcon focused={focused} color={String(color)} /> }} />,
+    // Owner: unread Owner Club alerts (« Mes alertes » opens from the Profile).
+    profile: <Tabs.Screen key="profile" name="profile" options={{ title: t('Profil'), tabBarBadge: (isOwner && clubUnread) || undefined, tabBarBadgeStyle: { backgroundColor: colors.danger }, tabBarIcon: ({ focused, color }) => <ProfileTabIcon focused={focused} color={String(color)} /> }} />,
   };
   return (
     <TabBarSpaceContext.Provider value={space}>
       <Tabs
-        tabBar={side ? (props) => <SideNav {...props} bp={bp} /> : undefined}
         screenOptions={{
-          tabBarPosition: side ? 'left' : 'bottom',
+          tabBarPosition: 'bottom',
+          tabBarLabelPosition: 'below-icon',
           headerShown: false,
           tabBarActiveTintColor: colors.tabActive,
           tabBarInactiveTintColor: colors.textSubtle,
           tabBarStyle: {
             position: 'absolute',
-            left: layout.tabBarInset,
-            right: layout.tabBarInset,
+            left: sideInset,
+            right: sideInset,
             bottom,
             height: layout.tabBarHeight,
             paddingTop: spacing.xs,

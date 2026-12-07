@@ -20,14 +20,12 @@ import { getBreed } from '@/features/pets/breeds';
 import { isClubActive } from '@/features/club/club';
 import { isProActive } from '@/features/pro/pro';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
-import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
 import { refreshAll } from '@/store/accountSync';
 
 export default function ProfileTab() {
-  const bp = useBreakpoint();
   const linked = useAppStore((s) => !!s.sync?.uid);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
   const role = useAppStore((s) => s.role);
@@ -65,9 +63,9 @@ export default function ProfileTab() {
         ),
       }}>
       {/* Phone: « Ma vitrine » (Pro) at the top of the Profile (founder's request, 06/12/2026). */}
-      {role === 'sitter' && mySitter && bp === 'phone' ? <ProToolLink tool="showcase" /> : null}
+      {role === 'sitter' && mySitter ? <ProToolLink tool="showcase" /> : null}
       {/* Phone: the wallet opens from the Profile (founder's request, 07/12/2026: Accueil took its tab). */}
-      {role === 'sitter' && bp === 'phone' ? <LinkCard icon="mci:wallet-outline" label="Mon portefeuille" href="/my-wallet" testID="profile-wallet" /> : null}
+      {role === 'sitter' ? <LinkCard icon="mci:wallet-outline" label="Mon portefeuille" href="/my-wallet" testID="profile-wallet" /> : null}
       <Card style={styles.gap}>
         <View style={styles.row}>
           {role === 'sitter' && mySitter ? (
@@ -195,8 +193,8 @@ export default function ProfileTab() {
           </Card>
           {/* Owner Club (founder's decision, 03/12/2026): web only until the iPhone purchase. */}
           {(Platform.OS === 'web' || DEMO_MODE) && !isClubActive(owner) ? <ClubCard onPress={() => router.push('/owner-club')} /> : null}
-          {/* « Planifier mes vacances », « Mes alertes » and « Mes économies » (Owner Club, with its crown seal): in the side menu on a tablet or computer. */}
-          {bp === 'phone' ? (
+          {/* « Planifier mes vacances », « Mes alertes » and « Mes économies » (Owner Club, with its crown seal): on every screen size (the side menu is gone, 07/12/2026). */}
+          {(
             <Card style={styles.proTools}>
               <ClubToolRow icon="mci:calendar-heart" label="Planifier mes vacances" onPress={() => router.push('/my-planner')} testID="profile-planner" />
               <View style={styles.proToolsDivider} />
@@ -204,7 +202,7 @@ export default function ProfileTab() {
               <View style={styles.proToolsDivider} />
               <ClubToolRow icon="mci:piggy-bank-outline" label="Mes économies" onPress={() => router.push('/my-savings')} testID="profile-savings" />
             </Card>
-          ) : null}
+          )}
         </View>
       ) : null}
 

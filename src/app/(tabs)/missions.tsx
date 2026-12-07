@@ -1,6 +1,5 @@
 import { ClubBadge } from '@/components/club/ClubBadge';
 import { ProToolLink } from '@/components/pro/ProToolLink';
-import { useBreakpoint } from '@/lib/useBreakpoint';
 import { prioritizeClub } from '@/features/club/club';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -29,7 +28,6 @@ export default function MissionsTab() {
   useEffect(() => refreshExpiry(), [refreshExpiry]);
 
   const isSitter = role === 'sitter';
-  const bp = useBreakpoint();
   // Web app: offer the browser's notifications once (a new request or an answer then shows even in another tab).
   const [notifState, setNotifState] = useState(browserNotificationsState);
   // A Pet Sitter sees every amount with their commission already taken off.
@@ -45,7 +43,7 @@ export default function MissionsTab() {
         title: isSitter ? 'Demandes' : 'Missions',
       }}>
       {/* Phone: « Mes clients » (Pro) at the top of Demandes (founder's request, 06/12/2026). */}
-      {isSitter && bp === 'phone' ? <ProToolLink tool="clients" /> : null}
+      {isSitter ? <ProToolLink tool="clients" /> : null}
       {notifState === 'default' ? (
         <Card style={styles.notif} testID="notifications-card">
           <Icon name="bell" size={20} color="primary" />

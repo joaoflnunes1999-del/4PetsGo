@@ -55,7 +55,7 @@ export function WalletScreen({ asTab = false }: { asTab?: boolean }) {
   return (
     <Screen onRefresh={refreshAll} {...(asTab ? { hero: { title: 'Portefeuille', right: stats } } : { back: true, title: 'Portefeuille', headerRight: stats })}>
       {/* Phone: « Mes revenus » (Pro) at the top of Portefeuille (founder's request, 06/12/2026). */}
-      {bp === 'phone' ? <ProToolLink tool="revenues" /> : null}
+      <ProToolLink tool="revenues" />
       {shown.map((t) => (
         <Card key={t.currency} style={styles.balance} testID={`wallet-balance-${t.currency}`}>
           <Text variant="label" color="textMuted">

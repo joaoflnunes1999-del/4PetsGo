@@ -26,5 +26,3 @@ export function contentMaxWidth(bp: Breakpoint, wide = false): number {
 /** Columns of a card grid (pets, sitters) for the available width. */
 export const gridColumns = (bp: Breakpoint) => (bp === 'desktop' ? 3 : bp === 'tablet' ? 2 : 1);
 
-/** Width of the side navigation that replaces the tab bar on tablet and desktop. */
-export const sideNavWidth = (bp: Breakpoint) => (bp === 'desktop' ? 248 : 104);

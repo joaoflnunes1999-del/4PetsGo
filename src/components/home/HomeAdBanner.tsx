@@ -36,7 +36,6 @@ const ROTATE_MS = 6000;
 export function HomeAdBanner() {
   const owner = useAppStore((s) => s.owner);
   const pets = useAppStore((s) => s.pets);
-  const bp = useBreakpoint();
   const member = isClubActive(owner);
   const firstPet = pets[0];
   const careOf = () =>
@@ -48,7 +47,7 @@ export function HomeAdBanner() {
       ? [{ id: 'club', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Vos vacances, au bon moment', body: 'L’agenda de tous les Pet Sitters, 1 % de frais au lieu de 5 % et vos demandes en priorité.', cta: 'Découvrir', onPress: () => router.push('/owner-club') }]
       : []),
     ...(member
-      ? [{ id: 'member', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Merci d’être membre', body: 'Planifiez vos vacances avec l’agenda de tous les Pet Sitters.', cta: 'Planifier mes vacances', onPress: () => router.push(bp === 'phone' ? '/my-planner' : '/planner') }]
+      ? [{ id: 'member', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Merci d’être membre', body: 'Planifiez vos vacances avec l’agenda de tous les Pet Sitters.', cta: 'Planifier mes vacances', onPress: () => router.push('/my-planner') }]
       : []),
     { id: 'bag', kind: 'tip', icon: 'briefcase', title: 'Préparez sa valise', body: 'Croquettes habituelles, laisse et jouet préféré : il se sentira chez lui.', cta: 'Sa fiche de soins', onPress: careOf, photo: require('@/assets/images/tips/bowl.jpg'), photoAlt: 'Un chiot devant sa gamelle' },
     { id: 'vaccines', kind: 'tip', icon: 'shield', title: 'Vaccins à jour', body: 'Notez-les dans la fiche Santé avant une garde.', cta: 'Compléter', onPress: careOf, photo: require('@/assets/images/tips/care-cat.jpg'), photoAlt: 'Des mains qui prennent soin d’un chat' },

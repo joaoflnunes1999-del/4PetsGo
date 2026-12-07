@@ -1,4 +1,4 @@
-import { breakpointFor, contentMaxWidth, gridColumns, sideNavWidth } from '../breakpoints';
+import { breakpointFor, contentMaxWidth, gridColumns } from '../breakpoints';
 
 describe('responsive web layout', () => {
   it('never changes the iPhone app', () => {
@@ -15,6 +15,5 @@ describe('responsive web layout', () => {
     expect(contentMaxWidth('tablet')).toBeLessThan(contentMaxWidth('tablet', true));
     expect(contentMaxWidth('desktop', true)).toBeGreaterThan(contentMaxWidth('tablet', true));
     expect(['phone', 'tablet', 'desktop'].map((b) => gridColumns(b as never))).toEqual([1, 2, 3]);
-    expect(sideNavWidth('desktop')).toBeGreaterThan(sideNavWidth('tablet'));
   });
 });
