@@ -23,7 +23,7 @@
   <meta property="og:description" content="Parte in viaggio? 4PetsGo trova un Pet Sitter di fiducia vicino a Lei, in tutta la Francia: custodia a domicilio, visite e passeggiate. Il prezzo giusto, stabilito insieme, e notizie a ogni tappa.">
   <meta property="og:image" content="https://4petsgo.com/img/apple-touch-icon.png?v=28fd498619">
   <meta property="og:url" content="https://4petsgo.com/it/">
-  <link rel="stylesheet" href="/landing.css?v=41d2b3ae7d">
+  <link rel="stylesheet" href="/landing.css?v=f6f1d6255e">
 </head>
 <body>
   <header class="nav">
@@ -60,40 +60,32 @@
   </header>
 
   <main>
-    <!-- Hero: the entry screen of the app -->
-    <section class="hero">
+    <!-- Hero: search first (founder's choice C, 07/12/2026): a real photo, the promise, then service + postcode,
+         one primary action. The form opens the app's search with these choices. -->
+    <section class="hero hero-c">
       <div class="container">
-        <div>
-          <div class="hero-logo-wrap">
-            <div class="paw-trail" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-            <img class="hero-logo" src="/img/logo.webp?v=1b52ebb156" alt="4PetsGo" width="1440" height="1375" fetchpriority="high">
-          </div>
+        <div class="hero-photo">
+          <img src="/img/svc-boarding.webp?v=507b7bd718" alt="Un uomo abbraccia il suo cane, entrambi felici" width="900" height="600" fetchpriority="high">
           <h1>Pet Sitter <em>di fiducia</em>, vicino a Lei</h1>
-          <p class="lead">Parte in viaggio? 4PetsGo trova la persona giusta per il suo cane o il suo gatto, in tutta la Francia: custodia a domicilio, visite e passeggiate.</p>
-          <div class="hero-cta">
-            <a class="store" href="#telecharger" aria-label="Prossimamente su App Store">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.37 12.7c-.03-2.6 2.13-3.86 2.23-3.92-1.21-1.78-3.1-2.02-3.77-2.05-1.6-.16-3.13.95-3.94.95-.82 0-2.07-.93-3.4-.9-1.75.03-3.36 1.02-4.26 2.58-1.82 3.15-.47 7.82 1.3 10.38.87 1.25 1.9 2.65 3.24 2.6 1.3-.05 1.8-.84 3.37-.84 1.58 0 2.02.84 3.4.81 1.4-.02 2.29-1.27 3.14-2.53.99-1.45 1.4-2.86 1.42-2.93-.03-.01-2.72-1.04-2.73-4.15zM13.78 5.05c.72-.87 1.2-2.08 1.07-3.29-1.03.04-2.29.69-3.03 1.56-.66.77-1.25 2-1.09 3.18 1.15.09 2.33-.58 3.05-1.45z"/></svg>
-              <span><small>Prossimamente su</small><strong>App Store</strong></span>
-            </a>
-            <a class="btn btn-ghost" href="/onboarding/sitter?lang=it">Diventare Pet Sitter</a>
-          </div>
-          <!-- Straight into the web app: a classic account (Google stays available inside the app). -->
-          <div class="hero-cta hero-auth">
-            <a class="btn btn-ghost" href="/onboarding/role?lang=it">Crea un account con l’e-mail</a>
-          </div>
-          <div class="hero-trust">
-            <span>✓ Identità verificata</span><span>★ Recensioni da entrambe le parti</span><span>🔒 Dati in Europa</span>
-          </div>
         </div>
-        <div class="hero-visual">
-          <div class="hero-arc" aria-hidden="true"></div>
-          <div class="bubble b1"><img src="/img/pets/beagle.webp?v=82e625be5b" alt="" loading="eager"></div>
-          <div class="bubble b2"><img src="/img/pets/cat.webp?v=f34a23a467" alt="" loading="eager"></div>
-          <span class="say">Ciao!</span>
-          <div class="bubble b3"><img src="/img/pets/aussie.webp?v=3593770101" alt=""></div>
-          <div class="phone"><div class="screen"><img src="/img/app/it/home.webp?v=6060ab2c60" alt="La schermata iniziale dell’app 4PetsGo"><span class="sb-time" data-clock aria-hidden="true">9<span class="colon">:</span>41</span></div></div>
-          <div class="float-chip chip-a"><span class="dot">✓</span>Identità verificata</div>
-          <div class="float-chip chip-b"><img src="/img/coin.webp?v=8c7913f3d0" alt="">+10 Paw Points</div>
+        <div class="hero-side">
+          <p class="hero-title-d" aria-hidden="true">Pet Sitter <em>di fiducia</em>, vicino a Lei</p>
+          <p class="hero-lead">Parte in viaggio? 4PetsGo trova la persona giusta per il suo cane o il suo gatto, in tutta la Francia: custodia a domicilio, visite e passeggiate.</p>
+          <form class="hero-search" action="/search" method="get">
+            <input type="hidden" name="lang" value="it">
+            <fieldset class="hero-svc">
+              <legend class="sr-only">Quale servizio?</legend>
+              <label><input type="radio" name="service" value="boarding" checked><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Custodia</span></label>
+              <label><input type="radio" name="service" value="homeVisits"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="7" r="3.2"/><path d="M5 21c1-4 3.5-6 7-6s6 2 7 6"/></svg>Visita</span></label>
+              <label><input type="radio" name="service" value="dogWalking"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M9 21l2-6 3 3v3M7 12l3-4 3 2 2 3 3 1"/></svg>Passeggiata</span></label>
+            </fieldset>
+            <label class="hero-cp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg><span class="sr-only">Il Suo codice postale</span><input name="cp" inputmode="numeric" autocomplete="postal-code" maxlength="10" placeholder="Il Suo codice postale"></label>
+            <button class="hero-go" type="submit">Vedi i Pet Sitter <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+          </form>
+          <div class="hero-trust">
+            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>Identità verificata</span><span><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>Recensioni da entrambe le parti</span>
+          </div>
+          <a class="hero-sitter" href="/onboarding/sitter?lang=it"><span><b>È un Pet Sitter?</b><small>Iscrizione gratuita, senza abbonamento</small></span><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></i></a>
         </div>
       </div>
     </section>
