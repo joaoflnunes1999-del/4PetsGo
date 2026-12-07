@@ -1894,4 +1894,5 @@ export const NL: Dictionary = {
   "Un peu": "Een beetje",
   "Un peu réveillé": "Een beetje wakker",
   "Une nuit chez le Pet Sitter avant la garde, pour faire connaissance.": "Eén nacht bij de Pet Sitter vóór de opvang, om kennis te maken.",
+  "Résiliable à tout moment.": "Altijd opzegbaar.",
 };

@@ -196,7 +196,7 @@ export default function ProScreen() {
                 <Text variant="bodyStrong">{p === 'monthly' ? 'Mensuel' : 'Annuel'}</Text>
                 <Text variant="caption" color="textMuted">
                   {p === 'monthly'
-                    ? 'Le 2e mois vous est offert après le premier paiement.'
+                    ? 'Résiliable à tout moment.'
                     : `Soit ${formatMoney(yearlyPerMonthCents(), currency)} par mois.`}
                 </Text>
               </View>

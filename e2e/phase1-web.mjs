@@ -1130,8 +1130,8 @@ try {
     await id('stats-period-30').click(); // locked: opens the Pro page
     await id('pro-plans').waitFor();
   });
-  await step('4PetsGo Pro: plans, 2nd month offered, subscribe (demo), badge and commission', async () => {
-    await id('pro-plans').getByText('Le 2e mois vous est offert après le premier paiement.').waitFor();
+  await step('4PetsGo Pro: plans, subscribe (demo), badge and commission', async () => {
+    await id('pro-plans').getByText('Résiliable à tout moment.').waitFor();
     await page.getByText('Commission de 0 % à tous les niveaux').first().waitFor();
     await id('pro-plan-yearly').click();
     await id('pro-subscribe').getByText(/79[.,]00.*\/ an/).waitFor();

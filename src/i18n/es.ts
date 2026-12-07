@@ -1894,4 +1894,5 @@ export const ES: Dictionary = {
   "Un peu": "Un poco",
   "Un peu réveillé": "Se despertó un poco",
   "Une nuit chez le Pet Sitter avant la garde, pour faire connaissance.": "Una noche en casa del Pet Sitter antes de la estancia, para conocerse.",
+  "Résiliable à tout moment.": "Cancelable en cualquier momento.",
 };

@@ -1984,4 +1984,5 @@ export const PT: Dictionary = {
   "Un peu": "Um pouco",
   "Un peu réveillé": "Acordou um pouco",
   "Une nuit chez le Pet Sitter avant la garde, pour faire connaissance.": "Uma noite em casa do Pet Sitter antes da guarda, para se conhecerem.",
+  "Résiliable à tout moment.": "Pode cancelar a qualquer momento.",
 };

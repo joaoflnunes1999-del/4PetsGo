@@ -4,7 +4,6 @@
 
 export type ProPlan = 'monthly' | 'yearly';
 export const PRO_APP = '4petsgo-pro';
-export const SECOND_MONTH_COUPON = 'pro_second_month_free';
 
 export function proLookupKey(plan: ProPlan, country: string): string {
   return `pro_${plan}_${country === 'CH' ? 'chf' : 'eur'}`;
