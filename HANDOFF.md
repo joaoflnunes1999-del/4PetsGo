@@ -28,7 +28,7 @@
      - `src/app/pet/[id]/index.tsx`, com o « + » a perguntar « Publier une story » ou « Ajouter au profil · n / 6 ».
      - `src/lib/remote.ts` (`fetchNearbyFeed`, miniaturas) e `src/lib/imageBytes.ts` (`thumbBytes`).
    - E2E: 43 passos passam, incluindo o passo « stories ».
-   - **A APP WEB COM ISTO AINDA NÃO FOI PUBLICADA.** `4petsgo.com` serve a versão `20261207214324`, anterior às stories. O fundador ainda não disse « publica » para esta parte.
+   - **Publicado** em `4petsgo.com` a 07/12/2026 (versão `20261207224006`).
 2. **Já publicados em `4petsgo.com`** (versão `20261207214324`):
    - feed a 30 km (Pet Sitters e Owners), com as fotos da vitrine Pro para os Owners;
    - zona do Owner arrondie a 0,01° (tabela `member_areas`);
@@ -36,14 +36,9 @@
    - ilha flutuante em todos os ecrãs, sem menu lateral;
    - Portefeuille no Profil (`/my-wallet`).
 
-**Ficou pela metade:** nada no código. Falta só publicar a app web.
+**Ficou pela metade:** nada. Tudo publicado.
 
-**Próximo passo da nova sessão:**
-1. Confirmar com o fundador se quer publicar. Ele diz « publica ».
-2. Lançar o servidor de desenvolvimento (`EXPO_OFFLINE=1 npx expo start --web --port 8081`, em segundo plano).
-3. Correr o E2E outra vez.
-4. Construir e publicar com os comandos da secção 5.
-5. Verificar em linha: `curl https://4petsgo.com/version.json` deve mostrar a versão nova.
+**Próximo passo da nova sessão:** perguntar ao fundador o que quer a seguir; nada está pendente. Uma hora depois da primeira story real, confirmar que a limpeza funcionou: `select * from net._http_response order by id desc limit 5` deve mostrar respostas 200 com `purged` > 0.
 
 **Ideias pendentes, não pedidas** (não fazer sem pedido):
 - a app ainda não lê os parâmetros `service` e `cp` da pesquisa do site;
