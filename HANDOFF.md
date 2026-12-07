@@ -14,7 +14,7 @@
 
 ## 2. Estado atual
 
-**Feito, testado e com commit no ramo `claude/4petsgo-animal-profiles-d2065s`** (último commit `d14ada8`):
+**Tudo feito, com commit e push no ramo `claude/4petsgo-animal-profiles-d2065s`** (último commit de código `d14ada8`, depois só notas). **Versão em linha em `4petsgo.com`: `20261207224006`** (publicada a 07/12/2026, verificada com `curl https://4petsgo.com/version.json`). Ela contém tudo o que está abaixo:
 
 1. **Stories de 24 h + perfil de 6 fotos + miniaturas + coroa do Owner Club nos animais.**
    - Servidor:
@@ -27,18 +27,20 @@
      - `src/components/club/ClubSkin.tsx` e `src/components/feed/FeedPosts.tsx`.
      - `src/app/pet/[id]/index.tsx`, com o « + » a perguntar « Publier une story » ou « Ajouter au profil · n / 6 ».
      - `src/lib/remote.ts` (`fetchNearbyFeed`, miniaturas) e `src/lib/imageBytes.ts` (`thumbBytes`).
-   - E2E: 43 passos passam, incluindo o passo « stories ».
-   - **Publicado** em `4petsgo.com` a 07/12/2026 (versão `20261207224006`).
-2. **Já publicados em `4petsgo.com`** (versão `20261207214324`):
+   - E2E: 43 passos passaram, incluindo o passo « stories ». Depois dessa corrida só mudou o sítio da etiqueta « Story · encore n h » / « Nouvelle photo du profil » em `FeedPosts.tsx` (passou para uma linha própria por cima da foto), verificado com um Supabase simulado. O E2E completo não foi corrido outra vez antes da publicação: correr numa próxima alteração.
+   - Política de privacidade FR e PT §5: linha sobre o apagamento das stories, verificada em linha.
+2. **Publicados antes, também em linha:**
    - feed a 30 km (Pet Sitters e Owners), com as fotos da vitrine Pro para os Owners;
    - zona do Owner arrondie a 0,01° (tabela `member_areas`);
    - política de cookies (`site/cookies.html`, `site/pt/cookies.html`);
    - ilha flutuante em todos os ecrãs, sem menu lateral;
    - Portefeuille no Profil (`/my-wallet`).
 
-**Ficou pela metade:** nada. Tudo publicado.
+**Ficou pela metade:** nada. O código, o Supabase (migrações, Edge Function `purge-stories`, cron) e a app web estão alinhados.
 
-**Próximo passo da nova sessão:** perguntar ao fundador o que quer a seguir; nada está pendente. Uma hora depois da primeira story real, confirmar que a limpeza funcionou: `select * from net._http_response order by id desc limit 5` deve mostrar respostas 200 com `purged` > 0.
+**Próximo passo da nova sessão:** perguntar ao fundador o que quer a seguir; nada está pendente.
+
+**A vigiar:** mais de 25 h depois da primeira story real, confirmar que a limpeza funcionou: `select * from net._http_response order by id desc limit 5` (MCP Supabase `execute_sql`) deve mostrar respostas 200 com `purged` > 0. A tarefa só chama a função quando existe uma story expirada.
 
 **Ideias pendentes, não pedidas** (não fazer sem pedido):
 - a app ainda não lê os parâmetros `service` e `cp` da pesquisa do site;
