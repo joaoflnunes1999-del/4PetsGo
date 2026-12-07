@@ -67,7 +67,7 @@ export default function ProfileTab() {
       {/* Phone: « Ma vitrine » (Pro) at the top of the Profile (founder's request, 06/12/2026). */}
       {role === 'sitter' && mySitter && bp === 'phone' ? <ProToolLink tool="showcase" /> : null}
       {/* Phone: the wallet opens from the Profile (founder's request, 07/12/2026: Accueil took its tab). */}
-      {role === 'sitter' && bp === 'phone' ? <LinkCard icon="mci:wallet-outline" label="Mon portefeuille" href="/wallet" testID="profile-wallet" /> : null}
+      {role === 'sitter' && bp === 'phone' ? <LinkCard icon="mci:wallet-outline" label="Mon portefeuille" href="/my-wallet" testID="profile-wallet" /> : null}
       <Card style={styles.gap}>
         <View style={styles.row}>
           {role === 'sitter' && mySitter ? (

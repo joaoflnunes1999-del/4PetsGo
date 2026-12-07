@@ -13,6 +13,7 @@ import { closeRemoteAccount, signOutRemote } from '@/lib/remote';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
+import { walletPath } from '@/lib/walletPath';
 
 function Row({ icon, label, value, onPress, children, testID }: { icon: IconName; label: string; value?: string; onPress?: () => void; children?: ReactNode; testID?: string }) {
   const body = (
@@ -240,7 +241,7 @@ export default function SettingsScreen() {
           icon="credit-card"
           onPress={() => {
             setWalletDue(undefined);
-            router.push('/wallet');
+            router.push(walletPath());
           }}
           testID="delete-wallet-open"
         />

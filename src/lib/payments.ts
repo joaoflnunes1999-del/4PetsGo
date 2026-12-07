@@ -11,6 +11,7 @@ import { currentLanguage } from '@/i18n';
 import { serverErrorMessage } from '@/features/sync/requestRows';
 
 import { supabase } from './supabase';
+import { walletPath } from '@/lib/walletPath';
 
 export type StripeAccountStatus = {
   connected: boolean;
@@ -92,7 +93,7 @@ export async function stripeAccountStatus(): Promise<Result<StripeAccountStatus>
 
 /** Pet Sitter: Stripe's onboarding (identity, bank account), or their Express dashboard once it is set up. */
 export async function openStripeAccount(action: 'onboard' | 'dashboard'): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
-  const back = returnUrlFor('wallet');
+  const back = returnUrlFor(walletPath().slice(1));
   const res = await invoke<{ url: string }>('stripe-connect', { action, returnUrl: back });
   if (!res.ok) return res;
   return { ok: true, value: await openStripe(res.value.url, back) };

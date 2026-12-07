@@ -25,6 +25,7 @@ import { fetchSitterStats } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing, typography } from '@/theme';
+import { walletPath } from '@/lib/walletPath';
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
@@ -397,7 +398,7 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
             </View>
           ))}
         </View>
-        <Button label="Ouvrir mon portefeuille" variant="secondary" icon="credit-card" onPress={() => router.push('/wallet')} />
+        <Button label="Ouvrir mon portefeuille" variant="secondary" icon="credit-card" onPress={() => router.push(walletPath())} />
       </Card>
       </ProSection>
     </View>
