@@ -2,7 +2,13 @@
 // `pet-photos`, then their rows (likes go with them). Called every hour by pg_cron (header x-cron-secret, checked
 // against Vault inside the database); nothing else can call it.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
-import { json, secret } from '../_shared/guard.ts';
+
+const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+function secret(name: string): string {
+  const value = Deno.env.get(name);
+  if (!value) throw new Error(`Missing secret ${name}`);
+  return value;
+}
 
 Deno.serve(async (req) => {
   const cronSecret = req.headers.get('x-cron-secret');
