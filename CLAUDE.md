@@ -68,7 +68,7 @@ src/
     levels/                # Niveaux Paw Points et commission selon le niveau
   store/                   # Store Zustand persistant (utilisateur, animaux, photos, demandes)
 docs/                      # PRD, roadmap
-.claude/skills/            # Skills : Superpowers, Supabase, Superwall, Argent (voir SOURCES.txt)
+.claude/skills/            # Skills : Superpowers, Supabase, Superwall, Argent, brag (vidéos de lancement) (voir SOURCES.txt)
 ```
 
 ## Décisions techniques
