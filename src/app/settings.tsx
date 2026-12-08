@@ -158,9 +158,9 @@ export default function SettingsScreen() {
             testID="settings-handle"
           />
         ) : null}
-        <View style={styles.divider} />
         {linked ? (
           <>
+            {handle ? <View style={styles.divider} /> : null}
             <Row
               icon="log-out"
               label="Se déconnecter"
@@ -171,17 +171,8 @@ export default function SettingsScreen() {
               }}
               testID="settings-signout"
             />
-            <View style={styles.divider} />
           </>
         ) : null}
-        <Tappable accessibilityRole="button" onPress={() => setConfirmReset(true)} style={styles.row} testID="reset">
-          <View style={styles.rowTop}>
-            <Icon name="trash-2" size={20} color="danger" />
-            <Text variant="body" color="danger" style={styles.flex}>
-              Supprimer mon compte et mes données
-            </Text>
-          </View>
-        </Tappable>
       </Section>
       <Text variant="caption" color="textMuted" style={styles.note}>
         {linked
@@ -196,6 +187,18 @@ export default function SettingsScreen() {
         <Row icon="shield" label="Politique de confidentialité" onPress={() => void openLegal('privacy')} testID="settings-privacy" />
         <Row icon="mci:cookie-outline" label="Politique de cookies" onPress={() => void openLegal('cookies')} testID="settings-cookies" />
       </Section>
+
+      {/* Founder's request of 08/12/2026: the account deletion sits alone at the bottom of the page. */}
+      <Card padded={false} style={[styles.card, styles.deleteCard]}>
+        <Tappable accessibilityRole="button" onPress={() => setConfirmReset(true)} style={styles.row} testID="reset">
+          <View style={styles.rowTop}>
+            <Icon name="trash-2" size={20} color="danger" />
+            <Text variant="body" color="danger" style={styles.flex}>
+              Supprimer mon compte et mes données
+            </Text>
+          </View>
+        </Tappable>
+      </Card>
 
       <ConfirmSheet
         visible={confirmReset}
@@ -272,6 +275,7 @@ const styles = StyleSheet.create({
   section: { gap: spacing.xs },
   sectionTitle: { paddingHorizontal: spacing.xs },
   card: { overflow: 'hidden' },
+  deleteCard: { marginTop: spacing.lg },
   row: { gap: spacing.sm, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   chips: { flexDirection: 'row', gap: spacing.sm, flexWrap: 'wrap' },

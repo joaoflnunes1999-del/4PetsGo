@@ -1,4 +1,4 @@
-import { isPublicPath, safeReturnTo } from '../deepLink';
+import { gateAction, isPublicPath, safeReturnTo } from '../deepLink';
 
 const ADMIN = '/k7r2-v9q4-m3x8';
 
@@ -17,5 +17,15 @@ describe('links opened without an account', () => {
     expect(safeReturnTo('https://evil.example', ADMIN)).toBeUndefined();
     expect(safeReturnTo('/welcome', ADMIN)).toBeUndefined();
     expect(safeReturnTo(undefined, ADMIN)).toBeUndefined();
+  });
+
+  it('remembers a link opened without an account, never the page left by a sign-out', () => {
+    const base = { signedIn: false, pending: false, adminRoute: ADMIN, signedOutHere: false };
+    expect(gateAction({ ...base, path: '/request/4PG-AB12' })).toBe('remember');
+    expect(gateAction({ ...base, path: '/settings', signedOutHere: true })).toBe('signin');
+    expect(gateAction({ ...base, path: '/profile', signedOutHere: true })).toBe('signin');
+    expect(gateAction({ ...base, path: '/welcome' })).toBe('none');
+    expect(gateAction({ ...base, path: '/pets', signedIn: true })).toBe('none');
+    expect(gateAction({ ...base, path: '/pets', pending: true })).toBe('none');
   });
 });

@@ -1086,7 +1086,8 @@ try {
     if (await id('sitter-submit').isDisabled()) throw new Error('submit should be enabled');
     await shot('sitter-onboarding');
     await id('sitter-submit').click();
-    await page.getByText('Aucune demande pour l’instant').waitFor();
+    // A new Pet Sitter lands on their Accueil (founder's request of 08/12/2026).
+    await page.waitForURL(/\/feed/);
     await page.getByRole('tab', { name: /Profil/ }).click();
     await id('profile-name').getByText('Alex2026').waitFor(); // the username chosen at sign-up
     await id('profile-wallet').waitFor();

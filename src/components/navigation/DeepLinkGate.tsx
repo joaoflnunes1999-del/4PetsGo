@@ -1,7 +1,7 @@
 import { router, usePathname, type Href } from 'expo-router';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
-import { isPublicPath, safeReturnTo } from '@/features/navigation/deepLink';
+import { gateAction, safeReturnTo } from '@/features/navigation/deepLink';
 import { ADMIN_ROUTE } from '@/lib/admin';
 import { useDraftStore } from '@/store/drafts';
 import { useAppStore } from '@/store/useAppStore';
@@ -16,10 +16,15 @@ export function DeepLinkGate() {
   const path = usePathname();
   const role = useAppStore((s) => s.role);
   const pending = useAppStore((s) => s.authPending);
+  // A member was signed in on this page load: losing the role now is a sign-out (or a session ended elsewhere),
+  // not a shared link, so the page is not remembered and the next sign-in opens the Accueil.
+  const hadAccount = useRef(false);
   useEffect(() => {
-    if (role || pending || isPublicPath(path, ADMIN_ROUTE)) return;
-    const back = safeReturnTo(path, ADMIN_ROUTE);
-    if (back) useDraftStore.getState().put(KEY, back);
+    if (role) hadAccount.current = true;
+    const action = gateAction({ signedIn: !!role, pending: !!pending, path, adminRoute: ADMIN_ROUTE, signedOutHere: hadAccount.current });
+    if (action === 'none') return;
+    if (action === 'remember') useDraftStore.getState().put(KEY, safeReturnTo(path, ADMIN_ROUTE) as string);
+    else useDraftStore.getState().drop(KEY);
     router.replace('/welcome?signin=1' as Href);
   }, [path, role, pending]);
   return null;

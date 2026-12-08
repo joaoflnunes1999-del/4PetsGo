@@ -10,5 +10,6 @@ export default function Index() {
   if (authPending) return <Redirect href="/auth/check-email" />;
   // First launch: the showcase pages, then the sign-in screen.
   if (!role) return <Redirect href={introSeen ? '/welcome' : '/intro'} />;
-  return <Redirect href={role === 'sitter' ? '/missions' : '/pets'} />;
+  // Always the Accueil of the role (founder's request of 08/12/2026): the feed for a Pet Sitter.
+  return <Redirect href={role === 'sitter' ? '/feed' : '/pets'} />;
 }

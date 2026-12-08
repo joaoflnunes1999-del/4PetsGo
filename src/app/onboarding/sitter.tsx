@@ -276,10 +276,10 @@ export default function SitterOnboarding() {
       // The account stays locked until the address is confirmed (founder's decision, 01/12/2026).
       useAppStore.getState().setAuthPending({
         email: email.trim().toLowerCase(),
-        next: '/missions',
+        next: '/feed',
       });
       router.replace('/auth/check-email');
-    } else router.replace('/missions');
+    } else router.replace('/feed');
   };
 
   return (

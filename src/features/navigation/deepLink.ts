@@ -15,3 +15,14 @@ export function safeReturnTo(path: string | undefined, adminRoute: string): stri
   if (!path || !path.startsWith('/') || path.startsWith('//') || /[\\\s]/.test(path)) return undefined;
   return isPublicPath(path, adminRoute) ? undefined : path;
 }
+
+/**
+ * What the gate does on a page without a signed-in member. A member who signs out on this device (or whose session
+ * ended) is not following a link: nothing is remembered, and the next sign-in, maybe with another account, opens
+ * that account's Accueil (founder's request of 08/12/2026).
+ */
+export function gateAction(o: { signedIn: boolean; pending: boolean; path: string; adminRoute: string; signedOutHere: boolean }): 'none' | 'signin' | 'remember' {
+  if (o.signedIn || o.pending || isPublicPath(o.path, o.adminRoute)) return 'none';
+  if (o.signedOutHere) return 'signin';
+  return safeReturnTo(o.path, o.adminRoute) ? 'remember' : 'signin';
+}

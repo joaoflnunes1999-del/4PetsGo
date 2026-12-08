@@ -138,6 +138,7 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
       {scroll ? (
         <ElasticScrollView
           scrollRef={scrollRef}
+          onPull={refresh}
           onScroll={(e) => {
             atTop.current = e.nativeEvent.contentOffset.y <= 4;
           }}

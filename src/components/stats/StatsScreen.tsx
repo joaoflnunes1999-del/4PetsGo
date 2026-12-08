@@ -71,8 +71,18 @@ export function StatsScreen({ asTab }: { asTab?: boolean }) {
   const stats = live ? (result?.days === days ? result.stats : undefined) : demoSitterStats(days, currencyFor(getCity(sitter.cityId).country), new Date(), pro);
   const error = live && result?.days === days ? result.error : undefined;
 
+  // Pull to refresh (founder's request of 08/12/2026): reads the statistics again.
+  const reload = async () => {
+    if (!live) return;
+    try {
+      setResult({ days, stats: await fetchSitterStats(days) });
+    } catch (e) {
+      setResult({ days, error: (e as Error).message });
+    }
+  };
+
   return (
-    <Screen {...frame}>
+    <Screen {...frame} onRefresh={reload}>
       <View style={styles.periods}>
         {STATS_PERIODS.filter((p) => pro || p === 7 || canBuy).map((p) =>
           pro || p === 7 ? (

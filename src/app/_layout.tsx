@@ -13,6 +13,7 @@ import { applyLanguageFromUrl } from '@/lib/urlLanguage';
 import { noteActivity, startAccountSync } from '@/store/accountSync';
 import '@/store/drafts';
 import { DeepLinkGate } from '@/components/navigation/DeepLinkGate';
+import { EdgeSwipeBack } from '@/components/navigation/EdgeSwipeBack';
 import { useHydrated } from '@/store/useAppStore';
 import { colors } from '@/theme';
 
@@ -59,6 +60,7 @@ export default function RootLayout() {
       <AlertsCenter />
       {/* Photos and cards that grow into their screen (UX law 2). */}
       <ExpandHost />
+      <EdgeSwipeBack />
     </GestureHandlerRootView>
   );
 }
