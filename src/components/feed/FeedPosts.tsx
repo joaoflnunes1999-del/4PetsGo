@@ -25,7 +25,12 @@ import {
 import { hoursLeft } from "@/features/photos/stories";
 import { likeSummary, timeAgo } from "@/features/likes/likes";
 import { haptic } from "@/lib/haptics";
-import { fetchPhotoLikes, type FeedPet, type FeedPost } from "@/lib/remote";
+import {
+  fetchPhotoLikes,
+  fetchShowcaseLikes,
+  type FeedPet,
+  type FeedPost,
+} from "@/lib/remote";
 import { useFeedStore } from "@/store/feed";
 import { toggleLike } from "@/store/likes";
 import { useAppStore } from "@/store/useAppStore";
@@ -37,8 +42,8 @@ type Likes = Record<string, { count: number; mine: boolean }>;
  * The photo posts of the feed, like Instagram (Pet Sitter and Owner homes, 07/12/2026): the pet and its owner, the
  * photo (double tap to like), likes. `banner` goes before the post at `bannerAt` (the Pet Sitter's advertising
  * carousel, which moves down as new photos arrive); `clientIds` marks the pets of the Pet Sitter's clients.
- * A Pet Sitter Pro's showcase photo (Owners' feed, 07/12/2026) carries the Pro seal and opens their profile; it has
- * no likes (likes are for pets' photos).
+ * Since 08/12/2026 the feed holds the stories and showcase photos of the Pet Sitters Pro: each carries the Pro seal,
+ * opens their profile and can be liked (`showcase_likes`).
  */
 export function FeedPosts({
   posts,
@@ -66,16 +71,19 @@ export function FeedPosts({
   const [full, setFull] = useState<string>();
   const lastTap = useRef<{ id: string; at: number }>(undefined);
   const petById = useMemo(() => new Map(pets.map((p) => [p.id, p])), [pets]);
+  const isPro = (p: FeedPost) => !!petById.get(p.petId)?.sitter;
   const ids = posts
-    .filter((p) => !petById.get(p.petId)?.sitter)
-    .map((p) => p.photoId)
+    .map((p) => `${isPro(p) ? "s" : "p"}:${p.photoId}`)
     .join(",");
 
   useEffect(() => {
     if (!uid || !ids) return;
     let alive = true;
-    fetchPhotoLikes(ids.split(","))
-      .then((rows) => alive && setLikes(likeSummary(rows, uid)))
+    const all = ids.split(",");
+    const of = (k: string) =>
+      all.filter((x) => x.startsWith(`${k}:`)).map((x) => x.slice(2));
+    Promise.all([fetchPhotoLikes(of("p")), fetchShowcaseLikes(of("s"))])
+      .then(([a, b]) => alive && setLikes(likeSummary([...a, ...b], uid)))
       .catch(() => undefined);
     return () => {
       alive = false;
@@ -90,12 +98,40 @@ export function FeedPosts({
       ...l,
       [photoId]: { count: before.count + (value ? 1 : -1), mine: value },
     }));
-    const res = await toggleLike(photoId, value);
+    const post = posts.find((p) => p.photoId === photoId);
+    const res = await toggleLike(
+      photoId,
+      value,
+      post && isPro(post) ? "showcase" : "pet",
+    );
     if (!res.ok) {
       setLikes((l) => ({ ...l, [photoId]: before }));
       setError(res.error);
     }
   };
+  const likeBar = (photoId: string, l: { count: number; mine: boolean }) => (
+    <View style={styles.bar}>
+      <Tappable
+        accessibilityRole="button"
+        accessibilityLabel={l.mine ? "Je n’aime plus" : "J’aime"}
+        onPress={() => void like(photoId, !l.mine)}
+        testID={`feed-like-${photoId}`}
+      >
+        <AnimatedIcon
+          name={l.mine ? "mci:heart" : "mci:heart-outline"}
+          size={26}
+          color={l.mine ? "danger" : "text"}
+        />
+      </Tappable>
+      <Text variant="bodyStrong">
+        {l.count === 0
+          ? "Soyez le premier à aimer"
+          : l.count === 1
+            ? "1 j’aime"
+            : `${l.count} j’aime`}
+      </Text>
+    </View>
+  );
   const openSitter = (sitterId: string) =>
     router.push({ pathname: "/sitter/[id]", params: { id: sitterId } });
   const openPet = (petId: string) => {
@@ -147,10 +183,39 @@ export function FeedPosts({
                     </View>
                   </View>
                 </Tappable>
+                {post.photoKind === "story" && post.expiresAt ? (
+                  <View
+                    style={[styles.storyChip, styles.kindChip]}
+                    testID={`feed-story-badge-${post.photoId}`}
+                  >
+                    <Icon name="clock" size={12} color="accentStrong" />
+                    <Text
+                      variant="caption"
+                      color="accentStrong"
+                      style={styles.bold}
+                    >
+                      {`Story · encore ${hoursLeft(post.expiresAt)} h`}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={[styles.client, styles.kindChip]}>
+                    <Text variant="caption" color="primary" style={styles.bold}>
+                      Nouvelle photo de la vitrine
+                    </Text>
+                  </View>
+                )}
                 <Tappable
                   accessibilityRole="imagebutton"
-                  accessibilityLabel={`Profil de ${pet.name}`}
-                  onPress={() => openSitter(pet.ownerId)}
+                  accessibilityLabel="Toucher deux fois pour aimer"
+                  onPress={() => {
+                    const now = Date.now();
+                    if (
+                      lastTap.current?.id === post.photoId &&
+                      now - lastTap.current.at < 350
+                    )
+                      void like(post.photoId, true);
+                    lastTap.current = { id: post.photoId, at: now };
+                  }}
                 >
                   <RevealImage
                     source={{ uri: post.uri }}
@@ -158,6 +223,7 @@ export function FeedPosts({
                     contentFit="cover"
                   />
                 </Tappable>
+                {likeBar(post.photoId, l)}
                 {post.caption ? (
                   <Text variant="callout" raw>
                     {post.caption}
@@ -271,27 +337,7 @@ export function FeedPosts({
                     <Icon name="maximize-2" size={16} color="textInverse" />
                   </Tappable>
                 </View>
-                <View style={styles.bar}>
-                  <Tappable
-                    accessibilityRole="button"
-                    accessibilityLabel={l.mine ? "Je n’aime plus" : "J’aime"}
-                    onPress={() => void like(post.photoId, !l.mine)}
-                    testID={`feed-like-${post.photoId}`}
-                  >
-                    <AnimatedIcon
-                      name={l.mine ? "mci:heart" : "mci:heart-outline"}
-                      size={26}
-                      color={l.mine ? "danger" : "text"}
-                    />
-                  </Tappable>
-                  <Text variant="bodyStrong">
-                    {l.count === 0
-                      ? "Soyez le premier à aimer"
-                      : l.count === 1
-                        ? "1 j’aime"
-                        : `${l.count} j’aime`}
-                  </Text>
-                </View>
+                {likeBar(post.photoId, l)}
                 {post.caption ? (
                   <Text variant="callout" raw>
                     {post.caption}

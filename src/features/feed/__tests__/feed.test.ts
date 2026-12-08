@@ -1,4 +1,4 @@
-import { bannerIndex, mergePages, storyBubbles, newestOf, clientOwnerIds, hasNew, storyOrder, toggledFollows } from '../feed';
+import { bannerIndex, mergePages, storyBubbles, newestOf, clientOwnerIds, hasNew, storyOrder, toggledFollows, withMyStories } from '../feed';
 
 describe('pet feed', () => {
   it('story row: one bubble per pet with a live story, unseen first, then followed, then newest', () => {
@@ -57,5 +57,22 @@ describe('pet feed', () => {
     expect(bannerIndex(posts, '2026-12-07T08:00:00Z')).toBe(2);
     expect(bannerIndex(posts, '2026-12-07T13:00:00Z')).toBe(0);
     expect(bannerIndex(posts, undefined)).toBe(0);
+  });
+});
+
+describe('my stories in the feed (Pro, 08/12/2026)', () => {
+  const now = Date.parse('2026-12-08T12:00:00Z');
+  const me = { id: 'u1', name: 'Nora', avatarUri: 'a.jpg' };
+  const story = { id: 's1', uri: 's.jpg', kind: 'story', createdAt: '2026-12-08T11:00:00Z', expiresAt: '2026-12-09T11:00:00Z' };
+  it('adds my live stories once, with my Pro bubble', () => {
+    const empty: { pets: { id: string; name: string; ownerId: string; sitter?: boolean; species: 'dog' | 'cat' }[]; posts: { photoId: string; petId: string; uri: string; createdAt: string; photoKind?: string }[] } = { pets: [], posts: [] };
+    const out = withMyStories(empty, me, [story, { id: 'g1', uri: 'g.jpg' }, { ...story, id: 's0', expiresAt: '2026-12-08T10:00:00Z' }], now);
+    expect(out.posts.map((p) => p.photoId)).toEqual(['s1']);
+    expect(out.posts[0]).toMatchObject({ petId: 'sitter:u1', photoKind: 'story' });
+    expect(out.pets).toEqual([{ id: 'sitter:u1', name: 'Nora', ownerId: 'u1', sitter: true, avatarUri: 'a.jpg', species: 'dog' }]);
+  });
+  it('leaves the feed alone when it already holds them', () => {
+    const feed = { pets: [{ id: 'sitter:u1', name: 'Nora', ownerId: 'u1', sitter: true, species: 'dog' as const }], posts: [{ photoId: 's1', petId: 'sitter:u1', uri: 'x', createdAt: story.createdAt, photoKind: 'story' }] };
+    expect(withMyStories(feed, me, [story], now)).toBe(feed);
   });
 });

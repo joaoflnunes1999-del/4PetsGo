@@ -10,7 +10,7 @@ import { AdCarousel, type AdSlide } from './HomeAdBanner';
 
 /**
  * The Pet Sitters' advertising banner (founder's request, 04/12/2026, as the Owners' one): 4PetsGo Pro for free
- * Pet Sitters (« Merci d'être Pro » once subscribed), then advice that brings more and better missions. Every
+ * Pet Sitters (« Merci d'être Pro » once subscribed), the stories (08/12/2026), then advice that brings more and better missions. Every
  * slide leads somewhere real. Shown at the top of their Profile, where the Pro card used to be; like it, it never names the commission
  * (founder's rule for the Profile tab).
  */
@@ -22,6 +22,10 @@ export function SitterAdBanner() {
     ...(!pro && (Platform.OS === 'web' || DEMO_MODE)
       ? [{ id: 'pro', kind: 'pro' as const, icon: 'mci:check-decagram' as IconName, title: 'Gagnez plus à chaque mission', body: 'Tout ce que vous gagnez est à vous, avec plus de visibilité et l’Agenda Pro.', cta: 'Découvrir', onPress: () => router.push('/pro') }]
       : []),
+    // Stories bring a Pet Sitter to more Owners (founder's request, 08/12/2026): publish one (Pro), or discover Pro.
+    pro
+      ? { id: 'stories', kind: 'pro' as const, icon: 'clock' as IconName, title: 'Publiez une story', body: 'Montrez votre travail : les propriétaires à moins de 30 km la voient pendant 24 h.', cta: 'Publier une story', onPress: () => router.push('/my-showcase') }
+      : { id: 'stories', kind: 'pro' as const, icon: 'clock' as IconName, title: 'Faites-vous connaître avec les stories', body: 'Avec 4PetsGo Pro, vos stories arrivent aux propriétaires à moins de 30 km.', cta: 'Découvrir 4PetsGo Pro', onPress: () => router.push('/pro') },
     ...(pro
       ? [{ id: 'pro-member', kind: 'pro' as const, icon: 'mci:check-decagram' as IconName, title: 'Merci d’être Pro', body: 'Tous vos avantages Pro sont actifs.', cta: 'Mes avantages', onPress: () => router.push('/pro') }]
       : []),

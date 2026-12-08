@@ -52,9 +52,9 @@ begin
   assert (select count(*) from public.nearby_feed() where photo_id = '00000000-0000-0000-0000-00000000bc02') = 1, 'new account: recent photo';
   assert (select count(*) from public.nearby_feed() where photo_id = '00000000-0000-0000-0000-00000000bc12') = 0, 'new account: nothing older than 24 h before it';
 
-  -- Pet Sitters do not get the showcases in their feed.
+  -- Pet Sitters see the other Pros' content too (08/12/2026).
   reset role; perform pg_temp.act('00000000-0000-0000-0000-00000000ba03'); set local role authenticated;
-  assert (select count(*) from public.nearby_feed() where kind = 'sitter') = 0, 'Pet Sitters: no showcase photos';
+  assert (select count(*) from public.nearby_feed() where photo_id = '00000000-0000-0000-0000-00000000bc02') = 1, 'Pet Sitters: other Pros near them';
 
   -- Pro ends: the photos leave the feed.
   reset role;

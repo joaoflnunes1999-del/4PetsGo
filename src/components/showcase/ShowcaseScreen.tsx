@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import type { ShowcasePhoto } from '@/lib/remote';
@@ -7,27 +8,30 @@ import { ProBadge } from '@/components/pro/ProBadge';
 import { ProLocked } from '@/components/pro/ProLocked';
 import { Button, Card, ConfirmSheet, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
 import { EXTRAS, type ExtraKey } from '@/features/extras/extras';
+import { hoursLeft } from '@/features/photos/stories';
 import { isProActive } from '@/features/pro/pro';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing } from '@/theme';
 
 import { ShowcaseGallery } from './ShowcaseGallery';
-import { SHOWCASE_MAX, useShowcase, useShowcaseEditor } from './useShowcase';
+import { SHOWCASE_MAX, STORIES_MAX, useShowcase, useShowcaseEditor } from './useShowcase';
 
 const PERKS = [
+  'Des stories vues 24 h par les propriétaires à moins de 30 km',
   'Une galerie de 12 photos sur votre profil public',
   'Vos extras : bain, transport chez le vétérinaire, médicaments, injections',
   'Chaque extra a son propre prix dans la demande',
 ];
 
 /**
- * « Ma vitrine » (4PetsGo Pro, founder's decisions of 03/12/2026): the photos shown on the public profile and the
- * paid extras the Pet Sitter offers. Extras carry no price here: each is priced in the request, like the stay.
+ * « Ma vitrine » (4PetsGo Pro, founder's decisions of 03/12/2026): the stories (08/12/2026: only Pros publish, seen
+ * 24 h in the feed of the members within 30 km), the paid extras the Pet Sitter offers and the photos shown on the
+ * public profile. Extras carry no price here: each is priced in the request, like the stay.
  */
 export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
   const frame = asTab ? { hero: { title: 'Ma vitrine', right: <ProBadge /> } } : { back: true, title: 'Ma vitrine', headerRight: <ProBadge /> };
   const sitter = useAppStore((s) => s.mySitter);
-  const { photos } = useShowcase(sitter?.id);
+  const { photos, stories } = useShowcase(sitter?.id);
   const editor = useShowcaseEditor();
   // Removing a photo asks first, in red (UX review, rule 14).
   const [toRemove, setToRemove] = useState<ShowcasePhoto>();
@@ -58,6 +62,35 @@ export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
   return (
     <Screen {...frame}>
       <View style={styles.stack} testID="showcase">
+        <Card style={styles.card} testID="showcase-stories">
+          <View style={styles.row}>
+            <Text variant="title" style={styles.flex}>
+              Mes stories
+            </Text>
+            <Text variant="callout" color="textMuted" raw testID="showcase-stories-count">
+              {`${stories.length} / ${STORIES_MAX}`}
+            </Text>
+          </View>
+          <Text variant="caption" color="textMuted">
+            Montrez votre travail : les propriétaires et les Pet Sitters à moins de 30 km voient vos stories pendant 24 h.
+          </Text>
+          {stories.length ? (
+            <View style={styles.stories}>
+              {stories.map((st) => (
+                <Tappable key={st.id} accessibilityRole="button" accessibilityLabel="Retirer cette story" onPress={() => setToRemove(st)} style={styles.story} testID={`showcase-story-${st.id}`}>
+                  <Image source={{ uri: st.uri }} style={styles.storyImg} contentFit="cover" />
+                  <Text variant="caption" color="textMuted">
+                    {`encore ${hoursLeft(st.expiresAt ?? '')} h`}
+                  </Text>
+                </Tappable>
+              ))}
+            </View>
+          ) : null}
+          {stories.length < STORIES_MAX ? (
+            <Button label="Publier une story" variant="secondary" icon="plus" onPress={() => void editor.addStory()} loading={editor.busy} testID="showcase-add-story" />
+          ) : null}
+        </Card>
+
         {/* Extras first and compact (founder's request, 04/12/2026): a 2-column grid, the save button beside the title. */}
         <Card style={styles.extrasCard} testID="showcase-extras">
           <View style={styles.row}>
@@ -140,8 +173,8 @@ export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
       </View>
       <ConfirmSheet
         visible={!!toRemove}
-        title="Retirer cette photo ?"
-        message="Elle disparaît de votre vitrine et de votre profil public."
+        title={toRemove?.kind === 'story' ? 'Retirer cette story ?' : 'Retirer cette photo ?'}
+        message={toRemove?.kind === 'story' ? 'Elle disparaît du fil tout de suite.' : 'Elle disparaît de votre vitrine et de votre profil public.'}
         confirmLabel="Retirer"
         destructive
         onConfirm={() => {
@@ -160,6 +193,9 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
   extrasCard: { gap: spacing.sm },
+  stories: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  story: { alignItems: 'center', gap: 4 },
+  storyImg: { width: 64, height: 64, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.accent },
   extrasGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: spacing.xs },
   extra: {
     width: '49%',

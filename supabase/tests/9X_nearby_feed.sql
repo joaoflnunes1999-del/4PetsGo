@@ -43,42 +43,22 @@ begin
   begin insert into public.member_areas (member_id, lat, lng) values ('00000000-0000-0000-0000-00000000aa02', 45.0, 4.0);
     assert false, 'nobody writes someone else''s zone';
   exception when insufficient_privilege then null; end;
-  -- Her own pet's photos are in her feed, both of them (account older than the photos).
-  select count(*) into v_n from public.nearby_feed() where pet_id = '00000000-0000-0000-0000-00000000ab01';
-  assert v_n = 1, 'own pets appear in one''s feed (the last 24 h: the photo of 3 days ago is no longer news)';
+  -- Since 08/12/2026 the feed holds only Pro content: pets' photos never appear in it (own, near or followed).
+  assert (select count(*) from public.nearby_feed() where pet_id is not null) = 0, 'no pet photos in the feed';
 
-  -- Léa, in Lyon (~390 km): not in her feed, and she cannot read Olga's zone.
+  -- Léa, in Lyon (~390 km): she cannot read Olga's zone.
   reset role; perform pg_temp.act('00000000-0000-0000-0000-00000000aa02'); set local role authenticated;
   insert into public.member_areas (member_id, lat, lng) values (auth.uid(), 45.764, 4.8357);
   assert (select count(*) from public.member_areas) = 1, 'a member reads only their own zone';
-  assert (select count(*) from public.nearby_feed() where pet_id = '00000000-0000-0000-0000-00000000ab01') = 0,
-    'beyond 30 km: not in the feed';
 
-  -- Sam, Pet Sitter in Paris, account created an hour ago: the photo of 2 h ago, not the one of 3 days ago.
-  reset role; perform pg_temp.act('00000000-0000-0000-0000-00000000aa03'); set local role authenticated;
-  assert (select count(*) from public.nearby_feed() where photo_id = '00000000-0000-0000-0000-00000000ac01') = 1,
-    'within 30 km (Pet Sitter area): in the feed';
-  assert (select count(*) from public.nearby_feed() where photo_id = '00000000-0000-0000-0000-00000000ac02') = 0,
-    'a new account sees nothing older than 24 h before its creation';
-  select * into r from public.nearby_feed() where photo_id = '00000000-0000-0000-0000-00000000ac01';
-  assert r.pet_name = 'Noisette' and r.owner_handle is not null and not r.followed, 'row: pet, owner username, not followed';
-
-  -- Tom, Pet Sitter in Lyon: nothing from Paris, until he follows Noisette.
+  -- Tom, Pet Sitter in Lyon, follows Noisette: still no pet photos in his feed.
   reset role; perform pg_temp.act('00000000-0000-0000-0000-00000000aa04'); set local role authenticated;
-  assert (select count(*) from public.nearby_feed() where pet_id = '00000000-0000-0000-0000-00000000ab01') = 0, 'Lyon sitter: not near';
   insert into public.pet_follows (follower_id, pet_id) values (auth.uid(), '00000000-0000-0000-0000-00000000ab01');
-  assert (select count(*) from public.nearby_feed() where pet_id = '00000000-0000-0000-0000-00000000ab01' and followed) = 1,
-    'followed pets appear wherever they are';
-  -- Paging.
-  assert (select count(*) from public.nearby_feed(1)) = 1, 'limit';
-  assert (select count(*) from public.nearby_feed(30, now() - interval '1 hour') where pet_id = '00000000-0000-0000-0000-00000000ab01') = 1,
-    'p_before: older photos only';
-  assert (select count(*) from public.nearby_feed(30, now() - interval '3 hours') where pet_id = '00000000-0000-0000-0000-00000000ab01') = 0,
-    'p_before: nothing before it';
+  assert (select count(*) from public.nearby_feed() where pet_id is not null) = 0, 'followed pets: not in the feed either';
   reset role;
   -- A closed account keeps no zone.
   update public.profiles set deleted_at = now() where id = '00000000-0000-0000-0000-00000000aa02';
   assert not exists (select 1 from public.member_areas where member_id = '00000000-0000-0000-0000-00000000aa02'), 'zone dropped at closing';
-  raise notice 'nearby feed: 30 km, own pets, followed pets, 24 h before the account, zone rounded, private, dropped at closing';
+  raise notice 'nearby feed: no pet photos (Pro only since 08/12/2026), zone rounded, private, dropped at closing';
 end $$;
 rollback;

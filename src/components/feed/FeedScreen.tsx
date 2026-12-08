@@ -1,91 +1,51 @@
-import { Image } from 'expo-image';
-import { router } from 'expo-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
-
 import { SitterAdBanner } from '@/components/home/SitterAdBanner';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
 import { OwnerSearch } from '@/components/profile/OwnerSearch';
-import { Button, Card, EmptyState, Screen, Skeleton, Tappable, Text } from '@/components/ui';
+import { Button, EmptyState, Screen, Skeleton, Text } from '@/components/ui';
 import { FeedPosts } from '@/components/feed/FeedPosts';
 import { StoryRow } from '@/components/feed/StoryRow';
 import { useNearbyFeed } from '@/components/feed/useNearbyFeed';
-import { SUGGESTION_LABEL, bannerIndex, clientOwnerIds } from '@/features/feed/feed';
-import { getBreed } from '@/features/pets/breeds';
-import { getCity } from '@/features/sitters/cities';
-import { currentLanguage, tr } from '@/i18n';
-import { haptic } from '@/lib/haptics';
-import { fetchFollowSuggestions, fetchFollowedPetIds, type FollowSuggestion } from '@/lib/remote';
-import { isSupabaseConfigured } from '@/lib/supabase';
-import { toggleFollow, useFeedStore } from '@/store/feed';
+import { useShowcaseEditor } from '@/components/showcase/useShowcase';
+import { bannerIndex, withMyStories } from '@/features/feed/feed';
+import { isProActive } from '@/features/pro/pro';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
-
-
+import { spacing } from '@/theme';
 
 /**
  * The Pet Sitter's home (founder's request of 07/12/2026, mock-ups approved the same day): the member search (moved
- * from Demandes), the pets they follow in a story row (coloured ring = new photos), then the feed like Instagram:
- * every new photo within 30 km, their own pets' and the pets they follow (founder's decision of 07/12/2026, the
- * server decides: `nearby_feed`), and pets to follow (the city only, never an address).
+ * from Demandes), then the stories and new showcase photos of the Pet Sitters Pro within 30 km (founder's decision of
+ * 08/12/2026: only Pros publish, nobody follows pets any more; the server decides, `nearby_feed`). A Pet Sitter Pro
+ * gets « Ma story » first in the row: it publishes a story at once (the photo library opens from the tap).
  */
 export function FeedScreen() {
-  const uid = useAppStore((s) => s.sync?.uid);
   const firstName = useAppStore((s) => s.mySitter?.firstName);
-  const myId = useAppStore((s) => s.mySitter?.id);
-  const requests = useAppStore((s) => s.requests);
-  const follows = useFeedStore((s) => s.follows);
-  const live = isSupabaseConfigured && !!uid;
-  const lang = useAppStore((s) => s.language) ?? currentLanguage();
+  const pro = useAppStore((s) => isProActive(s.mySitter?.proUntil));
+  const me = useAppStore((s) => s.mySitter);
+  const mine = useAppStore((s) => s.myShowcase);
   const feed = useNearbyFeed();
-
-  const [loadedSuggestions, setSuggestions] = useState<FollowSuggestion[]>();
-  const [error, setError] = useState<string>();
-  const suggestions = live ? loadedSuggestions : [];
-
-  // Followed pets (story row) and suggestions; reloaded on pull-to-refresh and after a follow.
-  const [version, setVersion] = useState(0);
-  const load = useCallback(async () => {
-    setVersion((v) => v + 1);
-    feed.reload();
-  }, [feed]);
-  useEffect(() => {
-    if (!live || !uid) return; // demo: no other members, an empty feed
-    let alive = true;
-    (async () => {
-      const [ids, s] = await Promise.all([fetchFollowedPetIds(uid), fetchFollowSuggestions()]);
-      return { ids, s };
-    })()
-      .then(({ ids, s }) => {
-        if (!alive) return;
-        useFeedStore.getState().setFollows(ids);
-        setSuggestions(s);
-      })
-      .catch(() => undefined);
-    return () => {
-      alive = false;
-    };
-  }, [live, uid, version]);
-
-  const clients = useMemo(() => clientOwnerIds(requests, myId), [requests, myId]);
-  const toFollow = (suggestions ?? []).filter((s) => !follows.includes(s.petId));
-
-  const follow = async (petId: string, value: boolean) => {
-    if (value) haptic('light');
-    const res = await toggleFollow(petId, value);
-    if (!res.ok) setError(res.error);
-    else if (value) void load();
-  };
-  const openPet = (petId: string) => {
-    useFeedStore.getState().markSeen(petId);
-    router.push({ pathname: '/animal/[id]', params: { id: petId } });
+  const editor = useShowcaseEditor();
+  const load = useCallback(async () => feed.reload(), [feed]);
+  // My stories show at once, before the feed is read again (and in the demo, which has no server).
+  const shown = useMemo(
+    () => (me ? withMyStories(feed, { id: me.id, name: me.firstName, avatarUri: me.photoUri }, mine ?? []) : feed),
+    [feed, me, mine],
+  );
+  const publish = async () => {
+    if (await editor.addStory()) feed.reload();
   };
 
   return (
     <Screen onRefresh={load} hero={{ subtitle: 'Bonjour', title: `${firstName ?? ''} 👋`, right: <SitterNotifications /> }}>
       <OwnerSearch />
 
-      <StoryRow posts={feed.posts} pets={feed.pets} />
+      <StoryRow posts={shown.posts} pets={shown.pets} onPublish={pro ? () => void publish() : undefined} publishing={editor.busy} />
+      {editor.error ? (
+        <Text variant="callout" color="danger" testID="my-story-error">
+          {editor.error}
+        </Text>
+      ) : null}
 
       {!feed.loaded ? (
         <View style={styles.loading} testID="feed-loading">
@@ -98,71 +58,26 @@ export function FeedScreen() {
         </EmptyState>
       ) : null}
 
-      {feed.loaded && feed.posts.length === 0 ? <SitterAdBanner /> : null}
-      {feed.posts.length ? (
+      {feed.loaded && shown.posts.length === 0 ? <SitterAdBanner /> : null}
+      {shown.posts.length ? (
         <FeedPosts
-          posts={feed.posts}
-          pets={feed.pets}
-          clientIds={clients}
+          posts={shown.posts}
+          pets={shown.pets}
           banner={<SitterAdBanner key="ad" />}
-          bannerAt={bannerIndex(feed.posts, feed.lastVisit)} // photos newer than the previous visit come above the banner
+          bannerAt={bannerIndex(shown.posts, feed.lastVisit)} // photos newer than the previous visit come above the banner
           hasMore={feed.hasMore}
           loadingMore={feed.loadingMore}
           onMore={feed.more}
         />
       ) : null}
 
-      {feed.loaded && !feed.failed && feed.posts.length === 0 ? (
-        <EmptyState icon="mci:paw" title="Votre fil est vide" body="Les nouvelles photos des animaux à moins de 30 km et de ceux que vous suivez arriveront ici." />
-      ) : null}
-
-      {toFollow.length ? (
-        <View style={styles.section} testID="feed-suggestions">
-          <Text variant="title">Animaux à suivre</Text>
-          <Text variant="callout" color="textMuted">
-            Vos clients et les animaux près de chez vous
-          </Text>
-          {toFollow.slice(0, 6).map((s) => (
-            <Card key={s.petId} style={styles.sugg}>
-              <Tappable accessibilityRole="button" accessibilityLabel={s.name} onPress={() => openPet(s.petId)} style={styles.suggMain}>
-                {s.photoUri ? <Image source={{ uri: s.photoUri }} style={styles.suggImg} contentFit="cover" /> : <View style={[styles.suggImg, styles.noImg]} />}
-                <View style={styles.flex}>
-                  <Text variant="bodyStrong" raw>
-                    {s.name}
-                  </Text>
-                  <Text variant="caption" color="textMuted">
-                    {`${getBreed(s.breedId).name} · ${s.reason === 'city' || s.reason === 'country' ? getCity(s.cityId).name : tr(SUGGESTION_LABEL[s.reason], lang)}`}
-                  </Text>
-                </View>
-              </Tappable>
-              <Button label="Suivre" size="sm" onPress={() => void follow(s.petId, true)} testID={`feed-follow-${s.petId}`} />
-            </Card>
-          ))}
-        </View>
-      ) : null}
-
-      {error ? (
-        <Text variant="caption" color="danger">
-          {error}
-        </Text>
+      {feed.loaded && !feed.failed && shown.posts.length === 0 ? (
+        <EmptyState icon="mci:paw" title="Votre fil est vide" body="Les stories et les nouvelles photos des Pet Sitters Pro à moins de 30 km arriveront ici." />
       ) : null}
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   loading: { gap: spacing.md },
-  stories: { gap: spacing.md, paddingVertical: spacing.xs },
-  story: { width: 70, alignItems: 'center', gap: 4 },
-  ring: { width: 66, height: 66, borderRadius: radius.pill, padding: 3 },
-  ringNew: { backgroundColor: colors.accent },
-  ringSeen: { backgroundColor: colors.border },
-  storyImg: { width: '100%', height: '100%', borderRadius: radius.pill, borderWidth: 2, borderColor: colors.background },
-  storyName: { maxWidth: 70, textAlign: 'center' },
-  noImg: { backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
-  section: { gap: spacing.sm },
-  sugg: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  suggMain: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  suggImg: { width: 52, height: 52, borderRadius: radius.pill },
 });
