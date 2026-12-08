@@ -1,5 +1,6 @@
-// Erases the stories older than 24 h (founder's decision of 07/12/2026): their photo and thumbnail files in
-// `pet-photos`, then their rows (likes go with them). Called every hour by pg_cron (header x-cron-secret, checked
+// Erases the stories older than 24 h (founder's decision of 07/12/2026; Pet Sitters Pro only since 08/12/2026): their
+// photo and thumbnail files in their bucket (`showcase`, or `pet-photos` for the Owners' older stories), then their
+// rows (likes go with them). Called every hour by pg_cron (header x-cron-secret, checked
 // against Vault inside the database); nothing else can call it.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 
@@ -24,11 +25,14 @@ Deno.serve(async (req) => {
   for (let round = 0; round < 5; round++) {
     const { data, error } = await admin.rpc('stories_to_purge', { p_limit: 200 });
     if (error) return json(500, { code: 'PURGE_FAILED', purged });
-    const rows = (data ?? []) as { id: string; storage_path: string; thumb_path: string | null }[];
+    const rows = (data ?? []) as { id: string; storage_path: string; thumb_path: string | null; bucket: string | null }[];
     if (!rows.length) break;
-    const paths = rows.flatMap((r) => [r.storage_path, r.thumb_path ?? '']).filter(Boolean);
-    const removed = await admin.storage.from('pet-photos').remove(paths);
-    if (removed.error) return json(500, { code: 'PURGE_FAILED', purged });
+    for (const bucket of new Set(rows.map((r) => r.bucket ?? 'pet-photos'))) {
+      if (bucket !== 'pet-photos' && bucket !== 'showcase') return json(500, { code: 'PURGE_FAILED', purged });
+      const paths = rows.filter((r) => (r.bucket ?? 'pet-photos') === bucket).flatMap((r) => [r.storage_path, r.thumb_path ?? '']).filter(Boolean);
+      const removed = await admin.storage.from(bucket).remove(paths);
+      if (removed.error) return json(500, { code: 'PURGE_FAILED', purged });
+    }
     const { data: n, error: delError } = await admin.rpc('stories_purged', { p_ids: rows.map((r) => r.id) });
     if (delError) return json(500, { code: 'PURGE_FAILED', purged });
     purged += (n as number) ?? 0;

@@ -84,3 +84,30 @@ export function storyBubbles<P extends { id: string }>(
     .sort((a, b) => Number(b.isNew) - Number(a.isNew) || Number(b.followed) - Number(a.followed) || b.at.localeCompare(a.at))
     .map(({ pet, at, isNew }) => ({ pet, at, isNew }));
 }
+
+/**
+ * The member's own live stories (08/12/2026) added to the feed when it does not hold them yet: shown at once after
+ * publishing, and in the demo (no server). Their bubble is the Pet Sitter's (`sitter:<id>`).
+ */
+export function withMyStories<
+  P extends { id: string; name: string; ownerId: string; sitter?: boolean; avatarUri?: string; species: 'dog' | 'cat' },
+  Q extends { photoId: string; petId: string; uri: string; createdAt: string; photoKind?: string; expiresAt?: string },
+>(
+  feed: { pets: P[]; posts: Q[] },
+  me: { id: string; name: string; avatarUri?: string },
+  mine: { id: string; uri: string; kind?: string; createdAt?: string; expiresAt?: string }[],
+  now = Date.now(),
+): { pets: P[]; posts: Q[] } {
+  const have = new Set(feed.posts.map((p) => p.photoId));
+  const key = `sitter:${me.id}`;
+  const add = mine.filter((s) => s.kind === 'story' && s.expiresAt && Date.parse(s.expiresAt) > now && !have.has(s.id));
+  if (!add.length) return feed;
+  const posts = [
+    ...add.map((s) => ({ photoId: s.id, petId: key, uri: s.uri, createdAt: s.createdAt ?? new Date(now).toISOString(), photoKind: 'story', expiresAt: s.expiresAt }) as unknown as Q),
+    ...feed.posts,
+  ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const pets = feed.pets.some((p) => p.id === key)
+    ? feed.pets
+    : [...feed.pets, { id: key, name: me.name, ownerId: me.id, sitter: true, avatarUri: me.avatarUri, species: 'dog' } as unknown as P];
+  return { pets, posts };
+}

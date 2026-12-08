@@ -718,11 +718,21 @@ export async function fetchPhotoLikers(photoId: string): Promise<{ memberId: str
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 }
 
-export async function setPhotoLike(photoId: string, uid: string, liked: boolean): Promise<void> {
+/** Likes of Pet Sitters Pro photos (stories and showcase, 08/12/2026). */
+export async function fetchShowcaseLikes(photoIds: string[]): Promise<{ photo_id: string; member_id: string; created_at: string }[]> {
+  if (!photoIds.length) return [];
+  const { data, error } = await supabase!.from('showcase_likes').select('photo_id,member_id,created_at').in('photo_id', photoIds).limit(2000);
+  fail(error, 'likes');
+  return (data ?? []) as { photo_id: string; member_id: string; created_at: string }[];
+}
+
+/** Like or unlike a pet photo (`pet`) or a Pet Sitter Pro photo (`showcase`). */
+export async function setPhotoLike(photoId: string, uid: string, liked: boolean, on: 'pet' | 'showcase' = 'pet'): Promise<void> {
   const db = supabase!;
+  const table = on === 'showcase' ? 'showcase_likes' : 'photo_likes';
   const { error } = liked
-    ? await db.from('photo_likes').upsert({ photo_id: photoId, member_id: uid }, { onConflict: 'photo_id,member_id', ignoreDuplicates: true })
-    : await db.from('photo_likes').delete().eq('photo_id', photoId).eq('member_id', uid);
+    ? await db.from(table).upsert({ photo_id: photoId, member_id: uid }, { onConflict: 'photo_id,member_id', ignoreDuplicates: true })
+    : await db.from(table).delete().eq('photo_id', photoId).eq('member_id', uid);
   fail(error, 'like');
 }
 
@@ -890,18 +900,23 @@ export async function fetchMyInvites(): Promise<ClientInvite[]> {
 // ---------------------------------------------------------------------------
 // « Ma vitrine » (4PetsGo Pro, 03/12/2026): the gallery of a Pet Sitter (12 photos, seen while Pro).
 // ---------------------------------------------------------------------------
-export type ShowcasePhoto = { id: string; uri: string; caption?: string; path?: string };
+export type ShowcasePhoto = { id: string; uri: string; caption?: string; path?: string; kind?: 'showcase' | 'story'; expiresAt?: string; createdAt?: string };
 
+/** The gallery (12) and, since 08/12/2026, the live stories (10) of a Pet Sitter Pro: the RLS hides expired stories. */
 export async function fetchShowcase(sitterId: string): Promise<ShowcasePhoto[]> {
   const db = supabase!;
-  const { data, error } = await db.from('sitter_showcase_photos').select('id,storage_path,caption').eq('sitter_id', sitterId).order('created_at').limit(12);
+  const { data, error } = await db.from('sitter_showcase_photos').select('id,storage_path,thumb_path,caption,kind,expires_at,created_at').eq('sitter_id', sitterId).order('created_at').limit(40);
   fail(error, 'showcase');
-  const rows = (data ?? []) as { id: string; storage_path: string; caption: string | null }[];
-  const urls = await signedUrls('showcase', rows.map((r) => r.storage_path));
-  return rows.filter((r) => urls[r.storage_path]).map((r) => ({ id: r.id, uri: urls[r.storage_path], caption: r.caption ?? undefined, path: r.storage_path }));
+  const rows = ((data ?? []) as { id: string; storage_path: string; thumb_path: string | null; caption: string | null; kind: 'showcase' | 'story' | null; expires_at: string | null; created_at: string }[])
+    .filter((r) => r.kind !== 'story' || (r.expires_at && Date.parse(r.expires_at) > Date.now()));
+  const urls = await signedUrls('showcase', rows.map((r) => (r.kind === 'story' && r.thumb_path) || r.storage_path));
+  return rows
+    .map((r) => ({ r, uri: urls[(r.kind === 'story' && r.thumb_path) || r.storage_path] }))
+    .filter((x) => x.uri)
+    .map(({ r, uri }) => ({ id: r.id, uri, caption: r.caption ?? undefined, path: r.storage_path, kind: r.kind ?? 'showcase', expiresAt: r.expires_at ?? undefined, createdAt: r.created_at }));
 }
 
-export async function addShowcasePhoto(uid: string, uri: string, caption?: string): Promise<ShowcasePhoto> {
+export async function addShowcasePhoto(uid: string, uri: string, caption?: string, kind: 'showcase' | 'story' = 'showcase'): Promise<ShowcasePhoto> {
   const db = supabase!;
   const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 10)}`;
   const path = `${uid}/${id}.jpg`;
@@ -911,12 +926,13 @@ export async function addShowcasePhoto(uid: string, uri: string, caption?: strin
   const thumb = thumbPathOf(path);
   const th = await db.storage.from('showcase').upload(thumb, await thumbBytes(uri), { contentType: 'image/jpeg', upsert: false });
   const clean = caption ? cleanText(caption).slice(0, 140) : null;
-  const { data, error } = await db.from('sitter_showcase_photos').insert({ sitter_id: uid, storage_path: path, caption: clean || null, ...(th.error ? null : { thumb_path: thumb }) }).select('id').single();
+  const { data, error } = await db.from('sitter_showcase_photos').insert({ sitter_id: uid, storage_path: path, caption: clean || null, kind, ...(th.error ? null : { thumb_path: thumb }) }).select('id,expires_at,created_at').single();
   if (error) {
     await db.storage.from('showcase').remove([path, thumb]).catch(() => undefined);
     throw new Error(serverErrorMessage(error));
   }
-  return { id: (data as { id: string }).id, uri, caption: clean || undefined, path };
+  const row = data as { id: string; expires_at: string | null; created_at: string };
+  return { id: row.id, uri, caption: clean || undefined, path, kind, expiresAt: row.expires_at ?? undefined, createdAt: row.created_at };
 }
 
 export async function deleteShowcasePhoto(photo: ShowcasePhoto): Promise<void> {
@@ -1045,8 +1061,8 @@ export async function fetchFeed(petIds: string[], limit = 30): Promise<{ pets: F
 }
 
 /**
- * The photo feed by proximity (founder's decision of 07/12/2026): every photo within 30 km of this member, their own
- * pets' and the pets they follow, from 24 h before their account was created, newest first (`before`: next page).
+ * The feed (founder's decisions of 07/12/2026 and 08/12/2026): the live stories and the new showcase photos (24 h) of
+ * the Pet Sitters Pro within 30 km of this member, and their own, newest first (`before`: next page).
  */
 export async function fetchNearbyFeed(before?: string, limit = 30): Promise<{ pets: FeedPet[]; posts: FeedPost[]; followed: string[] }> {
   const db = supabase!;

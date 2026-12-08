@@ -1,5 +1,5 @@
 /**
- * Likes on pet photos from the app (founder's request, 02/12/2026). Server only: likes need a signed-in member.
+ * Likes on pet photos (founder's request, 02/12/2026) and on Pet Sitters Pro photos (08/12/2026). Server only: likes need a signed-in member.
  * Local ids of this device's pets and photos map to their server ids (`sync.remoteIds`).
  */
 import { isUuid } from '@/features/sync/rows';
@@ -22,11 +22,11 @@ export function localIdOf(remoteId: string): string {
 /** Likes exist only with a real account (the demo has no other members). */
 export const likesAvailable = () => isSupabaseConfigured && !!useAppStore.getState().sync?.uid;
 
-export async function toggleLike(photoId: string, liked: boolean): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function toggleLike(photoId: string, liked: boolean, on: 'pet' | 'showcase' = 'pet'): Promise<{ ok: true } | { ok: false; error: string }> {
   const uid = useAppStore.getState().sync?.uid;
   if (!uid) return { ok: false, error: 'Connectez-vous pour continuer.' };
   try {
-    await setPhotoLike(photoId, uid, liked);
+    await setPhotoLike(photoId, uid, liked, on);
     return { ok: true };
   } catch {
     return { ok: false, error: 'Le service est momentanément indisponible. Réessayez dans un instant.' };

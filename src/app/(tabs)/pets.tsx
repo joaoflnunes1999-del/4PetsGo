@@ -1,6 +1,5 @@
 import { OwnerNearbyFeed } from '@/components/feed/OwnerNearbyFeed';
 import { StoryRow } from '@/components/feed/StoryRow';
-import { isSupabaseConfigured } from '@/lib/supabase';
 import { useNearbyFeed } from '@/components/feed/useNearbyFeed';
 import { HomeAdBanner } from '@/components/home/HomeAdBanner';
 import { router } from 'expo-router';
@@ -40,7 +39,6 @@ const NEARBY_COUNT = 3;
 export default function HomeTab() {
   const columns = gridColumns(useBreakpoint());
   const feed = useNearbyFeed();
-  const signedIn = useAppStore((s) => !!s.sync?.uid);
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
   const remoteSitters = useAppStore((s) => s.remoteSitters);
@@ -122,7 +120,7 @@ export default function HomeTab() {
       </View>
 
       {/* Stories of 24 h (07/12/2026): « Ma story », then the pets near me with a live story. */}
-      <StoryRow posts={feed.posts} pets={feed.pets} mine={isSupabaseConfigured && signedIn} />
+      <StoryRow posts={feed.posts} pets={feed.pets} />
 
       <View style={styles.titleRow}>
         <Text variant="displayL" style={styles.title} accessibilityRole="header">

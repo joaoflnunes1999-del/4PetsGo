@@ -142,6 +142,8 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   TRIAL_REPORT_SENT: 'Le bilan de la nuit d’essai a déjà été envoyé.',
   TRIAL_DATE_PASSED: 'La date de la nuit d’essai est passée : le paiement n’est plus possible. Annulez et envoyez une nouvelle demande.',
   SHOWCASE_FULL: 'Votre vitrine compte déjà 12 photos.',
+  STORIES_FULL: 'Vous avez déjà 10 stories en ligne. Attendez qu’une story expire.',
+  STORIES_PRO_ONLY: 'Les stories sont réservées aux Pet Sitters Pro.',
   SITTER_SERVICE_UNAVAILABLE: 'Ce Pet Sitter ne propose pas ce service.',
   SITTER_UNAVAILABLE_DATES: 'Ce Pet Sitter n’est pas disponible à ces dates (vacances ou mission). Choisissez d’autres dates.',
   INVALID_SITTERS: 'Choisissez entre 1 et 10 Pet Sitters (pas vous-même).',

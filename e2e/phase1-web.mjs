@@ -194,11 +194,11 @@ try {
     await page.setViewportSize(phoneSize);
   });
   await step('gallery: import 4 photos from library', async () => {
-    // A story (24 h) or a profile photo (kept, 6 at most): founder's decision of 07/12/2026.
+    // Profile photos only (6 at most): Owners no longer publish stories (founder's decision of 08/12/2026).
     await id('add-photos').click();
-    await id('add-story').waitFor();
+    await id('sheet-library').waitFor();
+    if (await id('add-story').count()) throw new Error('Owners do not publish stories');
     await shot('add-photo-choice');
-    await id('add-profile').click();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), id('sheet-library').click()]);
     await chooser.setFiles([1, 2, 3, 4].map((i) => path.join(fixtures, `pet${i}.jpg`)));
     await id('gallery-photo-3').waitFor({ timeout: 15000 });
@@ -229,28 +229,15 @@ try {
     await id('viewer-close').click();
     await id('gallery-photo-2').waitFor();
   });
-  await step('stories: a 24 h story stays out of the 6 profile photos', async () => {
+  await step('profile photos: 6 at most, no stories for Owners', async () => {
     await id('profile-photo-count').getByText('3 / 6').waitFor();
     await id('add-photos').click();
-    await id('add-story').click();
-    const [chooser] = await Promise.all([page.waitForEvent('filechooser'), id('sheet-library').click()]);
-    await chooser.setFiles(path.join(fixtures, 'pet4.jpg'));
-    await id('pet-story-live').getByText(/Story en ligne · encore 2[34] h/).waitFor();
-    await id('profile-photo-count').getByText('3 / 6').waitFor();
-    if (await id('gallery-photo-3').count()) throw new Error('a story is not a profile photo');
-    // Up to 6 profile photos, then « Profil complet » with « Publier une story ».
-    await id('add-photos').click();
-    await id('add-profile').click();
     const [more] = await Promise.all([page.waitForEvent('filechooser'), id('sheet-library').click()]);
     await more.setFiles([1, 2, 3, 4].map((i) => path.join(fixtures, `pet${i}.jpg`)));
     await id('profile-photo-count').getByText('6 / 6').waitFor();
     await id('profile-full').waitFor();
     await shot('profile-full');
-    await id('add-photos').click();
-    if (await id('add-profile').count()) throw new Error('no « Ajouter au profil » once full');
-    await id('add-story').waitFor();
-    await page.getByRole('button', { name: 'Annuler', exact: true }).last().click();
-    await id('add-story').waitFor({ state: 'detached' });
+    if (await id('add-photos').count()) throw new Error('no « + » once the profile is full');
     // Back to 3 profile photos for the next steps.
     for (let k = 0; k < 3; k++) {
       await id('gallery-photo-0').click();
@@ -1458,6 +1445,12 @@ try {
     await id('showcase-extras-saved').waitFor();
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), id('showcase-add').click()]);
     await chooser.setFiles([path.join(fixtures, 'pet1.jpg'), path.join(fixtures, 'pet2.jpg')]);
+    await id('showcase-count').getByText('2 / 12').waitFor();
+    // A story (Pro only, 08/12/2026): 24 h, apart from the 12 gallery photos, shown in the home's story row.
+    const [storyFile] = await Promise.all([page.waitForEvent('filechooser'), id('showcase-add-story').click()]);
+    await storyFile.setFiles(path.join(fixtures, 'pet3.jpg'));
+    await id('showcase-stories-count').getByText('1 / 10').waitFor();
+    await id('showcase-stories').getByText(/encore 2[34] h/).waitFor();
     await id('showcase-count').getByText('2 / 12').waitFor();
     await shot('desktop-showcase');
     const mine = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);

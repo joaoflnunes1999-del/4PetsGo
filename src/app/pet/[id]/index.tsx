@@ -9,7 +9,7 @@ import { GalleryGrid } from '@/components/pets/GalleryGrid';
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { ClubSkin } from '@/components/club/ClubSkin';
 import { isClubActive } from '@/features/club/club';
-import { activeStories, hoursLeft, PROFILE_PHOTO_LIMIT, profilePhotos, storyExpiry } from '@/features/photos/stories';
+import { PROFILE_PHOTO_LIMIT, profilePhotos } from '@/features/photos/stories';
 import { usePhotoPicker } from '@/components/pets/usePhotoPicker';
 import {
   ActionSheet,
@@ -151,20 +151,16 @@ function Stat({ value, label }: { value: string; label: string }) {
 }
 
 export default function PetProfileScreen() {
-  const { id, created, add } = useLocalSearchParams<{
+  const { id, created } = useLocalSearchParams<{
     id: string;
     created?: string;
-    /** `story`: opened from « Ma story » of the feed: the story sheet opens at once. */
-    add?: string;
   }>();
   const pet = useAppStore((s) => s.pets.find((p) => p.id === id));
   const allPhotos = useAppStore((s) => s.photos);
-  // The profile keeps 6 photos; stories live 24 h (founder's decision of 07/12/2026).
+  // The profile keeps 6 photos (founder's decision of 07/12/2026); stories are for Pet Sitters Pro only (08/12/2026).
   const photos = useMemo(() => profilePhotos(allPhotos, id).sort((a, b) => b.createdAt.localeCompare(a.createdAt)), [allPhotos, id]);
-  const stories = useMemo(() => activeStories(allPhotos, id), [allPhotos, id]);
-  const storyEnd = stories.map((s) => s.expiresAt ?? storyExpiry(s.createdAt)).sort().pop();
   const full = photos.length >= PROFILE_PHOTO_LIMIT;
-  const [addKind, setAddKind] = useState<'profile' | 'story' | undefined>(add === 'story' ? 'story' : undefined);
+  const [addKind, setAddKind] = useState<'profile' | undefined>();
   useEffect(() => useAppStore.getState().pruneStories(), []);
   const [shareOpen, setShareOpen] = useState(false);
   const [selecting, setSelecting] = useState(false);
@@ -172,7 +168,6 @@ export default function PetProfileScreen() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [copied, setCopied] = useState(false);
   const owner = useAppStore((s) => s.owner);
-  const [sheet, setSheet] = useState(false);
   const [showCreated, setShowCreated] = useState(created === '1');
   const [checklistHidden, setChecklistHidden] = useState(false);
   const picker = usePhotoPicker(id);
@@ -248,14 +243,16 @@ export default function PetProfileScreen() {
       }
       headerRight={
         <View style={styles.headerIcons}>
-          <Tappable
-            accessibilityRole="button"
-            accessibilityLabel="Ajouter des photos"
-            hitSlop={layout.hitSlop}
-            onPress={() => setSheet(true)}
-            testID="add-photos">
-            <Icon name="plus" size={24} />
-          </Tappable>
+          {full ? null : (
+            <Tappable
+              accessibilityRole="button"
+              accessibilityLabel="Ajouter des photos"
+              hitSlop={layout.hitSlop}
+              onPress={() => setAddKind('profile')}
+              testID="add-photos">
+              <Icon name="plus" size={24} />
+            </Tappable>
+          )}
           <Tappable
             accessibilityRole="button"
             accessibilityLabel="Partager le profil"
@@ -282,7 +279,7 @@ export default function PetProfileScreen() {
             pet={pet}
             photoCount={photos.length}
             justCreated={showCreated}
-            onAddPhotos={() => setSheet(true)}
+            onAddPhotos={() => setAddKind('profile')}
             onDismiss={() => {
               setShowCreated(false);
               setChecklistHidden(true);
@@ -309,11 +306,6 @@ export default function PetProfileScreen() {
           {owner && isClubActive(owner) ? (
             <Text variant="caption" color="accentStrong" style={styles.bold}>
               Membre Owner Club
-            </Text>
-          ) : null}
-          {storyEnd ? (
-            <Text variant="caption" color="accentStrong" style={styles.bold} testID="pet-story-live">
-              {`Story en ligne · encore ${hoursLeft(storyEnd)} h`}
             </Text>
           ) : null}
           {pet.bio ? <Text variant="body">{pet.bio}</Text> : null}
@@ -358,11 +350,10 @@ export default function PetProfileScreen() {
             <View style={styles.flex}>
               <Text variant="bodyStrong">Profil complet</Text>
               <Text variant="callout" color="textMuted">
-                Retirez une photo (appui long) pour en ajouter une autre, ou publiez-la en story : elle sera vue 24 h.
+                Retirez une photo (appui long) pour en ajouter une autre.
               </Text>
             </View>
           </Card>
-          <Button label="Publier une story" icon="clock" onPress={() => setAddKind('story')} testID="profile-full-story" />
         </View>
       ) : null}
       <View style={styles.galleryWrap}>
@@ -422,34 +413,11 @@ export default function PetProfileScreen() {
         <Button label="Fermer" variant="ghost" onPress={() => setShareOpen(false)} testID="share-close" />
       </Sheet>
 
-      {/* First: a story (24 h) or a profile photo (kept, 6 at most). Then: camera or library. */}
-      <ActionSheet
-        visible={sheet}
-        onClose={() => setSheet(false)}
-        title={`Ajouter une photo de ${pet.name}`}
-        actions={[
-          {
-            label: 'Publier une story · visible 24 h',
-            icon: 'clock',
-            onPress: () => setTimeout(() => setAddKind('story'), 250),
-            testID: 'add-story',
-          },
-          ...(full
-            ? []
-            : [
-                {
-                  label: `Ajouter au profil · ${photos.length} / ${PROFILE_PHOTO_LIMIT}`,
-                  icon: 'grid' as const,
-                  onPress: () => setTimeout(() => setAddKind('profile'), 250),
-                  testID: 'add-profile',
-                },
-              ]),
-        ]}
-      />
+      {/* A profile photo (kept, 6 at most): camera or library. */}
       <ActionSheet
         visible={!!addKind}
         onClose={() => setAddKind(undefined)}
-        title={addKind === 'story' ? 'Publier une story' : 'Ajouter au profil'}
+        title={`Ajouter au profil · ${photos.length} / ${PROFILE_PHOTO_LIMIT}`}
         actions={[
           {
             label: 'Prendre une photo',
@@ -460,7 +428,7 @@ export default function PetProfileScreen() {
           {
             label: 'Choisir dans la photothèque',
             icon: 'image',
-            onPress: () => picker.fromLibrary({ kind: addKind, max: addKind === 'profile' ? PROFILE_PHOTO_LIMIT - photos.length : 5 }),
+            onPress: () => picker.fromLibrary({ kind: addKind, max: PROFILE_PHOTO_LIMIT - photos.length }),
             testID: 'sheet-library',
           },
           ...(pet.mainPhotoId
