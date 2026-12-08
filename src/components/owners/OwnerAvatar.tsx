@@ -8,7 +8,7 @@ import type { OwnerProfile } from '@/domain/types';
 import { clubBadgePlacement } from '@/features/owners/crown';
 import { colors, gradients, motion } from '@/theme';
 
-type Props = { owner: Pick<OwnerProfile, 'firstName' | 'ownerClub' | 'clubUntil'> & { photoUri?: string }; size: number };
+type Props = { owner: Pick<OwnerProfile, 'firstName' | 'clubUntil'> & { photoUri?: string }; size: number };
 
 /**
  * Circular owner photo (initials until a photo exists). Owner Club members get the premium skin (founder's choice

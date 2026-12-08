@@ -14,7 +14,6 @@ export type ProfileRow = {
   country: Country;
   handle?: string | null;
   avatar_path?: string | null;
-  owner_club?: boolean;
   club_until?: string | null;
   /** The app language the member uses (server e-mails are written in it). */
   language?: string | null;
@@ -286,7 +285,6 @@ export function ownerFromRow(row: ProfileRow, keep?: Pick<OwnerProfile, 'locatio
     firstName: row.first_name,
     handle: row.handle ?? '',
     cityId: row.city_id,
-    ownerClub: !!row.owner_club,
     clubUntil: und(row.club_until),
     location: keep?.location,
     photoUri,

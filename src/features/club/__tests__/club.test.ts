@@ -6,8 +6,8 @@ const base = { firstName: 'Inès', location: { lat: 48.85, lng: 2.35 }, unavaila
 describe('Owner Club', () => {
   it('is active while club_until is in the future, or with the demo switch', () => {
     expect(isClubActive({ clubUntil: '2099-01-01T00:00:00Z' })).toBe(true);
-    expect(isClubActive({ clubUntil: '2000-01-01T00:00:00Z', ownerClub: true })).toBe(false);
-    expect(isClubActive({ ownerClub: true })).toBe(true);
+    expect(isClubActive({ clubUntil: '2000-01-01T00:00:00Z' })).toBe(false);
+    expect(isClubActive({})).toBe(false);
     expect(isClubActive(undefined)).toBe(false);
   });
 

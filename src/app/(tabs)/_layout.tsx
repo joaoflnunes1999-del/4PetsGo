@@ -83,7 +83,7 @@ export default function TabsLayout() {
             ...shadow.floating,
           },
           tabBarItemStyle: { borderRadius: radius.pill },
-          tabBarLabelStyle: { fontFamily: fontFamily.bodyMedium, fontWeight: '500', fontSize: 10 },
+          tabBarLabelStyle: { fontFamily: fontFamily.system, fontWeight: '500', fontSize: 10 },
           sceneStyle: { backgroundColor: colors.background },
         }}>
         {(isOwner ? OWNER_ORDER : SITTER_ORDER).map((name) => screens[name])}

@@ -17,14 +17,11 @@ import { distanceKm } from '@/features/sitters/geo';
 
 export const CLUB_PRICE_CENTS = 4990;
 
-/** Member while `clubUntil` is in the future (or, without a server, the demo switch). */
-export function isClubActive(owner: { clubUntil?: string; ownerClub?: boolean } | undefined | null, now = Date.now()): boolean {
-  if (!owner) return false;
-  if (owner.clubUntil) {
-    const t = Date.parse(owner.clubUntil);
-    return Number.isFinite(t) && t > now;
-  }
-  return !!owner.ownerClub;
+/** Member while `clubUntil` is in the future (written by the server, or by the demo switch without one). */
+export function isClubActive(owner: { clubUntil?: string } | undefined | null, now = Date.now()): boolean {
+  if (!owner?.clubUntil) return false;
+  const t = Date.parse(owner.clubUntil);
+  return Number.isFinite(t) && t > now;
 }
 
 export const ownerFeeRate = (member: boolean) => (member ? OWNER_CLUB_FEE_RATE : OWNER_FEE_RATE);

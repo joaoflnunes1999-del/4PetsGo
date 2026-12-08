@@ -655,7 +655,6 @@ try {
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('home-messages').click();
     await page.locator('[data-testid^="messages-mission-"]').first().waitFor();
-    if (await page.locator('[data-testid^="messages-direct-"]').count()) throw new Error('no direct conversation outside a mission');
     await shot('messages');
     await page.getByRole('button', { name: 'Retour' }).first().click();
     // Camille: no confirmed mission with her, so no way to write to her.
@@ -663,9 +662,6 @@ try {
     await id('home-result-sitter-camille').click();
     await id('sitter-favorite').waitFor();
     if (await id('sitter-message').count()) throw new Error('no message button without a confirmed mission');
-    await page.goto(`${BASE}/messages/sitter-camille`);
-    await id('direct-closed-back').waitFor();
-    await page.getByText('Messagerie fermée').waitFor();
     await page.goto(`${BASE}/pets`);
     await id('home-search').waitFor();
     await id('home-search').fill('zzz');
@@ -1364,8 +1360,8 @@ try {
     await id('mission-id').getByText('4PG-AGENDA').waitFor();
   });
   await step('wallet: an accepted mission is held (greyed, with why), commission already taken off', async () => {
-    // The wallet is in the Profile (founder's request, 08/12/2026); its old address opens the Profile.
-    await page.goto(`${BASE}/my-wallet`);
+    // The wallet is in the Profile (founder's request, 08/12/2026).
+    await page.goto(`${BASE}/profile`);
     await id('profile-wallet').waitFor();
     await id('wallet-held-CHF').getByText('CHF 114.00').waitFor(); // 4PG-AGENDA: CHF 120 agreed, 5 % commission
     await id('wallet-available-CHF').getByText('CHF 0.00').waitFor();
@@ -1414,8 +1410,7 @@ try {
     await id('clients-locked').getByText('Vos notes privées sur chaque client').waitFor();
     await shot('clients-locked');
     await page.goBack();
-    // An old side-menu address opens the tool's own screen (the side menu is gone since 07/12/2026).
-    await page.goto(`${BASE}/clients`);
+    await page.goto(`${BASE}/my-clients`);
     await id('clients-locked').waitFor();
     // Pro (demo) and a finished mission with the same Owner (server wallet entry: CHF 95 available).
     await page.evaluate(({ start }) => {

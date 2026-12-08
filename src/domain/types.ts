@@ -222,7 +222,6 @@ export type OwnerProfile = {
   /** Personal handle without "@", e.g. "julie77" (see features/owners/handle.ts). */
   handle: string;
   cityId: string;
-  ownerClub: boolean;
   /** Owner Club member until this time (ISO), written by the server only (Stripe webhook). */
   clubUntil?: string;
   location?: OwnerLocation;

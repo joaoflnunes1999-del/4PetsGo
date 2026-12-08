@@ -21,13 +21,13 @@ describe('inbox', () => {
 
   it('sorts by last activity and skips system events in the preview', () => {
     const inbox = buildInbox([
-      { key: 'old', kind: 'direct', messages: [msg('1', '2026-11-01T10:00:00Z')] },
+      { key: 'old', kind: 'mission', messages: [msg('1', '2026-11-01T10:00:00Z')] },
       {
         key: 'new',
         kind: 'mission',
         messages: [msg('2', '2026-11-02T10:00:00Z', { body: 'Salut' }), msg('3', '2026-11-03T10:00:00Z', { kind: 'event', from: 'system', body: 'Mission confirmée' })],
       },
-      { key: 'empty', kind: 'direct', messages: [] },
+      { key: 'empty', kind: 'mission', messages: [] },
     ]);
     expect(inbox.map((e) => e.key)).toEqual(['new', 'old', 'empty']);
     expect(inbox[0].preview).toBe('Salut');

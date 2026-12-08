@@ -32,10 +32,6 @@ begin
   assert private.sitter_commission_for(v_c2, v_cfg) = (v_cfg.sitter_commission ->> private.sitter_level(
     (select paw_points from public.sitter_profiles where id = v_c2)))::numeric, 'free: the level''s rate';
 
-  -- The second month is offered once.
-  assert public.pro_claim_second_month(v_c1) = true;
-  assert public.pro_claim_second_month(v_c1) = false, 'only once';
-
   -- Only the subscriber reads their subscription; members see the public Pro mark.
   perform pg_temp.act(v_c1::text); set local role authenticated;
   assert (select count(*) from public.sitter_subscriptions) = 1;

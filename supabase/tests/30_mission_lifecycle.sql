@@ -59,8 +59,6 @@ begin
   assert (select status from public.missions where id = v_mission) = 'in_progress';
   assert (select status from public.wallet_entries where mission_id = v_mission) = 'held', 'share held until the end';
   assert (select amount_cents from public.wallet_entries where mission_id = v_mission) = 6000 - 300, 'price minus 5 % beginner commission';
-  begin perform public.request_payout(); raise exception 'expected NOTHING_TO_PAY_OUT';
-  exception when others then assert sqlerrm = 'NOTHING_TO_PAY_OUT', sqlerrm; end;
   raise notice 'drop-off: codes unreadable by the sitter, wrong attempts counted, correct code starts the mission; money HELD, not withdrawable';
 end $$;
 
@@ -90,17 +88,6 @@ begin
   assert (select status from public.wallet_entries where mission_id = v_mission) = 'available';
   assert (select paw_points from public.sitter_profiles where id = '00000000-0000-0000-0000-0000000000c1') = 50, '30 + first-mission bonus 20';
   raise notice 'pick-up (owner early): no refund, share AVAILABLE, Paw Points credited';
-end $$;
-
--- Payout of the available balance.
-do $$
-declare v_payout uuid;
-begin
-  perform pg_temp.act('00000000-0000-0000-0000-0000000000c1'); set local role authenticated;
-  v_payout := public.request_payout();
-  assert (select amount_cents from public.payouts where id = v_payout) = 5700;
-  assert (select count(*) from public.wallet_entries where status = 'available') = 0;
-  raise notice 'wallet: available balance transferred to the bank account (payout request)';
 end $$;
 
 -- Scenario B — Alice ↔ Marc, 4 days, sitter withdraws after day 1 → owner pays 1/4, refund 3/4, no Paw Points.

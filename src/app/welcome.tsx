@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
   },
   logoSlot: { alignItems: 'center', justifyContent: 'center' },
   tagline: {
-    fontFamily: fontFamily.bodyMedium,
+    fontFamily: fontFamily.system,
     fontSize: 20,
     lineHeight: TAGLINE_LINE,
     color: colors.wordmark,

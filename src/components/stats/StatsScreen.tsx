@@ -25,7 +25,6 @@ import { fetchSitterStats } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing, typography } from '@/theme';
-import { walletPath } from '@/lib/walletPath';
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
@@ -35,7 +34,7 @@ const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'aoû
  * earnings, and what to do better. Counts only: who saw them is never shown.
  */
 export function StatsScreen({ asTab }: { asTab?: boolean }) {
-  // A tab of the floating island (`asTab`), or a pushed screen (/stats, older links).
+  // A tab of the floating island (`asTab`), or a pushed screen (/stats, from the Pro page on a phone).
   const frame = asTab ? { hero: { title: 'Statistiques' } } : { back: true, title: 'Mes statistiques' };
   const role = useAppStore((s) => s.role);
   const sitter = useAppStore((s) => s.mySitter);
@@ -398,7 +397,7 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
             </View>
           ))}
         </View>
-        <Button label="Ouvrir mon portefeuille" variant="secondary" icon="credit-card" onPress={() => router.push(walletPath())} />
+        <Button label="Ouvrir mon portefeuille" variant="secondary" icon="credit-card" onPress={() => router.push('/profile')} />
       </Card>
       </ProSection>
     </View>

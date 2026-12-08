@@ -14,7 +14,6 @@ import { closeRemoteAccount, signOutRemote } from '@/lib/remote';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
-import { walletPath } from '@/lib/walletPath';
 
 const LEGAL = {
   terms: { fr: '/conditions.html', pt: '/pt/termos.html' },
@@ -257,7 +256,7 @@ export default function SettingsScreen() {
           icon="credit-card"
           onPress={() => {
             setWalletDue(undefined);
-            router.push(walletPath());
+            router.push('/profile');
           }}
           testID="delete-wallet-open"
         />

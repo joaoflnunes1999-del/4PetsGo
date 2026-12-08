@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { AuthFrame } from '@/components/auth/AuthFrame';
 import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
-import { exchangeAuthCode, updatePassword, verifyEmailLink } from '@/lib/supabase';
+import { updatePassword, verifyEmailLink } from '@/lib/supabase';
 import { isAdminSession, landingWithoutProfile, syncAccount } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
 import { ADMIN_ROUTE } from '@/lib/admin';
@@ -17,9 +17,9 @@ import { currentUser } from '@/lib/remote';
  * the form.
  */
 export default function ResetPassword() {
-  // `code` (older e-mails, PKCE) or `token_hash` (our own e-mails, which link to 4petsgo.com: works in any browser).
-  const { code, token_hash: tokenHash } = useLocalSearchParams<{ code?: string; token_hash?: string }>();
-  const [ready, setReady] = useState(!code && !tokenHash);
+  // `token_hash` of our own e-mails, which link to 4petsgo.com: works in any browser.
+  const { token_hash: tokenHash } = useLocalSearchParams<{ token_hash?: string }>();
+  const [ready, setReady] = useState(!tokenHash);
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false);
@@ -32,9 +32,9 @@ export default function ResetPassword() {
   const valid = password.length > 0 && password === confirm && !errors.password;
 
   useEffect(() => {
-    if (!code && !tokenHash) return;
+    if (!tokenHash) return;
     let alive = true;
-    (tokenHash ? verifyEmailLink(tokenHash, 'recovery') : exchangeAuthCode(code!)).then(async (e) => {
+    verifyEmailLink(tokenHash, 'recovery').then(async (e) => {
       if (!alive) return;
       if (e) {
         setLinkFailed(true);
@@ -48,7 +48,7 @@ export default function ResetPassword() {
     return () => {
       alive = false;
     };
-  }, [code, tokenHash]);
+  }, [tokenHash]);
 
   // After the new password, straight into the account (founder's report, 06/12/2026: « / » sent the member to the
   // showcase pages or the e-mail sign-in, the account not being loaded yet on this device).

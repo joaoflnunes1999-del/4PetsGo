@@ -35,7 +35,6 @@ import { PICKUP_REASON_LABELS, type ChatFile, type ChatMessage, type ChatParty, 
 import { localDay, usesHandoverCodes } from '@/features/booking/missionFlow';
 import { firstNightReward } from '@/features/levels/levels';
 import { reviewRating } from '@/features/reviews/criteria';
-import type { DirectChat, PeerKind } from '@/features/messages/inbox';
 import type { Language } from '@/i18n/translate';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import type { ClientInvite, ShowcasePhoto } from '@/lib/remote';
@@ -88,7 +87,6 @@ type State = {
   likeActivity?: LikeActivity[];
   likesSeenAt?: string;
   /** Direct conversations outside missions, keyed by the other member's id (local until Supabase). */
-  directChats: Record<string, DirectChat>;
   /** Interface language chosen in the settings (device language until then). */
   language?: Language;
   /** The showcase pages before sign-in have been seen (shown again after "Supprimer mes données"). */
@@ -113,7 +111,7 @@ type State = {
   sync?: { uid: string; hashes: Record<string, string>; remoteIds: Record<string, string> };
   /** Pet Sitters registered on 4PetsGo (Supabase), shown in search instead of the demo sitters. */
   remoteSitters: SitterProfile[];
-  /** Days taken by missions on the server, per registered Pet Sitter (sitter_booked_days). */
+  /** Days taken by missions on the server, per registered Pet Sitter (from sitter_day_loads). */
   remoteBooked: Record<string, string[]>;
   /** What each coming day holds, per registered Pet Sitter (sitter_day_loads: stays, visits, walks). */
   remoteLoads?: Record<string, Record<string, DayLoad>>;
@@ -125,7 +123,6 @@ type Actions = {
   completeSitterOnboarding: (profile: Omit<SitterProfile, 'handle'> & { handle?: string }, personal?: PersonalDetails) => void;
   updateMySitter: (patch: Partial<SitterProfile>) => void;
   /** Phase 1 demo only (dev builds): Owner Club purchase arrives with Superwall in phase 3. */
-  setOwnerClubDemo: (value: boolean) => void;
   toggleFavoriteSitter: (sitterId: string) => void;
   /** Owner's search position (GPS or typed address); the city follows so country and currency stay right. */
   setOwnerLocation: (location: OwnerLocation, cityId: string) => void;
@@ -139,7 +136,6 @@ type Actions = {
   updateOwner: (patch: { firstName?: string; photoUri?: string }) => Promise<void>;
   /** Pet Sitter's pencil: photo, first name and presentation (the username never changes). */
   updateSitterProfile: (patch: { firstName?: string; photoUri?: string; bio?: string; area?: { cityId: string; town?: string; location: { lat: number; lng: number } } }) => Promise<void>;
-  sendDirectMessage: (peerId: string, peerKind: PeerKind, message: { body?: string; file?: ChatFile }) => void;
   addPet: (pet: Omit<PetProfile, 'id' | 'ownerId' | 'createdAt'>) => string;
   updatePet: (id: string, patch: Partial<PetProfile>) => void;
   deletePet: (id: string) => void;
@@ -241,7 +237,7 @@ export const publicArea = (p: { lat: number; lng: number }) => ({ lat: Math.roun
 
 export const STORE_KEY = '4petsgo-local-v1';
 
-const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [], directChats: {}, remoteSitters: [], remoteBooked: {} };
+const initial: State = { pets: [], photos: [], requests: [], chats: {}, favoriteSitterIds: [], remoteSitters: [], remoteBooked: {} };
 
 const toMessage = (e: unknown) =>
   e instanceof NegotiationError ? NEGOTIATION_ERROR_MESSAGES[e.code] : 'Une erreur inattendue est survenue.';
@@ -261,7 +257,6 @@ export const useAppStore = create<State & Actions>()(
             firstName: cleanText(firstName, { maxLength: 60 }),
             handle: uniqueHandle(cleanText(firstName), takenHandles(get())),
             cityId,
-            ownerClub: false,
             // The address or position given at sign-up is also the search position of the map.
             location,
           },
@@ -278,7 +273,6 @@ export const useAppStore = create<State & Actions>()(
 
       updateMySitter: (patch) => set((s) => (s.mySitter ? { mySitter: { ...s.mySitter, ...cleanJson(patch) } } : s)),
 
-      setOwnerClubDemo: (value) => set((s) => (s.owner ? { owner: { ...s.owner, ownerClub: value, clubUntil: value ? s.owner.clubUntil : undefined } } : s)),
 
       setOwnerLocation: (location, cityId) => set((s) => (s.owner ? { owner: { ...s.owner, location, cityId } } : s)),
       setLanguage: (language) => set({ language }),
@@ -327,17 +321,6 @@ export const useAppStore = create<State & Actions>()(
             : s,
         );
       },
-      sendDirectMessage: (peerId, peerKind, { body, file }) => {
-        const text = body ? cleanText(body, { multiline: true, maxLength: 2000 }) : '';
-        if (!text && !file) return;
-        const from: ChatParty = get().role === 'sitter' ? 'sitter' : 'owner';
-        const m: ChatMessage = { id: newId('dm'), from, kind: file ? 'file' : 'text', body: text || undefined, file, createdAt: new Date().toISOString() };
-        set((s) => {
-          const chat = s.directChats[peerId] ?? { peerId, peerKind, messages: [] };
-          return { directChats: { ...s.directChats, [peerId]: { ...chat, messages: [...chat.messages, m] } } };
-        });
-      },
-
       toggleFavoriteSitter: (sitterId) =>
         set((s) => ({
           favoriteSitterIds: s.favoriteSitterIds.includes(sitterId)
@@ -727,14 +710,13 @@ export const useAppStore = create<State & Actions>()(
 
       resetAll: () => {
         get().photos.forEach((ph) => deletePhotoFile(ph.uri));
-        Object.values(get().directChats).forEach((c) => c.messages.forEach((m) => m.file && deletePhotoFile(m.file.uri)));
         const ownerPhoto = get().owner?.photoUri;
         if (ownerPhoto) deletePhotoFile(ownerPhoto);
-        set({ ...initial, wallet: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined, chats: {}, favoriteSitterIds: [], directChats: {}, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, introSeen: false, sync: undefined });
+        set({ ...initial, wallet: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined, chats: {}, favoriteSitterIds: [], role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, introSeen: false, sync: undefined });
       },
 
       setSync: (sync) => set({ sync }),
-      loadAccount: (account) => set({ ...account, profileFor: account.sync?.uid, requests: [], chats: {}, directChats: {}, authPending: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined }),
+      loadAccount: (account) => set({ ...account, profileFor: account.sync?.uid, requests: [], chats: {}, authPending: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined }),
       setRemoteSitters: (remoteSitters, booked, loads) =>
         set((s) => ({ remoteSitters, remoteBooked: booked ?? s.remoteBooked, remoteLoads: loads ?? s.remoteLoads })),
       setRemoteRequests: (requests) => set({ requests }),
@@ -758,7 +740,7 @@ export const useAppStore = create<State & Actions>()(
         })),
       setClubWatch: (clubWatch) => set({ clubWatch }),
       setClubDemo: (member) =>
-        set((s) => (s.owner ? { owner: { ...s.owner, ownerClub: member, clubUntil: member ? new Date(Date.now() + 365 * 86_400_000).toISOString() : undefined } } : s)),
+        set((s) => (s.owner ? { owner: { ...s.owner, clubUntil: member ? new Date(Date.now() + 365 * 86_400_000).toISOString() : undefined } } : s)),
       setContractDraft: (requestId, draft) => set((s) => ({ contractDrafts: { ...(s.contractDrafts ?? {}), [requestId]: draft } })),
       dismissAlert: (key) => set((s) => ({ dismissedAlerts: [...(s.dismissedAlerts ?? []).slice(-199), key] })),
       setLikeActivity: (likeActivity) => set({ likeActivity }),
@@ -771,22 +753,6 @@ export const useAppStore = create<State & Actions>()(
     {
       name: STORE_KEY,
       version: 9,
-      // v2 adds mission chats; v3 gives existing owners a personal handle; v4 the same for sitters; v5 favourites;
-      // v6 direct messages; v7 capitalised usernames; v8 Supabase account sync; v9 only server requests with a real project.
-      migrate: (persisted) => {
-        const state = { chats: {}, favoriteSitterIds: [], directChats: {}, ...(persisted as object) } as unknown as State & Actions;
-        if (state.mySitter && !state.mySitter.handle) {
-          state.mySitter = { ...state.mySitter, handle: uniqueHandle(state.mySitter.firstName, takenHandles(state)) };
-        }
-        if (state.owner && !state.owner.handle) {
-          state.owner = { ...state.owner, handle: uniqueHandle(state.owner.firstName, takenHandles(state)) };
-        }
-        // v7: usernames start with a capital ("julie41" → "Julie41"), the name shown on the profile.
-        const cap = (h: string) => h.charAt(0).toUpperCase() + h.slice(1);
-        if (state.owner) state.owner = { ...state.owner, handle: cap(state.owner.handle) };
-        if (state.mySitter) state.mySitter = { ...state.mySitter, handle: cap(state.mySitter.handle) };
-        return state;
-      },
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),

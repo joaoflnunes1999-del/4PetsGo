@@ -222,41 +222,33 @@ export const radius = {
 
 /**
  * System font (San Francisco on iOS, system-ui on the web): Apple recommends it over embedded fonts.
- * Keys kept for compatibility; weights carry the hierarchy.
+ * One family; weights carry the hierarchy.
  */
-export const fontFamily = {
-  display: 'System',
-  displayBold: 'System',
-  heading: 'System',
-  body: 'System',
-  bodyMedium: 'System',
-  bodySemiBold: 'System',
-  bodyBold: 'System',
-} as const;
+export const fontFamily = { system: 'System' } as const;
 
 /** Apple's iOS type ramp at the default Dynamic Type size (body 17 pt). */
 export const typography = {
-  displayXL: { fontFamily: fontFamily.display, fontWeight: '800', fontSize: 40, lineHeight: 46, letterSpacing: -0.8 },
+  displayXL: { fontFamily: fontFamily.system, fontWeight: '800', fontSize: 40, lineHeight: 46, letterSpacing: -0.8 },
   /** Large Title. */
-  displayL: { fontFamily: fontFamily.display, fontWeight: '700', fontSize: 34, lineHeight: 41, letterSpacing: -0.5 },
+  displayL: { fontFamily: fontFamily.system, fontWeight: '700', fontSize: 34, lineHeight: 41, letterSpacing: -0.5 },
   /** Title 2. */
-  displayM: { fontFamily: fontFamily.display, fontWeight: '700', fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
+  displayM: { fontFamily: fontFamily.system, fontWeight: '700', fontSize: 22, lineHeight: 28, letterSpacing: -0.3 },
   /** Title 3. */
-  displayS: { fontFamily: fontFamily.heading, fontWeight: '600', fontSize: 20, lineHeight: 25, letterSpacing: -0.2 },
+  displayS: { fontFamily: fontFamily.system, fontWeight: '600', fontSize: 20, lineHeight: 25, letterSpacing: -0.2 },
   /** Headline. */
-  title: { fontFamily: fontFamily.heading, fontWeight: '600', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
-  body: { fontFamily: fontFamily.body, fontWeight: '400', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
-  bodyStrong: { fontFamily: fontFamily.bodySemiBold, fontWeight: '600', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
+  title: { fontFamily: fontFamily.system, fontWeight: '600', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
+  body: { fontFamily: fontFamily.system, fontWeight: '400', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
+  bodyStrong: { fontFamily: fontFamily.system, fontWeight: '600', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
   /** Subheadline. */
-  callout: { fontFamily: fontFamily.bodyMedium, fontWeight: '400', fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
+  callout: { fontFamily: fontFamily.system, fontWeight: '400', fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
   /** Footnote. */
-  caption: { fontFamily: fontFamily.body, fontWeight: '400', fontSize: 13, lineHeight: 18 },
+  caption: { fontFamily: fontFamily.system, fontWeight: '400', fontSize: 13, lineHeight: 18 },
   /** Field and section labels — sentence case, never all caps. */
-  label: { fontFamily: fontFamily.bodySemiBold, fontWeight: '600', fontSize: 13, lineHeight: 18 },
-  badge: { fontFamily: fontFamily.bodyBold, fontWeight: '600', fontSize: 12, lineHeight: 16 },
-  badgeValue: { fontFamily: fontFamily.bodySemiBold, fontWeight: '600', fontSize: 12, lineHeight: 16 },
-  number: { fontFamily: fontFamily.heading, fontWeight: '600', fontSize: 17, lineHeight: 22 },
-  button: { fontFamily: fontFamily.heading, fontWeight: '600', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
+  label: { fontFamily: fontFamily.system, fontWeight: '600', fontSize: 13, lineHeight: 18 },
+  badge: { fontFamily: fontFamily.system, fontWeight: '600', fontSize: 12, lineHeight: 16 },
+  badgeValue: { fontFamily: fontFamily.system, fontWeight: '600', fontSize: 12, lineHeight: 16 },
+  number: { fontFamily: fontFamily.system, fontWeight: '600', fontSize: 17, lineHeight: 22 },
+  button: { fontFamily: fontFamily.system, fontWeight: '600', fontSize: 17, lineHeight: 22, letterSpacing: -0.2 },
 } as const;
 
 export type TypographyVariant = keyof typeof typography;

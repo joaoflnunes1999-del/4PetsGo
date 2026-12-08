@@ -6,7 +6,7 @@ const UID = '11111111-1111-4111-8111-111111111111';
 let n = 0;
 const uuid = () => `00000000-0000-4000-8000-${String(++n).padStart(12, '0')}`;
 
-const owner: OwnerProfile = { id: 'owner_x', firstName: 'Julie', handle: 'Julie41', cityId: 'paris', ownerClub: false };
+const owner: OwnerProfile = { id: 'owner_x', firstName: 'Julie', handle: 'Julie41', cityId: 'paris' };
 const pet: PetProfile = {
   id: 'pet_a',
   ownerId: 'owner_x',

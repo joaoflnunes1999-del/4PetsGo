@@ -1,14 +1,8 @@
 import type { ChatMessage } from '@/features/chat/types';
 
-/** Who a direct conversation is with. Phase 1: Pet Sitters only; owners join with Supabase profiles. */
-export type PeerKind = 'sitter' | 'owner';
+export type InboxSource = { key: string; kind: 'mission'; messages: ChatMessage[] };
 
-/** Direct conversation (outside a mission), keyed by the other member's id. */
-export type DirectChat = { peerId: string; peerKind: PeerKind; messages: ChatMessage[] };
-
-export type InboxSource = { key: string; kind: 'mission' | 'direct'; messages: ChatMessage[] };
-
-export type InboxEntry = { key: string; kind: 'mission' | 'direct'; preview: string; at?: string };
+export type InboxEntry = { key: string; kind: 'mission'; preview: string; at?: string };
 
 /** Short preview of a message, as in WhatsApp's list ("Photo", "Document", or the text). */
 export function previewOf(m?: ChatMessage): string {
