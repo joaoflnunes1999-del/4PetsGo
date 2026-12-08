@@ -14,7 +14,7 @@
 
 ## 2. Estado atual
 
-**Tudo feito, com commit e push no ramo `claude/4petsgo-animal-profiles-d2065s`** (último commit de código `d14ada8`, depois só notas). **Versão em linha em `4petsgo.com`: `20261207224006`** (publicada a 07/12/2026, verificada com `curl https://4petsgo.com/version.json`). Ela contém tudo o que está abaixo:
+**Tudo feito, com commit e push no ramo `claude/4petsgo-animal-profiles-d2065s`** (último commit de código `d14ada8`, depois só notas). **Versão em linha em `4petsgo.com`: `20261208110121`** (republicada a 08/12/2026 sem mudanças de código, com o `.env` refeito; antes `20261207224006`, verificada com `curl https://4petsgo.com/version.json`). Ela contém tudo o que está abaixo:
 
 1. **Stories de 24 h + perfil de 6 fotos + miniaturas + coroa do Owner Club nos animais.**
    - Servidor:
