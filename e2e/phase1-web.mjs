@@ -1378,7 +1378,25 @@ try {
     await id('owner-search').waitFor();
     await page.getByText('Votre fil est vide').waitFor();
     await shot('sitter-feed-empty');
-    await page.getByRole('tab', { name: /Profil/ }).click();
+    // Messages and the likes in the bell, as on the Owner's home (founder's request, 08/12/2026).
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      raw.state.likeActivity = [{ photoId: 'p1', petId: '', petName: '', memberId: 'm1', handle: 'Julie41', firstName: 'Julie', createdAt: new Date().toISOString(), story: true }];
+      delete raw.state.likesSeenAt;
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    });
+    await page.goto(`${BASE}/feed`);
+    await id('sitter-home-messages').waitFor();
+    await id('sitter-notifications').first().click();
+    await page.getByText('@Julie41 a aimé votre story').waitFor();
+    await page.waitForTimeout(600);
+    await shot('sitter-bell-likes');
+    await id('sitter-notifications-close').click();
+    await page.waitForTimeout(400);
+    await id('sitter-home-messages').click();
+    await id('messages-list').or(id('messages-requests')).waitFor();
+    await shot('sitter-messages');
+    await page.goto(`${BASE}/profile`);
     await id('profile-wallet').waitFor();
   });
   await step('« Mes clients » and « Mes revenus » (4PetsGo Pro): locked when free, notes, invitation, CSV, Pro seal in the menu', async () => {

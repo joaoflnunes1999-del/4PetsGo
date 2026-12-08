@@ -1,4 +1,4 @@
-import { likeFromRow, likeKey, likeSummary, timeAgo, unseenLikes } from '../likes';
+import { likeFromRow, showcaseLikeFromRow, likeKey, likeSummary, timeAgo, unseenLikes } from '../likes';
 
 const now = new Date('2026-12-02T12:00:00Z');
 
@@ -30,5 +30,10 @@ describe('likes', () => {
       a: { count: 2, mine: true },
       b: { count: 1, mine: false },
     });
+  });
+  it('a like on a Pet Sitter Pro photo or story (08/12/2026)', () => {
+    const r = { photo_id: 's', kind: 'story', member_id: 'm', handle: 'Julie41', first_name: 'Julie', avatar_path: null, created_at: '2026-12-08T10:00:00Z' };
+    expect(showcaseLikeFromRow(r)).toMatchObject({ photoId: 's', petId: '', memberId: 'm', handle: 'Julie41', story: true });
+    expect(showcaseLikeFromRow({ ...r, kind: 'showcase', handle: null }).story).toBe(false);
   });
 });

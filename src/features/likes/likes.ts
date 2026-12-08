@@ -11,6 +11,8 @@ export type LikeActivity = {
   firstName: string;
   avatarPath?: string;
   createdAt: string;
+  /** A like on a Pet Sitter Pro's story (their showcase likes, 08/12/2026). */
+  story?: boolean;
 };
 
 export type LikeRow = {
@@ -33,6 +35,29 @@ export const likeFromRow = (r: LikeRow): LikeActivity => ({
   firstName: r.first_name,
   avatarPath: r.avatar_path ?? undefined,
   createdAt: r.created_at,
+});
+
+export type ShowcaseLikeRow = {
+  photo_id: string;
+  kind: string;
+  member_id: string;
+  handle: string | null;
+  first_name: string;
+  avatar_path: string | null;
+  created_at: string;
+};
+
+/** A like on a Pet Sitter Pro's photo or story (no pet). */
+export const showcaseLikeFromRow = (r: ShowcaseLikeRow): LikeActivity => ({
+  photoId: r.photo_id,
+  petId: '',
+  petName: '',
+  memberId: r.member_id,
+  handle: r.handle ?? undefined,
+  firstName: r.first_name,
+  avatarPath: r.avatar_path ?? undefined,
+  createdAt: r.created_at,
+  story: r.kind === 'story',
 });
 
 export const likeKey = (l: Pick<LikeActivity, 'photoId' | 'memberId'>) => `${l.photoId}:${l.memberId}`;

@@ -5,13 +5,15 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Icon, IconButton, Sheet, Tappable, Text } from '@/components/ui';
 import { cancellationAlerts } from '@/features/notifications/alerts';
 import { pendingFor } from '@/features/notifications/pending';
+import { likeKey, timeAgo, unseenLikes } from '@/features/likes/likes';
 import { formatDay } from '@/lib/dates';
 import { useAppStore } from '@/store/useAppStore';
 import { radius, spacing } from '@/theme';
 
 /**
  * The Pet Sitter's bell (founder's request of 04/12/2026), at the top of their Profile: new requests and
- * counter-offers waiting for an answer, then missions the Owner cancelled (14 days). A dot while something waits.
+ * counter-offers waiting for an answer, then missions the Owner cancelled (14 days), then the likes on the Pet Sitter
+ * Pro's photos and stories (founder's request, 08/12/2026, as on the Owner's home). A dot while something waits.
  */
 export function SitterNotifications() {
   const [open, setOpen] = useState(false);
@@ -19,6 +21,13 @@ export function SitterNotifications() {
   const myId = useAppStore((s) => s.mySitter?.id);
   const pending = pendingFor(requests, 'sitter', myId);
   const cancelled = cancellationAlerts(requests, 'sitter', []);
+  const likes = useAppStore((s) => s.likeActivity) ?? [];
+  const likesSeenAt = useAppStore((s) => s.likesSeenAt);
+  const newLikes = unseenLikes(likes, likesSeenAt).length;
+  const close = () => {
+    setOpen(false);
+    if (likes.length) useAppStore.getState().markLikesSeen();
+  };
   const go = (requestId: string) => {
     setOpen(false);
     router.push({ pathname: '/request/[id]', params: { id: requestId } });
@@ -27,13 +36,13 @@ export function SitterNotifications() {
     <>
       <IconButton
         icon="bell"
-        accessibilityLabel={pending.length ? `Notifications, ${pending.length} à traiter` : 'Notifications'}
+        accessibilityLabel={pending.length + newLikes ? `Notifications, ${pending.length + newLikes} à traiter` : 'Notifications'}
         onPress={() => setOpen(true)}
-        dot={pending.length > 0}
+        dot={pending.length + newLikes > 0}
         testID="sitter-notifications"
       />
-      <Sheet visible={open} onClose={() => setOpen(false)} title="Notifications">
-        {pending.length === 0 && cancelled.length === 0 ? (
+      <Sheet visible={open} onClose={close} title="Notifications">
+        {pending.length === 0 && cancelled.length === 0 && likes.length === 0 ? (
           <Text variant="callout" color="textMuted" align="center" testID="sitter-notifications-empty">
             Rien de nouveau pour le moment.
           </Text>
@@ -63,7 +72,27 @@ export function SitterNotifications() {
             <Icon name="chevron-right" size={18} color="textSubtle" />
           </Tappable>
         ))}
-        <Button label="Fermer" variant="ghost" onPress={() => setOpen(false)} testID="sitter-notifications-close" />
+        {likes.slice(0, 20).map((l) => (
+          <Tappable
+            key={likeKey(l)}
+            accessibilityRole="button"
+            onPress={() => {
+              close();
+              router.push('/profile');
+            }}
+            style={styles.row}
+            testID={`sitter-like-${likeKey(l)}`}>
+            <Icon name="mci:heart" size={20} color={likesSeenAt && l.createdAt <= likesSeenAt ? 'textSubtle' : 'danger'} />
+            <View style={styles.flex}>
+              <Text variant="callout">{l.story ? `${l.handle ? `@${l.handle}` : l.firstName} a aimé votre story` : `${l.handle ? `@${l.handle}` : l.firstName} a aimé votre photo`}</Text>
+              <Text variant="caption" color="textMuted">
+                {timeAgo(l.createdAt)}
+              </Text>
+            </View>
+            <Icon name="chevron-right" size={18} color="textSubtle" />
+          </Tappable>
+        ))}
+        <Button label="Fermer" variant="ghost" onPress={close} testID="sitter-notifications-close" />
       </Sheet>
     </>
   );

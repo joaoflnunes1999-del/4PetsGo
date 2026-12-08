@@ -1967,4 +1967,7 @@ export const ES: Dictionary = {
   "Un Pet Sitter en promenade avec plusieurs chiens": "Un Pet Sitter paseando con varios perros",
   "Vous avez déjà 10 stories en ligne. Attendez qu’une story expire.": "Ya tienes 10 stories en línea. Espera a que una caduque.",
   "Qui voit mes stories ?": "¿Quién ve mis stories?",
+  "{0} a aimé votre story": "A {0} le gustó tu story",
+  "{0} a aimé votre photo": "A {0} le gustó tu foto",
+  "La messagerie s’ouvre avec un propriétaire dès qu’une mission est confirmée. Vous retrouverez ici le chat de vos missions.": "La mensajería con un dueño se abre en cuanto se confirma una misión. Aquí encontrarás el chat de tus misiones.",
 };

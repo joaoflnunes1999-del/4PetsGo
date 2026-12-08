@@ -1,9 +1,10 @@
+import { router } from 'expo-router';
 import { useCallback, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SitterAdBanner } from '@/components/home/SitterAdBanner';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
 import { OwnerSearch } from '@/components/profile/OwnerSearch';
-import { Button, EmptyState, Screen, Skeleton, Text } from '@/components/ui';
+import { Button, EmptyState, IconButton, Screen, Skeleton, Text } from '@/components/ui';
 import { FeedPosts } from '@/components/feed/FeedPosts';
 import { StoryRow } from '@/components/feed/StoryRow';
 import { useNearbyFeed } from '@/components/feed/useNearbyFeed';
@@ -37,7 +38,14 @@ export function FeedScreen() {
   };
 
   return (
-    <Screen onRefresh={load} hero={{ subtitle: 'Bonjour', title: `${firstName ?? ''} 👋`, right: <SitterNotifications /> }}>
+    <Screen onRefresh={load} hero={{ subtitle: 'Bonjour', title: `${firstName ?? ''} 👋`, right: (
+          // Messages, then the bell with the likes, as on the Owner's home (founder's request, 08/12/2026).
+          <View style={styles.actions}>
+            <IconButton icon="message-circle" accessibilityLabel="Messages" onPress={() => router.push('/messages')} testID="sitter-home-messages" />
+            <SitterNotifications />
+          </View>
+        ),
+      }}>
       <OwnerSearch />
 
       <StoryRow posts={shown.posts} pets={shown.pets} onPublish={pro ? () => void publish() : undefined} publishing={editor.busy} />
@@ -80,4 +88,5 @@ export function FeedScreen() {
 
 const styles = StyleSheet.create({
   loading: { gap: spacing.md },
+  actions: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
 });

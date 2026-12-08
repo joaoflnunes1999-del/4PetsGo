@@ -6,7 +6,7 @@
 import type { BookingRequest, DayLoad, PetProfile } from '@/domain/types';
 import type { ChatFile, MissionChat } from '@/features/chat/types';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
-import { likeFromRow, type LikeActivity, type LikeRow } from '@/features/likes/likes';
+import { likeFromRow, showcaseLikeFromRow, type LikeActivity, type LikeRow, type ShowcaseLikeRow } from '@/features/likes/likes';
 import { statsFromJson, type SitterStats, type StatsPeriod } from '@/features/stats/sitterStats';
 import { chatFromRows, type EventRow, type FirstNightRow, type MessageRow, type MissionRow, type ReadRow, type ReviewRow, type TrialReportRow, type WalkUpdateRow } from '@/features/sync/missionRows';
 import type { SyncOp } from '@/features/sync/plan';
@@ -693,6 +693,13 @@ export async function fetchLikeActivity(): Promise<LikeActivity[]> {
   const { data, error } = await supabase!.rpc('photo_like_activity', { p_limit: 50 });
   fail(error, 'likes');
   return ((data ?? []) as LikeRow[]).map(likeFromRow);
+}
+
+/** Likes on my Pet Sitter Pro photos and stories (the bell of their Accueil, 08/12/2026). */
+export async function fetchShowcaseLikeActivity(): Promise<LikeActivity[]> {
+  const { data, error } = await supabase!.rpc('showcase_like_activity', { p_limit: 50 });
+  fail(error, 'likes');
+  return ((data ?? []) as ShowcaseLikeRow[]).map(showcaseLikeFromRow);
 }
 
 /** Likes of these photos (count and mine). */

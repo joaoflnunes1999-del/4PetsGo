@@ -13,7 +13,7 @@ import { planSync, settledHashes } from '@/features/sync/plan';
 import { currentLanguage } from '@/i18n';
 import { loadedDays } from '@/features/sitters/capacity';
 import { usesHandoverCodes } from '@/features/booking/missionFlow';
-import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchClubUntil, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
+import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchClubUntil, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchShowcaseLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { ADMIN_ROUTE, adminStatus, touchActivity } from '@/lib/admin';
 import { isSupabaseConfigured, onAccountGone, savePendingSignup, signingOutHere, supabase } from '@/lib/supabase';
@@ -235,6 +235,8 @@ async function loadMissions() {
     // « Mes clients » (Pro): private notes and when each client was last invited.
     const [notes, invitedAt] = await Promise.all([fetchClientNotes().catch(() => undefined), fetchSentInvites(sync.uid).catch(() => undefined)]);
     useAppStore.getState().setClientData({ notes, invitedAt });
+    // Likes on their Pro photos and stories (the bell of their Accueil, 08/12/2026).
+    useAppStore.getState().setLikeActivity(await fetchShowcaseLikeActivity().catch(() => useAppStore.getState().likeActivity ?? []));
   } else {
     // Owner: likes on their pets' photos (bell and banner), and invitations to book again.
     useAppStore.getState().setLikeActivity(await fetchLikeActivity().catch(() => useAppStore.getState().likeActivity ?? []));
