@@ -1445,11 +1445,17 @@ try {
     await id('revenues').waitFor();
     await shot('desktop-revenues');
     // « Ma vitrine » (Pro): extras and a gallery shown on the public profile.
+    // The extras are in the profile editor, after the presentation (founder's request, 08/12/2026).
     await page.goto(`${BASE}/profile`);
+    if (await id('showcase-extras').count()) throw new Error('the extras are in the profile editor');
+    await id('profile-edit').click();
+    await id('sitter-edit-bio').waitFor();
     await id('showcase-extra-bath').click();
     await id('showcase-extra-injections').click();
     await id('showcase-extras-save').click();
     await id('showcase-extras-saved').waitFor();
+    await shot('desktop-editor-extras');
+    await page.goto(`${BASE}/profile`);
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), id('showcase-add').click()]);
     await chooser.setFiles([path.join(fixtures, 'pet1.jpg'), path.join(fixtures, 'pet2.jpg')]);
     await id('showcase-count').getByText('2 / 12').waitFor();
