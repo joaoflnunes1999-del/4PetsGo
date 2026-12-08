@@ -1459,16 +1459,16 @@ try {
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), id('showcase-add').click()]);
     await chooser.setFiles([path.join(fixtures, 'pet1.jpg'), path.join(fixtures, 'pet2.jpg')]);
     await id('showcase-count').getByText('2 / 12').waitFor();
-    // A story (Pro only, 08/12/2026): 24 h, apart from the 12 gallery photos, shown in the home's story row.
-    const [storyFile] = await Promise.all([page.waitForEvent('filechooser'), id('showcase-add-story').click()]);
+    // A story (Pro only, 08/12/2026): published from the « + » of the Accueil story row, as on Instagram (founder's
+    // request, 08/12/2026); no stories card in the Profile any more.
+    if (await id('showcase-add-story').count()) throw new Error('stories are published from the Accueil');
+    await page.goto(`${BASE}/feed`);
+    await id('my-story').waitFor();
+    const [storyFile] = await Promise.all([page.waitForEvent('filechooser'), id('my-story').click()]);
     await storyFile.setFiles(path.join(fixtures, 'pet3.jpg'));
-    await id('showcase-stories-count').getByText('1 / 10').waitFor();
-    // Who sees the stories: behind an "i" (founder's request, 08/12/2026).
-    if (await page.getByText(/voient vos stories pendant 24/).count()) throw new Error('the stories explanation is behind the "i"');
-    await id('showcase-stories-info').click();
-    await page.getByText(/voient vos stories pendant 24/).waitFor();
-    await id('showcase-stories-info-ok').click();
-    await id('showcase-stories').getByText(/encore 2[34] h/).waitFor();
+    await page.locator('[data-testid^="story-sitter:"]').first().waitFor();
+    await shot('desktop-my-story');
+    await page.goto(`${BASE}/profile`);
     await id('showcase-count').getByText('2 / 12').waitFor();
     await shot('desktop-showcase');
     const mine = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);

@@ -14,7 +14,7 @@ import { AdCarousel, type AdSlide } from './HomeAdBanner';
  * slide leads somewhere real. Shown at the top of their Profile, where the Pro card used to be; like it, it never names the commission
  * (founder's rule for the Profile tab).
  */
-export function SitterAdBanner() {
+export function SitterAdBanner({ onPublishStory }: { onPublishStory?: () => void }) {
   const sitter = useAppStore((s) => s.mySitter);
   const pro = isProActive(sitter?.proUntil);
   const slides: AdSlide[] = [
@@ -24,7 +24,7 @@ export function SitterAdBanner() {
       : []),
     // Stories bring a Pet Sitter to more Owners (founder's request, 08/12/2026): publish one (Pro), or discover Pro.
     pro
-      ? { id: 'stories', kind: 'pro' as const, icon: 'clock' as IconName, title: 'Publiez une story', body: 'Montrez votre travail : les propriétaires à moins de 30 km la voient pendant 24 h.', cta: 'Publier une story', onPress: () => router.push('/profile') }
+      ? { id: 'stories', kind: 'pro' as const, icon: 'clock' as IconName, title: 'Publiez une story', body: 'Montrez votre travail : les propriétaires à moins de 30 km la voient pendant 24 h.', cta: 'Publier une story', onPress: () => onPublishStory?.() }
       : { id: 'stories', kind: 'pro' as const, icon: 'clock' as IconName, title: 'Faites-vous connaître avec les stories', body: 'Avec 4PetsGo Pro, vos stories arrivent aux propriétaires à moins de 30 km.', cta: 'Découvrir 4PetsGo Pro', onPress: () => router.push('/pro') },
     ...(pro
       ? [{ id: 'pro-member', kind: 'pro' as const, icon: 'mci:check-decagram' as IconName, title: 'Merci d’être Pro', body: 'Tous vos avantages Pro sont actifs.', cta: 'Mes avantages', onPress: () => router.push('/pro') }]

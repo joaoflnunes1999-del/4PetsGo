@@ -58,12 +58,12 @@ export function FeedScreen() {
         </EmptyState>
       ) : null}
 
-      {feed.loaded && shown.posts.length === 0 ? <SitterAdBanner /> : null}
+      {feed.loaded && shown.posts.length === 0 ? <SitterAdBanner onPublishStory={() => void publish()} /> : null}
       {shown.posts.length ? (
         <FeedPosts
           posts={shown.posts}
           pets={shown.pets}
-          banner={<SitterAdBanner key="ad" />}
+          banner={<SitterAdBanner key="ad" onPublishStory={() => void publish()} />}
           bannerAt={bannerIndex(shown.posts, feed.lastVisit)} // photos newer than the previous visit come above the banner
           hasMore={feed.hasMore}
           loadingMore={feed.loadingMore}
