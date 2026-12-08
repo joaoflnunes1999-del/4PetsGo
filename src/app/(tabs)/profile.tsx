@@ -8,6 +8,8 @@ import { ClubBadge } from '@/components/club/ClubBadge';
 import { ClubCard } from '@/components/club/ClubCard';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
+import { LevelIcon } from '@/components/levels/LevelIcon';
+import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { ShowcaseSection } from '@/components/showcase/ShowcaseSection';
 import { WalletSection } from '@/components/wallet/WalletSection';
@@ -15,6 +17,7 @@ import { Button, Card, ConfirmSheet, Icon, IconButton, Screen, Text, Tappable, t
 import { signOutRemote } from '@/lib/remote';
 import { getBreed } from '@/features/pets/breeds';
 import { isClubActive } from '@/features/club/club';
+import { levelProgress } from '@/features/levels/levels';
 import { isProActive } from '@/features/pro/pro';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
 import { useAppStore } from '@/store/useAppStore';
@@ -25,10 +28,12 @@ import { refreshAll } from '@/store/accountSync';
 export default function ProfileTab() {
   const linked = useAppStore((s) => !!s.sync?.uid);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [levelsInfo, setLevelsInfo] = useState(false);
   const role = useAppStore((s) => s.role);
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
   const pets = useAppStore((s) => s.pets);
+  const level = mySitter ? levelProgress(mySitter.pawPoints).level : undefined;
 
   // The profile shows the member's username, e.g. "Julie41" (founder's decision, 01/12/2026).
   const name = role === 'sitter' ? mySitter?.handle : owner?.handle;
@@ -82,6 +87,13 @@ export default function ProfileTab() {
               </Text>
             ) : null}
           </View>
+          {/* The Pet Sitter's level paw on the identity card (founder's request, 08/12/2026); the full level is in the editor. */}
+          {role === 'sitter' && level ? (
+            <Tappable accessibilityRole="button" accessibilityLabel={`Niveau ${level.rank} · ${level.name}`} onPress={() => setLevelsInfo(true)} style={styles.level} testID="profile-level">
+              <LevelIcon level={level.id} size={40} />
+              <Text variant="caption">{level.name}</Text>
+            </Tappable>
+          ) : null}
           {role === 'owner' || role === 'sitter' ? (
             <Tappable accessibilityRole="button" accessibilityLabel="Modifier le profil" onPress={() => router.push('/profile/edit')} style={styles.edit} testID="profile-edit">
               <Icon name="edit-2" size={20} />
@@ -96,6 +108,7 @@ export default function ProfileTab() {
             </Text>
           </View>
         ) : null}
+        {level ? <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={level.id} /> : null}
       </Card>
 
       {role === 'owner' && owner ? (
@@ -226,6 +239,7 @@ const styles = StyleSheet.create({
   headerIcons: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   edit: { alignSelf: 'flex-start', padding: spacing.xs },
+  level: { alignItems: 'center', gap: spacing.xxs },
   city: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   flex: { flex: 1 },
   demo: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

@@ -1091,6 +1091,7 @@ try {
     await page.getByRole('tab', { name: /Profil/ }).click();
     await id('profile-name').getByText('Alex2026').waitFor(); // the username chosen at sign-up
     await id('profile-wallet').waitFor();
+    await id('profile-level').getByText('Beginner').waitFor(); // the level paw on the identity card (08/12/2026)
     if (await page.getByText(/commission/i).count()) throw new Error('commission must not be shown on the profile tab');
     await shot('sitter-profile-tab');
     // The level lives in the profile editor (pencil), founder's request of 08/12/2026.
