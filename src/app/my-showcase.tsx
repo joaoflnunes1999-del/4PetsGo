@@ -1,6 +1,6 @@
-import { ShowcaseScreen } from '@/components/showcase/ShowcaseScreen';
+import { Redirect } from 'expo-router';
 
-/** « Ma vitrine » (4PetsGo Pro), pushed from the Profile on the phone. */
-export default function ShowcaseRoute() {
-  return <ShowcaseScreen />;
+/** The showcase is inside the Profile since 08/12/2026 (founder's request): old links open the Profile. */
+export default function ShowcaseRedirect() {
+  return <Redirect href="/profile" />;
 }

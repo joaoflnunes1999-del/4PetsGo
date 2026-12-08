@@ -1089,15 +1089,22 @@ try {
     await id('sitter-submit').click();
     await page.getByText('Aucune demande pour l’instant').waitFor();
     await page.getByRole('tab', { name: /Profil/ }).click();
-    await page.getByText('Niveau 1 · Beginner').waitFor();
     await id('profile-name').getByText('Alex2026').waitFor(); // the username chosen at sign-up
+    await id('profile-wallet').waitFor();
     if (await page.getByText(/commission/i).count()) throw new Error('commission must not be shown on the profile tab');
     await shot('sitter-profile-tab');
+    // The level lives in the profile editor (pencil), founder's request of 08/12/2026.
+    await id('profile-edit').click();
+    await id('sitter-level').getByText('Niveau 1 · Beginner').waitFor();
     await id('levels-info').click();
     await id('level-info-master').waitFor();
     await page.getByText(/Commission la plus basse : 1\s%/).waitFor();
     await page.waitForTimeout(700); // let the sheet finish sliding in
     await shot('levels-info');
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(400);
+    await page.goBack();
+    await id('profile-wallet').waitFor();
   });
   await step('sitter edits their profile: first name and presentation, the username stays', async () => {
     await page.keyboard.press('Escape');
@@ -1147,9 +1154,14 @@ try {
     await shot('sitter-banner-pro');
     // The state of this free Pet Sitter, for the phones of 4petsgo.com (scripts/site-app-shots.cjs).
     fs.writeFileSync(path.join(shots, 'sitter-state.json'), JSON.stringify({ state: await page.evaluate(() => localStorage.getItem('4petsgo-local-v1')) }));
-    // Phone: « Ma vitrine » at the top of the Profile; the other Pro tools in their tabs (founder's request, 06/12/2026).
+    // The wallet and « Ma vitrine » are in the Profile (founder's request, 08/12/2026); free: the showcase is locked.
     await page.getByRole('tab', { name: /Profil/ }).click();
-    await id('pro-tool-showcase').waitFor();
+    await id('profile-wallet').waitFor();
+    await id('showcase-locked').waitFor();
+    if (await id('sitter-level').count()) throw new Error('the level is in the profile editor');
+    await id('profile-edit').click();
+    await id('sitter-level').waitFor();
+    await page.goBack();
     await page.getByRole('tab', { name: /Statistiques/ }).click();
     await id('stats-impressions').waitFor();
     await id('stats-impressions').getByText('50').waitFor(); // demo numbers without a Supabase project, 7 days
@@ -1239,7 +1251,7 @@ try {
     await page.setViewportSize({ width: 1280, height: 800 });
     if (await page.getByRole('tab', { name: /Recherche|Portefeuille|Mes clients|Mes revenus|Ma vitrine/ }).filter({ visible: true }).count()) throw new Error('Pet Sitter island: only its 5 tabs');
     await id('profile-wallet').waitFor();
-    await id('pro-tool-showcase').waitFor();
+    await id('showcase-section').waitFor();
     await page.getByRole('tab', { name: /Statistiques/ }).click();
     await id('stats-impressions').getByText('50').waitFor();
     await shot('desktop-island-statistics');
@@ -1348,9 +1360,9 @@ try {
     await id('mission-id').getByText('4PG-AGENDA').waitFor();
   });
   await step('wallet: an accepted mission is held (greyed, with why), commission already taken off', async () => {
-    // Phone: the wallet opens from the Profile (founder's request, 07/12/2026: the Accueil feed took its tab).
-    await page.goto(`${BASE}/profile`);
-    await id('profile-wallet').click();
+    // The wallet is in the Profile (founder's request, 08/12/2026); its old address opens the Profile.
+    await page.goto(`${BASE}/my-wallet`);
+    await id('profile-wallet').waitFor();
     await id('wallet-held-CHF').getByText('CHF 114.00').waitFor(); // 4PG-AGENDA: CHF 120 agreed, 5 % commission
     await id('wallet-available-CHF').getByText('CHF 0.00').waitFor();
     await id('wallet-state-4PG-AGENDA-held').waitFor();
@@ -1361,13 +1373,12 @@ try {
     await id('wallet-held-ok').click();
   });
   await step('Pet Sitter home: Accueil tab first, member search moved there, empty feed in the demo', async () => {
-    await page.goBack(); // the wallet is its own screen on the phone, pushed from the Profile
     await page.getByRole('tab', { name: /Accueil/ }).click();
     await id('owner-search').waitFor();
     await page.getByText('Votre fil est vide').waitFor();
     await shot('sitter-feed-empty');
     await page.getByRole('tab', { name: /Profil/ }).click();
-    await id('profile-wallet').click();
+    await id('profile-wallet').waitFor();
   });
   await step('« Mes clients » and « Mes revenus » (4PetsGo Pro): locked when free, notes, invitation, CSV, Pro seal in the menu', async () => {
     // Phone: each Pro tool at the top of its tab: « Mes revenus » in Portefeuille, « Ma vitrine » in Profil,
@@ -1375,9 +1386,6 @@ try {
     await page.waitForTimeout(800); // the wallet sheet finishes fading out
     await id('pro-tool-revenues').waitFor();
     await shot('phone-wallet-pro-tool');
-    await page.goBack();
-    await page.getByRole('tab', { name: /Profil/ }).click();
-    await id('pro-tool-showcase').waitFor();
     await page.getByRole('tab', { name: /Demandes/ }).click();
     await shot('phone-requests-pro-tool');
     await id('pro-tool-clients').click();
@@ -1432,13 +1440,12 @@ try {
     await id('pro-tool-clients').click();
     await id('clients-list').waitFor();
     await shot('desktop-clients');
-    await page.goto(`${BASE}/my-wallet`);
+    await page.goto(`${BASE}/profile`);
     await id('pro-tool-revenues').click();
     await id('revenues').waitFor();
     await shot('desktop-revenues');
     // « Ma vitrine » (Pro): extras and a gallery shown on the public profile.
     await page.goto(`${BASE}/profile`);
-    await id('pro-tool-showcase').click();
     await id('showcase-extra-bath').click();
     await id('showcase-extra-injections').click();
     await id('showcase-extras-save').click();
@@ -1450,12 +1457,17 @@ try {
     const [storyFile] = await Promise.all([page.waitForEvent('filechooser'), id('showcase-add-story').click()]);
     await storyFile.setFiles(path.join(fixtures, 'pet3.jpg'));
     await id('showcase-stories-count').getByText('1 / 10').waitFor();
+    // Who sees the stories: behind an "i" (founder's request, 08/12/2026).
+    if (await page.getByText(/voient vos stories pendant 24/).count()) throw new Error('the stories explanation is behind the "i"');
+    await id('showcase-stories-info').click();
+    await page.getByText(/voient vos stories pendant 24/).waitFor();
+    await id('showcase-stories-info-ok').click();
     await id('showcase-stories').getByText(/encore 2[34] h/).waitFor();
     await id('showcase-count').getByText('2 / 12').waitFor();
     await shot('desktop-showcase');
     const mine = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);
     if (mine.extras.join() !== 'bath,injections') throw new Error('extras not saved: ' + mine.extras);
-    await id('showcase-public').click();
+    await page.getByRole('button', { name: 'Voir mon profil public' }).click();
     await id('sitter-extras').getByText('Injections / insuline').waitFor();
     await id('sitter-showcase').waitFor();
     await shot('desktop-showcase-public');

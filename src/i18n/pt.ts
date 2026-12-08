@@ -2056,4 +2056,5 @@ export const PT: Dictionary = {
   "Un homme qui serre son chien dans ses bras": "Um homem a abraçar o seu cão",
   "Un Pet Sitter en promenade avec plusieurs chiens": "Um Pet Sitter a passear com vários cães",
   "Vous avez déjà 10 stories en ligne. Attendez qu’une story expire.": "Já tem 10 stories online. Espere que uma story expire.",
+  "Qui voit mes stories ?": "Quem vê as minhas stories?",
 };

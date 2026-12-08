@@ -1,12 +1,11 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
 import { useState } from 'react';
 import type { ShowcasePhoto } from '@/lib/remote';
 import { StyleSheet, View } from 'react-native';
 
 import { ProBadge } from '@/components/pro/ProBadge';
 import { ProLocked } from '@/components/pro/ProLocked';
-import { Button, Card, ConfirmSheet, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
+import { Button, Card, ConfirmSheet, Icon, Sheet, Tappable, Text } from '@/components/ui';
 import { EXTRAS, type ExtraKey } from '@/features/extras/extras';
 import { hoursLeft } from '@/features/photos/stories';
 import { isProActive } from '@/features/pro/pro';
@@ -26,10 +25,10 @@ const PERKS = [
 /**
  * « Ma vitrine » (4PetsGo Pro, founder's decisions of 03/12/2026): the stories (08/12/2026: only Pros publish, seen
  * 24 h in the feed of the members within 30 km), the paid extras the Pet Sitter offers and the photos shown on the
- * public profile. Extras carry no price here: each is priced in the request, like the stay.
+ * public profile. Extras carry no price here: each is priced in the request, like the stay. Shown inside the Profile,
+ * under the wallet, since 08/12/2026 (no showcase screen any more).
  */
-export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
-  const frame = asTab ? { hero: { title: 'Ma vitrine', right: <ProBadge /> } } : { back: true, title: 'Ma vitrine', headerRight: <ProBadge /> };
+export function ShowcaseSection() {
   const sitter = useAppStore((s) => s.mySitter);
   const { photos, stories } = useShowcase(sitter?.id);
   const editor = useShowcaseEditor();
@@ -37,19 +36,24 @@ export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
   const [toRemove, setToRemove] = useState<ShowcasePhoto>();
   const [draft, setDraft] = useState<ExtraKey[]>();
   const [saved, setSaved] = useState(false);
+  // Who sees the stories: behind an "i" (founder's request, 08/12/2026).
+  const [storiesInfo, setStoriesInfo] = useState(false);
 
-  if (!sitter) {
-    return (
-      <Screen {...frame}>
-        <EmptyState icon="image" title="Ma vitrine" body="Réservé aux Pet Sitters." />
-      </Screen>
-    );
-  }
+  const title = (
+    <View style={styles.row}>
+      <Text variant="title" style={styles.flex}>
+        Ma vitrine
+      </Text>
+      <ProBadge />
+    </View>
+  );
+  if (!sitter) return null;
   if (!isProActive(sitter.proUntil)) {
     return (
-      <Screen {...frame}>
+      <View style={styles.stack} testID="showcase-section">
+        {title}
         <ProLocked title="Ma vitrine avec 4PetsGo Pro" perks={PERKS} testID="showcase-locked" />
-      </Screen>
+      </View>
     );
   }
   const extras = draft ?? sitter.extras ?? [];
@@ -60,7 +64,8 @@ export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
   const changed = draft !== undefined && [...draft].sort().join() !== [...(sitter.extras ?? [])].sort().join();
 
   return (
-    <Screen {...frame}>
+    <View style={styles.stack} testID="showcase-section">
+      {title}
       <View style={styles.stack} testID="showcase">
         <Card style={styles.card} testID="showcase-stories">
           <View style={styles.row}>
@@ -70,10 +75,10 @@ export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
             <Text variant="callout" color="textMuted" raw testID="showcase-stories-count">
               {`${stories.length} / ${STORIES_MAX}`}
             </Text>
+            <Tappable accessibilityRole="button" accessibilityLabel="Qui voit mes stories ?" onPress={() => setStoriesInfo(true)} style={styles.info} testID="showcase-stories-info">
+              <Icon name="info" size={18} color="textMuted" />
+            </Tappable>
           </View>
-          <Text variant="caption" color="textMuted">
-            Montrez votre travail : les propriétaires et les Pet Sitters à moins de 30 km voient vos stories pendant 24 h.
-          </Text>
           {stories.length ? (
             <View style={styles.stories}>
               {stories.map((st) => (
@@ -169,8 +174,16 @@ export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
           ) : null}
         </Card>
 
-        <Button label="Voir mon profil public" variant="ghost" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: sitter.id } })} testID="showcase-public" />
       </View>
+      <Sheet visible={storiesInfo} onClose={() => setStoriesInfo(false)} title="Mes stories">
+        <View style={styles.infoBody}>
+          <Icon name="clock" size={28} color="textMuted" />
+          <Text variant="body" align="center">
+            Montrez votre travail : les propriétaires et les Pet Sitters à moins de 30 km voient vos stories pendant 24 h.
+          </Text>
+        </View>
+        <Button label="Compris" variant="secondary" onPress={() => setStoriesInfo(false)} testID="showcase-stories-info-ok" />
+      </Sheet>
       <ConfirmSheet
         visible={!!toRemove}
         title={toRemove?.kind === 'story' ? 'Retirer cette story ?' : 'Retirer cette photo ?'}
@@ -183,7 +196,7 @@ export function ShowcaseScreen({ asTab }: { asTab?: boolean }) {
         }}
         onClose={() => setToRemove(undefined)}
       />
-    </Screen>
+    </View>
   );
 }
 
@@ -191,6 +204,8 @@ const styles = StyleSheet.create({
   stack: { gap: spacing.md },
   card: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  info: { width: 32, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMuted },
+  infoBody: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.md },
   flex: { flex: 1 },
   extrasCard: { gap: spacing.sm },
   stories: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

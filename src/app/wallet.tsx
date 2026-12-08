@@ -1,6 +1,6 @@
 import { Redirect } from 'expo-router';
 
-/** Old address of a side-menu tab (the side menu is gone, 07/12/2026): opens its own screen. */
-export default function OldWalletRoute() {
-  return <Redirect href="/my-wallet" />;
+/** The wallet is inside the Profile since 08/12/2026 (founder's request): old links open the Profile. */
+export default function WalletRedirect() {
+  return <Redirect href="/profile" />;
 }

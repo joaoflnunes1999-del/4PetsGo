@@ -1,7 +1,7 @@
 /**
- * The wallet opens from the Profile on every screen size (founder's request, 07/12/2026): its own pushed screen,
- * never the hidden tab route, which sends the app back to the first tab.
+ * The wallet is inside the Profile since 08/12/2026 (founder's request: no wallet screen any more). Stripe's return
+ * and the links of Statistiques and Réglages open the Profile.
  */
-export function walletPath(): '/my-wallet' {
-  return '/my-wallet';
+export function walletPath(): '/profile' {
+  return '/profile';
 }

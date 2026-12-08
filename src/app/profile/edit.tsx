@@ -1,3 +1,4 @@
+import { SitterLevelCard } from '@/components/levels/SitterLevelCard';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -91,6 +92,8 @@ export default function EditProfile() {
           </Text>
         ) : null}
       </View>
+      {/* The Pet Sitter's level, moved here from the Profile (founder's request, 08/12/2026). */}
+      {role === 'sitter' && sitter ? <SitterLevelCard pawPoints={sitter.pawPoints} /> : null}
       <Input label="Prénom" value={firstName} onChangeText={setFirstName} maxLength={40} autoComplete="given-name" testID="owner-edit-firstname" />
       <Text variant="caption" color="textMuted">
         Votre nom d’utilisateur, {me.handle}, est unique et ne change pas.

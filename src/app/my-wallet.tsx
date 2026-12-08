@@ -1,9 +1,6 @@
-import { WalletScreen } from '@/components/wallet/WalletScreen';
+import { Redirect } from 'expo-router';
 
-/**
- * Portefeuille, pushed from the Profile on the phone (founder's request, 07/12/2026: the Accueil feed took its tab).
- * A hidden tab route (`href: null`) sends the phone back to the first tab, hence its own screen.
- */
-export default function WalletRoute() {
-  return <WalletScreen />;
+/** The wallet is inside the Profile since 08/12/2026 (founder's request): old links open the Profile. */
+export default function WalletRedirect() {
+  return <Redirect href="/profile" />;
 }

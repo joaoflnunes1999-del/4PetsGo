@@ -2,20 +2,17 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Platform, StyleSheet, Switch, View } from 'react-native';
 
-import { LevelIcon } from '@/components/levels/LevelIcon';
-import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { ClubBadge } from '@/components/club/ClubBadge';
 import { ClubCard } from '@/components/club/ClubCard';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
-import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { ProBadge } from '@/components/pro/ProBadge';
-import { LinkCard, ProToolLink } from '@/components/pro/ProToolLink';
+import { ShowcaseSection } from '@/components/showcase/ShowcaseSection';
+import { WalletSection } from '@/components/wallet/WalletSection';
 import { Button, Card, ConfirmSheet, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
 import { signOutRemote } from '@/lib/remote';
-import { LEVELS, levelProgress } from '@/features/levels/levels';
 import { getBreed } from '@/features/pets/breeds';
 import { isClubActive } from '@/features/club/club';
 import { isProActive } from '@/features/pro/pro';
@@ -32,7 +29,6 @@ export default function ProfileTab() {
   const owner = useAppStore((s) => s.owner);
   const mySitter = useAppStore((s) => s.mySitter);
   const pets = useAppStore((s) => s.pets);
-  const [levelsInfo, setLevelsInfo] = useState(false);
 
   // The profile shows the member's username, e.g. "Julie41" (founder's decision, 01/12/2026).
   const name = role === 'sitter' ? mySitter?.handle : owner?.handle;
@@ -62,10 +58,6 @@ export default function ProfileTab() {
           </View>
         ),
       }}>
-      {/* Phone: « Ma vitrine » (Pro) at the top of the Profile (founder's request, 06/12/2026). */}
-      {role === 'sitter' && mySitter ? <ProToolLink tool="showcase" /> : null}
-      {/* Phone: the wallet opens from the Profile (founder's request, 07/12/2026: Accueil took its tab). */}
-      {role === 'sitter' ? <LinkCard icon="mci:wallet-outline" label="Mon portefeuille" href="/my-wallet" testID="profile-wallet" /> : null}
       <Card style={styles.gap}>
         <View style={styles.row}>
           {role === 'sitter' && mySitter ? (
@@ -103,55 +95,6 @@ export default function ProfileTab() {
               {placeName}
             </Text>
           </View>
-        ) : null}
-        {/* One card for the Pet Sitter: who they are, then their level (founder's request, 04/12/2026). */}
-        {role === 'sitter' && mySitter ? (
-          <>
-            <View style={styles.cardDivider} />
-            <LevelBadge pawPoints={mySitter.pawPoints} />
-            {(() => {
-              const { level, next, progress, remaining } = levelProgress(mySitter.pawPoints);
-              return (
-                <>
-                  <Text variant="body">
-                    Niveau {level.rank} · {level.name}
-                  </Text>
-                  {next ? (
-                    <>
-                      <View style={styles.track}>
-                        <View style={[styles.fill, { width: `${Math.max(4, progress * 100)}%` }]} />
-                      </View>
-                      <Text variant="caption" color="textMuted">
-                        Encore {remaining} Paw Points pour atteindre {next.name}.
-                      </Text>
-                    </>
-                  ) : null}
-                </>
-              );
-            })()}
-            <View style={styles.levels}>
-              {LEVELS.map((l) => (
-                <View
-                  key={l.id}
-                  style={[styles.levelItem, l.id === levelProgress(mySitter.pawPoints).level.id ? null : styles.levelOther]}
-                  testID={`level-${l.id}`}>
-                  <LevelIcon level={l.id} size={40} />
-                  <Text variant="caption">{l.name}</Text>
-                </View>
-              ))}
-            </View>
-            <Tappable
-              accessibilityRole="button"
-              accessibilityLabel="Avantages de chaque niveau"
-              onPress={() => setLevelsInfo(true)}
-              style={styles.infoButton}
-              testID="levels-info">
-              <Icon name="info" size={18} color="primary" />
-              <Text variant="callout" color="primary">
-                Avantages de chaque niveau
-              </Text>
-            </Tappable>
-          </>
         ) : null}
       </Card>
 
@@ -208,8 +151,9 @@ export default function ProfileTab() {
 
       {role === 'sitter' && mySitter ? (
         <>
-          {/* The advertising carousel (4PetsGo Pro and advice) moved to the Accueil feed (founder's request, 07/12/2026). */}
-          <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={levelProgress(mySitter.pawPoints).level.id} />
+          {/* Everything in the Profile (founder's request, 08/12/2026): the wallet, then « Ma vitrine »; the level is in the editor (pencil). */}
+          <WalletSection />
+          <ShowcaseSection />
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
         </>
       ) : null}
@@ -270,7 +214,6 @@ function ClubToolRow({ icon, label, onPress, testID }: { icon: IconName; label: 
 }
 
 const styles = StyleSheet.create({
-  cardDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.xs },
   proTools: { paddingVertical: spacing.xs, gap: 0 },
   proToolRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 44 },
   proToolsDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
@@ -285,12 +228,5 @@ const styles = StyleSheet.create({
   edit: { alignSelf: 'flex-start', padding: spacing.xs },
   city: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   flex: { flex: 1 },
-  track: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceMuted, overflow: 'hidden' },
-  fill: { height: 8, borderRadius: 4, backgroundColor: colors.accent },
-  levels: { flexDirection: 'row', justifyContent: 'space-between' },
-  levelItem: { alignItems: 'center', gap: spacing.xxs },
-  /** Levels not yet reached are dimmed; the current one stays fully visible. */
-  levelOther: { opacity: 0.45 },
   demo: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  infoButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm },
 });

@@ -1966,4 +1966,5 @@ export const NL: Dictionary = {
   "Un homme qui serre son chien dans ses bras": "Een man die zijn hond knuffelt",
   "Un Pet Sitter en promenade avec plusieurs chiens": "Een Pet Sitter die met meerdere honden wandelt",
   "Vous avez déjà 10 stories en ligne. Attendez qu’une story expire.": "Je hebt al 10 stories online. Wacht tot er een verloopt.",
+  "Qui voit mes stories ?": "Wie ziet mijn stories?",
 };
