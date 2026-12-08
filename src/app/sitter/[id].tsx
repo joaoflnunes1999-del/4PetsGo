@@ -3,6 +3,7 @@ import { isProActive } from '@/features/pro/pro';
 import { ShowcaseGallery } from '@/components/showcase/ShowcaseGallery';
 import { useShowcase } from '@/components/showcase/useShowcase';
 import { extraInfo } from '@/features/extras/extras';
+import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
 import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { noteSitterViews } from '@/store/sitterViews';
@@ -51,6 +52,7 @@ export default function SitterProfileScreen() {
   const missionChat = missionChatWith(id, requests, chats);
   // Pet Sitter statistics: a visit of this profile (counted once a day by the server).
   useEffect(() => noteSitterViews('profile_view', [id]), [id]);
+  useSittersOnOpen();
 
   if (!sitter) {
     return (

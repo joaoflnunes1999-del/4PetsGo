@@ -6,12 +6,14 @@ import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Button, Card, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
 import { sitterPlaceName } from '@/features/sitters/cities';
+import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, spacing } from '@/theme';
 import { toggleFavorite } from '@/store/favorites';
 
 /** The owner's favourite Pet Sitters (hearts on the home screen, the map card and the profile). */
 export default function FavoritesScreen() {
+  useSittersOnOpen();
   const ids = useAppStore((s) => s.favoriteSitterIds);
   const mySitter = useAppStore((s) => s.mySitter);
   const sitters = ids.map((id) => findSitter(id, mySitter)).filter((s) => !!s);

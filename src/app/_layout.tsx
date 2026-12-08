@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
@@ -10,7 +10,7 @@ import { AlertsCenter } from '@/components/notifications/AlertsCenter';
 import { ServiceNotice } from '@/components/system/ServiceNotice';
 import { UpdateBanner } from '@/components/system/UpdateBanner';
 import { applyLanguageFromUrl } from '@/lib/urlLanguage';
-import { startAccountSync } from '@/store/accountSync';
+import { noteActivity, startAccountSync } from '@/store/accountSync';
 import '@/store/drafts';
 import { DeepLinkGate } from '@/components/navigation/DeepLinkGate';
 import { useHydrated } from '@/store/useAppStore';
@@ -37,6 +37,9 @@ export default function RootLayout() {
     // Signed-in member: the account follows on Supabase (no-op without a project).
     startAccountSync();
   }, [ready]);
+  // « Online » for the admin dashboard: the member opens a screen (at most one write every 2 minutes).
+  const path = usePathname();
+  useEffect(() => noteActivity(), [path]);
 
   if (!ready) return null;
 

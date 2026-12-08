@@ -10,7 +10,8 @@ const BUILD = process.env.EXPO_PUBLIC_BUILD_ID;
 /**
  * Web app: a tab left open keeps running the version it loaded. When a new one is published (version.json written
  * by scripts/build-web-app.mjs), a banner offers to update (founder's bug report of 02/12/2026: a request was sent
- * by a tab still running the previous version). Checked on focus and every 5 minutes.
+ * by a tab still running the previous version). Checked when the app opens and each time the tab comes back to the
+ * foreground (no timer).
  */
 export function UpdateBanner() {
   const insets = useSafeAreaInsets();
@@ -23,14 +24,12 @@ export function UpdateBanner() {
         .then((r) => r.json())
         .then((v: { build?: string }) => alive && !!v.build && v.build !== BUILD && setStale(true))
         .catch(() => {});
-    const every = setInterval(check, 5 * 60_000);
-    window.addEventListener('focus', check);
-    const first = setTimeout(check, 3000);
+    const onVisible = () => document.visibilityState === 'visible' && check();
+    document.addEventListener('visibilitychange', onVisible);
+    check();
     return () => {
       alive = false;
-      clearInterval(every);
-      clearTimeout(first);
-      window.removeEventListener('focus', check);
+      document.removeEventListener('visibilitychange', onVisible);
     };
   }, []);
   if (!stale) return null;

@@ -23,7 +23,6 @@ import { isClubActive } from '@/features/club/club';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { DEMO_MODE } from '@/config/demo';
 import { paymentsEnabled } from '@/lib/payments';
-import { refreshRequests } from '@/store/accountSync';
 import { cancellationRefundRate } from '@/features/booking/cancellation';
 import { trialCancellation } from '@/features/booking/trialNight';
 import { cancelMissionAny, confirmMissionAny, payMissionAny } from '@/store/missions';
@@ -49,32 +48,14 @@ export default function RequestDetail() {
   const chatTrial = useAppStore((s) => s.chats[id]?.trial);
   const [confirmMissionCancel, setConfirmMissionCancel] = useState(false);
   const isRemote = useAppStore((s) => !!s.requests.find((r) => r.id === id)?.remote);
-  // Stripe switched on: the Owner confirms by paying (the paid webhook confirms the mission on the server).
+  // Stripe switched on: the Owner confirms by paying (the paid webhook confirms the mission on the server, and
+  // Supabase Realtime brings the confirmed mission and its chat here: nothing is asked again on a timer).
   const [payments, setPayments] = useState(false);
   const paying = paid === '1' && !hasChat;
 
   useEffect(() => {
     if (isRemote && role !== 'sitter') void paymentsEnabled().then(setPayments);
   }, [isRemote, role]);
-
-  // Back from Stripe Checkout: the webhook confirms within seconds; read the requests again until the chat opens.
-  // At most 8 reads (about 3 minutes), each wait longer than the last (3, 6, 12… 45 s) with a little jitter;
-  // the live updates and the 5-minute refresh take over after that.
-  useEffect(() => {
-    if (!paying) return;
-    let alive = true;
-    let t: ReturnType<typeof setTimeout> | undefined;
-    const read = (n: number) => {
-      void refreshRequests();
-      if (n >= 8) return;
-      t = setTimeout(() => alive && read(n + 1), Math.min(45_000, 3000 * 2 ** n) * (0.8 + Math.random() * 0.4));
-    };
-    read(0);
-    return () => {
-      alive = false;
-      if (t) clearTimeout(t);
-    };
-  }, [paying]);
 
   useEffect(() => {
     refreshExpiry();
@@ -205,7 +186,7 @@ export default function RequestDetail() {
           <View style={styles.row}>
             <PawCoin size={18} />
             <Text variant="caption" color="textMuted" style={styles.flex}>
-              {lockedSitter.firstName} gagnera {missionPawPoints({ ownerClub: !!owner?.ownerClub, firstMission: lockedSitter.completedMissions === 0 })} Paw Points à la fin de la mission.
+              {lockedSitter.firstName} gagnera {missionPawPoints({ ownerClub: member, firstMission: lockedSitter.completedMissions === 0 })} Paw Points à la fin de la mission.
             </Text>
           </View>
           {/* The Owner Club card (PRD §3.8): small, never blocking, with the real price of this mission. */}

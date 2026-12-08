@@ -261,16 +261,6 @@ export async function fetchSitters(): Promise<RemoteSitter[]> {
     });
 }
 
-/** Days already taken by missions, per Pet Sitter (only the days: public.sitter_booked_days). */
-export async function fetchBookedDays(sitterIds: string[]): Promise<Record<string, string[]>> {
-  if (!sitterIds.length) return {};
-  const { data, error } = await supabase!.rpc('sitter_booked_days', { p_sitter_ids: sitterIds });
-  fail(error, 'booked days');
-  const out: Record<string, string[]> = {};
-  ((data ?? []) as { sitter_id: string; day: string }[]).forEach((r) => (out[r.sitter_id] ??= []).push(r.day));
-  return out;
-}
-
 /** What each coming day holds, per Pet Sitter (stays, visits, walks: public.sitter_day_loads; no request). */
 export async function fetchDayLoads(sitterIds: string[]): Promise<Record<string, Record<string, DayLoad>>> {
   if (!sitterIds.length) return {};
@@ -455,8 +445,14 @@ export const cancelBookingRequestRemote = (requestId: string) => rpc<null>('canc
 
 /**
  * Live changes on requests, threads and offers (Supabase Realtime, filtered by the same RLS): `onChange` runs on
- * every change the member is allowed to see. Returns the unsubscribe function.
+ * every change the member is allowed to see, and each time the channel is (re)subscribed, so what changed while
+ * the connection was down is read once. Returns the unsubscribe function.
  */
+/** A (re)subscribed channel reads once what may have changed while it was not listening. */
+const onSubscribed = (onChange: () => void) => (status: string) => {
+  if (status === 'SUBSCRIBED') onChange();
+};
+
 export function watchRequests(uid: string, onChange: () => void): () => void {
   const db = supabase!;
   const channel = db
@@ -464,7 +460,7 @@ export function watchRequests(uid: string, onChange: () => void): () => void {
     .on('postgres_changes', { event: '*', schema: 'public', table: 'booking_requests' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'negotiation_threads' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'offers' }, onChange)
-    .subscribe();
+    .subscribe(onSubscribed(onChange));
   return () => {
     void db.removeChannel(channel);
   };
@@ -655,7 +651,7 @@ export function watchMissions(uid: string, onChange: () => void): () => void {
   for (const table of ['missions', 'messages', 'mission_events', 'first_night_reports', 'reviews', 'mission_reads', 'walk_updates', 'trial_night_reports']) {
     channel = channel.on('postgres_changes', { event: '*', schema: 'public', table }, onChange);
   }
-  channel.subscribe();
+  channel.subscribe(onSubscribed(onChange));
   return () => {
     void db.removeChannel(channel);
   };
@@ -782,9 +778,14 @@ export async function fetchPublicPet(petId: string): Promise<PublicPet | undefin
   };
 }
 
+/** Likes on the member's pet photos and on the Pet Sitter's stories and showcase photos. */
 export function watchLikes(uid: string, onChange: () => void): () => void {
   const db = supabase!;
-  const channel = db.channel(`likes-${uid}`).on('postgres_changes', { event: '*', schema: 'public', table: 'photo_likes' }, onChange).subscribe();
+  const channel = db
+    .channel(`likes-${uid}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'photo_likes' }, onChange)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'showcase_likes' }, onChange)
+    .subscribe(onSubscribed(onChange));
   return () => {
     void db.removeChannel(channel);
   };

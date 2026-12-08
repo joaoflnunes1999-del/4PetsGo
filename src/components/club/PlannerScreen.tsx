@@ -16,6 +16,7 @@ import { distanceKm, formatDistance } from '@/features/sitters/geo';
 import { sitterPlaceName } from '@/features/sitters/cities';
 import { tr, useLanguage } from '@/i18n';
 import { formatDay, toIsoDay } from '@/lib/dates';
+import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
 import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { colors, radius, spacing } from '@/theme';
@@ -41,6 +42,7 @@ const capitalize = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);
  * greyed behind the Club card.
  */
 export function PlannerScreen({ asTab }: { asTab?: boolean }) {
+  useSittersOnOpen();
   const frame = asTab ? { hero: { title: 'Planifier mes vacances', right: <ClubBadge /> } } : { back: true, title: 'Planifier mes vacances', headerRight: <ClubBadge /> };
   const owner = useAppStore((s) => s.owner);
   const pets = useAppStore((s) => s.pets);

@@ -33,22 +33,17 @@ export default function OwnerClubScreen() {
   const [state, setState] = useState<ClubState>();
   const member = isClubActive(owner);
 
-  // Stripe's answer reaches the server by webhook: back from Checkout, ask a few times until the Club shows.
+  // Read once when the screen opens (and back from Checkout): `refreshClub` asks Stripe itself and writes the
+  // subscription on the server, so the answer does not wait for the webhook and nothing is asked again on a timer.
   useEffect(() => {
     if (!live || role === 'sitter') return;
     let alive = true;
-    const max = back === 'success' ? 6 : 1;
-    let tries = max;
-    const check = async () => {
-      const res = await refreshClub();
+    void refreshClub().then(async (res) => {
       if (!alive) return;
       if (res.ok) setState(res.value);
+      else setError(res.error);
       await refreshSitters();
-      tries -= 1;
-      const wait = Math.min(30_000, 2000 * 2 ** (max - tries - 1)) * (0.8 + Math.random() * 0.4);
-      if (alive && tries > 0 && !(res.ok && res.value.club)) setTimeout(check, wait);
-    };
-    void check();
+    });
     return () => {
       alive = false;
     };

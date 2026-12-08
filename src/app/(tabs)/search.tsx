@@ -33,6 +33,7 @@ import { deviceCountry } from '@/lib/deviceRegion';
 import { locateWithGps } from '@/lib/ownerLocation';
 import { prefetchImages } from '@/lib/prefetch';
 import { noteSitterViews } from '@/store/sitterViews';
+import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
@@ -108,6 +109,7 @@ export default function SearchTab() {
   const filtered = applyMapFilters(inArea, filters, { service, size, favorites });
   // « En avant »: at most two Pro Pet Sitters at the top of the list, a different order every day.
   const { list: shown, featured } = featureProSitters(filtered, toIsoDay(new Date()));
+  useSittersOnOpen();
   // UX law 9: the photos of the Pet Sitters on the map are in the cache before their card or profile opens.
   const photoKey = shown.map((r) => r.sitter.photoUri ?? '').join('|');
   useEffect(() => prefetchImages(photoKey.split('|')), [photoKey]);

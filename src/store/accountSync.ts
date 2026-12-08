@@ -115,7 +115,7 @@ function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
 async function loadSitters(uid: string) {
   const rows = await fetchSitters();
   const others = rows.filter((r) => r.profile.id !== uid);
-  // 4PetsGo Pro of this member (written by the server only): read with the others, every minute.
+  // 4PetsGo Pro of this member (written by the server only): read with the others.
   const mine = rows.find((r) => r.profile.id === uid);
   const { mySitter } = useAppStore.getState();
   const proUntil = mine?.sitter.pro_until ?? undefined;
@@ -126,7 +126,7 @@ async function loadSitters(uid: string) {
     const clubUntil = await fetchClubUntil(uid);
     if (clubUntil !== null && (owner.clubUntil ?? '') !== clubUntil) {
       const fresh = useAppStore.getState().owner;
-      if (fresh) useAppStore.setState({ owner: { ...fresh, clubUntil: clubUntil || undefined, ownerClub: !!clubUntil && Date.parse(clubUntil) > Date.now() } });
+      if (fresh) useAppStore.setState({ owner: { ...fresh, clubUntil: clubUntil || undefined } });
     }
   }
   // Mission days of every sitter (and of this member when they are a sitter: their agenda shows them).
@@ -296,55 +296,64 @@ const soon = () => {
   refreshTimer = setTimeout(() => void refreshRequests(), 1500);
 };
 
-/** Fallback reads when a live change was missed (cost audit, 03/12/2026: was every minute, everything, even hidden). */
-export const POLL = { requestsMs: 5 * 60_000, sittersMs: 10 * 60_000, focusMinGapMs: 2 * 60_000, activityMs: 3 * 60_000 };
-const pageHidden = () => Platform.OS === 'web' && typeof document !== 'undefined' && document.visibilityState === 'hidden';
+const appVisible = () =>
+  Platform.OS === 'web' ? typeof document === 'undefined' || document.visibilityState === 'visible' : AppState.currentState === 'active';
 
 /**
- * Keeps requests and offers in step with the other party: Realtime changes (RLS-filtered), a fallback read every
- * 5 minutes (sitters' agendas every 10) while the page is visible, and when the app comes back to the foreground or
- * the browser tab regains focus (at most once every 2 minutes). The server re-checks agendas and rules anyway.
+ * Keeps requests, offers, missions and likes in step with the other party through Supabase Realtime only (no
+ * polling): the server sends each change (RLS-filtered) and every (re)subscription reads once what changed while
+ * the app was not listening. The channels are open only while the app is in the foreground (visible tab): they
+ * close when it goes to the background and reopen when it comes back.
  */
 function goLive(uid: string) {
   if (liveFor === uid) return;
   stopLive?.();
   liveFor = uid;
-  const unwatchRequests = watchRequests(uid, soon);
-  const unwatchMissions = watchMissions(uid, soon);
-  const unwatchLikes = watchLikes(uid, soon);
-  const unwatch = () => {
-    unwatchRequests();
-    unwatchMissions();
-    unwatchLikes();
+  let unwatch: (() => void) | undefined;
+  const listen = () => {
+    if (unwatch) return;
+    const stops = [watchRequests(uid, soon), watchMissions(uid, soon), watchLikes(uid, soon)];
+    unwatch = () => stops.forEach((stop) => stop());
+    noteActivity(true);
   };
-  let lastAll = Date.now();
-  const all = () => {
-    lastAll = Date.now();
-    soon();
-    void refreshSitters();
+  const pause = () => {
+    unwatch?.();
+    unwatch = undefined;
   };
-  const everyRequests = setInterval(() => !pageHidden() && soon(), POLL.requestsMs);
-  // « Online » and active members for the admin dashboard: one light call every 3 minutes, page visible only.
-  void touchActivity();
-  const everyActivity = setInterval(() => !pageHidden() && void touchActivity(), POLL.activityMs);
-  const everySitters = setInterval(() => !pageHidden() && void refreshSitters(), POLL.sittersMs);
-  const onFocus = () => Date.now() - lastAll >= POLL.focusMinGapMs && all();
-  let unfocus: () => void;
-  if (Platform.OS === 'web' && typeof window !== 'undefined') {
-    window.addEventListener('focus', onFocus);
-    unfocus = () => window.removeEventListener('focus', onFocus);
+  const follow = () => (appVisible() ? listen() : pause());
+  let unfollow: () => void;
+  if (Platform.OS === 'web' && typeof document !== 'undefined') {
+    document.addEventListener('visibilitychange', follow);
+    unfollow = () => document.removeEventListener('visibilitychange', follow);
   } else {
-    const sub = AppState.addEventListener('change', (st) => st === 'active' && onFocus());
-    unfocus = () => sub.remove();
+    const sub = AppState.addEventListener('change', follow);
+    unfollow = () => sub.remove();
   }
+  follow();
   stopLive = () => {
-    unwatch();
-    clearInterval(everyRequests);
-    clearInterval(everyActivity);
-    clearInterval(everySitters);
-    unfocus();
+    pause();
+    unfollow();
     liveFor = undefined;
   };
+}
+
+/**
+ * « Online » for the admin dashboard (last activity within 5 minutes): written when the member uses the app (the
+ * app comes to the foreground, a screen opens), at most once every 2 minutes. Nothing is sent on a timer.
+ */
+let lastActivity = 0;
+export function noteActivity(force = false): void {
+  if (!liveFor || (!force && Date.now() - lastActivity < 2 * 60_000)) return;
+  lastActivity = Date.now();
+  void touchActivity();
+}
+
+/** Other Pet Sitters' profiles and agendas: read when a screen that shows them opens, at most once every 2 minutes. */
+let lastSitters = 0;
+export function refreshSittersOnOpen(): void {
+  if (Date.now() - lastSitters < 2 * 60_000) return;
+  lastSitters = Date.now();
+  void refreshSitters();
 }
 
 /**
