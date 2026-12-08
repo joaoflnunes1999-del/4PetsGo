@@ -49,6 +49,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="pet/[id]/photo" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+        <Stack.Screen name="story" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         {/* "Créer un compte" rises from the bottom of the entry screen (swipe up). */}
         <Stack.Screen name="onboarding/role" options={{ animation: 'slide_from_bottom' }} />
         {/* The showcase pages hand the logo over to the entry screen: a fade keeps it in place. */}

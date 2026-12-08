@@ -11,6 +11,7 @@ import { useNearbyFeed } from '@/components/feed/useNearbyFeed';
 import { useShowcaseEditor } from '@/components/showcase/useShowcase';
 import { bannerIndex, withMyStories } from '@/features/feed/feed';
 import { isProActive } from '@/features/pro/pro';
+import { useStoryStore } from '@/store/stories';
 import { useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
 
@@ -29,10 +30,12 @@ export function FeedScreen() {
   const editor = useShowcaseEditor();
   const load = useCallback(async () => feed.reload(), [feed]);
   // My stories show at once, before the feed is read again (and in the demo, which has no server).
-  const shown = useMemo(
-    () => (me ? withMyStories(feed, { id: me.id, name: me.firstName, avatarUri: me.photoUri }, mine ?? []) : feed),
-    [feed, me, mine],
-  );
+  // Stories and photos deleted in this session leave the feed at once.
+  const removed = useStoryStore((s) => s.removed);
+  const shown = useMemo(() => {
+    const all = me ? withMyStories(feed, { id: me.id, name: me.firstName, avatarUri: me.photoUri }, mine ?? []) : feed;
+    return removed.length ? { pets: all.pets, posts: all.posts.filter((p) => !removed.includes(p.photoId)) } : all;
+  }, [feed, me, mine, removed]);
   const publish = async () => {
     if (await editor.addStory()) feed.reload();
   };

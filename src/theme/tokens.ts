@@ -185,6 +185,8 @@ export const colors = {
   sentTicks: palette.chat.sentGrey,
   sendButton: palette.green[700],
   overlay: 'rgba(0, 0, 0, 0.92)',
+  /** The unfilled part of the progress bars of the story viewer (08/12/2026). */
+  storyTrack: 'rgba(255, 255, 255, 0.35)',
   scrim: 'rgba(10, 30, 18, 0.38)',
   /** Veil over the blurred background behind sheets and dialogs (UX law 6): lighter, the blur does the rest. */
   scrimBlur: 'rgba(16, 42, 26, 0.2)',

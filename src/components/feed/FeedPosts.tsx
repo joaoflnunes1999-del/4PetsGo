@@ -12,10 +12,12 @@ import { StyleSheet, View } from "react-native";
 
 import { ClubSkin } from "@/components/club/ClubSkin";
 import { ProBadge } from "@/components/pro/ProBadge";
+import { useShowcaseEditor } from "@/components/showcase/useShowcase";
 import {
   AnimatedIcon,
   Button,
   Card,
+  ConfirmSheet,
   Icon,
   RevealImage,
   Sheet,
@@ -65,6 +67,10 @@ export function FeedPosts({
   onMore?: () => void;
 }) {
   const uid = useAppStore((s) => s.sync?.uid);
+  const myId = useAppStore((s) => s.mySitter?.id);
+  const editor = useShowcaseEditor();
+  // My own story or showcase photo: deleted from its post, after a red confirmation (founder's request, 08/12/2026).
+  const [toRemove, setToRemove] = useState<FeedPost>();
   const [likes, setLikes] = useState<Likes>({});
   const [error, setError] = useState<string>();
   // The whole photo, loaded only when opened (the feed shows light thumbnails, 07/12/2026).
@@ -183,6 +189,17 @@ export function FeedPosts({
                     </View>
                   </View>
                 </Tappable>
+                {pet.ownerId === myId ? (
+                  <Tappable
+                    accessibilityRole="button"
+                    accessibilityLabel="Supprimer"
+                    onPress={() => setToRemove(post)}
+                    style={styles.remove}
+                    testID={`feed-delete-${post.photoId}`}
+                  >
+                    <Icon name="trash-2" size={18} color="danger" />
+                  </Tappable>
+                ) : null}
                 {post.photoKind === "story" && post.expiresAt ? (
                   <View
                     style={[styles.storyChip, styles.kindChip]}
@@ -364,6 +381,26 @@ export function FeedPosts({
           {error}
         </Text>
       ) : null}
+      <ConfirmSheet
+        visible={!!toRemove}
+        title={toRemove?.photoKind === "story" ? "Supprimer cette story ?" : "Retirer cette photo ?"}
+        message={
+          toRemove?.photoKind === "story"
+            ? "Elle disparaît tout de suite du fil, avec ses j’aime et ses commentaires."
+            : "Elle disparaît de votre vitrine et de votre profil public."
+        }
+        confirmLabel={toRemove?.photoKind === "story" ? "Supprimer" : "Retirer"}
+        destructive
+        onConfirm={() => {
+          if (toRemove) void editor.remove({ id: toRemove.photoId });
+        }}
+        onClose={() => setToRemove(undefined)}
+      />
+      {editor.error ? (
+        <Text variant="caption" color="danger">
+          {editor.error}
+        </Text>
+      ) : null}
       <Sheet visible={!!full} onClose={() => setFull(undefined)} title="Photo">
         {full ? (
           <Image
@@ -395,6 +432,7 @@ const styles = StyleSheet.create({
   },
   post: { gap: spacing.sm },
   postHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
+  remove: { position: "absolute", right: spacing.md, top: spacing.md },
   avatar: { width: 38, height: 38, borderRadius: radius.pill },
   client: {
     backgroundColor: colors.brandSurface,

@@ -1,11 +1,11 @@
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { ClubSkin } from '@/components/club/ClubSkin';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { Icon, Tappable, Text } from '@/components/ui';
 import { storyBubbles } from '@/features/feed/feed';
+import { openStories } from './openStories';
 import type { FeedPet, FeedPost } from '@/lib/remote';
 import { useFeedStore } from '@/store/feed';
 import { colors, radius, spacing } from '@/theme';
@@ -13,7 +13,8 @@ import { colors, radius, spacing } from '@/theme';
 /**
  * The story row at the top of the feed (07/12/2026, mock-ups approved the same day). Since 08/12/2026 only Pet
  * Sitters Pro publish stories: « Ma story » for a Pet Sitter Pro (`onPublish`), then one bubble per Pro with a live
- * story, a gold ring until opened and the Pro seal on the rim. A bubble opens the Pet Sitter's profile.
+ * story, a gold ring until opened and the Pro seal on the rim. A bubble opens the stories full screen (`/story`, like
+ * Instagram, founder's request of 08/12/2026), the member's own included: there they are deleted.
  */
 export function StoryRow({ posts, pets, onPublish, publishing }: { posts: FeedPost[]; pets: FeedPet[]; onPublish?: () => void; publishing?: boolean }) {
   const seen = useFeedStore((s) => s.seen);
@@ -33,16 +34,12 @@ export function StoryRow({ posts, pets, onPublish, publishing }: { posts: FeedPo
           </Text>
         </Tappable>
       ) : null}
-      {bubbles.map(({ pet, at, isNew }) => (
+      {bubbles.map(({ pet, isNew }) => (
         <Tappable
           key={pet.id}
           accessibilityRole="button"
           accessibilityLabel={pet.sitter ? `${pet.name}, Pet Sitter Pro` : pet.name}
-          onPress={() => {
-            useFeedStore.getState().markSeen(pet.id, at);
-            if (pet.sitter) router.push({ pathname: '/sitter/[id]', params: { id: pet.ownerId } });
-            else router.push({ pathname: '/animal/[id]', params: { id: pet.id } });
-          }}
+          onPress={() => openStories(pet, posts)}
           style={styles.bubble}
           testID={`story-${pet.id}`}>
           <ClubSkin size={66} member={!!pet.club}>

@@ -1486,6 +1486,40 @@ try {
     await storyFile.setFiles(path.join(fixtures, 'pet3.jpg'));
     await page.locator('[data-testid^="story-sitter:"]').first().waitFor();
     await shot('desktop-my-story');
+    // The bubble opens the story full screen (08/12/2026), not the profile: comments (no e-mail or phone), deletion.
+    await page.locator('[data-testid^="story-sitter:"]').first().click();
+    await id('story-viewer').waitFor();
+    await id('story-stats').click();
+    await id('story-comments').waitFor();
+    await id('story-comment-input').last().fill('Appelez-moi au 06 12 34 56 78');
+    await id('story-comment-send').last().click();
+    await id('story-sheet-error').getByText('numéros de téléphone').waitFor();
+    await id('story-comment-input').last().fill('Merci à tous les propriétaires !');
+    await id('story-comment-send').last().click();
+    await id('story-comments').getByText('Merci à tous les propriétaires !').waitFor();
+    await shot('desktop-story-comments');
+    await page.locator('[data-testid^="story-comment-delete-"]').first().click();
+    await id('story-comments').getByText('Aucun commentaire pour l’instant.').waitFor();
+    await page.keyboard.press('Escape');
+    await id('story-delete').waitFor();
+    await shot('desktop-story-viewer');
+    await id('story-close').click();
+    await page.waitForURL(/\/feed/);
+    // Deleted from its feed post, after a red confirmation.
+    await page.locator('[data-testid^="feed-delete-"]').first().click();
+    await page.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
+    await page.locator('[data-testid^="story-sitter:"]').first().waitFor({ state: 'detached' });
+    // A new story, deleted from the viewer this time; the Profile lists the live ones.
+    const [storyFile2] = await Promise.all([page.waitForEvent('filechooser'), id('my-story').click()]);
+    await storyFile2.setFiles(path.join(fixtures, 'pet4.jpg'));
+    await page.goto(`${BASE}/profile`);
+    await id('my-stories').waitFor();
+    await page.goto(`${BASE}/feed`);
+    await page.locator('[data-testid^="story-sitter:"]').first().click();
+    await id('story-delete').click();
+    await page.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
+    await page.waitForURL(/\/feed/);
+    await page.locator('[data-testid^="story-sitter:"]').first().waitFor({ state: 'detached' });
     await page.goto(`${BASE}/profile`);
     await id('showcase-count').getByText('2 / 12').waitFor();
     await shot('desktop-showcase');

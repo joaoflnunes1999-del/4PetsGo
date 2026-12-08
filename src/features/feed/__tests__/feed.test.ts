@@ -1,4 +1,4 @@
-import { bannerIndex, mergePages, storyBubbles, newestOf, clientOwnerIds, hasNew, storyOrder, toggledFollows, withMyStories } from '../feed';
+import { bannerIndex, mergePages, storyBubbles, newestOf, clientOwnerIds, hasNew, storyOrder, toggledFollows, withMyStories, storiesOf, storyStart } from '../feed';
 
 describe('pet feed', () => {
   it('story row: one bubble per pet with a live story, unseen first, then followed, then newest', () => {
@@ -74,5 +74,27 @@ describe('my stories in the feed (Pro, 08/12/2026)', () => {
   it('leaves the feed alone when it already holds them', () => {
     const feed = { pets: [{ id: 'sitter:u1', name: 'Nora', ownerId: 'u1', sitter: true, species: 'dog' as const }], posts: [{ photoId: 's1', petId: 'sitter:u1', uri: 'x', createdAt: story.createdAt, photoKind: 'story' }] };
     expect(withMyStories(feed, me, [story], now)).toBe(feed);
+  });
+});
+
+describe('storiesOf / storyStart', () => {
+  const now = Date.parse('2026-12-08T12:00:00Z');
+  const s = (photoId: string, createdAt: string, extra: object = {}) => ({ photoId, petId: 'sitter:a', createdAt, photoKind: 'story', expiresAt: '2026-12-09T10:00:00Z', ...extra });
+  const posts = [
+    s('b', '2026-12-08T10:00:00Z'),
+    s('a', '2026-12-08T09:00:00Z'),
+    s('x', '2026-12-07T09:00:00Z', { expiresAt: '2026-12-08T09:00:00Z' }),
+    s('g', '2026-12-08T11:00:00Z', { photoKind: 'showcase' }),
+    s('o', '2026-12-08T11:00:00Z', { petId: 'sitter:b' }),
+    s('d', '2026-12-08T11:30:00Z'),
+  ];
+  it('keeps the live stories of the bubble, oldest first, without the deleted ones', () => {
+    expect(storiesOf(posts, 'sitter:a', ['d'], now).map((p) => p.photoId)).toEqual(['a', 'b']);
+  });
+  it('starts at the first story not seen yet', () => {
+    const list = storiesOf(posts, 'sitter:a', [], now);
+    expect(storyStart(list)).toBe(0);
+    expect(storyStart(list, '2026-12-08T09:30:00Z')).toBe(1);
+    expect(storyStart(list, '2026-12-08T12:00:00Z')).toBe(0);
   });
 });

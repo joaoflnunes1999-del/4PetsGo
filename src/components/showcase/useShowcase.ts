@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { addShowcasePhoto, deleteShowcasePhoto, fetchShowcase, type ShowcasePhoto } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { persistPhoto } from '@/store/photoStorage';
+import { useStoryStore } from '@/store/stories';
 import { useAppStore } from '@/store/useAppStore';
 
 export const SHOWCASE_MAX = 12;
@@ -79,15 +80,19 @@ export function useShowcaseEditor() {
   }, [live, uid]);
 
   const remove = useCallback(
-    async (photo: ShowcasePhoto) => {
+    async (photo: { id: string }): Promise<boolean> => {
       setError(undefined);
       const have = useAppStore.getState().myShowcase ?? [];
       useAppStore.getState().setMyShowcase(have.filter((p) => p.id !== photo.id));
+      useStoryStore.getState().markRemoved(photo.id);
       try {
-        if (live) await deleteShowcasePhoto(photo);
+        if (live) await deleteShowcasePhoto(photo.id);
+        return true;
       } catch (e) {
         useAppStore.getState().setMyShowcase(have);
+        useStoryStore.getState().unmarkRemoved(photo.id);
         setError((e as Error).message);
+        return false;
       }
     },
     [live],

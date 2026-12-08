@@ -111,3 +111,25 @@ export function withMyStories<
     : [...feed.pets, { id: key, name: me.name, ownerId: me.id, sitter: true, avatarUri: me.avatarUri, species: 'dog' } as unknown as P];
   return { pets, posts };
 }
+
+/**
+ * The live stories of one bubble for the full-screen viewer (08/12/2026), oldest first like Instagram, without those
+ * deleted in this session.
+ */
+export function storiesOf<Q extends { photoId: string; petId: string; createdAt: string; photoKind?: string; expiresAt?: string }>(
+  posts: Q[],
+  petId: string,
+  removed: string[] = [],
+  now = Date.now(),
+): Q[] {
+  return posts
+    .filter((p) => p.petId === petId && p.photoKind === 'story' && (!p.expiresAt || Date.parse(p.expiresAt) > now) && !removed.includes(p.photoId))
+    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+}
+
+/** Where the viewer starts: the first story not seen yet, else the first one. */
+export function storyStart(stories: { createdAt: string }[], seenAt?: string): number {
+  if (!seenAt) return 0;
+  const i = stories.findIndex((s) => s.createdAt > seenAt);
+  return i < 0 ? 0 : i;
+}

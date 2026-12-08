@@ -943,11 +943,47 @@ export async function addShowcasePhoto(uid: string, uri: string, caption?: strin
   return { id: row.id, uri, caption: clean || undefined, path, kind, expiresAt: row.expires_at ?? undefined, createdAt: row.created_at };
 }
 
-export async function deleteShowcasePhoto(photo: ShowcasePhoto): Promise<void> {
+/** Deletes one of my showcase photos or stories (by id: the files come back with the deleted row). */
+export async function deleteShowcasePhoto(id: string): Promise<void> {
   const db = supabase!;
-  const { error } = await db.from('sitter_showcase_photos').delete().eq('id', photo.id);
+  const { data, error } = await db.from('sitter_showcase_photos').delete().eq('id', id).select('storage_path');
   if (error) throw new Error(serverErrorMessage(error));
-  if (photo.path) await db.storage.from('showcase').remove([photo.path, thumbPathOf(photo.path)]).catch(() => undefined);
+  const paths = ((data ?? []) as { storage_path: string }[]).flatMap((r) => [r.storage_path, thumbPathOf(r.storage_path)]);
+  if (paths.length) await db.storage.from('showcase').remove(paths).catch(() => undefined);
+}
+
+// Comments on the stories of the Pet Sitters Pro (founder's requests of 08/12/2026): public, Pet Sitters and Owner
+// Club members only, never an e-mail or a phone number (the server checks: `story_comments`).
+export type StoryComment = { id: string; authorId: string; handle?: string; avatarUri?: string; body: string; createdAt: string };
+
+export async function fetchStoryComments(photoId: string): Promise<StoryComment[]> {
+  const { data, error } = await supabase!.from('story_comments').select('id,author_id,body,created_at,profiles(handle,avatar_path)').eq('photo_id', photoId).order('created_at').limit(200);
+  fail(error, 'story comments');
+  const rows = (data ?? []) as unknown as { id: string; author_id: string; body: string; created_at: string; profiles: { handle: string | null; avatar_path: string | null } | null }[];
+  const avatars = await signedUrls('avatars', rows.map((r) => r.profiles?.avatar_path).filter((x): x is string => !!x));
+  return rows.map((r) => ({ id: r.id, authorId: r.author_id, handle: r.profiles?.handle ?? undefined, avatarUri: r.profiles?.avatar_path ? avatars[r.profiles.avatar_path] : undefined, body: r.body, createdAt: r.created_at }));
+}
+
+/** Comment counts of several stories (one read). */
+export async function fetchStoryCommentCounts(photoIds: string[]): Promise<Record<string, number>> {
+  if (!photoIds.length) return {};
+  const { data, error } = await supabase!.from('story_comments').select('photo_id').in('photo_id', photoIds).limit(2000);
+  fail(error, 'story comment counts');
+  const out: Record<string, number> = {};
+  for (const r of (data ?? []) as { photo_id: string }[]) out[r.photo_id] = (out[r.photo_id] ?? 0) + 1;
+  return out;
+}
+
+export async function addStoryComment(uid: string, photoId: string, body: string): Promise<StoryComment> {
+  const { data, error } = await supabase!.from('story_comments').insert({ photo_id: photoId, author_id: uid, body: cleanText(body).slice(0, 500) }).select('id,author_id,body,created_at').single();
+  if (error) throw new Error(serverErrorMessage(error));
+  const r = data as { id: string; author_id: string; body: string; created_at: string };
+  return { id: r.id, authorId: r.author_id, body: r.body, createdAt: r.created_at };
+}
+
+export async function deleteStoryComment(id: string): Promise<void> {
+  const { error } = await supabase!.from('story_comments').delete().eq('id', id);
+  if (error) throw new Error(serverErrorMessage(error));
 }
 
 // ---------------------------------------------------------------------------------------------------------------

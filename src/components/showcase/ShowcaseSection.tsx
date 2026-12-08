@@ -10,7 +10,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
 
 import { ShowcaseGallery } from './ShowcaseGallery';
-import { SHOWCASE_MAX, useShowcase, useShowcaseEditor } from './useShowcase';
+import { SHOWCASE_MAX, STORIES_MAX, useShowcase, useShowcaseEditor } from './useShowcase';
 
 const PERKS = [
   'Des stories vues 24 h par les propriétaires à moins de 30 km',
@@ -22,11 +22,12 @@ const PERKS = [
 /**
  * « Ma vitrine » (4PetsGo Pro, founder's decisions of 03/12/2026): the photos shown on the public profile. Shown inside
  * the Profile, under the wallet, since 08/12/2026 (no showcase screen any more). The extras are in the profile editor,
- * after the presentation, and stories are published from the « + » of the Accueil story row (founder's requests, 08/12/2026).
+ * after the presentation, and stories are published from the « + » of the Accueil story row (founder's requests, 08/12/2026);
+ * live stories are listed here too, to delete them (founder's request of 08/12/2026).
  */
 export function ShowcaseSection() {
   const sitter = useAppStore((s) => s.mySitter);
-  const { photos } = useShowcase(sitter?.id);
+  const { photos, stories } = useShowcase(sitter?.id);
   const editor = useShowcaseEditor();
   // Removing a photo asks first, in red (UX review, rule 14).
   const [toRemove, setToRemove] = useState<ShowcasePhoto>();
@@ -52,6 +53,23 @@ export function ShowcaseSection() {
     <View style={styles.stack} testID="showcase-section">
       {title}
       <View style={styles.stack} testID="showcase">
+        {stories.length ? (
+          // My live stories, to see or delete them from the Profile too (founder's request, 08/12/2026).
+          <Card style={styles.card} testID="my-stories">
+            <View style={styles.row}>
+              <Text variant="title" style={styles.flex}>
+                Mes stories
+              </Text>
+              <Text variant="callout" color="textMuted" raw>
+                {`${stories.length} / ${STORIES_MAX}`}
+              </Text>
+            </View>
+            <Text variant="caption" color="textMuted">
+              Visibles 24 h dans le fil des membres à moins de 30 km.
+            </Text>
+            <ShowcaseGallery photos={stories} onRemove={setToRemove} testID="my-stories-gallery" />
+          </Card>
+        ) : null}
         <Card style={styles.card}>
           <View style={styles.row}>
             <Text variant="title" style={styles.flex}>
@@ -77,9 +95,9 @@ export function ShowcaseSection() {
       </View>
       <ConfirmSheet
         visible={!!toRemove}
-        title="Retirer cette photo ?"
-        message="Elle disparaît de votre vitrine et de votre profil public."
-        confirmLabel="Retirer"
+        title={toRemove?.kind === 'story' ? 'Supprimer cette story ?' : 'Retirer cette photo ?'}
+        message={toRemove?.kind === 'story' ? 'Elle disparaît tout de suite du fil, avec ses j’aime et ses commentaires.' : 'Elle disparaît de votre vitrine et de votre profil public.'}
+        confirmLabel={toRemove?.kind === 'story' ? 'Supprimer' : 'Retirer'}
         destructive
         onConfirm={() => {
           if (toRemove) void editor.remove(toRemove);
