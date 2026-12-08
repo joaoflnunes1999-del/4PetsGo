@@ -105,10 +105,9 @@ export default function HomeTab() {
         <Text variant="body" style={styles.flex}>
           Bonjour {owner?.firstName ?? ''} 👋
         </Text>
-        {/* Founder's order (01/12/2026): messages, favourites, then notifications. */}
+        {/* Messages, then notifications (founder's order, 01/12/2026); the favourites heart left the bar on 08/12/2026, « Mes favoris » is in Réglages. */}
         <View style={styles.actions}>
           <IconButton icon="message-circle" accessibilityLabel="Messages" onPress={() => router.push('/messages')} testID="home-messages" />
-          <IconButton icon="heart" accessibilityLabel="Favoris" onPress={() => router.push('/favorites')} testID="home-favorites" />
           <IconButton
             icon="bell"
             accessibilityLabel={notifications.length + newLikes ? `Notifications, ${notifications.length + newLikes} à traiter` : 'Notifications'}

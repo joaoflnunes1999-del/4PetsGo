@@ -635,10 +635,13 @@ try {
     await heart.click();
     await nearby.first().getByRole('button', { name: /Retirer .* des favoris/ }).waitFor();
     await shot('home');
-    await id('home-favorites').click();
+    // No heart in the Accueil's top bar any more (founder's request, 08/12/2026): « Mes favoris » is in Réglages.
+    if (await id('home-favorites').count()) throw new Error('no favourites heart on the Owner home');
+    await page.goto(`${BASE}/favorites`);
     await id('favorites-list').locator('[data-testid^="favorites-sitter-"]').first().waitFor();
     await shot('favorites');
-    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await page.goto(`${BASE}/pets`);
+    await id('home-search').waitFor();
     await id('home-search').fill('@INÈS');
     await id('home-result-sitter-ines').getByText('@Ines41').waitFor();
     await shot('home-search');
