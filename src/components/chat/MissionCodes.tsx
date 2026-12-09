@@ -6,6 +6,7 @@ import { PICKUP_REASON_LABELS, type ChatParty, type MissionChat, type PickupReas
 import { colors, radius, spacing } from '@/theme';
 
 import { DropoffCodeEntry } from './DropoffCodeEntry';
+import { QrCode } from './QrCode';
 
 type Props = {
   chat: MissionChat;
@@ -24,11 +25,18 @@ const EARLY_CONSEQUENCE: Record<'early_owner' | 'early_sitter', string> = {
   early_sitter: 'Le propriétaire ne paiera que les jours effectués.',
 };
 
+/** The code to give: its QR code (scanned by the other party, 09/12/2026), then the 6 digits below. */
 function BigCode({ code, testID }: { code: string; testID: string }) {
   return (
-    <Text style={styles.code} testID={testID}>
-      {code.slice(0, 3)} {code.slice(3)}
-    </Text>
+    <View style={styles.give}>
+      <QrCode code={code} testID={`${testID}-qr`} />
+      <Text variant="caption" color="textMuted" align="center">
+        ou le code
+      </Text>
+      <Text style={styles.code} testID={testID}>
+        {code.slice(0, 3)} {code.slice(3)}
+      </Text>
+    </View>
   );
 }
 
@@ -72,8 +80,8 @@ export function MissionCodes({ chat, me, sitterName, ownerName, petName, isLastD
           Remise de {petName}
         </Text>
         <Text variant="callout" color="textMuted" align="center">
-          Saisissez le code que {ownerName} vous donne au moment où il vous confie {petName}. Votre rémunération sera alors réservée
-          jusqu’à la fin de la mission.
+          Scannez le QR code de {ownerName} ou saisissez son code au moment où il vous confie {petName}. Votre rémunération sera alors
+          réservée jusqu’à la fin de la mission.
         </Text>
         <DropoffCodeEntry onSubmit={onDropoff} />
       </View>
@@ -150,7 +158,7 @@ export function MissionCodes({ chat, me, sitterName, ownerName, petName, isLastD
             Récupérer {petName}
           </Text>
           <Text variant="callout" color="textMuted" align="center">
-            {PICKUP_REASON_LABELS[chat.pickupReason!]}. Saisissez le code que {sitterName} vous donne pour valider la fin de la mission.
+            {PICKUP_REASON_LABELS[chat.pickupReason!]}. Scannez le QR code de {sitterName} ou saisissez son code pour valider la fin de la mission.
           </Text>
           <DropoffCodeEntry
             onSubmit={async (c) => {
@@ -163,7 +171,7 @@ export function MissionCodes({ chat, me, sitterName, ownerName, petName, isLastD
         </>
       ) : (
         <Text variant="body" color="textMuted" align="center">
-          Quand vous récupérerez {petName}, {sitterName} vous donnera un code de fin de mission à saisir ici.
+          Quand vous récupérerez {petName}, {sitterName} vous montrera un QR code de fin de mission à scanner ici.
         </Text>
       )}
     </View>
@@ -173,6 +181,7 @@ export function MissionCodes({ chat, me, sitterName, ownerName, petName, isLastD
 const styles = StyleSheet.create({
   box: { gap: spacing.md },
   flex: { flex: 1 },
+  give: { gap: spacing.sm },
   code: { textAlign: 'center', fontSize: 40, lineHeight: 48, letterSpacing: 6, fontWeight: '700', fontVariant: ['tabular-nums'], color: colors.text },
   warning: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', backgroundColor: colors.warningSoft, padding: spacing.md, borderRadius: radius.md },
   option: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: 2 },

@@ -188,6 +188,11 @@ export const colors = {
   /** The unfilled part of the progress bars of the story viewer (08/12/2026). */
   storyTrack: 'rgba(255, 255, 255, 0.35)',
   scrim: 'rgba(10, 30, 18, 0.38)',
+  /** QR code scanner (09/12/2026): the frame's corners and the hint pill over the camera. */
+  scanFrame: palette.white,
+  scanPill: 'rgba(255, 255, 255, 0.18)',
+  /** Dark modules of a mission QR code, on white. */
+  qrInk: palette.ink[900],
   /** Veil over the blurred background behind sheets and dialogs (UX law 6): lighter, the blur does the rest. */
   scrimBlur: 'rgba(16, 42, 26, 0.2)',
   // Loading placeholders (UX law 9): soft green ground with a light sweep.
