@@ -7,6 +7,7 @@
  * - registered Pet Sitters are loaded for the search.
  * Without a Supabase project (demo, E2E) nothing here runs.
  */
+import { addressFromRow } from '@/features/address/memberAddress';
 import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
 import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity, tabAction } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
@@ -52,6 +53,7 @@ function syncInput(uid: string) {
     owner: s.owner,
     mySitter: s.mySitter,
     personal: s.personal,
+    address: s.myAddress,
     pets: s.pets,
     photos: s.photos,
     hashes: s.sync?.uid === uid ? s.sync.hashes : {},
@@ -105,10 +107,11 @@ function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
     owner: role === 'owner' ? ownerFromRow(a.profile, sameOwner ? s.owner : undefined, a.avatarUrl) : undefined,
     mySitter: role === 'sitter' && a.sitter ? sitterFromRows(a.profile, a.sitter, a.services, a.avatarUrl) : undefined,
     personal: a.personal ? { lastName: a.personal.last_name, birthDate: a.personal.birth_date, phone: a.personal.phone, email: email ?? '' } : undefined,
+    myAddress: addressFromRow(a.address),
     pets,
     photos,
   };
-  const hashes = settledHashes({ uid, ...account, hashes: {}, remoteIds: {} }, newUuid);
+  const hashes = settledHashes({ uid, ...account, address: account.myAddress, hashes: {}, remoteIds: {} }, newUuid);
   useAppStore.getState().loadAccount({ ...account, sync: { uid, hashes, remoteIds: {} } });
 }
 
@@ -174,6 +177,7 @@ async function reconcile(): Promise<void> {
         const st = useAppStore.getState();
         if (pending.role === 'owner') st.completeOwnerOnboarding(pending.owner);
         else st.completeSitterOnboarding(pending.sitter, pending.personal);
+        if (pending.address) st.setMyAddress(pending.address);
         useAppStore.setState({ profileFor: user.id });
         restored = true;
       }
@@ -477,7 +481,7 @@ export function startAccountSync(): void {
   });
   useAppStore.subscribe((s, prev) => {
     if (!s.sync?.uid) return;
-    if (s.pets === prev.pets && s.photos === prev.photos && s.owner === prev.owner && s.mySitter === prev.mySitter && s.personal === prev.personal && s.role === prev.role && s.language === prev.language) return;
+    if (s.pets === prev.pets && s.photos === prev.photos && s.owner === prev.owner && s.mySitter === prev.mySitter && s.personal === prev.personal && s.myAddress === prev.myAddress && s.role === prev.role && s.language === prev.language) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       const uid = useAppStore.getState().sync?.uid;

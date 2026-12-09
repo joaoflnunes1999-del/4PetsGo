@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
 
   const { data: quote, error } = await admin.rpc('stripe_checkout_quote', { p_mission_id: body.missionId, p_owner: user.id }).single();
   if (error) {
-    const code = ['FORBIDDEN', 'INVALID_STATUS', 'ALREADY_PAID', 'PAYMENT_TOO_EARLY'].find((c) => error.message.includes(c));
+    const code = ['FORBIDDEN', 'INVALID_STATUS', 'ALREADY_PAID', 'PAYMENT_TOO_EARLY', 'TRIAL_DATE_PASSED', 'SITTER_ADDRESS_MISSING', 'ADDRESS_REQUIRED'].find((c) => error.message.includes(c));
     return json(code === 'FORBIDDEN' ? 403 : 409, { code: code ?? 'QUOTE_FAILED' });
   }
   const q = quote as {

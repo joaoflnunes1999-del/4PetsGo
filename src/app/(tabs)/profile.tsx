@@ -13,6 +13,7 @@ import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { ShowcaseSection } from '@/components/showcase/ShowcaseSection';
 import { WalletSection } from '@/components/wallet/WalletSection';
+import { AddAddressCard } from '@/components/address/AddAddressCard';
 import { Button, Card, ConfirmSheet, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
 import { signOutRemote } from '@/lib/remote';
 import { getBreed } from '@/features/pets/breeds';
@@ -31,6 +32,7 @@ export default function ProfileTab() {
   const [levelsInfo, setLevelsInfo] = useState(false);
   const role = useAppStore((s) => s.role);
   const owner = useAppStore((s) => s.owner);
+  const myAddress = useAppStore((s) => s.myAddress);
   const clubUnread = useAppStore((s) => (isClubActive(s.owner) ? unreadClubAlerts(s.clubWatch) : 0));
   const mySitter = useAppStore((s) => s.mySitter);
   const pets = useAppStore((s) => s.pets);
@@ -111,6 +113,9 @@ export default function ProfileTab() {
         ) : null}
         {level ? <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={level.id} /> : null}
       </Card>
+
+      {/* Members without an address on the server give it before any mission (founder's request, 09/12/2026). */}
+      {(role === 'owner' || role === 'sitter') && !myAddress ? <AddAddressCard role={role} /> : null}
 
       {role === 'owner' && owner ? (
         // The owner's pets, each one a sub-profile (founder's request, 30/11/2026).

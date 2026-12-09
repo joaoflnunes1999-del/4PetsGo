@@ -1,4 +1,5 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { AddressMissing, AddressNotice } from '@/components/address/AddressNotice';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
@@ -37,6 +38,7 @@ export default function RequestDetail() {
   const owner = useAppStore((s) => s.owner);
   const role = useAppStore((s) => s.role);
   const mySitter = useAppStore((s) => s.mySitter);
+  const myAddress = useAppStore((s) => s.myAddress);
   const { refreshExpiry } = useAppStore.getState();
   const [confirmCancel, setConfirmCancel] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -212,6 +214,8 @@ export default function RequestDetail() {
                 </View>
               ) : (
                 <>
+                {/* The Pet Sitter receives the Owner's address once confirmed: none yet, no payment (09/12/2026). */}
+                {myAddress ? <AddressNotice role="owner" testID="pay-address-notice" /> : <AddressMissing role="owner" testID="pay-address-missing" />}
                 <CancellationTerms
                   startDate={request.startDate}
                   trialDate={request.trialDate && agreed?.trialCents !== undefined ? request.trialDate : undefined}
@@ -220,7 +224,7 @@ export default function RequestDetail() {
                 />
                 <Button
                   label={payments && q ? `Payer ${formatMoney(q.ownerTotalCents, q.currency)}` : 'Confirmer la mission'}
-                  disabled={!termsAccepted}
+                  disabled={!termsAccepted || !myAddress}
                   icon={payments ? 'credit-card' : 'check-circle'}
                   loading={confirming}
                   onPress={async () => {

@@ -3,6 +3,7 @@
  * photos and avatars). Every request goes through the throttled client of lib/supabase.ts and the RLS of the
  * database; rows are built by features/sync (pure, tested).
  */
+import { addressFromRow, type AddressRow, type MemberAddress } from '@/features/address/memberAddress';
 import type { BookingRequest, DayLoad, PetProfile } from '@/domain/types';
 import type { ChatFile, MissionChat } from '@/features/chat/types';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
@@ -114,6 +115,9 @@ export async function runOp(op: SyncOp): Promise<{ handle?: string } | void> {
     case 'personal':
       fail((await db.from('personal_details').upsert(op.row)).error, 'personal');
       return;
+    case 'address':
+      fail((await db.from('member_addresses').upsert(op.row)).error, 'address');
+      return;
     case 'area':
       if (op.row) fail((await db.from('member_areas').upsert(op.row)).error, 'area');
       else fail((await db.from('member_areas').delete().eq('member_id', (await currentUser())?.id ?? '')).error, 'area');
@@ -194,6 +198,7 @@ export type RemoteAccount = {
   sitter?: SitterRow;
   services: ServiceRow[];
   personal?: PersonalRow;
+  address?: AddressRow;
   pets: PetRow[];
   care: PetCareRow[];
   photos: (PhotoRow & { url: string })[];
@@ -206,10 +211,11 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
   fail(error, 'profile');
   if (!profile) return undefined;
   const p = profile as ProfileRow;
-  const [sitter, services, personal, pets, photos] = await Promise.all([
+  const [sitter, services, personal, address, pets, photos] = await Promise.all([
     db.from('sitter_profiles').select('*').eq('id', uid).maybeSingle(),
     db.from('sitter_services').select('*').eq('sitter_id', uid),
     db.from('personal_details').select('id,last_name,birth_date,phone').eq('id', uid).maybeSingle(),
+    db.from('member_addresses').select('member_id,street,postal_code,town,country').eq('member_id', uid).maybeSingle(),
     db.from('pets').select('*').eq('owner_id', uid).order('created_at'),
     db.from('pet_photos').select('*').eq('owner_id', uid).order('created_at'),
   ]);
@@ -224,6 +230,7 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
     sitter: (sitter.data ?? undefined) as SitterRow | undefined,
     services: (services.data ?? []) as ServiceRow[],
     personal: (personal.data ?? undefined) as PersonalRow | undefined,
+    address: (address.data ?? undefined) as AddressRow | undefined,
     pets: petRows,
     care,
     // An expired story is erased by the server within the hour: never brought back to the device.
@@ -1164,4 +1171,11 @@ export async function fetchPetCounts(petId: string): Promise<{ photos: number; f
   fail(error, 'counts');
   const r = ((data ?? []) as { photos: number; followers: number; likes: number }[])[0];
   return r ?? { photos: 0, followers: 0, likes: 0 };
+}
+
+/** The other party's address for a confirmed or ongoing mission (public.mission_address; never before). */
+export async function fetchMissionAddress(missionId: string): Promise<MemberAddress | undefined> {
+  const { data, error } = await supabase!.rpc('mission_address', { p_mission_id: missionId });
+  fail(error, 'mission address');
+  return addressFromRow(((data ?? []) as AddressRow[])[0]);
 }

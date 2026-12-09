@@ -7,13 +7,14 @@
  * Pure and tested.
  */
 import type { OwnerLocation, PersonalDetails, SitterProfile } from '@/domain/types';
+import type { MemberAddress } from '@/features/address/memberAddress';
 
 export const PENDING_KEY = 'pending_signup';
 const MAX_BYTES = 12_000;
 
 export type PendingSignup =
-  | { v: 1; role: 'owner'; owner: { firstName: string; cityId: string; location?: OwnerLocation } }
-  | { v: 1; role: 'sitter'; sitter: Omit<SitterProfile, 'photoUri'>; personal?: PersonalDetails };
+  | { v: 1; role: 'owner'; owner: { firstName: string; cityId: string; location?: OwnerLocation }; address?: MemberAddress }
+  | { v: 1; role: 'sitter'; sitter: Omit<SitterProfile, 'photoUri'>; personal?: PersonalDetails; address?: MemberAddress };
 
 /** What goes into the account's metadata (undefined when too big: the device copy still works as before). */
 export function pendingMetadata(p: PendingSignup): Record<string, unknown> | undefined {

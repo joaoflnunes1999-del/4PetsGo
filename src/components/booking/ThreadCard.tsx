@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { AddressMissing, AddressNotice } from '@/components/address/AddressNotice';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
+import { useAppStore } from '@/store/useAppStore';
 import { Badge, Button, Card, Icon, Text, Tappable } from '@/components/ui';
 import type { BookingRequest, NegotiationThread, OfferParty, OfferStatus, SitterProfile, ThreadStatus } from '@/domain/types';
 import { currentOffer, offersLeft, turnOf, type NegotiationAction } from '@/features/booking/negotiation';
@@ -71,7 +73,12 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
     return e;
   };
 
-  const actionsFor = (party: OfferParty, isDemo: boolean) => (
+  // A Pet Sitter accepts or counters only with an address: the Owner receives it once the mission is confirmed (09/12/2026).
+  const myAddress = useAppStore((s) => s.myAddress);
+  const actionsFor = (party: OfferParty, isDemo: boolean) => {
+    const askAddress = party === 'sitter' && !isDemo;
+    const blocked = askAddress && !myAddress;
+    return (
     <View style={[styles.actions, isDemo ? styles.demo : null]}>
       {isDemo ? (
         <View style={styles.demoHead}>
@@ -81,11 +88,13 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
           </Text>
         </View>
       ) : null}
+      {askAddress ? (blocked ? <AddressMissing role="sitter" testID="accept-address-missing" /> : <AddressNotice role="sitter" testID="accept-address-notice" />) : null}
       {/* UX laws 7 and 8: Accept is the one strong action, full width (the biggest target); the others are quieter. */}
       <Button
         label={`Accepter ${formatMoney(isDemo ? offer!.priceCents : shown(offer!.priceCents), cur)}`}
         icon="check"
         loading={busy}
+        disabled={blocked}
         onPress={() => run(party, { type: 'accept' })}
         testID={`${isDemo ? 'demo' : 'me'}-accept-${sitter.id}`}
       />
@@ -94,7 +103,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
           label={trial ? 'Contre-proposer (garde et nuit)' : 'Contre-proposer'}
           variant="secondary"
           size="sm"
-          disabled={offersLeft(thread, party) === 0}
+          disabled={blocked || offersLeft(thread, party) === 0}
           onPress={() => setCounterFor(party)}
           style={styles.flex}
           testID={`${isDemo ? 'demo' : 'me'}-counter-${sitter.id}`}
@@ -117,6 +126,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
               icon="gift"
               variant="secondary"
               size="sm"
+              disabled={blocked}
               onPress={() => run(party, { type: 'accept_free_trial' })}
               style={styles.flex}
               testID={`${isDemo ? 'demo' : 'me'}-free-trial-${sitter.id}`}
@@ -126,6 +136,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
             label="Accepter sans la nuit d’essai"
             variant="ghost"
             size="sm"
+            disabled={blocked}
             onPress={() => run(party, { type: 'accept_without_trial' })}
             style={styles.flex}
             testID={`${isDemo ? 'demo' : 'me'}-no-trial-${sitter.id}`}
@@ -138,7 +149,8 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
         </Text>
       ) : null}
     </View>
-  );
+    );
+  };
 
   return (
     <Card style={[styles.card, thread.status === 'agreed' ? styles.agreed : null]}>

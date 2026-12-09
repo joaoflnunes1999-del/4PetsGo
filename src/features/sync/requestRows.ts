@@ -179,6 +179,8 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   ALREADY_REVIEWED: 'Vous avez déjà donné votre avis.',
   NOT_COMPLETED: 'La mission n’est pas terminée.',
   PAYMENT_REQUIRED: 'La mission est confirmée par le paiement.',
+  ADDRESS_REQUIRED: 'Ajoutez votre adresse dans votre profil : l’autre partie la reçoit quand la mission est confirmée.',
+  SITTER_ADDRESS_MISSING: 'Le Pet Sitter n’a pas encore indiqué son adresse. Réessayez plus tard ou choisissez un autre Pet Sitter.',
   PAYMENT_TOO_EARLY: 'Le paiement s’ouvre 85 jours avant la fin de la mission.',
   ALREADY_PAID: 'Cette mission est déjà payée.',
   SITTERS_ONLY: 'Réservé aux Pet Sitters.',

@@ -7,7 +7,9 @@ import { useMemo, useState } from 'react';
 import { dropDrafts, useDraft } from '@/store/drafts';
 import { StyleSheet, Switch, View } from 'react-native';
 
+import { AddressNotice } from '@/components/address/AddressNotice';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
+import { addressFromPlace } from '@/features/address/memberAddress';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { ActionSheet, AnimatedIcon, Button, Card, Chip, Icon, Input, RevealTarget, Stepper, Tappable, Text } from '@/components/ui';
 import {
@@ -255,7 +257,8 @@ export default function SitterOnboarding() {
     };
     // The password goes to Supabase Auth only (once the project exists); it is never kept on the device. The form
     // travels with the new account, so confirming and signing in on another browser or phone keeps the profile.
-    const pending = { v: 1 as const, role: 'sitter' as const, sitter: profile, personal };
+    const address = addressFromPlace(place);
+    const pending = { v: 1 as const, role: 'sitter' as const, sitter: profile, personal, address };
     const authError = !social ? await signUpWithPassword(email, password, pending) : askPassword ? await setAccountPassword(password) : undefined;
     if (authError) {
       setSubmitting(false);
@@ -264,6 +267,7 @@ export default function SitterOnboarding() {
     }
     profile.photoUri = photoUri ? await persistPhoto(photoUri, `sitter-${Date.now()}`) : undefined;
     complete(profile, personal);
+    if (address) useAppStore.getState().setMyAddress(address);
     dropDrafts('signup:sitter:');
     // Signed in with Google or Apple: the profile reaches the server before moving on (any browser finds it).
     if (social && !(await saveSignupNow(pending))) {
@@ -489,11 +493,12 @@ export default function SitterOnboarding() {
       <Text variant="title">Votre activité</Text>
       <Text variant="title">Votre adresse</Text>
       <Text variant="caption" color="textMuted">
-        Les propriétaires voient seulement votre ville et une distance approximative, jamais votre adresse.
+        Les propriétaires voient seulement votre ville et une distance approximative.
       </Text>
       <RevealTarget id="address">
         <AddressPicker value={place} onChange={setPlace} />
       </RevealTarget>
+      <AddressNotice role="sitter" testID="signup-address-notice" />
       <Input
         label="Présentation"
         value={bio}

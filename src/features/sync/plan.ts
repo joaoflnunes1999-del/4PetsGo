@@ -3,6 +3,7 @@
  * Each synced row leaves a hash in `hashes` ('profile', 'sitter', 'personal', 'avatar', 'pet:<id>', 'care:<id>',
  * 'photo:<id>'): an unchanged row is never sent again, and a hash whose object disappeared becomes a delete.
  */
+import { addressRow, type AddressRow, type MemberAddress } from '@/features/address/memberAddress';
 import { thumbPathOf } from '@/features/media/resize';
 import type { OwnerProfile, PersonalDetails, PetPhoto, PetProfile, Role, SitterProfile } from '@/domain/types';
 
@@ -31,6 +32,8 @@ export type SyncOp =
   | { kind: 'personal'; key: 'personal'; hash: string; row: PersonalRow }
   /** The Owner's approximate zone for the feed (07/12/2026): rounded to 0.01°, `row: null` removes it. */
   | { kind: 'area'; key: 'area'; hash: string; row: AreaRow | null }
+  /** The member's exact address, private (09/12/2026). */
+  | { kind: 'address'; key: 'address'; hash: string; row: AddressRow }
   | { kind: 'avatar'; key: 'avatar'; hash: string; uri: string }
   | { kind: 'pet'; key: string; hash: string; row: PetRow }
   | { kind: 'care'; key: string; hash: string; row: PetCareRow }
@@ -44,6 +47,7 @@ export type SyncInput = {
   owner?: OwnerProfile;
   mySitter?: SitterProfile;
   personal?: PersonalDetails;
+  address?: MemberAddress;
   pets: PetProfile[];
   photos: (PetPhoto & { remotePath?: string })[];
   hashes: Record<string, string>;
@@ -83,6 +87,11 @@ export function planSync(input: SyncInput, newUuid: () => string): SyncPlan {
     const row = personalRow(uid, personal);
     const hash = stableHash(row);
     if (hashes.personal !== hash) ops.push({ kind: 'personal', key: 'personal', hash, row });
+  }
+  if (input.address) {
+    const row = addressRow(uid, input.address);
+    const hash = stableHash(row);
+    if (hashes.address !== hash) ops.push({ kind: 'address', key: 'address', hash, row });
   }
   // The Owner's zone for the photo feed (Pet Sitters already have their public area): only a rounded point leaves.
   if (role === 'owner') {

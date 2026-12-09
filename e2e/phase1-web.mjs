@@ -1159,7 +1159,17 @@ try {
     await id('address-change').click();
     await id('address-postal').fill('1110');
     await id('address-save').click();
-    await id('sitter-edit-city').getByText('Actuellement : Morges').waitFor();
+    await id('sitter-edit-city').getByText('Ma zone : Morges').waitFor();
+    // A postal code alone is no address (09/12/2026): the Owner needs the street once a mission is confirmed.
+    await id('edit-address-incomplete').waitFor();
+    if (!(await id('owner-edit-save').isDisabled())) throw new Error('an incomplete address must not be saved');
+    await id('edit-address-notice').getByText('Quand une mission est confirmée, le propriétaire reçoit votre adresse.').waitFor();
+    await id('address-change').click();
+    await id('address-street').fill('Grand-Rue 12');
+    await id('address-postal').fill('1110');
+    await id('address-save').click();
+    await id('sitter-edit-city').getByText('Ma zone : Morges').waitFor();
+    if (await id('edit-address-incomplete').count()) throw new Error('a street and a postal code make an address');
     await shot('sitter-profile-edit');
     await id('owner-edit-save').click();
     await id('profile-name').getByText('Alex2026').waitFor();
@@ -1167,6 +1177,8 @@ try {
     const s = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);
     if (s.firstName !== 'Alexandre' || !s.bio.startsWith('Je garde')) throw new Error('sitter edit not saved: ' + s.firstName);
     if (s.town !== 'Morges' || Math.round(s.location.lat * 100) !== s.location.lat * 100) throw new Error('new area not saved, or not rounded: ' + JSON.stringify(s.location));
+    const addr = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.myAddress);
+    if (addr?.street !== 'Grand-Rue 12' || addr.postalCode !== '1110' || addr.town !== 'Morges') throw new Error('private address not saved: ' + JSON.stringify(addr));
   });
   await step('free sitter statistics: 7-day totals, the rest locked behind Pro', async () => {
     // The advertising carousel is on the Accueil feed since 07/12/2026 (founder's request).

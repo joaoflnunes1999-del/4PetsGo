@@ -4,6 +4,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { isExpired, profileRoom, storyExpiry } from '@/features/photos/stories';
 import type { LikeActivity } from '@/features/likes/likes';
+import type { MemberAddress } from '@/features/address/memberAddress';
 import type { ClubWatch } from '@/features/club/club';
 
 import type {
@@ -93,6 +94,8 @@ type State = {
   introSeen?: boolean;
   /** Private personal details from the sign-up (never the password). */
   personal?: PersonalDetails;
+  /** The member's exact address, private until a mission is confirmed (09/12/2026). */
+  myAddress?: MemberAddress;
   /**
    * Account created with e-mail + password, waiting for the address to be confirmed (Supabase refuses to sign in
    * before). `next` is where the member goes once confirmed. Only set when a Supabase project is configured.
@@ -126,6 +129,7 @@ type Actions = {
   toggleFavoriteSitter: (sitterId: string) => void;
   /** Owner's search position (GPS or typed address); the city follows so country and currency stay right. */
   setOwnerLocation: (location: OwnerLocation, cityId: string) => void;
+  setMyAddress: (address: MemberAddress) => void;
   clearOwnerLocation: () => void;
   setLanguage: (language: Language) => void;
   markIntroSeen: () => void;
@@ -196,7 +200,7 @@ type Actions = {
   /** Account sync (store/accountSync.ts) records what reached the server. */
   setSync: (sync: State['sync']) => void;
   /** Replaces this device's profile, pets and photos with the account found on the server. */
-  loadAccount: (account: Pick<State, 'role' | 'owner' | 'mySitter' | 'personal' | 'pets' | 'photos' | 'sync'>) => void;
+  loadAccount: (account: Pick<State, 'role' | 'owner' | 'mySitter' | 'personal' | 'myAddress' | 'pets' | 'photos' | 'sync'>) => void;
   setRemoteSitters: (sitters: SitterProfile[], booked?: Record<string, string[]>, loads?: Record<string, Record<string, DayLoad>>) => void;
   /** Requests read from the server (signed-in account): they replace the requests of this device. */
   setRemoteRequests: (requests: BookingRequest[]) => void;
@@ -274,6 +278,7 @@ export const useAppStore = create<State & Actions>()(
       updateMySitter: (patch) => set((s) => (s.mySitter ? { mySitter: { ...s.mySitter, ...cleanJson(patch) } } : s)),
 
 
+      setMyAddress: (myAddress) => set({ myAddress }),
       setOwnerLocation: (location, cityId) => set((s) => (s.owner ? { owner: { ...s.owner, location, cityId } } : s)),
       setLanguage: (language) => set({ language }),
       markIntroSeen: () => set({ introSeen: true }),
@@ -712,7 +717,7 @@ export const useAppStore = create<State & Actions>()(
         get().photos.forEach((ph) => deletePhotoFile(ph.uri));
         const ownerPhoto = get().owner?.photoUri;
         if (ownerPhoto) deletePhotoFile(ownerPhoto);
-        set({ ...initial, wallet: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined, chats: {}, favoriteSitterIds: [], role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, introSeen: false, sync: undefined });
+        set({ ...initial, wallet: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined, chats: {}, favoriteSitterIds: [], role: undefined, owner: undefined, mySitter: undefined, personal: undefined, myAddress: undefined, authPending: undefined, profileFor: undefined, introSeen: false, sync: undefined });
       },
 
       setSync: (sync) => set({ sync }),
@@ -748,7 +753,7 @@ export const useAppStore = create<State & Actions>()(
       refreshPhotoUris: (byPath) =>
         set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
       forgetAccount: () =>
-        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, authPending: undefined, profileFor: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined, contractDrafts: undefined })),
+        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, myAddress: undefined, authPending: undefined, profileFor: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined, contractDrafts: undefined })),
     }),
     {
       name: STORE_KEY,

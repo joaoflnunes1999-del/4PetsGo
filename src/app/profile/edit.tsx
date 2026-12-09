@@ -7,7 +7,9 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
+import { AddressNotice } from '@/components/address/AddressNotice';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
+import { ADDRESS_INCOMPLETE, addressFromPlace, addressLine } from '@/features/address/memberAddress';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { countryName } from '@/features/locale/countries';
 import { currentLanguage, tr } from '@/i18n';
@@ -18,13 +20,15 @@ import { spacing } from '@/theme';
 
 /**
  * Profile editing (pencil on the Profil tab), Owner and Pet Sitter alike: profile photo and first name, plus the
- * presentation for a Pet Sitter. The username is fixed to the account (founder's decision, 03/12/2026).
+ * presentation for a Pet Sitter, and the private address of both (09/12/2026). The username is fixed to the account
+ * (founder's decision, 03/12/2026).
  */
 export default function EditProfile() {
   const role = useAppStore((s) => s.role);
   const owner = useAppStore((s) => s.owner);
   const sitter = useAppStore((s) => s.mySitter);
   const me = role === 'sitter' ? sitter : owner;
+  const myAddress = useAppStore((s) => s.myAddress);
   const [firstName, setFirstName] = useState(me?.firstName ?? '');
   const [photoUri, setPhotoUri] = useState(me?.photoUri);
   const [bio, setBio] = useState(sitter?.bio ?? '');
@@ -58,8 +62,11 @@ export default function EditProfile() {
   // A Pet Sitter moves within their country: their rates and payout account are in its currency (€ or CHF).
   const homeCountry = sitter ? getCity(sitter.cityId).country : undefined;
   const otherCountry = !!place && !!homeCountry && (place.address?.country ?? getCity(place.cityId).country) !== homeCountry;
+  const picked = addressFromPlace(place);
+  const incomplete = !!place && !picked;
   const save = async () => {
     setSaving(true);
+    if (picked && !otherCountry) useAppStore.getState().setMyAddress(picked);
     if (role === 'sitter')
       await useAppStore.getState().updateSitterProfile({ firstName: name, photoUri, bio, area: place && !otherCountry ? { cityId: place.cityId, town: place.address?.city, location: place.location } : undefined });
     else await useAppStore.getState().updateOwner({ firstName: name, photoUri });
@@ -71,7 +78,7 @@ export default function EditProfile() {
     <Screen
       back
       title="Modifier le profil"
-      footer={<Button label="Enregistrer" onPress={save} disabled={!name || saving || otherCountry} loading={saving} testID="owner-edit-save" />}>
+      footer={<Button label="Enregistrer" onPress={save} disabled={!name || saving || otherCountry || incomplete} loading={saving} testID="owner-edit-save" />}>
       <View style={styles.photo}>
         <Tappable accessibilityRole="button" accessibilityLabel="Changer la photo de profil" onPress={() => setPickerOpen(true)} testID="owner-edit-photo">
           {role === 'sitter' && sitter ? (
@@ -100,6 +107,42 @@ export default function EditProfile() {
       <Text variant="caption" color="textMuted">
         Votre nom d’utilisateur, {me.handle}, est unique et ne change pas.
       </Text>
+      {/* One address for both roles (09/12/2026): private, given to the other party once a mission is confirmed; for a
+          Pet Sitter it also sets their zone, of which only a position rounded to about 1 km is visible. */}
+      <View style={styles.area} testID="edit-address">
+        <Text variant="label" color="textMuted">
+          Mon adresse
+        </Text>
+        <Text variant="callout" raw={!!myAddress} testID="edit-address-current">
+          {myAddress ? addressLine(myAddress) : 'Aucune adresse enregistrée'}
+        </Text>
+        {role === 'sitter' && sitter ? (
+          <>
+            <Text variant="caption" color="textMuted" testID="sitter-edit-city">
+              {`Ma zone : ${place && !otherCountry ? sitterPlaceName({ cityId: place.cityId, town: place.address?.city }) : sitterPlaceName(sitter)}`}
+            </Text>
+            <Text variant="caption" color="textMuted">
+              Les propriétaires vous trouvent autour de cette adresse. Seule une position approximative (environ 1 km) est visible.
+            </Text>
+          </>
+        ) : null}
+        <AddressNotice role={role === 'sitter' ? 'sitter' : 'owner'} testID="edit-address-notice" />
+        <AddressPicker value={place} onChange={setPlace} />
+        {incomplete ? (
+          <Text variant="caption" color="danger" testID="edit-address-incomplete">
+            {ADDRESS_INCOMPLETE}
+          </Text>
+        ) : null}
+        {otherCountry ? (
+          <Text variant="caption" color="danger" testID="sitter-edit-country">
+            {homeCountry === 'CH'
+              ? 'Cette adresse n’est pas en Suisse ou au Liechtenstein : vos tarifs et vos paiements sont en CHF. Choisissez une adresse dans votre pays.'
+              : homeCountry === 'FR'
+                ? 'Cette adresse n’est pas en France : vos tarifs et vos paiements sont en €. Choisissez une adresse dans votre pays.'
+                : `Cette adresse n’est pas dans votre pays (${tr(countryName(homeCountry!), currentLanguage())}) : vos tarifs y sont fixés. Choisissez une adresse dans votre pays.`}
+          </Text>
+        ) : null}
+      </View>
       {role === 'sitter' ? (
         <Input
           label="Présentation"
@@ -113,29 +156,6 @@ export default function EditProfile() {
       ) : null}
       {/* « Mes extras » (Pro), after the presentation (founder's request, 08/12/2026). */}
       {role === 'sitter' && sitter && isProActive(sitter.proUntil) ? <ExtrasCard /> : null}
-      {role === 'sitter' && sitter ? (
-        <View style={styles.area} testID="sitter-edit-area">
-          <Text variant="label" color="textMuted">
-            Ma zone
-          </Text>
-          <Text variant="callout" testID="sitter-edit-city">
-            {`Actuellement : ${place && !otherCountry ? sitterPlaceName({ cityId: place.cityId, town: place.address?.city }) : sitterPlaceName(sitter)}`}
-          </Text>
-          <Text variant="caption" color="textMuted">
-            Les propriétaires vous trouvent autour de cette position. Seule une position approximative (environ 1 km) est visible, jamais votre adresse.
-          </Text>
-          <AddressPicker value={place} onChange={setPlace} />
-          {otherCountry ? (
-            <Text variant="caption" color="danger" testID="sitter-edit-country">
-              {homeCountry === 'CH'
-                ? 'Cette adresse n’est pas en Suisse ou au Liechtenstein : vos tarifs et vos paiements sont en CHF. Choisissez une adresse dans votre pays.'
-                : homeCountry === 'FR'
-                  ? 'Cette adresse n’est pas en France : vos tarifs et vos paiements sont en €. Choisissez une adresse dans votre pays.'
-                  : `Cette adresse n’est pas dans votre pays (${tr(countryName(homeCountry!), currentLanguage())}) : vos tarifs y sont fixés. Choisissez une adresse dans votre pays.`}
-            </Text>
-          ) : null}
-        </View>
-      ) : null}
       <ActionSheet
         visible={pickerOpen}
         onClose={() => setPickerOpen(false)}

@@ -97,6 +97,18 @@ describe('account sync plan', () => {
     expect(planSync(base({ owner: located, hashes }), uuid).ops.map((o) => o.kind)).toContain('area');
   });
 
+  it('the private address leaves once the profile exists, once, and again only when it changes', () => {
+    const address = { street: '5 avenue Anatole France', postalCode: '75007', town: 'Paris', country: 'FR' as const };
+    expect(planSync(base({ address }), uuid).ops.some((o) => o.kind === 'address')).toBe(false); // the profile goes first
+    const done = settle(base({ address }));
+    expect(done.sent).toContain('address');
+    const op = planSync(base({ address, hashes: { profile: done.hashes.profile } }), uuid).ops.find((o) => o.kind === 'address');
+    expect(op?.kind === 'address' && op.row).toEqual({ member_id: UID, street: '5 avenue Anatole France', postal_code: '75007', town: 'Paris', country: 'FR' });
+    expect(planSync(base({ address, hashes: done.hashes, remoteIds: done.remoteIds }), uuid).ops).toEqual([]);
+    const moved = planSync(base({ address: { ...address, street: '12 rue des Lilas' }, hashes: done.hashes, remoteIds: done.remoteIds }), uuid).ops;
+    expect(moved.map((o) => o.kind)).toEqual(['address']);
+  });
+
   it('a pet round-trips through its row', () => {
     const row = petRow(UID, uuid(), pet);
     const back = petFromRows({ ...row, weight_kg: '28.00' as unknown as number });

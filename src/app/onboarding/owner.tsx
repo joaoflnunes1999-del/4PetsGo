@@ -6,6 +6,7 @@ import { dropDrafts, useDraft } from '@/store/drafts';
 
 import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
+import { addressFromPlace } from '@/features/address/memberAddress';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
 import { signedInLabel } from '@/features/account/socialProfile';
@@ -56,7 +57,8 @@ export default function OwnerOnboarding() {
     // existing account (the member can then also sign in with their e-mail).
     // The form travels with the new account (confirmed and signed in on another browser or phone: same profile).
     const owner = { firstName: firstName.trim(), cityId: place.cityId, location: place.location };
-    const pending = { v: 1 as const, role: 'owner' as const, owner };
+    const address = addressFromPlace(place);
+    const pending = { v: 1 as const, role: 'owner' as const, owner, address };
     const authError = !social ? await signUpWithPassword(email, password, pending) : askPassword ? await setAccountPassword(password) : undefined;
     if (authError) {
       setBusy(false);
@@ -64,6 +66,7 @@ export default function OwnerOnboarding() {
       return;
     }
     complete(owner);
+    if (address) useAppStore.getState().setMyAddress(address);
     dropDrafts('signup:owner:');
     // Signed in with Google or Apple: the profile reaches the server before moving on (any browser finds it).
     if (social && !(await saveSignupNow(pending))) {
