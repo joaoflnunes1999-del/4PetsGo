@@ -8,18 +8,9 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 
 import { giftEmail, giftLang, GIFT_LANGS, GIFT_MONTHS, type GiftKind, type GiftLang } from '../_shared/giftEmail.ts';
 import { guard, json, readJson, secret } from '../_shared/guard.ts';
+import { sendMail } from '../_shared/resend.ts';
 
 type Body = { action?: string; email?: string; months?: number; kind?: GiftKind; lang?: GiftLang };
-
-async function sendMail(to: string, mail: { subject: string; html: string; text: string }) {
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${secret('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: '4PetsGo <no-reply@4petsgo.com>', to: [to], subject: mail.subject, html: mail.html, text: mail.text }),
-  });
-  if (!res.ok) throw new Error(`RESEND_${res.status}: ${(await res.text()).slice(0, 300)}`);
-  return ((await res.json()) as { id?: string }).id ?? null;
-}
 
 Deno.serve(async (req) => {
   const g = await guard(req, 'resend');

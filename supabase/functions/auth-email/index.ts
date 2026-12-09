@@ -7,6 +7,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 
 import { authEmail, authLang, authLink, checkHook, hookKeys, type AuthAction } from '../_shared/authEmail.ts';
 import { secret } from '../_shared/guard.ts';
+import { sendMail } from '../_shared/resend.ts';
 
 type Payload = {
   user: { id: string; email: string; new_email?: string; user_metadata?: Record<string, unknown> };
@@ -17,15 +18,6 @@ const fail = (status: number, message: string) =>
   new Response(JSON.stringify({ error: { http_code: status, message } }), { status, headers: { 'Content-Type': 'application/json' } });
 
 const ACTIONS: AuthAction[] = ['signup', 'recovery', 'magiclink', 'email_change', 'invite', 'reauthentication'];
-
-async function send(to: string, mail: { subject: string; html: string; text: string }) {
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${secret('RESEND_API_KEY')}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: '4PetsGo <no-reply@4petsgo.com>', to: [to], subject: mail.subject, html: mail.html, text: mail.text }),
-  });
-  if (!res.ok) throw new Error(`RESEND_${res.status}: ${(await res.text()).slice(0, 300)}`);
-}
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return fail(405, 'Method not allowed');
@@ -64,14 +56,14 @@ Deno.serve(async (req) => {
 
   try {
     if (action === 'reauthentication') {
-      await send(p.user.email, authEmail({ action, lang, firstName, code: d.token }));
+      await sendMail(p.user.email, authEmail({ action, lang, firstName, code: d.token }));
     } else if (action === 'email_change' && d.token_hash_new) {
       // Secure change of address: one e-mail to each address (Supabase's naming: token_hash_new goes to the current one).
-      await send(p.user.email, authEmail({ action, lang, firstName, link: authLink(action, d.token_hash_new, d.redirect_to) }));
-      if (p.user.new_email) await send(p.user.new_email, authEmail({ action, lang, firstName, link: authLink(action, d.token_hash, d.redirect_to) }));
+      await sendMail(p.user.email, authEmail({ action, lang, firstName, link: authLink(action, d.token_hash_new, d.redirect_to) }));
+      if (p.user.new_email) await sendMail(p.user.new_email, authEmail({ action, lang, firstName, link: authLink(action, d.token_hash, d.redirect_to) }));
     } else {
       const to = action === 'email_change' && p.user.new_email ? p.user.new_email : p.user.email;
-      await send(to, authEmail({ action, lang, firstName, link: authLink(action, d.token_hash, d.redirect_to) }));
+      await sendMail(to, authEmail({ action, lang, firstName, link: authLink(action, d.token_hash, d.redirect_to) }));
     }
   } catch (e) {
     console.error('auth-email send failed', String(e));

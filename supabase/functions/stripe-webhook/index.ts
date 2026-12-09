@@ -1,5 +1,6 @@
 // Stripe → 4PetsGo events (signature checked with STRIPE_WEBHOOK_SECRET; no member JWT: verify_jwt is off).
-//  * checkout.session.completed / async_payment_succeeded → the mission is paid: confirmed (or refunded if too late)
+//  * checkout.session.completed / async_payment_succeeded → the mission is paid: confirmed, and both parties get the
+//    confirmation e-mail with the other's address (or refunded if too late)
 //  * checkout.session.expired / async_payment_failed → the open payment is forgotten
 //  * charge.dispute.created → the Sitter's transfers for that payment are reversed (4PetsGo owns the losses)
 //  * account.updated → the connected account's state is refreshed
@@ -9,6 +10,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 import { json, secret } from '../_shared/guard.ts';
 import { accountState, v1, v2, verifySignature } from '../_shared/stripe.ts';
 import { runDueJobs } from '../_shared/stripeJobs.ts';
+import { sendMissionConfirmation } from '../_shared/missionConfirmation.ts';
 import { clubSubscriptionState, subscriptionState } from '../_shared/pro.ts';
 
 type Session = {
@@ -49,6 +51,8 @@ Deno.serve(async (req) => {
         }
         if (error) throw error;
         if (data === 'refund') await runDueJobs(admin, missionId);
+        // Confirmed now (once per mission): both parties receive the e-mail with the other's address (09/12/2026).
+        if (data === 'confirmed') await sendMissionConfirmation(admin, missionId);
         break;
       }
       case 'checkout.session.expired':

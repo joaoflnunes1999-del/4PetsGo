@@ -5,9 +5,11 @@
  * Images are served by 4petsgo.com (`site/img/email/`).
  */
 
+import { EMAIL_LANGS, emailLang, type EmailLang } from './lang.ts';
+
 export type GiftKind = 'club' | 'pro';
-export type GiftLang = 'fr' | 'pt' | 'en' | 'es' | 'de' | 'it' | 'nl';
-export const GIFT_LANGS: GiftLang[] = ['fr', 'pt', 'en', 'es', 'de', 'it', 'nl'];
+export type GiftLang = EmailLang;
+export const GIFT_LANGS = EMAIL_LANGS;
 export const GIFT_MONTHS = [1, 3, 6, 9, 12] as const;
 
 const SITE = 'https://4petsgo.com';
@@ -142,12 +144,8 @@ const COPY: Record<GiftLang, Copy> = {
   },
 };
 
-/** The language of a country, for a member who never sent theirs (older app versions). */
-const COUNTRY_LANG: Record<string, GiftLang> = { PT: 'pt', ES: 'es', DE: 'de', AT: 'de', IT: 'it', NL: 'nl', GB: 'en', IE: 'en', MT: 'en' };
-
 /** The member's app language if we have it, else their country's, else French. */
-export const giftLang = (lang: string | null | undefined, country?: string | null): GiftLang =>
-  GIFT_LANGS.includes(lang as GiftLang) ? (lang as GiftLang) : (COUNTRY_LANG[country ?? ''] ?? 'fr');
+export const giftLang = emailLang;
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
