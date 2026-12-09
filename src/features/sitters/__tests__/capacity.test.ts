@@ -66,3 +66,11 @@ describe('demand map', () => {
     expect(demandLevels({})).toEqual({});
   });
 });
+
+describe('loadsFromRequests and an early end', () => {
+  it('counts no day after the mission ended', () => {
+    const r = { status: 'locked' as const, lockedSitterId: 's1', startDate: '2026-12-20', days: 6, service: 'boarding' as const };
+    expect(Object.keys(loadsFromRequests([{ ...r, missionEndedAt: '2026-12-22T15:00:00' }]).s1)).toEqual(['2026-12-20', '2026-12-21', '2026-12-22']);
+    expect(loadsFromRequests([{ ...r, missionEndedAt: '2026-12-11T10:00:00' }]).s1).toBeUndefined();
+  });
+});

@@ -301,6 +301,9 @@ export type BookingRequest = {
   /** The Owner is an Owner Club member: their request comes first in the Pet Sitter's list, with the crown. */
   ownerClub?: boolean;
   petSummaries?: { id: string; name: string; species: Species; breedId: string; weightKg?: number }[];
+  /** When the mission of this request ended (code de fin): the days after it are free again (founder's request,
+   * 09/12/2026: a stay ended early, or settled before it began, never keeps its days in the agenda). */
+  missionEndedAt?: string;
   /** A cancelled mission (server): who cancelled it and when (drives the priority alert of the other party). */
   cancelledBy?: 'owner' | 'sitter';
   cancelledAt?: string;

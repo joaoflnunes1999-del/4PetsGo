@@ -113,6 +113,7 @@ export function requestsFromRows(input: {
           .map((id) => petById.get(id))
           .filter((p): p is PetSummaryRow => !!p)
           .map((p) => ({ id: p.id, name: p.name, species: p.species, breedId: p.breed_id, weightKg: p.weight_kg === null ? undefined : Number(p.weight_kg) })),
+        ...(mission?.ended_at ? { missionEndedAt: mission.ended_at } : {}),
         cancelledBy: mission?.cancelled_by ?? undefined,
         cancelledAt: mission?.cancelled_at ?? undefined,
         closedByAccount: mission?.closed_by_account ?? undefined,

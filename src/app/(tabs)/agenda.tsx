@@ -10,7 +10,7 @@ import { Button, Card, ConfirmSheet, Icon, Screen, Sheet, Tappable, Text } from 
 import { addDays, addHolidayRange, daysOf, selectDay, shiftMonth, toggleHoliday, type DayIso, type Range } from '@/features/calendar/calendar';
 import { gridColumns } from '@/features/layout/breakpoints';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
-import { bookedDaysBySitter, holidayPeriods, missionsOnDay } from '@/features/sitters/availability';
+import { bookedDaysBySitter, holidayPeriods, missionsOnDay, withMissionEnds } from '@/features/sitters/availability';
 import { demandLevels, demoAreaDemand, peakDays } from '@/features/calendar/demand';
 import { isProActive } from '@/features/pro/pro';
 import { isoWeekday } from '@/features/sitters/capacity';
@@ -32,7 +32,9 @@ const MONTHS_AHEAD = 6;
  */
 export default function AgendaScreen() {
   const mySitter = useAppStore((s) => s.mySitter);
-  const requests = useAppStore((s) => s.requests);
+  const storedRequests = useAppStore((s) => s.requests);
+  const chats = useAppStore((s) => s.chats);
+  const requests = withMissionEnds(storedRequests, chats);
   const remoteBooked = useAppStore((s) => s.remoteBooked);
   const [periodMode, setPeriodMode] = useState(false);
   const [period, setPeriod] = useState<Range>();

@@ -41,7 +41,7 @@ import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import type { ClientInvite, ShowcasePhoto } from '@/lib/remote';
 import type { ExtraPrices, RequestExtra } from '@/features/extras/extras';
 import { CITIES, getCity } from '@/features/sitters/cities';
-import { bookedDaysBySitter, withBookings } from '@/features/sitters/availability';
+import { bookedDaysBySitter, withBookings, withMissionEnds } from '@/features/sitters/availability';
 import { loadsFromRequests, mergeLoads } from '@/features/sitters/capacity';
 import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
 import { DEMO_MODE } from '@/config/demo';
@@ -773,7 +773,9 @@ export const useAppStore = create<State & Actions>()(
 export function allSitters(mySitter?: SitterProfile, remote: SitterProfile[] = useAppStore.getState().remoteSitters): SitterProfile[] {
   const base = SHOW_DEMO_SITTERS ? [...DEMO_SITTERS, ...remote] : remote;
   const others = mySitter ? base.filter((s) => s.id !== mySitter.id) : base;
-  const { requests, remoteBooked, remoteLoads } = useAppStore.getState();
+  const st = useAppStore.getState();
+  const { remoteBooked, remoteLoads } = st;
+  const requests = withMissionEnds(st.requests, st.chats);
   // Mission days (server + this device's locked requests): a sitter busy on the chosen dates is not shown.
   // What each day holds (agenda Pro capacity): the server's loads plus this device's own locked requests.
   const loads = mergeLoads(remoteLoads ?? {}, loadsFromRequests(requests));

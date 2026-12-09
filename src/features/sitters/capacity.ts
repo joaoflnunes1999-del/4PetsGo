@@ -6,6 +6,7 @@
  */
 import type { AgendaRules, BookingRequest, DayLoad, ServiceType, SitterProfile } from '@/domain/types';
 import { addDays } from '@/features/calendar/calendar';
+import { toIsoDay } from '@/lib/dates';
 import { isProActive } from '@/features/pro/pro';
 
 export const DEFAULT_AGENDA_RULES: AgendaRules = { maxVisitsPerDay: 1, maxWalksPerDay: 1, weeklyOffDays: [], boardingGapDays: 0, minNoticeDays: 0 };
@@ -87,15 +88,18 @@ export function blockedDays(s: Sitter, job: Job, today: string, horizon = 400, n
 
 /** Loads of the locked requests of this device that the server does not report (demo, local requests). */
 export function loadsFromRequests(
-  requests: (Pick<BookingRequest, 'status' | 'lockedSitterId' | 'startDate' | 'days' | 'service' | 'remote'> & { trialDate?: string })[],
+  requests: (Pick<BookingRequest, 'status' | 'lockedSitterId' | 'startDate' | 'days' | 'service' | 'remote' | 'missionEndedAt'> & { trialDate?: string })[],
 ): Record<string, Record<string, DayLoad>> {
   const out: Record<string, Record<string, DayLoad>> = {};
   requests
     .filter((r) => r.status === 'locked' && r.lockedSitterId && !r.remote)
     .forEach((r) => {
       const n = r.service === 'dogWalking' ? 1 : r.days;
+      // A mission ended early frees the days after its end.
+      const end = r.missionEndedAt ? toIsoDay(new Date(r.missionEndedAt)) : undefined;
       for (let i = 0; i < n; i++) {
         const d = addDays(r.startDate, i);
+        if (end && d > end) break;
         const l = ((out[r.lockedSitterId!] ??= {})[d] ??= { boarding: false, visits: 0, walks: 0 });
         if (r.service === 'boarding') l.boarding = true;
         else if (r.service === 'homeVisits') l.visits += 1;

@@ -1,5 +1,5 @@
 import type { SitterProfile } from '@/domain/types';
-import { bookedDaysBySitter, holidayPeriods, missionsOnDay, withBookings } from '../availability';
+import { bookedDaysBySitter, holidayPeriods, missionsOnDay, takenDays, withBookings, withMissionEnds } from '../availability';
 import { busyDays, isAvailableOn } from '../ranking';
 
 describe('sitter availability', () => {
@@ -34,5 +34,33 @@ describe('agenda details', () => {
     const list = [r('a', '2026-12-03', 3), r('b', '2026-12-05', 2, 'open'), r('c', '2026-12-05', 1, 'locked', 's2')];
     expect(missionsOnDay(list, 's1', '2026-12-05').map((x) => x.id)).toEqual(['a']);
     expect(missionsOnDay(list, 's1', '2026-12-06')).toEqual([]);
+  });
+});
+
+describe('a mission ended early frees its days', () => {
+  const stay: { id: string; status: 'locked'; lockedSitterId: string; startDate: string; days: number; service: 'boarding'; missionEndedAt?: string } = {
+    id: 'r1',
+    status: 'locked',
+    lockedSitterId: 's1',
+    startDate: '2026-12-20',
+    days: 6,
+    service: 'boarding',
+  };
+  it('keeps every day while the mission runs', () => {
+    expect(takenDays(stay)).toEqual(['2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25']);
+  });
+  it('frees the days after the pick-up (dog back on the 22nd)', () => {
+    expect(takenDays({ ...stay, missionEndedAt: '2026-12-22T15:00:00' })).toEqual(['2026-12-20', '2026-12-21', '2026-12-22']);
+    expect(bookedDaysBySitter([{ ...stay, missionEndedAt: '2026-12-22T15:00:00' }]).s1).toEqual(['2026-12-20', '2026-12-21', '2026-12-22']);
+  });
+  it('frees them all when settled before it began (11 Dec)', () => {
+    expect(takenDays({ ...stay, missionEndedAt: '2026-12-11T10:00:00' })).toEqual([]);
+    expect(bookedDaysBySitter([{ ...stay, missionEndedAt: '2026-12-11T10:00:00' }]).s1).toBeUndefined();
+    expect(missionsOnDay([{ ...stay, missionEndedAt: '2026-12-11T10:00:00' }], 's1', '2026-12-21')).toEqual([]);
+  });
+  it('a mission completed in its chat (this device) tells its request', () => {
+    const [r] = withMissionEnds([stay], { r1: { status: 'completed', endedAt: '2026-12-22T15:00:00' } });
+    expect(r.missionEndedAt).toBe('2026-12-22T15:00:00');
+    expect(withMissionEnds([stay], { r1: { status: 'in_progress' } })[0]).toBe(stay);
   });
 });
