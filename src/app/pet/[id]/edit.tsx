@@ -6,11 +6,11 @@ import { StyleSheet, View } from 'react-native';
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { usePhotoPicker } from '@/components/pets/usePhotoPicker';
 import { ActionSheet, Button, Card, Chip, ConfirmSheet, Icon, Input, Screen, SegmentedTabs, Text, Tappable } from '@/components/ui';
-import type { Medication, PetProfile } from '@/domain/types';
+import type { PetProfile } from '@/domain/types';
+import { CareStatusCard } from '@/components/care/CareStatusCard';
 import { isoToFrench, parseFrenchDate } from '@/features/pets/age';
 import { getBreed } from '@/features/pets/breeds';
 import { ENERGY, PERSONALITY_TRAITS } from '@/features/pets/labels';
-import { newId } from '@/store/ids';
 import { useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
 
@@ -21,8 +21,6 @@ const SECTIONS = [
   { value: 'routine', label: 'Routine' },
   { value: 'care', label: 'Soins' },
 ] as const;
-
-const emptyMed = (): Medication => ({ id: newId('med'), name: '', dosage: '', route: '', frequency: '', schedule: '' });
 
 export default function EditPet() {
   const { id, section } = useLocalSearchParams<{ id: string; section?: Section }>();
@@ -56,8 +54,6 @@ export default function EditPet() {
   const setP = (patch: Partial<PetProfile['personality']>) => set({ personality: { ...draft.personality, ...patch } });
   const setR = (patch: Partial<PetProfile['routine']>) => set({ routine: { ...draft.routine, ...patch } });
   const setC = (patch: Partial<PetProfile['care']>) => set({ care: { ...draft.care, ...patch } });
-  const setMed = (mid: string, patch: Partial<Medication>) =>
-    setC({ medications: draft.care.medications.map((m) => (m.id === mid ? { ...m, ...patch } : m)) });
 
   const birthIso = birth ? parseFrenchDate(birth) : undefined;
   const weightKg = weight ? Number(weight.replace(',', '.')) : undefined;
@@ -75,7 +71,8 @@ export default function EditPet() {
       birthDate: birth ? birthIso : undefined,
       estimatedAgeYears: birth ? undefined : draft.estimatedAgeYears,
       weightKg,
-      care: { ...draft.care, medications: draft.care.medications.filter((m) => m.name.trim()) },
+      // The signed part of the care sheet is only changed through `pet/[id]/care` (new signature).
+      care: { ...pet.care, vetName: draft.care.vetName, vetPhone: draft.care.vetPhone, vetAddress: draft.care.vetAddress, microchip: draft.care.microchip },
     });
     router.back();
   };
@@ -222,6 +219,7 @@ export default function EditPet() {
 
       {tab === 'care' ? (
         <>
+          <CareStatusCard pet={pet} />
           <Card tone="primarySoft" style={styles.notice}>
             <Icon name="lock" size={16} color="primary" />
             <Text variant="caption" color="primary" style={styles.flex}>
@@ -245,76 +243,6 @@ export default function EditPet() {
             value={draft.care.microchip ?? ''}
             onChangeText={(t) => setC({ microchip: t })}
             keyboardType="number-pad"
-          />
-          <Text variant="title">Santé</Text>
-          <Input
-            label="Allergies connues"
-            value={draft.care.allergies ?? ''}
-            onChangeText={(t) => setC({ allergies: t })}
-            placeholder="Ex. poulet, pollen, piqûres d’abeille"
-            maxLength={1000}
-            multiline
-            testID="care-allergies"
-          />
-          <Input
-            label="Maladies ou problèmes de santé connus"
-            value={draft.care.healthConditions ?? ''}
-            onChangeText={(t) => setC({ healthConditions: t })}
-            placeholder="Ex. diabète, épilepsie, arthrose"
-            maxLength={1000}
-            multiline
-            testID="care-conditions"
-          />
-          <Input
-            label="Autres informations médicales ou soins particuliers"
-            value={draft.care.specialCare ?? ''}
-            onChangeText={(t) => setC({ specialCare: t })}
-            placeholder="Ex. pas d’escaliers, régime sans céréales, peur de l’orage"
-            maxLength={2000}
-            multiline
-            testID="care-special"
-          />
-          <Text variant="title">Médicaments habituels</Text>
-          {draft.care.medications.map((m, i) => (
-            <Card key={m.id} tone="muted" style={styles.med}>
-              <View style={styles.medHeader}>
-                <Text variant="bodyStrong" style={styles.flex}>
-                  Traitement {i + 1}
-                </Text>
-                <Tappable
-                  accessibilityRole="button"
-                  accessibilityLabel={`Retirer le traitement ${i + 1}`}
-                  onPress={() => setC({ medications: draft.care.medications.filter((x) => x.id !== m.id) })}>
-                  <Icon name="trash-2" color="textMuted" />
-                </Tappable>
-              </View>
-              <Input label="Nom du médicament" value={m.name} onChangeText={(t) => setMed(m.id, { name: t })} />
-              <Input label="Dosage" value={m.dosage} onChangeText={(t) => setMed(m.id, { dosage: t })} placeholder="Ex. 1/2 comprimé" />
-              <Input
-                label="Mode d’administration"
-                value={m.route}
-                onChangeText={(t) => setMed(m.id, { route: t })}
-                placeholder="Oral, cutané…"
-              />
-              <Input
-                label="Fréquence"
-                value={m.frequency}
-                onChangeText={(t) => setMed(m.id, { frequency: t })}
-                placeholder="Ex. 2 fois par jour"
-              />
-              <Input
-                label="Horaires"
-                value={m.schedule}
-                onChangeText={(t) => setMed(m.id, { schedule: t })}
-                placeholder="Ex. 8 h et 20 h"
-              />
-            </Card>
-          ))}
-          <Button
-            label="Ajouter un médicament"
-            icon="plus"
-            variant="secondary"
-            onPress={() => setC({ medications: [...draft.care.medications, emptyMed()] })}
           />
         </>
       ) : null}
@@ -360,6 +288,4 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   notice: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', padding: spacing.md },
   flex: { flex: 1 },
-  med: { gap: spacing.md },
-  medHeader: { flexDirection: 'row', alignItems: 'center' },
 });

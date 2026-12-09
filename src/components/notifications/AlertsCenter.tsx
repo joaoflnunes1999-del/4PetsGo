@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Icon, Tappable, Text } from '@/components/ui';
 import { cancellationAlerts } from '@/features/notifications/alerts';
+import { careToRead } from '@/features/care/careSheet';
 import { likeKey, unseenLikes, type LikeActivity } from '@/features/likes/likes';
 import { tr, useLanguage } from '@/i18n';
 import { formatDay } from '@/lib/dates';
@@ -144,6 +145,30 @@ export function AlertsCenter() {
     };
   }, [chats, role, requests, pets, lang]);
 
+  // Care sheet (09/12/2026): the Pet Sitter hears of each mission whose sheet holds something to see, once.
+  const careKnown = useRef<Set<string> | null>(null);
+  const [careBanner, setCareBanner] = useState<{ requestId: string; petName: string }>();
+  useEffect(() => {
+    if (role !== 'sitter') return;
+    const ids = careToRead(chats ?? {});
+    if (!careKnown.current) careKnown.current = new Set();
+    const fresh = ids.find((id) => !careKnown.current!.has(id) && !(dismissed ?? []).includes(`care:${id}`));
+    for (const id of ids) careKnown.current.add(id);
+    if (!fresh) return;
+    useAppStore.getState().dismissAlert(`care:${fresh}`);
+    const req = requests.find((r) => r.id === fresh);
+    const petName = (req?.petSummaries ?? []).map((p) => p.name).join(' & ') || pets.filter((p) => req?.petIds.includes(p.id)).map((p) => p.name).join(' & ');
+    browserNotify(tr('Fiche de soins à lire', lang), tr(careBody(petName), lang), `care:${fresh}`, false, () =>
+      router.push({ pathname: '/mission/[id]', params: { id: fresh } }),
+    );
+    const show = setTimeout(() => setCareBanner({ requestId: fresh, petName }), 0);
+    const hide = setTimeout(() => setCareBanner(undefined), 10000);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
+  }, [chats, role, requests, pets, dismissed, lang]);
+
   if (alert) {
     return (
       <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
@@ -178,6 +203,31 @@ export function AlertsCenter() {
             <Button label="J’ai compris" size="sm" onPress={() => useAppStore.getState().dismissAlert(alert.key)} testID="priority-alert-ok" />
           </View>
         </View>
+      </View>
+    );
+  }
+
+  if (careBanner) {
+    return (
+      <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
+        <Tappable
+          accessibilityRole="button"
+          onPress={() => {
+            setCareBanner(undefined);
+            router.push({ pathname: '/mission/[id]', params: { id: careBanner.requestId } });
+          }}
+          style={[styles.card, styles.row]}
+          testID="care-notification">
+          <View style={[styles.icon, styles.iconCare]}>
+            <Icon name="mci:medical-bag" size={18} color="textInverse" />
+          </View>
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">Fiche de soins à lire</Text>
+            <Text variant="caption" color="textMuted" numberOfLines={2}>
+              {careBody(careBanner.petName)}
+            </Text>
+          </View>
+        </Tappable>
       </View>
     );
   }
@@ -232,6 +282,9 @@ export function AlertsCenter() {
   );
 }
 
+/** « Pistache a des soins à prendre en compte » (French key, translated on display). */
+const careBody = (petName: string) => (petName ? `${petName} a des soins à prendre en compte` : 'Cet animal a des soins à prendre en compte');
+
 /** « Des nouvelles de la promenade de Pistache » (French key, translated on display). */
 const walkBody = (petName: string) => (petName ? `Des nouvelles de la promenade de ${petName}` : 'Des nouvelles de la promenade');
 
@@ -273,4 +326,5 @@ const styles = StyleSheet.create({
   iconDanger: { backgroundColor: colors.danger },
   iconLike: { backgroundColor: colors.accent },
   iconWalk: { backgroundColor: colors.success },
+  iconCare: { backgroundColor: colors.warning },
 });

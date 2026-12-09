@@ -49,14 +49,22 @@ export type GeoPoint = { lat: number; lng: number };
 
 export type City = { id: string; name: string; region: string; country: Country } & GeoPoint;
 
+export type MedUnit = 'mg' | 'ml' | 'ui' | 'tablet' | 'drop';
+export type MedRoute = 'oral' | 'injection' | 'skin' | 'other';
+
+/** One medication of the care sheet, explicit (09/12/2026): checked again by the server. */
 export type Medication = {
   id: string;
   name: string;
-  dosage: string;
-  route: string; // oral, cutané…
-  frequency: string;
-  schedule: string; // horaires
+  quantity: number;
+  unit: MedUnit;
+  route: MedRoute;
+  /** When: « Matin et soir, après le repas ». */
+  schedule: string;
 };
+
+/** A vet prescription of the care sheet (photo or PDF): `uri` on this device until sent, `path` in `care-files`. */
+export type CareFile = { id: string; name: string; mime: string; size: number; uri?: string; path?: string };
 
 export type PetProfile = {
   id: string; // Pet ID
@@ -99,6 +107,10 @@ export type PetProfile = {
     healthConditions?: string;
     specialCare?: string;
     medications: Medication[];
+    /** Vet prescriptions, part of the signed sheet. */
+    files?: CareFile[];
+    /** When the Owner signed this exact sheet (the server's; any change of the sheet undoes it). */
+    signedAt?: string;
   };
   createdAt: string;
 };

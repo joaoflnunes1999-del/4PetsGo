@@ -1,3 +1,4 @@
+import { CareStatusCard } from '@/components/care/CareStatusCard';
 import { router, useLocalSearchParams } from 'expo-router';
 import { currentLanguage, tr } from '@/i18n';
 import * as Clipboard from 'expo-clipboard';
@@ -57,8 +58,8 @@ function checklistSteps(pet: PetProfile, photoCount: number): Step[] {
     },
     {
       key: 'care',
-      label: 'Renseigner ses soins',
-      done: !!(pet.care.vetName || pet.care.medications.length),
+      label: 'Signer sa fiche de soins',
+      done: !!pet.care.signedAt,
       section: 'care',
     },
   ];
@@ -107,7 +108,9 @@ function ProfileChecklist({
             accessibilityState={{ checked: st.done }}
             disabled={st.done}
             onPress={() =>
-              st.section
+              st.key === 'care'
+                ? router.push({ pathname: '/pet/[id]/care', params: { id: pet.id } })
+                : st.section
                 ? router.push({
                     pathname: '/pet/[id]/edit',
                     params: { id: pet.id, section: st.section },
@@ -310,6 +313,9 @@ export default function PetProfileScreen() {
           ) : null}
           {pet.bio ? <Text variant="body">{pet.bio}</Text> : null}
         </View>
+
+        {/* Care sheet (09/12/2026): a pet created before the rule, or a sheet changed since, must be signed. */}
+        {!pet.care.signedAt ? <CareStatusCard pet={pet} /> : null}
 
         {/* One "À propos" entry instead of section tabs (founder, 30/11/2026): it opens everything about the animal. */}
         <Tappable

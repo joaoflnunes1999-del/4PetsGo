@@ -1,8 +1,10 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { CareForm } from '@/components/care/CareForm';
+import { useCareSigning } from '@/components/care/useCareSigning';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { BreedImage } from '@/components/pets/BreedImage';
 import { Button, Chip, Icon, Input, Screen, Sheet, Text, Tappable } from '@/components/ui';
@@ -14,7 +16,7 @@ import { colors, motion, radius, spacing } from '@/theme';
 const SPECIES_PHOTO = { dog: require('@/assets/images/welcome/beagle.jpg'), cat: require('@/assets/images/welcome/cat.jpg') } as const;
 
 /** Founder's request (04/12/2026): no separate breed page; the breed is asked on « Parlez-nous de lui ». */
-type Step = 'species' | 'details';
+type Step = 'species' | 'details' | 'care';
 
 /**
  * During sign-up (step 3 of 3), the pet steps use the sign-up frame (sage ground, progress, white panel);
@@ -75,7 +77,11 @@ export default function NewPet() {
   const weightMissing = species === 'dog' && !weight.trim();
   const valid = name.trim().length >= 1 && !!breedId && !weightMissing && !errors.weight && !errors.age;
 
-  const create = () => {
+  // Care sheet (09/12/2026): a mandatory step, signed; the pet is created at the first « Je signe ».
+  const created = useRef<string | undefined>(undefined);
+  const [createdId, setCreatedId] = useState<string>();
+  const ensurePet = () => {
+    if (created.current) return created.current;
     const id = addPet({
       name: name.trim(),
       species,
@@ -87,13 +93,20 @@ export default function NewPet() {
       routine: {},
       care: { medications: [] },
     });
+    created.current = id;
+    setCreatedId(id);
+    return id;
+  };
+  const done = () => {
+    const id = created.current;
     if (onboarding) {
       // Sign-up done: straight to the home screen (founder's request, 03/12/2026). The stack still holds the
       // welcome and role screens: they are cleared so « Retour » never leads back to the role picker.
       if (router.canDismiss()) router.dismissAll();
       router.replace('/pets');
-    } else router.replace({ pathname: '/pet/[id]', params: { id, created: '1' } });
+    } else if (id) router.replace({ pathname: '/pet/[id]', params: { id, created: '1' } });
   };
+  const care = useCareSigning(name.trim() || 'votre animal', undefined, ensurePet, done);
 
   if (step === 'species') {
     return (
@@ -131,12 +144,38 @@ export default function NewPet() {
     );
   }
 
+  if (step === 'care') {
+    return (
+      <Frame
+        onboarding={!!onboarding}
+        title={`Les soins de ${name.trim()}`}
+        onBack={createdId ? undefined : () => setStep('details')}
+        back={!createdId}
+        footer={
+          <>
+            {care.missing.length ? (
+              <Text variant="caption" color="textMuted" align="center" testID="care-missing">
+                {care.missing[0]}
+              </Text>
+            ) : null}
+            <Button label="Relire et signer" disabled={care.missing.length > 0} onPress={care.review} testID="care-review" />
+          </>
+        }>
+        <Text variant="callout" color="textMuted">
+          Obligatoire. Le Pet Sitter suivra exactement ce que vous écrivez.
+        </Text>
+        <CareForm petName={name.trim()} form={care.form} onChange={care.setForm} files={care.files} onFilesChange={care.setFiles} />
+        {care.sheet}
+      </Frame>
+    );
+  }
+
   return (
     <Frame
       onboarding={!!onboarding}
       title="Parlez-nous de lui"
       onBack={() => setStep('species')}
-      footer={<Button label="Créer son profil" disabled={!valid} onPress={create} testID="pet-create" />}>
+      footer={<Button label="Continuer" disabled={!valid} onPress={() => setStep('care')} testID="pet-create" />}>
       {!onboarding ? (
         <Tappable accessibilityRole="button" onPress={() => setStep('species')} style={styles.backLink}>
           <Icon name="chevron-left" size={18} color="primary" />

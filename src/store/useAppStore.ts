@@ -47,6 +47,7 @@ import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
 import { DEMO_MODE } from '@/config/demo';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
+import { careHasContent } from '@/features/care/careSheet';
 import { newId } from './ids';
 import { deletePhotoFile, persistPhoto } from './photoStorage';
 import { handleStatus } from '@/features/account/signup';
@@ -463,6 +464,8 @@ export const useAppStore = create<State & Actions>()(
             { id: newId('msg'), from: 'system', kind: 'event', body: 'Mission verrouillée · le chat est ouvert', createdAt: now },
           ],
           firstNight: { status: 'pending', rewardPoints: firstNightReward({ answers: 2 }) },
+          // Care sheet (09/12/2026): the Pet Sitter is alerted only when there is something to see.
+          careToSee: get().pets.some((p) => req.petIds.includes(p.id) && careHasContent(p.care)),
           // A dog walk gets Walk Updates (one per walk) instead of the First Night Update.
           ...(req.service === 'dogWalking' ? { walkUpdates: [], walksTotal: Math.max(1, req.days) } : {}),
           // « Nuit d'essai » of the agreed offer.

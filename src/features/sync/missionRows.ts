@@ -5,6 +5,7 @@
  * code and the Pet Sitter's pick-up code are read through their RPCs and passed in.
  */
 import { firstNightReward } from '@/features/levels/levels';
+import { careReadText } from '@/features/care/careSheet';
 import { PICKUP_REASON_LABELS, type ChatMessage, type ChatParty, type LocalReview, type MissionChat, type MorningAnswer, type NightAnswer, type PickupReason, type TrialReport, type WalkDogs, type WalkMood, type WalkUpdate } from '@/features/chat/types';
 
 export type MissionRow = {
@@ -24,6 +25,8 @@ export type MissionRow = {
   trial_date?: string | null;
   trial_cents?: number | null;
   trial_status?: 'pending' | 'continued' | null;
+  /** When the Pet Sitter said they read the care sheet. */
+  care_read_at?: string | null;
 };
 export type MessageRow = {
   id: string;
@@ -72,9 +75,13 @@ export type MissionRowsInput = {
   trialReport?: TrialReportRow;
   dropoffCode?: string;
   pickupCode?: string;
+  /** The Pet Sitter's username (« @Ines41 a lu la fiche de soins »). */
+  sitterHandle?: string;
+  /** Pet Sitter: the care sheet holds something to see and is not read yet (`my_unread_care_missions`). */
+  careToSee?: boolean;
 };
 
-const EVENT_TEXT: Record<string, (e: EventRow, petName: string, withoutCodes: boolean) => string> = {
+const EVENT_TEXT: Record<string, (e: EventRow, petName: string, withoutCodes: boolean, sitterHandle?: string) => string> = {
   confirmed: () => 'Mission verrouillée · le chat est ouvert',
   started: (_e, pet, noCodes) => (noCodes ? 'Le Pet Sitter a commencé la mission' : `${pet} a été remis au Pet Sitter · mission commencée`),
   pickup_code_generated: (e) => `Code de fin de mission généré · ${PICKUP_REASON_LABELS[(e.payload?.reason as PickupReason) ?? 'completed']}`,
@@ -82,6 +89,7 @@ const EVENT_TEXT: Record<string, (e: EventRow, petName: string, withoutCodes: bo
   completed: (_e, _pet, noCodes) => (noCodes ? 'Mission terminée' : 'Animal récupéré · mission terminée'),
   trial_report: () => 'Bilan de la nuit d’essai envoyé',
   trial_continued: () => 'Nuit d’essai confirmée · garde définitive',
+  care_read: (_e, _pet, _noCodes, handle) => careReadText(handle),
   auto_ended: () => 'Terminée automatiquement 24 h après la fin indiquée par le Pet Sitter',
 };
 
@@ -105,7 +113,7 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
     if (e.kind === 'first_night_update' && typeof e.payload?.reward === 'number') reward = e.payload.reward;
     const text = EVENT_TEXT[e.kind];
     if (!text) continue;
-    messages.push({ id: `ev-${e.id}`, from: 'system', kind: 'event', body: text(e, i.petName, !!i.withoutCodes), createdAt: e.created_at });
+    messages.push({ id: `ev-${e.id}`, from: 'system', kind: 'event', body: text(e, i.petName, !!i.withoutCodes, i.sitterHandle), createdAt: e.created_at });
     // The First Night Update card only exists once the pet has been handed over (not for a walk: Walk Updates).
     if (e.kind === 'started' && !i.walk) messages.push({ id: `fn-${e.id}`, from: 'system', kind: 'firstNight', createdAt: e.created_at });
   }
@@ -179,6 +187,8 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
         }
       : {}),
     remote: { missionId: m.id, ownerId: m.owner_id, sitterId: m.sitter_id },
+    careToSee: i.careToSee,
+    careReadAt: m.care_read_at ?? undefined,
     readAt: Object.fromEntries(i.reads.map((r) => [r.member_id === m.owner_id ? 'owner' : 'sitter', r.read_at])),
   };
 }

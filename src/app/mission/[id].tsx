@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChatBubble, SystemChip } from '@/components/chat/ChatBubble';
 import { ChatInputBar } from '@/components/chat/ChatInputBar';
-import { CareSheet } from '@/components/chat/CareSheet';
+import { CareAlertCard, CareSheet } from '@/components/chat/CareSheet';
 import { AddToCalendar } from '@/components/calendar/AddToCalendar';
 import { ContractCard } from '@/components/chat/ContractCard';
 import { MissionCodes } from '@/components/chat/MissionCodes';
@@ -225,6 +225,10 @@ export default function MissionChatScreen() {
         <SystemChip icon="lock" text="Messages et fichiers visibles uniquement par vous deux. Ils ne peuvent être ni modifiés ni supprimés." />
         {/* Contrat de garde for the Owner (04/12/2026): a PDF to print in two copies, until the mission ends. */}
         {me === 'owner' && chat.status !== 'completed' ? <ContractCard requestId={id} /> : null}
+        {/* Care sheet (09/12/2026): only when there is something to see, until the Pet Sitter has read it. */}
+        {me === 'sitter' && chat.careToSee && !chat.careReadAt && chat.status !== 'completed' ? (
+          <CareAlertCard petName={petName} onOpen={() => setCareOpen(true)} />
+        ) : null}
         {/* Nuit d'essai (06/12/2026): before the stay, the night, its report and the Owner's choice. */}
         {chat.trial && chat.status === 'confirmed' ? (
           <TrialNightCard
@@ -301,7 +305,7 @@ export default function MissionChatScreen() {
         <ChatInputBar draftKey={`chat:${id}:${me}`} onSend={async (t) => report(await sendMessageAny(id, me, t))} onAttach={attach} onCamera={camera} />
       )}
 
-      <CareSheet visible={careOpen} onClose={() => setCareOpen(false)} request={request} />
+      <CareSheet visible={careOpen} onClose={() => setCareOpen(false)} request={request} chat={chat} me={me} />
       <Sheet visible={codesOpen} onClose={() => setCodesOpen(false)} title="Codes de la mission">
         <MissionCodes
           chat={chat}

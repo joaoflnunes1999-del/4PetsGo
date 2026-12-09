@@ -4,7 +4,8 @@
  * database; rows are built by features/sync (pure, tested).
  */
 import { addressFromRow, type AddressRow, type MemberAddress } from '@/features/address/memberAddress';
-import type { BookingRequest, DayLoad, PetProfile } from '@/domain/types';
+import type { BookingRequest, CareFile, DayLoad, PetProfile } from '@/domain/types';
+import { sheetsFromJson, type MissionCareSheet } from '@/features/care/careSheet';
 import type { ChatFile, MissionChat } from '@/features/chat/types';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import { likeFromRow, showcaseLikeFromRow, type LikeActivity, type LikeRow, type ShowcaseLikeRow } from '@/features/likes/likes';
@@ -25,6 +26,7 @@ import {
 import {
   avatarPath,
   type PersonalRow,
+  type CareFileRow,
   type PetCareRow,
   type PetRow,
   type PhotoRow,
@@ -201,6 +203,7 @@ export type RemoteAccount = {
   address?: AddressRow;
   pets: PetRow[];
   care: PetCareRow[];
+  careFiles: CareFileRow[];
   photos: (PhotoRow & { url: string })[];
 };
 
@@ -220,7 +223,15 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
     db.from('pet_photos').select('*').eq('owner_id', uid).order('created_at'),
   ]);
   const petRows = (pets.data ?? []) as PetRow[];
-  const care = petRows.length ? ((await db.from('pet_care').select('*').in('pet_id', petRows.map((x) => x.id))).data ?? []) as PetCareRow[] : [];
+  const petIds = petRows.map((x) => x.id);
+  const [careRes, filesRes] = petIds.length
+    ? await Promise.all([
+        db.from('pet_care').select('*').in('pet_id', petIds),
+        db.from('pet_care_files').select('id,pet_id,storage_path,file_name,mime,size_bytes').in('pet_id', petIds).order('created_at'),
+      ])
+    : [{ data: [] }, { data: [] }];
+  const care = (careRes.data ?? []) as PetCareRow[];
+  const careFiles = (filesRes.data ?? []) as CareFileRow[];
   const photoRows = (photos.data ?? []) as PhotoRow[];
   const urls = await signedUrls('pet-photos', photoRows.map((x) => x.storage_path));
   const avatar = p.avatar_path ? (await signedUrls('avatars', [p.avatar_path]))[p.avatar_path] : undefined;
@@ -233,6 +244,7 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
     address: (address.data ?? undefined) as AddressRow | undefined,
     pets: petRows,
     care,
+    careFiles,
     // An expired story is erased by the server within the hour: never brought back to the device.
     photos: photoRows
       .filter((x) => urls[x.storage_path] && !(x.kind === 'story' && x.expires_at && Date.parse(x.expires_at) <= Date.now()))
@@ -313,6 +325,7 @@ async function closeAccountNow(photoPaths: string[], uid: string): Promise<Close
   const db = supabase!;
   // The showcase rows go with the account: their files are listed first, removed once the account is closed.
   const showcase = await db.from('sitter_showcase_photos').select('storage_path').eq('sitter_id', uid);
+  const careFiles = await db.from('pet_care_files').select('storage_path').eq('owner_id', uid);
   const { data, error } = await db.rpc('close_my_account');
   fail(error, 'close account');
   const r = data as { status: string; pending_cents?: number; currency?: string; missions_closed?: number };
@@ -324,6 +337,8 @@ async function closeAccountNow(photoPaths: string[], uid: string): Promise<Close
   await db.storage.from('avatars').remove([avatarPath(uid)]).catch(() => undefined);
   const showcasePaths = ((showcase.data ?? []) as { storage_path: string }[]).flatMap((x) => [x.storage_path, thumbPathOf(x.storage_path)]);
   if (showcasePaths.length) await db.storage.from('showcase').remove(showcasePaths).catch(() => undefined);
+  const carePaths = ((careFiles.data ?? []) as { storage_path: string }[]).map((x) => x.storage_path);
+  if (carePaths.length) await db.storage.from('care-files').remove(carePaths).catch(() => undefined);
   await db.functions.invoke('delete-account', { body: {} }).catch(() => undefined);
   return { status: 'closed', missionsClosed: r.missions_closed ?? 0 };
 }
@@ -490,11 +505,13 @@ export async function fetchMissionChats(
   withoutCodes: Set<string> = new Set(),
   /** Dog walks: request id → number of walks (Walk Updates). */
   walks: Map<string, number> = new Map(),
+  /** Pet Sitters' usernames by id (« @Ines41 a lu la fiche de soins »). */
+  sitterHandles: Record<string, string> = {},
 ): Promise<MissionChat[]> {
   const db = supabase!;
   const { data, error } = await db
     .from('missions')
-    .select('id,request_id,owner_id,sitter_id,status,confirmed_at,started_at,ended_at,created_at,finish_requested_at,finish_reason,trial_date,trial_cents,trial_status')
+    .select('id,request_id,owner_id,sitter_id,status,confirmed_at,started_at,ended_at,created_at,finish_requested_at,finish_reason,trial_date,trial_cents,trial_status,care_read_at')
     .in('status', ['confirmed', 'in_progress', 'completed'])
     .order('created_at', { ascending: false })
     .limit(100);
@@ -504,7 +521,9 @@ export async function fetchMissionChats(
   const ids = missions.map((m) => m.id);
   const walkIds = missions.filter((m) => walks.has(m.request_id)).map((m) => m.id);
   const trialIds = missions.filter((m) => m.trial_date).map((m) => m.id);
-  const [messages, events, nights, reviews, reads, walkRes, trialRes] = await Promise.all([
+  // Pet Sitter: the care sheets to read (alert only when there is something to see).
+  const toRead = missions.some((m) => m.sitter_id === uid && !m.care_read_at && (m.status === 'confirmed' || m.status === 'in_progress'));
+  const [messages, events, nights, reviews, reads, walkRes, trialRes, unreadCare] = await Promise.all([
     db.from('messages').select('*').in('mission_id', ids).order('created_at').limit(5000),
     db.from('mission_events').select('id,mission_id,kind,payload,created_at').in('mission_id', ids).order('id').limit(2000),
     db.from('first_night_reports').select('mission_id,night,morning,comment,photo_path,created_at').in('mission_id', ids),
@@ -516,6 +535,7 @@ export async function fetchMissionChats(
     trialIds.length
       ? db.from('trial_night_reports').select('mission_id,slept,ate,mood,comment,created_at').in('mission_id', trialIds)
       : Promise.resolve({ data: [] as TrialReportRow[], error: null }),
+    toRead ? fetchUnreadCareMissions() : Promise.resolve([] as string[]),
   ]);
   const trialRows = (trialRes.error ? [] : (trialRes.data ?? [])) as TrialReportRow[];
   // An older server without Walk Updates answers an error: the chats still load.
@@ -560,6 +580,8 @@ export async function fetchMissionChats(
         trialReport: trialRows.find((x) => x.mission_id === m.id),
         dropoffCode: codeCache.get(`${m.id}:drop`),
         pickupCode: codeCache.get(`${m.id}:pick`),
+        sitterHandle: sitterHandles[m.sitter_id],
+        careToSee: unreadCare.includes(m.id),
       }),
     )
     .filter((c): c is MissionChat => !!c);
@@ -798,35 +820,65 @@ export function watchLikes(uid: string, onChange: () => void): () => void {
   };
 }
 
-/**
- * Care sheets of a mission's pets for its Pet Sitter (founder's request, 02/12/2026). The database lets the
- * Pet Sitter read them only during a confirmed mission (policy pet_care_read).
- */
-export async function fetchMissionCare(petIds: string[]): Promise<{ petId: string; name: string; care: PetProfile['care'] }[]> {
-  if (!petIds.length) return [];
-  const db = supabase!;
-  const [{ data: pets }, { data: cares }] = await Promise.all([
-    db.from('pets').select('id,name').in('id', petIds),
-    db.from('pet_care').select('*').in('pet_id', petIds),
-  ]);
-  const byPet = new Map(((cares ?? []) as PetCareRow[]).map((c) => [c.pet_id, c]));
-  return ((pets ?? []) as { id: string; name: string }[]).map((p) => {
-    const c = byPet.get(p.id);
-    return {
-      petId: p.id,
-      name: p.name,
-      care: {
-        vetName: c?.vet_name ?? undefined,
-        vetPhone: c?.vet_phone ?? undefined,
-        vetAddress: c?.vet_address ?? undefined,
-        microchip: c?.microchip ?? undefined,
-        allergies: c?.allergies ?? undefined,
-        healthConditions: c?.health_conditions ?? undefined,
-        specialCare: c?.special_care ?? undefined,
-        medications: c?.medications ?? [],
-      },
-    };
-  });
+// ---------------------------------------------------------------------------
+// Care sheet (09/12/2026): prescriptions in `care-files`, signature by `sign_pet_care`, read by the Pet Sitter of a
+// confirmed mission through `mission_care_sheets` and acknowledged by `mark_care_read`.
+
+/** Sends a prescription picked on this device: `care-files/{owner}/{pet}/{file}.{ext}`, then its row. */
+export async function uploadCareFile(uid: string, petRemoteId: string, file: CareFile): Promise<RpcResult<string>> {
+  const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(16)}-0000-4000-8000-000000000000`;
+  const ext = file.mime === 'application/pdf' ? 'pdf' : file.mime.split('/')[1] === 'jpeg' ? 'jpg' : file.mime.split('/')[1];
+  const path = `${uid}/${petRemoteId}/${id}.${ext}`;
+  try {
+    const { error } = await supabase!.storage.from('care-files').upload(path, await bytesOf(file.uri!), { contentType: file.mime, upsert: false });
+    if (error) return { ok: false, error: 'L’ordonnance n’a pas pu être envoyée. Réessayez.' };
+    const { error: rowError } = await supabase!
+      .from('pet_care_files')
+      .insert({ id, pet_id: petRemoteId, owner_id: uid, storage_path: path, file_name: file.name.slice(0, 120), mime: file.mime, size_bytes: file.size });
+    if (rowError) {
+      await supabase!.storage.from('care-files').remove([path]);
+      return { ok: false, error: serverErrorMessage(rowError) };
+    }
+    return { ok: true, value: path };
+  } catch {
+    return { ok: false, error: 'L’ordonnance n’a pas pu être envoyée. Réessayez.' };
+  }
+}
+
+/** Removes a prescription (row, then file). */
+export async function deleteCareFile(id: string, path: string): Promise<RpcResult<null>> {
+  const { error } = await supabase!.from('pet_care_files').delete().eq('id', id);
+  if (error) return { ok: false, error: serverErrorMessage(error) };
+  await supabase!.storage.from('care-files').remove([path]);
+  return { ok: true, value: null };
+}
+
+/** The prescriptions of one of my pets on the server. */
+export async function fetchCareFiles(petRemoteId: string): Promise<CareFileRow[]> {
+  const { data, error } = await supabase!.from('pet_care_files').select('id,pet_id,storage_path,file_name,mime,size_bytes').eq('pet_id', petRemoteId).order('created_at');
+  fail(error, 'care files');
+  return (data ?? []) as CareFileRow[];
+}
+
+/** Signs the sheet as it is on the server now: the proof (copy + SHA-256) is kept there. Returns the date. */
+export const signPetCareRemote = (petRemoteId: string, version: string) =>
+  rpc<string>('sign_pet_care', { p_pet_id: petRemoteId, p_attestation_version: version });
+
+/** Signed sheets of a confirmed mission's pets (both parties), with their prescriptions' signed URLs. */
+export async function fetchMissionCareSheets(missionId: string): Promise<MissionCareSheet[]> {
+  const { data, error } = await supabase!.rpc('mission_care_sheets', { p_mission_id: missionId });
+  fail(error, 'care sheets');
+  const paths = (Array.isArray(data) ? (data as { files?: { path: string }[] }[]) : []).flatMap((x) => (x.files ?? []).map((f) => f.path));
+  return sheetsFromJson(data, await signedUrls('care-files', paths));
+}
+
+export const markCareReadRemote = (missionId: string) => rpc<null>('mark_care_read', { p_mission_id: missionId });
+
+/** The Pet Sitter's confirmed missions whose sheets hold something to see, not read yet. */
+export async function fetchUnreadCareMissions(): Promise<string[]> {
+  const { data, error } = await supabase!.rpc('my_unread_care_missions');
+  fail(error, 'care alerts');
+  return (Array.isArray(data) ? data : []).map((x) => (typeof x === 'string' ? x : (x as { my_unread_care_missions: string }).my_unread_care_missions));
 }
 
 /**

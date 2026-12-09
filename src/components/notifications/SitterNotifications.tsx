@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Icon, IconButton, Sheet, Tappable, Text } from '@/components/ui';
 import { cancellationAlerts } from '@/features/notifications/alerts';
 import { pendingFor } from '@/features/notifications/pending';
+import { careToRead } from '@/features/care/careSheet';
 import { likeKey, timeAgo, unseenLikes } from '@/features/likes/likes';
 import { formatDay } from '@/lib/dates';
 import { useAppStore } from '@/store/useAppStore';
@@ -24,6 +25,9 @@ export function SitterNotifications() {
   const likes = useAppStore((s) => s.likeActivity) ?? [];
   const likesSeenAt = useAppStore((s) => s.likesSeenAt);
   const newLikes = unseenLikes(likes, likesSeenAt).length;
+  // Care sheets to read (09/12/2026): only when there is something to see; a dot until read.
+  const chats = useAppStore((s) => s.chats);
+  const careIds = careToRead(chats);
   const close = () => {
     setOpen(false);
     if (likes.length) useAppStore.getState().markLikesSeen();
@@ -36,17 +40,37 @@ export function SitterNotifications() {
     <>
       <IconButton
         icon="bell"
-        accessibilityLabel={pending.length + newLikes ? `Notifications, ${pending.length + newLikes} à traiter` : 'Notifications'}
+        accessibilityLabel={pending.length + newLikes + careIds.length ? `Notifications, ${pending.length + newLikes + careIds.length} à traiter` : 'Notifications'}
         onPress={() => setOpen(true)}
-        dot={pending.length + newLikes > 0}
+        dot={pending.length + newLikes + careIds.length > 0}
         testID="sitter-notifications"
       />
       <Sheet visible={open} onClose={close} title="Notifications">
-        {pending.length === 0 && cancelled.length === 0 && likes.length === 0 ? (
+        {pending.length === 0 && cancelled.length === 0 && likes.length === 0 && careIds.length === 0 ? (
           <Text variant="callout" color="textMuted" align="center" testID="sitter-notifications-empty">
             Rien de nouveau pour le moment.
           </Text>
         ) : null}
+        {careIds.map((id) => (
+          <Tappable
+            key={`care:${id}`}
+            accessibilityRole="button"
+            onPress={() => {
+              setOpen(false);
+              router.push({ pathname: '/mission/[id]', params: { id } });
+            }}
+            style={styles.row}
+            testID={`sitter-care-${id}`}>
+            <Icon name="mci:medical-bag" size={20} color="warning" />
+            <View style={styles.flex}>
+              <Text variant="callout">Fiche de soins à lire</Text>
+              <Text variant="caption" color="textMuted">
+                {formatDay(requests.find((r) => r.id === id)?.startDate ?? '')}
+              </Text>
+            </View>
+            <Icon name="chevron-right" size={18} color="textSubtle" />
+          </Tappable>
+        ))}
         {pending.map((p) => (
           <Tappable key={p.key} accessibilityRole="button" onPress={() => go(p.requestId)} style={styles.row} testID={`sitter-notif-${p.requestId}`}>
             <Icon name={p.isNew ? 'inbox' : 'repeat'} size={20} color="primary" />

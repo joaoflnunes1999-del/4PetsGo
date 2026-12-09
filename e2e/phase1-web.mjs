@@ -189,6 +189,42 @@ try {
     await id('pet-weight').fill('28');
     if (await page.getByText(/tarif|Catégorie/).count()) throw new Error('the weight field must not mention pricing');
     await id('pet-create').click();
+  });
+  await step('care sheet: three questions, explicit dose, prescription, attestation read to the end, signed', async () => {
+    await page.getByText('Les soins de Pistache').first().waitFor();
+    if (!(await id('care-review').isDisabled())) throw new Error('the three questions must be answered');
+    await id('care-meds-yes').click();
+    await id('care-med-0-name').fill('Insuline Caninsulin');
+    await id('care-med-0-qty').fill('8 mg');
+    await page.getByText('Un nombre plus grand que 0').waitFor();
+    await id('care-med-0-qty').fill('8');
+    await id('care-med-0-unit-ui').click();
+    await id('care-med-0-route-injection').click();
+    await id('care-med-0-when').fill('Matin et soir, après le repas');
+    await id('care-allergies-no').click();
+    await id('care-special-no').click();
+    // The vet's prescription, as a photo.
+    const [rx] = await Promise.all([page.waitForEvent('filechooser'), id('care-file-photo').click()]);
+    await rx.setFiles(path.join(fixtures, 'pet1.jpg'));
+    await page.getByText(/Photo · \d+ Ko|Photo · [\d,]+ Mo/).waitFor();
+    await shot('care-step');
+    await id('care-review').click();
+    await id('care-attestation').waitFor();
+    if (!(await id('care-sign-read').isDisabled())) throw new Error('« Je signe » waits for the end of the attestation');
+    await page.getByText('Faites défiler jusqu’en bas pour signer').waitFor();
+    await page.waitForTimeout(700);
+    await shot('care-attestation');
+    await id('care-attestation').evaluate((el) => {
+      const box = [el, ...el.querySelectorAll('*')].find((x) => x.scrollHeight > x.clientHeight + 2) ?? el;
+      box.scrollTop = box.scrollHeight;
+      box.dispatchEvent(new Event('scroll', { bubbles: true }));
+    });
+    await page.waitForFunction(() => !document.querySelector('[data-testid="care-sign-read"]')?.hasAttribute('aria-disabled') || document.querySelector('[data-testid="care-sign-read"]')?.getAttribute('aria-disabled') === 'false');
+    await id('care-sign-read').click();
+    await page.getByText('Il est important que cette fiche soit bien remplie pour le bien-être de votre animal.').waitFor();
+    await page.getByText('8 UI').first().waitFor();
+    await shot('care-confirm');
+    await id('care-sign-confirm').click();
     // End of the sign-up: straight to the home screen (founder's request, 03/12/2026).
     await id('home-notifications').waitFor();
     await shot('home-after-signup');
@@ -533,13 +569,21 @@ try {
     await id('chat-send').click();
     await page.getByText(/je m’occupe de tout/).waitFor();
     await shot('sitter-chat-before-handover');
-    // The Pet Sitter reads the pets' care sheet (allergies, health, medication).
-    await id('chat-care').click();
-    await page.getByText('Allergies connues').first().waitFor();
-    await page.getByText('Médicaments habituels').first().waitFor();
+    // Care sheet (09/12/2026): something to see, so the Pet Sitter is alerted until they say they read it.
+    await id('care-alert').waitFor();
+    await shot('sitter-care-alert');
+    await id('care-alert-open').click();
+    await page.getByText('Insuline Caninsulin').first().waitFor();
+    await page.getByText('8 UI · injection').first().waitFor();
+    await page.getByText(/^Signée par le propriétaire/).first().waitFor();
+    await page.waitForTimeout(700);
     await shot('sitter-care-sheet');
+    await id('care-read').click();
+    await id('care-read-done').waitFor();
     await id('care-close').click();
     await id('care-close').waitFor({ state: 'detached' });
+    await id('care-alert').waitFor({ state: 'detached' });
+    await page.getByText(/a lu la fiche de soins$/).first().waitFor();
     // The Pet Sitter's event: no packing list (that is for the Owner).
     await id('chat-calendar').click();
     await id('calendar-outlook').waitFor();

@@ -106,6 +106,10 @@ export type MissionChat = {
   remote?: { missionId: string; ownerId: string; sitterId: string };
   /** When each party last read the chat (WhatsApp ticks: blue once the other party has read a message). */
   readAt?: Partial<Record<ChatParty, string>>;
+  /** Pet Sitter: the care sheet holds something to see (medication, allergy, special care, prescription). */
+  careToSee?: boolean;
+  /** When the Pet Sitter tapped « J'ai lu la fiche de soins ». */
+  careReadAt?: string;
 };
 
 /** WhatsApp ticks of one of my messages: 'read' (blue) once the other party opened the chat after it. */

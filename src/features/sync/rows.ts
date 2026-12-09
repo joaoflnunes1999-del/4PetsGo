@@ -85,7 +85,12 @@ export type PetCareRow = {
   allergies?: string | null;
   health_conditions?: string | null;
   special_care?: string | null;
+  /** Read only: the server signs (`sign_pet_care`) and undoes the signature on any change. */
+  signed_at?: string | null;
 };
+
+/** A vet prescription of the care sheet (`pet_care_files`). */
+export type CareFileRow = { id: string; pet_id: string; storage_path: string; file_name: string; mime: string; size_bytes: number };
 
 export type PhotoRow = {
   id: string;
@@ -235,7 +240,7 @@ export function photoRow(uid: string, remoteId: string, petRemoteId: string, ph:
 
 const und = <T,>(v: T | null | undefined): T | undefined => (v === null ? undefined : v);
 
-export function petFromRows(row: PetRow, care?: PetCareRow | null): PetProfile {
+export function petFromRows(row: PetRow, care?: PetCareRow | null, files: CareFileRow[] = []): PetProfile {
   return {
     id: row.id,
     ownerId: row.owner_id,
@@ -259,6 +264,8 @@ export function petFromRows(row: PetRow, care?: PetCareRow | null): PetProfile {
       healthConditions: und(care?.health_conditions),
       specialCare: und(care?.special_care),
       medications: care?.medications ?? [],
+      files: files.map((f) => ({ id: f.id, name: f.file_name, mime: f.mime, size: f.size_bytes, path: f.storage_path })),
+      signedAt: und(care?.signed_at),
     },
     createdAt: row.created_at ?? new Date().toISOString(),
   };

@@ -6,6 +6,8 @@ import type { PetProfile } from '@/domain/types';
 import { formatAge, isoToFrench } from '@/features/pets/age';
 import { getBreed } from '@/features/pets/breeds';
 import { ENERGY } from '@/features/pets/labels';
+import { doseText, routeText } from '@/features/care/careSheet';
+import { CareStatusCard } from '@/components/care/CareStatusCard';
 import { spacing } from '@/theme';
 
 export type PetSection = 'about' | 'personality' | 'routine' | 'care';
@@ -82,29 +84,31 @@ export function PetInfoSection({ pet, tab }: { pet: PetProfile; tab: PetSection 
         <InfoRow icon="phone" label="Téléphone" value={c.vetPhone} />
         <InfoRow icon="map-pin" label="Adresse" value={c.vetAddress} />
         <InfoRow icon="cpu" label="Puce électronique" value={c.microchip} />
+        <CareStatusCard pet={pet} />
         <Text variant="title" style={styles.subTitle}>
-          Santé
-        </Text>
-        <InfoRow icon="alert-triangle" label="Allergies connues" value={c.allergies} />
-        <InfoRow icon="activity" label="Maladies ou problèmes de santé" value={c.healthConditions} />
-        <InfoRow icon="heart" label="Soins particuliers" value={c.specialCare} />
-        <Text variant="title" style={styles.subTitle}>
-          Médicaments habituels
+          Médicaments
         </Text>
         {c.medications.length === 0 ? (
           <Text variant="callout" color="textMuted">
-            Aucun traitement en cours.
+            Aucun médicament.
           </Text>
         ) : (
           c.medications.map((m) => (
             <Card key={m.id} tone="muted" style={styles.med}>
-              <Text variant="bodyStrong">{m.name}</Text>
-              <Text variant="caption" color="textMuted">
-                {[m.dosage, m.route, m.frequency, m.schedule].filter(Boolean).join(' · ')}
+              <Text variant="bodyStrong" raw>
+                {m.name}
+              </Text>
+              <Text variant="callout">{`${doseText(m)} · ${routeText(m.route)}`}</Text>
+              <Text variant="caption" color="textMuted" raw>
+                {m.schedule}
               </Text>
             </Card>
           ))
         )}
+        <InfoRow icon="alert-triangle" label="Allergies" value={c.allergies || 'Aucune'} />
+        <InfoRow icon="heart" label="Soins particuliers" value={c.specialCare || (c.healthConditions ? undefined : 'Aucun')} />
+        <InfoRow icon="activity" label="Maladies ou problèmes de santé" value={c.healthConditions} />
+        <InfoRow icon="file-text" label="Ordonnance du vétérinaire" value={c.files?.length ? c.files.map((f) => f.name).join(', ') : undefined} />
       </>
     ),
   }[tab];

@@ -98,7 +98,7 @@ async function push(uid: string): Promise<void> {
 
 function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
   const role = a.profile.role;
-  const pets = a.pets.map((p) => petFromRows(p, a.care.find((c) => c.pet_id === p.id)));
+  const pets = a.pets.map((p) => petFromRows(p, a.care.find((c) => c.pet_id === p.id), a.careFiles.filter((f) => f.pet_id === p.id)));
   const photos = a.photos.map((p) => photoFromRow(p, p.url));
   const s = useAppStore.getState();
   const sameOwner = s.owner?.id === uid;
@@ -232,7 +232,11 @@ async function loadMissions() {
   );
   const withoutCodes = new Set(requests.filter((r) => !usesHandoverCodes(r.service)).map((r) => r.id));
   const walks = new Map(requests.filter((r) => r.service === 'dogWalking').map((r) => [r.id, r.days] as const));
-  useAppStore.getState().setRemoteChats(await fetchMissionChats(sync.uid, petNames, withoutCodes, walks));
+  const st = useAppStore.getState();
+  const sitterHandles = Object.fromEntries(
+    [...st.remoteSitters, ...(st.mySitter ? [st.mySitter] : [])].map((s) => [s.id, s.handle] as const),
+  );
+  useAppStore.getState().setRemoteChats(await fetchMissionChats(sync.uid, petNames, withoutCodes, walks, sitterHandles));
   // Pet Sitter: the money of their missions (wallet tab).
   if (useAppStore.getState().role === 'sitter') {
     useAppStore.getState().setWallet(await fetchWallet(sync.uid));

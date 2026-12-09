@@ -1,3 +1,5 @@
+import { CareStatusCard } from '@/components/care/CareStatusCard';
+import { careSigned } from '@/features/care/careSheet';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -46,6 +48,7 @@ export default function NewRequest() {
   const chosenPetIds = petIds.filter((id) => eligiblePets.some((p) => p.id === id));
   const effectivePetIds = chosenPetIds.length ? chosenPetIds : eligiblePets.slice(0, 1).map((p) => p.id);
   const pets = allPets.filter((p) => effectivePetIds.includes(p.id));
+  const unsigned = pets.filter((p) => !careSigned(p));
   const togglePet = (id: string) => {
     const next = effectivePetIds.includes(id) ? effectivePetIds.filter((x) => x !== id) : [...effectivePetIds, id];
     if (next.length) editRequest({ petIds: next });
@@ -150,7 +153,7 @@ export default function NewRequest() {
             label={`Envoyer à ${sitters.length} Pet Sitter${sitters.length > 1 ? 's' : ''}`}
             onPress={send}
             loading={sending}
-            disabled={!!proposalError || extrasError || trialError || sitters.length === 0}
+            disabled={!!proposalError || extrasError || trialError || sitters.length === 0 || unsigned.length > 0}
             testID="request-send"
           />
         </>
@@ -195,6 +198,11 @@ export default function NewRequest() {
           </View>
         )}
       </Card>
+
+      {/* Care sheet (09/12/2026): no request for a pet whose sheet is not signed. */}
+      {unsigned.map((p) => (
+        <CareStatusCard key={p.id} pet={p} />
+      ))}
 
       <Text variant="title">Pet Sitters contactés</Text>
       {busy.map((s) => (
