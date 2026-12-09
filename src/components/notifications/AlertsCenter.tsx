@@ -44,6 +44,7 @@ export function AlertsCenter() {
   const likesSeenAt = useAppStore((s) => s.likesSeenAt);
   const chats = useAppStore((s) => s.chats);
   const pets = useAppStore((s) => s.pets);
+  const clubAlerts = useAppStore((s) => s.clubWatch?.alerts);
   const lang = useLanguage();
   const insets = useSafeAreaInsets();
 
@@ -98,6 +99,23 @@ export function AlertsCenter() {
       clearTimeout(hide);
     };
   }, [likes, likesSeenAt, lang]);
+
+  // Owner Club alerts (founder's request, 09/12/2026): a notification for each new one (not those already there at
+  // opening); the red bubble of « Mes alertes » counts them until the screen is opened.
+  const clubKnown = useRef<Set<string> | null>(null);
+  useEffect(() => {
+    const all = clubAlerts ?? [];
+    if (!clubKnown.current) {
+      clubKnown.current = new Set(all.map((a) => a.id));
+      return;
+    }
+    for (const a of all) {
+      if (clubKnown.current.has(a.id)) continue;
+      clubKnown.current.add(a.id);
+      const body = a.kind === 'freed' ? `@${a.sitterName} est de nouveau disponible` : `Nouveau Pet Sitter Pro près de chez vous : @${a.sitterName}`;
+      browserNotify('Owner Club', tr(body, lang), `club:${a.id}`, false, () => router.push('/my-alerts'));
+    }
+  }, [clubAlerts, lang]);
 
   // Walk Update (05/12/2026): the Owner hears of each new one, during the walk (not those already there at opening).
   const walkKnown = useRef<Set<string> | null>(null);

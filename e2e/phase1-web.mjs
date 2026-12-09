@@ -823,6 +823,27 @@ try {
     await page.getByText('Aucune alerte pour l’instant').filter({ visible: true }).first().waitFor();
     await shot('club-alerts');
     await page.getByRole('button', { name: 'Retour' }).first().click();
+    // Unread Club alerts: a red bubble with their number in front of « Mes alertes » (founder's request, 09/12/2026).
+    await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      const w = raw.state.clubWatch ?? { busy: {}, known: [], alerts: [] };
+      const at = new Date().toISOString();
+      w.alerts = [
+        { id: 'e2e-a1', kind: 'freed', sitterId: 'sitter-ines', sitterName: 'Ines41', day: '2027-01-10', at },
+        { id: 'e2e-a2', kind: 'newSitter', sitterId: 'sitter-zoe-pro', sitterName: 'Zoe29', at },
+      ];
+      w.seenAt = new Date(Date.now() - 60_000).toISOString();
+      raw.state.clubWatch = w;
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    });
+    await page.goto(`${BASE}/profile`);
+    await id('profile-alerts-count').getByText('2').waitFor();
+    await shot('club-alerts-badge');
+    await id('profile-alerts').click();
+    await page.getByText('@Ines41 est de nouveau disponible').filter({ visible: true }).first().waitFor();
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await id('profile-alerts').waitFor();
+    if (await id('profile-alerts-count').count()) throw new Error('bubble gone once the alerts are read');
     // « Planifier mes vacances »: free Pet Sitters per day, best periods, the « match » and a request ready to send.
     await id('profile-planner').click();
     await id('planner').waitFor();

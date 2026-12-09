@@ -16,7 +16,7 @@ import { WalletSection } from '@/components/wallet/WalletSection';
 import { Button, Card, ConfirmSheet, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
 import { signOutRemote } from '@/lib/remote';
 import { getBreed } from '@/features/pets/breeds';
-import { isClubActive } from '@/features/club/club';
+import { isClubActive, unreadClubAlerts } from '@/features/club/club';
 import { levelProgress } from '@/features/levels/levels';
 import { isProActive } from '@/features/pro/pro';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
@@ -31,6 +31,7 @@ export default function ProfileTab() {
   const [levelsInfo, setLevelsInfo] = useState(false);
   const role = useAppStore((s) => s.role);
   const owner = useAppStore((s) => s.owner);
+  const clubUnread = useAppStore((s) => (isClubActive(s.owner) ? unreadClubAlerts(s.clubWatch) : 0));
   const mySitter = useAppStore((s) => s.mySitter);
   const pets = useAppStore((s) => s.pets);
   const level = mySitter ? levelProgress(mySitter.pawPoints).level : undefined;
@@ -154,7 +155,7 @@ export default function ProfileTab() {
             <Card style={styles.proTools}>
               <ClubToolRow icon="mci:calendar-heart" label="Planifier mes vacances" onPress={() => router.push('/my-planner')} testID="profile-planner" />
               <View style={styles.proToolsDivider} />
-              <ClubToolRow icon="bell" label="Mes alertes" onPress={() => router.push('/my-alerts')} testID="profile-alerts" />
+              <ClubToolRow icon="bell" label="Mes alertes" count={clubUnread} onPress={() => router.push('/my-alerts')} testID="profile-alerts" />
               <View style={styles.proToolsDivider} />
               <ClubToolRow icon="mci:piggy-bank-outline" label="Mes économies" onPress={() => router.push('/my-savings')} testID="profile-savings" />
             </Card>
@@ -213,13 +214,21 @@ export default function ProfileTab() {
 }
 
 
-function ClubToolRow({ icon, label, onPress, testID }: { icon: IconName; label: string; onPress: () => void; testID: string }) {
+/** `count`: unread alerts, a red bubble before the Club seal (founder's request, 09/12/2026). */
+function ClubToolRow({ icon, label, count, onPress, testID }: { icon: IconName; label: string; count?: number; onPress: () => void; testID: string }) {
   return (
     <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.proToolRow} testID={testID}>
       <Icon name={icon} size={22} color="accentStrong" />
       <Text variant="bodyStrong" style={styles.flex}>
         {label}
       </Text>
+      {count ? (
+        <View style={styles.unread} testID={`${testID}-count`}>
+          <Text variant="caption" color="textInverse" raw style={styles.unreadText}>
+            {count > 99 ? '99+' : String(count)}
+          </Text>
+        </View>
+      ) : null}
       <ClubBadge />
       <Icon name="chevron-right" size={20} color="textSubtle" />
     </Tappable>
@@ -229,6 +238,8 @@ function ClubToolRow({ icon, label, onPress, testID }: { icon: IconName; label: 
 const styles = StyleSheet.create({
   proTools: { paddingVertical: spacing.xs, gap: 0 },
   proToolRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 44 },
+  unread: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
+  unreadText: { fontWeight: '800' },
   proToolsDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   petList: { overflow: 'hidden' },
   petRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
