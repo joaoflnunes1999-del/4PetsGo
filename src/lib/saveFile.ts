@@ -16,3 +16,18 @@ export async function saveXlsx(bytes: Uint8Array, fileName: string): Promise<boo
     return false;
   }
 }
+
+/** iPhone: the calendar event (.ics) goes to the share sheet: Calendar, FamilyWall or any calendar app. */
+export async function saveIcs(text: string, fileName: string): Promise<boolean> {
+  try {
+    const file = new File(Paths.cache, fileName);
+    if (file.exists) file.delete();
+    file.create();
+    file.write(text);
+    if (!(await Sharing.isAvailableAsync())) return false;
+    await Sharing.shareAsync(file.uri, { mimeType: 'text/calendar', dialogTitle: fileName, UTI: 'com.apple.ical.ics' });
+    return true;
+  } catch {
+    return false;
+  }
+}

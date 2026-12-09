@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { AddressMissing, AddressNotice } from '@/components/address/AddressNotice';
+import { AddToCalendar } from '@/components/calendar/AddToCalendar';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
@@ -202,7 +203,18 @@ export default function RequestDetail() {
             </Tappable>
           ) : null}
           {hasChat ? (
-            <Button label="Ouvrir le chat de la mission" icon="message-circle" onPress={() => router.push({ pathname: '/mission/[id]', params: { id: request.id } })} testID="open-chat" />
+            <>
+              <Button label="Ouvrir le chat de la mission" icon="message-circle" onPress={() => router.push({ pathname: '/mission/[id]', params: { id: request.id } })} testID="open-chat" />
+              {/* Confirmed mission: one event in the member's calendar, with the other party's address (09/12/2026). */}
+              {chatStatus === 'confirmed' || chatStatus === 'in_progress' ? (
+                <AddToCalendar
+                  request={request}
+                  viewer={viewer}
+                  otherHandle={viewer === 'owner' ? lockedSitter.handle : request.ownerName}
+                  petNames={pets.length ? pets.map((p) => p.name) : (request.petSummaries ?? []).map((p) => p.name)}
+                />
+              ) : null}
+            </>
           ) : viewer === 'owner' ? (
             <>
               {paying ? (

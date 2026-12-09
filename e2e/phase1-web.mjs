@@ -464,6 +464,19 @@ try {
     const [chooser] = await Promise.all([page.waitForEvent('filechooser'), id('chat-attach').click()]);
     await chooser.setFiles(path.join(fixtures, 'ordonnance.pdf'));
     await page.getByText('ordonnance.pdf').waitFor();
+    // Confirmed mission → « Ajouter à mon calendrier » (09/12/2026): the Owner of a boarding is reminded what to
+    // bring; Apple Calendar / FamilyWall get an all-day .ics with a reminder the day before.
+    await id('chat-calendar').click();
+    await id('calendar-checklist').getByText(/sa nourriture, ses gamelles/).waitFor();
+    await id('calendar-google').waitFor();
+    await page.waitForTimeout(500);
+    await shot('owner-add-to-calendar');
+    const [download] = await Promise.all([page.waitForEvent('download'), id('calendar-apple').click()]);
+    if (!/^4petsgo-.+\.ics$/.test(download.suggestedFilename())) throw new Error(`ics name ${download.suggestedFilename()}`);
+    const ics = (await import('node:fs')).readFileSync(await download.path(), 'utf8').replace(/\r\n /g, '');
+    for (const part of ['BEGIN:VEVENT', 'DTSTART;VALUE=DATE:', 'TRIGGER:-PT15H', 'sa nourriture\\, ses gamelles', 'Pistache'])
+      if (!ics.includes(part)) throw new Error(`ics without ${part}`);
+    await id('calendar-apple').waitFor({ state: 'detached' });
     await id('chat-codes').click();
     dropoff = (await id('dropoff-code').innerText()).replace(/\s/g, '');
     await page.waitForTimeout(600);
@@ -518,6 +531,12 @@ try {
     await shot('sitter-care-sheet');
     await id('care-close').click();
     await id('care-close').waitFor({ state: 'detached' });
+    // The Pet Sitter's event: no packing list (that is for the Owner).
+    await id('chat-calendar').click();
+    await id('calendar-outlook').waitFor();
+    if (await id('calendar-checklist').count()) throw new Error('the packing list is for the Owner');
+    await page.getByLabel('Fermer').last().click({ position: { x: 10, y: 10 } });
+    await id('calendar-outlook').waitFor({ state: 'detached' });
     await id('chat-codes').click();
     await id('dropoff-input').waitFor();
     await page.waitForTimeout(600);

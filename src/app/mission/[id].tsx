@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatBubble, SystemChip } from '@/components/chat/ChatBubble';
 import { ChatInputBar } from '@/components/chat/ChatInputBar';
 import { CareSheet } from '@/components/chat/CareSheet';
+import { AddToCalendar } from '@/components/calendar/AddToCalendar';
 import { ContractCard } from '@/components/chat/ContractCard';
 import { MissionCodes } from '@/components/chat/MissionCodes';
 import { MissionProgressCard } from '@/components/chat/MissionProgressCard';
@@ -117,6 +118,8 @@ export default function MissionChatScreen() {
     pets.filter((p) => request.petIds.includes(p.id)).map((p) => p.name).join(' & ') ||
     (request.petSummaries ?? []).map((p) => p.name).join(' & ') ||
     'votre animal';
+  const petNames = pets.filter((p) => request.petIds.includes(p.id)).map((p) => p.name);
+  if (!petNames.length) petNames.push(...(request.petSummaries ?? []).map((p) => p.name));
   const report = (r: { ok: boolean; error?: string }) => setNotice(r.ok ? undefined : r.error);
   // Visits and walks (founder's decision of 04/12/2026): no codes, the Pet Sitter starts and ends in the chat.
   const withCodes = usesHandoverCodes(request.service);
@@ -167,6 +170,16 @@ export default function MissionChatScreen() {
               Soins
             </Text>
           </Tappable>
+        ) : null}
+        {chat.status === 'confirmed' || chat.status === 'in_progress' ? (
+          <AddToCalendar
+            compact
+            testID="chat-calendar"
+            request={request}
+            viewer={me}
+            otherHandle={me === 'owner' ? sitter.handle : request.ownerName}
+            petNames={petNames}
+          />
         ) : null}
         {withCodes ? (
           <Tappable accessibilityRole="button" accessibilityLabel="Codes de remise" onPress={() => setCodesOpen(true)} style={styles.codesBtn} testID="chat-codes">
