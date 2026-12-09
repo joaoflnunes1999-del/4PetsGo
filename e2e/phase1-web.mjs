@@ -384,11 +384,18 @@ try {
     await id('search-this-area').click();
     await id('search-this-area').waitFor({ state: 'detached' });
     await shot('map-area');
+    // "Où chercher ?" suggests the full address while typing, like the sign-up (founder's report, 09/12/2026).
+    await id('search-location').click();
+    await id('address-street').fill('5 avenue Anatole France');
+    await id('address-suggestion-0').waitFor();
+    await shot('location-suggestions');
+    await id('address-suggestion-0').click();
+    await id('address-street').waitFor({ state: 'detached' });
     // Back to the owner's address (a new position resets the searched area).
     await id('search-location').click();
-    await id('location-postal').fill('75011');
-    await id('location-save').click();
-    await id('location-postal').waitFor({ state: 'detached' });
+    await id('address-postal').fill('75011');
+    await id('address-save').click();
+    await id('address-postal').waitFor({ state: 'detached' });
     await id('pin-sitter-ines').click();
     await id('map-card').getByText('Inès').waitFor();
     await id('map-card-price').getByText(/€ \/ nuit/).waitFor(); // average of her latest stays for the same animal type
