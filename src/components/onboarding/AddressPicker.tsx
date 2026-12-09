@@ -37,6 +37,8 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
   // France first (05/12/2026): an address in a country that is not open yet is not taken.
   const [closed, setClosed] = useState(false);
   const [searching, setSearching] = useState(false);
+  // No directory answered: the member is told, and the postal code below still works.
+  const [unavailable, setUnavailable] = useState(false);
   // Text set by "Utiliser ma position" or a chosen suggestion is not searched again.
   const quiet = useRef(false);
   const reveal = useReveal();
@@ -56,7 +58,10 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
     }
     const q = street.trim();
     if (q.length < MIN_QUERY) {
-      const t = setTimeout(() => setSuggestions([]), 0);
+      const t = setTimeout(() => {
+        setSuggestions([]);
+        setUnavailable(false);
+      }, 0);
       return () => clearTimeout(t);
     }
     const ctrl = new AbortController();
@@ -64,7 +69,11 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
     const t = setTimeout(() => {
       setSearching(true);
       searchAddresses(q, country, ctrl.signal)
-        .then((list) => !ctrl.signal.aborted && setSuggestions(list.filter((sug) => isOpenPlace(sug.country, sug.point))))
+        .then(({ list, unavailable: down }) => {
+          if (ctrl.signal.aborted) return;
+          setSuggestions(list.filter((sug) => isOpenPlace(sug.country, sug.point)));
+          setUnavailable(down);
+        })
         .finally(() => !ctrl.signal.aborted && setSearching(false));
     }, 300);
     return () => {
@@ -169,7 +178,13 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
         autoComplete="street-address"
         autoCorrect={false}
         trailing={searching ? <ActivityIndicator size="small" color={colors.textMuted} /> : undefined}
-        helper={suggestions.length ? undefined : 'Commencez à écrire : 4PetsGo vous propose l’adresse complète.'}
+        helper={
+          suggestions.length
+            ? undefined
+            : unavailable
+              ? 'Suggestions indisponibles pour le moment : indiquez votre code postal ci-dessous.'
+              : 'Commencez à écrire : 4PetsGo vous propose l’adresse complète.'
+        }
         testID="address-street"
       />
       {suggestions.length ? (

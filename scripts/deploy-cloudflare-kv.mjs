@@ -34,11 +34,15 @@ if (geo && !geo.split(',').every((g) => ['site', 'app'].includes(g))) throw new 
 // --spa-index=/app.html : the page served for every app route when the site holds index.html (one domain, 06/12/2026).
 const spaIndex = flag('spa-index') || '/index.html';
 // The tested rule, compiled for the Worker (founder's request, 04/12/2026).
-const geoSource = ts
-  .transpileModule(readFileSync(resolve(import.meta.dirname, '../src/features/locale/geoLanguage.ts'), 'utf8'), {
-    compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext },
-  })
-  .outputText.replace(/^export /gm, '');
+const compile = (file) =>
+  ts
+    .transpileModule(readFileSync(resolve(import.meta.dirname, '..', file), 'utf8'), {
+      compilerOptions: { target: ts.ScriptTarget.ES2020, module: ts.ModuleKind.ESNext },
+    })
+    .outputText.replace(/^export /gm, '');
+const geoSource = compile('src/features/locale/geoLanguage.ts');
+// Address directories through our domain (09/12/2026): the tested allowlist of src/features/location/geoProxy.ts.
+const geoProxySource = compile('src/features/location/geoProxy.ts');
 const dir = resolve(dirArg);
 const API = `https://api.cloudflare.com/client/v4/accounts/${account}`;
 const auth = process.env.CLOUDFLARE_API_TOKEN && process.env.CLOUDFLARE_API_TOKEN !== 'proxy-injected' ? { Authorization: `Bearer ${process.env.CLOUDFLARE_API_TOKEN}` } : {};
@@ -87,6 +91,29 @@ const previous = await api(`/workers/scripts/${worker}/settings`)
 // 3. The Worker that serves them.
 const code = `
 ${geoSource}
+${geoProxySource}
+// /api/geo?u=<directory address>: the app's address searches, asked by the Worker (any network, any IP of the member),
+// answers cached at the edge for a day and shared by every member. Only the allowed directory services.
+async function geoProxy(request, ctx) {
+  const upstream = geoUpstream(request.url);
+  const cors = { 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' };
+  if (!upstream) return new Response('{"error":"not_allowed"}', { status: 400, headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  const key = new Request('https://geo.cache/' + encodeURIComponent(upstream), { method: 'GET' });
+  const hit = await caches.default.match(key);
+  if (hit) return hit;
+  try {
+    const res = await fetch(upstream, { headers: { accept: 'application/json', 'user-agent': '4PetsGo/1.0 (+https://4petsgo.com)' }, signal: AbortSignal.timeout(GEO_UPSTREAM_TIMEOUT_MS) });
+    const body = await res.arrayBuffer();
+    const headers = { ...cors, 'content-type': 'application/json; charset=utf-8', 'cache-control': res.ok ? 'public, max-age=' + GEO_CACHE_SECONDS : 'no-store' };
+    const out = new Response(request.method === 'HEAD' ? null : body, { status: res.ok ? 200 : 502, headers });
+    if (res.ok) ctx.waitUntil(caches.default.put(key, new Response(body, { status: 200, headers })));
+    else console.log(JSON.stringify({ geo: upstream.split('?')[0], status: res.status }));
+    return out;
+  } catch (e) {
+    console.log(JSON.stringify({ geo: upstream.split('?')[0], error: String(e) }));
+    return new Response('{"error":"unavailable"}', { status: 502, headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'no-store' } });
+  }
+}
 const BOT = /bot|crawl|spider|slurp|lighthouse|facebookexternalhit|preview/i;
 const cookieOf = (request, name) => (request.headers.get('cookie') || '').split(';').map((c) => c.trim()).find((c) => c.startsWith(name + '='))?.slice(name.length + 1);
 const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', mjs: 'text/javascript; charset=utf-8', css: 'text/css; charset=utf-8', json: 'application/json', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif', svg: 'image/svg+xml', ico: 'image/x-icon', ttf: 'font/ttf', otf: 'font/otf', woff: 'font/woff', woff2: 'font/woff2', txt: 'text/plain; charset=utf-8', md: 'text/plain; charset=utf-8', xml: 'application/xml', webmanifest: 'application/manifest+json', pdf: 'application/pdf' };
@@ -94,6 +121,7 @@ const SECURITY = { 'x-content-type-options': 'nosniff', 'referrer-policy': 'stri
 export default {
   async fetch(request, env, ctx) {
     if (request.method !== 'GET' && request.method !== 'HEAD') return new Response('Method not allowed', { status: 405 });
+    if (new URL(request.url).pathname === GEO_PROXY_PATH) return geoProxy(request, ctx);
     // Cost audit: files come from Cloudflare's edge cache when they can, not from KV on every request.
     // The cache key carries the published version: a new publication never serves a file cached before it.
     const edge = caches.default;

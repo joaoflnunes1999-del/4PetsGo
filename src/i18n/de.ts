@@ -2029,4 +2029,5 @@ export const DE: Dictionary = {
   "Jusqu’à 24 h avant le début de la mission, le prix du service vous est remboursé à 100 %. Moins de 24 h avant : 25 %.": "Bis 24 Std. vor Beginn des Auftrags wird Ihnen der Leistungspreis zu 100 % erstattet. Weniger als 24 Std. vorher: 25 %.",
   "Annulation remboursée à 100 % jusqu’à 24 h avant": "Stornierung bis 24 Std. vorher zu 100 % erstattet",
   "{0} · annulée": "{0} · storniert",
+  "Suggestions indisponibles pour le moment : indiquez votre code postal ci-dessous.": "Vorschläge derzeit nicht verfügbar: Geben Sie unten Ihre Postleitzahl ein.",
 };

@@ -20,6 +20,14 @@ const browser = await chromium.launch();
 // A French device: the app follows the device language (French, Portuguese, English, Spanish, German, Dutch).
 const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 390, height: Number(process.env.SHOT_H || 844) }, deviceScaleFactor: Number(process.env.SHOT_DPR || 1) });
 page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+// Address directories go through 4petsgo.com (/api/geo, the Worker of scripts/deploy-cloudflare-kv.mjs); here the
+// test does the Worker's job, so the local app is tested before a publication.
+await page.route('https://4petsgo.com/api/geo?**', async (route) => {
+  const upstream = new URL(route.request().url()).searchParams.get('u');
+  const res = await route.fetch({ url: upstream }).catch(() => undefined);
+  if (!res) return route.fulfill({ status: 502, contentType: 'application/json', body: '{"error":"unavailable"}' });
+  await route.fulfill({ status: res.ok() ? 200 : 502, contentType: 'application/json', body: await res.body(), headers: { 'access-control-allow-origin': '*' } });
+});
 page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
 
 const id = (t) => page.getByTestId(t);

@@ -2029,4 +2029,5 @@ export const NL: Dictionary = {
   "Jusqu’à 24 h avant le début de la mission, le prix du service vous est remboursé à 100 %. Moins de 24 h avant : 25 %.": "Tot 24 uur voor het begin van de missie krijgt u de prijs van de dienst 100 % terug. Minder dan 24 uur vooraf: 25 %.",
   "Annulation remboursée à 100 % jusqu’à 24 h avant": "Annulering tot 24 uur vooraf 100 % terugbetaald",
   "{0} · annulée": "{0} · geannuleerd",
+  "Suggestions indisponibles pour le moment : indiquez votre code postal ci-dessous.": "Suggesties zijn nu niet beschikbaar: vul hieronder uw postcode in.",
 };

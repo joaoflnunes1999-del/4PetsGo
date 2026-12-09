@@ -8,6 +8,7 @@ import { nearestCity } from '@/features/location/map';
 import { nearestReverse, reverseFromGeoAdmin, reverseFromGeopf, reverseFromPhoton, reverseUrls, type AddressSuggestion } from '@/features/location/addressSearch';
 import { parsePostalCode } from '@/features/location/postalCode';
 import { lookupPostalTown } from '@/lib/addressSearch';
+import { geoJson } from '@/lib/geoFetch';
 import { CITIES } from '@/features/sitters/cities';
 
 export type LocationResult = { ok: true; location: OwnerLocation; cityId: string; address?: FoundAddress } | { ok: false; error: string };
@@ -15,7 +16,7 @@ export type LocationResult = { ok: true; location: OwnerLocation; cityId: string
 /**
  * The real address of a position: Apple's reverse geocoding on the iPhone; on the web, the official directories
  * (Géoplateforme for France, geo.admin.ch for Switzerland and Liechtenstein) and, for the other served countries
- * (04/12/2026), Photon (OpenStreetMap); one request each, in parallel, when the member taps "Utiliser ma position";
+ * (04/12/2026), Photon (OpenStreetMap), all through 4petsgo.com (lib/geoFetch); one request each, in parallel, when the member taps "Utiliser ma position";
  * the nearer answer wins. OpenStreetMap's Nominatim was dropped on 03/12/2026:
  * its rules forbid app-scale use and it began refusing our requests. Never more than a few seconds; undefined offline.
  */
@@ -25,15 +26,8 @@ async function reverseGeocode(point: { lat: number; lng: number }): Promise<Foun
       const [hit] = await Location.reverseGeocodeAsync({ latitude: point.lat, longitude: point.lng });
       return addressFromApple(hit);
     }
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 5000);
     const urls = reverseUrls(point);
-    const get = (u: string) =>
-      fetch(u, { signal: ctrl.signal })
-        .then((r) => (r.ok ? r.json() : undefined))
-        .catch(() => undefined);
-    const [fr, ch, eu] = await Promise.all([get(urls.fr), get(urls.ch), get(urls.eu)]);
-    clearTimeout(timer);
+    const [fr, ch, eu] = await Promise.all([geoJson(urls.fr), geoJson(urls.ch), geoJson(urls.eu)]);
     const hit = nearestReverse(reverseFromGeopf(fr), reverseFromGeoAdmin(ch, point), reverseFromPhoton(eu, point));
     return hit ? { country: hit.country, street: hit.street, postalCode: hit.postalCode, city: hit.city } : undefined;
   } catch {
