@@ -76,3 +76,14 @@ export function datesCovered(startIso: string, days: number): string[] {
   }
   return out;
 }
+
+/**
+ * The first start day, after `from` and within `horizonDays`, for which `found` gives at least one Pet Sitter
+ * (founder's report, 09/12/2026: "Rechercher dans cette zone" showed nothing in Viry, the only Pet Sitter there being
+ * on holiday for one of the default days). Never before `today + 1`.
+ */
+export function firstStartWith(from: string, today: string, horizonDays: number, found: (start: string) => boolean): string | undefined {
+  const first = from > today ? from : today;
+  for (const start of datesCovered(first, horizonDays + 1).slice(1)) if (found(start)) return start;
+  return undefined;
+}

@@ -1,6 +1,6 @@
 import type { SitterProfile } from '@/domain/types';
 
-import { datesCovered, isAvailableOn, rankSitters } from '../ranking';
+import { datesCovered, firstStartWith, isAvailableOn, rankSitters } from '../ranking';
 
 const PARIS = { lat: 48.8566, lng: 2.3522 };
 // ~1 km of latitude ≈ 0.009°
@@ -89,5 +89,20 @@ describe('isAvailableOn', () => {
 describe('datesCovered', () => {
   it('lists consecutive ISO days across month boundaries', () => {
     expect(datesCovered('2026-11-30', 3)).toEqual(['2026-11-30', '2026-12-01', '2026-12-02']);
+  });
+});
+
+describe('firstStartWith', () => {
+  const holidays = ['2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16'];
+  const free = (start: string) => datesCovered(start, 3).every((d) => !holidays.includes(d));
+  it('finds the first stay after the holidays', () => {
+    expect(firstStartWith('2026-12-10', '2026-12-09', 120, free)).toBe('2026-12-17');
+  });
+  it('looks after the chosen day, never before tomorrow', () => {
+    expect(firstStartWith('2026-12-20', '2026-12-09', 120, (s) => s === '2026-12-10' || s === '2026-12-25')).toBe('2026-12-25');
+    expect(firstStartWith('2026-12-08', '2026-12-09', 5, (s) => s >= '2026-12-09')).toBe('2026-12-10');
+  });
+  it('gives up after the horizon', () => {
+    expect(firstStartWith('2026-12-10', '2026-12-09', 3, () => false)).toBeUndefined();
   });
 });

@@ -418,6 +418,39 @@ try {
     // Camille & Léa do not accept large dogs → filtered out.
     if (await id('sitter-card-sitter-camille').count()) throw new Error('Camille should be filtered out');
     await shot('search-results');
+    // Nobody free on the chosen dates (founder's report, 09/12/2026, Viry): the search says who is here and offers the
+    // first free dates. Marc alone (favourites), over his holidays (24–26 Dec).
+    const favs = await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      const before = raw.state.favoriteSitterIds;
+      raw.state.favoriteSitterIds = ['sitter-marc'];
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+      return before;
+    });
+    await page.goto(`${BASE}/search`);
+    await id('search-filters').click();
+    await id('filters-more').click();
+    await id('filter-favorites').click();
+    await pickRange('search-date-field', '2026-12-24', '2026-12-26');
+    await page.keyboard.press('Escape');
+    await id('map-empty').getByText(/1 Pet Sitter près de Paris.*, mais pas libre à ces dates/).waitFor();
+    await shot('search-busy-dates');
+    await id('search-free-dates').click();
+    await id('pin-sitter-marc').waitFor();
+    if (await id('map-empty').count()) throw new Error('the free dates should show Marc');
+    await id('search-filters').click();
+    await id('search-date-field-value').getByText(/27 déc/).waitFor();
+    await id('filter-favorites').click();
+    await page.keyboard.press('Escape');
+    await page.evaluate((before) => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      raw.state.favoriteSitterIds = before;
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    }, favs);
+    await page.goto(`${BASE}/search`);
+    await id('search-view-list').click();
+    await pickRange('search-date-field', inDays(1), inDays(7)); // the 7-day stay the next steps use
+    await id('sitter-card-sitter-ines').waitFor();
   });
   await step('sitter profile: 4 compact key tiles first, services after, no prices', async () => {
     await id('sitter-card-sitter-ines').click();

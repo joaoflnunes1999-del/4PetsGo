@@ -2150,4 +2150,9 @@ export const ES: Dictionary = {
   "PDF": "PDF",
   "UI": "UI",
   "5 documents au plus.": "5 documentos como máximo.",
+  "{0} Pet Sitter{1} disponible{2} dans cette zone": "{0} Pet Sitter{1?s:} disponible{2?s:} en esta zona",
+  "Pas libre à ces dates": "Sin disponibilidad en estas fechas",
+  "{0} Pet Sitter{1} dans cette zone, mais pas libre{2} à ces dates ({3}).": "{0} Pet Sitter{1?s:} en esta zona, pero sin disponibilidad en estas fechas ({3}).",
+  "{0} Pet Sitter{1} près de {2}, mais pas libre{3} à ces dates ({4}).": "{0} Pet Sitter{1?s:} cerca de {2}, pero sin disponibilidad en estas fechas ({4}).",
+  "Voir les dates libres : {0}": "Ver las fechas libres: {0}",
 };

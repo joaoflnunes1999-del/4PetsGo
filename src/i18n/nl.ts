@@ -2150,4 +2150,9 @@ export const NL: Dictionary = {
   "PDF": "PDF",
   "UI": "IE",
   "5 documents au plus.": "Maximaal 5 documenten.",
+  "{0} Pet Sitter{1} disponible{2} dans cette zone": "{0} Pet Sitter{1?s:} beschikbaar in dit gebied",
+  "Pas libre à ces dates": "Niet vrij op deze data",
+  "{0} Pet Sitter{1} dans cette zone, mais pas libre{2} à ces dates ({3}).": "{0} Pet Sitter{1?s:} in dit gebied, maar niet vrij op deze data ({3}).",
+  "{0} Pet Sitter{1} près de {2}, mais pas libre{3} à ces dates ({4}).": "{0} Pet Sitter{1?s:} in de buurt van {2}, maar niet vrij op deze data ({4}).",
+  "Voir les dates libres : {0}": "Vrije data bekijken: {0}",
 };

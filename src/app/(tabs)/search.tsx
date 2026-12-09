@@ -26,9 +26,9 @@ import {
   type MapFilters,
 } from '@/features/sitters/mapFilters';
 import { areaChanged } from '@/features/location/map';
-import { datesCovered, rankSitters } from '@/features/sitters/ranking';
+import { datesCovered, firstStartWith, rankSitters } from '@/features/sitters/ranking';
 import { featureProSitters } from '@/features/pro/pro';
-import { toIsoDay } from '@/lib/dates';
+import { formatRange, toIsoDay } from '@/lib/dates';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateWithGps } from '@/lib/ownerLocation';
 import { prefetchImages } from '@/lib/prefetch';
@@ -92,21 +92,28 @@ export default function SearchTab() {
   const origin = area?.center ?? home;
   const size = petSizes(chosen)[0];
 
-  // React Compiler memoizes this computation.
-  const results =
-    !origin || chosen.length === 0
-      ? []
-      : rankSitters(allSitters(mySitter, remoteSitters), {
-          service,
-          species: [...new Set(chosen.map((p) => p.species))],
-          sizes: petSizes(chosen),
-          // Dog walking: one day, `days` walks on it (agenda Pro: walk capacity).
-          dates: datesCovered(startDate, service === 'dogWalking' ? 1 : days),
-          walks: service === 'dogWalking' ? days : undefined,
-          origin,
-        }).filter((r) => getCity(r.sitter.cityId).country === country);
-  const inArea = area ? results.filter((r) => r.distanceKm <= area.radiusKm) : results;
-  const filtered = applyMapFilters(inArea, filters, { service, size, favorites });
+  const span = service === 'dogWalking' ? 1 : days;
+  // The Pet Sitters of this place for these criteria; `start` undefined = whatever the dates.
+  // React Compiler memoizes these computations.
+  const findSitters = (start: string | undefined) => {
+    if (!origin || chosen.length === 0) return [];
+    const results = rankSitters(allSitters(mySitter, remoteSitters), {
+      service,
+      species: [...new Set(chosen.map((p) => p.species))],
+      sizes: petSizes(chosen),
+      // Dog walking: one day, `days` walks on it (agenda Pro: walk capacity).
+      dates: start ? datesCovered(start, span) : [],
+      walks: service === 'dogWalking' ? days : undefined,
+      origin,
+    }).filter((r) => getCity(r.sitter.cityId).country === country);
+    const inArea = area ? results.filter((r) => r.distanceKm <= area.radiusKm) : results;
+    return applyMapFilters(inArea, filters, { service, size, favorites });
+  };
+  const filtered = findSitters(startDate);
+  // Nobody free on these dates: how many are here all the same, and the first dates when one of them is free.
+  const busyHere = filtered.length ? 0 : findSitters(undefined).length;
+  const freeFrom = busyHere ? firstStartWith(startDate, toIsoDay(new Date()), 120, (d) => findSitters(d).length > 0) : undefined;
+  const place = area ? 'dans cette zone' : `près de ${owner?.location?.town ?? city?.name ?? ''}`;
   // « En avant »: at most two Pro Pet Sitters at the top of the list, a different order every day.
   const { list: shown, featured } = featureProSitters(filtered, toIsoDay(new Date()));
   useSittersOnOpen();
@@ -142,6 +149,21 @@ export default function SearchTab() {
     useSearchStore.setState({ petIds: effectiveIds });
     void openFromPress(e, () => router.push({ pathname: '/sitter/[id]', params: { id } }));
   };
+
+  const busyText = `${busyHere} Pet Sitter${busyHere > 1 ? 's' : ''} ${place}, mais pas libre${busyHere > 1 ? 's' : ''} à ces dates (${formatRange(startDate, span)}).`;
+  const freeAction = freeFrom ? (
+    <Button
+      label={`Voir les dates libres : ${formatRange(freeFrom, span)}`}
+      size="sm"
+      variant="secondary"
+      icon="calendar"
+      onPress={() => {
+        set({ startDate: freeFrom });
+        setSelectedId(undefined);
+      }}
+      testID="search-free-dates"
+    />
+  ) : null;
 
   const serviceChips = (
     <View style={styles.serviceRow}>
@@ -370,7 +392,7 @@ export default function SearchTab() {
         </Text>
         {criteria}
         <Text variant="title" style={styles.resultsTitle}>
-          {shown.length} Pet Sitter{shown.length > 1 ? 's' : ''} disponible{shown.length > 1 ? 's' : ''} près de {city?.name}
+          {shown.length} Pet Sitter{shown.length > 1 ? 's' : ''} disponible{shown.length > 1 ? 's' : ''} {place}
         </Text>
         {shown.length > 0 ? (
           <Text variant="caption" color="textMuted">
@@ -379,9 +401,10 @@ export default function SearchTab() {
         ) : (
           <EmptyState
             icon="calendar"
-            title="Personne pour ces critères"
-            body="Essayez d’autres dates, un autre service ou une durée plus courte."
-          />
+            title={busyHere ? 'Pas libre à ces dates' : 'Personne pour ces critères'}
+            body={busyHere ? busyText : 'Essayez d’autres dates, un autre service ou une durée plus courte.'}>
+            {freeAction}
+          </EmptyState>
         )}
         {shown.map((r) => (
           <SitterCard
@@ -466,13 +489,16 @@ export default function SearchTab() {
       {split && located ? (
         <View style={styles.panel} testID="search-panel">
           <Text variant="title" style={styles.panelTitle}>
-            {shown.length} Pet Sitter{shown.length > 1 ? 's' : ''} disponible{shown.length > 1 ? 's' : ''} près de {city?.name}
+            {shown.length} Pet Sitter{shown.length > 1 ? 's' : ''} disponible{shown.length > 1 ? 's' : ''} {place}
           </Text>
           <ElasticScrollView contentContainerStyle={styles.panelList} showsVerticalScrollIndicator={false}>
             {shown.length === 0 ? (
-              <Text variant="callout" color="textMuted">
-                Essayez d’autres dates, un autre service ou une durée plus courte.
-              </Text>
+              <View style={styles.emptyBlock} testID="search-empty">
+                <Text variant="callout" color="textMuted">
+                  {busyHere ? busyText : 'Essayez d’autres dates, un autre service ou une durée plus courte.'}
+                </Text>
+                {freeAction}
+              </View>
             ) : (
               <Text variant="caption" color="textMuted">
                 Sélectionnez un ou plusieurs profils pour envoyer une seule demande.
@@ -558,7 +584,8 @@ export default function SearchTab() {
         ) : null}
         {located && shown.length === 0 ? (
           <View style={styles.emptyPill} testID="map-empty">
-            <Text variant="caption">Aucun Pet Sitter ici avec ces critères.</Text>
+            <Text variant="caption">{busyHere ? busyText : 'Aucun Pet Sitter ici avec ces critères.'}</Text>
+            {split ? null : freeAction}
           </View>
         ) : null}
       </View>
@@ -631,6 +658,7 @@ const styles = StyleSheet.create({
     ...shadow.floating,
     shadowOpacity: 0.08,
   },
+  emptyBlock: { gap: spacing.sm },
   gate: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, justifyContent: 'center', paddingHorizontal: layout.screenPadding },
   gateCard: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.xl, gap: spacing.md, ...shadow.floating },
   gateIcon: {
@@ -668,6 +696,9 @@ const styles = StyleSheet.create({
   },
   emptyPill: {
     alignSelf: 'center',
+    alignItems: 'center',
+    gap: spacing.xs,
+    maxWidth: 420,
     paddingVertical: spacing.xs,
     paddingHorizontal: spacing.md,
     borderRadius: radius.pill,
