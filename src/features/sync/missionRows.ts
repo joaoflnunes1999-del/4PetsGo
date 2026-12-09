@@ -81,7 +81,7 @@ const EVENT_TEXT: Record<string, (e: EventRow, petName: string, withoutCodes: bo
   end_requested: (e) => `Le Pet Sitter a terminé la mission · ${PICKUP_REASON_LABELS[(e.payload?.reason as PickupReason) ?? 'completed']}`,
   completed: (_e, _pet, noCodes) => (noCodes ? 'Mission terminée' : 'Animal récupéré · mission terminée'),
   trial_report: () => 'Bilan de la nuit d’essai envoyé',
-  trial_continued: () => 'Le propriétaire continue après la nuit d’essai',
+  trial_continued: () => 'Nuit d’essai confirmée · garde définitive',
   auto_ended: () => 'Terminée automatiquement 24 h après la fin indiquée par le Pet Sitter',
 };
 

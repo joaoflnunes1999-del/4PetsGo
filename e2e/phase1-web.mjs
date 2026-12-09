@@ -16,6 +16,7 @@ const BASE = process.env.BASE_URL ?? 'http://localhost:8081';
 const errors = [];
 let dropoff = '';
 let pickup = '';
+let pickupQr = '';
 const browser = await chromium.launch();
 // A French device: the app follows the device language (French, Portuguese, English, Spanish, German, Dutch).
 const page = await browser.newPage({ locale: 'fr-FR', viewport: { width: 390, height: Number(process.env.SHOT_H || 844) }, deviceScaleFactor: Number(process.env.SHOT_DPR || 1) });
@@ -603,15 +604,36 @@ try {
     pickup = (await id('pickup-code').innerText()).replace(/\s/g, '');
     await page.waitForTimeout(600);
     await shot('sitter-pickup-code');
+    pickupQr = (await id('pickup-code-qr').screenshot()).toString('base64');
     await page.getByRole('button', { name: 'Fermer', exact: true }).click();
     await id('pickup-code').waitFor({ state: 'detached' });
   });
-  await step('owner view: type the pick-up code → mission completed', async () => {
+  await step('owner view: scan the pick-up QR code with the camera → mission completed', async () => {
     await id('view-owner').click();
     await page.getByText(/Code de fin de mission généré · Le propriétaire reprend son animal plus tôt/).waitFor();
     await id('chat-codes').click();
-    await id('pickup-input').fill(pickup);
-    await id('pickup-submit').click();
+    // The camera films the Pet Sitter's screen: a canvas stream showing the QR code captured above, read by the
+    // app's real reader (ZXing served from /vendor/zxing in this browser).
+    await page.context().grantPermissions(['camera'], { origin: BASE });
+    await page.evaluate(async (png) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${png}`;
+      await img.decode();
+      const canvas = Object.assign(document.createElement('canvas'), { width: 640, height: 480 });
+      const ctx = canvas.getContext('2d');
+      const draw = () => {
+        ctx.fillStyle = '#556';
+        ctx.fillRect(0, 0, 640, 480);
+        ctx.drawImage(img, 320 - 140, 240 - 140, 280, 280);
+        requestAnimationFrame(draw);
+      };
+      draw();
+      navigator.mediaDevices.getUserMedia = async () => canvas.captureStream(15);
+    }, pickupQr);
+    await id('pickup-scan').click();
+    await id('qr-scanner').waitFor();
+    await page.waitForTimeout(800);
+    await shot('owner-qr-scanner');
     await page.getByText('Animal récupéré · mission terminée').waitFor();
     await page.waitForTimeout(400);
     await shot('owner-chat-completed');
@@ -1044,7 +1066,7 @@ try {
     await shot('negotiation-extras');
     await page.goto(`${BASE}/settings`); // where the next step starts
   });
-  await step('nuit d’essai: the Owner asks for a trial night, the Pet Sitter offers it, report, « On continue »', async () => {
+  await step('nuit d’essai: the Owner asks for a trial night, the Pet Sitter offers it, report, « Confirmer que la nuit s’est bien passée »', async () => {
     await page.goto(`${BASE}/sitter/sitter-zoe-pro`);
     await id('sitter-request').click();
     // A stay in 3 days: the only possible trial night is tomorrow (2 to 14 days before, never today).
@@ -1082,9 +1104,14 @@ try {
     await id('view-owner').click();
     await id('trial-report').getByText('Toute la nuit').waitFor();
     await shot('trial-decide');
+    // The stay becomes final only once the Owner ticks that the night went well (09/12/2026).
+    if (!(await id('trial-continue').isDisabled())) throw new Error('« Confirmer la garde » enabled before the box is ticked');
+    await id('trial-night-ok').click();
+    await shot('trial-night-ok');
     await id('trial-continue').click();
     await id('trial-card-continued').waitFor();
-    await page.getByText('Le propriétaire continue après la nuit d’essai').waitFor();
+    await page.getByText(/Garde définitive/).waitFor();
+    await page.getByText('Nuit d’essai confirmée · garde définitive').waitFor();
     await shot('trial-continued');
     await page.goto(`${BASE}/settings`);
   });

@@ -3,8 +3,8 @@
  * cancellation rules of private.cancel_mission_as (SQL):
  *  - the night is 2 to 14 days before the stay, never today or in the past;
  *  - its price is ≥ 0 (0 = « Gratuite », the Pet Sitter « offers » it); offers.priceCents stays the total;
- *  - until « On continue », the Owner who cancels gets 100 % of the stay back and the night stays paid once it has
- *    begun; after « On continue », the usual brackets apply to the stay.
+ *  - until the Owner confirms the night went well (09/12/2026; « On continue » before), the Owner who cancels gets 100 % of the stay back and the night stays paid once it has
+ *    begun; after that, the usual brackets apply to the stay.
  */
 import type { Offer, ServiceType } from '@/domain/types';
 import { stayCents } from '@/features/extras/extras';
@@ -60,7 +60,7 @@ export function stayOfOffer(offer: Pick<Offer, 'priceCents' | 'extraPrices' | 't
 export function trialCancellation(a: {
   priceCents: number;
   trialCents: number;
-  /** « On continue » chosen (or the stay has begun). */
+  /** The Owner confirmed the night went well (or the stay has begun). */
   continued: boolean;
   hoursBeforeStart: number;
   hoursBeforeTrial: number;

@@ -235,6 +235,8 @@ export default function MissionChatScreen() {
             sitterNetCents={mySitter ? sitterNetCents(chat.trial.cents, commissionRateFor(mySitter.pawPoints, mySitter.proUntil)) : undefined}
             petName={petName}
             sitterName={sitter.firstName}
+            stayStart={request.startDate}
+            stayDays={request.days}
             onReport={() => setTrialReportOpen(true)}
             onContinue={async () => report(await continueAfterTrialAny(id))}
             onCancel={() => setTrialCancelOpen(true)}

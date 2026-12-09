@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Chip, Icon, Input, Text } from '@/components/ui';
+import { Button, Chip, Icon, Input, Tappable, Text } from '@/components/ui';
 import type { Currency } from '@/domain/types';
 import {
   TRIAL_ATE_LABELS,
@@ -14,7 +14,7 @@ import {
 } from '@/features/booking/trialNight';
 import type { ChatParty, TrialNight, TrialReport } from '@/features/chat/types';
 import { formatMoney } from '@/features/pricing/pricing';
-import { formatDay } from '@/lib/dates';
+import { formatDay, formatRange } from '@/lib/dates';
 import { useT } from '@/i18n';
 import { colors, radius, spacing } from '@/theme';
 
@@ -28,31 +28,42 @@ type Props = {
   sitterNetCents?: number;
   petName: string;
   sitterName: string;
+  /** The stay that becomes final once the Owner confirms the night: first day and number of days. */
+  stayStart: string;
+  stayDays: number;
   onReport: () => void;
-  onContinue: () => void;
+  onContinue: () => Promise<void> | void;
   onCancel: () => void;
 };
 
 /**
  * « Nuit d'essai » in the mission chat (founder's decision of 06/12/2026): before the night, what happens; after it,
- * the Pet Sitter's « Bilan de la nuit d'essai » (no photo) and the Owner's choice: « On continue » or « Annuler la
- * garde » (100 % of the stay back; the night stays paid to the Pet Sitter).
+ * the Pet Sitter's « Bilan de la nuit d'essai » (no photo) and the Owner's choice. The stay becomes final only once
+ * the Owner ticks « Confirmer que la nuit s'est bien passée » and confirms (founder's request of 09/12/2026, mock-up
+ * approved; replaces « On continue »); or « Annuler la garde » (100 % of the stay back; the night stays paid).
  */
-export function TrialNightCard({ trial, me, today, currency, sitterNetCents, petName, sitterName, onReport, onContinue, onCancel }: Props) {
+export function TrialNightCard({ trial, me, today, currency, sitterNetCents, petName, sitterName, stayStart, stayDays, onReport, onContinue, onCancel }: Props) {
   const step = trialStep({ date: trial.date, status: trial.status, reported: !!trial.report }, today);
   const t = useT();
+  const [nightOk, setNightOk] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const stay = formatRange(stayStart, stayDays);
   const price = trial.cents === 0 ? t('Gratuite') : formatMoney(me === 'sitter' && sitterNetCents !== undefined ? sitterNetCents : trial.cents, currency);
   if (step === 'continued') {
     return (
       <View style={[styles.card, styles.done]} testID="trial-card-continued">
         <View style={styles.row}>
           <Icon name="check-circle" size={18} color="success" />
-          <Text variant="callout" style={styles.flex}>
-            {me === 'owner'
-              ? 'Nuit d’essai réussie : vous avez choisi de continuer. Les conditions d’annulation habituelles s’appliquent.'
-              : 'Nuit d’essai réussie : le propriétaire continue avec vous.'}
-          </Text>
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">Nuit d’essai confirmée</Text>
+            <Text variant="caption" color="success">{`Garde définitive · ${stay}`}</Text>
+          </View>
         </View>
+        <Text variant="caption" color="textMuted">
+          {me === 'owner'
+            ? 'Vous avez confirmé que la nuit s’est bien passée. Les conditions d’annulation habituelles s’appliquent.'
+            : 'Le propriétaire a confirmé que la nuit s’est bien passée : la garde est définitive.'}
+        </Text>
         {trial.report ? <ReportLines report={trial.report} /> : null}
       </View>
     );
@@ -86,16 +97,42 @@ export function TrialNightCard({ trial, me, today, currency, sitterNetCents, pet
       ) : null}
       {step !== 'before' && me === 'owner' ? (
         <>
-          <Button label="On continue" icon="check" onPress={onContinue} testID="trial-continue" />
+          <Tappable
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: nightOk }}
+            onPress={() => setNightOk((v) => !v)}
+            style={[styles.confirmBox, nightOk ? styles.confirmBoxOn : null]}
+            testID="trial-night-ok">
+            <View style={[styles.checkbox, nightOk ? styles.checkboxOn : null]}>{nightOk ? <Icon name="check" size={16} color="textInverse" /> : null}</View>
+            <View style={styles.flex}>
+              <Text variant="bodyStrong">Confirmer que la nuit s’est bien passée</Text>
+              <Text variant="caption" color="textMuted">{`La garde (${stay}) devient alors définitive.`}</Text>
+            </View>
+          </Tappable>
+          <Button
+            label="Confirmer la garde"
+            icon="check"
+            disabled={!nightOk}
+            loading={confirming}
+            onPress={async () => {
+              if (confirming) return;
+              setConfirming(true);
+              await onContinue();
+              setConfirming(false);
+            }}
+            testID="trial-continue"
+          />
           <Button label="Annuler la garde" variant="ghost" icon="x-circle" onPress={onCancel} testID="trial-cancel" />
           <Text variant="caption" color="textMuted" align="center">
-            Annuler maintenant : 100 % du prix de la garde remboursé. La nuit d’essai reste due au Pet Sitter.
+            {nightOk
+              ? 'Après confirmation, les conditions d’annulation habituelles s’appliquent.'
+              : 'Tant que vous n’avez pas confirmé : 100 % du prix de la garde remboursé si vous annulez. La nuit d’essai reste due au Pet Sitter.'}
           </Text>
         </>
       ) : null}
       {step === 'decide' && me === 'sitter' ? (
         <Text variant="caption" color="textMuted">
-          Bilan envoyé. Le propriétaire choisit maintenant de continuer ou non.
+          Bilan envoyé. La garde devient définitive quand le propriétaire confirme que la nuit s’est bien passée.
         </Text>
       ) : null}
     </View>
@@ -181,6 +218,10 @@ export function TrialReportForm({ onSubmit }: { onSubmit: (r: Omit<TrialReport, 
 const styles = StyleSheet.create({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primarySoft, padding: spacing.md, gap: spacing.sm, marginVertical: spacing.sm },
   done: { borderColor: colors.success },
+  confirmBox: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', padding: spacing.md, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.action },
+  confirmBoxOn: { backgroundColor: colors.brandSurface },
+  checkbox: { width: 24, height: 24, borderRadius: radius.sm, borderWidth: 2, borderColor: colors.action, alignItems: 'center', justifyContent: 'center' },
+  checkboxOn: { backgroundColor: colors.action },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   icon: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },

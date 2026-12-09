@@ -269,14 +269,14 @@ export async function sendTrialReportAny(requestId: string, report: Omit<TrialRe
   return res.ok ? { ok: true } : res;
 }
 
-/** « Nuit d'essai » — Owner: « On continue » (the usual cancellation conditions apply from now on). */
+/** « Nuit d'essai » — Owner: the night went well, the stay is final (the usual cancellation conditions apply from now on). */
 export async function continueAfterTrialAny(requestId: string): Promise<Result> {
   const chat = chatOf(requestId);
   if (!chat?.trial) return { ok: false, error: 'Cette mission n’a pas de nuit d’essai.' };
   if (!chat.remote) {
     const now = chatNow(chat);
     if (now.slice(0, 10) < chat.trial.date) return { ok: false, error: 'Possible après la nuit d’essai.' };
-    const msg: ChatMessage = { id: `tc-${Date.now()}`, from: 'system', kind: 'event', body: 'Le propriétaire continue après la nuit d’essai', createdAt: now };
+    const msg: ChatMessage = { id: `tc-${Date.now()}`, from: 'system', kind: 'event', body: 'Nuit d’essai confirmée · garde définitive', createdAt: now };
     useAppStore.setState((s) => ({ chats: { ...s.chats, [requestId]: { ...chat, trial: { ...chat.trial!, status: 'continued' }, messages: [...chat.messages, msg] } } }));
     return { ok: true };
   }
