@@ -8,7 +8,7 @@
  * Without a Supabase project (demo, E2E) nothing here runs.
  */
 import { addressFromRow } from '@/features/address/memberAddress';
-import { ownerFromRow, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
+import { ownerFromRow, savedOwnerLocation, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
 import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity, tabAction } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
 import { currentLanguage } from '@/i18n';
@@ -104,7 +104,7 @@ function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
   const sameOwner = s.owner?.id === uid;
   const account = {
     role,
-    owner: role === 'owner' ? ownerFromRow(a.profile, sameOwner ? s.owner : undefined, a.avatarUrl) : undefined,
+    owner: role === 'owner' ? ownerFromRow(a.profile, sameOwner ? s.owner : undefined, a.avatarUrl, savedOwnerLocation(a.area, a.address)) : undefined,
     mySitter: role === 'sitter' && a.sitter ? sitterFromRows(a.profile, a.sitter, a.services, a.avatarUrl) : undefined,
     personal: a.personal ? { lastName: a.personal.last_name, birthDate: a.personal.birth_date, phone: a.personal.phone, email: email ?? '' } : undefined,
     myAddress: addressFromRow(a.address),

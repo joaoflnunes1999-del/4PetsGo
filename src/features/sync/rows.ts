@@ -286,14 +286,32 @@ export function photoFromRow(row: PhotoRow, uri: string): PetPhoto & { remotePat
   };
 }
 
-export function ownerFromRow(row: ProfileRow, keep?: Pick<OwnerProfile, 'location'>, photoUri?: string): OwnerProfile {
+/**
+ * The search position saved with the account (founder's request, 09/12/2026: an address given once is never asked
+ * again): the zone kept on the server (`member_areas`, rounded to 0.01°), named after the member's address.
+ */
+export function savedOwnerLocation(
+  area: { lat: number; lng: number } | null | undefined,
+  address: { street: string; postal_code: string; town: string } | null | undefined,
+): OwnerProfile['location'] {
+  if (!area || !Number.isFinite(Number(area.lat)) || !Number.isFinite(Number(area.lng))) return undefined;
+  return {
+    lat: Number(area.lat),
+    lng: Number(area.lng),
+    source: 'address',
+    label: address ? `${address.street}, ${address.postal_code} ${address.town}` : 'Ma zone',
+    town: address?.town,
+  };
+}
+
+export function ownerFromRow(row: ProfileRow, keep?: Pick<OwnerProfile, 'location'>, photoUri?: string, saved?: OwnerProfile['location']): OwnerProfile {
   return {
     id: row.id,
     firstName: row.first_name,
     handle: row.handle ?? '',
     cityId: row.city_id,
     clubUntil: und(row.club_until),
-    location: keep?.location,
+    location: keep?.location ?? saved,
     photoUri,
   };
 }

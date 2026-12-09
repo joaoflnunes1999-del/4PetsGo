@@ -201,6 +201,7 @@ export type RemoteAccount = {
   services: ServiceRow[];
   personal?: PersonalRow;
   address?: AddressRow;
+  area?: { lat: number; lng: number };
   pets: PetRow[];
   care: PetCareRow[];
   careFiles: CareFileRow[];
@@ -214,11 +215,12 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
   fail(error, 'profile');
   if (!profile) return undefined;
   const p = profile as ProfileRow;
-  const [sitter, services, personal, address, pets, photos] = await Promise.all([
+  const [sitter, services, personal, address, area, pets, photos] = await Promise.all([
     db.from('sitter_profiles').select('*').eq('id', uid).maybeSingle(),
     db.from('sitter_services').select('*').eq('sitter_id', uid),
     db.from('personal_details').select('id,last_name,birth_date,phone').eq('id', uid).maybeSingle(),
     db.from('member_addresses').select('member_id,street,postal_code,town,country').eq('member_id', uid).maybeSingle(),
+    db.from('member_areas').select('lat,lng').eq('member_id', uid).maybeSingle(),
     db.from('pets').select('*').eq('owner_id', uid).order('created_at'),
     db.from('pet_photos').select('*').eq('owner_id', uid).order('created_at'),
   ]);
@@ -242,6 +244,7 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
     services: (services.data ?? []) as ServiceRow[],
     personal: (personal.data ?? undefined) as PersonalRow | undefined,
     address: (address.data ?? undefined) as AddressRow | undefined,
+    area: (area.data ?? undefined) as { lat: number; lng: number } | undefined,
     pets: petRows,
     care,
     careFiles,
