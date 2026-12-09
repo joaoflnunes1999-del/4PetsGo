@@ -64,10 +64,12 @@ export function trialCancellation(a: {
   continued: boolean;
   hoursBeforeStart: number;
   hoursBeforeTrial: number;
+  /** Paid as an Owner Club member: 100 % up to 24 h before, then 25 %. */
+  ownerClub?: boolean;
 }): { refundCents: number; retainedCents: number } {
   const stay = a.priceCents - a.trialCents;
-  const stayRate = a.continued ? cancellationRefundRate(a.hoursBeforeStart) : 1;
-  const trialRate = a.trialCents === 0 ? 1 : a.hoursBeforeTrial <= 0 ? 0 : cancellationRefundRate(a.hoursBeforeTrial);
+  const stayRate = a.continued ? cancellationRefundRate(a.hoursBeforeStart, a.ownerClub) : 1;
+  const trialRate = a.trialCents === 0 ? 1 : a.hoursBeforeTrial <= 0 ? 0 : cancellationRefundRate(a.hoursBeforeTrial, a.ownerClub);
   const retained = stay - Math.round(stay * stayRate) + (a.trialCents - Math.round(a.trialCents * trialRate));
   return { refundCents: a.priceCents - retained, retainedCents: retained };
 }

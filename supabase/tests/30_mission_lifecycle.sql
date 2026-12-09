@@ -135,9 +135,9 @@ begin
 end $$;
 
 do $$ begin
-  assert private.cancellation_refund_rate(8 * 24) = 1.0 and private.cancellation_refund_rate(7 * 24) = 0.75
-     and private.cancellation_refund_rate(72) = 0.75 and private.cancellation_refund_rate(71) = 0.5
-     and private.cancellation_refund_rate(24) = 0.5 and private.cancellation_refund_rate(23) = 0, 'brackets';
+  assert private.cancellation_refund_rate(8 * 24, false) = 1.0 and private.cancellation_refund_rate(7 * 24, false) = 0.75
+     and private.cancellation_refund_rate(72, false) = 0.75 and private.cancellation_refund_rate(71, false) = 0.5
+     and private.cancellation_refund_rate(24, false) = 0.5 and private.cancellation_refund_rate(23, false) = 0, 'brackets';
   raise notice 'cancellation brackets: >7 d 100 %%, 3–7 d 75 %%, 24–72 h 50 %%, <24 h 0 %%';
 end $$;
 

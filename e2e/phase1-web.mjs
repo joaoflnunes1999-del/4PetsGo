@@ -442,7 +442,7 @@ try {
     if (await id('demo-accept-sitter-marc').count()) throw new Error('Marc can still accept');
     await page.getByText('Clôturée', { exact: true }).waitFor();
     // Owner Club card (PRD §3.8): small, never blocking, with the real price of this mission at a 1 % fee.
-    await id('club-offer').getByText(/Avec l’Owner Club, cette mission vous coûterait/).waitFor();
+    await id('club-offer').getByText(/Avec l’Owner Club, cette mission vous coûterait .* jusqu’à 24 h avant, vous pourriez l’annuler et être remboursé à 100 %/).waitFor();
     await shot('mission-locked');
     // Before the hand-over, the mission can be cancelled: the sheet says what it means (not confirmed here).
     await id('mission-cancel').click();

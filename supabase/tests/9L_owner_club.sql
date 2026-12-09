@@ -1,4 +1,4 @@
--- Owner Club: the server alone writes subscriptions and club_until; members pay a 1 % fee, refunded if they cancel.
+-- Owner Club: the server alone writes subscriptions and club_until; members pay a 1 % fee (kept by 4PetsGo if they cancel).
 create or replace function pg_temp.act(p_uid text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
@@ -56,11 +56,12 @@ begin
   perform private.confirm_mission_core(v_m);
   assert (select owner_fee_cents = 100 and owner_club from public.missions where id = v_m), 'fee kept on the mission';
 
-  -- The member cancels: the 1 % fee goes back too.
+  -- The member cancels more than 24 h before: the whole service price goes back, 4PetsGo keeps its 1 % (09/12/2026).
   perform pg_temp.act(v_a1::text); set local role authenticated;
   perform public.cancel_mission(v_m, 'plans changed');
   reset role;
-  assert (select owner_fee_refund_cents from public.missions where id = v_m) = 100, 'club fee refunded on owner cancel';
+  assert (select owner_fee_refund_cents = 0 and refund_cents = 10000 and cancellation_fee_cents = 0 from public.missions where id = v_m),
+    'club: service price refunded, fee kept';
 
   -- Only the subscriber reads the subscription; the crown (club_until) is public.
   perform pg_temp.act(v_a1::text); set local role authenticated;
@@ -74,5 +75,5 @@ begin
   -- Cancelled: no longer a member, 5 % again.
   perform public.club_sync_subscription(v_a1, 'stripe', 'EUR', 'canceled', now() + interval '1 year', false);
   assert not private.is_club(v_a1) and not (select owner_club from public.profiles where id = v_a1);
-  raise notice 'owner club: server-only subscriptions, 1 %% fee for members (5 %% otherwise), fee refunded when a member cancels';
+  raise notice 'owner club: server-only subscriptions, 1 %% fee for members (5 %% otherwise), free cancellation up to 24 h for members (fee kept)';
 end $$;

@@ -11,7 +11,7 @@ import { colors, radius, spacing } from '@/theme';
  * 06/12/2026), with « J'ai lu les conditions d'annulation » to tick before paying. Green as a rule, gold « Garde
  * proche » when the mission starts within 7 days.
  */
-export function CancellationTerms({ startDate, accepted, onToggle, trialDate }: { startDate: string; accepted: boolean; onToggle: () => void; trialDate?: string }) {
+export function CancellationTerms({ startDate, accepted, onToggle, trialDate, club = false }: { startDate: string; accepted: boolean; onToggle: () => void; trialDate?: string; club?: boolean }) {
   // The moment the box is shown (read once, outside render).
   const [now] = useState(() => Date.now());
   const days = Math.max(0, Math.ceil((new Date(`${startDate}T00:00:00`).getTime() - now) / 86_400_000));
@@ -36,7 +36,12 @@ export function CancellationTerms({ startDate, accepted, onToggle, trialDate }: 
       <Text variant="caption" color="textMuted">
         {days <= 1 ? 'Votre mission commence demain. Si vous annulez :' : `Votre mission commence dans ${days} jours. Si vous annulez :`}
       </Text>
-      {cancellationBrackets().map((b) => (
+      {club ? (
+        <Text variant="caption" style={styles.bold} testID="cancel-terms-club">
+          Owner Club : annulation remboursée à 100 % jusqu’à 24 h avant.
+        </Text>
+      ) : null}
+      {cancellationBrackets(club).map((b) => (
         <View key={b.label} style={styles.line}>
           <Text variant="caption" style={styles.flex}>
             {b.label}
@@ -47,7 +52,9 @@ export function CancellationTerms({ startDate, accepted, onToggle, trialDate }: 
         </View>
       ))}
       <Text variant="caption" color="textMuted">
-        Les frais de service 4PetsGo ne sont pas remboursés. Si le Pet Sitter annule, tout vous est remboursé.
+        {club
+          ? 'Remboursement du prix du service ; vos frais de service 4PetsGo (1 %) ne sont pas remboursés. Si le Pet Sitter annule, tout vous est remboursé.'
+          : 'Les frais de service 4PetsGo ne sont pas remboursés. Si le Pet Sitter annule, tout vous est remboursé.'}
       </Text>
       <Tappable accessibilityRole="checkbox" accessibilityState={{ checked: accepted }} onPress={onToggle} style={styles.row} testID="cancel-terms-accept">
         <View style={[styles.check, accepted ? styles.checkOn : null]}>{accepted ? <Icon name="check" size={14} color="textInverse" /> : null}</View>

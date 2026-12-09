@@ -197,7 +197,7 @@ export default function RequestDetail() {
             <Tappable accessibilityRole="button" onPress={() => router.push('/owner-club')} style={styles.clubOffer} testID="club-offer">
               <Icon name="mci:crown" size={20} color="accent" />
               <Text variant="caption" style={styles.flex}>
-                {`Avec l’Owner Club, cette mission vous coûterait ${formatMoney(q.ownerClubTotalCents, q.currency)} au lieu de ${formatMoney(q.ownerTotalCents, q.currency)}, et vous verriez l’agenda de tous les Pet Sitters.`}
+                {`Avec l’Owner Club, cette mission vous coûterait ${formatMoney(q.ownerClubTotalCents, q.currency)} au lieu de ${formatMoney(q.ownerTotalCents, q.currency)}, et jusqu’à 24 h avant, vous pourriez l’annuler et être remboursé à 100 %.`}
               </Text>
               <Icon name="chevron-right" size={16} color="textSubtle" />
             </Tappable>
@@ -231,6 +231,7 @@ export default function RequestDetail() {
                 <CancellationTerms
                   startDate={request.startDate}
                   trialDate={request.trialDate && agreed?.trialCents !== undefined ? request.trialDate : undefined}
+                  club={member}
                   accepted={termsAccepted}
                   onToggle={() => setTermsAccepted(!termsAccepted)}
                 />
@@ -386,19 +387,18 @@ function cancelMissionMessage(a: {
       continued: false,
       hoursBeforeStart: (new Date(`${a.startDate}T00:00:00`).getTime() - Date.now()) / 3_600_000,
       hoursBeforeTrial: (new Date(`${a.trial.date}T00:00:00`).getTime() - Date.now()) / 3_600_000,
+      ownerClub: a.club,
     });
     return r.retainedCents > 0
       ? `Nuit d’essai : vous serez remboursé de ${formatMoney(r.refundCents, a.currency)} (100 % du prix de la garde). La nuit d’essai reste due au Pet Sitter.`
       : `Nuit d’essai : vous serez remboursé de ${formatMoney(r.refundCents, a.currency)} (100 % du prix de la garde).`;
   }
   const hours = (new Date(`${a.startDate}T00:00:00`).getTime() - Date.now()) / 3_600_000;
-  const rate = cancellationRefundRate(hours);
-  // Owner Club: the 1 % fee goes back too (founder's decision, 03/12/2026).
-  if (rate === 0) return a.club ? 'Moins de 24 h avant le début : le prix du service n’est pas remboursé. Owner Club : vos frais de service vous sont remboursés.' : 'Moins de 24 h avant le début : le prix du service n’est pas remboursé. Les frais de service 4PetsGo ne sont pas remboursés.';
+  // Owner Club: 100 % up to 24 h before, then 25 % (founder's decision, 09/12/2026); the fee is never refunded.
+  const rate = cancellationRefundRate(hours, a.club);
+  if (rate === 0) return 'Moins de 24 h avant le début : le prix du service n’est pas remboursé. Les frais de service 4PetsGo ne sont pas remboursés.';
   const amount = a.priceCents !== undefined && a.currency ? formatMoney(Math.round(a.priceCents * rate), a.currency) : '';
-  return a.club
-    ? `Vous serez remboursé de ${Math.round(rate * 100)} % du prix du service (${amount}). Owner Club : vos frais de service vous sont remboursés.`
-    : `Vous serez remboursé de ${Math.round(rate * 100)} % du prix du service (${amount}). Les frais de service 4PetsGo ne sont pas remboursés.`;
+  return `Vous serez remboursé de ${Math.round(rate * 100)} % du prix du service (${amount}). Les frais de service 4PetsGo ne sont pas remboursés.`;
 }
 
 const styles = StyleSheet.create({

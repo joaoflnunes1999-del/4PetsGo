@@ -118,9 +118,3 @@ export function prioritizeClub<R extends { ownerClub?: boolean; status: string }
   return [...first, ...requests.filter((r) => !first.includes(r))];
 }
 
-/**
- * Saving of one mission paid as a member: 4 % of the price (5 % fee − 1 %); a cancelled one got its fee back,
- * where a non-member would have lost the whole 5 %.
- */
-export const missionSavingCents = (priceCents: number, cancelled: boolean) =>
-  cancelled ? Math.round(priceCents * OWNER_FEE_RATE) : clubSavingCents(priceCents);

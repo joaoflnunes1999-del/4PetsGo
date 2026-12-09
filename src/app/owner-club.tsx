@@ -106,8 +106,8 @@ export default function OwnerClubScreen() {
     {
       id: 'refund',
       icon: 'rotate-ccw',
-      title: 'Frais remboursés si vous annulez',
-      body: 'Vos frais de service vous sont rendus en cas d’annulation, en plus du remboursement prévu par les conditions.',
+      title: 'Annulation remboursée à 100 %',
+      body: 'Jusqu’à 24 h avant le début de la mission, le prix du service vous est remboursé à 100 %. Moins de 24 h avant : 25 %.',
     },
     {
       id: 'priority',

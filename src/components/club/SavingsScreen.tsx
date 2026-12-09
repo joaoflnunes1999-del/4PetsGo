@@ -6,7 +6,7 @@ import { ClubBadge } from '@/components/club/ClubBadge';
 import { ClubLocked } from '@/components/club/ClubLocked';
 import { Card, EmptyState, Icon, Screen, Text } from '@/components/ui';
 import { agreedOffer } from '@/features/booking/negotiation';
-import { clubSavingCents, isClubActive, missionSavingCents } from '@/features/club/club';
+import { clubSavingCents, isClubActive } from '@/features/club/club';
 import { currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { formatRange } from '@/lib/dates';
@@ -17,13 +17,13 @@ import { colors, radius, spacing } from '@/theme';
 
 const PERKS = [
   'Frais de service à 1 % au lieu de 5 % sur chaque mission',
-  'Frais remboursés si vous annulez',
+  'Annulation remboursée à 100 % jusqu’à 24 h avant',
   'Le total de vos économies, mission par mission',  'L’agenda de tous les Pet Sitters pour planifier vos vacances',
 ];
 
 /**
  * « Mes économies » (Owner Club, founder's decision of 03/12/2026): what the Club saved on each mission paid as a
- * member (fee at 1 % instead of 5 %, or the whole fee given back on a cancellation), and the total.
+ * member (fee at 1 % instead of 5 %), and the total.
  */
 export function SavingsScreen({ asTab }: { asTab?: boolean }) {
   const frame = asTab ? { hero: { title: 'Mes économies', right: <ClubBadge /> } } : { back: true, title: 'Mes économies', headerRight: <ClubBadge /> };
@@ -81,7 +81,7 @@ export function SavingsScreen({ asTab }: { asTab?: boolean }) {
   }
 
   const paidAsMember = missions.filter((m) => m.ownerClub);
-  const total = paidAsMember.reduce((sum, m) => sum + missionSavingCents(m.priceCents, m.status === 'cancelled'), 0);
+  const total = paidAsMember.reduce((sum, m) => sum + clubSavingCents(m.priceCents), 0);
   return (
     <Screen {...frame}>
       <Card style={styles.total} testID="savings-total">
@@ -111,11 +111,11 @@ export function SavingsScreen({ asTab }: { asTab?: boolean }) {
                     {l.title}
                   </Text>
                   <Text variant="caption" color="textMuted">
-                    {m.status === 'cancelled' ? `${l.dates} · annulée, frais remboursés` : `${l.dates} · ${formatMoney(m.priceCents, currency)}`}
+                    {m.status === 'cancelled' ? `${l.dates} · annulée` : `${l.dates} · ${formatMoney(m.priceCents, currency)}`}
                   </Text>
                 </View>
                 <Text variant="bodyStrong" color="success" raw>
-                  {`−${formatMoney(missionSavingCents(m.priceCents, m.status === 'cancelled'), currency)}`}
+                  {`−${formatMoney(clubSavingCents(m.priceCents), currency)}`}
                 </Text>
               </Card>
             );

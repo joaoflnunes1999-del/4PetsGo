@@ -28,10 +28,19 @@ describe('cancellation policy', () => {
 });
 
 describe('Owner Club cancellation', () => {
-  it('refunds the member their 1 % fee even when they cancel', () => {
-    const s = cancellationSettlement({ priceCents: 21000, ownerFeeCents: 210, hoursBeforeStart: 100, cancelledBy: 'owner', commissionRate: 0.05, ownerClub: true });
-    expect(s.ownerFeeRefundCents).toBe(210);
-    expect(s.serviceRefundCents).toBe(15750);
+  it('refunds the whole service price up to 24 h before, keeps the 1 % fee, nothing for the Pet Sitter', () => {
+    const s = cancellationSettlement({ priceCents: 21000, ownerFeeCents: 210, hoursBeforeStart: 30, cancelledBy: 'owner', commissionRate: 0.05, ownerClub: true });
+    expect(s.ownerFeeRefundCents).toBe(0);
+    expect(s.serviceRefundCents).toBe(21000);
+    expect(s.sitterEarnedCents).toBe(0);
+  });
+  it('charges the member 75 % under 24 h', () => {
+    const s = cancellationSettlement({ priceCents: 21000, ownerFeeCents: 210, hoursBeforeStart: 10, cancelledBy: 'owner', commissionRate: 0.05, ownerClub: true });
+    expect(s.serviceRefundCents).toBe(5250);
+    expect(s.cancellationFeeCents).toBe(15750);
+  });
+  it('shows the Club brackets before paying', () => {
+    expect(cancellationBrackets(true).map((b) => b.rate)).toEqual([cancellationRefundRate(24, true), cancellationRefundRate(23, true)]);
   });
 });
 

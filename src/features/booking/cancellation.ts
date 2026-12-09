@@ -4,9 +4,12 @@
  *  06/12/2026, for every service; 14 days before).
  *  Cancelled by the sitter → always 100 %, 5 % fee included.
  *  The sitter may waive the cancellation fee (compassion) → service price 100 %, but 4PetsGo keeps its 5 % fee.
- *  Owner cancels → the 5 % fee is never refunded, except for an Owner Club member (their 1 % fee goes back too).
+ *  Owner cancels → 4PetsGo's service fee is never refunded (Club or not).
+ *  Owner Club member (founder's decision, 09/12/2026): 100 % of the service price refunded up to 24 h before the
+ *  start, then 25 % (the member pays 75 %); the Pet Sitter gets no cancellation fee before 24 h.
  */
-export function cancellationRefundRate(hoursBeforeStart: number): number {
+export function cancellationRefundRate(hoursBeforeStart: number, ownerClub = false): number {
+  if (ownerClub) return hoursBeforeStart >= 24 ? 1 : 0.25;
   if (hoursBeforeStart > 7 * 24) return 1;
   if (hoursBeforeStart >= 72) return 0.75;
   if (hoursBeforeStart >= 24) return 0.5;
@@ -23,9 +26,9 @@ export function cancellationSettlement(args: {
   /** The mission was paid as an Owner Club member. */
   ownerClub?: boolean;
 }) {
-  const rate = args.cancelledBy === 'sitter' || args.feeWaived ? 1 : cancellationRefundRate(args.hoursBeforeStart);
+  const rate = args.cancelledBy === 'sitter' || args.feeWaived ? 1 : cancellationRefundRate(args.hoursBeforeStart, args.ownerClub);
   const serviceRefund = Math.round(args.priceCents * rate);
-  const ownerFeeRefund = args.cancelledBy === 'sitter' || args.ownerClub ? args.ownerFeeCents : 0;
+  const ownerFeeRefund = args.cancelledBy === 'sitter' ? args.ownerFeeCents : 0;
   const retained = args.priceCents - serviceRefund;
   return {
     rate,
@@ -37,7 +40,13 @@ export function cancellationSettlement(args: {
 }
 
 /** The brackets, as shown to the Owner before every payment (same values as cancellationRefundRate). */
-export function cancellationBrackets(): { label: string; rate: number }[] {
+export function cancellationBrackets(ownerClub = false): { label: string; rate: number }[] {
+  if (ownerClub) {
+    return [
+      { label: 'Jusqu’à 24 h avant', rate: 1 },
+      { label: 'Moins de 24 h avant', rate: 0.25 },
+    ];
+  }
   return [
     { label: 'Plus de 7 jours avant', rate: 1 },
     { label: 'De 7 à 3 jours avant', rate: 0.75 },
