@@ -90,9 +90,8 @@ export async function verifySignature(payload: string, header: string | null, en
 // ---------------------------------------------------------------------------
 // Return URLs: only the app's own addresses (no open redirect).
 // ---------------------------------------------------------------------------
-// Main address 4petsgo.com since 06/12/2026 (app and site on one domain); 4petsgo.app and app.4petsgo.com stay
-// accepted for pages still open there.
-const ALLOWED_RETURN = [/^https:\/\/(www\.)?4petsgo\.com\//, /^https:\/\/(www\.)?4petsgo\.app\//, /^https:\/\/app\.4petsgo\.com\//, /^fourpetsgo:\/\//, /^http:\/\/localhost:\d+\//];
+// One address since 06/12/2026: 4petsgo.com (app and site); the old domains redirect there.
+const ALLOWED_RETURN = [/^https:\/\/(www\.)?4petsgo\.com\//, /^fourpetsgo:\/\//, /^http:\/\/localhost:\d+\//];
 
 export function safeReturnUrl(url: unknown, fallback = 'https://4petsgo.com/'): string {
   return typeof url === 'string' && url.length < 500 && ALLOWED_RETURN.some((r) => r.test(url)) ? url : fallback;

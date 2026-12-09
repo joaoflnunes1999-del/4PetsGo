@@ -11,7 +11,7 @@ export type AuthAction = 'signup' | 'recovery' | 'magiclink' | 'email_change' | 
 
 const SITE = 'https://4petsgo.com';
 /** Where a link may lead: our domains and the iPhone app. Anything else falls back to 4petsgo.com. */
-const ALLOWED_ORIGINS = ['https://4petsgo.com', 'https://4petsgo.app', 'https://app.4petsgo.com', 'fourpetsgo://'];
+const ALLOWED_ORIGINS = ['https://4petsgo.com', 'fourpetsgo://'];
 
 type Text = { subject: string; title: string; intro: string; button: string; note: string };
 type Copy = Record<AuthAction, Text> & { hello: string; helloNoName: string; fallback: string; ignore: string; footer: string };

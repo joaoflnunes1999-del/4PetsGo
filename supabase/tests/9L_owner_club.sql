@@ -26,7 +26,7 @@ declare
 begin
   -- A member cannot make themself a Club member.
   perform pg_temp.act(v_a1::text); set local role authenticated;
-  update public.profiles set club_until = now() + interval '1 year', owner_club = true where id = auth.uid();
+  update public.profiles set club_until = now() + interval '1 year' where id = auth.uid();
   begin perform public.club_sync_subscription(auth.uid(), 'stripe', 'EUR', 'active', now() + interval '1 year', false);
     assert false, 'members cannot write subscriptions';
   exception when insufficient_privilege then null; end;
@@ -34,7 +34,7 @@ begin
     assert false, 'no direct insert';
   exception when insufficient_privilege then null; end;
   reset role;
-  assert (select club_until is null and not owner_club from public.profiles where id = v_a1), 'club_until is server-owned';
+  assert (select club_until is null from public.profiles where id = v_a1), 'club_until is server-owned';
   begin perform public.club_sync_subscription(v_c1, 'stripe', 'EUR', 'active', now() + interval '1 year', false);
     assert false, 'owners only';
   exception when raise_exception then assert sqlerrm = 'OWNERS_ONLY', sqlerrm; end;
@@ -49,7 +49,7 @@ begin
 
   -- The webhook records the yearly subscription: member until the end of the period, 1 % fee.
   perform public.club_sync_subscription(v_a1, 'stripe', 'EUR', 'active', now() + interval '1 year', false, 'sub_club_1');
-  assert private.is_club(v_a1) and (select owner_club from public.profiles where id = v_a1), 'member';
+  assert private.is_club(v_a1), 'member';
   v_m := pg_temp.locked_mission(current_date + 74, 2);
   select * into v_q from public.stripe_checkout_quote(v_m, v_a1);
   assert v_q.owner_fee_cents = 100 and v_q.amount_cents = 10100, 'club: 1 %: ' || v_q.owner_fee_cents;
@@ -74,6 +74,6 @@ begin
 
   -- Cancelled: no longer a member, 5 % again.
   perform public.club_sync_subscription(v_a1, 'stripe', 'EUR', 'canceled', now() + interval '1 year', false);
-  assert not private.is_club(v_a1) and not (select owner_club from public.profiles where id = v_a1);
+  assert not private.is_club(v_a1);
   raise notice 'owner club: server-only subscriptions, 1 %% fee for members (5 %% otherwise), free cancellation up to 24 h for members (fee kept)';
 end $$;

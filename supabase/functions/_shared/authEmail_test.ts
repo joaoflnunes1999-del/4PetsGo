@@ -6,7 +6,8 @@ Deno.test('links stay on our domains and carry the token hash', () => {
   assertEquals(authLink('signup', 'abc', 'https://4petsgo.com/auth/callback'), 'https://4petsgo.com/auth/callback?token_hash=abc&type=signup');
   assertEquals(authLink('recovery', 'h', 'https://4petsgo.com/auth/reset'), 'https://4petsgo.com/auth/reset?token_hash=h&type=recovery');
   assertEquals(authLink('signup', 'x', 'fourpetsgo://auth/callback'), 'fourpetsgo://auth/callback?token_hash=x&type=signup');
-  assertEquals(linkOrigin('https://4petsgo.app/auth/callback'), 'https://4petsgo.app');
+  assertEquals(linkOrigin('https://4petsgo.com/auth/callback'), 'https://4petsgo.com');
+  assertEquals(linkOrigin('https://4petsgo.app/auth/callback'), 'https://4petsgo.com');
   assertEquals(linkOrigin('https://evil.example/https://4petsgo.com'), 'https://4petsgo.com');
   assertEquals(linkOrigin('https://4petsgo.com.evil.example/x'), 'https://4petsgo.com');
   assertEquals(linkOrigin(undefined), 'https://4petsgo.com');

@@ -30,8 +30,8 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000
 do $$ begin
   assert (select count(*) from public.pets) = 1, 'owner sees her pet';
   assert (select count(*) from public.pet_care) = 1, 'owner sees her pet care';
-  update public.profiles set owner_club = true where id = auth.uid();
-  assert (select owner_club from public.profiles where id = auth.uid()) = false, 'owner cannot grant herself Owner Club';
+  update public.profiles set club_until = now() + interval '1 year' where id = auth.uid();
+  assert (select club_until from public.profiles where id = auth.uid()) is null, 'owner cannot grant herself Owner Club';
   raise notice 'owner: full access to own pet, cannot self-grant Owner Club';
 end $$;
 commit;
