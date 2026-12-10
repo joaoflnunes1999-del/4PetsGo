@@ -2155,4 +2155,13 @@ export const IT: Dictionary = {
   "{0} Pet Sitter{1} dans cette zone, mais pas libre{2} à ces dates ({3}).": "{0} Pet Sitter in questa zona, ma non liber{2?i:o} in queste date ({3}).",
   "{0} Pet Sitter{1} près de {2}, mais pas libre{3} à ces dates ({4}).": "{0} Pet Sitter vicino a {2}, ma non liber{3?i:o} in queste date ({4}).",
   "Voir les dates libres : {0}": "Vedi le date libere: {0}",
+  "Pet Sitters": "Pet Sitter",
+  "Indiquez votre code postal pour voir les Pet Sitters près de chez vous.": "Inserisci il tuo codice postale per vedere i Pet Sitter vicino a te.",
+  "{0} Pet Sitter{1} près de {2}": "{0} Pet Sitter vicino a {2}",
+  "Pas encore de Pet Sitter ici": "Qui non ci sono ancora Pet Sitter",
+  "Créez votre compte : vous serez parmi les premiers à trouver un Pet Sitter près de chez vous.": "Crea il tuo account: sarai tra i primi a trovare un Pet Sitter vicino a te.",
+  "Distances approximatives : la position exacte d’un Pet Sitter n’est jamais affichée.": "Distanze approssimative: la posizione esatta di un Pet Sitter non viene mai mostrata.",
+  "Contacter {0}": "Contatta {0}",
+  "Créez votre compte gratuit pour voir son profil complet et lui envoyer une demande. Le prix se fixe ensemble.": "Crea il tuo account gratuito per vedere il profilo completo e inviare una richiesta. Il prezzo si decide insieme.",
+  "Avis publié le {0}": "Recensione pubblicata il {0}",
 };

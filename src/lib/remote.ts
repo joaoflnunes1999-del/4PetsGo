@@ -4,7 +4,8 @@
  * database; rows are built by features/sync (pure, tested).
  */
 import { addressFromRow, type AddressRow, type MemberAddress } from '@/features/address/memberAddress';
-import type { BookingRequest, CareFile, DayLoad, PetProfile } from '@/domain/types';
+import type { BookingRequest, CareFile, DayLoad, GeoPoint, PetProfile, ServiceType } from '@/domain/types';
+import { cardFromRow, type PublicSitterCard, type PublicSitterRow } from '@/features/sitters/publicSearch';
 import { sheetsFromJson, type MissionCareSheet } from '@/features/care/careSheet';
 import type { ChatFile, MissionChat } from '@/features/chat/types';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
@@ -281,6 +282,15 @@ export async function fetchSitters(): Promise<RemoteSitter[]> {
       const profile = byId.get(s.id)!;
       return { profile, sitter: s, services: (services.data ?? []) as ServiceRow[], avatarUrl: profile.avatar_path ? avatars[profile.avatar_path] : undefined };
     });
+}
+
+/** Visitors' search (no account): the cards near a place, from public.public_sitter_cards (no level, no price). */
+export async function fetchPublicSitters(at: GeoPoint, service: ServiceType | undefined): Promise<PublicSitterCard[]> {
+  const { data, error } = await supabase!.rpc('public_sitter_cards', { p_lat: at.lat, p_lng: at.lng, p_service: service ?? null });
+  fail(error, 'public sitters');
+  const rows = (data ?? []) as PublicSitterRow[];
+  const avatars = await signedUrls('avatars', rows.map((r) => r.avatar_path).filter((x): x is string => !!x));
+  return rows.map((r) => cardFromRow(r, r.avatar_path ? avatars[r.avatar_path] : undefined));
 }
 
 /** What each coming day holds, per Pet Sitter (stays, visits, walks: public.sitter_day_loads; no request). */

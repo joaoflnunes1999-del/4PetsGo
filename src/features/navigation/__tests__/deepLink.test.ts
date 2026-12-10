@@ -4,7 +4,7 @@ const ADMIN = '/k7r2-v9q4-m3x8';
 
 describe('links opened without an account', () => {
   it('lets the entry, sign-up, e-mail links and admin pages through', () => {
-    for (const p of ['/', '/intro', '/welcome', '/onboarding/role', '/onboarding/sitter', '/auth/callback', '/auth/reset', ADMIN]) expect(isPublicPath(p, ADMIN)).toBe(true);
+    for (const p of ['/', '/intro', '/welcome', '/onboarding/role', '/onboarding/sitter', '/auth/callback', '/auth/reset', '/pet-sitters', ADMIN]) expect(isPublicPath(p, ADMIN)).toBe(true);
   });
 
   it('protects member pages', () => {

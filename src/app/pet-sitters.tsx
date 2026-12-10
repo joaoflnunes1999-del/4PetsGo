@@ -1,0 +1,217 @@
+import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+
+import { Logo } from '@/components/Logo';
+import { ProBadge } from '@/components/pro/ProBadge';
+import { Rating } from '@/components/sitters/Rating';
+import { SitterAvatar } from '@/components/sitters/SitterAvatar';
+import { Button, Card, Chip, EmptyState, Icon, Input, Screen, Sheet, SkeletonLines, Text } from '@/components/ui';
+import type { GeoPoint, ServiceType } from '@/domain/types';
+import { sitterPlaceName } from '@/features/sitters/cities';
+import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
+import { SERVICE_NAMES } from '@/features/sitters/facts';
+import { formatDistance } from '@/features/sitters/geo';
+import { demoCards, memberSearchHref, postalParam, serviceParam, type PublicSitterCard } from '@/features/sitters/publicSearch';
+import { formatDay } from '@/lib/dates';
+import { locateAddress } from '@/lib/ownerLocation';
+import { fetchPublicSitters } from '@/lib/remote';
+import { supabase } from '@/lib/supabase';
+import { useAppStore } from '@/store/useAppStore';
+import { colors, radius, spacing } from '@/theme';
+
+const SERVICES = [
+  { value: 'boarding', label: 'Garde' },
+  { value: 'homeVisits', label: 'Visite' },
+  { value: 'dogWalking', label: 'Promenade' },
+] as const;
+
+type Found = { at: GeoPoint; place: string };
+
+/**
+ * Visitors' search (founder's decision of 10/12/2026): the site's form (service + postal code) opens this page
+ * without an account. Cards: photo, first name, Pro badge, town, approximate distance, rating, reviews and the latest
+ * review; never the level, Paw Points or prices. Opening a Pet Sitter asks to create an account or sign in. A signed-in
+ * Owner goes straight to their own search with the same place and service.
+ */
+export default function PublicSitters() {
+  const params = useLocalSearchParams<{ cp?: string; service?: string }>();
+  const role = useAppStore((s) => s.role);
+  const [cp, setCp] = useState(postalParam(params.cp));
+  const [service, setService] = useState<ServiceType>(serviceParam(params.service) ?? 'boarding');
+  const [query, setQuery] = useState(cp);
+  const [attempt, setAttempt] = useState(0);
+  const [chosen, setChosen] = useState<PublicSitterCard>();
+  // Each answer remembers what it was for: a new postal code or service shows the skeleton until its own answer.
+  const [located, setLocated] = useState<{ query: string; found?: Found; error?: string }>();
+  const [loaded, setLoaded] = useState<{ key: string; cards?: PublicSitterCard[]; failed?: boolean }>();
+
+  useEffect(() => {
+    if (role === 'owner') router.replace(memberSearchHref(query, service) as Href);
+  }, [role, query, service]);
+
+  // The postal code → its town and position (official directories, through 4petsgo.com).
+  useEffect(() => {
+    let alive = true;
+    if (query) {
+      locateAddress('', query).then((r) => {
+        if (!alive) return;
+        setLocated(r.ok ? { query, found: { at: { lat: r.location.lat, lng: r.location.lng }, place: r.location.label ?? query } } : { query, error: r.error });
+      });
+    }
+    return () => {
+      alive = false;
+    };
+  }, [query]);
+  const here = located?.query === query ? located : undefined;
+  const found = here?.found;
+  const error = here?.error;
+
+  const key = found ? `${found.at.lat},${found.at.lng},${service},${attempt}` : '';
+  useEffect(() => {
+    let alive = true;
+    if (found) {
+      const load = supabase ? fetchPublicSitters(found.at, service) : Promise.resolve(demoCards(DEMO_SITTERS, found.at, service, new Date()));
+      load.then((c) => alive && setLoaded({ key, cards: c })).catch(() => alive && setLoaded({ key, failed: true }));
+    }
+    return () => {
+      alive = false;
+    };
+  }, [found, service, key]);
+  const cards = loaded?.key === key ? loaded.cards : undefined;
+  const failed = loaded?.key === key && !!loaded.failed;
+
+  const search = () => setQuery(postalParam(cp));
+  const signup = () => router.push('/onboarding/owner' as Href);
+  const signin = () => router.push('/welcome?signin=1' as Href);
+
+  return (
+    <Screen
+      title="Pet Sitters"
+      headerRight={<Button label="Me connecter" size="sm" variant="secondary" onPress={signin} testID="public-signin" />}>
+      <View style={styles.brand}>
+        <Logo size={56} />
+      </View>
+      <Card style={styles.form}>
+        <View style={styles.chips}>
+          {SERVICES.map((s) => (
+            <Chip key={s.value} label={s.label} selected={service === s.value} onPress={() => setService(s.value)} testID={`public-service-${s.value}`} />
+          ))}
+        </View>
+        <View style={styles.row}>
+          <View style={styles.flex}>
+            <Input
+              value={cp}
+              onChangeText={setCp}
+              placeholder="Code postal"
+              inputMode="numeric"
+              autoComplete="postal-code"
+              maxLength={10}
+              onSubmitEditing={search}
+              leading={<Icon name="map-pin" size={18} color="textMuted" />}
+              testID="public-postal"
+            />
+          </View>
+          <Button label="Rechercher" onPress={search} disabled={!postalParam(cp)} testID="public-search" />
+        </View>
+        {error ? (
+          <Text variant="caption" color="danger" testID="public-postal-error">
+            {error}
+          </Text>
+        ) : null}
+      </Card>
+
+      {!query ? (
+        <EmptyState icon="map-pin" title="Où cherchez-vous ?" body="Indiquez votre code postal pour voir les Pet Sitters près de chez vous." />
+      ) : error ? null : failed ? (
+        <EmptyState icon="wifi-off" title="Connexion impossible" body="Vérifiez votre connexion internet, puis réessayez.">
+          <Button label="Réessayer" icon="refresh-cw" onPress={() => setAttempt((n) => n + 1)} testID="public-retry" />
+        </EmptyState>
+      ) : !cards || !found ? (
+        <SkeletonLines lines={6} />
+      ) : (
+        <>
+          <Text variant="title" testID="public-count">
+            {`${cards.length} Pet Sitter${cards.length > 1 ? 's' : ''} près de ${found.place}`}
+          </Text>
+          {cards.length === 0 ? (
+            <EmptyState icon="users" title="Pas encore de Pet Sitter ici" body="Créez votre compte : vous serez parmi les premiers à trouver un Pet Sitter près de chez vous.">
+              <Button label="Créer un compte" onPress={signup} testID="public-empty-signup" />
+            </EmptyState>
+          ) : (
+            cards.map((c) => <PublicCard key={c.id} card={c} onPress={() => setChosen(c)} />)
+          )}
+          {cards.length ? (
+            <Text variant="caption" color="textMuted" style={styles.note}>
+              Distances approximatives : la position exacte d’un Pet Sitter n’est jamais affichée.
+            </Text>
+          ) : null}
+        </>
+      )}
+
+      <Sheet visible={!!chosen} onClose={() => setChosen(undefined)} title={chosen ? `Contacter ${chosen.firstName}` : ''}>
+        <Text variant="body" color="textMuted">
+          Créez votre compte gratuit pour voir son profil complet et lui envoyer une demande. Le prix se fixe ensemble.
+        </Text>
+        <Button label="Créer un compte" onPress={signup} testID="public-sheet-signup" />
+        <Button label="Me connecter" variant="secondary" onPress={signin} testID="public-sheet-signin" />
+      </Sheet>
+    </Screen>
+  );
+}
+
+function PublicCard({ card, onPress }: { card: PublicSitterCard; onPress: () => void }) {
+  return (
+    <Card onPress={onPress} style={styles.card} testID={`public-card-${card.id}`} accessibilityLabel={`Profil de ${card.firstName}`}>
+      <View style={styles.row}>
+        <SitterAvatar sitter={card} size={64} />
+        <View style={styles.body}>
+          <View style={styles.nameRow}>
+            <Text variant="displayS" raw>
+              {card.firstName}
+            </Text>
+            {card.pro ? <ProBadge testID={`public-pro-${card.id}`} /> : null}
+          </View>
+          <Text variant="caption" color="textMuted">
+            {`${sitterPlaceName(card)} · ${formatDistance(card.distanceKm)}`}
+          </Text>
+          <Rating sitter={card} />
+        </View>
+        <Icon name="chevron-right" size={18} color="textSubtle" />
+      </View>
+      <View style={styles.services}>
+        {card.services.map((s) => (
+          <View key={s} style={styles.tag}>
+            <Icon name={SERVICE_NAMES[s].icon} size={14} color="primary" />
+            <Text variant="caption">{SERVICE_NAMES[s].title}</Text>
+          </View>
+        ))}
+      </View>
+      {card.review ? (
+        <View style={styles.review}>
+          <Text variant="callout" raw numberOfLines={3}>
+            « {card.review.comment} »
+          </Text>
+          <Text variant="caption" color="textMuted">
+            {`Avis publié le ${formatDay(card.review.at.slice(0, 10))}`}
+          </Text>
+        </View>
+      ) : null}
+    </Card>
+  );
+}
+
+const styles = StyleSheet.create({
+  brand: { alignItems: 'center' },
+  form: { gap: spacing.md },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  flex: { flex: 1 },
+  card: { gap: spacing.md },
+  body: { flex: 1, gap: spacing.xxs },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
+  services: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, backgroundColor: colors.brandSurface, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
+  review: { gap: spacing.xxs, borderLeftWidth: 3, borderLeftColor: colors.accent, paddingLeft: spacing.sm },
+  note: { textAlign: 'center' },
+});

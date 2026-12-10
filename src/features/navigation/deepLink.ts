@@ -3,10 +3,10 @@
  * Sitter, a pet or an Owner leads to the sign-in first, then to that exact page. Pure and tested.
  */
 
-/** Pages anyone may open without being signed in (entry, sign-up, e-mail links, the admin's own check). */
+/** Pages anyone may open without being signed in (entry, sign-up, e-mail links, visitors' search, the admin's own check). */
 export function isPublicPath(path: string, adminRoute: string): boolean {
   const p = path.split('?')[0].replace(/\/+$/, '') || '/';
-  if (p === '/' || p === '/intro' || p === '/welcome' || p === adminRoute) return true;
+  if (p === '/' || p === '/intro' || p === '/welcome' || p === '/pet-sitters' || p === adminRoute) return true;
   return p.startsWith('/onboarding') || p.startsWith('/auth/');
 }
 

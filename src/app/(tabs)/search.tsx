@@ -1,5 +1,5 @@
 import { BlurView } from 'expo-blur';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -30,7 +30,8 @@ import { datesCovered, firstStartWith, rankSitters } from '@/features/sitters/ra
 import { featureProSitters } from '@/features/pro/pro';
 import { formatRange, toIsoDay } from '@/lib/dates';
 import { deviceCountry } from '@/lib/deviceRegion';
-import { locateWithGps } from '@/lib/ownerLocation';
+import { locateAddress, locateWithGps } from '@/lib/ownerLocation';
+import { postalParam, serviceParam } from '@/features/sitters/publicSearch';
 import { prefetchImages } from '@/lib/prefetch';
 import { noteSitterViews } from '@/store/sitterViews';
 import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
@@ -117,6 +118,24 @@ export default function SearchTab() {
   // « En avant »: at most two Pro Pet Sitters at the top of the list, a different order every day.
   const { list: shown, featured } = featureProSitters(filtered, toIsoDay(new Date()));
   useSittersOnOpen();
+  // From the site's form (« Voir les Pet Sitters », through /pet-sitters for a signed-in Owner): the service and the
+  // postal code of the link become this search's, once; the position stays the Owner's search position.
+  const link = useLocalSearchParams<{ cp?: string; service?: string }>();
+  useEffect(() => {
+    const linkService = serviceParam(link.service);
+    const linkCp = postalParam(link.cp);
+    if (!linkService && !linkCp) return;
+    if (linkService) set({ service: linkService });
+    router.setParams({ cp: undefined, service: undefined });
+    if (!linkCp) return;
+    locateAddress('', linkCp).then((r) => {
+      if (!r.ok) return;
+      useAppStore.getState().setOwnerLocation(r.location, r.cityId);
+      setArea(undefined);
+      setVisible(undefined);
+      setMapEpoch((n) => n + 1);
+    });
+  }, [link.cp, link.service, set]);
   // UX law 9: the photos of the Pet Sitters on the map are in the cache before their card or profile opens.
   const photoKey = shown.map((r) => r.sitter.photoUri ?? '').join('|');
   useEffect(() => prefetchImages(photoKey.split('|')), [photoKey]);

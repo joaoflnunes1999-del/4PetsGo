@@ -12,7 +12,7 @@ const TONES = [
   [palette.gold[100], palette.gold[700]],
 ] as const;
 
-export function SitterAvatar({ sitter, size }: { sitter: SitterProfile; size: number }) {
+export function SitterAvatar({ sitter, size }: { sitter: Pick<SitterProfile, 'id' | 'firstName' | 'photoUri' | 'avatarSeed'>; size: number }) {
   const source = sitter.photoUri ? { uri: sitter.photoUri } : DEMO_SITTER_PHOTOS[sitter.id];
   if (source) {
     return (

@@ -4,7 +4,7 @@ import { Icon, Text } from '@/components/ui';
 import type { SitterProfile } from '@/domain/types';
 import { spacing } from '@/theme';
 
-export function Rating({ sitter }: { sitter: SitterProfile }) {
+export function Rating({ sitter }: { sitter: Pick<SitterProfile, 'rating' | 'reviewCount'> }) {
   if (!sitter.reviewCount || sitter.rating == null) {
     return (
       <Text variant="caption" color="textMuted">

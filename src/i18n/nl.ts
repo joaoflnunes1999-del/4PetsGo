@@ -2155,4 +2155,13 @@ export const NL: Dictionary = {
   "{0} Pet Sitter{1} dans cette zone, mais pas libre{2} à ces dates ({3}).": "{0} Pet Sitter{1?s:} in dit gebied, maar niet vrij op deze data ({3}).",
   "{0} Pet Sitter{1} près de {2}, mais pas libre{3} à ces dates ({4}).": "{0} Pet Sitter{1?s:} in de buurt van {2}, maar niet vrij op deze data ({4}).",
   "Voir les dates libres : {0}": "Vrije data bekijken: {0}",
+  "Pet Sitters": "Petsitters",
+  "Indiquez votre code postal pour voir les Pet Sitters près de chez vous.": "Vul je postcode in om de petsitters bij jou in de buurt te zien.",
+  "{0} Pet Sitter{1} près de {2}": "{0} petsitter{1?s:} in de buurt van {2}",
+  "Pas encore de Pet Sitter ici": "Hier zijn nog geen petsitters",
+  "Créez votre compte : vous serez parmi les premiers à trouver un Pet Sitter près de chez vous.": "Maak je account aan: je hoort bij de eersten die een petsitter bij jou in de buurt vinden.",
+  "Distances approximatives : la position exacte d’un Pet Sitter n’est jamais affichée.": "Afstanden bij benadering: de exacte locatie van een petsitter wordt nooit getoond.",
+  "Contacter {0}": "Contact opnemen met {0}",
+  "Créez votre compte gratuit pour voir son profil complet et lui envoyer une demande. Le prix se fixe ensemble.": "Maak je gratis account aan om het volledige profiel te zien en een aanvraag te sturen. De prijs spreken jullie samen af.",
+  "Avis publié le {0}": "Beoordeling geplaatst op {0}",
 };

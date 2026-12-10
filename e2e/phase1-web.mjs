@@ -63,6 +63,21 @@ async function pickRange(fieldId, start, end) {
 }
 
 try {
+  await step('visitor search from the site form: cards near the postal code, no account, no level', async () => {
+    await page.goto(`${BASE}/pet-sitters?lang=fr&service=dogWalking&cp=75011`);
+    await page.getByText(/Pet Sitters? près de 75011 Paris/).waitFor({ timeout: 30000 });
+    const cards = page.locator('[data-testid^=public-card-]');
+    if (!(await cards.count())) throw new Error('no visitor card near Paris');
+    if (await page.getByText(/Paw Points|Beginner|Expert|Master/).count()) throw new Error('a level is shown to visitors');
+    await shot('visitor-search');
+    await cards.first().click();
+    await id('public-sheet-signup').waitFor();
+    await page.mouse.click(195, 120); // outside the sheet
+    await id('public-sheet-signup').waitFor({ state: 'detached' });
+    await id('public-postal').fill('1');
+    await id('public-search').click();
+    await id('public-postal-error').waitFor();
+  });
   await page.goto(BASE);
   await step('showcase pages before sign-in (motion scenes)', async () => {
     // Seven pages since 06/12/2026: presentation, pain (with the plane), trust, price, news, Owner Club, Pro.
