@@ -2184,5 +2184,8 @@ export const NL: Dictionary = {
   "Maison de {0} m²": "Huis van {0} m²",
   "Appartement de {0} m²": "Appartement van {0} m²",
   "Mes services": "Mijn diensten",
-  "Les propriétaires ne vous trouvent que pour les services cochés. Les demandes et missions déjà en cours ne changent pas.": "Eigenaren vinden u alleen voor de aangevinkte diensten. Aanvragen en opdrachten die al lopen, veranderen niet.",
+  "Les propriétaires ne vous trouvent que pour les services activés. Les demandes et missions déjà en cours ne changent pas.": "Eigenaren vinden u alleen voor de ingeschakelde diensten. Aanvragen en opdrachten die al lopen, veranderen niet.",
+  "Les animaux séjournent chez vous": "De dieren logeren bij u thuis",
+  "Vous passez chez le propriétaire": "U gaat langs bij de eigenaar thuis",
+  "Balades et activités en extérieur": "Wandelingen en activiteiten buiten",
 };

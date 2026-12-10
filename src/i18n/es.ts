@@ -2184,5 +2184,8 @@ export const ES: Dictionary = {
   "Maison de {0} m²": "Casa de {0} m²",
   "Appartement de {0} m²": "Piso de {0} m²",
   "Mes services": "Mis servicios",
-  "Les propriétaires ne vous trouvent que pour les services cochés. Les demandes et missions déjà en cours ne changent pas.": "Los propietarios solo le encuentran para los servicios marcados. Las solicitudes y misiones ya en curso no cambian.",
+  "Les propriétaires ne vous trouvent que pour les services activés. Les demandes et missions déjà en cours ne changent pas.": "Los propietarios solo le encuentran para los servicios activados. Las solicitudes y misiones ya en curso no cambian.",
+  "Les animaux séjournent chez vous": "Los animales se quedan en su casa",
+  "Vous passez chez le propriétaire": "Usted va a casa del propietario",
+  "Balades et activités en extérieur": "Paseos y actividades al aire libre",
 };

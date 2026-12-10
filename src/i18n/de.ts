@@ -2184,5 +2184,8 @@ export const DE: Dictionary = {
   "Maison de {0} m²": "Haus mit {0} m²",
   "Appartement de {0} m²": "Wohnung mit {0} m²",
   "Mes services": "Meine Leistungen",
-  "Les propriétaires ne vous trouvent que pour les services cochés. Les demandes et missions déjà en cours ne changent pas.": "Tierhalter finden Sie nur für die ausgewählten Leistungen. Bereits laufende Anfragen und Aufträge bleiben unverändert.",
+  "Les propriétaires ne vous trouvent que pour les services activés. Les demandes et missions déjà en cours ne changent pas.": "Tierhalter finden Sie nur für die aktivierten Leistungen. Bereits laufende Anfragen und Aufträge bleiben unverändert.",
+  "Les animaux séjournent chez vous": "Die Tiere wohnen bei Ihnen",
+  "Vous passez chez le propriétaire": "Sie besuchen den Tierhalter zu Hause",
+  "Balades et activités en extérieur": "Spaziergänge und Aktivitäten im Freien",
 };

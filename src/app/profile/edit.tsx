@@ -4,7 +4,7 @@ import { ExtrasCard } from '@/components/showcase/ExtrasCard';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
 
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { AddressNotice } from '@/components/address/AddressNotice';
@@ -14,12 +14,19 @@ import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { countryName } from '@/features/locale/countries';
 import { currentLanguage, tr } from '@/i18n';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
-import { ActionSheet, Button, Card, Chip, EmptyState, Input, Screen, Tappable, Text } from '@/components/ui';
+import { ActionSheet, Button, Card, EmptyState, Icon, Input, Screen, Tappable, Text, type IconName } from '@/components/ui';
 import type { ServiceType } from '@/domain/types';
 import { SERVICE_LABELS, currencyFor, parseMoneyInput } from '@/features/pricing/pricing';
 import { SERVICE_ORDER, editedServices, servicesError } from '@/features/sitters/editServices';
 import { SITTER_BIO_MAX, useAppStore } from '@/store/useAppStore';
-import { spacing } from '@/theme';
+import { colors, radius, spacing } from '@/theme';
+
+const SERVICE_ICONS: Record<ServiceType, IconName> = { boarding: 'home', homeVisits: 'key', dogWalking: 'mci:walk' };
+const SERVICE_HINTS: Record<ServiceType, string> = {
+  boarding: 'Les animaux séjournent chez vous',
+  homeVisits: 'Vous passez chez le propriétaire',
+  dogWalking: 'Balades et activités en extérieur',
+};
 
 /**
  * Profile editing (pencil on the Profil tab), Owner and Pet Sitter alike: profile photo and first name, plus the
@@ -172,30 +179,45 @@ export default function EditProfile() {
       {role === 'sitter' && sitter ? (
         <Card style={styles.area} testID="edit-services">
           <Text variant="title">Mes services</Text>
-          <View style={styles.chips}>
-            {SERVICE_ORDER.map((s) => (
-              <Chip
-                key={s}
-                label={SERVICE_LABELS[s]}
-                selected={services.includes(s)}
-                onPress={() => setServices(services.includes(s) ? services.filter((x) => x !== s) : [...services, s])}
-                testID={`edit-svc-${s}`}
-              />
-            ))}
-          </View>
-          {services.includes('dogWalking') ? (
-            <Input
-              label="Prix d’une promenade *"
-              value={walkPrice}
-              onChangeText={setWalkPrice}
-              keyboardType="decimal-pad"
-              suffix={currencyFor(getCity(sitter.cityId).country) === 'EUR' ? '€' : 'CHF'}
-              error={walkPrice && !(Number.isFinite(walkCents) && walkCents > 0) ? 'Montant invalide' : undefined}
-              testID="edit-walk-price"
-            />
-          ) : null}
+          {/* One row per service: icon, name, what it means for the Pet Sitter, and a switch (founder's request, 10/12/2026). */}
+          {SERVICE_ORDER.map((s, i) => {
+            const on = services.includes(s);
+            const flip = () => setServices(on ? services.filter((x) => x !== s) : [...services, s]);
+            return (
+              <View key={s} style={[styles.svcBlock, i > 0 ? styles.svcDivider : null]}>
+                <Tappable accessibilityRole="switch" accessibilityState={{ checked: on }} accessibilityLabel={SERVICE_LABELS[s]} onPress={flip} style={styles.svcRow} testID={`edit-svc-${s}`}>
+                  <View style={[styles.svcIcon, on ? styles.svcIconOn : null]}>
+                    <Icon name={SERVICE_ICONS[s]} size={20} color={on ? 'primary' : 'textSubtle'} />
+                  </View>
+                  <View style={styles.flex}>
+                    <Text variant="bodyStrong" color={on ? 'text' : 'textMuted'}>
+                      {SERVICE_LABELS[s]}
+                    </Text>
+                    <Text variant="caption" color="textMuted">
+                      {SERVICE_HINTS[s]}
+                    </Text>
+                  </View>
+                  {/* The whole row flips the service; the switch only shows its state (one toggle per tap). */}
+                  <View pointerEvents="none">
+                    <Switch value={on} thumbColor={colors.surface} trackColor={{ true: colors.primary, false: colors.border }} />
+                  </View>
+                </Tappable>
+                {s === 'dogWalking' && on ? (
+                  <Input
+                    label="Prix d’une promenade *"
+                    value={walkPrice}
+                    onChangeText={setWalkPrice}
+                    keyboardType="decimal-pad"
+                    suffix={currencyFor(getCity(sitter.cityId).country) === 'EUR' ? '€' : 'CHF'}
+                    error={walkPrice && !(Number.isFinite(walkCents) && walkCents > 0) ? 'Montant invalide' : undefined}
+                    testID="edit-walk-price"
+                  />
+                ) : null}
+              </View>
+            );
+          })}
           <Text variant="caption" color={svcError ? 'danger' : 'textMuted'} testID="edit-services-hint">
-            {svcError ?? 'Les propriétaires ne vous trouvent que pour les services cochés. Les demandes et missions déjà en cours ne changent pas.'}
+            {svcError ?? 'Les propriétaires ne vous trouvent que pour les services activés. Les demandes et missions déjà en cours ne changent pas.'}
           </Text>
         </Card>
       ) : null}
@@ -218,5 +240,10 @@ const styles = StyleSheet.create({
   photo: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md },
   center: { alignSelf: 'center' },
   area: { gap: spacing.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  flex: { flex: 1 },
+  svcBlock: { gap: spacing.sm, paddingVertical: spacing.sm },
+  svcDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  svcRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
+  svcIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMuted },
+  svcIconOn: { backgroundColor: colors.brandSurface },
 });

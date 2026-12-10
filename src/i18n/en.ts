@@ -2184,5 +2184,8 @@ export const EN: Dictionary = {
   "Maison de {0} m²": "{0} m² house",
   "Appartement de {0} m²": "{0} m² flat",
   "Mes services": "My services",
-  "Les propriétaires ne vous trouvent que pour les services cochés. Les demandes et missions déjà en cours ne changent pas.": "Owners only find you for the services ticked. Requests and missions already under way do not change.",
+  "Les propriétaires ne vous trouvent que pour les services activés. Les demandes et missions déjà en cours ne changent pas.": "Owners only find you for the services switched on. Requests and missions already under way do not change.",
+  "Les animaux séjournent chez vous": "Pets stay at your home",
+  "Vous passez chez le propriétaire": "You call at the owner’s home",
+  "Balades et activités en extérieur": "Walks and outdoor activities",
 };
