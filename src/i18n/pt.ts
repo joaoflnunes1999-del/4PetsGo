@@ -2271,4 +2271,6 @@ export const PT: Dictionary = {
   "Image générique de chat": "Imagem genérica de gato",
   "Maison de {0} m²": "Casa de {0} m²",
   "Appartement de {0} m²": "Apartamento de {0} m²",
+  "Mes services": "Os meus serviços",
+  "Les propriétaires ne vous trouvent que pour les services cochés. Les demandes et missions déjà en cours ne changent pas.": "Os donos só o encontram para os serviços selecionados. Os pedidos e missões já em curso não mudam.",
 };

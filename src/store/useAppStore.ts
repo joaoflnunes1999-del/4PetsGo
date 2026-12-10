@@ -19,6 +19,7 @@ import type {
   PetProfile,
   Role,
   ServiceType,
+  SitterService,
   SitterProfile,
 } from '@/domain/types';
 import {
@@ -140,7 +141,7 @@ type Actions = {
   /** Profile pencil: first name and profile photo. */
   updateOwner: (patch: { firstName?: string; photoUri?: string }) => Promise<void>;
   /** Pet Sitter's pencil: photo, first name and presentation (the username never changes). */
-  updateSitterProfile: (patch: { firstName?: string; photoUri?: string; bio?: string; area?: { cityId: string; town?: string; location: { lat: number; lng: number } } }) => Promise<void>;
+  updateSitterProfile: (patch: { firstName?: string; photoUri?: string; bio?: string; area?: { cityId: string; town?: string; location: { lat: number; lng: number } }; services?: SitterService[] }) => Promise<void>;
   addPet: (pet: Omit<PetProfile, 'id' | 'ownerId' | 'createdAt'>) => string;
   updatePet: (id: string, patch: Partial<PetProfile>) => void;
   deletePet: (id: string) => void;
@@ -302,7 +303,7 @@ export const useAppStore = create<State & Actions>()(
         const name = firstName ? cleanText(firstName, { maxLength: 60 }) : undefined;
         set((s) => (s.owner ? { owner: { ...s.owner, firstName: name || s.owner.firstName, photoUri: uri } } : s));
       },
-      updateSitterProfile: async ({ firstName, photoUri, bio, area }) => {
+      updateSitterProfile: async ({ firstName, photoUri, bio, area, services }) => {
         const sitter = get().mySitter;
         if (!sitter) return;
         let uri = sitter.photoUri;
@@ -320,6 +321,8 @@ export const useAppStore = create<State & Actions>()(
                   firstName: name || s.mySitter.firstName,
                   photoUri: uri,
                   bio: text ?? s.mySitter.bio,
+                  // Services stopped or started in the editor (10/12/2026); at least one always remains.
+                  ...(services?.length ? { services } : null),
                   // A new area: only a position rounded to 0.01° (about 1 km) is kept, never the address.
                   ...(area ? { cityId: area.cityId, town: area.town, location: publicArea(area.location) } : null),
                 },

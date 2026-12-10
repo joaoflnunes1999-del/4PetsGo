@@ -14,7 +14,10 @@ import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { countryName } from '@/features/locale/countries';
 import { currentLanguage, tr } from '@/i18n';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
-import { ActionSheet, Button, EmptyState, Input, Screen, Tappable, Text } from '@/components/ui';
+import { ActionSheet, Button, Card, Chip, EmptyState, Input, Screen, Tappable, Text } from '@/components/ui';
+import type { ServiceType } from '@/domain/types';
+import { SERVICE_LABELS, currencyFor, parseMoneyInput } from '@/features/pricing/pricing';
+import { SERVICE_ORDER, editedServices, servicesError } from '@/features/sitters/editServices';
 import { SITTER_BIO_MAX, useAppStore } from '@/store/useAppStore';
 import { spacing } from '@/theme';
 
@@ -36,6 +39,12 @@ export default function EditProfile() {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  // Services (Pet Sitter): stop or start home visits or walks (founder's request, 10/12/2026).
+  const [services, setServices] = useState<ServiceType[]>(sitter?.services.map((s) => s.type) ?? []);
+  const oldWalk = sitter?.services.find((s) => s.type === 'dogWalking')?.walkPrice;
+  const [walkPrice, setWalkPrice] = useState(oldWalk ? String(oldWalk / 100).replace('.', ',') : '');
+  const walkCents = parseMoneyInput(walkPrice);
+  const svcError = role === 'sitter' ? servicesError(services, walkCents) : undefined;
 
   if (!me) {
     return (
@@ -68,7 +77,13 @@ export default function EditProfile() {
     setSaving(true);
     if (picked && !otherCountry) useAppStore.getState().setMyAddress(picked);
     if (role === 'sitter')
-      await useAppStore.getState().updateSitterProfile({ firstName: name, photoUri, bio, area: place && !otherCountry ? { cityId: place.cityId, town: place.address?.city, location: place.location } : undefined });
+      await useAppStore.getState().updateSitterProfile({
+        firstName: name,
+        photoUri,
+        bio,
+        area: place && !otherCountry ? { cityId: place.cityId, town: place.address?.city, location: place.location } : undefined,
+        services: sitter ? editedServices(sitter.services, services, walkCents) : undefined,
+      });
     else await useAppStore.getState().updateOwner({ firstName: name, photoUri });
     setSaving(false);
     router.back();
@@ -78,7 +93,7 @@ export default function EditProfile() {
     <Screen
       back
       title="Modifier le profil"
-      footer={<Button label="Enregistrer" onPress={save} disabled={!name || saving || otherCountry || incomplete} loading={saving} testID="owner-edit-save" />}>
+      footer={<Button label="Enregistrer" onPress={save} disabled={!name || saving || otherCountry || incomplete || !!svcError} loading={saving} testID="owner-edit-save" />}>
       <View style={styles.photo}>
         <Tappable accessibilityRole="button" accessibilityLabel="Changer la photo de profil" onPress={() => setPickerOpen(true)} testID="owner-edit-photo">
           {role === 'sitter' && sitter ? (
@@ -154,6 +169,36 @@ export default function EditProfile() {
           testID="sitter-edit-bio"
         />
       ) : null}
+      {role === 'sitter' && sitter ? (
+        <Card style={styles.area} testID="edit-services">
+          <Text variant="title">Mes services</Text>
+          <View style={styles.chips}>
+            {SERVICE_ORDER.map((s) => (
+              <Chip
+                key={s}
+                label={SERVICE_LABELS[s]}
+                selected={services.includes(s)}
+                onPress={() => setServices(services.includes(s) ? services.filter((x) => x !== s) : [...services, s])}
+                testID={`edit-svc-${s}`}
+              />
+            ))}
+          </View>
+          {services.includes('dogWalking') ? (
+            <Input
+              label="Prix d’une promenade *"
+              value={walkPrice}
+              onChangeText={setWalkPrice}
+              keyboardType="decimal-pad"
+              suffix={currencyFor(getCity(sitter.cityId).country) === 'EUR' ? '€' : 'CHF'}
+              error={walkPrice && !(Number.isFinite(walkCents) && walkCents > 0) ? 'Montant invalide' : undefined}
+              testID="edit-walk-price"
+            />
+          ) : null}
+          <Text variant="caption" color={svcError ? 'danger' : 'textMuted'} testID="edit-services-hint">
+            {svcError ?? 'Les propriétaires ne vous trouvent que pour les services cochés. Les demandes et missions déjà en cours ne changent pas.'}
+          </Text>
+        </Card>
+      ) : null}
       {/* « Mes extras » (Pro), after the presentation (founder's request, 08/12/2026). */}
       {role === 'sitter' && sitter && isProActive(sitter.proUntil) ? <ExtrasCard /> : null}
       <ActionSheet
@@ -173,4 +218,5 @@ const styles = StyleSheet.create({
   photo: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md },
   center: { alignSelf: 'center' },
   area: { gap: spacing.sm },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

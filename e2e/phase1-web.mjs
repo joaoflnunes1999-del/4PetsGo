@@ -1359,6 +1359,26 @@ try {
     if (s.town !== 'Morges' || Math.round(s.location.lat * 100) !== s.location.lat * 100) throw new Error('new area not saved, or not rounded: ' + JSON.stringify(s.location));
     const addr = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.myAddress);
     if (addr?.street !== 'Grand-Rue 12' || addr.postalCode !== '1110' || addr.town !== 'Morges') throw new Error('private address not saved: ' + JSON.stringify(addr));
+    // Services (founder's request, 10/12/2026): start walks (a price is needed), then stop them again.
+    const services = () => page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter.services.map((x) => `${x.type}:${x.walkPrice ?? ''}`).join(','));
+    await id('profile-edit').click();
+    await id('edit-svc-dogWalking').click();
+    await id('edit-services-hint').getByText('Indiquez le prix d’une promenade.').waitFor();
+    if (!(await id('owner-edit-save').isDisabled())) throw new Error('walks need a price');
+    await id('edit-walk-price').fill('18');
+    await shot('sitter-edit-services');
+    await id('owner-edit-save').click();
+    await id('profile-edit').waitFor();
+    if ((await services()) !== 'boarding:,dogWalking:1800') throw new Error('walks not added: ' + (await services()));
+    await id('profile-edit').click();
+    await id('edit-svc-boarding').click();
+    await id('edit-svc-dogWalking').click();
+    await id('edit-services-hint').getByText('Choisissez au moins un service.').waitFor();
+    if (!(await id('owner-edit-save').isDisabled())) throw new Error('at least one service');
+    await id('edit-svc-boarding').click();
+    await id('owner-edit-save').click();
+    await id('profile-edit').waitFor();
+    if ((await services()) !== 'boarding:') throw new Error('walks not stopped: ' + (await services()));
   });
   await step('free sitter statistics: 7-day totals, the rest locked behind Pro', async () => {
     // The advertising carousel is on the Accueil feed since 07/12/2026 (founder's request).
