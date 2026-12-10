@@ -82,8 +82,13 @@ export default function PublicSitters() {
   const failed = loaded?.key === key && !!loaded.failed;
 
   const search = () => setQuery(postalParam(cp));
-  const signup = () => router.push('/onboarding/owner' as Href);
-  const signin = () => router.push('/welcome?signin=1' as Href);
+  // The sheet closes first: it must never stay over the next screen.
+  const go = (href: string) => {
+    setChosen(undefined);
+    router.push(href as Href);
+  };
+  const signup = () => go('/onboarding/owner');
+  const signin = () => go('/welcome?signin=1');
 
   return (
     <Screen

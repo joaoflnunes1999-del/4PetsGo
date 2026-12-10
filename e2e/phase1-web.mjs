@@ -74,6 +74,13 @@ try {
     await id('public-sheet-signup').waitFor();
     await page.mouse.click(195, 120); // outside the sheet
     await id('public-sheet-signup').waitFor({ state: 'detached' });
+    // « Me connecter » in the sheet: the sheet goes away with the page change, then back to the visitor page.
+    await cards.first().click();
+    await id('public-sheet-signin').click();
+    await page.waitForURL(/\/welcome/);
+    await id('public-sheet-signin').waitFor({ state: 'detached' });
+    await page.goBack();
+    await page.getByText(/^près de 75011 Paris/).waitFor();
     await id('public-postal').fill('1');
     await id('public-search').click();
     await id('public-postal-error').waitFor();
