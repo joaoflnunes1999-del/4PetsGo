@@ -95,7 +95,7 @@ export default function PublicSitters() {
       <Card style={styles.form}>
         <View style={styles.chips}>
           {SERVICES.map((s) => (
-            <Chip key={s.value} label={s.label} selected={service === s.value} onPress={() => setService(s.value)} testID={`public-service-${s.value}`} />
+            <Chip key={s.value} label={s.label} fill selected={service === s.value} onPress={() => setService(s.value)} testID={`public-service-${s.value}`} />
           ))}
         </View>
         <View style={styles.row}>
@@ -204,7 +204,7 @@ function PublicCard({ card, onPress }: { card: PublicSitterCard; onPress: () => 
 const styles = StyleSheet.create({
   brand: { alignItems: 'center' },
   form: { gap: spacing.md },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  chips: { flexDirection: 'row', gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
   card: { gap: spacing.md },

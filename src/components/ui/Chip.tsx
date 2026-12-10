@@ -12,9 +12,10 @@ type Props = {
   onPress?: () => void;
   icon?: IconName;
   testID?: string;
+  fill?: boolean;
 };
 
-export function Chip({ label, selected, onPress, icon, testID }: Props) {
+export function Chip({ label, selected, onPress, icon, testID, fill }: Props) {
   const fg = selected ? 'selectedText' : 'text';
   return (
     <Tappable
@@ -26,6 +27,7 @@ export function Chip({ label, selected, onPress, icon, testID }: Props) {
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
+        fill ? styles.fill : null,
         selected ? styles.selected : styles.idle,
         pressed ? styles.pressed : null,
       ]}>
@@ -49,5 +51,7 @@ const styles = StyleSheet.create({
   },
   idle: { backgroundColor: colors.surfaceMuted, borderColor: colors.surfaceMuted },
   selected: { backgroundColor: colors.selected, borderColor: colors.selectedBorder },
+  /** Equal share of a row (several choices kept on one line). */
+  fill: { flex: 1, justifyContent: 'center', paddingHorizontal: spacing.xs },
   pressed: { opacity: 0.8 },
 });
