@@ -111,6 +111,8 @@ export default function ProfileTab() {
           </View>
         ) : null}
         {level ? <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={level.id} /> : null}
+        {/* Pro: the showcase photos in the same card (founder's request, 10/12/2026). */}
+        {role === 'sitter' && mySitter && isProActive(mySitter.proUntil) ? <ShowcaseSection /> : null}
       </Card>
 
       {/* Members without an address on the server give it before any mission (founder's request, 09/12/2026). */}
@@ -169,8 +171,8 @@ export default function ProfileTab() {
 
       {role === 'sitter' && mySitter ? (
         <>
-          {/* « Ma vitrine » in the Profile (founder's request, 08/12/2026); the wallet is in Demandes (10/12/2026); the level is in the editor (pencil). */}
-          <ShowcaseSection />
+          {/* Free: « Ma vitrine avec 4PetsGo Pro » under the identity card; Pro: the photos are inside it. */}
+          {isProActive(mySitter.proUntil) ? null : <ShowcaseSection />}
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
         </>
       ) : null}
