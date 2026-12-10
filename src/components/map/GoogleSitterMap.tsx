@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { distanceKm } from '@/features/sitters/geo';
+import { pinOffsets } from '@/features/sitters/pinSpread';
 import { colors } from '@/theme';
 
 import type { SitterMapProps } from './types';
@@ -159,10 +160,13 @@ export function GoogleSitterMap({ me, center, pins, selectedId, onSelect, onRegi
   useEffect(() => {
     const maps = api.current;
     if (!maps) return;
+    // Pet Sitters at the same place: pins side by side (10/12/2026), by moving each icon's anchor.
+    const spread = pinOffsets(pins);
     markers.current.forEach((mk, id) => {
+      const d = spread.get(id) ?? { x: 0, y: 0 };
       const sel = id === selectedId;
       const size = sel ? 46 : 38;
-      mk.setIcon({ url: pawPin(sel ? colors.mapPinSelected : colors.mapPin, size), scaledSize: new maps.Size(size, size * 1.25), anchor: new maps.Point(size / 2, size * 1.25) });
+      mk.setIcon({ url: pawPin(sel ? colors.mapPinSelected : colors.mapPin, size), scaledSize: new maps.Size(size, size * 1.25), anchor: new maps.Point(size / 2 - d.x, size * 1.25 - d.y) });
       mk.setZIndex(sel ? 3 : 2);
     });
   }, [selectedId, pins, ready]);

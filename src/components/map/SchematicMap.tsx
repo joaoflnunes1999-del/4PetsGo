@@ -3,6 +3,7 @@ import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 
 import { Tappable, Text } from '@/components/ui';
 import { fitView, panView, toScreen, viewRadiusKm, type MapView2D } from '@/features/location/map';
+import { pinOffsets } from '@/features/sitters/pinSpread';
 import { colors } from '@/theme';
 
 import { MeDot, PawPin } from './PawPin';
@@ -56,6 +57,8 @@ export function SchematicMap({ me, center, centerLabel, pins, selectedId, onSele
   const cols = Math.ceil(size.w / BLOCK) + 2;
   const rows = Math.ceil(size.h / BLOCK) + 2;
   const mePos = me ? at(me) : undefined;
+  // Pet Sitters at the same place: pins side by side (10/12/2026).
+  const spread = pinOffsets(pins);
 
   return (
     <View
@@ -82,8 +85,10 @@ export function SchematicMap({ me, center, centerLabel, pins, selectedId, onSele
         </View>
       ) : null}
       {pins.map((p) => {
-        const pos = at(p.location);
-        if (!pos) return null;
+        const at0 = at(p.location);
+        if (!at0) return null;
+        const d = spread.get(p.id);
+        const pos = d ? { x: at0.x + d.x, y: at0.y + d.y } : at0;
         const selected = p.id === selectedId;
         return (
           <Tappable

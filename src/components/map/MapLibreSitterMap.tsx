@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { distanceKm } from '@/features/sitters/geo';
+import { pinOffsets } from '@/features/sitters/pinSpread';
 import { colors, mapTint } from '@/theme';
 
 import { SchematicMap } from './SchematicMap';
@@ -190,6 +191,8 @@ export function MapLibreSitterMap(props: SitterMapProps) {
     if (!ml || !m) return;
     markers.current.forEach((mk) => mk.remove());
     markers.current.clear();
+    // Pet Sitters at the same place: pins side by side, never one hidden under the other (10/12/2026).
+    const spread = pinOffsets(pins);
     for (const p of pins) {
       const sel = p.id === selectedId;
       const el = pawPinElement(sel ? colors.mapPinSelected : colors.mapPin, sel ? 54 : 38, p.label, `pin-${p.id}`);
@@ -205,7 +208,7 @@ export function MapLibreSitterMap(props: SitterMapProps) {
         e.stopPropagation();
         callbacks.current.onSelect(p.id);
       });
-      markers.current.set(p.id, new ml.Marker({ element: el, anchor: 'bottom' }).setLngLat([p.location.lng, p.location.lat]).addTo(m));
+      markers.current.set(p.id, new ml.Marker({ element: el, anchor: 'bottom', offset: [spread.get(p.id)?.x ?? 0, spread.get(p.id)?.y ?? 0] }).setLngLat([p.location.lng, p.location.lat]).addTo(m));
     }
   }, [pins, selectedId, ready]);
 
