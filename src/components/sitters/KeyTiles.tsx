@@ -3,16 +3,18 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, Text } from '@/components/ui';
 import type { KeyTile } from '@/features/sitters/facts';
 import { colors, radius, shadow, spacing } from '@/theme';
+import { useT } from '@/i18n';
 
 /** One row of 4 compact rectangles: icon + short value, no labels (details in accessibility labels). */
 export function KeyTiles({ tiles }: { tiles: KeyTile[] }) {
+  const t = useT();
   return (
     <View style={styles.row} testID="sitter-facts">
-      {tiles.map((t) => (
-        <View key={t.key} style={styles.tile} accessible accessibilityLabel={t.a11y} testID={`tile-${t.key}`}>
-          <Icon name={t.icon} size={24} color="primary" />
+      {tiles.map((tile) => (
+        <View key={tile.key} style={styles.tile} accessible accessibilityLabel={t(tile.a11y)} testID={`tile-${tile.key}`}>
+          <Icon name={tile.icon} size={24} color="primary" />
           <Text variant="label" numberOfLines={1} adjustsFontSizeToFit style={styles.value}>
-            {t.value}
+            {tile.value}
           </Text>
         </View>
       ))}

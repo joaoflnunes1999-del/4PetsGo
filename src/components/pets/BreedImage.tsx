@@ -5,6 +5,7 @@ import { Icon } from '@/components/ui';
 import type { Species } from '@/domain/types';
 import { getBreed } from '@/features/pets/breeds';
 import { colors, motion } from '@/theme';
+import { useT } from '@/i18n';
 
 type Props = { breedId: string; species: Species; size: number; rounded?: number };
 
@@ -13,6 +14,7 @@ type Props = { breedId: string; species: Species; size: number; rounded?: number
  * breed library, a consistent generic dog/cat visual is shown (PRD §3.2 fallback).
  */
 export function BreedImage({ breedId, species, size, rounded = 0 }: Props) {
+  const t = useT();
   const breed = getBreed(breedId);
   if (breed.image) {
     return (
@@ -27,7 +29,7 @@ export function BreedImage({ breedId, species, size, rounded = 0 }: Props) {
   }
   return (
     <View
-      accessibilityLabel={`Image générique ${species === 'cat' ? 'chat' : 'chien'}`}
+      accessibilityLabel={t(species === 'cat' ? 'Image générique de chat' : 'Image générique de chien')}
       style={[styles.generic, { width: size, height: size, borderRadius: rounded }]}>
       <Icon name={species === 'cat' ? 'mci:cat' : 'mci:dog'} size={size * 0.56} color="primary" />
     </View>

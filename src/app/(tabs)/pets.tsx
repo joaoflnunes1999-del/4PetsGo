@@ -25,6 +25,7 @@ import { useSearchStore } from '@/store/useSearchStore';
 import { colors, gradients, radius, shadow, spacing } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
 import { toggleFavorite } from '@/store/favorites';
+import { useT } from '@/i18n';
 
 /** Shortcuts to the three services (founder's mock-up of 30/11/2026). */
 const SERVICES: { type: ServiceType; label: string; icon: IconName }[] = [
@@ -37,6 +38,7 @@ const NEARBY_COUNT = 3;
 
 /** Home tab ("Accueil"), reproduced from the founder's mock-up of 30/11/2026. */
 export default function HomeTab() {
+  const t = useT();
   const columns = gridColumns(useBreakpoint());
   const feed = useNearbyFeed();
   const owner = useAppStore((s) => s.owner);
@@ -179,7 +181,7 @@ export default function HomeTab() {
           <Tappable
             key={s.type}
             accessibilityRole="button"
-            accessibilityLabel={s.label.replace('\n', ' ')}
+            accessibilityLabel={t(s.label).replace('\n', ' ')}
             onPress={() => openService(s.type)}
             style={styles.serviceTile}
             testID={`home-service-${s.type}`}>

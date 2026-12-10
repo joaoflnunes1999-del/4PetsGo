@@ -5,10 +5,12 @@ import type { ChatParty, MissionChat } from '@/features/chat/types';
 import { REVIEW_CRITERIA, REVIEW_PUBLISH_DAYS } from '@/features/reviews/criteria';
 import { colors, radius, shadow, spacing } from '@/theme';
 import { useDraft } from '@/store/drafts';
+import { useT } from '@/i18n';
 
 export function Stars({ value, size = 16 }: { value: number; size?: number }) {
+  const t = useT();
   return (
-    <View style={styles.stars} accessibilityLabel={`${value} sur 5`}>
+    <View style={styles.stars} accessibilityLabel={t('{0} sur 5').replace('{0}', String(value))}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Icon key={i} name={i <= Math.round(value) ? 'mci:star' : 'mci:star-outline'} size={size} color="accent" />
       ))}
@@ -75,6 +77,7 @@ export function ReviewCard({ chat, me, otherName, onReview }: CardProps) {
 
 /** Review form: 4 criteria with tappable stars + optional comment. */
 export function ReviewForm({ role, otherName, onSubmit, draftKey = 'review:none' }: { role: ChatParty; otherName: string; onSubmit: (c: Record<string, number>, comment: string) => void; draftKey?: string }) {
+  const t = useT();
   // Kept on the device until sent (UX review, rule 12).
   const [criteria, setCriteria] = useDraft<Record<string, number>>(`${draftKey}:criteria`, {});
   const [comment, setComment] = useDraft(`${draftKey}:comment`, '');
@@ -95,7 +98,7 @@ export function ReviewForm({ role, otherName, onSubmit, draftKey = 'review:none'
               <Tappable
                 key={i}
                 accessibilityRole="button"
-                accessibilityLabel={`${c.label} : ${i} sur 5`}
+                accessibilityLabel={`${t(c.label)} : ${t('{0} sur 5').replace('{0}', String(i))}`}
                 hitSlop={4}
                 onPress={() => setCriteria({ ...criteria, [c.key]: i })}
                 testID={`review-${c.key}-${i}`}>

@@ -239,7 +239,7 @@ function Planner({ sitters, pets, favorites, origin, preview }: PlannerProps) {
       {range ? (
         <Card style={styles.gap} testID="planner-match">
           <Text variant="bodyStrong" raw>
-            {`${formatDay(range.start)}${range.end && range.end !== range.start ? ` → ${formatDay(range.end)}` : ''} · ${rangeLength(range)} ${tr(rangeLength(range) > 1 ? 'jours' : 'jour', lang)}`}
+            {`${tr(formatDay(range.start), lang)}${range.end && range.end !== range.start ? ` → ${tr(formatDay(range.end), lang)}` : ''} · ${rangeLength(range)} ${tr(rangeLength(range) > 1 ? 'jours' : 'jour', lang)}`}
           </Text>
           {matched.length ? (
             <>
@@ -298,7 +298,7 @@ function Planner({ sitters, pets, favorites, origin, preview }: PlannerProps) {
             best.map((p) => (
               <Tappable key={p.start} accessibilityRole="button" accessibilityLabel={`${p.start} ${p.end}`} onPress={() => pickPeriod(p.start, p.end)} style={styles.bestRow} testID={`planner-best-${p.start}`}>
                 <Text variant="bodyStrong" raw style={styles.flex}>
-                  {`${formatDay(p.start)} → ${formatDay(p.end)}`}
+                  {`${tr(formatDay(p.start), lang)} → ${tr(formatDay(p.end), lang)}`}
                 </Text>
                 <View style={styles.freePill}>
                   <Text variant="caption" color="primary" style={styles.bold}>

@@ -4,6 +4,7 @@ import { RevealImage, Text } from '@/components/ui';
 import type { SitterProfile } from '@/domain/types';
 import { DEMO_SITTER_PHOTOS } from '@/features/sitters/demoSitterPhotos';
 import { palette } from '@/theme';
+import { useT } from '@/i18n';
 
 /** Initials avatars (when there is no photo) stay within the brand palette. */
 const TONES = [
@@ -13,10 +14,11 @@ const TONES = [
 ] as const;
 
 export function SitterAvatar({ sitter, size }: { sitter: Pick<SitterProfile, 'id' | 'firstName' | 'photoUri' | 'avatarSeed'>; size: number }) {
+  const t = useT();
   const source = sitter.photoUri ? { uri: sitter.photoUri } : DEMO_SITTER_PHOTOS[sitter.id];
   if (source) {
     return (
-      <RevealImage source={source} style={[styles.photo, { width: size, height: size, borderRadius: size / 2 }]} contentFit="cover" accessibilityLabel={`Photo de ${sitter.firstName}`} />
+      <RevealImage source={source} style={[styles.photo, { width: size, height: size, borderRadius: size / 2 }]} contentFit="cover" accessibilityLabel={t('Photo de {0}').replace('{0}', sitter.firstName)} />
     );
   }
   const [bg, fg] = TONES[sitter.avatarSeed % TONES.length];

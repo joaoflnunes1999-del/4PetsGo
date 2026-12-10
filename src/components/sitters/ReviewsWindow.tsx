@@ -6,12 +6,14 @@ import { Button, Icon, Sheet, Tappable, Text } from '@/components/ui';
 import type { SitterProfile } from '@/domain/types';
 import type { PublicReview } from '@/features/reviews/sitterReviews';
 import { colors, layout, radius, spacing } from '@/theme';
+import { useT } from '@/i18n';
 
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
 function Stars({ rating }: { rating: number }) {
+  const t = useT();
   return (
-    <View style={styles.stars} accessibilityLabel={`${rating} sur 5`}>
+    <View style={styles.stars} accessibilityLabel={t('{0} sur 5').replace('{0}', String(rating))}>
       {[1, 2, 3, 4, 5].map((i) => (
         <Icon key={i} name={i <= Math.round(rating) ? 'mci:star' : 'mci:star-outline'} size={14} color="accent" />
       ))}

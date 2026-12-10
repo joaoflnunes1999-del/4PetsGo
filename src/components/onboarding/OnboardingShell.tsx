@@ -19,6 +19,7 @@ import { ElasticScrollView, Icon, RevealProvider, Tappable, Text, useRevealRegis
 import { colors, layout, radius, shadow, spacing, gradients } from '@/theme';
 
 import { LanguagePill } from './LanguagePill';
+import { useT } from '@/i18n';
 
 type Props = {
   /** Current step (1-based) and total number of steps of the sign-up. */
@@ -46,6 +47,7 @@ function ProgressDot({ active, done }: { active: boolean; done: boolean }) {
  * rounded panel coming up from below with the form; the main action stays at the bottom of the panel.
  */
 export function OnboardingShell({ step, steps, title, subtitle, hero, children, footer, onBack, riseIn }: Props) {
+  const t = useT();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const reveal = useRevealRegistry(scroller);
   const insets = useSafeAreaInsets();
@@ -99,7 +101,7 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
             testID="onboarding-back">
             <Icon name="chevron-left" size={22} />
           </Tappable>
-          <View style={styles.dots} accessibilityLabel={`Étape ${step} sur ${steps}`}>
+          <View style={styles.dots} accessibilityLabel={t('Étape {0} sur {1}').replace('{0}', String(step)).replace('{1}', String(steps))}>
             {Array.from({ length: steps }, (_, i) => (
               <ProgressDot key={i} active={i + 1 === step} done={i + 1 < step} />
             ))}

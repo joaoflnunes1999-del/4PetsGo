@@ -11,6 +11,7 @@ import { isClubActive } from '@/features/club/club';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, gradients, motion, radius, shadow, spacing } from '@/theme';
+import { useT } from '@/i18n';
 
 export type AdSlide = {
   id: string;
@@ -57,6 +58,7 @@ export function HomeAdBanner() {
 
 /** The turning banner itself (Owners' Home, Pet Sitters' Profile): 6 s per slide, swipe or dots. */
 export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: string }) {
+  const t = useT();
   const reduced = useReducedMotion();
 
   // Tablet and computer: a taller banner, a wider photo and larger text (founder's request, 05/12/2026).
@@ -73,8 +75,8 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
   // Turns by itself; a swipe or a dot restarts the timer.
   useEffect(() => {
     if (!width || count < 2) return;
-    const t = setTimeout(() => go(index + 1), ROTATE_MS);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => go(index + 1), ROTATE_MS);
+    return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, width, count]);
 
@@ -99,7 +101,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
             <Tappable
               key={s.id}
               accessibilityRole="button"
-              accessibilityLabel={`${s.title}. ${s.body}`}
+              accessibilityLabel={`${t(s.title)}. ${t(s.body)}`}
               onPress={s.onPress}
               noSpring
               style={[styles.slide, wide && styles.slideWide, { width: width || undefined }]}
@@ -113,7 +115,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                     contentFit="cover"
                     contentPosition={wide ? { right: 0, top: '35%' } : { right: '20%', top: '35%' }}
                     transition={motion.imageFade}
-                    accessibilityLabel={s.photoAlt ?? 'Un golden retriever souriant'}
+                    accessibilityLabel={t(s.photoAlt ?? 'Un golden retriever souriant')}
                   />
                   <LinearGradient colors={gradients.tipShade} start={{ x: 0.5, y: 0.4 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
                   <LinearGradient colors={gradients.tipVeil} locations={gradients.tipVeilStops} start={{ x: 0, y: 0.5 }} end={{ x: wide ? 0.72 : 1.1, y: 0.5 }} style={StyleSheet.absoluteFill} />

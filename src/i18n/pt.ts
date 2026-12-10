@@ -797,7 +797,6 @@ export const PT: Dictionary = {
   'Aucune race trouvée. Choisissez « {0} ».': 'Nenhuma raça encontrada. Escolha «{0}».',
   'Cette image sera sa photo de profil par défaut. Vous pourrez la remplacer à tout moment par une de vos photos.':
     'Esta imagem será a fotografia de perfil predefinida. Poderá substituí-la a qualquer momento por uma das suas fotografias.',
-  'Image générique {0}': 'Imagem genérica {0}',
   'Nom': 'Nome',
   'Ex. Pistache': 'Ex. Pistache',
   'Âge estimé': 'Idade estimada',
@@ -2264,4 +2263,12 @@ export const PT: Dictionary = {
   "Racontez ce moment…": "Conte este momento…",
   "Publier · visible 24 h": "Publicar · visível 24 h",
   "Description facultative. Les e-mails et numéros de téléphone ne sont pas autorisés.": "Descrição opcional. E-mails e números de telefone não são permitidos.",
+  "Un chiot devant sa gamelle": "Um cachorrinho em frente à sua tigela",
+  "Des mains qui prennent soin d’un chat": "Mãos a cuidar de um gato",
+  "Un couple souriant avec son chien": "Um casal sorridente com o seu cão",
+  "Un chat endormi": "Um gato a dormir",
+  "Image générique de chien": "Imagem genérica de cão",
+  "Image générique de chat": "Imagem genérica de gato",
+  "Maison de {0} m²": "Casa de {0} m²",
+  "Appartement de {0} m²": "Apartamento de {0} m²",
 };

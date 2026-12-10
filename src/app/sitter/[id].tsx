@@ -27,6 +27,7 @@ import { holidayPeriods } from '@/features/sitters/availability';
 import { distanceKm, formatDistance } from '@/features/sitters/geo';
 import { formatDay, toIsoDay } from '@/lib/dates';
 import { NEW_SITTER_BOOST_MISSIONS } from '@/features/sitters/ranking';
+import { useT } from '@/i18n';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { colors, layout, radius, spacing } from '@/theme';
@@ -39,6 +40,7 @@ import { toggleFavorite } from '@/store/favorites';
  */
 export default function SitterProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const t = useT();
   const mySitter = useAppStore((s) => s.mySitter);
   const owner = useAppStore((s) => s.owner);
   const role = useAppStore((s) => s.role);
@@ -124,7 +126,7 @@ export default function SitterProfileScreen() {
         <View style={styles.nameRow}>
           <Text variant="displayM">{sitter.firstName}</Text>
           {sitter.identityVerified ? (
-            <View style={styles.verified} accessibilityLabel="Identité vérifiée">
+            <View style={styles.verified} accessibilityLabel={t('Identité vérifiée')}>
               <Icon name="check" size={12} color="textInverse" />
             </View>
           ) : null}
