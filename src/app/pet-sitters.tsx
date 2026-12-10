@@ -6,7 +6,7 @@ import { Logo } from '@/components/Logo';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, Card, Chip, EmptyState, Icon, Input, Screen, Sheet, SkeletonLines, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Icon, Input, Screen, Sheet, SkeletonLines, Tappable, Text } from '@/components/ui';
 import type { GeoPoint, ServiceType } from '@/domain/types';
 import { sitterPlaceName } from '@/features/sitters/cities';
 import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
@@ -18,7 +18,7 @@ import { locateAddress } from '@/lib/ownerLocation';
 import { fetchPublicSitters } from '@/lib/remote';
 import { supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, shadow, spacing } from '@/theme';
 
 const SERVICES = [
   { value: 'boarding', label: 'Garde' },
@@ -93,32 +93,46 @@ export default function PublicSitters() {
         <Logo size={56} />
       </View>
       <Card style={styles.form}>
-        <View style={styles.chips}>
-          {SERVICES.map((s) => (
-            <Chip key={s.value} label={s.label} fill selected={service === s.value} onPress={() => setService(s.value)} testID={`public-service-${s.value}`} />
-          ))}
+        <View style={styles.track} accessibilityRole="tablist">
+          {SERVICES.map((s) => {
+            const on = service === s.value;
+            return (
+              <Tappable
+                key={s.value}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                accessibilityLabel={s.label}
+                onPress={() => setService(s.value)}
+                style={[styles.segment, on ? styles.segmentOn : null]}
+                testID={`public-service-${s.value}`}>
+                <View style={styles.segmentIcon}>
+                  <Icon name={SERVICE_NAMES[s.value].icon} size={20} color={on ? 'primary' : 'textMuted'} />
+                </View>
+                <Text variant="label" color={on ? 'primary' : 'textMuted'}>
+                  {s.label}
+                </Text>
+              </Tappable>
+            );
+          })}
         </View>
-        <View style={styles.row}>
-          <View style={styles.flex}>
-            <Input
-              value={cp}
-              onChangeText={setCp}
-              placeholder="Code postal"
-              inputMode="numeric"
-              autoComplete="postal-code"
-              maxLength={10}
-              onSubmitEditing={search}
-              leading={<Icon name="map-pin" size={18} color="textMuted" />}
-              testID="public-postal"
-            />
-          </View>
-          <Button label="Rechercher" onPress={search} disabled={!postalParam(cp)} testID="public-search" />
-        </View>
+        <Input
+          label="Code postal"
+          value={cp}
+          onChangeText={setCp}
+          placeholder="74580"
+          inputMode="numeric"
+          autoComplete="postal-code"
+          maxLength={10}
+          onSubmitEditing={search}
+          leading={<Icon name="map-pin" size={18} color="primary" />}
+          testID="public-postal"
+        />
         {error ? (
           <Text variant="caption" color="danger" testID="public-postal-error">
             {error}
           </Text>
         ) : null}
+        <Button label="Voir les Pet Sitters" icon="search" fullWidth onPress={search} disabled={!postalParam(cp)} testID="public-search" />
       </Card>
 
       {!query ? (
@@ -131,9 +145,19 @@ export default function PublicSitters() {
         <SkeletonLines lines={6} />
       ) : (
         <>
-          <Text variant="title" testID="public-count">
-            {`${cards.length} Pet Sitter${cards.length > 1 ? 's' : ''} près de ${found.place}`}
-          </Text>
+          <View style={styles.heading}>
+            <Text variant="displayS" testID="public-count">
+              {`${cards.length} Pet Sitter${cards.length > 1 ? 's' : ''}`}
+            </Text>
+            <View style={styles.placeRow}>
+              <View style={styles.placeIcon}>
+                <Icon name="map-pin" size={14} color="textMuted" />
+              </View>
+              <Text variant="callout" color="textMuted" style={styles.placeText} testID="public-place">
+                {`près de ${found.place}`}
+              </Text>
+            </View>
+          </View>
           {cards.length === 0 ? (
             <EmptyState icon="users" title="Pas encore de Pet Sitter ici" body="Créez votre compte : vous serez parmi les premiers à trouver un Pet Sitter près de chez vous.">
               <Button label="Créer un compte" onPress={signup} testID="public-empty-signup" />
@@ -204,7 +228,10 @@ function PublicCard({ card, onPress }: { card: PublicSitterCard; onPress: () => 
 const styles = StyleSheet.create({
   brand: { alignItems: 'center' },
   form: { gap: spacing.md },
-  chips: { flexDirection: 'row', gap: spacing.xs },
+  track: { flexDirection: 'row', gap: spacing.xxs, padding: spacing.xxs, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted },
+  segment: { flex: 1, alignItems: 'center', gap: spacing.xxs, paddingVertical: spacing.sm, borderRadius: radius.md },
+  segmentIcon: { height: 24, justifyContent: 'center', alignItems: 'center' },
+  segmentOn: { backgroundColor: colors.surface, ...shadow.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
   card: { gap: spacing.md },
@@ -214,4 +241,8 @@ const styles = StyleSheet.create({
   tag: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, backgroundColor: colors.brandSurface, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs },
   review: { gap: spacing.xxs, borderLeftWidth: 3, borderLeftColor: colors.accent, paddingLeft: spacing.sm },
   note: { textAlign: 'center' },
+  heading: { gap: spacing.xxs },
+  placeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xxs },
+  placeIcon: { marginTop: 3 },
+  placeText: { flexShrink: 1 },
 });

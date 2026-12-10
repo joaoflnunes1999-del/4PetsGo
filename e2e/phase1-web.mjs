@@ -65,7 +65,7 @@ async function pickRange(fieldId, start, end) {
 try {
   await step('visitor search from the site form: cards near the postal code, no account, no level', async () => {
     await page.goto(`${BASE}/pet-sitters?lang=fr&service=dogWalking&cp=75011`);
-    await page.getByText(/Pet Sitters? près de 75011 Paris/).waitFor({ timeout: 30000 });
+    await page.getByText(/^près de 75011 Paris/).waitFor({ timeout: 30000 });
     const cards = page.locator('[data-testid^=public-card-]');
     if (!(await cards.count())) throw new Error('no visitor card near Paris');
     if (await page.getByText(/Paw Points|Beginner|Expert|Master/).count()) throw new Error('a level is shown to visitors');
