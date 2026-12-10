@@ -43,9 +43,12 @@ export default function MissionsTab() {
       hero={{
         title: isSitter ? 'Demandes' : 'Missions',
       }}>
-      {/* « Mes clients » (Pro) at the top of Demandes (founder's request, 06/12/2026), then the wallet (moved here from the Profile, 10/12/2026). */}
-      {isSitter ? <ProToolLink tool="clients" /> : null}
-      {isSitter ? <WalletSection /> : null}
+      {/* The wallet at the top of Demandes (moved from the Profile, 10/12/2026), « Mes clients » (Pro) right under its card. */}
+      {isSitter ? (
+        <WalletSection>
+          <ProToolLink tool="clients" />
+        </WalletSection>
+      ) : null}
       {notifState === 'default' ? (
         <Card style={styles.notif} testID="notifications-card">
           <Icon name="bell" size={20} color="primary" />

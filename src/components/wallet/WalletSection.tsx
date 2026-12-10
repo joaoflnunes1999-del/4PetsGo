@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Icon, Sheet, Tappable, Text } from '@/components/ui';
@@ -9,9 +9,9 @@ import { getCity } from '@/features/sitters/cities';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
 import { walletLines, walletTotals, type WalletState } from '@/features/wallet/wallet';
 import { formatRange } from '@/lib/dates';
-import { ProToolLink } from '@/components/pro/ProToolLink';
+import { ProBadge } from '@/components/pro/ProBadge';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, spacing } from '@/theme';
 
 const AWAITING = { label: 'Paiement en attente', icon: 'clock' as const };
 const STATE: Record<WalletState, { label: string; icon: 'lock' | 'check-circle' | 'send' }> = {
@@ -27,7 +27,7 @@ const STATE: Record<WalletState, { label: string; icon: 'lock' | 'check-circle' 
  * (commission already taken off). Data: the server's missions and wallet entries when signed in, the demo missions of
  * this device otherwise.
  */
-export function WalletSection() {
+export function WalletSection({ children }: { children?: ReactNode }) {
   const mySitter = useAppStore((s) => s.mySitter);
   const requests = useAppStore((s) => s.requests);
   const chats = useAppStore((s) => s.chats);
@@ -44,38 +44,53 @@ export function WalletSection() {
 
   return (
     <View style={styles.section} testID="requests-wallet">
-      <Text variant="title">Portefeuille</Text>
-      {/* « Mes revenus » (Pro) at the top of the wallet (founder's request, 06/12/2026). */}
-      <ProToolLink tool="revenues" />
-      {shown.map((t) => (
-        <Card key={t.currency} style={styles.balance} testID={`wallet-balance-${t.currency}`}>
-          <Text variant="label" color="textMuted">
-            Solde disponible
-          </Text>
-          <Text variant="displayL" testID={`wallet-available-${t.currency}`}>
-            {formatMoney(t.availableCents, t.currency)}
-          </Text>
-          <View style={styles.divider} />
-          {/* Held money: greyed out, with an "i" saying why (founder's request). */}
-          <View style={styles.heldRow}>
-            <Icon name="lock" size={16} color="textSubtle" />
-            <Text variant="callout" color="textMuted" style={styles.flex}>
-              Retenu
-            </Text>
-            <Text variant="bodyStrong" style={styles.heldAmount} testID={`wallet-held-${t.currency}`}>
-              {formatMoney(t.heldCents, t.currency)}
-            </Text>
-            <Tappable accessibilityRole="button" accessibilityLabel="Pourquoi ce montant est retenu ?" onPress={() => setWhy(true)} style={styles.info} testID="wallet-held-info">
-              <Icon name="info" size={18} color="textMuted" />
+      {/* One compact card (founder's requests, 10/12/2026): the title, per currency the available balance with the held
+          amount beside it, then « Mes revenus » (Pro). */}
+      <Card style={styles.balance}>
+        <Text variant="title">Portefeuille</Text>
+        {shown.map((t) => (
+          <View key={t.currency} style={styles.amounts} testID={`wallet-balance-${t.currency}`}>
+            <View style={styles.flex}>
+              <Text variant="caption" color="textMuted">
+                Solde disponible
+              </Text>
+              <Text variant="displayM" testID={`wallet-available-${t.currency}`}>
+                {formatMoney(t.availableCents, t.currency)}
+              </Text>
+              {t.paidOutCents ? (
+                <Text variant="caption" color="textMuted">
+                  {`Déjà versé : ${formatMoney(t.paidOutCents, t.currency)}`}
+                </Text>
+              ) : null}
+            </View>
+            {/* Held money: greyed out, with an "i" saying why (founder's request). */}
+            <Tappable accessibilityRole="button" accessibilityLabel="Pourquoi ce montant est retenu ?" onPress={() => setWhy(true)} style={styles.held} testID="wallet-held-info">
+              <View style={styles.heldLabel}>
+                <Icon name="lock" size={12} color="textSubtle" />
+                <Text variant="caption" color="textMuted">
+                  Retenu
+                </Text>
+                <Icon name="info" size={12} color="textSubtle" />
+              </View>
+              <Text variant="bodyStrong" style={styles.heldAmount} testID={`wallet-held-${t.currency}`}>
+                {formatMoney(t.heldCents, t.currency)}
+              </Text>
             </Tappable>
           </View>
-          {t.paidOutCents ? (
-            <Text variant="caption" color="textMuted">
-              {`Déjà versé : ${formatMoney(t.paidOutCents, t.currency)}`}
-            </Text>
-          ) : null}
-        </Card>
-      ))}
+        ))}
+        {/* « Mes revenus » (Pro) at the bottom of the card (founder's request, 10/12/2026). */}
+        <View style={styles.divider} />
+        <Tappable accessibilityRole="button" accessibilityLabel="Mes revenus" onPress={() => router.push('/my-revenues')} style={styles.revenues} testID="pro-tool-revenues">
+          <Icon name="mci:finance" size={20} color="primary" />
+          <Text variant="bodyStrong" style={styles.flex}>
+            Mes revenus
+          </Text>
+          <ProBadge compact />
+          <Icon name="chevron-right" size={20} color="textSubtle" />
+        </Tappable>
+      </Card>
+      {/* What the screen puts right under the card (Demandes: « Mes clients »). */}
+      {children}
 
       {/* Payouts through Stripe: real accounts only (the demo has no Stripe). */}
       {signedIn ? <PayoutSetupCard /> : null}
@@ -147,10 +162,12 @@ export function WalletSection() {
 const styles = StyleSheet.create({
   section: { gap: spacing.md },
   balance: { gap: spacing.sm },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.xs },
-  heldRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
+  revenues: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
+  amounts: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.md },
+  held: { alignItems: 'flex-end', gap: 2, minHeight: 44, justifyContent: 'flex-end' },
+  heldLabel: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   heldAmount: { color: colors.textSubtle },
-  info: { width: 32, height: 32, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMuted },
   flex: { flex: 1, gap: 2 },
   list: { overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
