@@ -43,6 +43,8 @@ type Props = {
    * reload when the page comes back keep them fresh.
    */
   onRefresh?: () => Promise<unknown>;
+  /** The scroll position and how far the page can scroll (the site's island folds as the page goes down). */
+  onScrollY?: (y: number, maxY: number) => void;
 };
 
 function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset, maxWidth }: NonNullable<Props['hero']> & { topInset: number; maxWidth: number }) {
@@ -65,7 +67,7 @@ function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset, max
   );
 }
 
-export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background, backgroundGradient, wide, onRefresh }: Props) {
+export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background, backgroundGradient, wide, onRefresh, onScrollY }: Props) {
   const [refreshing, setRefreshing] = useState(false);
   const refresh = onRefresh
     ? async () => {
@@ -140,7 +142,9 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
           scrollRef={scrollRef}
           onPull={refresh}
           onScroll={(e) => {
-            atTop.current = e.nativeEvent.contentOffset.y <= 4;
+            const { contentOffset, contentSize, layoutMeasurement } = e.nativeEvent;
+            atTop.current = contentOffset.y <= 4;
+            onScrollY?.(contentOffset.y, contentSize.height - layoutMeasurement.height);
           }}
           scrollEventThrottle={64}
           contentContainerStyle={[styles.scrollContent, { paddingBottom: footer ? spacing.xl : Math.max(insets.bottom + spacing.xxl, tabSpace + spacing.md) }]}

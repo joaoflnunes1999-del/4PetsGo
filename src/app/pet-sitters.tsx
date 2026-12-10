@@ -1,5 +1,5 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { SiteIsland, useIslandSpace } from '@/components/site/SiteIsland';
@@ -13,6 +13,7 @@ import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
 import { SERVICE_NAMES } from '@/features/sitters/facts';
 import { formatDistance } from '@/features/sitters/geo';
 import { demoCards, memberSearchHref, postalParam, serviceParam, type PublicSitterCard } from '@/features/sitters/publicSearch';
+import { ISLAND_START, nextIslandScroll } from '@/features/site/islandCompact';
 import { formatDay } from '@/lib/dates';
 import { locateAddress } from '@/lib/ownerLocation';
 import { fetchPublicSitters } from '@/lib/remote';
@@ -43,6 +44,13 @@ export default function PublicSitters() {
   const [attempt, setAttempt] = useState(0);
   const [chosen, setChosen] = useState<PublicSitterCard>();
   const islandSpace = useIslandSpace();
+  // The island folds while the visitor reads down the list, like on the site's home page.
+  const islandScroll = useRef(ISLAND_START);
+  const [compact, setCompact] = useState(false);
+  const onScrollY = (y: number, maxY: number) => {
+    islandScroll.current = nextIslandScroll(islandScroll.current, y, maxY);
+    if (islandScroll.current.compact !== compact) setCompact(islandScroll.current.compact);
+  };
   // Each answer remembers what it was for: a new postal code or service shows the skeleton until its own answer.
   const [located, setLocated] = useState<{ query: string; found?: Found; error?: string }>();
   const [loaded, setLoaded] = useState<{ key: string; cards?: PublicSitterCard[]; failed?: boolean }>();
@@ -93,7 +101,7 @@ export default function PublicSitters() {
 
   return (
     <View style={styles.root}>
-    <Screen edgeTop={false}>
+    <Screen edgeTop={false} onScrollY={onScrollY}>
       <View style={{ height: islandSpace }} />
       <Card style={styles.form}>
         <View style={styles.track} accessibilityRole="tablist">
@@ -184,7 +192,7 @@ export default function PublicSitters() {
         <Button label="Me connecter" variant="secondary" onPress={signin} testID="public-sheet-signin" />
       </Sheet>
     </Screen>
-    <SiteIsland onNavigate={() => setChosen(undefined)} />
+    <SiteIsland compact={compact} onNavigate={() => setChosen(undefined)} />
     </View>
   );
 }

@@ -76,6 +76,20 @@ try {
     await id('island-lang').click();
     await id('island-lang-menu').waitFor({ state: 'detached' });
     await id('island-signin').waitFor();
+    // Scrolling down folds the island (logo, globe, buttons), scrolling back up opens it, like on the site.
+    await page.mouse.move(195, 500);
+    for (let i = 0; i < 8; i++) {
+      await page.mouse.wheel(0, 120);
+      await page.waitForTimeout(60);
+    }
+    await id('site-island-compact').waitFor();
+    await shot('visitor-island-compact');
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.wheel(0, -40);
+      await page.waitForTimeout(60);
+    }
+    await id('site-island').waitFor();
+    await page.mouse.wheel(0, -2000);
     await cards.first().click();
     await id('public-sheet-signup').waitFor();
     await page.mouse.click(195, 120); // outside the sheet

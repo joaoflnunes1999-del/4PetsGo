@@ -1,8 +1,9 @@
 import { BlurView } from 'expo-blur';
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
-import { useState } from 'react';
-import { Linking, Platform, StyleSheet, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Linking, Platform, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Tappable, Text } from '@/components/ui';
@@ -22,6 +23,11 @@ const SECTIONS = [
 ] as const;
 
 export const ISLAND_HEIGHT = { wide: 64, phone: 56 } as const;
+/** Folded while the page goes down (site/landing.css `.nav.compact`). */
+const COMPACT_HEIGHT = { wide: 54, phone: 48 } as const;
+const LOGO = { wide: 38, phone: 34, compact: 34 } as const;
+/** The iOS sheet curve the site uses for its island. */
+const FOLD = { duration: 550, easing: Easing.bezier(0.32, 0.72, 0, 1) };
 /** Room a page leaves above its content for the island. */
 export const useIslandSpace = () => {
   const insets = useSafeAreaInsets();
@@ -47,11 +53,33 @@ function rememberSiteLanguage(l: Language) {
  * logo back to the site, its sections on a wide screen, the language globe, « Me connecter » and « Créer un compte »,
  * the same functions as the header of the home page. Fixed at the top; the page scrolls under it.
  */
-export function SiteIsland({ onNavigate }: { onNavigate?: () => void }) {
+export function SiteIsland({ onNavigate, compact = false }: { onNavigate?: () => void; compact?: boolean }) {
   const insets = useSafeAreaInsets();
   const wide = useBreakpoint() !== 'phone';
   const lang = useLanguage();
   const [menu, setMenu] = useState(false);
+  // Folded, the island is only as wide as the logo, the globe and the buttons, centred: the width animates between
+  // its two real sizes (the row and the right group are measured), like the site's --island-full / --island-compact.
+  const [rowWidth, setRowWidth] = useState(0);
+  const [rightWidth, setRightWidth] = useState(0);
+  const reduced = useReducedMotion();
+  const pad = wide ? { left: spacing.md, right: spacing.sm } : { left: spacing.sm, right: spacing.xs };
+  const full = Math.min(rowWidth, layout.siteIslandMaxWidth);
+  const small = Math.min(full, Math.ceil(pad.left + LOGO.compact + (wide ? spacing.md : spacing.xs) + rightWidth + pad.right));
+  const folded = compact && rowWidth > 0 && rightWidth > 0;
+  const width = useSharedValue(0);
+  const height = useSharedValue<number>(ISLAND_HEIGHT.phone);
+  const logo = useSharedValue<number>(LOGO.phone);
+  useEffect(() => {
+    const timing = reduced ? { duration: 0 } : FOLD;
+    const first = width.value === 0;
+    width.value = first ? (folded ? small : full) : withTiming(folded ? small : full, timing);
+    height.value = withTiming(folded ? COMPACT_HEIGHT[wide ? 'wide' : 'phone'] : ISLAND_HEIGHT[wide ? 'wide' : 'phone'], timing);
+    logo.value = withTiming(folded ? LOGO.compact : LOGO[wide ? 'wide' : 'phone'], timing);
+  }, [folded, full, small, wide, reduced, width, height, logo]);
+  const islandStyle = useAnimatedStyle(() => (width.value > 0 ? { width: width.value, height: height.value } : { height: height.value }));
+  const logoStyle = useAnimatedStyle(() => ({ width: logo.value, height: logo.value }));
+  if (compact && menu) setMenu(false);
   const go = (href: string) => {
     setMenu(false);
     onNavigate?.();
@@ -63,20 +91,24 @@ export function SiteIsland({ onNavigate }: { onNavigate?: () => void }) {
     rememberSiteLanguage(l);
   };
   return (
-    <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
-      <View style={[styles.island, wide ? styles.islandWide : null]} testID="site-island">
+    <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none" onLayout={(e: LayoutChangeEvent) => setRowWidth(e.nativeEvent.layout.width)}>
+      <Animated.View style={[styles.island, wide ? styles.islandWide : null, islandStyle]} testID={folded ? 'site-island-compact' : 'site-island'}>
         {/* Frosted glass, like the site's island: the page blurs under it. */}
         <View style={styles.glass} pointerEvents="none">
           <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
           <View style={[StyleSheet.absoluteFill, styles.glassTint]} />
         </View>
         <Tappable accessibilityRole="link" accessibilityLabel="4PetsGo" onPress={() => openSite(siteHome(lang))} style={styles.brand} testID="island-home">
-          <Image source={require('@/assets/images/logo-mark.png')} style={wide ? styles.logoWide : styles.logo} contentFit="contain" />
-          <Text variant="title" raw style={styles.brandText}>
-            4PetsGo
-          </Text>
+          <Animated.View style={[styles.logo, logoStyle]}>
+            <Image source={require('@/assets/images/logo-mark.png')} style={styles.fill} contentFit="contain" />
+          </Animated.View>
+          {folded ? null : (
+            <Text variant="title" raw numberOfLines={1} style={styles.brandText}>
+              4PetsGo
+            </Text>
+          )}
         </Tappable>
-        {wide ? (
+        {wide && !folded ? (
           <View style={styles.links}>
             {SECTIONS.map((s) => (
               <Tappable key={s.anchor} accessibilityRole="link" onPress={() => openSite(`${siteHome(lang)}#${s.anchor}`)} style={styles.link} testID={`island-${s.anchor}`}>
@@ -87,7 +119,7 @@ export function SiteIsland({ onNavigate }: { onNavigate?: () => void }) {
             ))}
           </View>
         ) : null}
-        <View style={styles.right}>
+        <View style={styles.right} onLayout={(e: LayoutChangeEvent) => setRightWidth(e.nativeEvent.layout.width)}>
           <Tappable accessibilityRole="button" accessibilityLabel="Langue" onPress={() => setMenu((m) => !m)} style={[styles.globe, menu ? styles.globeOpen : null]} testID="island-lang">
             <Icon name="globe" size={20} color="action" />
             {wide ? (
@@ -122,7 +154,7 @@ export function SiteIsland({ onNavigate }: { onNavigate?: () => void }) {
             ))}
           </View>
         ) : null}
-      </View>
+      </Animated.View>
     </View>
   );
 }
@@ -144,14 +176,14 @@ const styles = StyleSheet.create({
   glass: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: radius.pill, overflow: 'hidden' },
   glassTint: { backgroundColor: colors.islandGlass },
   islandWide: { height: ISLAND_HEIGHT.wide, gap: spacing.md, paddingLeft: spacing.md, paddingRight: spacing.sm },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  logo: { width: 34, height: 34, borderRadius: 9 },
-  logoWide: { width: 38, height: 38, borderRadius: 10 },
+  brand: { flexShrink: 1, minWidth: 0, overflow: 'hidden', flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  logo: { flexShrink: 0, borderRadius: radius.sm, overflow: 'hidden' },
+  fill: { width: '100%', height: '100%' },
   brandText: { fontWeight: '800', color: colors.action },
-  links: { flex: 1, flexDirection: 'row', justifyContent: 'center', gap: spacing.xxs },
+  links: { flex: 1, minWidth: 0, overflow: 'hidden', flexDirection: 'row', justifyContent: 'center', gap: spacing.xxs },
   link: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.pill },
   linkText: { fontWeight: '600' },
-  right: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  right: { marginLeft: 'auto', flexShrink: 0, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   globe: { height: 40, minWidth: 40, paddingHorizontal: spacing.xs, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xxs, borderRadius: radius.pill },
   globeOpen: { backgroundColor: colors.brandSurface },
   code: { color: colors.action },
