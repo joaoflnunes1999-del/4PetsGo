@@ -8,6 +8,7 @@ import { ProBadge } from './ProBadge';
 
 const TOOLS = {
   clients: { icon: 'mci:account-group-outline', label: 'Mes clients', href: '/my-clients' },
+  revenues: { icon: 'mci:finance', label: 'Mes revenus', href: '/my-revenues' },
 } as const satisfies Record<string, { icon: IconName; label: string; href: string }>;
 
 export type ProTool = keyof typeof TOOLS;
@@ -15,7 +16,7 @@ export type ProTool = keyof typeof TOOLS;
 /**
  * One Pet Sitter Pro tool at the top of the screen it belongs to (founder's request, 06/12/2026), on every screen
  * size since the side menu was replaced by the floating island (07/12/2026): « Mes clients » in Demandes
- * (« Mes revenus » is a link in the wallet's card, « Ma vitrine » is itself in the Profile).
+ * and « Mes revenus » under the wallet's balance (« Ma vitrine » is itself in the Profile).
  */
 export function ProToolLink({ tool }: { tool: ProTool }) {
   const t = TOOLS[tool];
