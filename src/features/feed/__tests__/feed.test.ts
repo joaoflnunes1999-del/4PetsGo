@@ -1,4 +1,4 @@
-import { bannerIndex, mergePages, storyBubbles, newestOf, clientOwnerIds, hasNew, storyOrder, toggledFollows, withMyStories, storiesOf, storyStart } from '../feed';
+import { bannerIndex, mergePages, storyBubbles, newestOf, clientOwnerIds, hasNew, storyOrder, toggledFollows, withMyStories, storiesOf, storyStart, postSeen } from '../feed';
 
 describe('pet feed', () => {
   it('story row: one bubble per pet with a live story, unseen first, then followed, then newest', () => {
@@ -96,5 +96,14 @@ describe('storiesOf / storyStart', () => {
     expect(storyStart(list)).toBe(0);
     expect(storyStart(list, '2026-12-08T09:30:00Z')).toBe(1);
     expect(storyStart(list, '2026-12-08T12:00:00Z')).toBe(0);
+  });
+});
+
+describe('postSeen', () => {
+  it('is gold until the stories were opened after the post, grey after', () => {
+    expect(postSeen(undefined, '2026-12-10T10:00:00Z')).toBe(false);
+    expect(postSeen('2026-12-10T09:00:00Z', '2026-12-10T10:00:00Z')).toBe(false);
+    expect(postSeen('2026-12-10T10:00:00Z', '2026-12-10T10:00:00Z')).toBe(true);
+    expect(postSeen('2026-12-10T11:00:00Z', '2026-12-10T10:00:00Z')).toBe(true);
   });
 });

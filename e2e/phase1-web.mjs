@@ -1697,11 +1697,22 @@ try {
     await id('my-story').waitFor();
     const [storyFile] = await Promise.all([page.waitForEvent('filechooser'), id('my-story').click()]);
     await storyFile.setFiles(path.join(fixtures, 'pet3.jpg'));
+    // « Nouvelle story »: a description instead of a comment (10/12/2026), never a phone number.
+    await id('new-story-caption').fill('Appelez-moi au 06 12 34 56 78');
+    await page.getByText('pas autorisés dans la description').first().waitFor();
+    await id('new-story-caption').fill('Voici la garde de la semaine');
+    await shot('desktop-new-story');
+    await id('new-story-publish').click();
+    await id('new-story-caption').waitFor({ state: 'detached' });
     await page.locator('[data-testid^="story-sitter:"]').first().waitFor();
+    await page.locator('[data-testid^="feed-caption-"]').getByText('Voici la garde de la semaine').waitFor();
+    // Gold ring around the photo while the post is to see, grey once its story was opened.
+    await page.locator('[data-testid^="feed-ring-new-"]').first().waitFor();
     await shot('desktop-my-story');
     // The bubble opens the story full screen (08/12/2026), not the profile: comments (no e-mail or phone), deletion.
     await page.locator('[data-testid^="story-sitter:"]').first().click();
     await id('story-viewer').waitFor();
+    await id('story-caption').getByText('Voici la garde de la semaine').waitFor();
     await id('story-stats').click();
     await id('story-comments').waitFor();
     await id('story-comment-input').last().fill('Appelez-moi au 06 12 34 56 78');
@@ -1718,6 +1729,7 @@ try {
     await shot('desktop-story-viewer');
     await id('story-close').click();
     await page.waitForURL(/\/feed/);
+    await page.locator('[data-testid^="feed-ring-seen-"]').first().waitFor();
     // Deleted from its feed post, after a red confirmation.
     await page.locator('[data-testid^="feed-delete-"]').first().click();
     await page.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
@@ -1725,6 +1737,8 @@ try {
     // A new story, deleted from the viewer this time; the Profile lists the live ones.
     const [storyFile2] = await Promise.all([page.waitForEvent('filechooser'), id('my-story').click()]);
     await storyFile2.setFiles(path.join(fixtures, 'pet4.jpg'));
+    await id('new-story-publish').click();
+    await id('new-story-publish').waitFor({ state: 'detached' });
     await page.goto(`${BASE}/profile`);
     await id('my-stories').waitFor();
     await page.goto(`${BASE}/feed`);

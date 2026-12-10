@@ -146,6 +146,7 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   STORIES_FULL: 'Vous avez déjà 10 stories en ligne. Attendez qu’une story expire.',
   STORIES_PRO_ONLY: 'Les stories sont réservées aux Pet Sitters Pro.',
   CONTACT_NOT_ALLOWED: 'Pour votre sécurité, les e-mails et numéros de téléphone ne sont pas autorisés dans les commentaires.',
+  CAPTION_CONTACT_NOT_ALLOWED: 'Pour votre sécurité, les e-mails et numéros de téléphone ne sont pas autorisés dans la description.',
   CLUB_REQUIRED: 'Les commentaires sont réservés aux membres de l’Owner Club.',
   SITTER_SERVICE_UNAVAILABLE: 'Ce Pet Sitter ne propose pas ce service.',
   SITTER_UNAVAILABLE_DATES: 'Ce Pet Sitter n’est pas disponible à ces dates (vacances ou mission). Choisissez d’autres dates.',

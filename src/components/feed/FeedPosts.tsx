@@ -25,6 +25,8 @@ import {
   Text,
 } from "@/components/ui";
 import { hoursLeft } from "@/features/photos/stories";
+import { postSeen } from "@/features/feed/feed";
+import { openStories } from "@/components/feed/openStories";
 import { likeSummary, timeAgo } from "@/features/likes/likes";
 import { haptic } from "@/lib/haptics";
 import {
@@ -138,8 +140,22 @@ export function FeedPosts({
       </Text>
     </View>
   );
-  const openSitter = (sitterId: string) =>
+  const seen = useFeedStore((s) => s.seen);
+  // A story post is seen once its stories were opened; a showcase photo once its Pet Sitter's profile was opened
+  // from it (its own key, so the story bubble keeps its gold ring).
+  const seenKey = (post: FeedPost) =>
+    post.photoKind === "story" ? post.petId : `photo:${post.photoId}`;
+  const openSitter = (sitterId: string, post?: FeedPost) => {
+    if (post && post.photoKind !== "story")
+      useFeedStore.getState().markSeen(seenKey(post));
     router.push({ pathname: "/sitter/[id]", params: { id: sitterId } });
+  };
+  // The photo of a story post opens its stories full screen, like a bubble (Instagram), else the profile.
+  const openHead = (post: FeedPost, pet: FeedPet) => {
+    if (post.photoKind === "story" && openStories(pet, posts, post.photoId))
+      return;
+    openSitter(pet.ownerId, post);
+  };
   const openPet = (petId: string) => {
     useFeedStore.getState().markSeen(petId);
     router.push({ pathname: "/animal/[id]", params: { id: petId } });
@@ -160,18 +176,30 @@ export function FeedPosts({
                 <Tappable
                   accessibilityRole="button"
                   accessibilityLabel={pet.name}
-                  onPress={() => openSitter(pet.ownerId)}
+                  onPress={() => openHead(post, pet)}
                   style={styles.postHead}
+                  testID={`feed-head-${post.photoId}`}
                 >
-                  {pet.avatarUri ? (
-                    <Image
-                      source={{ uri: pet.avatarUri }}
-                      style={styles.avatar}
-                      contentFit="cover"
-                    />
-                  ) : (
-                    <View style={[styles.avatar, styles.noImg]} />
-                  )}
+                  {/* Gold ring while the post is still to see, grey once seen (founder's request, 10/12/2026). */}
+                  <View
+                    style={[
+                      styles.ring,
+                      postSeen(seen[seenKey(post)], post.createdAt)
+                        ? styles.ringSeen
+                        : styles.ringNew,
+                    ]}
+                    testID={`feed-ring-${postSeen(seen[seenKey(post)], post.createdAt) ? "seen" : "new"}-${post.photoId}`}
+                  >
+                    {pet.avatarUri ? (
+                      <Image
+                        source={{ uri: pet.avatarUri }}
+                        style={styles.ringImg}
+                        contentFit="cover"
+                      />
+                    ) : (
+                      <View style={[styles.ringImg, styles.noImg]} />
+                    )}
+                  </View>
                   <View style={styles.flex}>
                     <View style={styles.nameRow}>
                       <ProBadge compact />
@@ -242,7 +270,14 @@ export function FeedPosts({
                 </Tappable>
                 {likeBar(post.photoId, l)}
                 {post.caption ? (
-                  <Text variant="callout" raw>
+                  <Text
+                    variant="callout"
+                    raw
+                    testID={`feed-caption-${post.photoId}`}
+                  >
+                    <Text variant="callout" raw style={styles.bold}>
+                      {pet.ownerHandle ? `@${pet.ownerHandle} ` : `${pet.name} `}
+                    </Text>
                     {post.caption}
                   </Text>
                 ) : null}
@@ -251,7 +286,7 @@ export function FeedPosts({
                   variant="secondary"
                   size="sm"
                   icon="user"
-                  onPress={() => openSitter(pet.ownerId)}
+                  onPress={() => openSitter(pet.ownerId, post)}
                   testID={`feed-sitter-${post.photoId}`}
                 />
               </Card>
@@ -434,6 +469,16 @@ const styles = StyleSheet.create({
   postHead: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   remove: { position: "absolute", right: spacing.md, top: spacing.md },
   avatar: { width: 38, height: 38, borderRadius: radius.pill },
+  ring: { width: 46, height: 46, borderRadius: radius.pill, padding: 2 },
+  ringNew: { backgroundColor: colors.accent },
+  ringSeen: { backgroundColor: colors.border },
+  ringImg: {
+    width: "100%",
+    height: "100%",
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    borderColor: colors.surface,
+  },
   client: {
     backgroundColor: colors.brandSurface,
     borderRadius: radius.pill,

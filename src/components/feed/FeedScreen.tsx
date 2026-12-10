@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SitterAdBanner } from '@/components/home/SitterAdBanner';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
 import { OwnerSearch } from '@/components/profile/OwnerSearch';
 import { Button, EmptyState, IconButton, Screen, Skeleton, Text } from '@/components/ui';
 import { FeedPosts } from '@/components/feed/FeedPosts';
+import { NewStorySheet } from '@/components/feed/NewStorySheet';
 import { StoryRow } from '@/components/feed/StoryRow';
 import { useNearbyFeed } from '@/components/feed/useNearbyFeed';
 import { useShowcaseEditor } from '@/components/showcase/useShowcase';
@@ -19,7 +20,8 @@ import { spacing } from '@/theme';
  * The Pet Sitter's home (founder's request of 07/12/2026, mock-ups approved the same day): the member search (moved
  * from Demandes), then the stories and new showcase photos of the Pet Sitters Pro within 30 km (founder's decision of
  * 08/12/2026: only Pros publish, nobody follows pets any more; the server decides, `nearby_feed`). A Pet Sitter Pro
- * gets « Ma story » first in the row: it publishes a story at once (the photo library opens from the tap).
+ * gets « Ma story » first in the row: the photo library opens from the tap, then « Nouvelle story » asks for its
+ * description (10/12/2026) before publishing.
  */
 export function FeedScreen() {
   const firstName = useAppStore((s) => s.mySitter?.firstName);
@@ -36,8 +38,17 @@ export function FeedScreen() {
     const all = me ? withMyStories(feed, { id: me.id, name: me.firstName, avatarUri: me.photoUri }, mine ?? []) : feed;
     return removed.length ? { pets: all.pets, posts: all.posts.filter((p) => !removed.includes(p.photoId)) } : all;
   }, [feed, me, mine, removed]);
+  const [pending, setPending] = useState<string>();
   const publish = async () => {
-    if (await editor.addStory()) feed.reload();
+    const uri = await editor.pickStory();
+    if (uri) setPending(uri);
+  };
+  const send = async (caption: string) => {
+    if (!pending) return;
+    if (await editor.publishStory(pending, caption)) {
+      setPending(undefined);
+      feed.reload();
+    }
   };
 
   return (
@@ -52,7 +63,8 @@ export function FeedScreen() {
       <OwnerSearch />
 
       <StoryRow posts={shown.posts} pets={shown.pets} onPublish={pro ? () => void publish() : undefined} publishing={editor.busy} />
-      {editor.error ? (
+      <NewStorySheet uri={pending} busy={editor.busy} error={editor.error} onPublish={(c) => void send(c)} onClose={() => setPending(undefined)} />
+      {editor.error && !pending ? (
         <Text variant="callout" color="danger" testID="my-story-error">
           {editor.error}
         </Text>

@@ -280,9 +280,12 @@ export default function StoryViewer() {
 
       <View style={[styles.bottom, { paddingBottom: insets.bottom + spacing.md }]}>
         {story.caption ? (
-          <Text variant="body" color="textInverse" raw>
-            {story.caption}
-          </Text>
+          // The Pet Sitter's description (10/12/2026), on a dark veil so it reads on any photo.
+          <View style={styles.caption}>
+            <Text variant="bodyStrong" color="textInverse" raw testID="story-caption">
+              {story.caption}
+            </Text>
+          </View>
         ) : null}
         {mine ? (
           <View style={styles.row}>
@@ -421,6 +424,7 @@ const styles = StyleSheet.create({
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   pill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: colors.scrim, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   dangerPill: { backgroundColor: colors.danger },
+  caption: { alignSelf: 'flex-start', backgroundColor: colors.scrim, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   error: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.sm },
   list: { gap: spacing.md, paddingBottom: spacing.sm },
   comment: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },

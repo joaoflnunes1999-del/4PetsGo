@@ -2170,4 +2170,10 @@ export const ES: Dictionary = {
   "Confiance": "Confianza",
   "Comment ça marche": "Cómo funciona",
   "Questions": "Preguntas",
+  "Pour votre sécurité, les e-mails et numéros de téléphone ne sont pas autorisés dans la description.": "Por tu seguridad, no se permiten correos electrónicos ni números de teléfono en la descripción.",
+  "Nouvelle story": "Nueva story",
+  "Description": "Descripción",
+  "Racontez ce moment…": "Cuenta este momento…",
+  "Publier · visible 24 h": "Publicar · visible 24 h",
+  "Description facultative. Les e-mails et numéros de téléphone ne sont pas autorisés.": "Descripción opcional. No se permiten correos electrónicos ni números de teléfono.",
 };

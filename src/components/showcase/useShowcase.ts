@@ -1,6 +1,8 @@
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useState } from 'react';
 
+import { hasContact } from '@/features/moderation/contact';
+import { cleanText } from '@/features/security/sanitize';
 import { addShowcasePhoto, deleteShowcasePhoto, fetchShowcase, type ShowcasePhoto } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { persistPhoto } from '@/store/photoStorage';
@@ -10,6 +12,9 @@ import { useAppStore } from '@/store/useAppStore';
 export const SHOWCASE_MAX = 12;
 /** Live stories of a Pet Sitter Pro at most (08/12/2026, `STORIES_FULL` on the server). */
 export const STORIES_MAX = 10;
+/** A story's description (the server keeps 140 characters). */
+export const CAPTION_MAX = 140;
+export const CAPTION_CONTACT = 'Pour votre sécurité, les e-mails et numéros de téléphone ne sont pas autorisés dans la description.';
 
 const isStory = (p: ShowcasePhoto) => p.kind === 'story';
 const liveStory = (p: ShowcasePhoto, now = Date.now()) => isStory(p) && !!p.expiresAt && Date.parse(p.expiresAt) > now;
@@ -98,11 +103,14 @@ export function useShowcaseEditor() {
     [live],
   );
 
-  /** A story (Pro, 08/12/2026): one photo, seen 24 h in the feed of the members within 30 km. */
-  const addStory = useCallback(async (): Promise<ShowcasePhoto | undefined> => {
+  /**
+   * A story (Pro, 08/12/2026), in two steps since 10/12/2026 (founder's request: a description instead of a comment):
+   * choose the photo, then publish it with its description, seen 24 h in the feed of the members within 30 km.
+   */
+  const pickStory = useCallback(async (): Promise<string | undefined> => {
     setError(undefined);
-    const have = (useAppStore.getState().myShowcase ?? []).filter((p) => !isStory(p) || liveStory(p));
-    if (have.filter(isStory).length >= STORIES_MAX) {
+    const have = (useAppStore.getState().myShowcase ?? []).filter((p) => isStory(p) && liveStory(p));
+    if (have.length >= STORIES_MAX) {
       setError('Vous avez déjà 10 stories en ligne. Attendez qu’une story expire.');
       return undefined;
     }
@@ -112,26 +120,38 @@ export function useShowcaseEditor() {
       return undefined;
     }
     const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.7 });
-    if (res.canceled || !res.assets?.[0]) return undefined;
-    setBusy(true);
-    try {
-      const a = res.assets[0];
-      let story: ShowcasePhoto;
-      if (live) story = await addShowcasePhoto(uid!, a.uri, undefined, 'story');
-      else {
-        const id = `st_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-        const now = new Date();
-        story = { id, uri: await persistPhoto(a.uri, id), kind: 'story', createdAt: now.toISOString(), expiresAt: new Date(now.getTime() + 24 * 3600_000).toISOString() };
-      }
-      useAppStore.getState().setMyShowcase([...have, story]);
-      return story;
-    } catch (e) {
-      setError((e as Error).message);
-      return undefined;
-    } finally {
-      setBusy(false);
-    }
-  }, [live, uid]);
+    return res.canceled ? undefined : res.assets?.[0]?.uri;
+  }, []);
 
-  return { add, addStory, remove, busy, error };
+  const publishStory = useCallback(
+    async (uri: string, caption?: string): Promise<ShowcasePhoto | undefined> => {
+      setError(undefined);
+      const text = caption ? cleanText(caption).slice(0, CAPTION_MAX) : '';
+      if (text && hasContact(text)) {
+        setError(CAPTION_CONTACT);
+        return undefined;
+      }
+      const have = (useAppStore.getState().myShowcase ?? []).filter((p) => !isStory(p) || liveStory(p));
+      setBusy(true);
+      try {
+        let story: ShowcasePhoto;
+        if (live) story = await addShowcasePhoto(uid!, uri, text || undefined, 'story');
+        else {
+          const id = `st_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+          const now = new Date();
+          story = { id, uri: await persistPhoto(uri, id), caption: text || undefined, kind: 'story', createdAt: now.toISOString(), expiresAt: new Date(now.getTime() + 24 * 3600_000).toISOString() };
+        }
+        useAppStore.getState().setMyShowcase([...have, story]);
+        return story;
+      } catch (e) {
+        setError((e as Error).message);
+        return undefined;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [live, uid],
+  );
+
+  return { add, pickStory, publishStory, remove, busy, error };
 }

@@ -2258,4 +2258,10 @@ export const PT: Dictionary = {
   "Confiance": "Confiança",
   "Comment ça marche": "Como funciona",
   "Questions": "Perguntas",
+  "Pour votre sécurité, les e-mails et numéros de téléphone ne sont pas autorisés dans la description.": "Para sua segurança, e-mails e números de telefone não são permitidos na descrição.",
+  "Nouvelle story": "Nova story",
+  "Description": "Descrição",
+  "Racontez ce moment…": "Conte este momento…",
+  "Publier · visible 24 h": "Publicar · visível 24 h",
+  "Description facultative. Les e-mails et numéros de téléphone ne sont pas autorisés.": "Descrição opcional. E-mails e números de telefone não são permitidos.",
 };

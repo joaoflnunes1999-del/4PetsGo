@@ -95,7 +95,7 @@ export function withMyStories<
 >(
   feed: { pets: P[]; posts: Q[] },
   me: { id: string; name: string; avatarUri?: string },
-  mine: { id: string; uri: string; kind?: string; createdAt?: string; expiresAt?: string }[],
+  mine: { id: string; uri: string; caption?: string; kind?: string; createdAt?: string; expiresAt?: string }[],
   now = Date.now(),
 ): { pets: P[]; posts: Q[] } {
   const have = new Set(feed.posts.map((p) => p.photoId));
@@ -103,7 +103,7 @@ export function withMyStories<
   const add = mine.filter((s) => s.kind === 'story' && s.expiresAt && Date.parse(s.expiresAt) > now && !have.has(s.id));
   if (!add.length) return feed;
   const posts = [
-    ...add.map((s) => ({ photoId: s.id, petId: key, uri: s.uri, createdAt: s.createdAt ?? new Date(now).toISOString(), photoKind: 'story', expiresAt: s.expiresAt }) as unknown as Q),
+    ...add.map((s) => ({ photoId: s.id, petId: key, uri: s.uri, createdAt: s.createdAt ?? new Date(now).toISOString(), photoKind: 'story', expiresAt: s.expiresAt, caption: s.caption }) as unknown as Q),
     ...feed.posts,
   ].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const pets = feed.pets.some((p) => p.id === key)
@@ -133,3 +133,10 @@ export function storyStart(stories: { createdAt: string }[], seenAt?: string): n
   const i = stories.findIndex((s) => s.createdAt > seenAt);
   return i < 0 ? 0 : i;
 }
+
+/**
+ * The ring around the Pet Sitter's photo on a feed post (founder's request of 10/12/2026): gold while the post is still
+ * to see, grey once seen, like the story bubbles. A post is seen once its stories were opened (or the profile, for a
+ * showcase photo) after it was published.
+ */
+export const postSeen = (seenAt: string | undefined, createdAt: string): boolean => !!seenAt && seenAt >= createdAt;
