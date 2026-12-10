@@ -12,7 +12,6 @@ import { LevelIcon } from '@/components/levels/LevelIcon';
 import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { ShowcaseSection } from '@/components/showcase/ShowcaseSection';
-import { WalletSection } from '@/components/wallet/WalletSection';
 import { AddAddressCard } from '@/components/address/AddAddressCard';
 import { Button, Card, ConfirmSheet, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
 import { signOutRemote } from '@/lib/remote';
@@ -170,8 +169,7 @@ export default function ProfileTab() {
 
       {role === 'sitter' && mySitter ? (
         <>
-          {/* Everything in the Profile (founder's request, 08/12/2026): the wallet, then « Ma vitrine »; the level is in the editor (pencil). */}
-          <WalletSection />
+          {/* « Ma vitrine » in the Profile (founder's request, 08/12/2026); the wallet is in Demandes (10/12/2026); the level is in the editor (pencil). */}
           <ShowcaseSection />
           <Button label="Voir mon profil public" variant="secondary" icon="eye" onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: mySitter.id } })} />
         </>

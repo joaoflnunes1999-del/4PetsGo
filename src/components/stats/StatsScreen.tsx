@@ -407,7 +407,7 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
             </View>
           ))}
         </View>
-        <Button label="Ouvrir mon portefeuille" variant="secondary" icon="credit-card" onPress={() => router.push('/profile')} />
+        <Button label="Ouvrir mon portefeuille" variant="secondary" icon="credit-card" onPress={() => router.push('/missions')} />
       </Card>
       </ProSection>
     </View>

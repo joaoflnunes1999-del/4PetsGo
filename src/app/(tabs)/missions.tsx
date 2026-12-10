@@ -1,5 +1,6 @@
 import { ClubBadge } from '@/components/club/ClubBadge';
 import { ProToolLink } from '@/components/pro/ProToolLink';
+import { WalletSection } from '@/components/wallet/WalletSection';
 import { prioritizeClub } from '@/features/club/club';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -42,8 +43,9 @@ export default function MissionsTab() {
       hero={{
         title: isSitter ? 'Demandes' : 'Missions',
       }}>
-      {/* Phone: « Mes clients » (Pro) at the top of Demandes (founder's request, 06/12/2026). */}
+      {/* « Mes clients » (Pro) at the top of Demandes (founder's request, 06/12/2026), then the wallet (moved here from the Profile, 10/12/2026). */}
       {isSitter ? <ProToolLink tool="clients" /> : null}
+      {isSitter ? <WalletSection /> : null}
       {notifState === 'default' ? (
         <Card style={styles.notif} testID="notifications-card">
           <Icon name="bell" size={20} color="primary" />

@@ -92,7 +92,7 @@ export async function stripeAccountStatus(): Promise<Result<StripeAccountStatus>
 
 /** Pet Sitter: Stripe's onboarding (identity, bank account), or their Express dashboard once it is set up. */
 export async function openStripeAccount(action: 'onboard' | 'dashboard'): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
-  const back = returnUrlFor('profile');
+  const back = returnUrlFor('missions');
   const res = await invoke<{ url: string }>('stripe-connect', { action, returnUrl: back });
   if (!res.ok) return res;
   return { ok: true, value: await openStripe(res.value.url, back) };

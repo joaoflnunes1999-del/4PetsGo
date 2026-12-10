@@ -21,8 +21,8 @@ const STATE: Record<WalletState, { label: string; icon: 'lock' | 'check-circle' 
 };
 
 /**
- * Pet Sitter wallet (founder's request, 02/12/2026), shown inside the Profile since 08/12/2026 (no wallet screen any
- * more): « Mes revenus » (Pro), the available balance, and the pay of accepted missions greyed out ("held") until the
+ * Pet Sitter wallet (founder's request, 02/12/2026), shown in Demandes under « Mes clients » since 10/12/2026 (no wallet
+ * screen): « Mes revenus » (Pro), the available balance, and the pay of accepted missions greyed out ("held") until the
  * Owner types the end-of-mission code, with an "i" explaining why. Amounts are what the Pet Sitter receives
  * (commission already taken off). Data: the server's missions and wallet entries when signed in, the demo missions of
  * this device otherwise.
@@ -43,7 +43,7 @@ export function WalletSection() {
   const shown = totals.length ? totals : [{ currency: currencyFor(getCity(mySitter.cityId).country), heldCents: 0, availableCents: 0, paidOutCents: 0 }];
 
   return (
-    <View style={styles.section} testID="profile-wallet">
+    <View style={styles.section} testID="requests-wallet">
       <Text variant="title">Portefeuille</Text>
       {/* « Mes revenus » (Pro) at the top of the wallet (founder's request, 06/12/2026). */}
       <ProToolLink tool="revenues" />

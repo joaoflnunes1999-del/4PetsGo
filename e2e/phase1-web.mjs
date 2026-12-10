@@ -1291,7 +1291,7 @@ try {
     await page.waitForURL(/\/feed/);
     await page.getByRole('tab', { name: /Profil/ }).click();
     await id('profile-name').getByText('Alex2026').waitFor(); // the username chosen at sign-up
-    await id('profile-wallet').waitFor();
+    if (await id('requests-wallet').count()) throw new Error('the wallet is in Demandes, not the Profile');
     await id('profile-level').getByText('Beginner').waitFor(); // the level paw on the identity card (08/12/2026)
     if (await page.getByText(/commission/i).count()) throw new Error('commission must not be shown on the profile tab');
     await shot('sitter-profile-tab');
@@ -1306,7 +1306,7 @@ try {
     await page.keyboard.press('Escape');
     await page.waitForTimeout(400);
     await page.goBack();
-    await id('profile-wallet').waitFor();
+    await id('profile-name').waitFor();
   });
   await step('sitter edits their profile: first name and presentation, the username stays', async () => {
     await page.keyboard.press('Escape');
@@ -1368,9 +1368,12 @@ try {
     await shot('sitter-banner-pro');
     // The state of this free Pet Sitter, for the phones of 4petsgo.com (scripts/site-app-shots.cjs).
     fs.writeFileSync(path.join(shots, 'sitter-state.json'), JSON.stringify({ state: await page.evaluate(() => localStorage.getItem('4petsgo-local-v1')) }));
-    // The wallet and « Ma vitrine » are in the Profile (founder's request, 08/12/2026); free: the showcase is locked.
+    // The wallet is in Demandes under « Mes clients » (founder's request, 10/12/2026).
+    await page.getByRole('tab', { name: /Demandes/ }).click();
+    await id('pro-tool-clients').waitFor();
+    await id('requests-wallet').waitFor();
+    // « Ma vitrine » is in the Profile (08/12/2026); free: the showcase is locked.
     await page.getByRole('tab', { name: /Profil/ }).click();
-    await id('profile-wallet').waitFor();
     await id('showcase-locked').waitFor();
     if (await id('sitter-level').count()) throw new Error('the level is in the profile editor');
     await id('profile-edit').click();
@@ -1464,7 +1467,6 @@ try {
     const phoneSize = page.viewportSize();
     await page.setViewportSize({ width: 1280, height: 800 });
     if (await page.getByRole('tab', { name: /Recherche|Portefeuille|Mes clients|Mes revenus|Ma vitrine/ }).filter({ visible: true }).count()) throw new Error('Pet Sitter island: only its 5 tabs');
-    await id('profile-wallet').waitFor();
     await id('showcase-section').waitFor();
     await page.getByRole('tab', { name: /Statistiques/ }).click();
     await id('stats-impressions').getByText('50').waitFor();
@@ -1574,9 +1576,9 @@ try {
     await id('mission-id').getByText('4PG-AGENDA').waitFor();
   });
   await step('wallet: an accepted mission is held (greyed, with why), commission already taken off', async () => {
-    // The wallet is in the Profile (founder's request, 08/12/2026).
-    await page.goto(`${BASE}/profile`);
-    await id('profile-wallet').waitFor();
+    // The wallet is in Demandes (founder's request, 10/12/2026).
+    await page.goto(`${BASE}/missions`);
+    await id('requests-wallet').waitFor();
     await id('wallet-held-CHF').getByText('CHF 114.00').waitFor(); // 4PG-AGENDA: CHF 120 agreed, 5 % commission
     await id('wallet-available-CHF').getByText('CHF 0.00').waitFor();
     await id('wallet-state-4PG-AGENDA-held').waitFor();
@@ -1609,12 +1611,12 @@ try {
     await id('sitter-home-messages').click();
     await id('messages-list').or(id('messages-requests')).waitFor();
     await shot('sitter-messages');
-    await page.goto(`${BASE}/profile`);
-    await id('profile-wallet').waitFor();
+    await page.goto(`${BASE}/missions`);
+    await id('requests-wallet').waitFor();
   });
   await step('« Mes clients » and « Mes revenus » (4PetsGo Pro): locked when free, notes, invitation, CSV, Pro seal in the menu', async () => {
-    // Phone: each Pro tool at the top of its tab: « Mes revenus » in Portefeuille, « Ma vitrine » in Profil,
-    // « Mes clients » in Demandes (founder's request, 06/12/2026); a free Pet Sitter sees what Pro gives.
+    // Phone: « Mes clients » then the wallet with « Mes revenus » in Demandes (10/12/2026), « Ma vitrine » in Profil;
+    // a free Pet Sitter sees what Pro gives.
     await page.waitForTimeout(800); // the wallet sheet finishes fading out
     await id('pro-tool-revenues').waitFor();
     await shot('phone-wallet-pro-tool');
@@ -1671,7 +1673,7 @@ try {
     await id('pro-tool-clients').click();
     await id('clients-list').waitFor();
     await shot('desktop-clients');
-    await page.goto(`${BASE}/profile`);
+    await page.goto(`${BASE}/missions`);
     await id('pro-tool-revenues').click();
     await id('revenues').waitFor();
     await shot('desktop-revenues');

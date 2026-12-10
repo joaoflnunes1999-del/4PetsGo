@@ -259,7 +259,7 @@ export default function SettingsScreen() {
           icon="credit-card"
           onPress={() => {
             setWalletDue(undefined);
-            router.push('/profile');
+            router.push('/missions');
           }}
           testID="delete-wallet-open"
         />
