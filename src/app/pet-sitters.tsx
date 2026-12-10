@@ -2,7 +2,7 @@ import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Logo } from '@/components/Logo';
+import { SiteIsland, useIslandSpace } from '@/components/site/SiteIsland';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
@@ -42,6 +42,7 @@ export default function PublicSitters() {
   const [query, setQuery] = useState(cp);
   const [attempt, setAttempt] = useState(0);
   const [chosen, setChosen] = useState<PublicSitterCard>();
+  const islandSpace = useIslandSpace();
   // Each answer remembers what it was for: a new postal code or service shows the skeleton until its own answer.
   const [located, setLocated] = useState<{ query: string; found?: Found; error?: string }>();
   const [loaded, setLoaded] = useState<{ key: string; cards?: PublicSitterCard[]; failed?: boolean }>();
@@ -91,12 +92,9 @@ export default function PublicSitters() {
   const signin = () => go('/welcome?signin=1');
 
   return (
-    <Screen
-      title="Pet Sitters"
-      headerRight={<Button label="Me connecter" size="sm" variant="secondary" onPress={signin} testID="public-signin" />}>
-      <View style={styles.brand}>
-        <Logo size={56} />
-      </View>
+    <View style={styles.root}>
+    <Screen edgeTop={false}>
+      <View style={{ height: islandSpace }} />
       <Card style={styles.form}>
         <View style={styles.track} accessibilityRole="tablist">
           {SERVICES.map((s) => {
@@ -186,6 +184,8 @@ export default function PublicSitters() {
         <Button label="Me connecter" variant="secondary" onPress={signin} testID="public-sheet-signin" />
       </Sheet>
     </Screen>
+    <SiteIsland onNavigate={() => setChosen(undefined)} />
+    </View>
   );
 }
 
@@ -231,7 +231,7 @@ function PublicCard({ card, onPress }: { card: PublicSitterCard; onPress: () => 
 }
 
 const styles = StyleSheet.create({
-  brand: { alignItems: 'center' },
+  root: { flex: 1 },
   form: { gap: spacing.md },
   track: { flexDirection: 'row', gap: spacing.xxs, padding: spacing.xxs, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted },
   segment: { flex: 1, alignItems: 'center', gap: spacing.xxs, paddingVertical: spacing.sm, borderRadius: radius.md },

@@ -197,6 +197,9 @@ export const colors = {
   scrimBlur: 'rgba(16, 42, 26, 0.2)',
   // Loading placeholders (UX law 9): soft green ground with a light sweep.
   skeleton: 'rgba(36, 87, 58, 0.08)',
+  /** The site's floating header (island), also over the visitors' search: frosted white. */
+  islandGlass: 'rgba(255, 255, 255, 0.86)',
+  islandOutline: 'rgba(36, 87, 58, 0.22)',
   skeletonShine: 'rgba(255, 255, 255, 0.55)',
   skeletonClear: 'rgba(255, 255, 255, 0)',
   photoBackdrop: palette.white,
@@ -315,4 +318,6 @@ export const layout = {
   tabBarInset: 16,
   /** The floating island stays a centred pill of at most this width on a tablet or computer (07/12/2026). */
   tabBarMaxWidth: 560,
+  /** The site's floating island (header of 4petsgo.com and the visitors' pages). */
+  siteIslandMaxWidth: 1160,
 } as const;

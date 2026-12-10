@@ -70,6 +70,12 @@ try {
     if (!(await cards.count())) throw new Error('no visitor card near Paris');
     if (await page.getByText(/Paw Points|Beginner|Expert|Master/).count()) throw new Error('a level is shown to visitors');
     await shot('visitor-search');
+    // The site's island: language globe (7 languages) and « Me connecter ».
+    await id('island-lang').click();
+    await id('island-lang-pt').waitFor();
+    await id('island-lang').click();
+    await id('island-lang-menu').waitFor({ state: 'detached' });
+    await id('island-signin').waitFor();
     await cards.first().click();
     await id('public-sheet-signup').waitFor();
     await page.mouse.click(195, 120); // outside the sheet

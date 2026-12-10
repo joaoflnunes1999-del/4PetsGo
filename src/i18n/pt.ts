@@ -2254,4 +2254,8 @@ export const PT: Dictionary = {
   "{0} Pet Sitter{1}": "{0} Pet Sitter{1?s:}",
   "près de {0}": "perto de {0}",
   "Voir les Pet Sitters": "Ver os Pet Sitters",
+  "Services": "Serviços",
+  "Confiance": "Confiança",
+  "Comment ça marche": "Como funciona",
+  "Questions": "Perguntas",
 };
