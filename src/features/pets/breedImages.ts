@@ -3,6 +3,7 @@
 export const BREED_IMAGES: Record<string, number> = {
   'bird-calopsitte': require('../../../assets/images/breeds/bird-calopsitte.jpg'),
   'bird-inseparable': require('../../../assets/images/breeds/bird-inseparable.jpg'),
+  'bird-perruche': require('../../../assets/images/breeds/bird-perruche.jpg'),
   'bird-poule': require('../../../assets/images/breeds/bird-poule.jpg'),
   'cat-abyssin': require('../../../assets/images/breeds/cat-abyssin.jpg'),
   'cat-bengal': require('../../../assets/images/breeds/cat-bengal.jpg'),
