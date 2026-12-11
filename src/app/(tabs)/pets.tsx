@@ -211,7 +211,8 @@ export default function HomeTab() {
         {nearby.map(({ sitter, km }) => {
           const fav = favorites.includes(sitter.id);
           return (
-            <Card key={sitter.id} style={[styles.sitterCard, columns > 1 ? { width: `${100 / columns - 2}%` } : null]} testID={`home-sitter-${sitter.id}`}>
+            <View key={sitter.id} style={columns > 1 ? [styles.gridCell, { width: `${100 / columns}%` }] : null}>
+            <Card style={styles.sitterCard} testID={`home-sitter-${sitter.id}`}>
               {/* Two separate touch areas (no button inside a button): the profile, and the favourite heart. */}
               <Tappable
                 accessibilityRole="button"
@@ -247,6 +248,7 @@ export default function HomeTab() {
                 <AnimatedIcon name={fav ? 'mci:heart' : 'mci:heart-outline'} size={24} color={colors.favorite} />
               </Tappable>
             </Card>
+            </View>
           );
         })}
       </View>
@@ -429,7 +431,9 @@ const styles = StyleSheet.create({
   },
   nearby: { gap: spacing.md },
   // Web app on a tablet or computer: the nearby Pet Sitters side by side.
-  nearbyGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start' },
+  // Same width for every card (one after another from the left), even when the last row is not full.
+  nearbyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 0, rowGap: spacing.md, marginHorizontal: -spacing.sm },
+  gridCell: { paddingHorizontal: spacing.sm },
   sitterCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   sitterMain: {
     flex: 1,
