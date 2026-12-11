@@ -43,6 +43,7 @@ export const BREED_IMAGES: Record<string, number> = {
   'dog-teckel': require('../../../assets/images/breeds/dog-teckel.jpg'),
   'dog-yorkshire': require('../../../assets/images/breeds/dog-yorkshire.jpg'),
   'fish-bassin': require('../../../assets/images/breeds/fish-bassin.jpg'),
+  'fish-combattant': require('../../../assets/images/breeds/fish-combattant.jpg'),
   'fish-marin': require('../../../assets/images/breeds/fish-marin.jpg'),
   'fish-poisson-rouge': require('../../../assets/images/breeds/fish-poisson-rouge.jpg'),
   'reptile-gecko': require('../../../assets/images/breeds/reptile-gecko.jpg'),
