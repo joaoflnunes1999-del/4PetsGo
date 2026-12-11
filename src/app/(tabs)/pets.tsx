@@ -429,7 +429,7 @@ const styles = StyleSheet.create({
   },
   nearby: { gap: spacing.md },
   // Web app on a tablet or computer: the nearby Pet Sitters side by side.
-  nearbyGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  nearbyGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-start' },
   sitterCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   sitterMain: {
     flex: 1,
