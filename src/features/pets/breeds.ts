@@ -1,17 +1,18 @@
 import type { SizeCategory, Species } from '@/domain/types';
+import { BREED_IMAGES } from './breedImages';
 
 /**
  * Central breed library (PRD §3.2). Becomes the `breeds` table + Storage bucket in phase 2,
  * so images can be added/replaced without touching pet profiles.
- * `image` stays undefined until licensed studio photos (white background, 1:1) are provided;
- * the UI then falls back to the generic dog/cat visual.
+ * `image`: the studio photo of the breed (white background, 1:1, `assets/images/breeds`, made with Canva AI on
+ * 11/12/2026); without one (« Croisé », « Autre … ») the UI shows the generic visual of the species.
  */
 export type Breed = {
   id: string;
   species: Species;
   name: string;
   typicalSize?: SizeCategory;
-  image?: number; // require('…png') once available
+  image?: number;
 };
 
 export const GENERIC_BREED_ID: Record<Species, string> = {
@@ -28,7 +29,7 @@ const cat = (id: string, name: string): Breed => ({ id: `cat-${id}`, species: 'c
 /** Rabbits and rodents, birds, fish and reptiles: a kind rather than a breed, priced like a cat. */
 const kind = (species: Species, id: string, name: string): Breed => ({ id: `${species}-${id}`, species, name, typicalSize: 'cat' });
 
-export const BREEDS: readonly Breed[] = [
+const LIBRARY: readonly Breed[] = [
   { id: 'dog-mixed', species: 'dog', name: 'Croisé / race inconnue' },
   dog('beagle', 'Beagle', 'dogMedium'),
   dog('berger-allemand', 'Berger allemand', 'dogLarge'),
@@ -116,6 +117,8 @@ export const BREEDS: readonly Breed[] = [
   kind('reptile', 'python', 'Python royal'),
 ];
 
+const imageKey = (id: string) => id.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+export const BREEDS: readonly Breed[] = LIBRARY.map((b) => ({ ...b, image: BREED_IMAGES[imageKey(b.id)] }));
 const byId = new Map(BREEDS.map((b) => [b.id, b]));
 
 export function getBreed(id: string): Breed {
