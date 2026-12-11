@@ -9,6 +9,8 @@ import { StyleSheet, View } from 'react-native';
 import { openFromPress } from '@/components/motion/ExpandHost';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
+import { ProBadge } from '@/components/pro/ProBadge';
+import { isProActive } from '@/features/pro/pro';
 import { likeKey, timeAgo, unseenLikes } from '@/features/likes/likes';
 import { localIdOf } from '@/store/likes';
 import { AnimatedIcon, Button, Card, Icon, IconButton, Screen, SearchField, Sheet, Tappable, Text, type IconName } from '@/components/ui';
@@ -228,7 +230,13 @@ export default function HomeTab() {
                 style={styles.sitterMain}>
                 <SitterAvatar sitter={sitter} size={72} />
                 <View style={styles.flex}>
-                  <Text variant="displayS">{sitter.firstName}</Text>
+                  {/* 4PetsGo Pro: the Pro logo next to the name (founder's request, 11/12/2026). */}
+                  <View style={styles.nameRow}>
+                    <Text variant="displayS" numberOfLines={1} style={styles.nameText}>
+                      {sitter.firstName}
+                    </Text>
+                    {isProActive(sitter.proUntil) ? <ProBadge testID={`home-pro-${sitter.id}`} /> : null}
+                  </View>
                   <Rating sitter={sitter} />
                   <View style={styles.place}>
                     <Icon name="map-pin" size={14} color="textMuted" />
@@ -434,6 +442,8 @@ const styles = StyleSheet.create({
   // Same width for every card (one after another from the left), even when the last row is not full.
   nearbyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 0, rowGap: spacing.md, marginHorizontal: -spacing.sm },
   gridCell: { paddingHorizontal: spacing.sm },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  nameText: { flexShrink: 1 },
   sitterCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   sitterMain: {
     flex: 1,

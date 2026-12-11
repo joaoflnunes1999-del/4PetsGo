@@ -4,6 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { openFromPress } from '@/components/motion/ExpandHost';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
+import { ProBadge } from '@/components/pro/ProBadge';
+import { isProActive } from '@/features/pro/pro';
 import { Button, Card, EmptyState, Icon, Screen, Tappable, Text } from '@/components/ui';
 import { sitterPlaceName } from '@/features/sitters/cities';
 import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
@@ -35,7 +37,12 @@ export default function FavoritesScreen() {
                 style={styles.main}>
                 <SitterAvatar sitter={s} size={56} />
                 <View style={styles.flex}>
-                  <Text variant="title">{s.firstName}</Text>
+                  <View style={styles.nameRow}>
+                    <Text variant="title" numberOfLines={1} style={styles.nameText}>
+                      {s.firstName}
+                    </Text>
+                    {isProActive(s.proUntil) ? <ProBadge testID={`favorites-pro-${s.id}`} /> : null}
+                  </View>
                   <Rating sitter={s} />
                   <View style={styles.place}>
                     <Icon name="map-pin" size={14} color="textMuted" />
@@ -66,6 +73,8 @@ const styles = StyleSheet.create({
   card: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  nameText: { flexShrink: 1 },
   place: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   heart: { padding: spacing.xs },
 });
