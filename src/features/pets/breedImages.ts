@@ -8,6 +8,7 @@ export const BREED_IMAGES: Record<string, number> = {
   'cat-bengal': require('../../../assets/images/breeds/cat-bengal.jpg'),
   'cat-chartreux': require('../../../assets/images/breeds/cat-chartreux.jpg'),
   'cat-exotic-shorthair': require('../../../assets/images/breeds/cat-exotic-shorthair.jpg'),
+  'cat-maine-coon': require('../../../assets/images/breeds/cat-maine-coon.jpg'),
   'cat-persan': require('../../../assets/images/breeds/cat-persan.jpg'),
   'cat-ragdoll': require('../../../assets/images/breeds/cat-ragdoll.jpg'),
   'cat-siberien': require('../../../assets/images/breeds/cat-siberien.jpg'),
