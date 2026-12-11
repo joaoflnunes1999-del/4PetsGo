@@ -20,6 +20,7 @@ import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
 import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { colors, radius, spacing } from '@/theme';
+import { speciesIcon } from '@/features/pets/species';
 
 const PERKS = [
   'L’agenda de tous les Pet Sitters près de chez vous',
@@ -162,7 +163,7 @@ function Planner({ sitters, pets, favorites, origin, preview }: PlannerProps) {
             <Chip
               key={p.id}
               label={p.name}
-              icon={p.species === 'cat' ? 'mci:cat' : 'mci:dog'}
+              icon={speciesIcon(p.species)}
               selected={petIds.includes(p.id)}
               onPress={() => setPetIds((ids) => (ids.includes(p.id) ? ids.filter((x) => x !== p.id) : [...ids, p.id]))}
               testID={`planner-pet-${p.id}`}

@@ -39,7 +39,8 @@ export const busyDays = (s: Pick<SitterProfile, 'unavailableDates' | 'bookedDate
 export function isEligible(s: SitterProfile, c: SearchCriteria, d: number): boolean {
   if (!s.services.some((x) => x.type === c.service)) return false;
   if (!c.species.every((sp) => s.acceptedSpecies.includes(sp))) return false;
-  if (!c.sizes.every((sz) => s.acceptedSizes.includes(sz))) return false;
+  // 'cat' also stands for every small animal: the species check above already covers it.
+  if (!c.sizes.every((sz) => sz === 'cat' || s.acceptedSizes.includes(sz))) return false;
   if (!isAvailableOn(s, c.dates, { service: c.service, units: c.walks })) return false;
   const maxD = c.service === 'boarding' ? (c.ownerRadiusKm ?? 30) : s.radiusKm;
   return d <= maxD;

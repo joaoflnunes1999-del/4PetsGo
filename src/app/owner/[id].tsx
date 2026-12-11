@@ -7,6 +7,7 @@ import { Button, Card, EmptyState, Icon, Screen, SkeletonLines, Tappable, Text }
 import { getBreed } from '@/features/pets/breeds';
 import { fetchPublicOwner, type PublicOwner } from '@/lib/remote';
 import { colors, radius, spacing } from '@/theme';
+import { SPECIES_INFO, speciesIcon } from '@/features/pets/species';
 
 /**
  * An Owner's public page, opened from the Pet Sitters' search by username (founder's request of 04/12/2026): the
@@ -104,7 +105,7 @@ export default function OwnerPage() {
                 <Image source={{ uri: p.photoUri }} style={styles.pet} contentFit="cover" />
               ) : (
                 <View style={[styles.pet, styles.avatarEmpty]}>
-                  <Icon name={p.species === 'cat' ? 'mci:cat' : 'mci:dog'} size={22} color="primary" />
+                  <Icon name={speciesIcon(p.species)} size={22} color="primary" />
                 </View>
               )}
               <View style={styles.flex}>
@@ -112,7 +113,7 @@ export default function OwnerPage() {
                   {p.name}
                 </Text>
                 <Text variant="caption" color="textMuted">
-                  {getBreed(p.breedId)?.name ?? (p.species === 'cat' ? 'Chat' : 'Chien')}
+                  {getBreed(p.breedId)?.name ?? SPECIES_INFO[p.species].name}
                 </Text>
               </View>
               <Icon name="chevron-right" size={18} color="textSubtle" />

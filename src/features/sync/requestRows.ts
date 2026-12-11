@@ -157,6 +157,7 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   CLUB_REQUIRED: 'Les commentaires sont réservés aux membres de l’Owner Club.',
   SITTER_SERVICE_UNAVAILABLE: 'Ce Pet Sitter ne propose pas ce service.',
   SITTER_UNAVAILABLE_DATES: 'Ce Pet Sitter n’est pas disponible à ces dates (vacances ou mission). Choisissez d’autres dates.',
+  SITTER_SPECIES_NOT_ACCEPTED: 'Ce Pet Sitter n’accepte pas l’un de vos animaux. Choisissez un autre Pet Sitter.',
   INVALID_SITTERS: 'Choisissez entre 1 et 10 Pet Sitters (pas vous-même).',
   INVALID_DATE: 'La date de début est passée.',
   INVALID_DAYS: 'Durée invalide (1 à 30 jours).',

@@ -9,6 +9,7 @@ import { openStories } from './openStories';
 import type { FeedPet, FeedPost } from '@/lib/remote';
 import { useFeedStore } from '@/store/feed';
 import { colors, radius, spacing } from '@/theme';
+import { speciesIcon } from '@/features/pets/species';
 
 /**
  * The story row at the top of the feed (07/12/2026, mock-ups approved the same day). Since 08/12/2026 only Pet
@@ -48,7 +49,7 @@ export function StoryRow({ posts, pets, onPublish, publishing }: { posts: FeedPo
                 <Image source={{ uri: pet.avatarUri }} style={styles.img} contentFit="cover" />
               ) : (
                 <View style={[styles.img, styles.noImg]}>
-                  <Icon name={pet.sitter ? 'user' : pet.species === 'cat' ? 'mci:cat' : 'mci:dog'} size={26} color="textSubtle" />
+                  <Icon name={pet.sitter ? 'user' : speciesIcon(pet.species)} size={26} color="textSubtle" />
                 </View>
               )}
             </View>

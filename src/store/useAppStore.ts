@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
+import { acceptedSizesFor } from '@/features/pets/species';
 import { isExpired, profileRoom, storyExpiry } from '@/features/photos/stories';
 import type { LikeActivity } from '@/features/likes/likes';
 import type { MemberAddress } from '@/features/address/memberAddress';
@@ -9,6 +10,7 @@ import type { ClubWatch } from '@/features/club/club';
 
 import type {
   Country,
+  Species,
   DayLoad,
   BookingRequest,
   OfferParty,
@@ -141,7 +143,7 @@ type Actions = {
   /** Profile pencil: first name and profile photo. */
   updateOwner: (patch: { firstName?: string; photoUri?: string }) => Promise<void>;
   /** Pet Sitter's pencil: photo, first name and presentation (the username never changes). */
-  updateSitterProfile: (patch: { firstName?: string; photoUri?: string; bio?: string; area?: { cityId: string; town?: string; location: { lat: number; lng: number } }; services?: SitterService[] }) => Promise<void>;
+  updateSitterProfile: (patch: { firstName?: string; photoUri?: string; bio?: string; area?: { cityId: string; town?: string; location: { lat: number; lng: number } }; services?: SitterService[]; acceptedSpecies?: Species[] }) => Promise<void>;
   addPet: (pet: Omit<PetProfile, 'id' | 'ownerId' | 'createdAt'>) => string;
   updatePet: (id: string, patch: Partial<PetProfile>) => void;
   deletePet: (id: string) => void;
@@ -303,7 +305,7 @@ export const useAppStore = create<State & Actions>()(
         const name = firstName ? cleanText(firstName, { maxLength: 60 }) : undefined;
         set((s) => (s.owner ? { owner: { ...s.owner, firstName: name || s.owner.firstName, photoUri: uri } } : s));
       },
-      updateSitterProfile: async ({ firstName, photoUri, bio, area, services }) => {
+      updateSitterProfile: async ({ firstName, photoUri, bio, area, services, acceptedSpecies }) => {
         const sitter = get().mySitter;
         if (!sitter) return;
         let uri = sitter.photoUri;
@@ -323,6 +325,10 @@ export const useAppStore = create<State & Actions>()(
                   bio: text ?? s.mySitter.bio,
                   // Services stopped or started in the editor (10/12/2026); at least one always remains.
                   ...(services?.length ? { services } : null),
+                  // Animals accepted (11/12/2026); at least one always remains, sizes follow them.
+                  ...(acceptedSpecies?.length
+                    ? { acceptedSpecies, acceptedSizes: acceptedSizesFor(acceptedSpecies, s.mySitter.acceptedSizes) }
+                    : null),
                   // A new area: only a position rounded to 0.01° (about 1 km) is kept, never the address.
                   ...(area ? { cityId: area.cityId, town: area.town, location: publicArea(area.location) } : null),
                 },

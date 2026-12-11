@@ -27,6 +27,7 @@ import { holidayPeriods } from '@/features/sitters/availability';
 import { distanceKm, formatDistance } from '@/features/sitters/geo';
 import { formatDay, toIsoDay } from '@/lib/dates';
 import { NEW_SITTER_BOOST_MISSIONS } from '@/features/sitters/ranking';
+import { SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { useT } from '@/i18n';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
@@ -147,7 +148,7 @@ export default function SitterProfileScreen() {
         <Rating sitter={sitter} />
       </View>
 
-      <KeyTiles tiles={sitterKeyTiles(sitter)} />
+      <KeyTiles tiles={sitterKeyTiles(sitter, t)} />
 
       {/* Holidays in the Pet Sitter's agenda, for the Owners (island icon, founder's request 02/12/2026). */}
       {holidayPeriods(sitter.unavailableDates, toIsoDay(new Date())).length ? (
@@ -236,8 +237,12 @@ export default function SitterProfileScreen() {
       <View style={styles.section}>
         <Text variant="title">Animaux acceptés</Text>
         <View style={styles.chips}>
-          {sitter.acceptedSizes.map((size) => (
-            <Chip key={size} label={SIZE_LABELS[size]} icon={size === 'cat' ? 'mci:cat' : 'mci:dog'} />
+          {/* Dog sizes first (dogs alone have sizes), then every other animal by its name. */}
+          {sitter.acceptedSpecies.includes('dog')
+            ? sitter.acceptedSizes.filter((size) => size !== 'cat').map((size) => <Chip key={size} label={SIZE_LABELS[size]} icon="mci:dog" />)
+            : null}
+          {SPECIES.filter((sp) => sp !== 'dog' && sitter.acceptedSpecies.includes(sp)).map((sp) => (
+            <Chip key={sp} label={SPECIES_INFO[sp].plural} icon={SPECIES_INFO[sp].icon} testID={`sitter-species-${sp}`} />
           ))}
         </View>
       </View>

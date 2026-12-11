@@ -7,6 +7,7 @@ import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
 import { sitterNetCents } from '@/features/pricing/sitterShare';
 import { formatRange } from '@/lib/dates';
 import { colors, radius, shadow, spacing } from '@/theme';
+import { speciesIcon } from '@/features/pets/species';
 
 type Props = {
   request: BookingRequest;
@@ -40,7 +41,7 @@ export function MissionDayCard({ request, commissionRate, floating }: Props) {
       </View>
       {pets ? (
         <View style={styles.row}>
-          <Icon name={request.petSummaries?.[0]?.species === 'cat' ? 'mci:cat' : 'mci:dog'} size={14} color="textMuted" />
+          <Icon name={speciesIcon(request.petSummaries?.[0]?.species)} size={14} color="textMuted" />
           <Text variant="callout" raw style={styles.flex}>
             {pets}
           </Text>

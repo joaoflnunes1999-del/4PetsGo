@@ -39,7 +39,8 @@ export function currencyFor(country: Country): Currency {
  * (`breedFallback`), and only then "dogMedium".
  */
 export function sizeCategoryFor(species: Species, weightKg?: number, breedFallback?: SizeCategory): SizeCategory {
-  if (species === 'cat') return 'cat';
+  // Every animal but a dog is priced like a cat (founder's decision of 11/12/2026).
+  if (species !== 'dog') return 'cat';
   if (weightKg == null || Number.isNaN(weightKg)) return breedFallback && breedFallback !== 'cat' ? breedFallback : 'dogMedium';
   if (weightKg < DOG_SIZE_THRESHOLDS_KG.small) return 'dogSmall';
   if (weightKg < DOG_SIZE_THRESHOLDS_KG.medium) return 'dogMedium';

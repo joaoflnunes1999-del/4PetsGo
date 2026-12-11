@@ -14,8 +14,9 @@ import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { countryName } from '@/features/locale/countries';
 import { currentLanguage, tr } from '@/i18n';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
-import { ActionSheet, Button, Card, EmptyState, Icon, Input, Screen, Tappable, Text, type IconName } from '@/components/ui';
-import type { ServiceType } from '@/domain/types';
+import { ActionSheet, Button, Card, Chip, EmptyState, Icon, Input, Screen, Tappable, Text, type IconName } from '@/components/ui';
+import type { ServiceType, Species } from '@/domain/types';
+import { SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { SERVICE_LABELS, currencyFor, parseMoneyInput } from '@/features/pricing/pricing';
 import { SERVICE_ORDER, editedServices, servicesError } from '@/features/sitters/editServices';
 import { SITTER_BIO_MAX, useAppStore } from '@/store/useAppStore';
@@ -48,6 +49,7 @@ export default function EditProfile() {
   const [saving, setSaving] = useState(false);
   // Services (Pet Sitter): stop or start home visits or walks (founder's request, 10/12/2026).
   const [services, setServices] = useState<ServiceType[]>(sitter?.services.map((s) => s.type) ?? []);
+  const [animals, setAnimals] = useState<Species[]>(sitter?.acceptedSpecies ?? []);
   const oldWalk = sitter?.services.find((s) => s.type === 'dogWalking')?.walkPrice;
   const [walkPrice, setWalkPrice] = useState(oldWalk ? String(oldWalk / 100).replace('.', ',') : '');
   const walkCents = parseMoneyInput(walkPrice);
@@ -90,6 +92,7 @@ export default function EditProfile() {
         bio,
         area: place && !otherCountry ? { cityId: place.cityId, town: place.address?.city, location: place.location } : undefined,
         services: sitter ? editedServices(sitter.services, services, walkCents) : undefined,
+        acceptedSpecies: animals,
       });
     else await useAppStore.getState().updateOwner({ firstName: name, photoUri });
     setSaving(false);
@@ -100,7 +103,7 @@ export default function EditProfile() {
     <Screen
       back
       title="Modifier le profil"
-      footer={<Button label="Enregistrer" onPress={save} disabled={!name || saving || otherCountry || incomplete || !!svcError} loading={saving} testID="owner-edit-save" />}>
+      footer={<Button label="Enregistrer" onPress={save} disabled={!name || saving || otherCountry || incomplete || !!svcError || (role === 'sitter' && !animals.length)} loading={saving} testID="owner-edit-save" />}>
       <View style={styles.photo}>
         <Tappable accessibilityRole="button" accessibilityLabel="Changer la photo de profil" onPress={() => setPickerOpen(true)} testID="owner-edit-photo">
           {role === 'sitter' && sitter ? (
@@ -221,6 +224,26 @@ export default function EditProfile() {
           </Text>
         </Card>
       ) : null}
+      {role === 'sitter' && sitter ? (
+        <Card style={styles.area} testID="edit-animals">
+          <Text variant="title">Animaux acceptés</Text>
+          <View style={styles.chips}>
+            {SPECIES.map((sp) => (
+              <Chip
+                key={sp}
+                label={SPECIES_INFO[sp].plural}
+                icon={SPECIES_INFO[sp].icon}
+                selected={animals.includes(sp)}
+                onPress={() => setAnimals(animals.includes(sp) ? animals.filter((x) => x !== sp) : [...animals, sp])}
+                testID={`edit-species-${sp}`}
+              />
+            ))}
+          </View>
+          <Text variant="caption" color={animals.length ? 'textMuted' : 'danger'}>
+            {animals.length ? 'Les propriétaires ne vous trouvent que pour les animaux cochés.' : 'Choisissez au moins un animal.'}
+          </Text>
+        </Card>
+      ) : null}
       {/* « Mes extras » (Pro), after the presentation (founder's request, 08/12/2026). */}
       {role === 'sitter' && sitter && isProActive(sitter.proUntil) ? <ExtrasCard /> : null}
       <ActionSheet
@@ -237,6 +260,7 @@ export default function EditProfile() {
 }
 
 const styles = StyleSheet.create({
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   photo: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md },
   center: { alignSelf: 'center' },
   area: { gap: spacing.sm },

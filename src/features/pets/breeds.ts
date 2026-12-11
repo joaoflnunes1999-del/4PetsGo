@@ -14,10 +14,19 @@ export type Breed = {
   image?: number; // require('…png') once available
 };
 
-export const GENERIC_BREED_ID: Record<Species, string> = { dog: 'dog-mixed', cat: 'cat-mixed' };
+export const GENERIC_BREED_ID: Record<Species, string> = {
+  dog: 'dog-mixed',
+  cat: 'cat-mixed',
+  rodent: 'rodent-other',
+  bird: 'bird-other',
+  fish: 'fish-other',
+  reptile: 'reptile-other',
+};
 
 const dog = (id: string, name: string, typicalSize: SizeCategory): Breed => ({ id: `dog-${id}`, species: 'dog', name, typicalSize });
 const cat = (id: string, name: string): Breed => ({ id: `cat-${id}`, species: 'cat', name, typicalSize: 'cat' });
+/** Rabbits and rodents, birds, fish and reptiles: a kind rather than a breed, priced like a cat. */
+const kind = (species: Species, id: string, name: string): Breed => ({ id: `${species}-${id}`, species, name, typicalSize: 'cat' });
 
 export const BREEDS: readonly Breed[] = [
   { id: 'dog-mixed', species: 'dog', name: 'Croisé / race inconnue' },
@@ -71,12 +80,47 @@ export const BREEDS: readonly Breed[] = [
   cat('sibérien', 'Sibérien'),
   cat('sphynx', 'Sphynx'),
   cat('bleu-russe', 'Bleu russe'),
+  kind('rodent', 'other', 'Autre rongeur'),
+  kind('rodent', 'lapin', 'Lapin'),
+  kind('rodent', 'lapin-nain', 'Lapin nain'),
+  kind('rodent', 'cochon-inde', 'Cochon d’Inde'),
+  kind('rodent', 'hamster', 'Hamster'),
+  kind('rodent', 'rat', 'Rat'),
+  kind('rodent', 'souris', 'Souris'),
+  kind('rodent', 'gerbille', 'Gerbille'),
+  kind('rodent', 'chinchilla', 'Chinchilla'),
+  kind('rodent', 'octodon', 'Octodon'),
+  kind('rodent', 'furet', 'Furet'),
+  kind('bird', 'other', 'Autre oiseau'),
+  kind('bird', 'perruche', 'Perruche'),
+  kind('bird', 'perroquet', 'Perroquet'),
+  kind('bird', 'calopsitte', 'Calopsitte'),
+  kind('bird', 'inseparable', 'Inséparable'),
+  kind('bird', 'canari', 'Canari'),
+  kind('bird', 'diamant', 'Diamant mandarin'),
+  kind('bird', 'poule', 'Poule'),
+  kind('fish', 'other', 'Autres poissons'),
+  kind('fish', 'poisson-rouge', 'Poisson rouge'),
+  kind('fish', 'combattant', 'Combattant (betta)'),
+  kind('fish', 'eau-douce', 'Aquarium d’eau douce'),
+  kind('fish', 'marin', 'Aquarium marin'),
+  kind('fish', 'bassin', 'Poissons de bassin'),
+  kind('reptile', 'other', 'Autre reptile'),
+  kind('reptile', 'tortue-terre', 'Tortue de terre'),
+  kind('reptile', 'tortue-eau', 'Tortue d’eau'),
+  kind('reptile', 'gecko', 'Gecko'),
+  kind('reptile', 'pogona', 'Pogona'),
+  kind('reptile', 'cameleon', 'Caméléon'),
+  kind('reptile', 'iguane', 'Iguane'),
+  kind('reptile', 'serpent-bles', 'Serpent des blés'),
+  kind('reptile', 'python', 'Python royal'),
 ];
 
 const byId = new Map(BREEDS.map((b) => [b.id, b]));
 
 export function getBreed(id: string): Breed {
-  return byId.get(id) ?? byId.get(id.startsWith('cat') ? GENERIC_BREED_ID.cat : GENERIC_BREED_ID.dog)!;
+  const species = (Object.keys(GENERIC_BREED_ID) as Species[]).find((sp) => id.startsWith(`${sp}-`)) ?? 'dog';
+  return byId.get(id) ?? byId.get(GENERIC_BREED_ID[species])!;
 }
 
 const normalize = (s: string) =>

@@ -9,6 +9,7 @@ import { ENERGY } from '@/features/pets/labels';
 import { doseText, routeText } from '@/features/care/careSheet';
 import { CareStatusCard } from '@/components/care/CareStatusCard';
 import { spacing } from '@/theme';
+import { SPECIES_INFO } from '@/features/pets/species';
 
 export type PetSection = 'about' | 'personality' | 'routine' | 'care';
 
@@ -32,7 +33,7 @@ export function PetInfoSection({ pet, tab }: { pet: PetProfile; tab: PetSection 
   const content = {
     about: (
       <>
-        <InfoRow icon="tag" label="Espèce" value={pet.species === 'dog' ? 'Chien' : 'Chat'} />
+        <InfoRow icon="tag" label="Espèce" value={SPECIES_INFO[pet.species].name} />
         <InfoRow icon="award" label="Race" value={getBreed(pet.breedId).name} />
         <InfoRow
           icon="gift"

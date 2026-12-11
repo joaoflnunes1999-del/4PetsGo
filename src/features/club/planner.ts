@@ -30,7 +30,7 @@ export type PlannerCriteria = {
  */
 export function plannerSitters(sitters: SitterProfile[], c: PlannerCriteria, limit = PLANNER_MAX_SITTERS): SitterProfile[] {
   const fits = (s: SitterProfile) =>
-    s.services.some((x) => x.type === c.service) && c.species.every((sp) => s.acceptedSpecies.includes(sp)) && c.sizes.every((sz) => s.acceptedSizes.includes(sz));
+    s.services.some((x) => x.type === c.service) && c.species.every((sp) => s.acceptedSpecies.includes(sp)) && c.sizes.every((sz) => sz === 'cat' || s.acceptedSizes.includes(sz));
   const dist = (s: SitterProfile) => (c.origin ? distanceKm(c.origin, s.location) : 0);
   const reach = (s: SitterProfile) => (c.service === 'boarding' ? (c.boardingRadiusKm ?? 30) : s.radiusKm);
   const favs = sitters.filter((s) => c.favorites.includes(s.id) && fits(s));

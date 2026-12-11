@@ -1,5 +1,6 @@
 import type { HomeDetails, ServiceType, SitterProfile } from '@/domain/types';
 import type { IconName } from '@/components/ui/Icon';
+import { acceptedLabel } from '@/features/pets/species';
 
 const GARDEN: Record<HomeDetails['garden'], string> = {
   none: 'Aucun',
@@ -37,7 +38,7 @@ export type KeyTile = { key: string; icon: IconName; value: string; a11y: string
  * Boarding sitters: home type + m², outdoor, children, resident animals.
  * Others (visits / walks only): travel radius, experience, missions, max dogs or species.
  */
-export function sitterKeyTiles(s: SitterProfile): KeyTile[] {
+export function sitterKeyTiles(s: SitterProfile, t: (x: string) => string = (x) => x): KeyTile[] {
   const h = s.home;
   if (h) {
     const house = h.housing === 'house';
@@ -80,8 +81,9 @@ export function sitterKeyTiles(s: SitterProfile): KeyTile[] {
       : {
           key: 'species',
           icon: s.acceptedSpecies.includes('cat') ? 'mci:cat' : 'mci:dog',
-          value: s.acceptedSpecies.length > 1 ? 'Chiens, chats' : s.acceptedSpecies[0] === 'cat' ? 'Chats' : 'Chiens',
-          a11y: 'Animaux acceptés',
+          // A compact tile: the names up to two animals, then their number (the full list for VoiceOver).
+          value: s.acceptedSpecies.length > 2 ? t('{0} animaux').replace('{0}', String(s.acceptedSpecies.length)) : acceptedLabel(s.acceptedSpecies, t),
+          a11y: `${t('Animaux acceptés')} : ${acceptedLabel(s.acceptedSpecies, t)}`,
         },
   ];
 }

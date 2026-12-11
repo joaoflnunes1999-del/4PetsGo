@@ -6,6 +6,7 @@ import type { Species } from '@/domain/types';
 import { getBreed } from '@/features/pets/breeds';
 import { colors, motion } from '@/theme';
 import { useT } from '@/i18n';
+import { SPECIES_INFO } from '@/features/pets/species';
 
 type Props = { breedId: string; species: Species; size: number; rounded?: number };
 
@@ -29,9 +30,9 @@ export function BreedImage({ breedId, species, size, rounded = 0 }: Props) {
   }
   return (
     <View
-      accessibilityLabel={t(species === 'cat' ? 'Image générique de chat' : 'Image générique de chien')}
+      accessibilityLabel={t(SPECIES_INFO[species].generic)}
       style={[styles.generic, { width: size, height: size, borderRadius: rounded }]}>
-      <Icon name={species === 'cat' ? 'mci:cat' : 'mci:dog'} size={size * 0.56} color="primary" />
+      <Icon name={SPECIES_INFO[species].icon} size={size * 0.56} color="primary" />
     </View>
   );
 }

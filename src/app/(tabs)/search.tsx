@@ -40,6 +40,7 @@ import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
 import { colors, layout, radius, shadow, spacing } from '@/theme';
 import { toggleFavorite } from '@/store/favorites';
+import { speciesIcon } from '@/features/pets/species';
 
 const SERVICE_TABS = [
   { value: 'boarding', label: 'Garde', icon: 'home' },
@@ -213,7 +214,7 @@ export default function SearchTab() {
             <Chip
               key={p.id}
               label={p.name}
-              icon={p.species === 'cat' ? 'mci:cat' : 'mci:dog'}
+              icon={speciesIcon(p.species)}
               selected={effectiveIds.includes(p.id)}
               onPress={() => togglePet(p.id)}
               testID={`search-pet-${p.name}`}

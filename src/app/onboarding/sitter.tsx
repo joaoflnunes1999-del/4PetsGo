@@ -32,6 +32,7 @@ import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassw
 import { persistPhoto } from '@/store/photoStorage';
 import type { HomeDetails, ServiceType, SitterProfile, SitterService, SizeCategory, Species } from '@/domain/types';
 import { MIN_DAILY_PRICE } from '@/features/pricing/config';
+import { DOG_SIZES, SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { SERVICE_LABELS, SIZE_LABELS, currencyFor, formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { takenHandles, useAppStore } from '@/store/useAppStore';
@@ -41,7 +42,6 @@ import { Captcha } from '@/components/auth/Captcha';
 import { MissingHint } from '@/components/onboarding/MissingHint';
 
 const SERVICES: ServiceType[] = ['boarding', 'homeVisits', 'dogWalking'];
-const DOG_SIZES: SizeCategory[] = ['dogSmall', 'dogMedium', 'dogLarge', 'dogXL'];
 const RADII = [5, 10, 15, 20, 30];
 const GARDEN: { value: HomeDetails['garden']; label: string }[] = [
   { value: 'none', label: 'Pas de jardin' },
@@ -98,7 +98,7 @@ export default function SitterOnboarding() {
   const [bio, setBio] = useDraft('signup:sitter:bio', '');
   const [experience, setExperience] = useDraft('signup:sitter:experience', 1);
   const [services, setServices] = useDraft<ServiceType[]>('signup:sitter:services', []);
-  const [species, setSpecies] = useDraft<Species[]>('signup:sitter:species', ['dog', 'cat']);
+  const [species, setSpecies] = useDraft<Species[]>('signup:sitter:species', [...SPECIES]);
   const [dogSizes, setDogSizes] = useDraft<SizeCategory[]>('signup:sitter:dogSizes', ['dogSmall', 'dogMedium']);
   const [rates, setRates] = useDraft<Partial<Record<SizeCategory, string>>>('signup:sitter:rates', {});
   const [walkPrice, setWalkPrice] = useDraft('signup:sitter:walkPrice', '');
@@ -117,10 +117,14 @@ export default function SitterOnboarding() {
   const country = cityId ? getCity(cityId).country : deviceCountry();
   const currency = currencyFor(country);
   const sizes: SizeCategory[] = useMemo(
-    () => [...(species.includes('cat') ? (['cat'] as const) : []), ...(species.includes('dog') ? dogSizes : [])],
+    // Every animal but a dog is priced like a cat (founder's decision of 11/12/2026): one « cat » rate for them all.
+    () => [...(species.some((sp) => sp !== 'dog') ? (['cat'] as const) : []), ...(species.includes('dog') ? dogSizes : [])],
     [species, dogSizes],
   );
   const daily = services.includes('boarding') || services.includes('homeVisits');
+  // The « cat » rate covers every animal but dogs: named after the one chosen, or « Chats et autres animaux ».
+  const small = species.filter((sp) => sp !== 'dog');
+  const smallLabel = small.length === 1 ? SPECIES_INFO[small[0]].name : 'Chats et autres animaux';
   const walking = services.includes('dogWalking');
 
   const rateErrors: Partial<Record<SizeCategory, string>> = {};
@@ -542,8 +546,16 @@ export default function SitterOnboarding() {
       <Text variant="title">Animaux acceptés</Text>
       <RevealTarget id="animals">
         <View style={styles.chips}>
-          <Chip label="Chiens" icon="mci:dog" selected={species.includes('dog')} onPress={() => setSpecies(toggle(species, 'dog'))} />
-          <Chip label="Chats" icon="mci:cat" selected={species.includes('cat')} onPress={() => setSpecies(toggle(species, 'cat'))} />
+          {SPECIES.map((sp) => (
+            <Chip
+              key={sp}
+              label={SPECIES_INFO[sp].plural}
+              icon={SPECIES_INFO[sp].icon}
+              selected={species.includes(sp)}
+              onPress={() => setSpecies(toggle(species, sp))}
+              testID={`sitter-species-${sp}`}
+            />
+          ))}
         </View>
         {species.includes('dog') ? (
           <View style={styles.chips}>
@@ -564,7 +576,7 @@ export default function SitterOnboarding() {
             {sizes.map((s) => (
               <Input
                 key={s}
-                label={SIZE_LABELS[s]}
+                label={s === 'cat' ? smallLabel : SIZE_LABELS[s]}
                 value={rates[s] ?? ''}
                 onChangeText={(t) => setRates({ ...rates, [s]: t })}
                 keyboardType="decimal-pad"

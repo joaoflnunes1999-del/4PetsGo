@@ -2,7 +2,7 @@
  * The Pet Sitter's home feed (founder's request of 07/12/2026): the pets they follow and their new photos, like an
  * Instagram feed. Pure helpers, tested.
  */
-import type { BookingRequest } from '@/domain/types';
+import type { BookingRequest, Species } from '@/domain/types';
 
 export type StoryPet = { id: string; lastPhotoAt?: string };
 
@@ -90,7 +90,7 @@ export function storyBubbles<P extends { id: string }>(
  * publishing, and in the demo (no server). Their bubble is the Pet Sitter's (`sitter:<id>`).
  */
 export function withMyStories<
-  P extends { id: string; name: string; ownerId: string; sitter?: boolean; avatarUri?: string; species: 'dog' | 'cat' },
+  P extends { id: string; name: string; ownerId: string; sitter?: boolean; avatarUri?: string; species: Species },
   Q extends { photoId: string; petId: string; uri: string; createdAt: string; photoKind?: string; expiresAt?: string },
 >(
   feed: { pets: P[]; posts: Q[] },

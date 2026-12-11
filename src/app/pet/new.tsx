@@ -9,11 +9,20 @@ import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { BreedImage } from '@/components/pets/BreedImage';
 import { Button, Chip, Icon, Input, Screen, Sheet, Text, Tappable } from '@/components/ui';
 import type { Sex, Species } from '@/domain/types';
-import { getBreed, searchBreeds } from '@/features/pets/breeds';
+import { GENERIC_BREED_ID, getBreed, searchBreeds } from '@/features/pets/breeds';
+import { SPECIES, SPECIES_INFO } from '@/features/pets/species';
+import { useT } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, motion, radius, spacing } from '@/theme';
 
-const SPECIES_PHOTO = { dog: require('@/assets/images/welcome/beagle.jpg'), cat: require('@/assets/images/welcome/cat.jpg') } as const;
+const SPECIES_PHOTO: Record<Species, number> = {
+  dog: require('@/assets/images/welcome/beagle.jpg'),
+  cat: require('@/assets/images/welcome/cat.jpg'),
+  rodent: require('@/assets/images/species/rodent.jpg'),
+  bird: require('@/assets/images/species/bird.jpg'),
+  fish: require('@/assets/images/species/fish.jpg'),
+  reptile: require('@/assets/images/species/reptile.jpg'),
+};
 
 /** Founder's request (04/12/2026): no separate breed page; the breed is asked on « Parlez-nous de lui ». */
 type Step = 'species' | 'details' | 'care';
@@ -67,6 +76,10 @@ export default function NewPet() {
   const [weight, setWeight] = useState('');
 
   const breeds = useMemo(() => searchBreeds(species, query), [species, query]);
+  const t = useT();
+  const info = SPECIES_INFO[species];
+  // Dogs and cats have breeds; the other animals a kind (« Cochon d'Inde », « Perruche »…).
+  const kinds = info.breedLabel === 'Espèce';
   const weightKg = weight ? Number(weight.replace(',', '.')) : undefined;
   const ageYears = age ? Number(age.replace(',', '.')) : undefined;
   const errors = {
@@ -121,12 +134,12 @@ export default function NewPet() {
           ) : undefined
         }>
         <View style={styles.speciesRow}>
-          {(['dog', 'cat'] as const).map((sp) => (
+          {SPECIES.map((sp) => (
             <Tappable
               key={sp}
               testID={`species-${sp}`}
               accessibilityRole="button"
-              accessibilityLabel={sp === 'dog' ? 'Un chien' : 'Un chat'}
+              accessibilityLabel={SPECIES_INFO[sp].one}
               onPress={() => {
                 setSpecies(sp);
                 setBreedId(undefined);
@@ -135,8 +148,10 @@ export default function NewPet() {
               }}
               style={({ pressed }) => [styles.speciesCard, pressed ? styles.pressed : null]}>
               {/* Happy real pets (same photos as the entry screen) rather than generic icons. */}
-              <Image source={SPECIES_PHOTO[sp]} style={styles.speciesPhoto} contentFit="cover" transition={motion.imageFade} />
-              <Text variant="displayS">{sp === 'dog' ? 'Un chien' : 'Un chat'}</Text>
+              <Image source={SPECIES_PHOTO[sp]} style={styles.speciesThumb} contentFit="cover" transition={motion.imageFade} />
+              <Text variant="title" align="center">
+                {SPECIES_INFO[sp].one}
+              </Text>
             </Tappable>
           ))}
         </View>
@@ -180,7 +195,7 @@ export default function NewPet() {
         <Tappable accessibilityRole="button" onPress={() => setStep('species')} style={styles.backLink}>
           <Icon name="chevron-left" size={18} color="primary" />
           <Text variant="callout" color="primary">
-            {species === 'dog' ? 'Chien' : 'Chat'}
+            {SPECIES_INFO[species].name}
           </Text>
         </Tappable>
       ) : null}
@@ -195,11 +210,11 @@ export default function NewPet() {
 
       <View style={styles.field}>
         <Text variant="label" color="textMuted" style={styles.fieldLabel}>
-          Race
+          {info.breedLabel}
         </Text>
         <Tappable
           accessibilityRole="button"
-          accessibilityLabel="Choisir sa race"
+          accessibilityLabel={kinds ? 'Choisir son espèce' : 'Choisir sa race'}
           onPress={() => setBreedOpen(true)}
           style={({ pressed }) => [styles.picker, pressed ? styles.pressed : null]}
           testID="pet-breed">
@@ -209,7 +224,7 @@ export default function NewPet() {
             </Text>
           ) : (
             <Text variant="body" color="textSubtle" style={styles.flex}>
-              Choisir sa race
+              {kinds ? 'Choisir son espèce' : 'Choisir sa race'}
             </Text>
           )}
           <Icon name="chevron-down" size={20} color="textMuted" />
@@ -237,8 +252,8 @@ export default function NewPet() {
         testID="pet-weight"
       />
 
-      <Sheet visible={breedOpen} onClose={() => setBreedOpen(false)} title="Quelle est sa race ?">
-        <Input value={query} onChangeText={setQuery} placeholder="Rechercher une race" autoCorrect={false} testID="breed-search" />
+      <Sheet visible={breedOpen} onClose={() => setBreedOpen(false)} title={kinds ? 'Quelle est son espèce ?' : 'Quelle est sa race ?'}>
+        <Input value={query} onChangeText={setQuery} placeholder={kinds ? 'Rechercher une espèce' : 'Rechercher une race'} autoCorrect={false} testID="breed-search" />
         <View style={styles.list}>
           {breeds.map((b) => {
             const selected = b.id === breedId;
@@ -264,7 +279,7 @@ export default function NewPet() {
           })}
           {breeds.length === 0 ? (
             <Text variant="callout" color="textMuted">
-              Aucune race trouvée. Choisissez « {species === 'dog' ? 'Croisé / race inconnue' : 'Européen / race inconnue'} ».
+              {t('Aucun résultat. Choisissez « {0} ».').replace('{0}', t(getBreed(GENERIC_BREED_ID[species]).name))}
             </Text>
           ) : null}
         </View>
@@ -275,12 +290,16 @@ export default function NewPet() {
 
 const styles = StyleSheet.create({
   speciesPhoto: { width: 120, height: 120, borderRadius: 60, borderWidth: 4, borderColor: colors.surface },
-  speciesRow: { flexDirection: 'row', gap: spacing.md, marginTop: spacing.lg },
+  speciesThumb: { width: 88, height: 88, borderRadius: 44, borderWidth: 3, borderColor: colors.surface },
+  // Six animals: two per row, three rows (founder's decision of 11/12/2026).
+  speciesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.lg },
   speciesCard: {
-    flex: 1,
+    flexBasis: '45%',
+    flexGrow: 1,
     alignItems: 'center',
-    gap: spacing.md,
-    paddingVertical: spacing.xl,
+    gap: spacing.sm,
+    paddingVertical: spacing.lg,
+    paddingHorizontal: spacing.sm,
     borderRadius: radius.lg,
     backgroundColor: colors.field,
     borderWidth: 1,

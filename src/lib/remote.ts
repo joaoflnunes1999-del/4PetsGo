@@ -4,7 +4,7 @@
  * database; rows are built by features/sync (pure, tested).
  */
 import { addressFromRow, type AddressRow, type MemberAddress } from '@/features/address/memberAddress';
-import type { BookingRequest, CareFile, DayLoad, GeoPoint, PetProfile, ServiceType } from '@/domain/types';
+import type { BookingRequest, CareFile, DayLoad, GeoPoint, PetProfile, ServiceType, Species } from '@/domain/types';
 import { cardFromRow, type PublicSitterCard, type PublicSitterRow } from '@/features/sitters/publicSearch';
 import { sheetsFromJson, type MissionCareSheet } from '@/features/care/careSheet';
 import type { ChatFile, MissionChat } from '@/features/chat/types';
@@ -784,7 +784,7 @@ export async function setPhotoLike(photoId: string, uid: string, liked: boolean,
 export type PublicPet = {
   id: string;
   name: string;
-  species: 'dog' | 'cat';
+  species: Species;
   breedId: string;
   bio?: string;
   ownerId: string;
@@ -798,7 +798,7 @@ export async function fetchPublicPet(petId: string): Promise<PublicPet | undefin
   const db = supabase!;
   const { data: pet } = await db.from('pets').select('id,name,species,breed_id,bio,owner_id').eq('id', petId).maybeSingle();
   if (!pet) return undefined;
-  const p = pet as { id: string; name: string; species: 'dog' | 'cat'; breed_id: string; bio: string | null; owner_id: string };
+  const p = pet as { id: string; name: string; species: Species; breed_id: string; bio: string | null; owner_id: string };
   const [{ data: photos }, { data: owner }] = await Promise.all([
     // Expired stories are not readable (RLS); the live ones come first.
     db.from('pet_photos').select('id,storage_path,caption,created_at,kind,expires_at').eq('pet_id', petId).order('created_at', { ascending: false }).limit(60),
@@ -907,7 +907,7 @@ export async function fetchContractPets(petIds: string[]): Promise<ContractPet[]
     db.from('pet_care').select('pet_id,microchip,special_care').in('pet_id', petIds),
   ]);
   const care = new Map(((cares ?? []) as { pet_id: string; microchip: string | null; special_care: string | null }[]).map((c) => [c.pet_id, c]));
-  return ((pets ?? []) as { id: string; name: string; species: 'dog' | 'cat'; breed_id: string; weight_kg: number | null; sex: 'male' | 'female' | null; routine: PetProfile['routine'] | null }[]).map((p) => ({
+  return ((pets ?? []) as { id: string; name: string; species: Species; breed_id: string; weight_kg: number | null; sex: 'male' | 'female' | null; routine: PetProfile['routine'] | null }[]).map((p) => ({
     id: p.id,
     name: p.name,
     species: p.species,
@@ -1091,7 +1091,7 @@ export async function searchOwnersByHandle(query: string): Promise<OwnerHit[]> {
     .sort((a, b) => Number(b.handle.toLowerCase().startsWith(lower)) - Number(a.handle.toLowerCase().startsWith(lower)));
 }
 
-export type PublicOwner = { id: string; handle: string; avatarUrl?: string; pets: { id: string; name: string; species: 'dog' | 'cat'; breedId: string; photoUri?: string }[] };
+export type PublicOwner = { id: string; handle: string; avatarUrl?: string; pets: { id: string; name: string; species: Species; breedId: string; photoUri?: string }[] };
 
 /** An Owner's public page: username, photo and pets (their public profiles open from there). */
 export async function fetchPublicOwner(ownerId: string): Promise<PublicOwner | undefined> {
@@ -1103,7 +1103,7 @@ export async function fetchPublicOwner(ownerId: string): Promise<PublicOwner | u
   const prof = p as { id: string; handle: string; avatar_path: string | null; role: string; deleted_at: string | null } | null;
   if (!prof || prof.deleted_at || prof.role !== 'owner') return undefined;
   const { data: petRows } = await db.from('pets').select('id,name,species,breed_id,main_photo_id').eq('owner_id', ownerId).order('created_at');
-  const pets = (petRows ?? []) as { id: string; name: string; species: 'dog' | 'cat'; breed_id: string; main_photo_id: string | null }[];
+  const pets = (petRows ?? []) as { id: string; name: string; species: Species; breed_id: string; main_photo_id: string | null }[];
   const photoIds = pets.map((x) => x.main_photo_id).filter((x): x is string => !!x);
   const { data: photos } = photoIds.length ? await db.from('pet_photos').select('id,storage_path').in('id', photoIds) : { data: [] };
   const paths = ((photos ?? []) as { id: string; storage_path: string }[]);
@@ -1125,7 +1125,7 @@ export async function fetchPublicOwner(ownerId: string): Promise<PublicOwner | u
 // Galleries are public to signed-in members; follows are read by their owner only (RLS), counts by RPC.
 
 /** A pet of the feed, or (`sitter`) a Pet Sitter Pro whose showcase photos reach the Owners near them (07/12/2026). */
-export type FeedPet = { id: string; name: string; species: 'dog' | 'cat'; ownerId: string; ownerHandle?: string; avatarUri?: string; lastPhotoAt?: string; sitter?: boolean; club?: boolean };
+export type FeedPet = { id: string; name: string; species: Species; ownerId: string; ownerHandle?: string; avatarUri?: string; lastPhotoAt?: string; sitter?: boolean; club?: boolean };
 /** `uri`: the light thumbnail when there is one; `fullUri`: the whole photo, loaded only when opened (07/12/2026). */
 export type FeedPost = { photoId: string; petId: string; uri: string; fullUri?: string; caption?: string; createdAt: string; photoKind?: 'story' | 'profile' | 'showcase'; expiresAt?: string };
 
@@ -1151,7 +1151,7 @@ export async function fetchFeed(petIds: string[], limit = 30): Promise<{ pets: F
     db.from('pets').select('id,name,species,owner_id,main_photo_id').in('id', petIds),
     db.from('pet_photos').select('id,pet_id,storage_path,caption,created_at').in('pet_id', petIds).order('created_at', { ascending: false }).limit(limit),
   ]);
-  const pets = (petRows ?? []) as { id: string; name: string; species: 'dog' | 'cat'; owner_id: string; main_photo_id: string | null }[];
+  const pets = (petRows ?? []) as { id: string; name: string; species: Species; owner_id: string; main_photo_id: string | null }[];
   const photos = (photoRows ?? []) as { id: string; pet_id: string; storage_path: string; caption: string | null; created_at: string }[];
   const mainIds = pets.map((p) => p.main_photo_id).filter((x): x is string => !!x && !photos.some((ph) => ph.id === x));
   const [{ data: mains }, { data: owners }] = await Promise.all([
@@ -1184,7 +1184,7 @@ export async function fetchNearbyFeed(before?: string, limit = 30): Promise<{ pe
   const db = supabase!;
   const { data, error } = await db.rpc('nearby_feed', { p_limit: limit, p_before: before ?? null });
   fail(error, 'feed');
-  type Row = { photo_id: string; pet_id: string | null; owner_id: string; storage_path: string; caption: string | null; created_at: string; pet_name: string; species: 'dog' | 'cat' | null; owner_handle: string | null; main_photo_path: string | null; followed: boolean; kind?: 'pet' | 'sitter'; avatar_path?: string | null; thumb_path?: string | null; photo_kind?: 'story' | 'profile' | 'showcase'; expires_at?: string | null; owner_club?: boolean };
+  type Row = { photo_id: string; pet_id: string | null; owner_id: string; storage_path: string; caption: string | null; created_at: string; pet_name: string; species: Species | null; owner_handle: string | null; main_photo_path: string | null; followed: boolean; kind?: 'pet' | 'sitter'; avatar_path?: string | null; thumb_path?: string | null; photo_kind?: 'story' | 'profile' | 'showcase'; expires_at?: string | null; owner_club?: boolean };
   const rows = (data ?? []) as Row[];
   const isSitter = (r: Row) => r.kind === 'sitter';
   // A Pet Sitter Pro's showcase photo lives in `showcase`, their photo in `avatars`; a pet's photos in `pet-photos`.
@@ -1211,14 +1211,14 @@ export async function fetchNearbyFeed(before?: string, limit = 30): Promise<{ pe
   };
 }
 
-export type FollowSuggestion = { petId: string; name: string; species: 'dog' | 'cat'; breedId: string; ownerId: string; ownerHandle?: string; cityId: string; reason: 'client' | 'request' | 'city' | 'country'; photoUri?: string };
+export type FollowSuggestion = { petId: string; name: string; species: Species; breedId: string; ownerId: string; ownerHandle?: string; cityId: string; reason: 'client' | 'request' | 'city' | 'country'; photoUri?: string };
 
 /** Pets to follow (clients, requests, same city, same country), each with its newest photo. */
 export async function fetchFollowSuggestions(limit = 12): Promise<FollowSuggestion[]> {
   const db = supabase!;
   const { data, error } = await db.rpc('pet_follow_suggestions', { p_limit: limit });
   fail(error, 'suggestions');
-  const rows = (data ?? []) as { pet_id: string; name: string; species: 'dog' | 'cat'; breed_id: string; owner_id: string; owner_handle: string | null; city_id: string; reason: FollowSuggestion['reason'] }[];
+  const rows = (data ?? []) as { pet_id: string; name: string; species: Species; breed_id: string; owner_id: string; owner_handle: string | null; city_id: string; reason: FollowSuggestion['reason'] }[];
   if (!rows.length) return [];
   const { data: photos } = await db.from('pet_photos').select('pet_id,storage_path,created_at').in('pet_id', rows.map((r) => r.pet_id)).order('created_at', { ascending: false }).limit(200);
   const newest = new Map<string, string>();

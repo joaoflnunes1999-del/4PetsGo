@@ -30,6 +30,7 @@ import { trialCancellation } from '@/features/booking/trialNight';
 import { cancelMissionAny, confirmMissionAny, payMissionAny } from '@/store/missions';
 import { CancellationTerms } from '@/components/booking/CancellationTerms';
 import { cancelAny, respondAny } from '@/store/requests';
+import { speciesIcon } from '@/features/pets/species';
 
 
 export default function RequestDetail() {
@@ -142,7 +143,7 @@ export default function RequestDetail() {
                   onPress={() => router.push({ pathname: '/animal/[id]', params: { id: p.id } })}
                   style={styles.row}
                   testID={`request-pet-${p.id}`}>
-                  <Icon name={p.species === 'cat' ? 'mci:cat' : 'mci:dog'} size={18} color="primary" />
+                  <Icon name={speciesIcon(p.species)} size={18} color="primary" />
                   <Text variant="callout" color="primary" raw>
                     {p.name}
                   </Text>

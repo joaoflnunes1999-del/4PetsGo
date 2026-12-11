@@ -34,7 +34,7 @@ export type Country =
   | 'FI'
   | 'IT';
 export type Currency = 'EUR' | 'CHF';
-export type Species = 'dog' | 'cat';
+export type Species = 'dog' | 'cat' | 'rodent' | 'bird' | 'fish' | 'reptile';
 export type Sex = 'male' | 'female';
 export type Role = 'owner' | 'sitter';
 
