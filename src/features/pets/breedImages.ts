@@ -2,4 +2,5 @@
 /** Studio photo of each breed or kind, white background, 1:1 (PRD §3.2), by breed id without accents. */
 export const BREED_IMAGES: Record<string, number> = {
   'dog-doberman': require('../../../assets/images/breeds/dog-doberman.jpg'),
+  'reptile-pogona': require('../../../assets/images/breeds/reptile-pogona.jpg'),
 };
