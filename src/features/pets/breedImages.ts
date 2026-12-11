@@ -50,6 +50,7 @@ export const BREED_IMAGES: Record<string, number> = {
   'reptile-pogona': require('../../../assets/images/breeds/reptile-pogona.jpg'),
   'reptile-python': require('../../../assets/images/breeds/reptile-python.jpg'),
   'reptile-serpent-bles': require('../../../assets/images/breeds/reptile-serpent-bles.jpg'),
+  'reptile-tortue-terre': require('../../../assets/images/breeds/reptile-tortue-terre.jpg'),
   'rodent-cochon-inde': require('../../../assets/images/breeds/rodent-cochon-inde.jpg'),
   'rodent-furet': require('../../../assets/images/breeds/rodent-furet.jpg'),
   'rodent-gerbille': require('../../../assets/images/breeds/rodent-gerbille.jpg'),
