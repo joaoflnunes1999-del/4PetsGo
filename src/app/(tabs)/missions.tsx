@@ -11,7 +11,7 @@ import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { Badge, Button, Card, EmptyState, Icon, Screen, SkeletonLines, Text } from '@/components/ui';
 import { useSyncStatus } from '@/store/syncStatus';
 import { STAGE_BADGE, stageOf } from '@/features/booking/labels';
-import { agreedOffer, currentOffer, turnOf } from '@/features/booking/negotiation';
+import { agreedOffer, agreedPriceCents, currentOffer, turnOf } from '@/features/booking/negotiation';
 import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
 import { commissionRateFor, sitterNetCents } from '@/features/pricing/sitterShare';
 import { formatRange } from '@/lib/dates';
@@ -116,7 +116,7 @@ export default function MissionsTab() {
                       {r.id}
                     </Text>
                   </View>
-                  <Text variant="displayS">{formatMoney(shown(agreed.priceCents), r.currency)}</Text>
+                  <Text variant="displayS">{formatMoney(shown(agreedPriceCents(r) ?? agreed.priceCents), r.currency)}</Text>
                 </View>
               ) : r.status === 'open' ? (
                 <Text variant="callout" color={waitingOnMe ? 'accentStrong' : 'textMuted'}>

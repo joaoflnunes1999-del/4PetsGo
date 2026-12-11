@@ -49,7 +49,7 @@ const SERVICE_TABS = [
 
 const SERVICE_HINT: Record<ServiceType, string> = {
   boarding: 'Votre animal est accueilli chez le Pet Sitter.',
-  homeVisits: 'Le Pet Sitter passe chez vous s’occuper de votre animal.',
+  homeVisits: 'Le Pet Sitter passe chez vous : frais de déplacement calculés automatiquement, prix négociable.',
   dogWalking: 'Promenades : frais de déplacement calculés automatiquement, prix négociable.',
 };
 

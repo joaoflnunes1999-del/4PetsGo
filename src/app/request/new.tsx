@@ -227,7 +227,7 @@ export default function NewRequest() {
       ))}
       {sitters.map((s) => {
         const listed = sitterListedPrice({ sitter: s, service, country, pets, days }) ?? floor;
-        const km = travelFee({ service, country, origin: city, sitter: s, days });
+        const km = travelFee({ service, country, origin: owner.location ?? city, sitter: s, days });
         return (
           <View key={s.id} style={styles.sitterRow}>
             <SitterAvatar sitter={s} size={40} />

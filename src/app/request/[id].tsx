@@ -12,7 +12,7 @@ import { Badge, Button, Card, ConfirmSheet, EmptyState, Icon, Screen, Tappable, 
 import { ClubBadge } from '@/components/club/ClubBadge';
 import type { OfferParty } from '@/domain/types';
 import { STAGE_BADGE, requestStage } from '@/features/booking/labels';
-import { agreedOffer } from '@/features/booking/negotiation';
+import { agreedOffer, agreedPriceCents } from '@/features/booking/negotiation';
 import { floorFor, quoteFor } from '@/features/booking/requestPricing';
 import { missionPawPoints } from '@/features/levels/levels';
 import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
@@ -352,7 +352,7 @@ export default function RequestDetail() {
           viewer,
           paid: hasChat,
           startDate: request.startDate,
-          priceCents: agreed?.priceCents,
+          priceCents: agreedPriceCents(request),
           currency: q?.currency,
           club: member,
           trial: chatTrial ? { date: chatTrial.date, cents: chatTrial.cents, continued: chatTrial.status === 'continued' } : undefined,

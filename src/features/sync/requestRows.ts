@@ -24,7 +24,13 @@ export type RequestRow = {
   extras?: unknown;
   trial_date?: string | null;
 };
-export type ThreadRow = { request_id: string; sitter_id: string; status: BookingRequest['threads'][number]['status']; extras?: unknown };
+export type ThreadRow = {
+  request_id: string;
+  sitter_id: string;
+  status: BookingRequest['threads'][number]['status'];
+  extras?: unknown;
+  km_fee_cents?: number;
+};
 export type OfferRow = {
   id: string;
   seq: number;
@@ -88,6 +94,7 @@ export function requestsFromRows(input: {
             sitterId: t.sitter_id,
             status: t.status,
             ...(cleanExtras(t.extras).length ? { extras: cleanExtras(t.extras) } : {}),
+            ...(t.km_fee_cents ? { kmFeeCents: t.km_fee_cents } : {}),
             offers: input.offers
               .filter((o) => o.request_id === r.id && o.sitter_id === t.sitter_id)
               .sort((a, b) => a.seq - b.seq)

@@ -358,7 +358,6 @@ export const EN: Dictionary = {
   "Nombre de promenades": "Number of walks",
   "La promenade concerne uniquement les chiens.": "Walks are for dogs only.",
   "Votre animal est accueilli chez le Pet Sitter.": "Your pet stays at the Pet Sitter’s home.",
-  "Le Pet Sitter passe chez vous s’occuper de votre animal.": "The Pet Sitter comes to your home to look after your pet.",
   "Promenades : frais de déplacement calculés automatiquement, prix négociable.": "Walks: travel costs calculated automatically, price negotiable.",
   "Distance maximale": "Maximum distance",
   "Note minimale": "Minimum rating",
@@ -2188,4 +2187,6 @@ export const EN: Dictionary = {
   "Les animaux séjournent chez vous": "Pets stay at your home",
   "Vous passez chez le propriétaire": "You call at the owner’s home",
   "Balades et activités en extérieur": "Walks and outdoor activities",
+  "Le Pet Sitter passe chez vous : frais de déplacement calculés automatiquement, prix négociable.": "The Pet Sitter comes to your home: travel costs calculated automatically, price negotiable.",
+  "+ {0} de déplacement (aller-retour)": "+ {0} travel (round trip)",
 };

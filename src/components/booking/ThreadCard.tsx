@@ -201,6 +201,12 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
               ) : null}
             </View>
           ) : null}
+          {/* Visits and walks: the travel fee fixed by the server comes on top of the price (founder's decision, 10/12/2026). */}
+          {thread.kmFeeCents ? (
+            <Text variant="caption" color="textMuted" raw testID={`thread-km-${sitter.id}`}>
+              {t('+ {0} de déplacement (aller-retour)').replace('{0}', formatMoney(shown(thread.kmFeeCents), cur))}
+            </Text>
+          ) : null}
           {net ? (
             <Text variant="caption" color="success" testID={`thread-net-${sitter.id}`}>
               Montant que vous recevrez

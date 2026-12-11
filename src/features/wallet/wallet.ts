@@ -6,7 +6,7 @@
  * cancellation fee); before them the agreed price minus the commission is shown. Pure and tested.
  */
 import type { BookingRequest, Currency, ServiceType } from '@/domain/types';
-import { agreedOffer } from '@/features/booking/negotiation';
+import { agreedOffer, agreedPriceCents } from '@/features/booking/negotiation';
 import { sitterNetCents } from '@/features/pricing/sitterShare';
 
 export type WalletState = 'held' | 'available' | 'paid_out';
@@ -71,7 +71,7 @@ export function walletLines(args: {
       ...base,
       awaitingPayment,
       state: done ? 'available' : 'held',
-      amountCents: sitterNetCents(agreed.priceCents, args.commissionRate),
+      amountCents: sitterNetCents(agreedPriceCents(r) ?? agreed.priceCents, args.commissionRate),
       currency: r.currency,
     });
   }

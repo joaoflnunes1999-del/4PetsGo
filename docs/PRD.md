@@ -116,7 +116,7 @@ Une seule application. L'utilisateur choisit son rôle à l'inscription.
 *Les prix suisses viennent des prix français multipliés par 4 000 / 1 350, puis réduits de 20 %.*
 
 - Le Pet Sitter fixe librement son tarif **au-dessus** du minimum.
-- **Dog Walking** : prix de la promenade **libre et négocié**, plus des **frais kilométriques automatiques** calculés sur l'aller-retour entre l'Owner et le Pet Sitter : **0,37 €/km** en France, **0,45 CHF/km** en Suisse.
+- **Dog Walking** : prix de la promenade **libre et négocié**, plus des **frais kilométriques automatiques** calculés sur l'aller-retour entre l'Owner et le Pet Sitter : **0,37 €/km** en France, **0,45 CHF/km** en Suisse. Depuis le 10/12/2026 (décision du fondateur), les mêmes frais s'appliquent aux **visites à domicile** (une fois par jour de visite).
 - Tous les montants sont stockés dans une **table de configuration**, pas en dur dans le code.
 
 **Commission de la plateforme**

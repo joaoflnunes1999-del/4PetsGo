@@ -267,6 +267,8 @@ export type NegotiationThread = {
   offers: Offer[];
   /** Extras of the request this Pet Sitter received (those they offer, while Pro). */
   extras?: RequestExtra[];
+  /** Visits and walks: travel fee fixed by the server for this Pet Sitter (round trip × days), added to the agreed price. */
+  kmFeeCents?: number;
 };
 
 export type RequestStatus = 'open' | 'locked' | 'expired' | 'cancelled';
@@ -281,7 +283,6 @@ export type BookingRequest = {
   days: number;
   country: Country;
   currency: Currency;
-  /** Dog walking only: round-trip distance used for the km fee. Stored per thread because it depends on the sitter. */
   note?: string;
   createdAt: string;
   status: RequestStatus;

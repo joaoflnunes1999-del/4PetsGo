@@ -322,3 +322,14 @@ export function agreedOffer(request: BookingRequest): Offer | undefined {
   if (request.status !== 'locked') return undefined;
   return request.threads.find((t) => t.sitterId === request.lockedSitterId)?.offers.find((o) => o.id === request.lockedOfferId);
 }
+
+/** Travel fee the server fixed for this Pet Sitter (visits and walks), 0 otherwise. */
+export function threadKmFee(request: Pick<BookingRequest, 'threads'>, sitterId: string | undefined): number {
+  return request.threads.find((t) => t.sitterId === sitterId)?.kmFeeCents ?? 0;
+}
+
+/** Price of the mission: the agreed offer plus the travel fee (what the server stores as the mission price). */
+export function agreedPriceCents(request: BookingRequest): number | undefined {
+  const agreed = agreedOffer(request);
+  return agreed ? agreed.priceCents + threadKmFee(request, request.lockedSitterId) : undefined;
+}

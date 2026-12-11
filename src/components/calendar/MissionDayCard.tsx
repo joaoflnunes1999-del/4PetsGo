@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Icon, Text } from '@/components/ui';
 import type { BookingRequest } from '@/domain/types';
-import { agreedOffer } from '@/features/booking/negotiation';
+import { agreedOffer, agreedPriceCents } from '@/features/booking/negotiation';
 import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
 import { sitterNetCents } from '@/features/pricing/sitterShare';
 import { formatRange } from '@/lib/dates';
@@ -58,7 +58,7 @@ export function MissionDayCard({ request, commissionRate, floating }: Props) {
         <View style={styles.row}>
           <Icon name="credit-card" size={14} color="textMuted" />
           <Text variant="callout" style={styles.flex}>
-            {`Vous recevrez ${formatMoney(sitterNetCents(agreed.priceCents, commissionRate), request.currency)}`}
+            {`Vous recevrez ${formatMoney(sitterNetCents(agreedPriceCents(request) ?? agreed.priceCents, commissionRate), request.currency)}`}
           </Text>
         </View>
       ) : null}

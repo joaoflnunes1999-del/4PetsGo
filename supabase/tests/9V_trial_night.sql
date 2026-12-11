@@ -92,7 +92,7 @@ begin
   perform public.confirm_mission(v_mm.id);
   reset role;
   update public.missions set trial_date = current_date - 1, trial_cents = 1000, price_cents = 31000,
-    start_date = current_date + 4, end_date = current_date + 6 where id = v_mm.id;
+    start_date = current_date + 5, end_date = current_date + 7 where id = v_mm.id;
   perform pg_temp.act(v_owner); set local role authenticated;
   perform public.continue_after_trial(v_mm.id);
   perform public.cancel_mission(v_mm.id, 'later');

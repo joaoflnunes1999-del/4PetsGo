@@ -358,7 +358,6 @@ export const IT: Dictionary = {
   "Nombre de promenades": "Numero di passeggiate",
   "La promenade concerne uniquement les chiens.": "La passeggiata riguarda solo i cani.",
   "Votre animal est accueilli chez le Pet Sitter.": "Il Suo animale viene accolto a casa del Pet Sitter.",
-  "Le Pet Sitter passe chez vous s’occuper de votre animal.": "Il Pet Sitter viene a casa Sua per occuparsi del Suo animale.",
   "Promenades : frais de déplacement calculés automatiquement, prix négociable.": "Passeggiate: costi di spostamento calcolati automaticamente, prezzo negoziabile.",
   "Distance maximale": "Distanza massima",
   "Note minimale": "Valutazione minima",
@@ -2188,4 +2187,6 @@ export const IT: Dictionary = {
   "Les animaux séjournent chez vous": "Gli animali soggiornano da lei",
   "Vous passez chez le propriétaire": "Lei passa a casa del proprietario",
   "Balades et activités en extérieur": "Passeggiate e attività all’aperto",
+  "Le Pet Sitter passe chez vous : frais de déplacement calculés automatiquement, prix négociable.": "Il Pet Sitter viene a casa tua: costi di spostamento calcolati automaticamente, prezzo negoziabile.",
+  "+ {0} de déplacement (aller-retour)": "+ {0} di spostamento (andata e ritorno)",
 };

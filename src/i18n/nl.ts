@@ -358,7 +358,6 @@ export const NL: Dictionary = {
   "Nombre de promenades": "Aantal wandelingen",
   "La promenade concerne uniquement les chiens.": "Wandelingen zijn alleen voor honden.",
   "Votre animal est accueilli chez le Pet Sitter.": "Je dier logeert bij de Pet Sitter thuis.",
-  "Le Pet Sitter passe chez vous s’occuper de votre animal.": "De Pet Sitter komt bij jou thuis om voor je dier te zorgen.",
   "Promenades : frais de déplacement calculés automatiquement, prix négociable.": "Wandelingen: reiskosten automatisch berekend, prijs onderhandelbaar.",
   "Distance maximale": "Maximale afstand",
   "Note minimale": "Minimale beoordeling",
@@ -2188,4 +2187,6 @@ export const NL: Dictionary = {
   "Les animaux séjournent chez vous": "De dieren logeren bij u thuis",
   "Vous passez chez le propriétaire": "U gaat langs bij de eigenaar thuis",
   "Balades et activités en extérieur": "Wandelingen en activiteiten buiten",
+  "Le Pet Sitter passe chez vous : frais de déplacement calculés automatiquement, prix négociable.": "De Pet Sitter komt bij je thuis: reiskosten automatisch berekend, prijs onderhandelbaar.",
+  "+ {0} de déplacement (aller-retour)": "+ {0} reiskosten (heen en terug)",
 };
