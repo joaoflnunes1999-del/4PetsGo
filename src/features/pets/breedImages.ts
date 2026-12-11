@@ -2,6 +2,7 @@
 /** Studio photo of each breed or kind, white background, 1:1 (PRD §3.2), by breed id without accents. */
 export const BREED_IMAGES: Record<string, number> = {
   'bird-calopsitte': require('../../../assets/images/breeds/bird-calopsitte.jpg'),
+  'bird-canari': require('../../../assets/images/breeds/bird-canari.jpg'),
   'bird-inseparable': require('../../../assets/images/breeds/bird-inseparable.jpg'),
   'bird-perruche': require('../../../assets/images/breeds/bird-perruche.jpg'),
   'bird-poule': require('../../../assets/images/breeds/bird-poule.jpg'),
