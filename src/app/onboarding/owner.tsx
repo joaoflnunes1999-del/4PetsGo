@@ -8,6 +8,7 @@ import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { addressFromPlace } from '@/features/address/memberAddress';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
 import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
 import { signedInLabel } from '@/features/account/socialProfile';
 import { EmailTakenNotice } from '@/components/auth/EmailTakenNotice';
@@ -104,9 +105,11 @@ export default function OwnerOnboarding() {
           {signedInLabel(social)}
         </Text>
       ) : null}
-      <Input label="Prénom" value={firstName} onChangeText={setFirstName} placeholder="Ex. Julie" autoCapitalize="words" testID="owner-firstname" />
+      {social ? null : <GoogleSignupButton form="/onboarding/owner" testID="owner-google" />}
+      <Input label="Prénom" required value={firstName} onChangeText={setFirstName} placeholder="Ex. Julie" autoCapitalize="words" testID="owner-firstname" />
       <Input
         label="E-mail"
+        required
         value={email}
         onChangeText={setEmail}
         editable={!social}
@@ -122,6 +125,7 @@ export default function OwnerOnboarding() {
         <>
       <Input
         label="Mot de passe"
+        required
         value={password}
         onChangeText={setPassword}
         secureTextEntry={!show}
@@ -139,6 +143,7 @@ export default function OwnerOnboarding() {
       />
       <Input
         label="Confirmation du mot de passe"
+        required
         value={confirm}
         onChangeText={setConfirm}
         secureTextEntry={!show}

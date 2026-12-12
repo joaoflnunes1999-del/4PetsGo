@@ -223,7 +223,8 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
         testID="address-country-field"
       />
       <Input
-        label="Code postal *"
+        label="Code postal"
+        required
         value={postal}
         onChangeText={(t) => {
           setPostal(t);

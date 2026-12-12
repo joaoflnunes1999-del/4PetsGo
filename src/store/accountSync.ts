@@ -20,7 +20,7 @@ import { ADMIN_ROUTE, adminStatus, touchActivity } from '@/lib/admin';
 import { isSupabaseConfigured, onAccountGone, savePendingSignup, signingOutHere, supabase } from '@/lib/supabase';
 import { endedElsewhere, type SessionEnd } from '@/features/account/accountGone';
 import { router } from 'expo-router';
-import { dropDrafts } from './drafts';
+import { dropDrafts, useDraftStore } from './drafts';
 import { pendingFromMetadata, type PendingSignup } from '@/features/account/pendingSignup';
 
 import { useSyncStatus } from './syncStatus';
@@ -368,8 +368,23 @@ export function refreshSittersOnOpen(): void {
  * Where a signed-in account without an Owner or Pet Sitter profile goes: the admin account to its dashboard
  * (founder's request of 04/12/2026), anyone else to « Owner or Pet Sitter? ».
  */
+/** « Continuer avec Google » from a sign-up form: the form to come back to once Google answers (read once). */
+const SIGNUP_FORM_KEY = 'auth:signupForm';
+export type SignupForm = '/onboarding/owner' | '/onboarding/sitter';
+export function rememberSignupForm(form: SignupForm | undefined) {
+  if (form) useDraftStore.getState().put(SIGNUP_FORM_KEY, form);
+  else useDraftStore.getState().drop(SIGNUP_FORM_KEY);
+}
+function takeSignupForm(): SignupForm | undefined {
+  const v = useDraftStore.getState().drafts[SIGNUP_FORM_KEY];
+  rememberSignupForm(undefined);
+  return v === '/onboarding/owner' || v === '/onboarding/sitter' ? v : undefined;
+}
+
+/** A signed-in account without a 4PetsGo profile: the form it started with Google, else « Owner or Pet Sitter? ». */
 export async function landingWithoutProfile(): Promise<string> {
-  return (await adminStatus()).admin ? ADMIN_ROUTE : '/onboarding/role';
+  const form = takeSignupForm();
+  return (await adminStatus()).admin ? ADMIN_ROUTE : (form ?? '/onboarding/role');
 }
 
 /**

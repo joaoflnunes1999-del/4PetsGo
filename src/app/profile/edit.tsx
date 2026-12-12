@@ -207,7 +207,8 @@ export default function EditProfile() {
                 </Tappable>
                 {s === 'dogWalking' && on ? (
                   <Input
-                    label="Prix d’une promenade *"
+                    label="Prix d’une promenade"
+                    required
                     value={walkPrice}
                     onChangeText={setWalkPrice}
                     keyboardType="decimal-pad"

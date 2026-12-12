@@ -10,8 +10,9 @@ import { StyleSheet, Switch, View } from 'react-native';
 import { AddressNotice } from '@/components/address/AddressNotice';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { addressFromPlace } from '@/features/address/memberAddress';
+import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
-import { ActionSheet, AnimatedIcon, Button, Card, Chip, Icon, Input, RevealTarget, Stepper, Tappable, Text } from '@/components/ui';
+import { ActionSheet, AnimatedIcon, Button, Card, Chip, Icon, Input, RequiredMark, RevealTarget, Stepper, Tappable, Text } from '@/components/ui';
 import {
   ageOn,
   birthDateError,
@@ -309,6 +310,7 @@ export default function SitterOnboarding() {
           <Button label="Publier mon profil" disabled={!valid || submitting} loading={submitting} onPress={submit} testID="sitter-submit" />
         </>
       }>
+      {social ? null : <GoogleSignupButton form="/onboarding/sitter" testID="sitter-google" />}
       <Text variant="title">Vos informations personnelles</Text>
       <View style={styles.photoRow}>
         <Tappable
@@ -334,7 +336,8 @@ export default function SitterOnboarding() {
       </View>
       <RevealTarget id="firstname">
         <Input
-          label="Prénom *"
+          label="Prénom"
+          required
           value={firstName}
           onChangeText={setFirstName}
           autoCapitalize="words"
@@ -343,11 +346,12 @@ export default function SitterOnboarding() {
         />
       </RevealTarget>
       <RevealTarget id="lastname">
-        <Input label="Nom *" value={lastName} onChangeText={setLastName} autoCapitalize="words" autoComplete="family-name" testID="sitter-lastname" />
+        <Input label="Nom" required value={lastName} onChangeText={setLastName} autoCapitalize="words" autoComplete="family-name" testID="sitter-lastname" />
       </RevealTarget>
       <RevealTarget id="handle">
         <Input
-          label="Nom d’utilisateur *"
+          label="Nom d’utilisateur"
+          required
           value={handle}
           onChangeText={(t) => setHandleTyped(t.replace(/\s/g, ''))}
           autoCapitalize="none"
@@ -380,7 +384,8 @@ export default function SitterOnboarding() {
       ) : null}
       <RevealTarget id="email">
         <Input
-          label="Email *"
+          label="E-mail"
+          required
           editable={!social}
           value={email}
           onChangeText={setEmail}
@@ -395,7 +400,8 @@ export default function SitterOnboarding() {
       </RevealTarget>
       <RevealTarget id="birth">
         <Input
-          label="Date de naissance *"
+          label="Date de naissance"
+          required
           value={birth}
           onChangeText={(t) => setBirth(formatBirthInput(t))}
           keyboardType="number-pad"
@@ -407,7 +413,8 @@ export default function SitterOnboarding() {
       </RevealTarget>
       <RevealTarget id="phone">
         <Input
-          label="Téléphone principal *"
+          label="Téléphone principal"
+          required
           value={phone}
           onChangeText={setPhone}
           keyboardType="phone-pad"
@@ -432,7 +439,8 @@ export default function SitterOnboarding() {
         <>
       <RevealTarget id="password">
         <Input
-          label="Mot de passe *"
+          label="Mot de passe"
+          required
           value={password}
           onChangeText={setPassword}
           secureTextEntry={!showPassword}
@@ -453,7 +461,8 @@ export default function SitterOnboarding() {
         />
       </RevealTarget>
       <Input
-        label="Confirmation du mot de passe *"
+        label="Confirmation du mot de passe"
+          required
         value={confirm}
         onChangeText={setConfirm}
         secureTextEntry={!showPassword}
@@ -495,7 +504,10 @@ export default function SitterOnboarding() {
         ]}
       />
       <Text variant="title">Votre activité</Text>
-      <Text variant="title">Votre adresse</Text>
+      <View style={styles.titleRow}>
+        <Text variant="title">Votre adresse</Text>
+        <RequiredMark variant="title" />
+      </View>
       <Text variant="caption" color="textMuted">
         Les propriétaires voient seulement votre ville et une distance approximative.
       </Text>
@@ -512,7 +524,10 @@ export default function SitterOnboarding() {
       />
       <Stepper label="Années d’expérience" value={experience} onChange={setExperience} min={0} max={40} />
 
-      <Text variant="title">Services proposés</Text>
+      <View style={styles.titleRow}>
+        <Text variant="title">Services proposés</Text>
+        <RequiredMark variant="title" />
+      </View>
       <RevealTarget id="services">
         <View style={styles.chips}>
           {SERVICES.map((s) => (
@@ -530,7 +545,8 @@ export default function SitterOnboarding() {
       {walking ? (
         <RevealTarget id="walk">
           <Input
-            label="Prix d’une promenade *"
+            label="Prix d’une promenade"
+          required
             value={walkPrice}
             placeholder={currency === 'EUR' ? 'Ex. 15' : 'Ex. 20'}
             error={walkPrice && !(Number.isFinite(walkCents) && walkCents > 0) ? 'Montant invalide' : undefined}
@@ -543,7 +559,10 @@ export default function SitterOnboarding() {
         </RevealTarget>
       ) : null}
 
-      <Text variant="title">Animaux acceptés</Text>
+      <View style={styles.titleRow}>
+        <Text variant="title">Animaux acceptés</Text>
+        <RequiredMark variant="title" />
+      </View>
       <RevealTarget id="animals">
         <View style={styles.chips}>
           {SPECIES.map((sp) => (
@@ -630,6 +649,7 @@ export default function SitterOnboarding() {
 }
 
 const styles = StyleSheet.create({
+  titleRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xxs },
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   photo: { width: 84, height: 84, borderRadius: 42 },
   photoEmpty: {

@@ -19,9 +19,20 @@ type Props = TextInputProps & {
   trailing?: ReactNode;
   /** Colour of the helper line (green for « disponible »). */
   helperColor?: 'textMuted' | 'success';
+  /** Required field: a red « * » after the label (founder's request of 12/12/2026). */
+  required?: boolean;
 };
 
-export function Input({ label, helper, error, suffix, leading, trailing, helperColor = 'textMuted', multiline, style, ...rest }: Props) {
+/** The red « * » of a required field (labels of `Input`, section titles of the sign-up forms). */
+export function RequiredMark({ variant = 'label' }: { variant?: 'label' | 'title' }) {
+  return (
+    <Text variant={variant} color="danger" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      *
+    </Text>
+  );
+}
+
+export function Input({ label, helper, error, suffix, leading, trailing, helperColor = 'textMuted', required, multiline, style, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
   const lang = useLanguage();
   // Concentric corners inside a Card or a Sheet.
@@ -29,9 +40,12 @@ export function Input({ label, helper, error, suffix, leading, trailing, helperC
   return (
     <View style={styles.wrap}>
       {label ? (
-        <Text variant="label" color="textMuted" style={styles.label}>
-          {label}
-        </Text>
+        <View style={styles.labelRow}>
+          <Text variant="label" color="textMuted">
+            {label}
+          </Text>
+          {required ? <RequiredMark /> : null}
+        </View>
       ) : null}
       <View
         style={[
@@ -43,7 +57,7 @@ export function Input({ label, helper, error, suffix, leading, trailing, helperC
         ]}>
         {leading}
         <TextInput
-          accessibilityLabel={label ? tr(label, lang) : undefined}
+          accessibilityLabel={label ? `${tr(label, lang)}${required ? ' *' : ''}` : undefined}
           placeholderTextColor={colors.textSubtle}
           multiline={multiline}
           // Every field caps its length and drops invisible / control characters as they are typed
@@ -84,7 +98,7 @@ export function Input({ label, helper, error, suffix, leading, trailing, helperC
 
 const styles = StyleSheet.create({
   wrap: { gap: spacing.xs },
-  label: { marginLeft: spacing.xxs },
+  labelRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xxs, marginLeft: spacing.xxs },
   field: {
     flexDirection: 'row',
     alignItems: 'center',
