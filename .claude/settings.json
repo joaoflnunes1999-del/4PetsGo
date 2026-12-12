@@ -16,5 +16,24 @@
   "enabledPlugins": {
     "ponytail@ponytail": true,
     "caveman@caveman": true
+  },
+  "permissions": {
+    "allow": [
+      "mcp__Canva__generate-image",
+      "mcp__Canva__get-generate-image-job",
+      "mcp__Canva__read-design",
+      "mcp__Canva__edit-design",
+      "mcp__Canva__export-design",
+      "mcp__Canva__get-assets",
+      "Bash(timeout * bash -c *)",
+      "Bash(echo *)",
+      "Bash(*/scratchpad/get.sh *)",
+      "Bash(node scripts/breed-images.mjs*)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git push -q origin claude/4petsgo-animal-profiles-d2065s*)"
+    ]
   }
 }
