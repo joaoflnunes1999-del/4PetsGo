@@ -1678,7 +1678,6 @@ export const DE: Dictionary = {
   "Tout libérer": "Alle freigeben",
   "Replier Pro": "Pro einklappen",
   "Afficher Pro": "Pro anzeigen",
-  "Pour l’instant, 4PetsGo est disponible uniquement en France.": "Derzeit ist 4PetsGo nur in Frankreich verfügbar.",
   "Walk Update": "Walk Update",
   "{0} vous enverra des nouvelles de {1} pendant la promenade.": "{0} schickt Ihnen während des Spaziergangs Neuigkeiten von {1}.",
   "Aucun autre chien croisé": "Keine anderen Hunde getroffen",
@@ -1707,7 +1706,6 @@ export const DE: Dictionary = {
   "Ses besoins": "Sein Geschäft",
   "Tire en laisse": "Zieht an der Leine",
   "Un mot (facultatif)": "Ein paar Worte (optional)",
-  "Pour l’instant, 4PetsGo est disponible partout en France et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).": "Derzeit ist 4PetsGo in ganz Frankreich verfügbar und in der Schweiz in der Region Genf (im Umkreis von 50 km um Viry).",
   "Ce compte a été supprimé depuis un autre appareil ou navigateur. Il a aussi été retiré de celui-ci.": "Dieses Konto wurde auf einem anderen Gerät oder Browser gelöscht. Es wurde auch von diesem entfernt.",
   "Vous avez été déconnecté : votre compte a été supprimé ou sa session a pris fin sur un autre appareil. Connectez-vous de nouveau.": "Sie wurden abgemeldet: Ihr Konto wurde gelöscht oder die Sitzung wurde auf einem anderen Gerät beendet. Bitte melden Sie sich erneut an.",
   "Ce compte a été supprimé.": "Dieses Konto wurde gelöscht.",
@@ -2275,4 +2273,5 @@ export const DE: Dictionary = {
   "Grenouille": "Frosch",
   "Phasme": "Stabschrecke",
   "Mygale": "Vogelspinne",
+  "Pour l’instant, 4PetsGo est disponible partout en France et au Portugal et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).": "Derzeit ist 4PetsGo in ganz Frankreich und Portugal verfügbar und in der Schweiz in der Region Genf (im Umkreis von 50 km um Viry).",
 };

@@ -1,4 +1,4 @@
--- France first (05/12/2026): only open countries can welcome new members; the others stay configured.
+-- France first (05/12/2026), Portugal too (12/12/2026): only open countries can welcome new members; the others stay configured.
 create or replace function pg_temp.act(p_uid text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
@@ -11,15 +11,18 @@ declare
   v_ok boolean;
 begin
   -- Back to the launch setting (scripts/db-test.sh opened every country, without a zone, for the older tests).
-  update public.pricing_config set open = (country in ('FR', 'CH'));
+  update public.pricing_config set open = (country in ('FR', 'PT', 'CH'));
   update private.app_settings set value = '{"lat":46.123037,"lng":6.033171,"km":50,"countries":["CH"]}' where key = 'launch_zone';
-  assert (select count(*) from public.pricing_config where open) = 2, 'France and Switzerland open';
+  assert (select count(*) from public.pricing_config where open) = 3, 'France, Portugal and Switzerland open';
   assert (select open from public.pricing_config where country = 'FR'), 'France open';
+  assert (select open from public.pricing_config where country = 'PT'), 'Portugal open';
   assert (select open from public.pricing_config where country = 'CH'), 'Switzerland open';
   assert not (select open from public.pricing_config where country = 'DE'), 'Germany closed';
-  -- All of France; in Switzerland, 50 km around Viry only.
+  -- All of France and Portugal; in Switzerland, 50 km around Viry only.
   assert private.place_open('FR', 48.8566, 2.3522), 'Paris in';
   assert private.place_open('FR', 43.2965, 5.3698), 'Marseille in';
+  assert private.place_open('PT', 38.7223, -9.1393), 'Lisbon in';
+  assert private.place_open('PT', 37.0194, -7.9322), 'Faro in';
   assert private.place_open('CH', 46.2044, 6.1432), 'Geneva in';
   assert private.place_open('CH', 46.4206, 6.2705), 'Gland in';
   assert not private.place_open('CH', 46.5197, 6.6323), 'Lausanne out';

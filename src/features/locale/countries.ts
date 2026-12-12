@@ -83,12 +83,12 @@ export const countryName = (c: Country): string => COUNTRIES[c].name;
 
 /**
  * Where 4PetsGo opens first (founder's decisions of 05/12/2026): the trade mark is filed in France, and the launch
- * covers all of France plus the Swiss side of the Geneva area: in Switzerland, only within LAUNCH_ZONE (50 km around
+ * covers all of France and, since 12/12/2026, all of Portugal, plus the Swiss side of the Geneva area: in Switzerland, only within LAUNCH_ZONE (50 km around
  * Viry, 74580, where the founder lives; correction of the same day: France is open everywhere). The other countries stay configured above (prices, Stripe, addresses): reopening one is adding it
  * here and `update public.pricing_config set open = true where country = …` on the server
  * (migrations `…_open_countries.sql`, `…_launch_zone.sql`), which refuses any other country or place.
  */
-export const LAUNCH_COUNTRIES: readonly Country[] = ['FR', 'CH'];
+export const LAUNCH_COUNTRIES: readonly Country[] = ['FR', 'PT', 'CH'];
 
 /** 50 km around Viry (74580, Haute-Savoie): Geneva, Annecy, Annemasse, Thonon, Nyon, Gland… */
 export const LAUNCH_ZONE = { center: { lat: 46.123037, lng: 6.033171 }, radiusKm: 50, countries: ['CH'] as readonly Country[] } as const;
@@ -124,4 +124,4 @@ export function isOpenPlace(country: Country | undefined, p: { lat: number; lng:
 }
 
 /** What the app says outside the launch zone (French key, translated on display). */
-export const CLOSED_PLACE_MESSAGE = 'Pour l’instant, 4PetsGo est disponible partout en France et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).';
+export const CLOSED_PLACE_MESSAGE = 'Pour l’instant, 4PetsGo est disponible partout en France et au Portugal et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).';
