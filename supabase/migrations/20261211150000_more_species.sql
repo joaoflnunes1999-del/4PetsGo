@@ -71,7 +71,7 @@ on conflict (id) do nothing;
 
 -- « Oui, d'office »: every registered Pet Sitter accepts the new animals, priced with their cat rate.
 update public.sitter_profiles
-set accepted_species = array(select distinct unnest(accepted_species || array['cat', 'rodent', 'bird', 'fish', 'reptile']::text[])),
+set accepted_species = array(select distinct unnest(accepted_species || array['rodent', 'bird', 'fish', 'reptile']::text[])),
     accepted_sizes = case when 'cat' = any (accepted_sizes) then accepted_sizes else array_append(accepted_sizes, 'cat') end;
 
 -- A request reaches only Pet Sitters who accept every one of its animals.
