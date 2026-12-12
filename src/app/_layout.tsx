@@ -2,6 +2,7 @@ import { Stack, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -9,6 +10,7 @@ import { ExpandHost, setExpandReducedMotion } from '@/components/motion/ExpandHo
 import { AlertsCenter } from '@/components/notifications/AlertsCenter';
 import { ServiceNotice } from '@/components/system/ServiceNotice';
 import { UpdateBanner } from '@/components/system/UpdateBanner';
+import { useLanguage } from '@/i18n';
 import { applyLanguageFromUrl } from '@/lib/urlLanguage';
 import { noteActivity, startAccountSync } from '@/store/accountSync';
 import '@/store/drafts';
@@ -31,6 +33,12 @@ export default function RootLayout() {
   const ready = useHydrated();
   const reduced = useReducedMotion();
   useEffect(() => setExpandReducedMotion(reduced), [reduced]);
+  // The page says which language it shows (it said « fr » in every language: Safari then « translated » a page
+  // already in Portuguese and wrote « dinheiros » for « Passeios », founder's report of 12/12/2026).
+  const lang = useLanguage();
+  useEffect(() => {
+    if (Platform.OS === 'web' && typeof document !== 'undefined') document.documentElement.lang = lang === 'pt' ? 'pt-PT' : lang;
+  }, [lang]);
 
   useEffect(() => {
     if (!ready) return;

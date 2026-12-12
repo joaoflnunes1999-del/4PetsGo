@@ -498,7 +498,7 @@ export const PT: Dictionary = {
   'Se déplace jusqu’à {0} km': 'Desloca-se até {0} km',
   'Chiens, chats': 'Cães, gatos',
   'Garde à domicile': 'Estadia em casa',
-  'Visites chez vous': 'Visitas em sua casa',
+  'Visites chez vous': 'Visitas a sua casa',
   'Pet Boarding · votre animal séjourne chez le Pet Sitter': 'Pet Boarding · o seu animal fica em casa do Pet Sitter',
   'Home Visits · le Pet Sitter passe à votre domicile': 'Home Visits · o Pet Sitter vai a sua casa',
   'Dog Walking · balades et activités en extérieur': 'Dog Walking · passeios e atividades ao ar livre',
