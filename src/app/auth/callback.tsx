@@ -4,7 +4,7 @@ import { ActivityIndicator, Platform } from 'react-native';
 
 import { AuthFrame } from '@/components/auth/AuthFrame';
 import { Button, Text } from '@/components/ui';
-import { authErrorFrom, exchangeAuthCode, resendConfirmation, verifyEmailLink } from '@/lib/supabase';
+import { authErrorFrom, exchangeAuthCode, finishGoogleSignIn, resendConfirmation, verifyEmailLink } from '@/lib/supabase';
 import { currentUser } from '@/lib/remote';
 import { isAdminSession, landingWithoutProfile, rememberSignupForm, syncAccount } from '@/store/accountSync';
 import { takeReturnTo } from '@/components/navigation/DeepLinkGate';
@@ -74,6 +74,11 @@ export default function AuthCallback() {
     if (err) {
       // Defer to the next tick: the screen settles before showing the outcome.
       setTimeout(() => alive && setOutcome(/expired|otp/i.test(`${err.code} ${err.description}`) ? 'expired' : params.type === 'signup' ? 'confirmed' : 'provider'), 0);
+    } else if (Platform.OS === 'web' && typeof window !== 'undefined' && /[#&]id_token=/.test(window.location.hash)) {
+      // Google on the web: the ID token came back to our own address (choice B of 12/12/2026).
+      const href = window.location.href;
+      window.history.replaceState(null, '', window.location.pathname);
+      finishGoogleSignIn(href).then(finish);
     } else if (params.token_hash) verifyEmailLink(params.token_hash, params.type ?? 'signup').then(finish);
     else if (params.code) exchangeAuthCode(params.code).then(finish);
     else setTimeout(() => alive && setOutcome('confirmed'), 0);

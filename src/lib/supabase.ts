@@ -13,6 +13,7 @@ import { cleanEmail, cleanText } from '@/features/security/sanitize';
 import { captcha, isCaptchaError } from '@/features/security/captcha';
 import { pendingMetadata, type PendingSignup } from '@/features/account/pendingSignup';
 import { currentLanguage } from '@/i18n';
+import { googleAuthUrl, idTokenFrom, randomToken, sha256Hex } from '@/features/account/googleIdToken';
 
 /**
  * Supabase client. Only the PUBLIC values live in the app (project URL + anon/publishable key, protected by RLS);
@@ -178,17 +179,28 @@ export async function exchangeAuthCode(code: string): Promise<string | undefined
   return error ? 'Lien expiré ou déjà utilisé.' : undefined;
 }
 
+const GOOGLE_PENDING_KEY = '4petsgo-google-signin';
+
 /**
- * Sign in with Google (Supabase OAuth). On the web the page goes to Google and comes back to /auth/callback;
- * on a phone an in-app browser opens and the code is exchanged here. Returns an error message, or undefined.
+ * Sign in with Google. On the web (founder's choice B of 12/12/2026) the page asks Google itself for an ID token
+ * and comes back to our own /auth/callback, so Google shows « 4petsgo.com » and not the Supabase server; the token
+ * then opens the session (`finishGoogleSignIn`). On a phone an in-app browser opens Supabase OAuth and the code is
+ * exchanged here. Returns an error message, 'redirecting', 'cancelled', or undefined.
  */
 export async function signInWithGoogle(): Promise<string | undefined> {
   if (!supabase) return AUTH_NOT_CONFIGURED;
   const redirectTo = authRedirectUrl();
   if (Platform.OS === 'web') {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo } });
-    // The page now leaves for Google: nothing else to do here (the return lands on /auth/callback).
-    return error ? GOOGLE_UNAVAILABLE : 'redirecting';
+    const clientId = process.env.EXPO_PUBLIC_GOOGLE_CLIENT_ID;
+    if (!clientId || typeof window === 'undefined') return GOOGLE_UNAVAILABLE;
+    const nonce = randomToken();
+    const state = randomToken();
+    window.sessionStorage.setItem(GOOGLE_PENDING_KEY, JSON.stringify({ nonce, state }));
+    const lang = currentLanguage();
+    window.location.assign(
+      googleAuthUrl({ clientId, redirectUri: `${window.location.origin}/auth/callback`, nonceHash: await sha256Hex(nonce), state, lang: lang === 'pt' ? 'pt-PT' : lang }),
+    );
+    return 'redirecting';
   }
   const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
   if (error || !data?.url) return GOOGLE_UNAVAILABLE;
@@ -197,6 +209,20 @@ export async function signInWithGoogle(): Promise<string | undefined> {
   const code = authCodeFrom(result.url);
   if (!code) return authErrorFrom(result.url) ? GOOGLE_UNAVAILABLE : 'cancelled';
   return exchangeAuthCode(code);
+}
+
+/** Web: the ID token Google sent back to /auth/callback opens the Supabase session (undefined when there is none). */
+export async function finishGoogleSignIn(url: string): Promise<string | undefined> {
+  const got = idTokenFrom(url);
+  if (!got) return undefined;
+  if (!supabase) return AUTH_NOT_CONFIGURED;
+  const raw = typeof window !== 'undefined' ? window.sessionStorage.getItem(GOOGLE_PENDING_KEY) : null;
+  if (typeof window !== 'undefined') window.sessionStorage.removeItem(GOOGLE_PENDING_KEY);
+  const pending = raw ? (JSON.parse(raw) as { nonce?: string; state?: string }) : undefined;
+  // Only a sign-in started on this page: same state, and the nonce Supabase checks against the token.
+  if (!pending?.nonce || pending.state !== got.state) return GOOGLE_UNAVAILABLE;
+  const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: got.idToken, nonce: pending.nonce });
+  return error ? GOOGLE_UNAVAILABLE : undefined;
 }
 
 export const GOOGLE_UNAVAILABLE = 'La connexion avec Google ne répond pas pour le moment. Continuez avec votre e-mail.';
