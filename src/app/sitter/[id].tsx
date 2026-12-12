@@ -31,7 +31,7 @@ import { SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { useT } from '@/i18n';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { colors, layout, radius, spacing } from '@/theme';
+import { colors, layout, radius, spacing, concentricRadius } from '@/theme';
 import { toggleFavorite } from '@/store/favorites';
 
 /**
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   serviceIcon: {
     width: 40,
     height: 40,
-    borderRadius: radius.md,
+    borderRadius: concentricRadius(radius.lg, spacing.lg),
     backgroundColor: colors.brandTint,
     alignItems: 'center',
     justifyContent: 'center',

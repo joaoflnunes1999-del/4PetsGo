@@ -19,7 +19,7 @@ import { locateAddress } from '@/lib/ownerLocation';
 import { fetchPublicSitters } from '@/lib/remote';
 import { supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, concentricRadius, radius, shadow, spacing } from '@/theme';
 
 const SERVICES = [
   { value: 'boarding', label: 'Garde' },
@@ -241,8 +241,8 @@ function PublicCard({ card, onPress }: { card: PublicSitterCard; onPress: () => 
 const styles = StyleSheet.create({
   root: { flex: 1 },
   form: { gap: spacing.md },
-  track: { flexDirection: 'row', gap: spacing.xxs, padding: spacing.xxs, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted },
-  segment: { flex: 1, alignItems: 'center', gap: spacing.xxs, paddingVertical: spacing.sm, borderRadius: radius.md },
+  track: { flexDirection: 'row', gap: spacing.xxs, padding: spacing.xxs, borderRadius: concentricRadius(radius.lg, spacing.lg), backgroundColor: colors.surfaceMuted },
+  segment: { flex: 1, alignItems: 'center', gap: spacing.xxs, paddingVertical: spacing.sm, borderRadius: concentricRadius(concentricRadius(radius.lg, spacing.lg), spacing.xxs)},
   segmentIcon: { height: 24, justifyContent: 'center', alignItems: 'center' },
   segmentOn: { backgroundColor: colors.surface, ...shadow.card },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

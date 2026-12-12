@@ -5,7 +5,7 @@ import { Button, Icon, Sheet, Tappable, Text } from '@/components/ui';
 import { addDays, daysOf, rangeLength, selectDay, shiftMonth, type DayIso, type Range } from '@/features/calendar/calendar';
 import { formatDay, formatRange, toIsoDay } from '@/lib/dates';
 import { useIsWide } from '@/lib/useBreakpoint';
-import { colors, radius, spacing } from '@/theme';
+import { colors, concentricRadius, radius, spacing } from '@/theme';
 
 import { MonthCalendar } from './MonthCalendar';
 
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     backgroundColor: colors.surface,
   },
-  icon: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandSurface },
+  icon: { width: 40, height: 40, borderRadius: concentricRadius(radius.lg, spacing.md), alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandSurface },
   nav: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   arrow: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMuted },
   arrowOff: { opacity: 0.35 },

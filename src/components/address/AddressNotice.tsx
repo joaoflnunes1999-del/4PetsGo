@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Icon, Text } from '@/components/ui';
+import { Button, Icon, Text, ConcentricView } from '@/components/ui';
 import { OWNER_ADDRESS_NOTICE, SITTER_ADDRESS_NOTICE } from '@/features/address/memberAddress';
 import { colors, radius, spacing } from '@/theme';
 
@@ -37,7 +37,7 @@ const styles = StyleSheet.create({
 /** No address yet: a Pet Sitter cannot accept, an Owner cannot pay (the other party needs it once confirmed). */
 export function AddressMissing({ role, testID }: { role: 'owner' | 'sitter'; testID?: string }) {
   return (
-    <View style={styles.missing} testID={testID}>
+    <ConcentricView style={styles.missing} testID={testID}>
       <View style={styles.missingHead}>
         <Icon name="map-pin" size={16} color="danger" />
         <Text variant="callout" color="danger" style={styles.text}>
@@ -45,6 +45,6 @@ export function AddressMissing({ role, testID }: { role: 'owner' | 'sitter'; tes
         </Text>
       </View>
       <Button label="Ajouter mon adresse" icon="plus" variant="secondary" size="sm" onPress={() => router.push('/profile/edit')} testID={testID ? `${testID}-add` : undefined} />
-    </View>
+    </ConcentricView>
   );
 }

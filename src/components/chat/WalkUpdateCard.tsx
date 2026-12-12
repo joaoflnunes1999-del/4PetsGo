@@ -4,12 +4,12 @@ import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
 import { PawCoin } from '@/components/levels/PawCoin';
-import { Button, Chip, Icon, Input, Text } from '@/components/ui';
+import { Button, Chip, Icon, Input, Text, ConcentricView } from '@/components/ui';
 import { formatTime } from '@/features/chat/format';
 import { walkClock, walkProgress } from '@/features/chat/walkUpdates';
 import { WALK_DOGS_LABELS, WALK_MOOD_LABELS, type ChatFile, type MissionChat, type WalkDogs, type WalkMood, type WalkUpdate } from '@/features/chat/types';
 import { useDraft } from '@/store/drafts';
-import { colors, motion, radius, shadow, spacing } from '@/theme';
+import { colors, motion, radius, shadow, spacing, concentricRadius } from '@/theme';
 
 import { RewardHint } from './FirstNightCard';
 
@@ -18,7 +18,7 @@ export function WalkUpdateCard({ update, total, sitterName }: { update: WalkUpda
   const needs = [update.pee ? 'Pipi' : null, update.poo ? 'Caca' : null].filter(Boolean) as string[];
   return (
     <View style={styles.wrap}>
-      <View style={[styles.card, styles.cardDone]} testID={`walk-update-${update.index}`}>
+      <ConcentricView style={[styles.card, styles.cardDone]} testID={`walk-update-${update.index}`}>
         <View style={styles.head}>
           <View style={[styles.round, styles.roundDone]}>
             <Icon name="mci:dog-side" size={20} color="success" />
@@ -56,7 +56,7 @@ export function WalkUpdateCard({ update, total, sitterName }: { update: WalkUpda
         <Text variant="caption" color="textMuted" align="right">
           Envoyé par {sitterName} à {formatTime(update.sentAt)}
         </Text>
-      </View>
+      </ConcentricView>
     </View>
   );
 }
@@ -98,7 +98,7 @@ export function WalkUpdatePrompt({
   const clock = walkClock(progress.since, now);
   return (
     <View style={styles.wrap}>
-      <View style={styles.card} testID="walk-update-prompt">
+      <ConcentricView style={styles.card} testID="walk-update-prompt">
         <View style={styles.head}>
           <View style={styles.round}>
             <Icon name="mci:dog-side" size={20} color="primary" />
@@ -130,7 +130,7 @@ export function WalkUpdatePrompt({
             {sitterName} vous enverra des nouvelles de {petName} pendant la promenade.
           </Text>
         )}
-      </View>
+      </ConcentricView>
     </View>
   );
 }
@@ -251,7 +251,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignSelf: 'flex-start',
   },
-  photo: { width: '100%', height: 200, borderRadius: radius.md },
+  photo: { width: '100%', height: 200, borderRadius: concentricRadius(radius.lg, spacing.lg)},
   facts: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   fact: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: colors.groupedBackground, paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs + 2, borderRadius: radius.pill },
   comment: { fontStyle: 'italic' },

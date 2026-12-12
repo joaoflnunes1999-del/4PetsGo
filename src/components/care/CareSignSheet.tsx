@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSynthe
 import { Button, Icon, Sheet, Text } from '@/components/ui';
 import type { PetProfile } from '@/domain/types';
 import { doseText, routeText } from '@/features/care/careSheet';
-import { colors, radius, spacing } from '@/theme';
+import { colors, concentricRadius, layout, radius, spacing } from '@/theme';
 
 type Done = { ok: true } | { ok: false; error: string };
 
@@ -173,7 +173,7 @@ export function CareSignSheet({
 }
 
 const styles = StyleSheet.create({
-  box: { maxHeight: 300, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.field },
+  box: { maxHeight: 300, borderRadius: concentricRadius(radius.xl, layout.screenPadding), borderWidth: 1, borderColor: colors.border, backgroundColor: colors.field },
   boxContent: { padding: spacing.md, gap: spacing.md },
   strong: { fontWeight: '700' },
   hint: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },

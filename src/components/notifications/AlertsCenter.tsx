@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Icon, Tappable, Text } from '@/components/ui';
+import { Button, Icon, Tappable, Text, ConcentricView } from '@/components/ui';
 import { cancellationAlerts } from '@/features/notifications/alerts';
 import { careToRead } from '@/features/care/careSheet';
 import { likeKey, unseenLikes, type LikeActivity } from '@/features/likes/likes';
@@ -172,7 +172,7 @@ export function AlertsCenter() {
   if (alert) {
     return (
       <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
-        <View style={[styles.card, styles.priority]} accessibilityRole="alert" testID="priority-alert">
+        <ConcentricView style={[styles.card, styles.priority]} accessibilityRole="alert" testID="priority-alert">
           <View style={styles.row}>
             <View style={[styles.icon, styles.iconDanger]}>
               <Icon name="alert-triangle" size={18} color="textInverse" />
@@ -202,7 +202,7 @@ export function AlertsCenter() {
             />
             <Button label="J’ai compris" size="sm" onPress={() => useAppStore.getState().dismissAlert(alert.key)} testID="priority-alert-ok" />
           </View>
-        </View>
+        </ConcentricView>
       </View>
     );
   }

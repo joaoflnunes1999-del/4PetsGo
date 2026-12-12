@@ -2,11 +2,11 @@ import { Image } from 'expo-image';
 import { StyleSheet, View } from 'react-native';
 
 import { PawCoin } from '@/components/levels/PawCoin';
-import { Button, Chip, Icon, Input, Text } from '@/components/ui';
+import { Button, Chip, Icon, Input, Text, ConcentricView } from '@/components/ui';
 import { formatTime } from '@/features/chat/format';
 import { FIRST_NIGHT_REWARD, countWords, firstNightReward } from '@/features/levels/levels';
 import { MORNING_LABELS, NIGHT_LABELS, type FirstNightUpdate, type MorningAnswer, type NightAnswer } from '@/features/chat/types';
-import { colors, radius, shadow, spacing, motion } from '@/theme';
+import { colors, radius, shadow, spacing, motion, concentricRadius } from '@/theme';
 import { useDraft } from '@/store/drafts';
 
 type Props = {
@@ -28,7 +28,7 @@ export function FirstNightCard({ update, petName, sitterName, viewer, onAnswer }
   const answered = update.status === 'answered';
   return (
     <View style={styles.wrap}>
-      <View style={[styles.card, answered ? styles.cardDone : null]} testID={answered ? 'fnu-answered' : 'fnu-pending'}>
+      <ConcentricView style={[styles.card, answered ? styles.cardDone : null]} testID={answered ? 'fnu-answered' : 'fnu-pending'}>
         <View style={styles.head}>
           <View style={[styles.moon, answered ? styles.moonDone : null]}>
             <Icon name="moon" size={18} color={answered ? 'success' : 'primary'} />
@@ -94,7 +94,7 @@ export function FirstNightCard({ update, petName, sitterName, viewer, onAnswer }
             ) : null}
           </View>
         )}
-      </View>
+      </ConcentricView>
     </View>
   );
 }
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
   answers: { gap: spacing.md },
   qa: { gap: 2 },
   comment: { fontStyle: 'italic' },
-  photo: { width: '100%', height: 180, borderRadius: radius.md },
+  photo: { width: '100%', height: 180, borderRadius: concentricRadius(radius.lg, spacing.lg)},
   form: { gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 });

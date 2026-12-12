@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Icon, Text } from '@/components/ui';
+import { Button, Icon, Text, ConcentricView } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
 /**
@@ -11,7 +11,7 @@ import { colors, radius, spacing } from '@/theme';
 export function ContractCard({ requestId }: { requestId: string }) {
   const open = (print?: boolean) => router.push({ pathname: '/mission/contract/[id]', params: print ? { id: requestId, print: '1' } : { id: requestId } });
   return (
-    <View style={styles.card} testID="contract-card">
+    <ConcentricView style={styles.card} testID="contract-card">
       <View style={styles.row}>
         <View style={styles.icon}>
           <Icon name="file-text" size={18} color="primary" />
@@ -31,7 +31,7 @@ export function ContractCard({ requestId }: { requestId: string }) {
           <Button label="Imprimer tel quel" size="sm" variant="secondary" icon="printer" onPress={() => open(true)} testID="contract-print-now" />
         </View>
       </View>
-    </View>
+    </ConcentricView>
   );
 }
 

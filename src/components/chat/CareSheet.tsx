@@ -3,7 +3,7 @@ import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Icon, InfoRow, Sheet, Skeleton, SkeletonLines, Tappable, Text } from '@/components/ui';
+import { Button, Card, Icon, InfoRow, Sheet, Skeleton, SkeletonLines, Tappable, Text, ConcentricView } from '@/components/ui';
 import type { BookingRequest } from '@/domain/types';
 import { doseText, routeText, type MissionCareSheet } from '@/features/care/careSheet';
 import type { ChatParty, MissionChat } from '@/features/chat/types';
@@ -11,7 +11,7 @@ import { formatDateTime } from '@/lib/dates';
 import { fetchMissionCareSheets } from '@/lib/remote';
 import { markCareReadAny } from '@/store/care';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, concentricRadius } from '@/theme';
 
 /**
  * The signed care sheets of the mission's pets (09/12/2026): the copy the Owner signed (a later unsigned change is
@@ -173,7 +173,7 @@ export function CareSheet({
 /** In the Pet Sitter's chat, until read (09/12/2026): « Pistache a des soins à prendre en compte ». */
 export function CareAlertCard({ petName, onOpen }: { petName: string; onOpen: () => void }) {
   return (
-    <View style={styles.alert} testID="care-alert">
+    <ConcentricView style={styles.alert} testID="care-alert">
       <View style={styles.row}>
         <Icon name="mci:medical-bag" size={18} color="warning" />
         <Text variant="bodyStrong" style={styles.flex}>
@@ -184,7 +184,7 @@ export function CareAlertCard({ petName, onOpen }: { petName: string; onOpen: ()
         Lisez sa fiche de soins avant de l’accueillir.
       </Text>
       <Button label="Lire la fiche de soins" size="sm" fullWidth={false} onPress={onOpen} testID="care-alert-open" />
-    </View>
+    </ConcentricView>
   );
 }
 
@@ -203,7 +203,7 @@ const styles = StyleSheet.create({
   card: { gap: spacing.xs },
   med: { gap: 2, paddingVertical: spacing.xxs },
   files: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  thumb: { width: 72, height: 72, borderRadius: radius.md, backgroundColor: colors.field },
+  thumb: { width: 72, height: 72, borderRadius: concentricRadius(radius.lg, spacing.lg), backgroundColor: colors.field },
   pdf: {
     width: 72,
     height: 72,

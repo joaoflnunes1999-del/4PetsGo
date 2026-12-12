@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Icon, Text } from '@/components/ui';
+import { Button, Icon, Text, ConcentricView } from '@/components/ui';
 import { colors, layout, radius, shadow, spacing } from '@/theme';
 
 const BUILD = process.env.EXPO_PUBLIC_BUILD_ID;
@@ -35,13 +35,13 @@ export function UpdateBanner() {
   if (!stale) return null;
   return (
     <View style={[styles.wrap, { bottom: insets.bottom + spacing.lg }]} pointerEvents="box-none">
-      <View style={styles.card} testID="update-banner">
+      <ConcentricView style={styles.card} testID="update-banner">
         <Icon name="refresh-cw" size={18} color="primary" />
         <Text variant="callout" style={styles.flex}>
           Une nouvelle version de 4PetsGo est disponible.
         </Text>
         <Button label="Mettre à jour" size="sm" onPress={() => window.location.reload()} testID="update-reload" />
-      </View>
+      </ConcentricView>
     </View>
   );
 }

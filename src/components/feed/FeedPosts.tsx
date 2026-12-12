@@ -38,7 +38,7 @@ import {
 import { useFeedStore } from "@/store/feed";
 import { toggleLike } from "@/store/likes";
 import { useAppStore } from "@/store/useAppStore";
-import { colors, radius, spacing } from "@/theme";
+import { colors, concentricRadius, radius, spacing } from "@/theme";
 
 type Likes = Record<string, { count: number; mine: boolean }>;
 
@@ -488,7 +488,7 @@ const styles = StyleSheet.create({
   photo: {
     width: "100%",
     aspectRatio: 1,
-    borderRadius: radius.md,
+    borderRadius: concentricRadius(radius.lg, spacing.lg),
     backgroundColor: colors.surfaceMuted,
   },
   kindChip: { alignSelf: "flex-start" },

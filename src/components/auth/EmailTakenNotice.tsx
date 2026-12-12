@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Icon, Text } from '@/components/ui';
+import { Button, Icon, Text, ConcentricView } from '@/components/ui';
 import { colors, radius, spacing } from '@/theme';
 
 /**
@@ -10,7 +10,7 @@ import { colors, radius, spacing } from '@/theme';
  */
 export function EmailTakenNotice({ testID }: { testID?: string }) {
   return (
-    <View style={styles.box} testID={testID}>
+    <ConcentricView style={styles.box} testID={testID}>
       <View style={styles.row}>
         <Icon name="user-check" size={18} color="danger" />
         <Text variant="callout" style={styles.flex}>
@@ -18,7 +18,7 @@ export function EmailTakenNotice({ testID }: { testID?: string }) {
         </Text>
       </View>
       <Button label="Me connecter" size="sm" variant="secondary" onPress={() => router.push('/welcome?signin=1')} testID={testID ? `${testID}-signin` : undefined} />
-    </View>
+    </ConcentricView>
   );
 }
 

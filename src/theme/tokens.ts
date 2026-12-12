@@ -231,6 +231,17 @@ export const radius = {
 } as const;
 
 /**
+ * Concentric corners (Apple HIG, iOS 26 « corner concentricity », founder's request of 12/12/2026): a rounded element
+ * inside another one curves around the same centre, so its radius is the outer radius minus the space between them.
+ * Never under `radius.sm` (8, founder's choice, like SwiftUI's ConcentricRectangle with a minimum): a button 16 pt
+ * inside a 16 pt card would otherwise get square corners. React Native has no ConcentricRectangle: Card, Sheet,
+ * Button, Input and SearchField apply this through `components/ui/Concentric.tsx`.
+ */
+export function concentricRadius(outer: number, gap: number, min: number = radius.sm): number {
+  return Math.max(outer - gap, min, 0);
+}
+
+/**
  * System font (San Francisco on iOS, system-ui on the web): Apple recommends it over embedded fonts.
  * One family; weights carry the hierarchy.
  */

@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Icon, Input, Text, Tappable } from '@/components/ui';
+import { Button, Icon, Input, Text, Tappable, ConcentricView } from '@/components/ui';
 import type { ChatParty, MissionChat } from '@/features/chat/types';
 import { REVIEW_CRITERIA, REVIEW_PUBLISH_DAYS } from '@/features/reviews/criteria';
 import { colors, radius, shadow, spacing } from '@/theme';
@@ -26,7 +26,7 @@ export function ReviewCard({ chat, me, otherName, onReview }: CardProps) {
   const theirs = chat.reviews?.[me === 'owner' ? 'sitter' : 'owner'];
   return (
     <View style={styles.wrap}>
-      <View style={styles.card} testID={mine && theirs ? 'review-published' : mine ? 'review-waiting' : 'review-todo'}>
+      <ConcentricView style={styles.card} testID={mine && theirs ? 'review-published' : mine ? 'review-waiting' : 'review-todo'}>
         <View style={styles.head}>
           <View style={styles.icon}>
             <Icon name="mci:star-outline" size={20} color="accentStrong" />
@@ -70,7 +70,7 @@ export function ReviewCard({ chat, me, otherName, onReview }: CardProps) {
             ) : null}
           </>
         )}
-      </View>
+      </ConcentricView>
     </View>
   );
 }

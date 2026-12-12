@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Card, Icon, Text } from '@/components/ui';
+import { Button, Card, Icon, Text, ConcentricView } from '@/components/ui';
 import type { PetProfile } from '@/domain/types';
 import { careSigned } from '@/features/care/careSheet';
 import { formatDateTime } from '@/lib/dates';
@@ -30,7 +30,7 @@ export function CareStatusCard({ pet }: { pet: PetProfile }) {
     );
   }
   return (
-    <View style={styles.todo} testID="care-unsigned">
+    <ConcentricView style={styles.todo} testID="care-unsigned">
       <View style={styles.row}>
         <Icon name="alert-triangle" size={18} color="warning" />
         <Text variant="bodyStrong" style={styles.flex}>
@@ -41,7 +41,7 @@ export function CareStatusCard({ pet }: { pet: PetProfile }) {
         {`Obligatoire avant d’envoyer une demande pour ${pet.name}.`}
       </Text>
       <Button label="Remplir la fiche de soins" size="sm" fullWidth={false} onPress={open} testID="care-fill" />
-    </View>
+    </ConcentricView>
   );
 }
 

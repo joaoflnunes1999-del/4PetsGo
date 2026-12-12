@@ -4,7 +4,7 @@ import { Sheet, Text } from '@/components/ui';
 import type { LevelId } from '@/domain/types';
 import { LEVELS } from '@/features/levels/levels';
 import { SITTER_COMMISSION_RATE } from '@/features/pricing/config';
-import { colors, radius, spacing } from '@/theme';
+import { colors, concentricRadius, layout, radius, spacing } from '@/theme';
 
 import { LevelIcon } from './LevelIcon';
 import { PawCoin } from './PawCoin';
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     gap: spacing.md,
     padding: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: concentricRadius(radius.xl, layout.screenPadding),
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.border,

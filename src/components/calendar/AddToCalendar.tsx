@@ -10,7 +10,7 @@ import { tr, useLanguage } from '@/i18n';
 import { formatDay } from '@/lib/dates';
 import { fetchMissionAddress, missionIdOf } from '@/lib/remote';
 import { saveIcs } from '@/lib/saveFile';
-import { colors, radius, spacing } from '@/theme';
+import { colors, concentricRadius, layout, radius, spacing } from '@/theme';
 
 /** What the Owner of a boarding brings for their pet's stay (founder's request, 09/12/2026). */
 export const BOARDING_CHECKLIST =
@@ -183,7 +183,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  preview: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.brandSurface, marginBottom: spacing.sm },
+  preview: { gap: spacing.sm, padding: spacing.md, borderRadius: concentricRadius(radius.xl, layout.screenPadding), backgroundColor: colors.brandSurface, marginBottom: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   choice: {
     flexDirection: 'row',

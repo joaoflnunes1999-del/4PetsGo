@@ -6,6 +6,7 @@ import { colors, radius, spacing, typography } from '@/theme';
 
 import { Icon } from './Icon';
 import { Tappable } from './Tappable';
+import { useConcentricRadius } from './Concentric';
 
 type Props = Omit<TextInputProps, 'style'> & {
   value: string;
@@ -17,8 +18,10 @@ type Props = Omit<TextInputProps, 'style'> & {
 /** iOS-style search field: grey capsule, magnifier, clear button once something is typed. */
 export function SearchField({ value, onChangeText, variant = 'filled', ...rest }: Props) {
   const lang = useLanguage();
+  // Concentric corners inside a Card or a Sheet.
+  const corner = useConcentricRadius(variant === 'card' ? radius.lg : radius.md);
   return (
-    <View style={[styles.field, variant === 'card' ? styles.card : null]}>
+    <View style={[styles.field, variant === 'card' ? styles.card : null, { borderRadius: corner }]}>
       <Icon name="search" size={18} color="textSubtle" />
       <TextInput
         value={value}

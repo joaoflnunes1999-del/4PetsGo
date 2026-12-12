@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Chip, Icon, Input, Tappable, Text } from '@/components/ui';
+import { Button, Chip, Icon, Input, Tappable, Text, ConcentricView } from '@/components/ui';
 import type { Currency } from '@/domain/types';
 import {
   TRIAL_ATE_LABELS,
@@ -51,7 +51,7 @@ export function TrialNightCard({ trial, me, today, currency, sitterNetCents, pet
   const price = trial.cents === 0 ? t('Gratuite') : formatMoney(me === 'sitter' && sitterNetCents !== undefined ? sitterNetCents : trial.cents, currency);
   if (step === 'continued') {
     return (
-      <View style={[styles.card, styles.done]} testID="trial-card-continued">
+      <ConcentricView style={[styles.card, styles.done]} testID="trial-card-continued">
         <View style={styles.row}>
           <Icon name="check-circle" size={18} color="success" />
           <View style={styles.flex}>
@@ -65,11 +65,11 @@ export function TrialNightCard({ trial, me, today, currency, sitterNetCents, pet
             : 'Le propriétaire a confirmé que la nuit s’est bien passée : la garde est définitive.'}
         </Text>
         {trial.report ? <ReportLines report={trial.report} /> : null}
-      </View>
+      </ConcentricView>
     );
   }
   return (
-    <View style={styles.card} testID={`trial-card-${step}`}>
+    <ConcentricView style={styles.card} testID={`trial-card-${step}`}>
       <View style={styles.row}>
         <View style={styles.icon}>
           <Icon name="mci:weather-night" size={18} color="primary" />
@@ -135,7 +135,7 @@ export function TrialNightCard({ trial, me, today, currency, sitterNetCents, pet
           Bilan envoyé. La garde devient définitive quand le propriétaire confirme que la nuit s’est bien passée.
         </Text>
       ) : null}
-    </View>
+    </ConcentricView>
   );
 }
 

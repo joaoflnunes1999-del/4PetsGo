@@ -4,7 +4,7 @@ import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterBadges } from '@/components/sitters/SitterBadges';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { AnimatedIcon, Button, Icon, Tappable, Text } from '@/components/ui';
+import { AnimatedIcon, Button, Icon, Tappable, Text, ConcentricView } from '@/components/ui';
 import type { Currency, ServiceType, SitterProfile } from '@/domain/types';
 import { formatMoney } from '@/features/pricing/pricing';
 import { PRICE_UNIT } from '@/features/sitters/averagePrice';
@@ -29,7 +29,7 @@ type Props = {
 /** Bottom card shown when a pin is tapped (founder's mock-up of 30/11/2026). */
 export function SitterMapCard({ sitter, distanceKm, service, averageCents, currency, favorite, onToggleFavorite, onOpen, onRequest }: Props) {
   return (
-    <View style={styles.card} testID="map-card">
+    <ConcentricView style={styles.card} testID="map-card">
       <View style={styles.row}>
         <SitterAvatar sitter={sitter} size={72} />
         <View style={styles.flex}>
@@ -79,7 +79,7 @@ export function SitterMapCard({ sitter, distanceKm, service, averageCents, curre
       ) : (
         <Button label="Voir le profil" variant="warm" onPress={onOpen} testID="map-card-open" />
       )}
-    </View>
+    </ConcentricView>
   );
 }
 

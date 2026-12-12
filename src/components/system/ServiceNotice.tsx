@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { Button, Icon, Text } from '@/components/ui';
+import { Button, Icon, Text, ConcentricView } from '@/components/ui';
 import { colors, layout, radius, shadow, spacing } from '@/theme';
 
 /**
@@ -15,7 +15,7 @@ export function ServiceNotice({ onRetry }: { onRetry?: () => void }) {
   };
   return (
     <View style={styles.root} testID="service-notice">
-      <View style={styles.card} accessibilityRole="alert">
+      <ConcentricView style={styles.card} accessibilityRole="alert">
         <View style={styles.badge}>
           <Icon name="refresh-cw" size={24} color="primary" />
         </View>
@@ -27,7 +27,7 @@ export function ServiceNotice({ onRetry }: { onRetry?: () => void }) {
         </Text>
         {onRetry ? <Button label="Réessayer" onPress={onRetry} testID="service-notice-retry" /> : null}
         <Button label="Retour à l’accueil" variant={onRetry ? 'secondary' : 'primary'} onPress={home} testID="service-notice-home" />
-      </View>
+      </ConcentricView>
     </View>
   );
 }

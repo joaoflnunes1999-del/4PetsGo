@@ -5,7 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { CAPTION_CONTACT, CAPTION_MAX } from '@/components/showcase/useShowcase';
 import { Button, Input, Sheet, Text } from '@/components/ui';
 import { hasContact } from '@/features/moderation/contact';
-import { radius, spacing } from '@/theme';
+import { concentricRadius, layout, radius, spacing } from '@/theme';
 
 /**
  * « Nouvelle story » (founder's request of 10/12/2026: a description instead of a comment): the chosen photo, its
@@ -76,6 +76,6 @@ export function NewStorySheet({
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
-  preview: { width: 96, height: 128, borderRadius: radius.md },
+  preview: { width: 96, height: 128, borderRadius: concentricRadius(radius.xl, layout.screenPadding)},
   flex: { flex: 1, gap: spacing.xxs },
 });

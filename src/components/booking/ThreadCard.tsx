@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { AddressMissing, AddressNotice } from '@/components/address/AddressNotice';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { useAppStore } from '@/store/useAppStore';
-import { Badge, Button, Card, Icon, Text, Tappable } from '@/components/ui';
+import { Badge, Button, Card, Icon, Text, Tappable, ConcentricView } from '@/components/ui';
 import type { BookingRequest, NegotiationThread, OfferParty, OfferStatus, SitterProfile, ThreadStatus } from '@/domain/types';
 import { currentOffer, offersLeft, turnOf, type NegotiationAction } from '@/features/booking/negotiation';
 import { EXTRA_MIN_CENTS, extraInfo } from '@/features/extras/extras';
@@ -13,7 +13,7 @@ import { formatMoney } from '@/features/pricing/pricing';
 import { useT } from '@/i18n';
 import { priceForNet, sitterNetCents } from '@/features/pricing/sitterShare';
 import { formatDateTime, formatDay, formatTimeLeft } from '@/lib/dates';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, concentricRadius } from '@/theme';
 
 import { CounterOfferSheet } from './CounterOfferSheet';
 
@@ -79,7 +79,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
     const askAddress = party === 'sitter' && !isDemo;
     const blocked = askAddress && !myAddress;
     return (
-    <View style={[styles.actions, isDemo ? styles.demo : null]}>
+    <ConcentricView style={[styles.actions, isDemo ? styles.demo : null]}>
       {isDemo ? (
         <View style={styles.demoHead}>
           <Icon name="tool" size={14} color="info" />
@@ -148,7 +148,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
           Nombre maximum de propositions atteint : acceptez ou refusez la dernière offre.
         </Text>
       ) : null}
-    </View>
+    </ConcentricView>
     );
   };
 
@@ -310,7 +310,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
   row: { flexDirection: 'row', gap: spacing.sm },
-  price: { gap: spacing.xxs, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
+  price: { gap: spacing.xxs, paddingVertical: spacing.sm, paddingHorizontal: spacing.md, borderRadius: concentricRadius(radius.lg, spacing.lg), backgroundColor: colors.surfaceMuted },
   priceAgreed: { color: colors.success },
   breakdown: { gap: 2 },
   trialLine: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },

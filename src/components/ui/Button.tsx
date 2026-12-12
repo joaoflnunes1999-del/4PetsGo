@@ -4,6 +4,7 @@ import { ActivityIndicator, StyleSheet, View, type GestureResponderEvent, type V
 import { useDelayedFlag } from '@/lib/useDelayedFlag';
 import { colors, gradients, radius, shadow, spacing } from '@/theme';
 
+import { useConcentricRadius } from './Concentric';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
@@ -48,6 +49,8 @@ export function Button({
   accessibilityHint,
 }: Props) {
   const v = styleByVariant[variant];
+  // Concentric corners inside a Card or a Sheet (the capsule of the small size keeps its shape).
+  const corner = { borderRadius: useConcentricRadius(radius.md) };
   // UX law 9: a quick answer (< 400 ms) never flashes a spinner; the label stays until the wait gets long.
   const slow = useDelayedFlag(!!loading);
   const inactive = disabled || loading;
@@ -65,6 +68,7 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
+        corner,
         size === 'sm' ? styles.sm : styles.md,
         gradient ? [styles.gradientBase, inactive ? null : shadow.action] : { backgroundColor: pressed ? v.bgPressed : v.bg },
         v.border ? { borderWidth: 1, borderColor: v.border } : null,
@@ -73,7 +77,7 @@ export function Button({
         style,
       ]}>
       {gradient ? (
-        <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.gradientFill, size === 'sm' ? styles.pill : null]} />
+        <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, corner, size === 'sm' ? styles.pill : null, style?.borderRadius !== undefined ? { borderRadius: style.borderRadius } : null]} />
       ) : null}
       {slow ? (
         <ActivityIndicator color={colors[v.fg]} />
@@ -98,7 +102,6 @@ const styles = StyleSheet.create({
   content: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   disabled: { opacity: 0.35 },
   gradientBase: { backgroundColor: colors.action },
-  gradientFill: { borderRadius: radius.md },
   pill: { borderRadius: radius.pill },
   smLabel: { fontSize: 15, lineHeight: 20 },
 });

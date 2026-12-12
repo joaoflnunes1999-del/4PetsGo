@@ -6,6 +6,7 @@ import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import { Text } from './Text';
+import { useConcentricRadius } from './Concentric';
 
 type Props = TextInputProps & {
   label?: string;
@@ -23,6 +24,8 @@ type Props = TextInputProps & {
 export function Input({ label, helper, error, suffix, leading, trailing, helperColor = 'textMuted', multiline, style, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
   const lang = useLanguage();
+  // Concentric corners inside a Card or a Sheet.
+  const corner = useConcentricRadius(radius.md);
   return (
     <View style={styles.wrap}>
       {label ? (
@@ -33,6 +36,7 @@ export function Input({ label, helper, error, suffix, leading, trailing, helperC
       <View
         style={[
           styles.field,
+          { borderRadius: corner },
           multiline ? styles.multiline : null,
           focused ? styles.focused : null,
           error ? styles.errored : null,

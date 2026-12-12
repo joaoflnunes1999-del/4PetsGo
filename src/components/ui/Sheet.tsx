@@ -6,10 +6,11 @@ import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, 
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useIsWide } from '@/lib/useBreakpoint';
-import { colors, layout, radius, spacing } from '@/theme';
+import { colors, concentricRadius, layout, radius, spacing } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
+import { ConcentricScope } from './Concentric';
 import { Tappable } from './Tappable';
 
 type Props = { visible: boolean; onClose: () => void; title?: string; children: ReactNode; /** Web dialog wide enough for two calendar months. */ wide?: boolean };
@@ -74,7 +75,10 @@ export function Sheet({ visible, onClose, title, children, wide }: Props) {
         </GestureDetector>
         {/* Long sheets (forms, city lists) scroll instead of overflowing the screen. */}
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" bounces={false}>
-          {children}
+          {/* Concentric corners: buttons, fields and cards inside follow the sheet's corners. */}
+          <ConcentricScope outer={radius.xl} gap={dialog ? spacing.xl : layout.screenPadding}>
+            {children}
+          </ConcentricScope>
         </ScrollView>
       </Animated.View>
       {dialog ? <View style={styles.dialogSpacer} pointerEvents="none" /> : null}
@@ -161,7 +165,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.md + 2,
     paddingHorizontal: spacing.md,
-    borderRadius: radius.md,
+    borderRadius: concentricRadius(radius.xl, layout.screenPadding),
   },
   cancel: { justifyContent: 'center' },
   pressed: { backgroundColor: colors.surfaceMuted },

@@ -34,7 +34,7 @@ import { saveXlsx } from '@/lib/saveFile';
 import { signOutRemote } from '@/lib/remote';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, concentricRadius } from '@/theme';
 
 const COUNTRY_FILTERS: (string | null)[] = [null, 'FR', 'CH', 'BE', 'PT', 'DE', 'ES', 'IT', 'NL', 'GB'];
 const SERVICES: { key: ServiceKey; label: string }[] = [
@@ -598,7 +598,7 @@ function Funnel({ steps, testID }: { steps: FunnelStep[]; testID: string }) {
 
 const styles = StyleSheet.create({
   mfa: { gap: spacing.md, maxWidth: 520, alignSelf: 'center', width: '100%' },
-  qrWrap: { alignSelf: 'center', backgroundColor: colors.surface, padding: spacing.sm, borderRadius: radius.md },
+  qrWrap: { alignSelf: 'center', backgroundColor: colors.surface, padding: spacing.sm, borderRadius: concentricRadius(radius.lg, spacing.lg)},
   qr: { width: 200, height: 200 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, marginBottom: spacing.sm },
   sections: { gap: spacing.md },

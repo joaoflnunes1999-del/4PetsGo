@@ -10,7 +10,7 @@ import { SitterMap } from '@/components/map/SitterMap';
 import { SitterMapCard } from '@/components/map/SitterMapCard';
 import { SitterCard } from '@/components/sitters/SitterCard';
 import { openFromPress } from '@/components/motion/ExpandHost';
-import { Button, Chip, ElasticScrollView, EmptyState, Icon, Screen, Sheet, Stepper, Tappable, Text, useTabBarSpace } from '@/components/ui';
+import { Button, Chip, ElasticScrollView, EmptyState, Icon, Screen, Sheet, Stepper, Tappable, Text, useTabBarSpace, ConcentricView } from '@/components/ui';
 import type { GeoPoint, ServiceType } from '@/domain/types';
 import { petSizes } from '@/features/booking/requestPricing';
 import { currencyFor } from '@/features/pricing/pricing';
@@ -469,7 +469,7 @@ export default function SearchTab() {
         <>
           <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
           <View style={styles.gate} testID="map-gate">
-            <View style={styles.gateCard}>
+            <ConcentricView style={styles.gateCard}>
               <View style={styles.gateIcon}>
                 <Icon name="map-pin" size={24} color="primary" />
               </View>
@@ -501,13 +501,13 @@ export default function SearchTab() {
                 testID="map-allow-location"
               />
               <Button label="Ajouter mon adresse" variant="secondary" onPress={() => setLocationOpen(true)} testID="map-add-address" />
-            </View>
+            </ConcentricView>
           </View>
         </>
       ) : null}
 
       {split && located ? (
-        <View style={styles.panel} testID="search-panel">
+        <ConcentricView style={styles.panel} testID="search-panel">
           <Text variant="title" style={styles.panelTitle}>
             {shown.length} Pet Sitter{shown.length > 1 ? 's' : ''} disponible{shown.length > 1 ? 's' : ''} {place}
           </Text>
@@ -547,7 +547,7 @@ export default function SearchTab() {
               }}
             />
           ) : null}
-        </View>
+        </ConcentricView>
       ) : null}
 
       <View style={[styles.top, { paddingTop: insets.top + spacing.sm }, split && located ? styles.besidePanel : null]} pointerEvents="box-none">
