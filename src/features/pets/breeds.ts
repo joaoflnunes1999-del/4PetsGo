@@ -5,7 +5,9 @@ import { BREED_IMAGES } from './breedImages';
  * Central breed library (PRD §3.2). Becomes the `breeds` table + Storage bucket in phase 2,
  * so images can be added/replaced without touching pet profiles.
  * `image`: the studio photo of the breed (white background, 1:1, `assets/images/breeds`, made with Canva AI on
- * 11/12/2026); without one (« Croisé », « Autre … ») the UI shows the generic visual of the species.
+ * 11-12/12/2026); without one (« Croisé », « Autre … ») the UI shows the generic visual of the species.
+ * Reptiles also hold amphibians, insects and spiders (axolotl, frog, stick insect, tarantula: founder's choice of
+ * 12/12/2026), the nearest group of the app.
  */
 export type Breed = {
   id: string;
@@ -65,6 +67,22 @@ const LIBRARY: readonly Breed[] = [
   dog('yorkshire', 'Yorkshire terrier', 'dogSmall'),
   dog('dogue-allemand', 'Dogue allemand', 'dogXL'),
   dog('cane-corso', 'Cane corso', 'dogXL'),
+  dog('bulldog-anglais', 'Bulldog anglais', 'dogMedium'),
+  dog('carlin', 'Carlin', 'dogSmall'),
+  dog('bull-terrier', 'Bull terrier', 'dogMedium'),
+  dog('westie', 'West Highland white terrier', 'dogSmall'),
+  dog('schnauzer-nain', 'Schnauzer nain', 'dogSmall'),
+  dog('coton-tulear', 'Coton de Tuléar', 'dogSmall'),
+  dog('lhassa-apso', 'Lhassa apso', 'dogSmall'),
+  dog('berger-shetland', 'Berger des Shetland', 'dogSmall'),
+  dog('corgi', 'Welsh corgi', 'dogMedium'),
+  dog('samoyede', 'Samoyède', 'dogLarge'),
+  dog('akita-inu', 'Akita inu', 'dogLarge'),
+  dog('braque-allemand', 'Braque allemand', 'dogLarge'),
+  dog('setter-irlandais', 'Setter irlandais', 'dogLarge'),
+  dog('beauceron', 'Beauceron', 'dogLarge'),
+  dog('terre-neuve', 'Terre-neuve', 'dogXL'),
+  dog('american-staffordshire', 'American Staffordshire terrier', 'dogLarge'),
   { id: 'cat-mixed', species: 'cat', name: 'Européen / race inconnue' },
   cat('abyssin', 'Abyssin'),
   cat('bengal', 'Bengal'),
@@ -81,6 +99,13 @@ const LIBRARY: readonly Breed[] = [
   cat('sibérien', 'Sibérien'),
   cat('sphynx', 'Sphynx'),
   cat('bleu-russe', 'Bleu russe'),
+  cat('angora-turc', 'Angora turc'),
+  cat('burmese', 'Burmese'),
+  cat('devon-rex', 'Devon rex'),
+  cat('oriental', 'Oriental'),
+  cat('savannah', 'Savannah'),
+  cat('somali', 'Somali'),
+  cat('himalayen', 'Himalayen'),
   kind('rodent', 'other', 'Autre rongeur'),
   kind('rodent', 'lapin', 'Lapin'),
   kind('rodent', 'lapin-nain', 'Lapin nain'),
@@ -100,6 +125,8 @@ const LIBRARY: readonly Breed[] = [
   kind('bird', 'canari', 'Canari'),
   kind('bird', 'diamant', 'Diamant mandarin'),
   kind('bird', 'poule', 'Poule'),
+  kind('bird', 'canard', 'Canard'),
+  kind('bird', 'caille', 'Caille'),
   kind('fish', 'other', 'Autres poissons'),
   kind('fish', 'poisson-rouge', 'Poisson rouge'),
   kind('fish', 'combattant', 'Combattant (betta)'),
@@ -115,6 +142,10 @@ const LIBRARY: readonly Breed[] = [
   kind('reptile', 'iguane', 'Iguane'),
   kind('reptile', 'serpent-bles', 'Serpent des blés'),
   kind('reptile', 'python', 'Python royal'),
+  kind('reptile', 'axolotl', 'Axolotl'),
+  kind('reptile', 'grenouille', 'Grenouille'),
+  kind('reptile', 'phasme', 'Phasme'),
+  kind('reptile', 'mygale', 'Mygale'),
 ];
 
 const imageKey = (id: string) => id.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
