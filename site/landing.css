@@ -72,6 +72,9 @@ html, body { overflow-x: clip; }
 .btn-light:hover { box-shadow: 0 0 0 1.5px rgba(36, 87, 58, 0.4) inset, 0 8px 20px rgba(18, 48, 31, 0.12); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 19px; color: var(--forest-deep); }
 .brand img { width: 38px; height: 38px; border-radius: 10px; box-shadow: var(--shadow-soft); }
+/* Header: the app's horizontal logo, house then wordmark, in its own colours (founder's request, 16/12/2026). */
+.brand .brand-house { width: auto; height: 36px; border-radius: 0; box-shadow: none; }
+.brand .brand-word { display: block; width: auto; height: 18px; border-radius: 0; box-shadow: none; }
 .nav-links { display: flex; align-items: center; gap: 4px; }
 .nav-links a { text-decoration: none; font-weight: 600; font-size: 15px; color: var(--ink); opacity: 0.82; }
 .nav-links a:hover { opacity: 1; }
@@ -96,6 +99,7 @@ html, body { overflow-x: clip; }
 .nav.measuring *, .nav.measuring .container { transition: none !important; }
 .nav.compact .brand span { max-width: 0; opacity: 0; }
 .nav.compact .brand img { width: 34px; height: 34px; }
+.nav.compact .brand .brand-house { width: auto; height: 32px; }
 .nav.compact .btn { min-height: 40px; padding: 0 15px; font-size: 14px; }
 .nav.compact .lang-menu summary { height: 40px; }
 .nav.compact .lang-code { max-width: 0; opacity: 0; }
