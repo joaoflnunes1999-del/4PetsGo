@@ -69,11 +69,13 @@ export const gradients = {
    */
   logoGround: ['#CFE7C6', '#A9D2A1', '#8CBE86'] as const,
   /**
-   * Home ground (top → bottom): the leaf green of the logo's tile at the top, so its cream house and « Go » read
-   * (founder's request of 16/12/2026), melting through mint into the logo's cream (choice D of the same day, « mais
-   * cosy », after the forest band was refused).
+   * Sky behind the tabs (founder's request of 16/12/2026): one wide sky runs behind every tab, each tab with its own
+   * colour at the top (`colors.sky*`), melting through mint into the logo's cream at the bottom, shared by all, so the
+   * floating tab bar always sits on the same colour. Leaf green at the top of the homes, so the logo's cream reads.
+   * This is the vertical fade laid over the colours (top → bottom), with `tabSkyStops`.
    */
-  home: ['#9CC994', '#DCEED5', palette.cream] as const,
+  tabSkyFade: ['rgba(220,238,213,0)', 'rgba(220,238,213,0.82)', palette.cream] as const,
+  tabSkyStops: [0, 0.35, 1] as const,
   /**
    * Advice banners (founder's request, 05/12/2026): the photo fills the whole banner and a forest veil, solid under
    * the text, melts away towards the right (left → right), like a magazine cover.
@@ -139,7 +141,12 @@ export const colors = {
   info: palette.green[700],
   infoSoft: palette.green[50],
   /** Home screen: mint-to-cream ground, white cards, leaf banner, forest active tab, gold favourites. */
-  homeBackground: palette.cream,
+  /** Top colours of the tab sky (see `gradients.tabSkyFade`): homes, search and agenda, missions and requests, statistics, profile. */
+  skyLeaf: '#9CC994',
+  skyWaterMint: '#A6D4C6',
+  skyHoney: '#E2D59C',
+  skyBlueSage: '#AFC9BE',
+  skySage: '#B7CBA9',
   /**
    * Owner home surfaces (founder's request of 16/12/2026: « too white »): a cream glass that takes the tone of the
    * green-to-cream ground, with a faint forest edge. Search, service tiles, header buttons and Pet Sitter cards.

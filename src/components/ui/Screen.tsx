@@ -1,7 +1,6 @@
 import { router, useNavigation, useScrollToTop } from 'expo-router';
 import { ElasticScrollView } from './ElasticScrollView';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
-import { LinearGradient } from 'expo-linear-gradient';
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -30,10 +29,8 @@ type Props = {
    * Brand header of the main tabs: large title (and optional subtitle) on a sage band whose bottom edge
    * curves like the cream arc of the welcome screen.
    */
-  /** Screen ground (defaults to white). */
+  /** Screen ground (defaults to the app background). Inside the tabs the screen is see-through: the tab sky shows. */
   background?: string;
-  /** v6: a top → bottom gradient ground (three stops), drawn under the content. */
-  backgroundGradient?: readonly [string, string, string];
   hero?: { title: string; subtitle?: string; right?: ReactNode; titleVariant?: 'displayL' | 'displayM' };
   /** Web app on a tablet or computer: a wider column for grids and lists (forms keep a reading width). */
   wide?: boolean;
@@ -49,7 +46,7 @@ type Props = {
 
 function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset, maxWidth, onGradient }: NonNullable<Props['hero']> & { topInset: number; maxWidth: number; onGradient: boolean }) {
   return (
-    // Over a background gradient the hero is see-through, so the gradient runs behind it.
+    // Inside the tabs the hero is see-through, so the tab sky runs behind it.
     <View style={[styles.hero, onGradient && styles.heroClear]}>
       <View style={[styles.heroInner, { paddingTop: topInset + spacing.md, maxWidth }]}>
         <View style={styles.flex}>
@@ -68,7 +65,7 @@ function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset, max
   );
 }
 
-export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background, backgroundGradient, wide, onRefresh, onScrollY }: Props) {
+export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background, wide, onRefresh, onScrollY }: Props) {
   const [refreshing, setRefreshing] = useState(false);
   const refresh = onRefresh
     ? async () => {
@@ -104,20 +101,19 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
   // iPhone: 560 pt column as before. Web on a larger window: wider column, header and footer aligned with it.
   const maxWidth = contentMaxWidth(useBreakpoint(), wide);
   const tabSpace = useTabBarSpace();
+  // A tab screen lets the sky of the tabs show through (`TabSky`, founder's request of 16/12/2026).
+  const inTabs = tabSpace > 0;
   const hasHeader = !!title || back || !!headerRight;
   const body = (
     <>
-      {hero ? <Hero {...hero} topInset={insets.top} maxWidth={maxWidth} onGradient={!!backgroundGradient} /> : null}
+      {hero ? <Hero {...hero} topInset={insets.top} maxWidth={maxWidth} onGradient={inTabs} /> : null}
       <View style={[styles.inner, { maxWidth }, padded ? styles.padded : null]}>{children}</View>
     </>
   );
   return (
     <KeyboardAvoidingView
-      style={[styles.root, { paddingTop: edgeTop && !hero ? insets.top : 0 }, background ? { backgroundColor: background } : null]}
+      style={[styles.root, { paddingTop: edgeTop && !hero ? insets.top : 0 }, inTabs ? styles.clear : background ? { backgroundColor: background } : null]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      {backgroundGradient ? (
-        <LinearGradient colors={backgroundGradient} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
-      ) : null}
       {hasHeader ? (
         <View style={[styles.header, { maxWidth: maxWidth + 2 * spacing.sm }]}>
           <View style={styles.headerSide}>
@@ -185,6 +181,7 @@ const styles = StyleSheet.create({
   // iOS large title on the white canvas (Instagram / Uber): no coloured band.
   hero: { backgroundColor: colors.background, marginBottom: spacing.sm },
   heroClear: { backgroundColor: 'transparent' },
+  clear: { backgroundColor: 'transparent' },
   heroInner: {
     flexDirection: 'row',
     alignItems: 'flex-end',

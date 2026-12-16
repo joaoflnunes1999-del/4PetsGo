@@ -6,6 +6,7 @@ import { TRIAL_MAX_CENTS } from '@/features/booking/trialNight';
 import { formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
 import { formatDay } from '@/lib/dates';
 import { colors, radius, spacing } from '@/theme';
+import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 
 export type TrialDraft = { on: boolean; date?: string; price: string };
 
@@ -49,7 +50,7 @@ export function TrialNightPicker({ draft, onChange, days, currency }: { draft: T
           <Text variant="label" color="textMuted">
             Date de la nuit d’essai
           </Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.days}>
+          <ScrollView onTouchStart={blockTabSwipe} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.days}>
             {days.map((d) => (
               <Chip key={d} label={formatDay(d)} selected={draft.date === d} onPress={() => onChange({ ...draft, date: d })} testID={`trial-day-${d}`} />
             ))}

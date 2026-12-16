@@ -14,6 +14,7 @@ import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, gradients, motion, radius, shadow, spacing } from '@/theme';
 import { useT } from '@/i18n';
+import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 
 export type AdSlide = {
   id: string;
@@ -103,6 +104,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
     <View style={styles.wrap} testID={testID}>
       <View style={[styles.frame, wide && styles.frameWide]} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}>
         <ScrollView
+          onTouchStart={blockTabSwipe} // the banner keeps its own swipe
           ref={scroller}
           horizontal
           pagingEnabled

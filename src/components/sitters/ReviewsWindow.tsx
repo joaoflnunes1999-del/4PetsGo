@@ -7,6 +7,7 @@ import type { SitterProfile } from '@/domain/types';
 import type { PublicReview } from '@/features/reviews/sitterReviews';
 import { colors, layout, radius, spacing } from '@/theme';
 import { useT } from '@/i18n';
+import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 
 const monthYear = (iso: string) => new Date(iso).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
 
@@ -69,7 +70,7 @@ export function ReviewsWindow({ sitter, reviews }: { sitter: SitterProfile; revi
         </View>
       ) : (
         <>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip} snapToInterval={cardWidth + spacing.md} decelerationRate="fast">
+          <ScrollView onTouchStart={blockTabSwipe} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip} snapToInterval={cardWidth + spacing.md} decelerationRate="fast">
             {reviews.slice(0, 5).map((r) => (
               <View key={r.id} style={[styles.card, { width: cardWidth }]} testID={`review-${r.id}`}>
                 <ReviewItem review={r} lines={4} />

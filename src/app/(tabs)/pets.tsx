@@ -25,7 +25,7 @@ import { prefetchImages } from '@/lib/prefetch';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { colors, gradients, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
 import { toggleFavorite } from '@/store/favorites';
 import { useT } from '@/i18n';
@@ -98,8 +98,6 @@ export default function HomeTab() {
 
   return (
     <Screen
-      background={colors.homeBackground}
-      backgroundGradient={gradients.home}
       wide
       onRefresh={async () => {
         feed.reload();

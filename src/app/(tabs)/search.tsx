@@ -41,6 +41,7 @@ import { useSearchStore } from '@/store/useSearchStore';
 import { colors, layout, radius, shadow, spacing } from '@/theme';
 import { toggleFavorite } from '@/store/favorites';
 import { speciesIcon } from '@/features/pets/species';
+import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 
 const SERVICE_TABS = [
   { value: 'boarding', label: 'Garde', icon: 'home' },
@@ -447,7 +448,7 @@ export default function SearchTab() {
   const selected = shown.find((r) => r.sitter.id === selectedId);
 
   return (
-    <View style={styles.mapRoot}>
+    <View style={styles.mapRoot} onTouchStart={blockTabSwipe /* the map pans with the finger */}>
       {origin ? (
         <SitterMap
           key={home ? `${home.lat},${home.lng},${mapEpoch}` : 'none'}

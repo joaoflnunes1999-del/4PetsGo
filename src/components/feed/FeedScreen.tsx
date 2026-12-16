@@ -14,7 +14,7 @@ import { bannerIndex, withMyStories } from '@/features/feed/feed';
 import { isProActive } from '@/features/pro/pro';
 import { useStoryStore } from '@/store/stories';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, gradients, spacing } from '@/theme';
+import { spacing } from '@/theme';
 
 /**
  * The Pet Sitter's home (founder's request of 07/12/2026, mock-ups approved the same day): the member search (moved
@@ -53,9 +53,6 @@ export function FeedScreen() {
 
   return (
     <Screen
-      // Same mint-to-cream ground as the Owner's home (founder's request, 16/12/2026).
-      background={colors.homeBackground}
-      backgroundGradient={gradients.home}
       onRefresh={load}
       hero={{ subtitle: 'Bonjour', title: `${firstName ?? ''} 👋`, right: (
           // Messages, then the bell with the likes, as on the Owner's home (founder's request, 08/12/2026).

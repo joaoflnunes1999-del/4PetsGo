@@ -10,6 +10,7 @@ import type { FeedPet, FeedPost } from '@/lib/remote';
 import { useFeedStore } from '@/store/feed';
 import { colors, radius, spacing } from '@/theme';
 import { speciesIcon } from '@/features/pets/species';
+import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 
 /**
  * The story row at the top of the feed (07/12/2026, mock-ups approved the same day). Since 08/12/2026 only Pet
@@ -24,7 +25,7 @@ export function StoryRow({ posts, pets, onPublish, publishing }: { posts: FeedPo
   if (!bubbles.length && !onPublish) return null;
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} testID="story-row">
+    <ScrollView onTouchStart={blockTabSwipe} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} testID="story-row">
       {onPublish ? (
         <Tappable accessibilityRole="button" accessibilityLabel="Publier une story" accessibilityState={{ busy: !!publishing }} disabled={publishing} onPress={onPublish} style={styles.bubble} testID="my-story">
           <View style={[styles.ring, styles.add]}>

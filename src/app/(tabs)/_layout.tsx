@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClubWatcher } from '@/components/club/ClubWatcher';
 import { ProfileTabIcon } from '@/components/navigation/ProfileTabIcon';
+import { TabScene, TabSwipe, type SkyTab } from '@/components/navigation/TabSwipe';
 import { unreadClubAlerts } from '@/features/club/club';
 import { RequestNotifier, usePending } from '@/components/notifications/RequestNotifier';
 import { AnimatedIcon, TabBarSpaceContext, type IconName } from '@/components/ui';
@@ -26,6 +27,20 @@ const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'profile', 'agenda
  * follow) · Demandes · Agenda · Statistiques · Profil, on every screen size; the Portefeuille opens from the Profile.
  */
 const SITTER_ORDER: TabName[] = ['feed', 'missions', 'agenda', 'statistics', 'profile', 'pets', 'search'];
+/** The visible tabs, left to right, with the top colour of their part of the sky (founder's choice of 16/12/2026). */
+const OWNER_SKY: SkyTab[] = [
+  { name: 'pets', sky: colors.skyLeaf },
+  { name: 'search', sky: colors.skyWaterMint },
+  { name: 'missions', sky: colors.skyHoney },
+  { name: 'profile', sky: colors.skySage },
+];
+const SITTER_SKY: SkyTab[] = [
+  { name: 'feed', sky: colors.skyLeaf },
+  { name: 'missions', sky: colors.skyHoney },
+  { name: 'agenda', sky: colors.skyWaterMint },
+  { name: 'statistics', sky: colors.skyBlueSage },
+  { name: 'profile', sky: colors.skySage },
+];
 
 export default function TabsLayout() {
   const role = useAppStore((s) => s.role);
@@ -62,8 +77,12 @@ export default function TabsLayout() {
   };
   return (
     <TabBarSpaceContext.Provider value={space}>
+      <TabSwipe tabs={isOwner ? OWNER_SKY : SITTER_SKY} bottomSpace={space}>
       <Tabs
+        screenLayout={({ children }) => <TabScene>{children}</TabScene>}
         screenOptions={{
+          // Screens shift sideways when the tab changes, while the sky behind them slides (TabSwipe).
+          animation: 'shift',
           tabBarPosition: 'bottom',
           tabBarLabelPosition: 'below-icon',
           headerShown: false,
@@ -84,10 +103,11 @@ export default function TabsLayout() {
           },
           tabBarItemStyle: { borderRadius: radius.pill },
           tabBarLabelStyle: { fontFamily: fontFamily.system, fontWeight: '500', fontSize: 10 },
-          sceneStyle: { backgroundColor: colors.background },
+          sceneStyle: { backgroundColor: 'transparent' },
         }}>
         {(isOwner ? OWNER_ORDER : SITTER_ORDER).map((name) => screens[name])}
       </Tabs>
+      </TabSwipe>
       <RequestNotifier />
       {isOwner ? <ClubWatcher /> : null}
     </TabBarSpaceContext.Provider>

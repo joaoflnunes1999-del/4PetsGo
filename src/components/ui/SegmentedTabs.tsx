@@ -4,6 +4,7 @@ import { colors, layout, radius, spacing } from '@/theme';
 
 import { Text } from './Text';
 import { Tappable } from './Tappable';
+import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 
 type Props<T extends string> = {
   options: readonly { value: T; label: string }[];
@@ -18,7 +19,7 @@ type Props<T extends string> = {
 export function SegmentedTabs<T extends string>({ options, value, onChange, scrollable, variant = 'underline' }: Props<T>) {
   if (variant === 'pills') {
     return (
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.pillsBleed} contentContainerStyle={styles.pills}>
+      <ScrollView onTouchStart={blockTabSwipe} horizontal showsHorizontalScrollIndicator={false} style={styles.pillsBleed} contentContainerStyle={styles.pills}>
         {options.map((o) => {
           const active = o.value === value;
           return (
@@ -57,7 +58,7 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, scro
   if (scrollable) {
     return (
       <View style={styles.track}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <ScrollView onTouchStart={blockTabSwipe} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll}>
           {items}
         </ScrollView>
       </View>
