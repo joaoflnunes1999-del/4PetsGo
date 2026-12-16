@@ -1,3 +1,5 @@
+import { LinearGradient } from 'expo-linear-gradient';
+import { Image } from 'expo-image';
 import { OwnerNearbyFeed } from '@/components/feed/OwnerNearbyFeed';
 import { StoryRow } from '@/components/feed/StoryRow';
 import { useNearbyFeed } from '@/components/feed/useNearbyFeed';
@@ -105,10 +107,13 @@ export default function HomeTab() {
         await refreshAll();
       }}>
       <View style={styles.topRow}>
-        {/* Founder's wording, including the waving hand: the one emoji allowed in the interface. */}
-        <Text variant="body" style={styles.flex}>
-          Bonjour {owner?.firstName ?? ''} 👋
-        </Text>
+        {/* The logo top left, the house then « 4PetsGo », like TikTok's header (founder's request of 16/12/2026). */}
+        {/* The logo's own colours (cream house and « Go », forest « 4Pets », gold spark), on the mint of its tile. */}
+        <View style={styles.flex}>
+          <LinearGradient colors={gradients.logoGround} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.logoPill} testID="home-logo">
+            <Image source={require('@/assets/images/logo-header.png')} style={styles.logo} contentFit="contain" accessibilityRole="image" accessibilityLabel="4PetsGo" />
+          </LinearGradient>
+        </View>
         {/* Messages, then notifications (founder's order, 01/12/2026); the favourites heart left the bar on 08/12/2026, « Mes favoris » is in Réglages. */}
         <View style={styles.actions}>
           <IconButton icon="message-circle" accessibilityLabel="Messages" onPress={() => router.push('/messages')} testID="home-messages" />
@@ -126,9 +131,15 @@ export default function HomeTab() {
       <StoryRow posts={feed.posts} pets={feed.pets} />
 
       <View style={styles.titleRow}>
-        <Text variant="displayL" style={styles.title} accessibilityRole="header">
-          Prêt pour une nouvelle aventure{' '}?
-        </Text>
+        <View style={styles.title}>
+          {/* Founder's wording, including the waving hand: the one emoji allowed in the interface. */}
+          <Text variant="body" color="textMuted">
+            Bonjour {owner?.firstName ?? ''} 👋
+          </Text>
+          <Text variant="displayL" accessibilityRole="header">
+            Prêt pour une nouvelle aventure{' '}?
+          </Text>
+        </View>
         <Icon name="mci:paw" size={56} color={colors.homeBannerAccent} />
       </View>
 
@@ -352,6 +363,8 @@ export default function HomeTab() {
   );
 }
 
+const LOGO_HEIGHT = 30;
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   topRow: {
@@ -360,13 +373,16 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   actions: { flexDirection: 'row', gap: spacing.sm },
+  // The header logo: 971 × 240 (house, then the wordmark), in a mint capsule.
+  logoPill: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingVertical: spacing.xs, paddingHorizontal: spacing.md },
+  logo: { height: LOGO_HEIGHT, width: (LOGO_HEIGHT * 971) / 240 },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
     marginTop: -spacing.sm,
   },
-  title: { flex: 1 },
+  title: { flex: 1, gap: spacing.xxs },
   search: { gap: spacing.sm },
   results: { overflow: 'hidden' },
   result: {
