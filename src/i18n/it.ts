@@ -2270,5 +2270,4 @@ export const IT: Dictionary = {
   "Annulation remboursée": "Cancellazione rimborsata",
   "Priorité": "Priorità",
   "Rejoindre · {0} / an": "Iscriviti · {0} / anno",
-  "Un chien qui court sur la plage": "Un cane che corre sulla spiaggia",
 };

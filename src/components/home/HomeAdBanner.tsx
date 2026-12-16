@@ -26,7 +26,7 @@ export type AdSlide = {
   onPress: () => void;
   /** Advice and Owner Club: its own photo (founder's request, 04/12/2026), else the golden retriever. */
   photo?: number;
-  /** Owner Club: the advantages as small glass pills, in place of the body. */
+  /** Owner Club: the advantages as short lines with a gold tick, in place of the body. */
   chips?: string[];
   photoAlt?: string;
 };
@@ -51,8 +51,8 @@ export function HomeAdBanner() {
     ...(owner && !member && (Platform.OS === 'web' || DEMO_MODE)
       ? [
           {
-            // A + C of 16/12/2026: the holiday photo under the forest veil, gold label, advantages as pills, the price on
-            // a gold button.
+            // A + C of 16/12/2026: a man hugging his dog under the forest veil, gold label, advantages as plain text with gold
+            // ticks (no pills, founder's request), the price on a gold button.
             id: 'club',
             kind: 'club' as const,
             icon: 'mci:crown' as IconName,
@@ -61,8 +61,8 @@ export function HomeAdBanner() {
             chips: ['1 % de frais', 'Annulation remboursée', 'Priorité'],
             cta: `Rejoindre · ${formatMoney(CLUB_PRICE_CENTS, currencyFor(getCity(owner.cityId).country))} / an`,
             onPress: () => router.push('/owner-club'),
-            photo: require('@/assets/images/tips/holidays.jpg'),
-            photoAlt: 'Un chien qui court sur la plage',
+            photo: require('@/assets/images/tips/trust.jpg'),
+            photoAlt: 'Un homme qui serre son chien dans ses bras',
           },
         ]
       : []),
@@ -132,7 +132,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                     source={s.photo ?? require('@/assets/images/home-golden.png')}
                     style={StyleSheet.absoluteFill}
                     contentFit="cover"
-                    contentPosition={wide ? { right: 0, top: '35%' } : { right: s.kind === 'club' ? '30%' : '20%', top: '35%' }}
+                    contentPosition={s.kind === 'club' ? { right: 0, top: wide ? '80%' : '55%' } : wide ? { right: 0, top: '35%' } : { right: '20%', top: '35%' }}
                     transition={motion.imageFade}
                     accessibilityLabel={t(s.photoAlt ?? 'Un golden retriever souriant')}
                   />
@@ -166,6 +166,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                   <View style={styles.chips}>
                     {s.chips.map((c) => (
                       <View key={c} style={styles.chip}>
+                        <Icon name="check" size={13} color="goldLight" />
                         <Text variant="caption" color="cream">
                           {c}
                         </Text>
@@ -231,10 +232,10 @@ const styles = StyleSheet.create({
   // Owner Club on a phone: room for the pills on two lines at most.
   textClub: { width: '86%' },
   cta: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xxs, marginTop: spacing.xs, paddingVertical: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radius.pill },
-  // Owner Club: gold glass label, cream glass pills.
+  // Owner Club: gold glass label, advantages as text with a gold tick.
   clubLabel: { alignSelf: 'flex-start', paddingVertical: 4, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.goldGlass, marginBottom: spacing.xxs },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xxs, marginTop: spacing.xxs },
-  chip: { paddingVertical: 2, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.creamGlass },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md, rowGap: 2, marginTop: spacing.xxs },
+  chip: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   ctaTip: { backgroundColor: colors.surface },
   ctaPro: { backgroundColor: colors.accent },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },
