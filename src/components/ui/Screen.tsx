@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { contentMaxWidth } from '@/features/layout/breakpoints';
 import { useBreakpoint } from '@/lib/useBreakpoint';
-import { colors, gradients, layout, radius, spacing } from '@/theme';
+import { colors, layout, spacing } from '@/theme';
 
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -43,12 +43,6 @@ type Props = {
    * reload when the page comes back keep them fresh.
    */
   onRefresh?: () => Promise<unknown>;
-  /**
-   * A forest band behind the top of the content, full width, scrolling with it (Owner home, founder's choice of
-   * 16/12/2026): its bottom edge, in content coordinates below the safe area. The band also covers the safe area and
-   * the overscroll above.
-   */
-  band?: number;
   /** The scroll position and how far the page can scroll (the site's island folds as the page goes down). */
   onScrollY?: (y: number, maxY: number) => void;
 };
@@ -73,7 +67,7 @@ function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset, max
   );
 }
 
-export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background, backgroundGradient, wide, onRefresh, onScrollY, band }: Props) {
+export function Screen({ children, title, back, headerRight, scroll = true, footer, padded = true, edgeTop = true, hero, background, backgroundGradient, wide, onRefresh, onScrollY }: Props) {
   const [refreshing, setRefreshing] = useState(false);
   const refresh = onRefresh
     ? async () => {
@@ -112,16 +106,13 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
   const hasHeader = !!title || back || !!headerRight;
   const body = (
     <>
-      {band !== undefined ? (
-        <LinearGradient colors={gradients.homeBand} style={[styles.band, { top: -BAND_OVERSCROLL, height: BAND_OVERSCROLL + insets.top + band }]} pointerEvents="none" />
-      ) : null}
       {hero ? <Hero {...hero} topInset={insets.top} maxWidth={maxWidth} /> : null}
-      <View style={[styles.inner, { maxWidth }, padded ? styles.padded : null, band !== undefined ? { paddingTop: insets.top } : null]}>{children}</View>
+      <View style={[styles.inner, { maxWidth }, padded ? styles.padded : null]}>{children}</View>
     </>
   );
   return (
     <KeyboardAvoidingView
-      style={[styles.root, { paddingTop: edgeTop && !hero && band === undefined ? insets.top : 0 }, background ? { backgroundColor: background } : null]}
+      style={[styles.root, { paddingTop: edgeTop && !hero ? insets.top : 0 }, background ? { backgroundColor: background } : null]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       {backgroundGradient ? (
         <LinearGradient colors={backgroundGradient} locations={[0, 0.35, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
@@ -174,11 +165,7 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
   );
 }
 
-/** The band reaches this far above the content, so pulling the page down never shows the ground above it. */
-const BAND_OVERSCROLL = 1200;
-
 const styles = StyleSheet.create({
-  band: { position: 'absolute', left: 0, right: 0, borderBottomLeftRadius: radius.xl, borderBottomRightRadius: radius.xl },
   root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   header: {
