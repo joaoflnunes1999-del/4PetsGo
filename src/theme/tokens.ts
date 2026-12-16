@@ -138,6 +138,12 @@ export const colors = {
   infoSoft: palette.green[50],
   /** Home screen: mint-to-cream ground, white cards, leaf banner, forest active tab, gold favourites. */
   homeBackground: palette.cream,
+  /**
+   * Owner home surfaces (founder's request of 16/12/2026: « too white »): a cream glass that takes the tone of the
+   * green-to-cream ground, with a faint forest edge. Search, service tiles, header buttons and Pet Sitter cards.
+   */
+  homeCard: 'rgba(254, 247, 234, 0.7)',
+  homeCardBorder: 'rgba(36, 87, 58, 0.12)',
   homeBanner: palette.green[500],
   homeBannerAccent: palette.green[200],
   /** Owner Club planner: a day with few, some, many Pet Sitters free. */

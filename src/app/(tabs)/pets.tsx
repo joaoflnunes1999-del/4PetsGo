@@ -113,12 +113,13 @@ export default function HomeTab() {
         </View>
         {/* Messages, then notifications (founder's order, 01/12/2026); the favourites heart left the bar on 08/12/2026, « Mes favoris » is in Réglages. */}
         <View style={styles.actions}>
-          <IconButton icon="message-circle" accessibilityLabel="Messages" onPress={() => router.push('/messages')} testID="home-messages" />
+          <IconButton icon="message-circle" accessibilityLabel="Messages" onPress={() => router.push('/messages')} surface={colors.homeCard} testID="home-messages" />
           <IconButton
             icon="bell"
             accessibilityLabel={notifications.length + newLikes ? `Notifications, ${notifications.length + newLikes} à traiter` : 'Notifications'}
             onPress={() => setNotifOpen(true)}
             dot={notifications.length + newLikes > 0}
+            surface={colors.homeCard}
             testID="home-notifications"
           />
         </View>
@@ -128,16 +129,16 @@ export default function HomeTab() {
       <StoryRow posts={feed.posts} pets={feed.pets} />
 
       <View style={styles.titleRow}>
+        {/* Idea 1 of 16/12/2026: the greeting is the title, a short question under it (the big paw is gone). The waving
+            hand is the one emoji allowed in the interface. */}
         <View style={styles.title}>
-          {/* Founder's wording, including the waving hand: the one emoji allowed in the interface. */}
-          <Text variant="body" color="textMuted">
+          <Text variant="displayL" accessibilityRole="header">
             Bonjour {owner?.firstName ?? ''} 👋
           </Text>
-          <Text variant="displayL" accessibilityRole="header">
-            Prêt pour une nouvelle aventure{' '}?
+          <Text variant="body" color="textMuted">
+            Qui gardons-nous cette semaine{' '}?
           </Text>
         </View>
-        <Icon name="mci:paw" size={56} color={colors.cream} />
       </View>
 
       <View style={styles.search}>
@@ -148,6 +149,7 @@ export default function HomeTab() {
           accessibilityLabel="Rechercher un Pet Sitter par nom d’utilisateur"
           testID="home-search"
           variant="card"
+          surface={{ background: colors.homeCard, border: colors.homeCardBorder }}
         />
         {query.trim() ? (
           <Card padded={false} style={styles.results} testID="home-search-results">
@@ -222,7 +224,7 @@ export default function HomeTab() {
           const fav = favorites.includes(sitter.id);
           return (
             <View key={sitter.id} style={columns > 1 ? [styles.gridCell, { width: `${100 / columns}%` }] : null}>
-            <Card style={styles.sitterCard} testID={`home-sitter-${sitter.id}`}>
+            <Card style={[styles.sitterCard, styles.homeSurface]} testID={`home-sitter-${sitter.id}`}>
               {/* Two separate touch areas (no button inside a button): the profile, and the favourite heart. */}
               <Tappable
                 accessibilityRole="button"
@@ -402,10 +404,11 @@ const styles = StyleSheet.create({
     minHeight: 104,
     paddingHorizontal: spacing.xs,
     borderRadius: radius.lg,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.homeCard,
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    borderColor: colors.homeCardBorder,
   },
+  homeSurface: { backgroundColor: colors.homeCard, borderColor: colors.homeCardBorder },
   banner: {
     flexDirection: 'row',
     minHeight: 148,

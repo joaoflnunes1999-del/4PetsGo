@@ -276,7 +276,6 @@ export const DE: Dictionary = {
   "Possibilité de séparer les animaux": "Tiere können getrennt werden",
   "Publier mon profil": "Mein Profil veröffentlichen",
   "Bonjour {0} 👋": "Hallo {0} 👋",
-  "Prêt pour une nouvelle aventure ?": "Bereit für ein neues Abenteuer?",
   "Rechercher un pet sitter…": "Pet Sitter suchen…",
   "Rechercher un Pet Sitter par nom d’utilisateur": "Pet Sitter nach Benutzernamen suchen",
   "Aucun Pet Sitter avec ce nom d’utilisateur.": "Kein Pet Sitter mit diesem Benutzernamen.",
@@ -2266,4 +2265,5 @@ export const DE: Dictionary = {
   "Mygale": "Vogelspinne",
   "Pour l’instant, 4PetsGo est disponible partout en France et au Portugal et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).": "Derzeit ist 4PetsGo in ganz Frankreich und Portugal verfügbar und in der Schweiz in der Region Genf (im Umkreis von 50 km um Viry).",
   "ou remplissez le formulaire avec votre e-mail": "oder füllen Sie das Formular mit Ihrer E-Mail-Adresse aus",
+  "Qui gardons-nous cette semaine ?": "Wen betreuen wir diese Woche?",
 };

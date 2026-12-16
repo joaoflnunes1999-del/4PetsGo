@@ -13,15 +13,17 @@ type Props = Omit<TextInputProps, 'style'> & {
   onChangeText: (text: string) => void;
   /** 'card': white field with a hairline, for cream grounds (home). */
   variant?: 'filled' | 'card';
+  /** Ground of the `card` variant when it is not white (Owner home: cream glass). */
+  surface?: { background: string; border: string };
 };
 
 /** iOS-style search field: grey capsule, magnifier, clear button once something is typed. */
-export function SearchField({ value, onChangeText, variant = 'filled', ...rest }: Props) {
+export function SearchField({ value, onChangeText, variant = 'filled', surface, ...rest }: Props) {
   const lang = useLanguage();
   // Concentric corners inside a Card or a Sheet.
   const corner = useConcentricRadius(variant === 'card' ? radius.lg : radius.md);
   return (
-    <View style={[styles.field, variant === 'card' ? styles.card : null, { borderRadius: corner }]}>
+    <View style={[styles.field, variant === 'card' ? styles.card : null, surface ? { backgroundColor: surface.background, borderColor: surface.border } : null, { borderRadius: corner }]}>
       <Icon name="search" size={18} color="textSubtle" />
       <TextInput
         value={value}

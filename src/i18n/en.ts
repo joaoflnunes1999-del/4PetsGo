@@ -276,7 +276,6 @@ export const EN: Dictionary = {
   "Possibilité de séparer les animaux": "Pets can be kept apart",
   "Publier mon profil": "Publish my profile",
   "Bonjour {0} 👋": "Hello {0} 👋",
-  "Prêt pour une nouvelle aventure ?": "Ready for a new adventure?",
   "Rechercher un pet sitter…": "Search for a pet sitter…",
   "Rechercher un Pet Sitter par nom d’utilisateur": "Search for a Pet Sitter by username",
   "Aucun Pet Sitter avec ce nom d’utilisateur.": "No Pet Sitter with this username.",
@@ -2266,4 +2265,5 @@ export const EN: Dictionary = {
   "Mygale": "Tarantula",
   "Pour l’instant, 4PetsGo est disponible partout en France et au Portugal et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).": "For now, 4PetsGo is available everywhere in France and Portugal and, in Switzerland, in the Geneva area (within 50 km of Viry).",
   "ou remplissez le formulaire avec votre e-mail": "or fill in the form with your e-mail",
+  "Qui gardons-nous cette semaine ?": "Who are we looking after this week?",
 };
