@@ -29,6 +29,8 @@ export type AdSlide = {
   /** Owner Club: the advantages as short lines with a gold tick, in place of the body. */
   chips?: string[];
   photoAlt?: string;
+  /** Wide-screen version of the photo (a 5:1 crop), when the 3:2 one would be cut. */
+  photoWide?: number;
 };
 
 const ROTATE_MS = 6000;
@@ -61,8 +63,9 @@ export function HomeAdBanner() {
             chips: ['1 % de frais', 'Annulation remboursée', 'Priorité'],
             cta: `Rejoindre · ${formatMoney(CLUB_PRICE_CENTS, currencyFor(getCity(owner.cityId).country))} / an`,
             onPress: () => router.push('/owner-club'),
-            photo: require('@/assets/images/tips/trust.jpg'),
-            photoAlt: 'Un homme qui serre son chien dans ses bras',
+            photo: require('@/assets/images/tips/club-walk.jpg'),
+            photoWide: require('@/assets/images/tips/club-walk-wide.jpg'),
+            photoAlt: 'Deux chiens qui courent sur un chemin au coucher du soleil',
           },
         ]
       : []),
@@ -129,10 +132,10 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                 <>
                   {/* Advice: the photo is the whole banner, under a forest veil that clears towards the right. */}
                   <Image
-                    source={s.photo ?? require('@/assets/images/home-golden.png')}
+                    source={(wide && s.photoWide) || s.photo || require('@/assets/images/home-golden.png')}
                     style={StyleSheet.absoluteFill}
                     contentFit="cover"
-                    contentPosition={s.kind === 'club' ? { right: 0, top: wide ? '80%' : '55%' } : wide ? { right: 0, top: '35%' } : { right: '20%', top: '35%' }}
+                    contentPosition={s.kind === 'club' ? { right: 0, top: '55%' } : wide ? { right: 0, top: '35%' } : { right: '20%', top: '35%' }}
                     transition={motion.imageFade}
                     accessibilityLabel={t(s.photoAlt ?? 'Un golden retriever souriant')}
                   />

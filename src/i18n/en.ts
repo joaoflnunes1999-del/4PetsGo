@@ -2270,4 +2270,5 @@ export const EN: Dictionary = {
   "Annulation remboursée": "Refunded cancellation",
   "Priorité": "Priority",
   "Rejoindre · {0} / an": "Join · {0} / year",
+  "Deux chiens qui courent sur un chemin au coucher du soleil": "Two dogs running along a path at sunset",
 };

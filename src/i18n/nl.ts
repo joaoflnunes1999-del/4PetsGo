@@ -2270,4 +2270,5 @@ export const NL: Dictionary = {
   "Annulation remboursée": "Terugbetaalde annulering",
   "Priorité": "Voorrang",
   "Rejoindre · {0} / an": "Lid worden · {0} / jaar",
+  "Deux chiens qui courent sur un chemin au coucher du soleil": "Twee honden die bij zonsondergang over een pad rennen",
 };

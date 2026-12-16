@@ -2358,4 +2358,5 @@ export const PT: Dictionary = {
   "Annulation remboursée": "Cancelamento reembolsado",
   "Priorité": "Prioridade",
   "Rejoindre · {0} / an": "Aderir · {0} / ano",
+  "Deux chiens qui courent sur un chemin au coucher du soleil": "Dois cães a correr num caminho ao pôr do sol",
 };
