@@ -7,7 +7,9 @@ import { useReducedMotion } from 'react-native-reanimated';
 
 import { Icon, Tappable, Text, type IconName } from '@/components/ui';
 import { DEMO_MODE } from '@/config/demo';
-import { isClubActive } from '@/features/club/club';
+import { CLUB_PRICE_CENTS, isClubActive } from '@/features/club/club';
+import { currencyFor, formatMoney } from '@/features/pricing/pricing';
+import { getCity } from '@/features/sitters/cities';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, gradients, motion, radius, shadow, spacing } from '@/theme';
@@ -15,15 +17,17 @@ import { useT } from '@/i18n';
 
 export type AdSlide = {
   id: string;
-  /** club: gold (Owner Club), pro: forest green (4PetsGo Pro), tip: green with the golden retriever. */
+  /** club: holiday photo under the forest veil, gold label (Owner Club), pro: forest green (4PetsGo Pro), tip: photo under the forest veil. */
   kind: 'club' | 'pro' | 'tip';
   icon: IconName;
   title: string;
   body: string;
   cta: string;
   onPress: () => void;
-  /** Advice: its own photo (founder's request, 04/12/2026), else the golden retriever. */
+  /** Advice and Owner Club: its own photo (founder's request, 04/12/2026), else the golden retriever. */
   photo?: number;
+  /** Owner Club: the advantages as small glass pills, in place of the body. */
+  chips?: string[];
   photoAlt?: string;
 };
 
@@ -44,8 +48,23 @@ export function HomeAdBanner() {
 
   const slides: AdSlide[] = [
     // The Club can be bought on the web for now (Apple In-App Purchase on the iPhone comes later).
-    ...(!member && (Platform.OS === 'web' || DEMO_MODE)
-      ? [{ id: 'club', kind: 'club' as const, icon: 'mci:crown' as IconName, title: 'Vos vacances, au bon moment', body: 'L’agenda de tous les Pet Sitters, 1 % de frais au lieu de 5 % et vos demandes en priorité.', cta: 'Découvrir', onPress: () => router.push('/owner-club') }]
+    ...(owner && !member && (Platform.OS === 'web' || DEMO_MODE)
+      ? [
+          {
+            // A + C of 16/12/2026: the holiday photo under the forest veil, gold label, advantages as pills, the price on
+            // a gold button.
+            id: 'club',
+            kind: 'club' as const,
+            icon: 'mci:crown' as IconName,
+            title: 'Partez l’esprit léger',
+            body: '1 % de frais au lieu de 5 %, annulation remboursée et vos demandes en priorité.',
+            chips: ['1 % de frais', 'Annulation remboursée', 'Priorité'],
+            cta: `Rejoindre · ${formatMoney(CLUB_PRICE_CENTS, currencyFor(getCity(owner.cityId).country))} / an`,
+            onPress: () => router.push('/owner-club'),
+            photo: require('@/assets/images/tips/holidays.jpg'),
+            photoAlt: 'Un chien qui court sur la plage',
+          },
+        ]
       : []),
     // An Owner Club member sees no Club slide at all (founder's request, 07/12/2026): only the advice.
     { id: 'bag', kind: 'tip', icon: 'briefcase', title: 'Préparez sa valise', body: 'Croquettes habituelles, laisse et jouet préféré : il se sentira chez lui.', cta: 'Sa fiche de soins', onPress: careOf, photo: require('@/assets/images/tips/bowl.jpg'), photoAlt: 'Un chiot devant sa gamelle' },
@@ -106,14 +125,14 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
               noSpring
               style={[styles.slide, wide && styles.slideWide, { width: width || undefined }]}
               testID={`home-ad-${s.id}`}>
-              {s.kind === 'tip' ? (
+              {s.kind === 'tip' || s.kind === 'club' ? (
                 <>
                   {/* Advice: the photo is the whole banner, under a forest veil that clears towards the right. */}
                   <Image
                     source={s.photo ?? require('@/assets/images/home-golden.png')}
                     style={StyleSheet.absoluteFill}
                     contentFit="cover"
-                    contentPosition={wide ? { right: 0, top: '35%' } : { right: '20%', top: '35%' }}
+                    contentPosition={wide ? { right: 0, top: '35%' } : { right: s.kind === 'club' ? '30%' : '20%', top: '35%' }}
                     transition={motion.imageFade}
                     accessibilityLabel={t(s.photoAlt ?? 'Un golden retriever souriant')}
                   />
@@ -123,35 +142,56 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
               ) : (
                 <>
                   <LinearGradient
-                    colors={s.kind === 'club' ? gradients.gold : gradients.action}
+                    colors={gradients.action}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 1 }}
                     style={StyleSheet.absoluteFill}
                   />
                   <View style={styles.crownWrap}>
-                    <Icon name={s.kind === 'pro' ? 'mci:check-decagram' : 'mci:crown'} size={72} color={s.kind === 'pro' ? 'accent' : 'surface'} />
+                    <Icon name="mci:check-decagram" size={72} color="accent" />
                   </View>
                 </>
               )}
-              <View style={[styles.text, wide && styles.textWide]}>
-                <View style={[styles.titleRow, s.kind === 'tip' && styles.tipLabel]}>
-                  <Icon name={s.icon} size={18} color={s.kind === 'club' ? 'accentStrong' : s.kind === 'pro' ? 'accent' : 'textInverse'} />
-                  <Text variant="label" color={s.kind === 'club' ? 'accentStrong' : s.kind === 'pro' ? 'accent' : 'textInverse'}>
+              <View style={[styles.text, wide && styles.textWide, !wide && s.kind === 'club' && styles.textClub]}>
+                <View style={[styles.titleRow, s.kind === 'tip' && styles.tipLabel, s.kind === 'club' && styles.clubLabel]}>
+                  <Icon name={s.icon} size={18} color={s.kind === 'club' ? 'goldLight' : s.kind === 'pro' ? 'accent' : 'textInverse'} />
+                  <Text variant="label" color={s.kind === 'club' ? 'goldLight' : s.kind === 'pro' ? 'accent' : 'textInverse'}>
                     {s.kind === 'club' ? 'Owner Club' : s.kind === 'pro' ? '4PetsGo Pro' : 'Conseil'}
                   </Text>
                 </View>
-                <Text variant={wide ? 'displayS' : 'title'} color={s.kind === 'club' ? 'text' : s.kind === 'pro' ? 'cream' : 'textInverse'} numberOfLines={2}>
+                <Text variant={wide ? 'displayS' : 'title'} color={s.kind === 'club' || s.kind === 'pro' ? 'cream' : 'textInverse'} numberOfLines={2}>
                   {s.title}
                 </Text>
-                <Text variant={wide ? 'callout' : 'caption'} color={s.kind === 'club' ? 'text' : s.kind === 'pro' ? 'creamSoft' : 'textInverse'} numberOfLines={3}>
-                  {s.body}
-                </Text>
-                <View style={[styles.cta, s.kind === 'club' ? styles.ctaClub : s.kind === 'pro' ? styles.ctaPro : styles.ctaTip]}>
-                  <Text variant="label" color={s.kind === 'club' ? 'textInverse' : 'text'}>
-                    {s.cta}
+                {s.chips ? (
+                  <View style={styles.chips}>
+                    {s.chips.map((c) => (
+                      <View key={c} style={styles.chip}>
+                        <Text variant="caption" color="cream">
+                          {c}
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                ) : (
+                  <Text variant={wide ? 'callout' : 'caption'} color={s.kind === 'pro' ? 'creamSoft' : 'textInverse'} numberOfLines={3}>
+                    {s.body}
                   </Text>
-                  <Icon name="chevron-right" size={14} color={s.kind === 'club' ? 'textInverse' : 'text'} />
-                </View>
+                )}
+                {s.kind === 'club' ? (
+                  <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.cta}>
+                    <Text variant="label" color="actionPressed">
+                      {s.cta}
+                    </Text>
+                    <Icon name="chevron-right" size={14} color="actionPressed" />
+                  </LinearGradient>
+                ) : (
+                  <View style={[styles.cta, s.kind === 'pro' ? styles.ctaPro : styles.ctaTip]}>
+                    <Text variant="label" color="text">
+                      {s.cta}
+                    </Text>
+                    <Icon name="chevron-right" size={14} color="text" />
+                  </View>
+                )}
               </View>
             </Tappable>
           ))}
@@ -188,8 +228,13 @@ const styles = StyleSheet.create({
   text: { flex: 1, justifyContent: 'center', width: '64%', maxWidth: 360, gap: spacing.xxs, padding: spacing.lg, zIndex: 1 },
   textWide: { flex: 1, width: '50%', maxWidth: 520, justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.xl },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  // Owner Club on a phone: room for the pills on two lines at most.
+  textClub: { width: '86%' },
   cta: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: spacing.xxs, marginTop: spacing.xs, paddingVertical: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radius.pill },
-  ctaClub: { backgroundColor: colors.action },
+  // Owner Club: gold glass label, cream glass pills.
+  clubLabel: { alignSelf: 'flex-start', paddingVertical: 4, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.goldGlass, marginBottom: spacing.xxs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xxs, marginTop: spacing.xxs },
+  chip: { paddingVertical: 2, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.creamGlass },
   ctaTip: { backgroundColor: colors.surface },
   ctaPro: { backgroundColor: colors.accent },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },

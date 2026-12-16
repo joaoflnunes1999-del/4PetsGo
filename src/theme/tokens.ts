@@ -150,6 +150,9 @@ export const colors = {
   plannerFree1: palette.green[50],
   plannerFree2: palette.green[200],
   plannerFree3: palette.green[400],
+  /** Owner Club banner: gold label text and its glass pill on the forest veil. */
+  goldLight: '#F8C46C',
+  goldGlass: 'rgba(239, 164, 58, 0.24)',
   /** A light glass pill on a dark photo veil (advice banners). */
   glassOnDark: 'rgba(255,255,255,0.16)',
   tabActive: palette.green[700],
