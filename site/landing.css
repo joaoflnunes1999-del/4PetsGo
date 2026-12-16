@@ -64,18 +64,14 @@ html, body { overflow-x: clip; }
 /* ---------- Header ---------- */
 .nav { position: fixed; inset: 0 0 auto 0; z-index: 50; padding: 14px 20px 0; pointer-events: none; }
 /* The header is a floating frosted island on every screen (founder's request, 03/12/2026), never a band. */
-.nav .container { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; padding: 0 10px 0 14px; border-radius: 999px; background: linear-gradient(180deg, rgba(156, 201, 148, 0.95), rgba(191, 224, 183, 0.95)); backdrop-filter: saturate(170%) blur(20px); -webkit-backdrop-filter: saturate(170%) blur(20px); box-shadow: 0 12px 34px rgba(18, 48, 31, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.75) inset; transition: background 0.25s, box-shadow 0.25s; }
-.nav.scrolled .container { background: linear-gradient(180deg, rgba(156, 201, 148, 0.97), rgba(191, 224, 183, 0.97)); box-shadow: 0 16px 40px rgba(18, 48, 31, 0.16), 0 0 0 1px rgba(36, 87, 58, 0.08); }
+.nav .container { pointer-events: auto; display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; padding: 0 10px 0 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.72); backdrop-filter: saturate(170%) blur(20px); -webkit-backdrop-filter: saturate(170%) blur(20px); box-shadow: 0 12px 34px rgba(18, 48, 31, 0.1), 0 0 0 1px rgba(255, 255, 255, 0.75) inset; transition: background 0.25s, box-shadow 0.25s; }
+.nav.scrolled .container { background: rgba(255, 255, 255, 0.88); box-shadow: 0 16px 40px rgba(18, 48, 31, 0.16), 0 0 0 1px rgba(36, 87, 58, 0.08); }
 .nav-links a { padding: 8px 12px; border-radius: 999px; transition: background 0.2s, opacity 0.2s; }
 .nav-links a:hover { background: rgba(36, 87, 58, 0.07); }
 .btn-light { color: var(--forest-deep); background: #fff; box-shadow: 0 0 0 1.5px rgba(36, 87, 58, 0.22) inset, 0 6px 16px rgba(18, 48, 31, 0.08); }
 .btn-light:hover { box-shadow: 0 0 0 1.5px rgba(36, 87, 58, 0.4) inset, 0 8px 20px rgba(18, 48, 31, 0.12); }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-weight: 800; font-size: 19px; color: var(--forest-deep); }
 .brand img { width: 38px; height: 38px; border-radius: 10px; box-shadow: var(--shadow-soft); }
-/* Header island in the leaf green of the logo tile, so the cream house and « Go » read (founder's choice, 16/12/2026).
-   Header: the app's horizontal logo, house then wordmark, in its own colours (founder's request, 16/12/2026). */
-.brand .brand-house { width: auto; height: 36px; border-radius: 0; box-shadow: none; }
-.brand .brand-word { display: block; width: auto; height: 18px; border-radius: 0; box-shadow: none; }
 .nav-links { display: flex; align-items: center; gap: 4px; }
 .nav-links a { text-decoration: none; font-weight: 600; font-size: 15px; color: var(--ink); opacity: 0.82; }
 .nav-links a:hover { opacity: 1; }
@@ -93,14 +89,13 @@ html, body { overflow-x: clip; }
 .brand img { transition: width 0.55s var(--island-ease), height 0.55s var(--island-ease); }
 .nav .btn, .lang-menu summary { transition: min-height 0.55s var(--island-ease), height 0.55s var(--island-ease), padding 0.55s var(--island-ease), font-size 0.55s var(--island-ease), box-shadow 0.25s, background 0.2s; }
 .lang-code { display: inline-block; max-width: 24px; overflow: hidden; transition: max-width 0.5s var(--island-ease), opacity 0.25s ease; }
-.nav.compact .container { max-width: var(--island-compact, 452px); gap: 6px; height: 54px; padding: 0 7px 0 9px; transform: translateY(-4px); background: linear-gradient(180deg, rgba(156, 201, 148, 0.97), rgba(191, 224, 183, 0.97)); box-shadow: 0 14px 36px rgba(18, 48, 31, 0.18), 0 0 0 1px rgba(36, 87, 58, 0.08); }
+.nav.compact .container { max-width: var(--island-compact, 452px); gap: 6px; height: 54px; padding: 0 7px 0 9px; transform: translateY(-4px); background: rgba(255, 255, 255, 0.9); box-shadow: 0 14px 36px rgba(18, 48, 31, 0.18), 0 0 0 1px rgba(36, 87, 58, 0.08); }
 .nav.compact .nav-links { max-width: 0; opacity: 0; transform: scale(0.96); pointer-events: none; margin: 0 auto; }
 .nav.compact .nav-right { gap: 6px; }
 /* Measuring the small width: no animation for that instant. */
 .nav.measuring *, .nav.measuring .container { transition: none !important; }
 .nav.compact .brand span { max-width: 0; opacity: 0; }
 .nav.compact .brand img { width: 34px; height: 34px; }
-.nav.compact .brand .brand-house { width: auto; height: 32px; }
 .nav.compact .btn { min-height: 40px; padding: 0 15px; font-size: 14px; }
 .nav.compact .lang-menu summary { height: 40px; }
 .nav.compact .lang-code { max-width: 0; opacity: 0; }
@@ -124,7 +119,7 @@ html, body { overflow-x: clip; }
   .nav-links, .nav .btn { display: none; }
   /* Phone: the header becomes a floating frosted capsule, never a band over the hero (founder's request, 02/12/2026). */
   .nav { padding: max(10px, env(safe-area-inset-top)) 12px 0; }
-  .nav .container { height: 56px; padding: 0 8px 0 10px; background: linear-gradient(180deg, rgba(156, 201, 148, 0.95), rgba(191, 224, 183, 0.95)); gap: 8px; }
+  .nav .container { height: 56px; padding: 0 8px 0 10px; background: rgba(255, 255, 255, 0.84); gap: 8px; }
   .brand { font-size: 17px; gap: 8px; }
   .brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: none; }
   .nav-right { gap: 6px; }
