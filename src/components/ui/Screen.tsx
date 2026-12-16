@@ -47,9 +47,10 @@ type Props = {
   onScrollY?: (y: number, maxY: number) => void;
 };
 
-function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset, maxWidth }: NonNullable<Props['hero']> & { topInset: number; maxWidth: number }) {
+function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset, maxWidth, onGradient }: NonNullable<Props['hero']> & { topInset: number; maxWidth: number; onGradient: boolean }) {
   return (
-    <View style={styles.hero}>
+    // Over a background gradient the hero is see-through, so the gradient runs behind it.
+    <View style={[styles.hero, onGradient && styles.heroClear]}>
       <View style={[styles.heroInner, { paddingTop: topInset + spacing.md, maxWidth }]}>
         <View style={styles.flex}>
           {subtitle ? (
@@ -106,7 +107,7 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
   const hasHeader = !!title || back || !!headerRight;
   const body = (
     <>
-      {hero ? <Hero {...hero} topInset={insets.top} maxWidth={maxWidth} /> : null}
+      {hero ? <Hero {...hero} topInset={insets.top} maxWidth={maxWidth} onGradient={!!backgroundGradient} /> : null}
       <View style={[styles.inner, { maxWidth }, padded ? styles.padded : null]}>{children}</View>
     </>
   );
@@ -183,6 +184,7 @@ const styles = StyleSheet.create({
   backButton: { padding: spacing.sm },
   // iOS large title on the white canvas (Instagram / Uber): no coloured band.
   hero: { backgroundColor: colors.background, marginBottom: spacing.sm },
+  heroClear: { backgroundColor: 'transparent' },
   heroInner: {
     flexDirection: 'row',
     alignItems: 'flex-end',
