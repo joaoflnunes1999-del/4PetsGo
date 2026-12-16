@@ -142,7 +142,7 @@ export const colors = {
    * Owner home surfaces (founder's request of 16/12/2026: « too white »): a cream glass that takes the tone of the
    * green-to-cream ground, with a faint forest edge. Search, service tiles, header buttons and Pet Sitter cards.
    */
-  homeCard: 'rgba(254, 247, 234, 0.7)',
+  homeCard: 'rgba(255, 251, 243, 0.85)',
   homeCardBorder: 'rgba(36, 87, 58, 0.12)',
   homeBanner: palette.green[500],
   homeBannerAccent: palette.green[200],
