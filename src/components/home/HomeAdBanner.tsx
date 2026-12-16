@@ -132,7 +132,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                     source={s.photo ?? require('@/assets/images/home-golden.png')}
                     style={[StyleSheet.absoluteFill, s.kind === 'club' && (wide ? styles.clubPhotoWide : styles.clubPhoto)]}
                     contentFit="cover"
-                    contentPosition={s.kind === 'club' ? { right: 0, top: '55%' } : wide ? { right: 0, top: '35%' } : { right: '20%', top: '35%' }}
+                    contentPosition={s.kind === 'club' ? { right: 0, top: wide ? '28%' : '55%' } : wide ? { right: 0, top: '35%' } : { right: '20%', top: '35%' }}
                     transition={motion.imageFade}
                     accessibilityLabel={t(s.photoAlt ?? 'Un golden retriever souriant')}
                   />
@@ -236,10 +236,10 @@ const styles = StyleSheet.create({
   /** Owner Club: the photo (unedited) starts further right, so the two dogs sit beside the text; the veil hides its left edge. */
   clubSlide: { backgroundColor: colors.actionPressed },
   clubPhoto: { left: '26%' },
-  clubPhotoWide: { left: '68%' },
+  clubPhotoWide: { left: '48%' },
   clubEdge: { position: 'absolute', top: 0, bottom: 0 },
   clubEdgePhone: { left: '26%', width: '22%' },
-  clubEdgeWide: { left: '68%', width: '10%' },
+  clubEdgeWide: { left: '48%', width: '16%' },
   tipLabel: { alignSelf: 'flex-start', paddingVertical: 4, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.glassOnDark, marginBottom: spacing.xxs },
   crownWrap: { position: 'absolute', right: spacing.xl, top: 0, bottom: 0, justifyContent: 'center', opacity: 0.9 },
   text: { flex: 1, justifyContent: 'center', width: '64%', maxWidth: 360, gap: spacing.xxs, padding: spacing.lg, zIndex: 1 },
