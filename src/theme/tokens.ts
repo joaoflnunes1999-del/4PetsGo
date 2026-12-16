@@ -82,6 +82,8 @@ export const gradients = {
   tipVeilStops: [0, 0.34, 0.62, 1] as const,
   /** Soft shade at the bottom of the advice photo, so the dots and the edge stay calm. */
   tipShade: ['rgba(0,0,0,0)', 'rgba(0,0,0,0.18)'] as const,
+  /** Transparent end of the fade over the left edge of the Owner Club photo (forest 800 at 0). */
+  clubEdgeClear: 'rgba(26,64,41,0)',
   /** Rewards: Paw Points, levels. */
   gold: ['#F8C46C', palette.gold[500]] as const,
 } as const;

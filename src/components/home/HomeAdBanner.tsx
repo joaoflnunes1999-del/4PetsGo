@@ -29,8 +29,6 @@ export type AdSlide = {
   /** Owner Club: the advantages as short lines with a gold tick, in place of the body. */
   chips?: string[];
   photoAlt?: string;
-  /** Wide-screen version of the photo (a 5:1 crop), when the 3:2 one would be cut. */
-  photoWide?: number;
 };
 
 const ROTATE_MS = 6000;
@@ -64,7 +62,6 @@ export function HomeAdBanner() {
             cta: `Rejoindre · ${formatMoney(CLUB_PRICE_CENTS, currencyFor(getCity(owner.cityId).country))} / an`,
             onPress: () => router.push('/owner-club'),
             photo: require('@/assets/images/tips/club-walk.jpg'),
-            photoWide: require('@/assets/images/tips/club-walk-wide.jpg'),
             photoAlt: 'Deux chiens qui courent sur un chemin au coucher du soleil',
           },
         ]
@@ -126,19 +123,28 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
               accessibilityLabel={`${t(s.title)}. ${t(s.body)}`}
               onPress={s.onPress}
               noSpring
-              style={[styles.slide, wide && styles.slideWide, { width: width || undefined }]}
+              style={[styles.slide, wide && styles.slideWide, s.kind === 'club' && styles.clubSlide, { width: width || undefined }]}
               testID={`home-ad-${s.id}`}>
               {s.kind === 'tip' || s.kind === 'club' ? (
                 <>
                   {/* Advice: the photo is the whole banner, under a forest veil that clears towards the right. */}
                   <Image
-                    source={(wide && s.photoWide) || s.photo || require('@/assets/images/home-golden.png')}
-                    style={StyleSheet.absoluteFill}
+                    source={s.photo ?? require('@/assets/images/home-golden.png')}
+                    style={[StyleSheet.absoluteFill, s.kind === 'club' && (wide ? styles.clubPhotoWide : styles.clubPhoto)]}
                     contentFit="cover"
                     contentPosition={s.kind === 'club' ? { right: 0, top: '55%' } : wide ? { right: 0, top: '35%' } : { right: '20%', top: '35%' }}
                     transition={motion.imageFade}
                     accessibilityLabel={t(s.photoAlt ?? 'Un golden retriever souriant')}
                   />
+                  {s.kind === 'club' && (
+                    // Blends the left edge of the unedited photo into the forest background.
+                    <LinearGradient
+                      colors={[colors.actionPressed, gradients.clubEdgeClear]}
+                      start={{ x: 0, y: 0.5 }}
+                      end={{ x: 1, y: 0.5 }}
+                      style={[styles.clubEdge, wide ? styles.clubEdgeWide : styles.clubEdgePhone]}
+                    />
+                  )}
                   <LinearGradient colors={gradients.tipShade} start={{ x: 0.5, y: 0.4 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
                   <LinearGradient colors={gradients.tipVeil} locations={gradients.tipVeilStops} start={{ x: 0, y: 0.5 }} end={{ x: wide ? 0.72 : 1.1, y: 0.5 }} style={StyleSheet.absoluteFill} />
                 </>
@@ -227,6 +233,13 @@ const styles = StyleSheet.create({
   slide: { height: 184, overflow: 'hidden' },
   frameWide: { height: 224 },
   slideWide: { height: 224 },
+  /** Owner Club: the photo (unedited) starts further right, so the two dogs sit beside the text; the veil hides its left edge. */
+  clubSlide: { backgroundColor: colors.actionPressed },
+  clubPhoto: { left: '26%' },
+  clubPhotoWide: { left: '68%' },
+  clubEdge: { position: 'absolute', top: 0, bottom: 0 },
+  clubEdgePhone: { left: '26%', width: '22%' },
+  clubEdgeWide: { left: '68%', width: '10%' },
   tipLabel: { alignSelf: 'flex-start', paddingVertical: 4, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.glassOnDark, marginBottom: spacing.xxs },
   crownWrap: { position: 'absolute', right: spacing.xl, top: 0, bottom: 0, justifyContent: 'center', opacity: 0.9 },
   text: { flex: 1, justifyContent: 'center', width: '64%', maxWidth: 360, gap: spacing.xxs, padding: spacing.lg, zIndex: 1 },
