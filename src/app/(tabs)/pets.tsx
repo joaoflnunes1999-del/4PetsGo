@@ -24,7 +24,7 @@ import { prefetchImages } from '@/lib/prefetch';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { colors, gradients, radius, shadow, spacing } from '@/theme';
+import { colors, gradients, layout, radius, shadow, spacing } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
 import { toggleFavorite } from '@/store/favorites';
 import { useT } from '@/i18n';
@@ -90,6 +90,8 @@ export default function HomeTab() {
   const newInvites = invites.filter((i) => !dismissed.includes(`invite:${i.id}`)).length;
   const newLikes = unseenLikes(likes, likesSeenAt).length + newInvites;
 
+  const [bandEnd, setBandEnd] = useState(BAND_FALLBACK);
+
   const openService = (service: ServiceType) => {
     useSearchStore.getState().set({ service });
     router.push('/search');
@@ -99,14 +101,18 @@ export default function HomeTab() {
     <Screen
       background={colors.homeBackground}
       backgroundGradient={gradients.home}
+      band={bandEnd}
       wide
       onRefresh={async () => {
         feed.reload();
         await refreshAll();
       }}>
+      {/* « Topo floresta » (founder's choice of 16/12/2026): the forest band holds the greeting, stories and title, and
+          ends halfway down the search field. Measured by its height: on the web, onLayout follows sizes, not positions. */}
+      <View style={styles.bandBlock} testID="home-band-block" onLayout={(e) => setBandEnd(Math.round(e.nativeEvent.layout.height + layout.sectionGap + SEARCH_HALF))}>
       <View style={styles.topRow}>
         {/* Founder's wording, including the waving hand: the one emoji allowed in the interface. */}
-        <Text variant="body" style={styles.flex}>
+        <Text variant="body" color="homeBandText" style={styles.flex}>
           Bonjour {owner?.firstName ?? ''} 👋
         </Text>
         {/* Messages, then notifications (founder's order, 01/12/2026); the favourites heart left the bar on 08/12/2026, « Mes favoris » is in Réglages. */}
@@ -123,13 +129,14 @@ export default function HomeTab() {
       </View>
 
       {/* Stories of 24 h (07/12/2026): « Ma story », then the pets near me with a live story. */}
-      <StoryRow posts={feed.posts} pets={feed.pets} />
+      <StoryRow posts={feed.posts} pets={feed.pets} onDark />
 
       <View style={styles.titleRow}>
-        <Text variant="displayL" style={styles.title} accessibilityRole="header">
+        <Text variant="displayL" color="homeBandText" style={styles.title} accessibilityRole="header">
           Prêt pour une nouvelle aventure{' '}?
         </Text>
-        <Icon name="mci:paw" size={56} color={colors.homeBannerAccent} />
+        <Icon name="mci:paw" size={56} color={colors.homeBandAccent} />
+      </View>
       </View>
 
       <View style={styles.search}>
@@ -352,8 +359,14 @@ export default function HomeTab() {
   );
 }
 
+/** Half the height of the search card: the band stops behind its middle. */
+const SEARCH_HALF = 24;
+/** Until the search field is measured. */
+const BAND_FALLBACK = 200;
+
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  bandBlock: { gap: layout.sectionGap },
   topRow: {
     flexDirection: 'row',
     alignItems: 'center',

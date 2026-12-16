@@ -15,9 +15,10 @@ import { speciesIcon } from '@/features/pets/species';
  * The story row at the top of the feed (07/12/2026, mock-ups approved the same day). Since 08/12/2026 only Pet
  * Sitters Pro publish stories: « Ma story » for a Pet Sitter Pro (`onPublish`), then one bubble per Pro with a live
  * story, a gold ring until opened and the Pro seal on the rim. A bubble opens the stories full screen (`/story`, like
- * Instagram, founder's request of 08/12/2026), the member's own included: there they are deleted.
+ * Instagram, founder's request of 08/12/2026), the member's own included: there they are deleted. `onDark`: names in
+ * cream on the forest band of the Owner home.
  */
-export function StoryRow({ posts, pets, onPublish, publishing }: { posts: FeedPost[]; pets: FeedPet[]; onPublish?: () => void; publishing?: boolean }) {
+export function StoryRow({ posts, pets, onPublish, publishing, onDark }: { posts: FeedPost[]; pets: FeedPet[]; onPublish?: () => void; publishing?: boolean; onDark?: boolean }) {
   const seen = useFeedStore((s) => s.seen);
   const follows = useFeedStore((s) => s.follows);
   const bubbles = storyBubbles(posts, pets, seen, follows);
@@ -59,7 +60,7 @@ export function StoryRow({ posts, pets, onPublish, publishing }: { posts: FeedPo
               </View>
             ) : null}
           </ClubSkin>
-          <Text variant="caption" numberOfLines={1} raw style={styles.name}>
+          <Text variant="caption" numberOfLines={1} raw color={onDark ? 'creamSoft' : 'text'} style={styles.name}>
             {pet.name}
           </Text>
         </Tappable>

@@ -70,6 +70,8 @@ export const gradients = {
   logoGround: ['#CFE7C6', '#A9D2A1', '#8CBE86'] as const,
   /** Home ground (top → bottom): a breath of mint melting into cream-white. */
   home: ['#E3F1DC', '#EEF6EA', '#F2F7EE'] as const,
+  /** Forest band at the top of the Owner home (top → bottom), the premium header chosen on 16/12/2026. */
+  homeBand: ['#2B6443', palette.green[700], palette.green[800]] as const,
   /**
    * Advice banners (founder's request, 05/12/2026): the photo fills the whole banner and a forest veil, solid under
    * the text, melts away towards the right (left → right), like a magazine cover.
@@ -136,6 +138,9 @@ export const colors = {
   homeBackground: palette.ink[50],
   homeBanner: palette.green[500],
   homeBannerAccent: palette.green[200],
+  /** Owner home (founder's choice of 16/12/2026, « Topo floresta »): forest band under the greeting, cream text. */
+  homeBandText: palette.cream,
+  homeBandAccent: palette.green[500],
   /** Owner Club planner: a day with few, some, many Pet Sitters free. */
   plannerFree1: palette.green[50],
   plannerFree2: palette.green[200],
