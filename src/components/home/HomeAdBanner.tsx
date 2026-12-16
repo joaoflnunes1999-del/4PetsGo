@@ -188,7 +188,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                   </Text>
                 )}
                 {s.kind === 'club' ? (
-                  <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.cta}>
+                  <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[styles.cta, styles.ctaClub]}>
                     <Text variant="label" color="actionPressed">
                       {s.cta}
                     </Text>
@@ -253,6 +253,8 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', columnGap: spacing.md, rowGap: 2, marginTop: spacing.xxs },
   chip: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   ctaTip: { backgroundColor: colors.surface },
+  /** Owner Club: a full-width pill under the benefits (founder's mock-up of 16/12/2026). */
+  ctaClub: { alignSelf: 'stretch', paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
   ctaPro: { backgroundColor: colors.accent },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.border },
