@@ -10,4 +10,4 @@ Free photos under the [Unsplash License](https://unsplash.com/license) (commerci
 - `care-cat.jpg` (« Vaccins à jour »): hands caring for a cat, https://images.unsplash.com/photo-1628009368231-7bb7cfcb0def
 - `meet.jpg` (« Une rencontre avant la garde »): a couple with their dog, https://images.unsplash.com/photo-1601758124510-52d02ddb7cbd
 - `sleeping-cat.jpg` (« Des nouvelles dès le premier soir »): a cat asleep, https://images.unsplash.com/photo-1511044568932-338cba0ad803
-- `club-walk.jpg` (bannière « Partez l'esprit léger », Owner Club): two dogs running on a path at sunset, https://images.unsplash.com/photo-1548199973-03cce0bbc87b (2800 × 1120: photo cropped so the dogs sit on the right, set smaller on a blurred extension of itself, under the banner veil)
+- `club-walk.jpg` (bannière « Partez l'esprit léger », Owner Club): two dogs running on a path at sunset, https://images.unsplash.com/photo-1548199973-03cce0bbc87b (2500 × 980, wide version 3600 × 720: photo cropped so the dogs sit on the right, set smaller on a blurred extension of itself, under the banner veil)
