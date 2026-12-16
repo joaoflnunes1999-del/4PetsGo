@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { Image } from 'expo-image';
 import { OwnerNearbyFeed } from '@/components/feed/OwnerNearbyFeed';
 import { StoryRow } from '@/components/feed/StoryRow';
@@ -108,11 +107,9 @@ export default function HomeTab() {
       }}>
       <View style={styles.topRow}>
         {/* The logo top left, the house then « 4PetsGo », like TikTok's header (founder's request of 16/12/2026). */}
-        {/* The logo's own colours (cream house and « Go », forest « 4Pets », gold spark), on the mint of its tile. */}
+        {/* The logo's own colours (cream house and « Go », forest « 4Pets », gold spark), on the leaf green of the top of the ground. */}
         <View style={styles.flex}>
-          <LinearGradient colors={gradients.logoGround} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.logoPill} testID="home-logo">
-            <Image source={require('@/assets/images/logo-header.png')} style={styles.logo} contentFit="contain" accessibilityRole="image" accessibilityLabel="4PetsGo" />
-          </LinearGradient>
+          <Image source={require('@/assets/images/logo-header.png')} style={styles.logo} contentFit="contain" accessibilityRole="image" accessibilityLabel="4PetsGo" testID="home-logo" />
         </View>
         {/* Messages, then notifications (founder's order, 01/12/2026); the favourites heart left the bar on 08/12/2026, « Mes favoris » is in Réglages. */}
         <View style={styles.actions}>
@@ -140,7 +137,7 @@ export default function HomeTab() {
             Prêt pour une nouvelle aventure{' '}?
           </Text>
         </View>
-        <Icon name="mci:paw" size={56} color={colors.homeBannerAccent} />
+        <Icon name="mci:paw" size={56} color={colors.cream} />
       </View>
 
       <View style={styles.search}>
@@ -373,8 +370,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.sm,
   },
   actions: { flexDirection: 'row', gap: spacing.sm },
-  // The header logo: 971 × 240 (house, then the wordmark), in a mint capsule.
-  logoPill: { alignSelf: 'flex-start', borderRadius: radius.pill, paddingVertical: spacing.xs, paddingHorizontal: spacing.md },
+  // The header logo: 971 × 240 (house, then the wordmark).
   logo: { height: LOGO_HEIGHT, width: (LOGO_HEIGHT * 971) / 240 },
   titleRow: {
     flexDirection: 'row',

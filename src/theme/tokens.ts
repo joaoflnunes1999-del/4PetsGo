@@ -69,10 +69,11 @@ export const gradients = {
    */
   logoGround: ['#CFE7C6', '#A9D2A1', '#8CBE86'] as const,
   /**
-   * Home ground (top → bottom): light mint melting into the logo's cream (founder's choice D of 16/12/2026, « mais
+   * Home ground (top → bottom): the leaf green of the logo's tile at the top, so its cream house and « Go » read
+   * (founder's request of 16/12/2026), melting through mint into the logo's cream (choice D of the same day, « mais
    * cosy », after the forest band was refused).
    */
-  home: ['#E3F1DC', '#F1F6E9', palette.cream] as const,
+  home: ['#9CC994', '#DCEED5', palette.cream] as const,
   /**
    * Advice banners (founder's request, 05/12/2026): the photo fills the whole banner and a forest veil, solid under
    * the text, melts away towards the right (left → right), like a magazine cover.
