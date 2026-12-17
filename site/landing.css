@@ -487,7 +487,10 @@ html, body { overflow-x: clip; }
 
 /* ---------- Sitters ---------- */
 .sitters { background: linear-gradient(180deg, var(--sky-leaf) 0, #6fa877 calc(var(--seam) * 0.3), rgba(47, 107, 69, 0.9) calc(var(--seam) * 0.65), rgba(26, 64, 41, 0) var(--seam)), linear-gradient(0deg, var(--sky-leaf) 0, #6fa877 calc(var(--seam) * 0.3), rgba(47, 107, 69, 0.9) calc(var(--seam) * 0.65), rgba(18, 48, 31, 0) var(--seam)), radial-gradient(120% 80% at 80% 0%, #2f6b45 0%, var(--forest-deep) 45%, var(--forest-ink) 100%); color: #f1f6ef; overflow: hidden; }
-.sitters .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.sitters .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head deck" "more deck"; column-gap: 56px; align-items: center; }
+.sit-copy { grid-area: head; align-self: end; }
+.sit-more { grid-area: more; align-self: start; }
+.sit-deck-wrap { grid-area: deck; }
 .sitters h2 { color: #fff; margin: 14px 0 16px; }
 .sitters h2 em { font-style: normal; color: var(--sky-honey); }
 .sitters .lead { color: #c8dcc9; }
@@ -544,8 +547,9 @@ html, body { overflow-x: clip; }
 .pro-note strong { color: var(--gold); font-weight: 700; }
 .pro-seal { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(239, 164, 58, 0.16); color: var(--gold); }
 @media (max-width: 900px) {
-  .sitters .container { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  .sit-copy { text-align: center; }
+  /* On a phone the title, then the cards, then the text and the button under them (founder's request, 17/12/2026). */
+  .sitters .container { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "deck" "more"; row-gap: 32px; }
+  .sit-copy, .sit-more { text-align: center; }
   .sit-act { justify-content: center; }
   .sitters .pro-note { text-align: left; margin-inline: auto; }
 }
