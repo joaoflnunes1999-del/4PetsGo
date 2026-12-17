@@ -330,44 +330,92 @@
   });
 })();
 
-// Pet Sitters, the levels path (founder's choice B, 17/12/2026): once the road is in view, the Pet Sitter walks from
-// Beginner to just past Advanced (--end in landing.css); the gold line follows and each level lights up as it is passed. Without script or
-// with "reduce motion": the end state, already in the markup.
+// Pet Sitters (founder's choice D with the path of B, 17/12/2026): a deck of four cards, like the services deck; pills,
+// a touch on a card behind, a swipe or the arrow keys bring another to the front. Each time the Paw Points card comes
+// to the front (and the first time it is shown in view), the Pet Sitter walks from Beginner to just past Advanced, the
+// line follows, each level lights up as it is passed and a Paw Point coin pops. Without script: the cards in a row and
+// the path's end state; with "reduce motion": no walk.
 (function () {
-  var road = document.querySelector('[data-road]');
-  if (!road) return;
+  var deck = document.querySelector('[data-sit-deck]');
+  if (!deck) return;
+  var cards = Array.prototype.slice.call(deck.querySelectorAll('.sit-card'));
+  var tabs = document.querySelector('.sit-pills');
+  var pills = Array.prototype.slice.call(tabs.querySelectorAll('button'));
+  var n = cards.length, active = 0;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || !('IntersectionObserver' in window) || !('requestAnimationFrame' in window)) return;
-  var path = road.querySelector('.road-done');
-  var walker = road.querySelector('.walker');
+  deck.classList.add('js-deck');
+  tabs.classList.add('on');
+
+  var road = deck.querySelector('[data-road]');
+  var path = road.querySelector('.road-done'), walker = road.querySelector('.walker'), coin = road.querySelector('.sit-coin');
   var steps = road.querySelectorAll('.road-steps li');
-  var total = path.getTotalLength();
+  var total = path.getTotalLength(), END = 0.62, raf = 0;
   function at(t) {
     var p = path.getPointAtLength(total * t);
     road.style.setProperty('--done', t.toFixed(4));
-    walker.style.setProperty('--wx', (p.x / 11) + '%');
-    walker.style.setProperty('--wy', (p.y / 2.5) + '%');
+    walker.style.setProperty('--wx', (p.x / 3) + '%');
+    walker.style.setProperty('--wy', (p.y / 2) + '%');
     Array.prototype.forEach.call(steps, function (li) {
       var on = t >= Number(li.getAttribute('data-at')) - 0.001;
       if (on && !li.classList.contains('on')) {
         li.classList.add('on', 'pop');
-        setTimeout(function () { li.classList.remove('pop'); }, 380);
+        coin.classList.add('pop');
+        setTimeout(function () { li.classList.remove('pop'); coin.classList.remove('pop'); }, 520);
       } else if (!on) li.classList.remove('on');
     });
   }
-  at(0);
-  new IntersectionObserver(function (entries, io) {
-    if (!entries[0].isIntersecting) return;
-    io.disconnect();
-    var END = parseFloat(getComputedStyle(road).getPropertyValue('--end')) || 0.62; // a bit further on a phone
-    var t0 = null, D = 2600;
+  var inView = false, walkedSinceFront = false;
+  function walk() {
+    if (reduce || !('requestAnimationFrame' in window)) return;
+    cancelAnimationFrame(raf); at(0);
+    var t0 = null, D = 2400;
     function frame(now) {
-      if (t0 === null) t0 = now + 300;
+      if (t0 === null) t0 = now + 350;
       var k = Math.min(1, Math.max(0, (now - t0) / D));
-      var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-      at(END * e);
-      if (k < 1) requestAnimationFrame(frame);
+      at(END * (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2));
+      if (k < 1) raf = requestAnimationFrame(frame);
     }
-    requestAnimationFrame(frame);
-  }, { threshold: 0.5 }).observe(road);
+    raf = requestAnimationFrame(frame);
+  }
+  function maybeWalk() { if (active === 3 && inView && !walkedSinceFront) { walkedSinceFront = true; walk(); } }
+
+  function show(i) {
+    active = (i + n) % n;
+    cards.forEach(function (c, k) {
+      var d = (k - active + n) % n; // 0 front, 1 right, n-1 left, others hidden behind
+      var pos = d === 0 ? 0 : d === 1 ? 1 : d === n - 1 ? -1 : 2;
+      c.setAttribute('data-pos', String(pos));
+      c.setAttribute('aria-hidden', pos === 0 ? 'false' : 'true');
+    });
+    pills.forEach(function (p, k) { p.setAttribute('aria-selected', k === active ? 'true' : 'false'); p.tabIndex = k === active ? 0 : -1; });
+    walkedSinceFront = false;
+    maybeWalk();
+  }
+  function fit() {
+    var h = 0;
+    cards.forEach(function (c) { h = Math.max(h, c.offsetHeight); });
+    deck.style.height = h + 'px';
+  }
+  pills.forEach(function (p, k) { p.addEventListener('click', function () { show(k); }); });
+  tabs.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); show(active + (e.key === 'ArrowRight' ? 1 : -1)); pills[active].focus();
+  });
+  cards.forEach(function (c, k) { c.addEventListener('click', function () { if (k !== active) show(k); }); });
+  var x0 = null, y0 = 0;
+  deck.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; });
+  deck.addEventListener('pointerup', function (e) {
+    if (x0 === null) return;
+    var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(active + (dx < 0 ? 1 : -1));
+  });
+  show(0); fit();
+  window.addEventListener('resize', fit);
+  Array.prototype.forEach.call(deck.querySelectorAll('img'), function (img) { if (!img.complete) img.addEventListener('load', fit); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (entries) {
+      inView = entries[0].isIntersecting;
+      if (!inView) walkedSinceFront = false; else maybeWalk();
+    }, { threshold: 0.5 }).observe(deck);
+  }
 })();

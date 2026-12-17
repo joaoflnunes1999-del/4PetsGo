@@ -487,53 +487,71 @@ html, body { overflow-x: clip; }
 
 /* ---------- Sitters ---------- */
 .sitters { background: linear-gradient(180deg, var(--sky-leaf) 0, #6fa877 calc(var(--seam) * 0.3), rgba(47, 107, 69, 0.9) calc(var(--seam) * 0.65), rgba(26, 64, 41, 0) var(--seam)), linear-gradient(0deg, var(--sky-leaf) 0, #6fa877 calc(var(--seam) * 0.3), rgba(47, 107, 69, 0.9) calc(var(--seam) * 0.65), rgba(18, 48, 31, 0) var(--seam)), radial-gradient(120% 80% at 80% 0%, #2f6b45 0%, var(--forest-deep) 45%, var(--forest-ink) 100%); color: #f1f6ef; overflow: hidden; }
-.sitters .container { display: flex; flex-direction: column; align-items: center; }
-.sit-head { text-align: center; max-width: 720px; }
-.sit-head .lead { margin-inline: auto; }
+.sitters .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
 .sitters h2 { color: #fff; margin: 14px 0 16px; }
 .sitters h2 em { font-style: normal; color: var(--sky-honey); }
 .sitters .lead { color: #c8dcc9; }
 .sitters .eyebrow { background: rgba(255, 255, 255, 0.12); color: #cfe7c6; }
-/* The levels path (founder's choice B, 17/12/2026): a road drawn in an SVG stretched to the box; the milestones and
-   the walker are placed in % of the same box, so they stay on the road at every width. */
-.lvl-road { --end: 0.62; position: relative; width: 100%; max-width: 1100px; aspect-ratio: 1100 / 250; margin: 34px 0 54px; }
-.road-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.road-svg path { fill: none; stroke-linecap: round; }
-.road-track { stroke: rgba(255, 255, 255, 0.18); stroke-width: 10; }
-.road-done { stroke: var(--sky-honey); stroke-width: 10px; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--done, var(--end))); }
+.sit-act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 26px; }
+.sit-free { display: inline-flex; align-items: center; gap: 8px; color: #eef5ec; font-weight: 600; font-size: 15px; }
+.sit-free::before { content: ""; width: 16px; height: 16px; flex: none; background: var(--sky-honey); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+/* The deck of the Pet Sitters (founder's choice D, 17/12/2026): without script, the four cards in a row that scrolls;
+   landing.js stacks them: one in front, one behind on each side, the fourth hidden behind the front one. */
+.sit-deck { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+.sit-card { flex: none; width: min(320px, 78vw); scroll-snap-align: center; border-radius: 28px; overflow: hidden; background: #fff; color: var(--ink); box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35); }
+.sit-ph { position: relative; aspect-ratio: 3 / 2; overflow: hidden; }
+.sit-ph > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sit-bd { padding: 18px 22px 22px; }
+.sit-k { font-size: 13px; font-weight: 800; color: #8a6d12; }
+.sit-card h3 { margin: 4px 0 6px; font-size: 22px; }
+.sit-card p { margin: 0; color: var(--muted, #5e6b62); font-size: 15px; line-height: 1.45; }
+.sit-deck.js-deck { display: block; position: relative; overflow: visible; padding: 0; perspective: 1400px; touch-action: pan-y; }
+.js-deck .sit-card { position: absolute; top: 0; left: 50%; margin-left: calc(min(320px, 78vw) / -2); transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s; }
+.js-deck .sit-card[data-pos="0"] { transform: none; z-index: 3; }
+.js-deck .sit-card[data-pos="-1"] { transform: translateX(-48%) rotate(-9deg) scale(0.86); opacity: 0.6; z-index: 1; cursor: pointer; }
+.js-deck .sit-card[data-pos="1"] { transform: translateX(48%) rotate(9deg) scale(0.86); opacity: 0.6; z-index: 1; cursor: pointer; }
+.js-deck .sit-card[data-pos="2"] { transform: scale(0.8); opacity: 0; z-index: 0; pointer-events: none; }
+.js-deck .sit-card:not([data-pos="0"]) .sit-bd { opacity: 0.4; }
+.sit-pills { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 22px auto 0; padding: 4px; width: max-content; max-width: 100%; border-radius: 999px; background: rgba(255, 255, 255, 0.1); }
+.sit-pills button { font: inherit; font-size: 14px; font-weight: 700; padding: 8px 14px; border: 0; border-radius: 999px; background: none; color: #dfeadb; cursor: pointer; transition: background 0.3s, color 0.3s; user-select: none; }
+.sit-pills button[aria-selected="true"] { background: var(--sky-honey); color: #3d3408; }
+.sit-pills button:focus-visible { outline: 3px solid var(--sky-honey); outline-offset: 2px; }
+.sit-pills:not(.on) { display: none; }
+/* The Paw Points card: the levels path of B in a forest frame. Milestones and the walker are placed in % of the frame,
+   the SVG is stretched to it (same 3 : 2 ratio as the viewBox, so the line is never distorted). */
+.sit-road { background: radial-gradient(120% 100% at 80% 0%, #2f6b45 0%, var(--forest-deep) 60%, var(--forest-ink) 100%); }
+.sit-road svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sit-road path { fill: none; stroke-linecap: round; stroke-width: 7; }
+.road-track { stroke: rgba(255, 255, 255, 0.18); }
+.road-done { stroke: var(--sky-honey); stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--done, 0.62)); }
 .road-steps { list-style: none; margin: 0; padding: 0; }
-.road-steps li { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; width: 110px; text-align: center; }
-.road-steps .paw { width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.1); border: 3px solid rgba(255, 255, 255, 0.22); transition: background 0.4s, border-color 0.4s, box-shadow 0.4s, transform 0.4s; }
-.road-steps .paw img { width: 58%; opacity: 0.55; transition: opacity 0.4s; }
-.road-steps li.on .paw { background: var(--cream, #fef7ea); border-color: var(--sky-honey); box-shadow: 0 0 0 8px rgba(226, 213, 156, 0.18), 0 10px 26px rgba(0, 0, 0, 0.28); }
+.road-steps li { position: absolute; left: var(--x); top: var(--y); width: 0; height: 0; }
+.road-steps .paw { position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.1); border: 2px solid rgba(255, 255, 255, 0.24); transition: background 0.4s, border-color 0.4s, box-shadow 0.4s, transform 0.4s; }
+.road-steps .paw img { width: 60%; opacity: 0.5; transition: opacity 0.4s; }
+.road-steps li.on .paw { background: var(--cream); border-color: var(--sky-honey); box-shadow: 0 0 0 5px rgba(226, 213, 156, 0.2); }
 .road-steps li.on .paw img { opacity: 1; }
-.road-steps li.pop .paw { transform: scale(1.12); }
-.road-steps b { margin-top: 8px; font-size: 15px; color: #fff; }
-.road-steps small { font-size: 14px; font-weight: 800; color: var(--sky-honey); }
-.walker { position: absolute; left: var(--wx, 62.1%); top: var(--wy, 59.2%); transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--sky-honey); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); overflow: hidden; z-index: 2; background: #fff; }
+.road-steps li.pop .paw { transform: scale(1.18); }
+.road-steps small { position: absolute; left: -30px; top: 22px; width: 60px; text-align: center; font-size: 12px; font-weight: 800; color: var(--sky-honey); white-space: nowrap; }
+.road-steps li:last-child small { top: auto; bottom: 22px; }
+.walker { position: absolute; left: var(--wx, 63.26%); top: var(--wy, 62.84%); transform: translate(-50%, -90%); width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--sky-honey); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.35); overflow: hidden; z-index: 2; background: #fff; }
 .walker img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.sit-foot { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.sit-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.sit-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: #eef5ec; font-weight: 600; font-size: 15px; }
-.sit-chips li::before { content: ""; width: 16px; height: 16px; flex: none; background: var(--sky-honey); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
-.sitter-cta { margin-top: 24px; }
-.sitters .pro-note { text-align: left; }
+.sit-coin { position: absolute; left: 14px; top: 12px; width: 34px; opacity: 0; transform: translateY(8px) scale(0.7); transition: opacity 0.4s, transform 0.4s; }
+.sit-coin img { width: 100%; display: block; }
+.sit-coin.pop { opacity: 1; transform: none; }
 /* 4PetsGo Pro, discreet: a small note under the free sign-up; gold belongs to Pro only. */
 .pro-note { display: flex; align-items: center; gap: 10px; margin-top: 18px; max-width: 520px; color: #c8dcc9; font-size: 14px; line-height: 1.45; }
 .pro-note p { margin: 0; }
 .pro-note strong { color: var(--gold); font-weight: 700; }
 .pro-seal { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(239, 164, 58, 0.16); color: var(--gold); }
-@media (max-width: 760px) {
-  .lvl-road { width: calc(100% - 44px); aspect-ratio: 1100 / 540; margin: 22px 0 40px; }
-  .road-steps .paw { width: 52px; height: 52px; border-width: 2px; }
-  .road-steps li.on .paw { box-shadow: 0 0 0 5px rgba(226, 213, 156, 0.18), 0 6px 16px rgba(0, 0, 0, 0.28); }
-  .road-steps b { margin-top: 5px; }
-  .road-svg path { stroke-width: 15px; }
-  .road-steps li { width: 58px; }
-  .road-steps b, .road-steps small { font-size: 10.5px; }
-  /* On a phone the walker stands on the line, so it never covers a level's name. */
-  .lvl-road { --end: 0.64; }
-  .walker { --wx: 64%; --wy: 61%; width: 34px; height: 34px; border-width: 2px; transform: translate(-50%, -85%); }
+@media (max-width: 900px) {
+  .sitters .container { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .sit-copy { text-align: center; }
+  .sit-act { justify-content: center; }
+  .sitters .pro-note { text-align: left; margin-inline: auto; }
+}
+@media (max-width: 520px) {
+  .sit-pills { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; max-width: 400px; border-radius: 18px; }
+  .sit-pills button { padding: 9px 4px; font-size: 12.5px; line-height: 1.15; border-radius: 14px; }
 }
 
 /* ---------- Safety ---------- */
