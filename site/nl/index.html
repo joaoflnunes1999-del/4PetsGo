@@ -23,7 +23,7 @@
   <meta property="og:description" content="Ga je op reis? 4PetsGo vindt een betrouwbare Pet Sitter bij jou in de buurt, in heel Frankrijk: opvang, bezoeken aan huis en wandelingen. De juiste prijs, samen bepaald, en nieuws bij elke stap.">
   <meta property="og:image" content="https://4petsgo.com/img/apple-touch-icon.png?v=28fd498619">
   <meta property="og:url" content="https://4petsgo.com/nl/">
-  <link rel="stylesheet" href="/landing.css?v=e40a63c5e2">
+  <link rel="stylesheet" href="/landing.css?v=ef625f118d">
 </head>
 <body>
   <header class="nav">
@@ -285,27 +285,33 @@
       </div>
     </section>
 
-    <!-- Pet Sitters -->
+    <!-- Pet Sitters (founder's choice B, 17/12/2026): the levels path. The Pet Sitter walks along a road from
+         Beginner towards Master; each milestone lights up as it is passed and its commission is shown. The section
+         sells the free sign-up and the earnings, Pro stays a discreet note (founder's request, 04/12/2026). -->
     <section class="section sitters" id="pet-sitters">
       <div class="container">
-        <div class="sitter-photo reveal">
-          <img src="/img/pets/sitter-woman-1680.webp?v=1ed12369e1" srcset="/img/pets/sitter-woman-840.webp?v=a915550a17 840w, /img/pets/sitter-woman-1680.webp?v=1ed12369e1 1680w, /img/pets/sitter-woman-2520.webp?v=66abf4df42 2520w, /img/pets/sitter-woman-3840.webp?v=d1885b2e3e 3840w" sizes="(max-width: 900px) 86vw, 420px" width="3840" height="4800" alt="Een lachende Pet Sitter" loading="lazy" decoding="async">
-          <div class="phone sitter-phone"><div class="screen"><img src="/img/app/nl/sitter-app.webp?v=925f6ee61d" alt="Het profiel van een Pet Sitter in de 4PetsGo-app" loading="lazy"><span class="sb-time" data-clock aria-hidden="true">9<span class="colon">:</span>41</span></div></div>
-          <div class="float-chip chip-free"><span class="dot">✓</span>Gratis inschrijving</div>
-          <div class="levels">
-            <figure><img src="/img/levels/beginner.webp?v=b8cab8b22a" alt=""><figcaption>Beginner</figcaption><small>5 %</small></figure>
-            <figure><img src="/img/levels/explorer.webp?v=fb11d3da62" alt=""><figcaption>Explorer</figcaption><small>4 %</small></figure>
-            <figure><img src="/img/levels/advanced.webp?v=db477fd87a" alt=""><figcaption>Advanced</figcaption><small>3 %</small></figure>
-            <figure><img src="/img/levels/expert.webp?v=004de9661e" alt=""><figcaption>Expert</figcaption><small>2 %</small></figure>
-            <figure><img src="/img/levels/master.webp?v=bac1b4ed20" alt=""><figcaption>Master</figcaption><small>1 %</small></figure>
-          </div>
-        </div>
-        <div class="copy reveal">
+        <div class="sit-head reveal">
           <span class="eyebrow">Voor Pet Sitters</span>
-          <h2>Verdien geld met dierenoppas</h2>
-          <p class="lead">Inschrijven is gratis, zonder abonnement. Pas op dieren bij jou in de buurt, wanneer je wilt, voor de prijs die jij bepaalt.</p>
-          <ul class="ticks"><li>Gratis inschrijving, zonder abonnement of instapkosten</li><li>Jij bepaalt je prijzen: accepteren, weigeren of een tegenbod doen</li><li>Je vergoeding is gereserveerd zodra het dier is overgedragen</li><li>Alleen een kleine commissie als je betaald wordt: 5% tot 1% afhankelijk van je niveau</li></ul>
-          <div class="coin-row"><img src="/img/coin.webp?v=8c7913f3d0" alt=""><span>Elke geslaagde opdracht en elk verslag levert je Paw Points op: van Beginner tot Master.</span></div>
+          <h2>Met elke opdracht <em>stijg je</em></h2>
+          <p class="lead">Gratis inschrijving. Geslaagde opdrachten en verslagen leveren je Paw Points op: je commissie daalt bij elk niveau.</p>
+        </div>
+        <div class="lvl-road reveal" data-road>
+          <svg class="road-svg" viewBox="0 0 1100 250" preserveAspectRatio="none" aria-hidden="true">
+            <path class="road-track" d="M40 190 C 220 190, 260 70, 440 90 S 700 200, 860 120 S 1020 40, 1070 60"/>
+            <path class="road-done" pathLength="1" d="M40 190 C 220 190, 260 70, 440 90 S 700 200, 860 120 S 1020 40, 1070 60"/>
+          </svg>
+          <ol class="road-steps">
+            <li class="on" data-at="0" style="--x:3.64%;--y:76%"><span class="paw"><img src="/img/levels/beginner.webp?v=b8cab8b22a" alt="" loading="lazy"></span><b>Beginner</b><small>5 %</small></li>
+            <li class="on" data-at="0.25" style="--x:26.73%;--y:43.2%"><span class="paw"><img src="/img/levels/explorer.webp?v=fb11d3da62" alt="" loading="lazy"></span><b>Explorer</b><small>4 %</small></li>
+            <li class="on" data-at="0.5" style="--x:50.73%;--y:45.6%"><span class="paw"><img src="/img/levels/advanced.webp?v=db477fd87a" alt="" loading="lazy"></span><b>Advanced</b><small>3 %</small></li>
+            <li data-at="0.75" style="--x:74.64%;--y:54.8%"><span class="paw"><img src="/img/levels/expert.webp?v=004de9661e" alt="" loading="lazy"></span><b>Expert</b><small>2 %</small></li>
+            <li data-at="1" style="--x:97.27%;--y:24%"><span class="paw"><img src="/img/levels/master.webp?v=bac1b4ed20" alt="" loading="lazy"></span><b>Master</b><small>1 %</small></li>
+          </ol>
+          <span class="walker" aria-hidden="true"><img src="/img/pets/sitter-woman-176.webp?v=fa4f8d89c4" width="56" height="56" alt=""></span>
+          <p class="sr-only">Vijf niveaus, van Beginner tot Master: de commissie gaat van 5% naar 1%.</p>
+        </div>
+        <div class="sit-foot reveal">
+          <ul class="sit-chips"><li>Gratis inschrijving</li><li>Jij bepaalt je prijzen</li><li>Gegarandeerde betaling</li></ul>
           <a class="btn btn-light sitter-cta" href="/onboarding/sitter?lang=nl">Gratis Pet Sitter worden</a>
           <div class="pro-note"><span class="pro-seal" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="currentColor" d="M23 12l-2.44-2.79.34-3.69-3.61-.82-1.89-3.2L12 2.96 8.6 1.5 6.71 4.69 3.1 5.5l.34 3.7L1 12l2.44 2.79-.34 3.7 3.61.82L8.6 22.5l3.4-1.47 3.4 1.46 1.89-3.19 3.61-.82-.34-3.69L23 12zm-12.91 4.72l-3.8-3.81 1.48-1.48 2.32 2.33 5.85-5.87 1.48 1.48-7.33 7.35z"/></svg></span><p><strong>4PetsGo Pro, optioneel</strong> · 0% commissie, meer zichtbaarheid en de Pro-agenda, voor wie verder wil gaan.</p></div>
         </div>
@@ -380,6 +386,6 @@
       <div class="legal">© <span id="year">2026</span> 4PetsGo · Uitgever: João Frederico Lourenço Nunes, 30 avenue Maréchal Foch, 69006 Lyon, France · 4petsgo@gmail.com<br>Hosting: Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA.</div>
     </div>
   </footer>
-  <script src="/landing.js?v=4d4c212c97" defer></script>
+  <script src="/landing.js?v=ad611fb951" defer></script>
 </body>
 </html>

@@ -487,35 +487,54 @@ html, body { overflow-x: clip; }
 
 /* ---------- Sitters ---------- */
 .sitters { background: linear-gradient(180deg, var(--sky-leaf) 0, #6fa877 calc(var(--seam) * 0.3), rgba(47, 107, 69, 0.9) calc(var(--seam) * 0.65), rgba(26, 64, 41, 0) var(--seam)), linear-gradient(0deg, var(--sky-leaf) 0, #6fa877 calc(var(--seam) * 0.3), rgba(47, 107, 69, 0.9) calc(var(--seam) * 0.65), rgba(18, 48, 31, 0) var(--seam)), radial-gradient(120% 80% at 80% 0%, #2f6b45 0%, var(--forest-deep) 45%, var(--forest-ink) 100%); color: #f1f6ef; overflow: hidden; }
-.sitters .container { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
+.sitters .container { display: flex; flex-direction: column; align-items: center; }
+.sit-head { text-align: center; max-width: 720px; }
+.sit-head .lead { margin-inline: auto; }
 .sitters h2 { color: #fff; margin: 14px 0 16px; }
+.sitters h2 em { font-style: normal; color: var(--sky-honey); }
 .sitters .lead { color: #c8dcc9; }
 .sitters .eyebrow { background: rgba(255, 255, 255, 0.12); color: #cfe7c6; }
-.sitters .ticks li::before { background-color: var(--gold); }
-.sitter-photo { position: relative; justify-self: center; width: min(420px, 86vw); }
-/* The Pet Sitter's Profile in the app, over the photo's right edge; the section sells the free sign-up and the
-   earnings, Pro stays discreet (founder's requests, 04/12/2026). */
+/* The levels path (founder's choice B, 17/12/2026): a road drawn in an SVG stretched to the box; the milestones and
+   the walker are placed in % of the same box, so they stay on the road at every width. */
+.lvl-road { --end: 0.62; position: relative; width: 100%; max-width: 1100px; aspect-ratio: 1100 / 250; margin: 34px 0 54px; }
+.road-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.road-svg path { fill: none; stroke-linecap: round; }
+.road-track { stroke: rgba(255, 255, 255, 0.18); stroke-width: 10; }
+.road-done { stroke: var(--sky-honey); stroke-width: 10px; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--done, var(--end))); }
+.road-steps { list-style: none; margin: 0; padding: 0; }
+.road-steps li { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; width: 110px; text-align: center; }
+.road-steps .paw { width: 86px; height: 86px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.1); border: 3px solid rgba(255, 255, 255, 0.22); transition: background 0.4s, border-color 0.4s, box-shadow 0.4s, transform 0.4s; }
+.road-steps .paw img { width: 58%; opacity: 0.55; transition: opacity 0.4s; }
+.road-steps li.on .paw { background: var(--cream, #fef7ea); border-color: var(--sky-honey); box-shadow: 0 0 0 8px rgba(226, 213, 156, 0.18), 0 10px 26px rgba(0, 0, 0, 0.28); }
+.road-steps li.on .paw img { opacity: 1; }
+.road-steps li.pop .paw { transform: scale(1.12); }
+.road-steps b { margin-top: 8px; font-size: 15px; color: #fff; }
+.road-steps small { font-size: 14px; font-weight: 800; color: var(--sky-honey); }
+.walker { position: absolute; left: var(--wx, 62.1%); top: var(--wy, 59.2%); transform: translate(-50%, -50%); width: 56px; height: 56px; border-radius: 50%; border: 3px solid var(--sky-honey); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); overflow: hidden; z-index: 2; background: #fff; }
+.walker img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sit-foot { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.sit-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.sit-chips li { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.1); color: #eef5ec; font-weight: 600; font-size: 15px; }
+.sit-chips li::before { content: ""; width: 16px; height: 16px; flex: none; background: var(--sky-honey); -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
 .sitter-cta { margin-top: 24px; }
+.sitters .pro-note { text-align: left; }
 /* 4PetsGo Pro, discreet: a small note under the free sign-up; gold belongs to Pro only. */
 .pro-note { display: flex; align-items: center; gap: 10px; margin-top: 18px; max-width: 520px; color: #c8dcc9; font-size: 14px; line-height: 1.45; }
 .pro-note p { margin: 0; }
 .pro-note strong { color: var(--gold); font-weight: 700; }
 .pro-seal { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(239, 164, 58, 0.16); color: var(--gold); }
-.sitter-phone { --w: min(190px, 40vw); position: absolute; right: -60px; top: -24px; }
-.chip-free { left: -28px; top: 32px; }
-.sitters .float-chip { color: var(--ink); }
-@media (max-width: 1240px) { .sitter-phone { right: -36px; } }
-@media (max-width: 900px) { .sitter-phone { right: -12px; top: -16px; } .chip-free { left: -8px; top: auto; bottom: 22%; } }
-.sitter-photo > img { border-radius: 28px; box-shadow: 0 40px 80px rgba(0, 0, 0, 0.35); aspect-ratio: 4 / 5; object-fit: cover; width: 100%; }
-.levels { position: absolute; left: 50%; bottom: -34px; transform: translateX(-50%); display: flex; gap: 10px; background: #fff; border-radius: 20px; padding: 12px 14px; box-shadow: var(--shadow); color: var(--ink); }
-.levels figure { margin: 0; text-align: center; width: 62px; }
-.levels img { width: 40px; margin: 0 auto 4px; }
-.levels figcaption { font-size: 11px; font-weight: 700; }
-.levels small { display: block; color: var(--forest); font-weight: 800; font-size: 11px; }
-.coin-row { display: flex; align-items: center; gap: 12px; margin-top: 28px; padding: 14px 16px; border-radius: 16px; background: rgba(255, 255, 255, 0.08); }
-.coin-row img { width: 40px; }
-@media (max-width: 900px) { .sitters .container { grid-template-columns: 1fr; } .sitter-photo { margin-bottom: 40px; } }
-@media (max-width: 420px) { .levels { gap: 4px; padding: 10px 8px; } .levels figure { width: 52px; } .levels img { width: 32px; } }
+@media (max-width: 760px) {
+  .lvl-road { width: calc(100% - 44px); aspect-ratio: 1100 / 540; margin: 22px 0 40px; }
+  .road-steps .paw { width: 52px; height: 52px; border-width: 2px; }
+  .road-steps li.on .paw { box-shadow: 0 0 0 5px rgba(226, 213, 156, 0.18), 0 6px 16px rgba(0, 0, 0, 0.28); }
+  .road-steps b { margin-top: 5px; }
+  .road-svg path { stroke-width: 15px; }
+  .road-steps li { width: 58px; }
+  .road-steps b, .road-steps small { font-size: 10.5px; }
+  /* On a phone the walker stands on the line, so it never covers a level's name. */
+  .lvl-road { --end: 0.64; }
+  .walker { --wx: 64%; --wy: 61%; width: 34px; height: 34px; border-width: 2px; transform: translate(-50%, -85%); }
+}
 
 /* ---------- Safety ---------- */
 .safety { background: linear-gradient(180deg, var(--sky-leaf) 0%, #cde0bf 18%, var(--cream) 50%, var(--cream) 100%); }

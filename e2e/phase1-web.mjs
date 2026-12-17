@@ -1421,8 +1421,6 @@ try {
     await id('home-ad-pro').waitFor();
     await page.waitForTimeout(600);
     await shot('sitter-banner-pro');
-    // The state of this free Pet Sitter, for the phones of 4petsgo.com (scripts/site-app-shots.cjs).
-    fs.writeFileSync(path.join(shots, 'sitter-state.json'), JSON.stringify({ state: await page.evaluate(() => localStorage.getItem('4petsgo-local-v1')) }));
     // The wallet is in Demandes under « Mes clients » (founder's request, 10/12/2026).
     await page.getByRole('tab', { name: /Demandes/ }).click();
     await id('pro-tool-clients').waitFor();

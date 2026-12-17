@@ -329,3 +329,45 @@
     hide();
   });
 })();
+
+// Pet Sitters, the levels path (founder's choice B, 17/12/2026): once the road is in view, the Pet Sitter walks from
+// Beginner to just past Advanced (--end in landing.css); the gold line follows and each level lights up as it is passed. Without script or
+// with "reduce motion": the end state, already in the markup.
+(function () {
+  var road = document.querySelector('[data-road]');
+  if (!road) return;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window) || !('requestAnimationFrame' in window)) return;
+  var path = road.querySelector('.road-done');
+  var walker = road.querySelector('.walker');
+  var steps = road.querySelectorAll('.road-steps li');
+  var total = path.getTotalLength();
+  function at(t) {
+    var p = path.getPointAtLength(total * t);
+    road.style.setProperty('--done', t.toFixed(4));
+    walker.style.setProperty('--wx', (p.x / 11) + '%');
+    walker.style.setProperty('--wy', (p.y / 2.5) + '%');
+    Array.prototype.forEach.call(steps, function (li) {
+      var on = t >= Number(li.getAttribute('data-at')) - 0.001;
+      if (on && !li.classList.contains('on')) {
+        li.classList.add('on', 'pop');
+        setTimeout(function () { li.classList.remove('pop'); }, 380);
+      } else if (!on) li.classList.remove('on');
+    });
+  }
+  at(0);
+  new IntersectionObserver(function (entries, io) {
+    if (!entries[0].isIntersecting) return;
+    io.disconnect();
+    var END = parseFloat(getComputedStyle(road).getPropertyValue('--end')) || 0.62; // a bit further on a phone
+    var t0 = null, D = 2600;
+    function frame(now) {
+      if (t0 === null) t0 = now + 300;
+      var k = Math.min(1, Math.max(0, (now - t0) / D));
+      var e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      at(END * e);
+      if (k < 1) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }, { threshold: 0.5 }).observe(road);
+})();
