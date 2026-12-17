@@ -12,6 +12,14 @@ export const FLICK_SPEED = 0.45; // px per ms
 /** The sky moves slower than the finger: depth (parallax). */
 export const SKY_PARALLAX = 0.35;
 
+/** Only the bottom third of the screen starts a swipe between tabs (founder's request, 17/12/2026): banners and other sideways content above keep their own swipe. */
+export const SWIPE_ZONE = 1 / 3;
+
+/** Whether a touch at y (from the top) may start a swipe between tabs: in the bottom third, above the tab bar. */
+export function inSwipeZone(y: number, height: number, bottomSpace: number): boolean {
+  return y >= height - height * SWIPE_ZONE && y <= height - bottomSpace;
+}
+
 export type Axis = 'x' | 'y' | undefined;
 
 /** Locks the gesture on its first clear direction; a mostly vertical one stays a scroll. */

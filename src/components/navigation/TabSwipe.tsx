@@ -4,7 +4,7 @@ import { createContext, useContext, useEffect, useRef, type ReactNode } from 're
 import { StyleSheet, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 
-import { dragOffset, dragProgress, lockAxis, skyLayout, skyShift, swipeTarget, type Axis } from '@/features/navigation/tabSwipe';
+import { dragOffset, dragProgress, inSwipeZone, lockAxis, skyLayout, skyShift, swipeTarget, type Axis } from '@/features/navigation/tabSwipe';
 import { gradients } from '@/theme';
 
 export type SkyTab = { name: string; sky: string };
@@ -66,8 +66,8 @@ export function TabSwipe({ tabs, bottomSpace, children }: { tabs: SkyTab[]; bott
     const wasBlocked = blocked;
     blocked = false;
     const p = point(e);
-    // Not with two fingers, not in a sideways scroller, not on the tab bar itself.
-    gesture.current = !p || e.nativeEvent.touches.length > 1 || wasBlocked || p.y > height - bottomSpace ? null : { ...p, t: Date.now(), axis: undefined, dx: 0 };
+    // Only in the bottom third above the tab bar, with one finger, outside a sideways scroller.
+    gesture.current = !p || e.nativeEvent.touches.length > 1 || wasBlocked || !inSwipeZone(p.y, height, bottomSpace) ? null : { ...p, t: Date.now(), axis: undefined, dx: 0 };
   };
   const onTouchMove = (e: GestureResponderEvent) => {
     const g = gesture.current;

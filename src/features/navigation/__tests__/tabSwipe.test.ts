@@ -1,6 +1,14 @@
-import { dragOffset, dragProgress, lockAxis, skyLayout, skyShift, swipeTarget, SKY_PARALLAX } from '../tabSwipe';
+import { dragOffset, inSwipeZone, dragProgress, lockAxis, skyLayout, skyShift, swipeTarget, SKY_PARALLAX } from '../tabSwipe';
 
 describe('tab swipe', () => {
+  it('starts only in the bottom third of the screen, above the tab bar', () => {
+    expect(inSwipeZone(300, 900, 100)).toBe(false);
+    expect(inSwipeZone(599, 900, 100)).toBe(false);
+    expect(inSwipeZone(600, 900, 100)).toBe(true);
+    expect(inSwipeZone(790, 900, 100)).toBe(true);
+    expect(inSwipeZone(850, 900, 100)).toBe(false);
+  });
+
   it('locks the axis on the first clear direction', () => {
     expect(lockAxis(5, 4)).toBeUndefined();
     expect(lockAxis(30, 6)).toBe('x');
