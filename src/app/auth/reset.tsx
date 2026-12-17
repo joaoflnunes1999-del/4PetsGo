@@ -58,7 +58,7 @@ export default function ResetPassword() {
     if (await isAdminSession()) return router.replace(ADMIN_ROUTE as Href);
     await syncAccount();
     const role = useAppStore.getState().role;
-    router.replace((role ? '/' : await landingWithoutProfile()) as Href);
+    router.replace((role ? '/' : landingWithoutProfile()) as Href);
   };
 
   const save = async () => {

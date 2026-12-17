@@ -42,7 +42,7 @@ export function useSignIn(initialStep: SignInStep = 'choices') {
     useAppStore.getState().setAuthPending(undefined);
     // A Google or Apple account without a 4PetsGo profile yet goes straight to "Owner or Pet Sitter?".
     const role = useAppStore.getState().role;
-    router.replace((role ? (takeReturnTo() ?? pending?.next ?? '/') : await landingWithoutProfile()) as Href);
+    router.replace((role ? (takeReturnTo() ?? pending?.next ?? '/') : landingWithoutProfile()) as Href);
   };
   const go = (next: SignInStep) => {
     setError(undefined);

@@ -67,7 +67,7 @@ export default function AuthCallback() {
       const role = useAppStore.getState().role;
       // An account that already had a profile: the sign-up form it came from is not needed any more.
       if (role) rememberSignupForm(undefined);
-      const next = role ? (takeReturnTo() ?? pending?.next ?? '/') : await landingWithoutProfile();
+      const next = role ? (takeReturnTo() ?? pending?.next ?? '/') : landingWithoutProfile();
       if (!alive) return;
       router.replace(next as Href);
     };

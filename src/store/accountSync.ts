@@ -146,9 +146,10 @@ export function refreshSitters(): Promise<void> {
   return enqueue(() => loadSitters(uid));
 }
 
-async function reconcile(): Promise<void> {
+/** The account itself: who is signed in, their profile loaded or sent. Returns the account id (none: signed out). */
+async function settleAccount(): Promise<string | undefined> {
   const user = await currentUser();
-  if (!user) return;
+  if (!user) return undefined;
   let restored = false;
   const s = useAppStore.getState();
   if (!profileOnServer(s, user.id)) {
@@ -190,9 +191,14 @@ async function reconcile(): Promise<void> {
   await push(user.id);
   // The sign-up copy kept in the account is no longer needed once the profile is on the server.
   if ((restored || pendingFromMetadata(user.metadata)) && profileOnServer(useAppStore.getState(), user.id)) void clearPendingSignup();
-  await loadSitters(user.id);
+  return user.id;
+}
+
+/** The lists around the account (Pet Sitters, requests, missions), then the live updates. */
+async function loadAccountData(uid: string): Promise<void> {
+  await loadSitters(uid);
   await loadRequests();
-  goLive(user.id);
+  goLive(uid);
 }
 
 /**
@@ -382,9 +388,9 @@ function takeSignupForm(): SignupForm | undefined {
 }
 
 /** A signed-in account without a 4PetsGo profile: the form it started with Google, else « Owner or Pet Sitter? ». */
-export async function landingWithoutProfile(): Promise<string> {
-  const form = takeSignupForm();
-  return (await adminStatus()).admin ? ADMIN_ROUTE : (form ?? '/onboarding/role');
+export function landingWithoutProfile(): string {
+  // Every caller asked `isAdminSession` first (the admin never gets here): no second round trip to the server.
+  return takeSignupForm() ?? '/onboarding/role';
 }
 
 /**
@@ -406,9 +412,22 @@ export async function isAdminSession(): Promise<boolean> {
  */
 export function syncAccount(maxWaitMs = 8000): Promise<void> {
   if (!isSupabaseConfigured) return Promise.resolve();
-  const run = enqueue(reconcile);
-  return Promise.race([run, new Promise<void>((resolve) => setTimeout(resolve, maxWaitMs))]);
+  // Faster sign-in (founder's request of 17/12/2026, « Connexion en cours… » lasted too long): the caller waits only
+  // for the account (profile loaded or sent); the Pet Sitters, requests and missions follow in the background (each
+  // screen shows them as they arrive). Calls made before the queued sync starts share it instead of syncing twice.
+  if (!accountWaiting) {
+    let uid: string | undefined;
+    accountWaiting = enqueue(async () => {
+      accountWaiting = undefined;
+      uid = await settleAccount();
+    });
+    void enqueue(async () => {
+      if (uid) await loadAccountData(uid);
+    });
+  }
+  return Promise.race([accountWaiting, new Promise<void>((resolve) => setTimeout(resolve, maxWaitMs))]);
 }
+let accountWaiting: Promise<void> | undefined;
 
 let started = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -496,7 +515,9 @@ export function startAccountSync(): void {
     // A sign-in finishing on /auth/… (link, Google) is never interrupted: its own sync sorts out the device's data.
     const onAuthPage = Platform.OS === 'web' && typeof window !== 'undefined' && window.location.pathname.startsWith('/auth/');
     if (!ending && !onAuthPage && endedElsewhere(event, !!session, !!useAppStore.getState().sync?.uid, signingOutHere)) setTimeout(() => void endSession('ended'), 0);
-    else if (event === 'INITIAL_SESSION' || event === 'SIGNED_IN') setTimeout(() => void syncAccount(), 0);
+    // On /auth/… the page runs its own sync once the admin check is done: a second one here only made the sign-in
+    // wait twice as long (17/12/2026).
+    else if ((event === 'INITIAL_SESSION' || event === 'SIGNED_IN') && !onAuthPage) setTimeout(() => void syncAccount(), 0);
   });
   useAppStore.subscribe((s, prev) => {
     if (!s.sync?.uid) return;

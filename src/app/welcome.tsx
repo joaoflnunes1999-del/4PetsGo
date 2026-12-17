@@ -119,7 +119,7 @@ export default function Welcome() {
         return;
       }
       await syncAccount();
-      const next = useAppStore.getState().role ? (takeReturnTo() ?? '/') : await landingWithoutProfile();
+      const next = useAppStore.getState().role ? (takeReturnTo() ?? '/') : landingWithoutProfile();
       if (alive) router.replace(next as Href);
     });
     return () => {

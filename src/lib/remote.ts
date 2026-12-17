@@ -236,8 +236,12 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
   const care = (careRes.data ?? []) as PetCareRow[];
   const careFiles = (filesRes.data ?? []) as CareFileRow[];
   const photoRows = (photos.data ?? []) as PhotoRow[];
-  const urls = await signedUrls('pet-photos', photoRows.map((x) => x.storage_path));
-  const avatar = p.avatar_path ? (await signedUrls('avatars', [p.avatar_path]))[p.avatar_path] : undefined;
+  // Both signed at once (sign-in waits for this).
+  const [urls, avatarUrls] = await Promise.all([
+    signedUrls('pet-photos', photoRows.map((x) => x.storage_path)),
+    p.avatar_path ? signedUrls('avatars', [p.avatar_path]) : Promise.resolve({} as Record<string, string>),
+  ]);
+  const avatar = p.avatar_path ? avatarUrls[p.avatar_path] : undefined;
   return {
     profile: p,
     avatarUrl: avatar,
