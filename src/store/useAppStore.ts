@@ -125,7 +125,8 @@ type State = {
 };
 
 type Actions = {
-  completeOwnerOnboarding: (input: { firstName: string; cityId: string; location?: OwnerLocation }) => void;
+  /** `handle` is the username chosen at sign-up when it is free; `personal`: last name and civility (17/12/2026). */
+  completeOwnerOnboarding: (input: { firstName: string; handle?: string; cityId: string; location?: OwnerLocation }, personal?: PersonalDetails) => void;
   /** `handle` is the username chosen at sign-up when it is free; otherwise one is suggested. */
   completeSitterOnboarding: (profile: Omit<SitterProfile, 'handle'> & { handle?: string }, personal?: PersonalDetails) => void;
   updateMySitter: (patch: Partial<SitterProfile>) => void;
@@ -255,15 +256,19 @@ export const useAppStore = create<State & Actions>()(
     (set, get) => ({
       ...initial,
 
-      completeOwnerOnboarding: ({ firstName, cityId, location }) =>
+      completeOwnerOnboarding: ({ firstName, handle, cityId, location }, rawPersonal) =>
         set({
           role: 'owner',
           profileFor: get().sync?.uid ?? 'signup',
+          personal: rawPersonal ? { ...rawPersonal, lastName: cleanText(rawPersonal.lastName, { maxLength: 80 }), email: cleanEmail(rawPersonal.email) } : get().personal,
           owner: {
             id: newId('owner'),
             // Everything a member types is cleaned before it is kept (and again by the database).
             firstName: cleanText(firstName, { maxLength: 60 }),
-            handle: uniqueHandle(cleanText(firstName), takenHandles(get())),
+            handle:
+              handle && handleStatus(handle, takenHandles(get())) === 'free'
+                ? handle.replace(/^@/, '')
+                : uniqueHandle(cleanText(firstName), takenHandles(get())),
             cityId,
             // The address or position given at sign-up is also the search position of the map.
             location,

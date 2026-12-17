@@ -2373,7 +2373,6 @@ export const PT: Dictionary = {
   "Étape {0} sur {1} · {2}": "Passo {0} de {1} · {2}",
   "Votre compte": "A sua conta",
   "Comment vous appelez-vous ?": "Como se chama?",
-  "C’est le prénom que verront les Pet Sitters.": "É o nome que os Pet Sitters vão ver.",
   "Créez votre compte": "Crie a sua conta",
   "En un clic avec Google, ou avec votre e-mail.": "Num clique com o Google, ou com o seu e-mail.",
   "Où habitez-vous ?": "Onde mora?",
@@ -2397,4 +2396,10 @@ export const PT: Dictionary = {
   "Présentez-vous": "Apresente-se",
   "Ce que les propriétaires liront sur votre profil.": "O que os donos vão ler no seu perfil.",
   "Indiquez votre e-mail et un mot de passe valide.": "Indique o seu e-mail e uma palavra-passe válida.",
+  "Civilité": "Tratamento",
+  "Madame": "Senhora",
+  "Monsieur": "Senhor",
+  "Je préfère ne pas le dire": "Prefiro não dizer",
+  "Indiquez votre civilité.": "Indique o seu tratamento.",
+  "Votre nom d’utilisateur est ce que verront les Pet Sitters.": "O seu nome de utilizador é o que os Pet Sitters vão ver.",
 };

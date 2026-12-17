@@ -11,6 +11,7 @@ import { AddressNotice } from '@/components/address/AddressNotice';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { addressFromPlace } from '@/features/address/memberAddress';
 import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
+import { NameFields, useNameFields } from '@/components/onboarding/NameFields';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { ActionSheet, AnimatedIcon, Button, Card, Chip, Icon, Input, RequiredMark, RevealTarget, Stepper, Tappable, Text } from '@/components/ui';
 import {
@@ -21,13 +22,10 @@ import {
   dialFor,
   phoneExample,
   formatBirthInput,
-  handleStatus,
   parseBirthDate,
   passwordError,
-  seededRandom,
   toE164,
 } from '@/features/account/signup';
-import { uniqueHandle } from '@/features/owners/handle';
 import { signedInLabel } from '@/features/account/socialProfile';
 import { EmailTakenNotice } from '@/components/auth/EmailTakenNotice';
 import { useMemberRedirect } from '@/components/onboarding/useMemberRedirect';
@@ -38,7 +36,7 @@ import { MIN_DAILY_PRICE } from '@/features/pricing/config';
 import { DOG_SIZES, SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { SERVICE_LABELS, SIZE_LABELS, currencyFor, formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
-import { takenHandles, useAppStore } from '@/store/useAppStore';
+import { useAppStore } from '@/store/useAppStore';
 import { colors, motion, radius as radii, shadow, spacing } from '@/theme';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { geoCountry } from '@/lib/geoCountry';
@@ -69,7 +67,7 @@ const SLIDES = [
   { stage: 'Votre profil', title: 'Présentez-vous', subtitle: 'Ce que les propriétaires liront sur votre profil.', photo: require('@/assets/images/tips/trust.jpg') },
 ] as const;
 /** The slide where each field of `missing` is asked. */
-const FIELD_SLIDE: Record<string, number> = { firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, address: 3, services: 4, walk: 4, animals: 5, rates: 5 };
+const FIELD_SLIDE: Record<string, number> = { civility: 0, firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, address: 3, services: 4, walk: 4, animals: 5, rates: 5 };
 
 function ToggleRow({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -90,13 +88,9 @@ export default function SitterOnboarding() {
   // Already a member (site link opened while signed in): straight to the tabs (06/12/2026).
   useMemberRedirect(!!social);
   // The form is kept on the device until the profile is published (UX review, rule 12); never the password.
-  const [typedFirstName, setFirstName] = useDraft<string | undefined>('signup:sitter:firstName', undefined);
-  const [typedLastName, setLastName] = useDraft<string | undefined>('signup:sitter:lastName', undefined);
-  const firstName = typedFirstName ?? social?.firstName ?? '';
-  const lastName = typedLastName ?? social?.lastName ?? '';
-  // Username: suggested from the first name until edited by hand; free whatever the case (founder, 01/12/2026).
-  const [handleSeed] = useState(() => Math.random());
-  const [handleTyped, setHandleTyped] = useDraft<string | undefined>('signup:sitter:handle', undefined);
+  // First slide: civility, first name, last name and username (shared with the Owner sign-up).
+  const names = useNameFields('sitter', social);
+  const { firstName, lastName, handle } = names;
   const [typedEmail, setEmail] = useDraft('signup:sitter:email', '');
   const email = social ? social.email : typedEmail;
   const [birth, setBirth] = useDraft('signup:sitter:birth', '');
@@ -114,9 +108,6 @@ export default function SitterOnboarding() {
   const [slide, setSlide] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string>();
-  const owner = useAppStore((s) => s.owner);
-  const mySitter = useAppStore((s) => s.mySitter);
-  const taken = takenHandles({ owner, mySitter });
   const [place, setPlace] = useDraft<PickedPlace | undefined>('signup:sitter:place', undefined);
   const cityId = place?.cityId;
   const [bio, setBio] = useDraft('signup:sitter:bio', '');
@@ -162,9 +153,6 @@ export default function SitterOnboarding() {
     }
   }
   const walkCents = parseMoneyInput(walkPrice);
-  const suggested = firstName.trim() ? uniqueHandle(firstName, taken, seededRandom(handleSeed)) : '';
-  const handle = (handleTyped ?? suggested).replace(/^@/, '').trim();
-  const hStatus = handleStatus(handle, taken);
   const birthIso = parseBirthDate(birth);
   const birthError = birthDateError(birth);
   const age = birthIso ? ageOn(birthIso) : 0;
@@ -181,7 +169,7 @@ export default function SitterOnboarding() {
   const emailTaken = useEmailTaken(email, !social);
   const accountValid = (!!social || (isValidEmail(email) && !emailTaken)) && (!askPassword || (!!password && !pwError));
   const personalValid =
-    firstName.trim().length >= 2 && lastName.trim().length >= 1 && hStatus === 'free' && accountValid && !!birthIso && !birthError && !!phoneE164;
+    names.ok && accountValid && !!birthIso && !birthError && !!phoneE164;
   const valid =
     personalValid &&
     !!cityId &&
@@ -194,12 +182,8 @@ export default function SitterOnboarding() {
   // What still blocks "Publier mon profil", in the order of the form: shown above the button (never a silent grey
   // button, founder's bug report of 01/12/2026 with the walk price).
   const missing: [string, string] | undefined = !valid
-    ? firstName.trim().length < 2
-      ? ['Indiquez votre prénom.', 'firstname']
-      : !lastName.trim()
-        ? ['Indiquez votre nom.', 'lastname']
-        : hStatus !== 'free'
-          ? ['Choisissez un nom d’utilisateur disponible.', 'handle']
+    ? names.missing
+      ? names.missing
           : emailTaken
             ? ['Un compte existe déjà avec cette adresse e-mail.', 'email']
             : !accountValid
@@ -280,6 +264,7 @@ export default function SitterOnboarding() {
     };
     const personal = {
       lastName: lastName.trim(),
+      civility: names.civility,
       email: email.trim().toLowerCase(),
       birthDate: birthIso!,
       phone: phoneE164!,
@@ -376,49 +361,7 @@ export default function SitterOnboarding() {
       }>
       {slide === 0 ? (
         <>
-        <RevealTarget id="firstname">
-          <Input
-            label="Prénom"
-            required
-            value={firstName}
-            onChangeText={setFirstName}
-            autoCapitalize="words"
-            autoComplete="given-name"
-            testID="sitter-firstname"
-          />
-        </RevealTarget>
-        <RevealTarget id="lastname">
-          <Input label="Nom" required value={lastName} onChangeText={setLastName} autoCapitalize="words" autoComplete="family-name" testID="sitter-lastname" />
-        </RevealTarget>
-        <RevealTarget id="handle">
-          <Input
-            label="Nom d’utilisateur"
-            required
-            value={handle}
-            onChangeText={(t) => setHandleTyped(t.replace(/\s/g, ''))}
-            autoCapitalize="none"
-            autoCorrect={false}
-            leading={
-              <Text variant="body" color="textMuted">
-                @
-              </Text>
-            }
-            error={
-              hStatus === 'taken'
-                ? 'Ce nom d’utilisateur est déjà pris.'
-                : hStatus === 'invalid'
-                  ? '3 à 24 lettres ou chiffres, en commençant par une lettre.'
-                  : undefined
-            }
-            helper={
-              hStatus === 'free'
-                ? 'Ce nom d’utilisateur est disponible. Il ne pourra plus être modifié.'
-                : 'Proposé à partir de votre prénom, vous pouvez le modifier.'
-            }
-            helperColor={hStatus === 'free' ? 'success' : 'textMuted'}
-            testID="sitter-handle"
-          />
-        </RevealTarget>
+        <NameFields fields={names} />
           <Button
             label={photoUri ? 'Changer la photo de profil' : 'Ajouter une photo de profil'}
             variant="ghost"

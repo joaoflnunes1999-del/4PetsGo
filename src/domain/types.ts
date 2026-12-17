@@ -226,7 +226,11 @@ export type StayRecord = { service: ServiceType; size: SizeCategory; unitPriceCe
  * Private personal details given at sign-up (mirrors public.personal_details: only the member reads them).
  * The password is never part of it: it goes to Supabase Auth and is never stored on the device.
  */
-export type PersonalDetails = { lastName: string; email: string; birthDate: string; phone: string };
+/** Asked at sign-up (founder's request of 17/12/2026): Madame, Monsieur, or rather not say. Private. */
+export type Civility = 'mrs' | 'mr' | 'unsaid';
+
+/** Private details: an Owner gives only the last name and civility (birth date and phone stay empty). */
+export type PersonalDetails = { lastName: string; email: string; birthDate: string; phone: string; civility?: Civility };
 
 export type OwnerProfile = {
   id: string;

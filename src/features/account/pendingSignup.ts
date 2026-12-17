@@ -13,7 +13,7 @@ export const PENDING_KEY = 'pending_signup';
 const MAX_BYTES = 12_000;
 
 export type PendingSignup =
-  | { v: 1; role: 'owner'; owner: { firstName: string; cityId: string; location?: OwnerLocation }; address?: MemberAddress }
+  | { v: 1; role: 'owner'; owner: { firstName: string; handle?: string; cityId: string; location?: OwnerLocation }; personal?: PersonalDetails; address?: MemberAddress }
   | { v: 1; role: 'sitter'; sitter: Omit<SitterProfile, 'photoUri'>; personal?: PersonalDetails; address?: MemberAddress };
 
 /** What goes into the account's metadata (undefined when too big: the device copy still works as before). */

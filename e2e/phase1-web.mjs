@@ -179,7 +179,12 @@ try {
     await id('role-owner').click();
     // Three slides with a progress bar (17/12/2026): first name, account, address; the pet's four follow (7 in all).
     await id('onboarding-stage-label').getByText('Étape 1 sur 7 · Vous').waitFor();
+    // Slide 1: civility, first name, last name and username (17/12/2026).
+    if (!(await id('owner-next').isDisabled())) throw new Error('owner next enabled with an empty first slide');
+    await id('owner-civility-mrs').click();
     await id('owner-firstname').fill('Julie');
+    await id('owner-lastname').fill('Durand');
+    await page.waitForTimeout(300);
     await id('owner-next').click();
     // The account: e-mail + password (confirmed by e-mail when a Supabase project is configured).
     await id('onboarding-stage-label').getByText('Étape 2 sur 7 · Votre compte').waitFor();
@@ -1272,6 +1277,7 @@ try {
     // first name, editable when free (any case).
     await id('onboarding-stage-label').getByText('Étape 1 sur 7 · Vous').waitFor();
     if (!(await id('sitter-next').isDisabled())) throw new Error('the first slide needs a name');
+    await id('sitter-civility-unsaid').click();
     await id('sitter-firstname').fill('Alex');
     await id('sitter-lastname').fill('Martin');
     const suggested = await id('sitter-handle').inputValue();

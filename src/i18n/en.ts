@@ -2285,7 +2285,6 @@ export const EN: Dictionary = {
   "Étape {0} sur {1} · {2}": "Step {0} of {1} · {2}",
   "Votre compte": "Your account",
   "Comment vous appelez-vous ?": "What's your name?",
-  "C’est le prénom que verront les Pet Sitters.": "This is the first name Pet Sitters will see.",
   "Créez votre compte": "Create your account",
   "En un clic avec Google, ou avec votre e-mail.": "In one click with Google, or with your e-mail.",
   "Où habitez-vous ?": "Where do you live?",
@@ -2309,4 +2308,10 @@ export const EN: Dictionary = {
   "Présentez-vous": "Introduce yourself",
   "Ce que les propriétaires liront sur votre profil.": "What owners will read on your profile.",
   "Indiquez votre e-mail et un mot de passe valide.": "Enter your e-mail and a valid password.",
+  "Civilité": "Title",
+  "Madame": "Ms",
+  "Monsieur": "Mr",
+  "Je préfère ne pas le dire": "I’d rather not say",
+  "Indiquez votre civilité.": "Choose your title.",
+  "Votre nom d’utilisateur est ce que verront les Pet Sitters.": "Your username is what Pet Sitters will see.",
 };

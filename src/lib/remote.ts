@@ -219,7 +219,7 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
   const [sitter, services, personal, address, area, pets, photos] = await Promise.all([
     db.from('sitter_profiles').select('*').eq('id', uid).maybeSingle(),
     db.from('sitter_services').select('*').eq('sitter_id', uid),
-    db.from('personal_details').select('id,last_name,birth_date,phone').eq('id', uid).maybeSingle(),
+    db.from('personal_details').select('id,last_name,birth_date,phone,civility').eq('id', uid).maybeSingle(),
     db.from('member_addresses').select('member_id,street,postal_code,town,country').eq('member_id', uid).maybeSingle(),
     db.from('member_areas').select('lat,lng').eq('member_id', uid).maybeSingle(),
     db.from('pets').select('*').eq('owner_id', uid).order('created_at'),

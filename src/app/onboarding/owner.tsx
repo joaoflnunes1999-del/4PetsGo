@@ -10,6 +10,8 @@ import { dropDrafts, useDraft } from '@/store/drafts';
 import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { addressFromPlace } from '@/features/address/memberAddress';
+import { MissingHint } from '@/components/onboarding/MissingHint';
+import { NameFields, useNameFields } from '@/components/onboarding/NameFields';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { OWNER_JOURNEY_STEPS } from '@/components/onboarding/ownerJourney';
 import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
@@ -24,7 +26,7 @@ import { colors, motion, radius, shadow } from '@/theme';
 
 /** One question per slide (founder's choice B of 17/12/2026), each with its pet in a bubble. */
 const SLIDES = [
-  { stage: 'Vous', title: 'Comment vous appelez-vous ?', subtitle: 'C’est le prénom que verront les Pet Sitters.', pet: require('@/assets/images/signup/name-tag.jpg') },
+  { stage: 'Vous', title: 'Comment vous appelez-vous ?', subtitle: 'Votre nom d’utilisateur est ce que verront les Pet Sitters.', pet: require('@/assets/images/signup/name-tag.jpg') },
   { stage: 'Votre compte', title: 'Créez votre compte', subtitle: 'En un clic avec Google, ou avec votre e-mail.', pet: require('@/assets/images/signup/account.jpg') },
   { stage: 'Votre adresse', title: 'Où habitez-vous ?', subtitle: 'Pour trouver des Pet Sitters près de chez vous. Votre adresse n’est jamais affichée publiquement.', pet: require('@/assets/images/signup/home.jpg') },
 ] as const;
@@ -43,8 +45,9 @@ export default function OwnerOnboarding() {
   // Already a member (site link opened while signed in): straight to the tabs (06/12/2026).
   useMemberRedirect(!!social);
   // The form is kept on the device until the account is made (UX review, rule 12); never the password.
-  const [typedFirstName, setFirstName] = useDraft<string | undefined>('signup:owner:firstName', undefined);
-  const firstName = typedFirstName ?? social?.firstName ?? '';
+  // First slide, as the Pet Sitter's (founder's request of 17/12/2026): civility, first name, last name, username.
+  const names = useNameFields('owner', social);
+  const { firstName, lastName, handle } = names;
   const [typedEmail, setEmail] = useDraft('signup:owner:email', '');
   const email = social ? social.email : typedEmail;
   const [password, setPassword] = useState('');
@@ -66,7 +69,7 @@ export default function OwnerOnboarding() {
   // An address that already has an account: say so while it is typed, and offer to sign in (04/12/2026).
   const emailTaken = useEmailTaken(email, !social);
   const accountOk = passwordOk && (!!social || (isValidEmail(email) && !emailTaken));
-  const nameOk = firstName.trim().length >= 2;
+  const nameOk = names.ok;
   const valid = nameOk && accountOk && !!place;
   const canGoOn = [nameOk, accountOk, valid][slide];
   const current = SLIDES[slide];
@@ -87,16 +90,18 @@ export default function OwnerOnboarding() {
     // The password goes to Supabase Auth only; it is never kept on the device. With Google, it is added to the
     // existing account (the member can then also sign in with their e-mail).
     // The form travels with the new account (confirmed and signed in on another browser or phone: same profile).
-    const owner = { firstName: firstName.trim(), cityId: place.cityId, location: place.location };
+    const owner = { firstName: firstName.trim(), handle, cityId: place.cityId, location: place.location };
+    // Last name and civility stay private (never shown to other members); an Owner has no birth date or phone.
+    const personal = { lastName: lastName.trim(), email: email.trim().toLowerCase(), birthDate: '', phone: '', civility: names.civility };
     const address = addressFromPlace(place);
-    const pending = { v: 1 as const, role: 'owner' as const, owner, address };
+    const pending = { v: 1 as const, role: 'owner' as const, owner, personal, address };
     const authError = !social ? await signUpWithPassword(email, password, pending) : askPassword ? await setAccountPassword(password) : undefined;
     if (authError) {
       setBusy(false);
       setError(authError);
       return;
     }
-    complete(owner);
+    complete(owner, personal);
     if (pickedPhoto) await useAppStore.getState().updateOwner({ photoUri: pickedPhoto });
     if (address) useAppStore.getState().setMyAddress(address);
     dropDrafts('signup:owner:');
@@ -155,7 +160,10 @@ export default function OwnerOnboarding() {
             </Text>
           ) : null}
           {slide < SLIDES.length - 1 ? (
-            <Button testID="owner-next" label="Continuer" disabled={!canGoOn} onPress={() => setSlide(slide + 1)} />
+            <>
+              {slide === 0 && names.missing ? <MissingHint text={names.missing[0]} target={names.missing[1]} testID="owner-missing" /> : null}
+              <Button testID="owner-next" label="Continuer" disabled={!canGoOn} onPress={() => setSlide(slide + 1)} />
+            </>
           ) : (
             <>
               {/* Anti-bot check before the account is created (not for a Google account, already verified). */}
@@ -167,7 +175,7 @@ export default function OwnerOnboarding() {
       }>
       {slide === 0 ? (
         <>
-          <Input label="Prénom" required value={firstName} onChangeText={setFirstName} placeholder="Ex. Julie" autoCapitalize="words" autoFocus testID="owner-firstname" />
+          <NameFields fields={names} />
           <Button
             label={photoUri ? 'Changer la photo de profil' : 'Ajouter une photo (facultatif)'}
             variant="ghost"

@@ -3,7 +3,7 @@
  * The IO lives in src/lib/remote.ts and the reconciliation in src/store/accountSync.ts.
  */
 import { EXTRA_KEYS, isExtraKey } from '@/features/extras/extras';
-import type { Country, HomeDetails, OwnerProfile, PersonalDetails, PetPhoto, PetProfile, Role, SitterProfile, SitterService } from '@/domain/types';
+import type { Civility, Country, HomeDetails, OwnerProfile, PersonalDetails, PetPhoto, PetProfile, Role, SitterProfile, SitterService } from '@/domain/types';
 import { getCity } from '@/features/sitters/cities';
 
 export type ProfileRow = {
@@ -107,7 +107,7 @@ export type PhotoRow = {
   expires_at?: string | null;
 };
 
-export type PersonalRow = { id: string; last_name: string; birth_date: string; phone: string };
+export type PersonalRow = { id: string; last_name: string; birth_date: string | null; phone: string | null; civility: Civility | null };
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const isUuid = (id: string) => UUID_RE.test(id);
@@ -183,7 +183,7 @@ export function serviceRows(uid: string, services: SitterService[]): ServiceRow[
 }
 
 export function personalRow(uid: string, p: PersonalDetails): PersonalRow {
-  return { id: uid, last_name: p.lastName, birth_date: p.birthDate, phone: p.phone };
+  return { id: uid, last_name: p.lastName, birth_date: p.birthDate || null, phone: p.phone || null, civility: p.civility ?? null };
 }
 
 /** `mainPhotoRemoteId` only once that photo exists on the server (foreign key). */

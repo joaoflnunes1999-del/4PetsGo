@@ -2285,7 +2285,6 @@ export const NL: Dictionary = {
   "Étape {0} sur {1} · {2}": "Stap {0} van {1} · {2}",
   "Votre compte": "Je account",
   "Comment vous appelez-vous ?": "Hoe heet je?",
-  "C’est le prénom que verront les Pet Sitters.": "Dit is de voornaam die Pet Sitters zien.",
   "Créez votre compte": "Maak je account aan",
   "En un clic avec Google, ou avec votre e-mail.": "In één klik met Google, of met je e-mail.",
   "Où habitez-vous ?": "Waar woon je?",
@@ -2309,4 +2308,10 @@ export const NL: Dictionary = {
   "Présentez-vous": "Stel uzelf voor",
   "Ce que les propriétaires liront sur votre profil.": "Wat eigenaren op uw profiel lezen.",
   "Indiquez votre e-mail et un mot de passe valide.": "Vul uw e-mail en een geldig wachtwoord in.",
+  "Civilité": "Aanhef",
+  "Madame": "Mevrouw",
+  "Monsieur": "Meneer",
+  "Je préfère ne pas le dire": "Zeg ik liever niet",
+  "Indiquez votre civilité.": "Kies uw aanhef.",
+  "Votre nom d’utilisateur est ce que verront les Pet Sitters.": "Uw gebruikersnaam is wat Pet Sitters zien.",
 };

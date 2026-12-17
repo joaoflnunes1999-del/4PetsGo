@@ -106,7 +106,7 @@ function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
     role,
     owner: role === 'owner' ? ownerFromRow(a.profile, sameOwner ? s.owner : undefined, a.avatarUrl, savedOwnerLocation(a.area, a.address)) : undefined,
     mySitter: role === 'sitter' && a.sitter ? sitterFromRows(a.profile, a.sitter, a.services, a.avatarUrl) : undefined,
-    personal: a.personal ? { lastName: a.personal.last_name, birthDate: a.personal.birth_date, phone: a.personal.phone, email: email ?? '' } : undefined,
+    personal: a.personal ? { lastName: a.personal.last_name, birthDate: a.personal.birth_date ?? '', phone: a.personal.phone ?? '', civility: a.personal.civility ?? undefined, email: email ?? '' } : undefined,
     myAddress: addressFromRow(a.address),
     pets,
     photos,
@@ -175,7 +175,7 @@ async function reconcile(): Promise<void> {
       const pending = pendingFromMetadata(user.metadata);
       if (pending) {
         const st = useAppStore.getState();
-        if (pending.role === 'owner') st.completeOwnerOnboarding(pending.owner);
+        if (pending.role === 'owner') st.completeOwnerOnboarding(pending.owner, pending.personal);
         else st.completeSitterOnboarding(pending.sitter, pending.personal);
         if (pending.address) st.setMyAddress(pending.address);
         useAppStore.setState({ profileFor: user.id });
