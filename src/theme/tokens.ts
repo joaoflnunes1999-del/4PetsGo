@@ -55,12 +55,15 @@ export const palette = {
   },
 } as const;
 
+/** Shared gradient stops. */
+const gradientStops = { leaf: '#4C8A58' } as const;
+
 /** Gradients (expo-linear-gradient), top-left → bottom-right unless stated. */
 export const gradients = {
   /** The one primary action per screen: deep forest. */
   action: ['#3A7A52', palette.green[700], palette.green[800]] as const,
   /** Mint → leaf, as the logo tile: hero banners, brand badges. */
-  brand: ['#A9D7A1', '#6FAA6E', '#4C8A58'] as const,
+  brand: ['#A9D7A1', '#6FAA6E', gradientStops.leaf] as const,
   /** Entry screen and sign-up ground (top → bottom). */
   welcome: ['#E4F3DE', '#CFE7C7', '#AFD6A7'] as const,
   /**
@@ -91,8 +94,11 @@ export const gradients = {
   /** Pricing pages (Pro, Owner Club; founder's request of 17/12/2026): leaf → mint → cream ground behind the glass. */
   pricingGround: ['#9CC994', '#C9E3C0', '#EEF3E4', '#F6F1E3'] as const,
   pricingGroundStops: [0, 0.3, 0.7, 1] as const,
-  /** The highlighted plan: the brand's own greens (founder's request of 17/12/2026), 500 → forest 700 → 800. */
-  pricingHot: [palette.green[500], palette.green[700], palette.green[800]] as const,
+  /**
+   * The highlighted plan: the brand's own greens, lighter (founder's requests of 17/12/2026): the leaf of the brand
+   * gradient → 500 → forest 700, so the cream text keeps its contrast at the bottom.
+   */
+  pricingHot: [gradientStops.leaf, palette.green[500], palette.green[700]] as const,
 } as const;
 
 export const colors = {
