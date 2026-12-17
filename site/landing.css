@@ -359,16 +359,16 @@ html, body { overflow-x: clip; }
    always stops in exactly the same place). All three share one grid cell, so the front phone is always centred on
    the same spot; the two others peek out behind it, one on each side (data-pos -1 / 1, set by landing.js), without
    their floating chips. Touching one, swiping or a tab brings it to the front. */
-.js-tour .tour-visuals { display: grid; touch-action: pan-y; }
-.js-tour .tour-visuals > .visual { grid-area: 1 / 1; transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease; }
+.js-tour .tour-visuals { display: grid; touch-action: pan-y; perspective: 1400px; }
+/* A 3D deck (founder's request of 17/12/2026, instead of a blur): the phones behind turn away from the front one,
+   further back, smaller and fainter, so the front screen reads alone; bringing one forward swings it round with a
+   slight overshoot, like a card dealt to the front. */
+.js-tour .tour-visuals > .visual { grid-area: 1 / 1; transform-style: preserve-3d; transition: transform 0.8s cubic-bezier(0.34, 1.32, 0.64, 1), opacity 0.45s ease; }
 .js-tour .tour-visuals > .visual.on { z-index: 3; }
-.js-tour .tour-visuals > .visual:not(.on) { z-index: 1; opacity: 0.55; cursor: pointer; }
-.js-tour .tour-visuals > .visual[data-pos="-1"] { transform: translateX(-30%) scale(0.82); }
-.js-tour .tour-visuals > .visual[data-pos="1"] { transform: translateX(30%) scale(0.82); }
-.js-tour .tour-visuals > .visual:not(.on):hover { opacity: 0.8; }
-/* The screens of the phones behind are blurred (founder's request of 17/12/2026: on a phone they made the front one
-   hard to read). A fixed blur, set as the phone changes place: the move itself stays transform and opacity. */
-.js-tour .tour-visuals > .visual:not(.on) .screen > img, .js-tour .tour-visuals > .visual:not(.on) .screen > .chat-screen { filter: blur(5px); }
+.js-tour .tour-visuals > .visual:not(.on) { z-index: 1; opacity: 0.38; cursor: pointer; }
+.js-tour .tour-visuals > .visual[data-pos="-1"] { transform: translateX(-34%) translateZ(-160px) rotateY(28deg) scale(0.8); }
+.js-tour .tour-visuals > .visual[data-pos="1"] { transform: translateX(34%) translateZ(-160px) rotateY(-28deg) scale(0.8); }
+.js-tour .tour-visuals > .visual:not(.on):hover { opacity: 0.6; }
 .js-tour .tour-visuals > .visual > :not(.phone) { transition: opacity 0.4s ease; }
 .js-tour .tour-visuals > .visual:not(.on) > :not(.phone) { opacity: 0; pointer-events: none; }
 /* Only what is drawn takes a touch: the empty frame of the front scene must not cover the phones behind it. */
@@ -850,3 +850,5 @@ footer.site .city-links strong { width: 100%; color: #fff; font-size: 14px; }
 @media (min-width: 640px) and (max-width: 960px) {
   .hero-c .hero-photo { border-radius: 0 0 40px 40px; }
 }
+/* Reduced motion: the phone deck changes place without swinging round. */
+@media (prefers-reduced-motion: reduce) { .js-tour .tour-visuals > .visual { transition: opacity 0.2s ease; } }
