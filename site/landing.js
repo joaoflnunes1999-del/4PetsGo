@@ -260,6 +260,46 @@
   Array.prototype.forEach.call(grid.querySelectorAll('img'), function (img) { if (!img.complete) img.addEventListener('load', fit); });
 })();
 
+// Trust, price and news (17/12/2026): one tab at a time. The active tab fills in 7 s and the next one follows, only
+// while the section is on screen, until the visitor chooses a tab. Each phone's scene plays again when shown.
+(function () {
+  var tour = document.querySelector('.tour');
+  if (!tour) return;
+  var tabs = Array.prototype.slice.call(tour.querySelectorAll('.tour-tab'));
+  var panes = Array.prototype.slice.call(tour.querySelectorAll('.tour-pane'));
+  var visuals = Array.prototype.slice.call(tour.querySelectorAll('.tour-visuals > .visual'));
+  if (tabs.length !== 3 || panes.length !== 3 || visuals.length !== 3) return;
+  tour.classList.add('js-tour');
+  tabs[0].parentNode.setAttribute('role', 'tablist');
+  var active = 0;
+  function show(i, replay) {
+    active = (i + 3) % 3;
+    tabs.forEach(function (t, k) { t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', k === active ? 'true' : 'false'); t.tabIndex = k === active ? 0 : -1; });
+    panes.forEach(function (p, k) { p.classList.toggle('on', k === active); p.setAttribute('role', 'tabpanel'); });
+    visuals.forEach(function (v, k) {
+      v.classList.toggle('on', k === active);
+      v.setAttribute('aria-hidden', k === active ? 'false' : 'true');
+      if (k === active && replay) { v.classList.remove('in'); void v.offsetWidth; v.classList.add('in'); }
+    });
+  }
+  function stop() { tour.classList.remove('auto'); }
+  tabs.forEach(function (t, k) { t.addEventListener('click', function () { stop(); show(k, true); }); });
+  tabs[0].parentNode.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); stop(); show(active + (e.key === 'ArrowRight' ? 1 : -1), true); tabs[active].focus();
+  });
+  tabs.forEach(function (t, k) {
+    t.querySelector('i').addEventListener('animationend', function () { if (tour.classList.contains('auto') && k === active) show(active + 1, true); });
+  });
+  show(0, false);
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !('IntersectionObserver' in window)) return;
+  tour.classList.add('auto', 'paused');
+  new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { tour.classList.toggle('paused', !e.isIntersecting); });
+  }, { threshold: 0.4 }).observe(tour);
+})();
+
 // Scroll cue: shown 1.2 s after load when the visitor is still at the top; gone for good at the first scroll.
 (function () {
   var cue = document.querySelector('.scroll-cue');

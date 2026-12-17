@@ -264,11 +264,34 @@ html, body { overflow-x: clip; }
 
 /* ---------- Feature rows ---------- */
 .feature { overflow: hidden; }
-.feature.sage { background: linear-gradient(180deg, var(--mist) 0%, #dfeadb 30%, var(--mint-2) 100%); }
-.feature.cream { background: linear-gradient(180deg, var(--mint-2) 0%, #f3f6ea 40%, var(--cream) 100%); }
-.feature.mint { background: linear-gradient(180deg, var(--cream) 0%, var(--mint-soft) 60%, #ddeed6 100%); }
 .feature .container { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; }
-.feature.reverse .copy { order: 2; }
+/* Trust, price and news in one section (founder's request, 17/12/2026: condense, like the services deck; replaces three
+   sections one under the other): tabs « 01 Confiance · 02 Prix · 03 Nouvelles », one text and one phone at a time.
+   The tabs turn by themselves (the active one fills, 7 s, only while the section is on screen) until the visitor
+   touches one; « Réduire les animations »: no turning. Without a script, the three texts and phones follow each other. */
+.tour { background: linear-gradient(180deg, var(--mist) 0%, #dfeadb 35%, var(--mint-soft) 100%); }
+.tour-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.75);
+  border: 1px solid rgba(36, 87, 58, 0.12); box-shadow: 0 6px 16px rgba(18, 48, 31, 0.08); max-width: 100%; }
+.tour-tab { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border: 0; border-radius: 999px;
+  background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: var(--forest); cursor: pointer; white-space: nowrap; transition: background 0.3s, color 0.3s; }
+.tour-n { font-size: 12px; opacity: 0.6; }
+.tour-tab[aria-selected="true"] { background: var(--forest); color: #fff; box-shadow: 0 6px 14px rgba(36, 87, 58, 0.25); }
+.tour-tab i { position: absolute; left: 14px; right: 14px; bottom: 4px; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, 0.85);
+  transform: scaleX(0); transform-origin: left; }
+.tour.auto .tour-tab[aria-selected="true"] i { animation: tourfill 7s linear forwards; }
+.tour.paused .tour-tab i { animation-play-state: paused !important; }
+@keyframes tourfill { to { transform: scaleX(1); } }
+.tour-tab:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.tour .tour-pane h2 { margin-top: 22px; }
+.js-tour .tour-pane:not(.on) { display: none; }
+.js-tour .tour-pane.on { animation: tourin 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+@keyframes tourin { from { opacity: 0; transform: translateY(12px); } }
+.js-tour .tour-visuals { display: grid; }
+.js-tour .tour-visuals > .visual { grid-area: 1 / 1; transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
+.js-tour .tour-visuals > .visual:not(.on) { opacity: 0; visibility: hidden; transform: translateX(40px) scale(0.96); pointer-events: none;
+  transition: opacity 0.4s, transform 0.4s, visibility 0s 0.4s; }
+.tour .tour-pane + .tour-pane { margin-top: 40px; }
+.js-tour .tour-pane + .tour-pane { margin-top: 0; }
 .feature .copy h2 { color: var(--forest-ink); margin: 14px 0 16px; }
 .ticks { list-style: none; padding: 0; margin: 24px 0 0; display: grid; gap: 12px; }
 .ticks li { display: flex; gap: 12px; align-items: flex-start; font-weight: 550; }
@@ -276,7 +299,9 @@ html, body { overflow-x: clip; }
 .visual { position: relative; display: flex; justify-content: center; align-items: center; min-height: 520px; }
 @media (max-width: 900px) {
   .feature .container { grid-template-columns: 1fr; gap: 36px; }
-  .feature.reverse .copy { order: 0; }
+  .tour-tabs { display: flex; }
+  .tour-tab { flex: 1; justify-content: center; padding: 9px 8px; font-size: 13.5px; }
+  .tour-n { display: none; }
   .visual { min-height: 440px; }
 }
 

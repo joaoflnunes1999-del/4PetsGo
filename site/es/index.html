@@ -23,7 +23,7 @@
   <meta property="og:description" content="¿Te vas de viaje? 4PetsGo encuentra un Pet Sitter de confianza cerca de ti, en toda Francia: cuidado en casa, visitas y paseos. El precio justo, fijado entre los dos, y noticias en cada etapa.">
   <meta property="og:image" content="https://4petsgo.com/img/apple-touch-icon.png?v=28fd498619">
   <meta property="og:url" content="https://4petsgo.com/es/">
-  <link rel="stylesheet" href="/landing.css?v=812f596281">
+  <link rel="stylesheet" href="/landing.css?v=fccf83ac0f">
 </head>
 <body>
   <header class="nav">
@@ -181,16 +181,29 @@
       </div>
     </section>
 
-    <!-- 1. Trust -->
-    <section class="section feature sage" id="confiance">
+    <!-- Trust, price, news in one section with tabs (founder's request, 17/12/2026: condense; replaces three sections) -->
+    <section class="section feature tour" id="confiance">
       <div class="container">
         <div class="copy reveal">
-          <span class="eyebrow">01 · Confianza</span>
-          <h2>Pet Sitters de confianza, cerca de ti</h2>
+          <div class="tour-tabs"><button type="button" class="tour-tab" data-step="0" aria-controls="tour-pane-0"><span class="tour-n">01</span> Confianza<i aria-hidden="true"></i></button><button type="button" class="tour-tab" data-step="1" aria-controls="tour-pane-1"><span class="tour-n">02</span> Precio<i aria-hidden="true"></i></button><button type="button" class="tour-tab" data-step="2" aria-controls="tour-pane-2"><span class="tour-n">03</span> Noticias<i aria-hidden="true"></i></button></div>
+          <div class="tour-pane" id="tour-pane-0" data-step="0">
+            <h2>Pet Sitters de confianza, cerca de ti</h2>
           <p class="lead">En el mapa, los Pet Sitters a tu alrededor, con sus opiniones, su nivel y sus Paw Points. Elige con total tranquilidad.</p>
           <ul class="ticks"><li>Identidad verificada y opiniones de los dueños</li><li>Casa, jardín, niños, animales en casa: todo claro antes de pedir</li><li>Tu dirección nunca se muestra públicamente</li></ul>
+          </div>
+          <div class="tour-pane" id="tour-pane-1" data-step="1">
+            <h2>El precio justo, fijado entre los dos</h2>
+          <p class="lead">Propones un precio y el Pet Sitter responde. En cuanto estáis de acuerdo, la misión queda reservada.</p>
+          <ul class="ticks"><li>Una solicitud enviada a varios Pet Sitters a la vez</li><li>Tres propuestas cada uno, 48 h para responder</li><li>Un precio mínimo justo, nunca malas sorpresas</li></ul>
+          </div>
+          <div class="tour-pane" id="tour-pane-2" data-step="2">
+            <h2>Noticias en cada etapa</h2>
+          <p class="lead">El relato de su primera noche, una foto cada 48 h y un chat solo para vosotros dos.</p>
+          <ul class="ticks"><li>First Night Update: cómo fue la primera noche</li><li>Al menos una foto cada 48 horas, recordada al Pet Sitter</li><li>Fotos, documentos y mensajes en un chat privado</li></ul>
+          </div>
         </div>
-        <div class="visual" data-scene>
+        <div class="tour-visuals">
+        <div class="visual" data-scene data-step="0">
           <div class="phone tilt-right"><div class="screen"><img src="/img/app/es/sitter.webp?v=bbc89fcdf7" alt="El perfil de una Pet Sitter en la app" loading="lazy"><span class="sb-time" data-clock aria-hidden="true">9<span class="colon">:</span>41</span></div></div>
           <div class="mapcard" aria-hidden="true">
             <span class="road r1"></span><span class="road r2"></span><span class="road r3"></span><span class="park"></span>
@@ -201,19 +214,7 @@
           </div>
           <div class="float-chip verified"><span class="dot">✓</span>Identidad verificada</div>
         </div>
-      </div>
-    </section>
-
-    <!-- 2. Price -->
-    <section class="section feature cream reverse">
-      <div class="container">
-        <div class="copy reveal">
-          <span class="eyebrow">02 · Precio</span>
-          <h2>El precio justo, fijado entre los dos</h2>
-          <p class="lead">Propones un precio y el Pet Sitter responde. En cuanto estáis de acuerdo, la misión queda reservada.</p>
-          <ul class="ticks"><li>Una solicitud enviada a varios Pet Sitters a la vez</li><li>Tres propuestas cada uno, 48 h para responder</li><li>Un precio mínimo justo, nunca malas sorpresas</li></ul>
-        </div>
-        <div class="visual" data-scene>
+        <div class="visual" data-scene data-step="1">
           <div class="phone tilt-left"><div class="screen"><img src="/img/app/es/nego.webp?v=b0757e48ea" alt="La negociación de una misión en la app" loading="lazy"><span class="sb-time" data-clock aria-hidden="true">9<span class="colon">:</span>41</span></div></div>
           <div class="offers" aria-hidden="true">
             <div class="offer o1"><small>Tu oferta</small><strong>120 €</strong></div>
@@ -222,19 +223,7 @@
           </div>
           <div class="coins" aria-hidden="true"><img src="/img/coin.webp?v=8c7913f3d0" alt=""><img src="/img/coin.webp?v=8c7913f3d0" alt=""><img src="/img/coin.webp?v=8c7913f3d0" alt=""></div>
         </div>
-      </div>
-    </section>
-
-    <!-- 3. News -->
-    <section class="section feature mint">
-      <div class="container">
-        <div class="copy reveal">
-          <span class="eyebrow">03 · Noticias</span>
-          <h2>Noticias en cada etapa</h2>
-          <p class="lead">El relato de su primera noche, una foto cada 48 h y un chat solo para vosotros dos.</p>
-          <ul class="ticks"><li>First Night Update: cómo fue la primera noche</li><li>Al menos una foto cada 48 horas, recordada al Pet Sitter</li><li>Fotos, documentos y mensajes en un chat privado</li></ul>
-        </div>
-        <div class="visual" data-scene>
+        <div class="visual" data-scene data-step="2">
           <div class="phone tilt-right">
             <div class="screen">
               <span class="sb-time" data-clock aria-hidden="true">9<span class="colon">:</span>41</span><img class="sb-icons" src="/img/statusbar-icons.webp?v=d606ec2650" alt="" aria-hidden="true">
@@ -253,6 +242,7 @@
           </div>
           <div class="hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span></div>
           <div class="float-chip points-chip"><img src="/img/coin.webp?v=8c7913f3d0" alt="">+10 Paw Points</div>
+        </div>
         </div>
       </div>
     </section>
@@ -375,6 +365,6 @@
       <div class="legal">© <span id="year">2026</span> 4PetsGo · Editor: João Frederico Lourenço Nunes, 30 avenue Maréchal Foch, 69006 Lyon, France · 4petsgo@gmail.com<br>Alojamiento: Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA.</div>
     </div>
   </footer>
-  <script src="/landing.js?v=a6900395b7" defer></script>
+  <script src="/landing.js?v=587e584545" defer></script>
 </body>
 </html>

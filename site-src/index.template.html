@@ -166,16 +166,29 @@
       </div>
     </section>
 
-    <!-- 1. Trust -->
-    <section class="section feature sage" id="confiance">
+    <!-- Trust, price, news in one section with tabs (founder's request, 17/12/2026: condense; replaces three sections) -->
+    <section class="section feature tour" id="confiance">
       <div class="container">
         <div class="copy reveal">
-          <span class="eyebrow">01 · {{f1Eyebrow}}</span>
-          <h2>{{f1Title}}</h2>
+          <div class="tour-tabs"><button type="button" class="tour-tab" data-step="0" aria-controls="tour-pane-0"><span class="tour-n">01</span> {{f1Eyebrow}}<i aria-hidden="true"></i></button><button type="button" class="tour-tab" data-step="1" aria-controls="tour-pane-1"><span class="tour-n">02</span> {{f2Eyebrow}}<i aria-hidden="true"></i></button><button type="button" class="tour-tab" data-step="2" aria-controls="tour-pane-2"><span class="tour-n">03</span> {{f3Eyebrow}}<i aria-hidden="true"></i></button></div>
+          <div class="tour-pane" id="tour-pane-0" data-step="0">
+            <h2>{{f1Title}}</h2>
           <p class="lead">{{f1Lead}}</p>
           <ul class="ticks"><li>{{f1t1}}</li><li>{{f1t2}}</li><li>{{f1t3}}</li></ul>
+          </div>
+          <div class="tour-pane" id="tour-pane-1" data-step="1">
+            <h2>{{f2Title}}</h2>
+          <p class="lead">{{f2Lead}}</p>
+          <ul class="ticks"><li>{{f2t1}}</li><li>{{f2t2}}</li><li>{{f2t3}}</li></ul>
+          </div>
+          <div class="tour-pane" id="tour-pane-2" data-step="2">
+            <h2>{{f3Title}}</h2>
+          <p class="lead">{{f3Lead}}</p>
+          <ul class="ticks"><li>{{f3t1}}</li><li>{{f3t2}}</li><li>{{f3t3}}</li></ul>
+          </div>
         </div>
-        <div class="visual" data-scene>
+        <div class="tour-visuals">
+        <div class="visual" data-scene data-step="0">
           <div class="phone tilt-right"><div class="screen"><img src="{{appImg}}sitter.webp" alt="{{altSitter}}" loading="lazy"><span class="sb-time" data-clock aria-hidden="true">9<span class="colon">:</span>41</span></div></div>
           <div class="mapcard" aria-hidden="true">
             <span class="road r1"></span><span class="road r2"></span><span class="road r3"></span><span class="park"></span>
@@ -186,19 +199,7 @@
           </div>
           <div class="float-chip verified"><span class="dot">✓</span>{{chipVerified}}</div>
         </div>
-      </div>
-    </section>
-
-    <!-- 2. Price -->
-    <section class="section feature cream reverse">
-      <div class="container">
-        <div class="copy reveal">
-          <span class="eyebrow">02 · {{f2Eyebrow}}</span>
-          <h2>{{f2Title}}</h2>
-          <p class="lead">{{f2Lead}}</p>
-          <ul class="ticks"><li>{{f2t1}}</li><li>{{f2t2}}</li><li>{{f2t3}}</li></ul>
-        </div>
-        <div class="visual" data-scene>
+        <div class="visual" data-scene data-step="1">
           <div class="phone tilt-left"><div class="screen"><img src="{{appImg}}nego.webp" alt="{{altNego}}" loading="lazy"><span class="sb-time" data-clock aria-hidden="true">9<span class="colon">:</span>41</span></div></div>
           <div class="offers" aria-hidden="true">
             <div class="offer o1"><small>{{offer1}}</small><strong>{{price1}}</strong></div>
@@ -207,19 +208,7 @@
           </div>
           <div class="coins" aria-hidden="true"><img src="/img/coin.webp" alt=""><img src="/img/coin.webp" alt=""><img src="/img/coin.webp" alt=""></div>
         </div>
-      </div>
-    </section>
-
-    <!-- 3. News -->
-    <section class="section feature mint">
-      <div class="container">
-        <div class="copy reveal">
-          <span class="eyebrow">03 · {{f3Eyebrow}}</span>
-          <h2>{{f3Title}}</h2>
-          <p class="lead">{{f3Lead}}</p>
-          <ul class="ticks"><li>{{f3t1}}</li><li>{{f3t2}}</li><li>{{f3t3}}</li></ul>
-        </div>
-        <div class="visual" data-scene>
+        <div class="visual" data-scene data-step="2">
           <div class="phone tilt-right">
             <div class="screen">
               <span class="sb-time" data-clock aria-hidden="true">9<span class="colon">:</span>41</span><img class="sb-icons" src="/img/statusbar-icons.webp" alt="" aria-hidden="true">
@@ -238,6 +227,7 @@
           </div>
           <div class="hearts" aria-hidden="true"><span>♥</span><span>♥</span><span>♥</span></div>
           <div class="float-chip points-chip"><img src="/img/coin.webp" alt="">{{chipPhoto}}</div>
+        </div>
         </div>
       </div>
     </section>
