@@ -91,8 +91,8 @@ export const gradients = {
   /** Pricing pages (Pro, Owner Club; founder's request of 17/12/2026): leaf → mint → cream ground behind the glass. */
   pricingGround: ['#9CC994', '#C9E3C0', '#EEF3E4', '#F6F1E3'] as const,
   pricingGroundStops: [0, 0.3, 0.7, 1] as const,
-  /** The highlighted plan: deep forest, lighter at the top left, like the Owner Club banner. */
-  pricingHot: ['#2E6A46', palette.green[800], palette.green[900]] as const,
+  /** The highlighted plan: the brand's own greens (founder's request of 17/12/2026), 500 → forest 700 → 800. */
+  pricingHot: [palette.green[500], palette.green[700], palette.green[800]] as const,
 } as const;
 
 export const colors = {
