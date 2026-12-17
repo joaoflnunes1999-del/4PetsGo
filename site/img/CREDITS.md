@@ -17,7 +17,6 @@ The logo master is `assets/brand/logo-4k.png` (3840 px, rebuilt from the founder
 
 ## Avion de la page douleur
 
-- `plane-720.webp`, `plane-1440.webp` : rendu 3D d'avion fourni par le fondateur le 03/12/2026 (fichier « airplane soaring through clouds, 3D render »), nuages retirés et recoloré dans les verts du site.
 
 ## Services section (05/12/2026)
 Same Unsplash photos as the app's advice banners (`assets/images/tips/CREDITS.md`, Unsplash License):

@@ -148,7 +148,7 @@ html, body { overflow-x: clip; }
 .hero-trust { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 26px; font-size: 14px; font-weight: 600; color: #2a4534; }
 .hero-trust span { display: inline-flex; align-items: center; gap: 6px; }
 .hero-visual { position: relative; display: flex; justify-content: center; padding-bottom: 0; }
-/* The big soft circle is never cut: it carries on into the next section, where it becomes the cloud the plane flies into. */
+/* The big soft circle is never cut: it carries on into the next section. */
 .hero-arc { position: absolute; left: 50%; bottom: -60%; width: 170%; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; z-index: 1; pointer-events: none;
   background: radial-gradient(closest-side, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.6) 76%, rgba(255, 255, 255, 0.32) 92%, rgba(255, 255, 255, 0) 100%); }
 @media (max-width: 900px) {
@@ -224,11 +224,6 @@ html, body { overflow-x: clip; }
   background: linear-gradient(100deg, rgba(141, 214, 160, 0.85), rgba(176, 228, 186, 0.75)); transform: scaleX(0) rotate(-1.5deg); transform-origin: left center;
   transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.45s; }
 .pain.in .pain-him::before { transform: scaleX(1) rotate(-1.5deg); }
-/* The plane (founder's 3D render, recoloured in the site's greens, 03/12/2026): landing.js flies it overhead and
-   lets it vanish into the distance (GPU transforms only). */
-.flight { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; } /* behind the text and the cards */
-.plane { position: absolute; left: 0; top: 0; width: min(640px, 72vw); height: auto; opacity: 0; will-change: transform, opacity; transform-origin: 50% 50%;
-  filter: blur(2.5px) drop-shadow(0 18px 24px rgba(18, 48, 31, 0.12)); } /* slightly out of focus: the text stays the subject */
 /* Boarding pass (founder's choice of 17/12/2026, mock-up K, "with more movement"): you have a seat, he does not.
    landing.js arms it (.armed), then .go when it comes into view: it is printed (rises and tilts flat), its fields flip like
    a departure board, « Sans lui » is stamped on, the stub with the four worries is torn off and its barcode scanned.
@@ -546,7 +541,7 @@ footer.site .legal { margin-top: 24px; border-top: 1px solid rgba(255, 255, 255,
   .pain-him::before { transform: scaleX(1) rotate(-1.5deg) !important; transition: none !important; }
   .svc-mark::before { transform: scaleX(1) rotate(-1.2deg) !important; transition: none !important; }
   .reveal, .pin, .offer, .deal, .msg, .fnu { opacity: 1 !important; transform: none !important; filter: none !important; }
-  .paw-trail i, .coins img, .hearts span, .flight { display: none; }
+  .paw-trail i, .coins img, .hearts span { display: none; }
 }
 
 /* Clock of the phone mock-ups: Inter SemiBold, the closest open font to the iPhone's SF Pro, cut to digits and ":"

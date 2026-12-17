@@ -95,69 +95,7 @@
   );
   targets.forEach(function (el) { io.observe(el); });
 
-  // Plane of the pain section: it comes in low on the left, climbs behind the boarding pass and leaves through the right
-  // edge just above it, as if it flew out into the real world (founder's drawing of 03/12/2026, then the boarding pass of
-  // 17/12/2026). Big as it comes in, smaller as it goes. The path is measured on the page itself, so it is the same on
-  // every screen. Paused off-screen and with reduced motion.
-  var flight = document.querySelector('.flight');
-  var plane = flight && flight.querySelector('.plane');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (plane && !reduce && 'requestAnimationFrame' in window) {
-    var FLY = 4600, NOSE = -29.4; // the picture's nose points 29.4° above the horizon
-    var BIG = 1, SMALL = 0.42, visible = false, start = null, raf = 0, path = null, done = false;
-    // The same speed from start to finish (founder's request, 03/12/2026).
-    var progress = function (t) { return Math.min(1, Math.max(0, t)); };
-    var measurePath = function () {
-      var box = flight.getBoundingClientRect();
-      var ticket = flight.parentElement.querySelector('.pass');
-      if (!ticket) return null;
-      var c = ticket.getBoundingClientRect();
-      var w = box.width;
-      // From near the left edge, at the middle of the pass, to the right edge, a little above its top.
-      var p0 = { x: w * 0.03, y: c.top - box.top + c.height * 0.5 };
-      var p1 = { x: w, y: c.top - box.top - 40 };
-      // The climb stays between 10° and 16°, like the drawing (steeper on a tall phone pass); the exit point is kept.
-      var MIN = 10 * Math.PI / 180, MAX = 16 * Math.PI / 180;
-      var climb = Math.min(MAX, Math.max(MIN, Math.atan2(p0.y - p1.y, p1.x - p0.x)));
-      p0.y = p1.y + Math.tan(climb) * (p1.x - p0.x);
-      return { p0: p0, p1: p1, w: w, angle: -climb };
-    };
-    window.addEventListener('resize', function () { if (start !== null && !done) path = measurePath(); });
-    // One pass only (founder's request, 03/12/2026): it starts when the section is well in view, then never again.
-    var frame = function (now) {
-      if (start === null) { start = now; path = measurePath(); }
-      var e = now - start;
-      if (e < FLY && path) {
-        var pw = plane.clientWidth, ph = plane.clientHeight;
-        var p = progress(e / FLY);
-        var size = BIG + (SMALL - BIG) * p;
-        var dx = Math.cos(path.angle), dy = Math.sin(path.angle);
-        // From fully hidden left of the screen (big) to fully out on the right (small), along the drawn line.
-        var startX = -pw * BIG * 0.5, endX = path.w + pw * SMALL * 0.85;
-        var k0 = (startX - path.p0.x) / dx, k1 = (endX - path.p0.x) / dx;
-        var k = k0 + (k1 - k0) * p;
-        var x = path.p0.x + dx * k, y = path.p0.y + dy * k;
-        plane.style.opacity = String((1 - 0.15 * p).toFixed(3));
-        plane.style.transform = 'translate3d(' + (x - pw / 2).toFixed(1) + 'px,' + (y - ph / 2).toFixed(1) + 'px,0) rotate(' +
-          (path.angle * 180 / Math.PI - NOSE).toFixed(2) + 'deg) scale(' + size.toFixed(3) + ')';
-        raf = requestAnimationFrame(frame);
-      } else {
-        plane.style.opacity = '0';
-        done = true;
-        raf = 0;
-      }
-    };
-    var section = flight.parentElement;
-    var io = new IntersectionObserver(function (entries) {
-      visible = entries[0].isIntersecting;
-      if (visible && !raf && !done && start === null) {
-        raf = requestAnimationFrame(frame);
-        io.disconnect();
-      }
-    }, { threshold: 0.6 });
-    // It takes off when the boarding pass is well in view (the section itself can be taller than a phone screen).
-    io.observe(section.querySelector('.pass') || section);
-  }
 
   // Boarding pass of the pain section (founder's choice of 17/12/2026): printed when it comes into view, its fields flip
   // like a departure board, then the CSS stamps « Sans lui » and tears off the stub. On a mouse, it tilts a little
