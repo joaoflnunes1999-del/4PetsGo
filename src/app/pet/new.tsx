@@ -24,6 +24,8 @@ const SPECIES_PHOTO: Record<Species, number> = {
   fish: require('@/assets/images/species/fish.jpg'),
   reptile: require('@/assets/images/species/reptile.jpg'),
 };
+// Before the kind is chosen: a cat and a puppy together (every slide has its bubble, like the Pet Sitter's).
+const ALL_PETS_PHOTO = require('@/assets/images/tips/pro-friends.jpg');
 
 /**
  * One question per slide, like the Owner's sign-up (founder's request of 17/12/2026, replaces « Parlez-nous de
@@ -152,7 +154,9 @@ export default function NewPet() {
   // The pet in a bubble above each question: its breed once chosen, else its kind (same frame as the Owner's slides).
   const bubble = (
     <View style={styles.bubble}>
-      {breedId ? (
+      {step === 'species' ? (
+        <Image source={ALL_PETS_PHOTO} style={styles.bubblePhoto} contentFit="cover" transition={motion.imageFade} />
+      ) : breedId ? (
         <BreedImage breedId={breedId} species={species} size={82} rounded={41} />
       ) : (
         <Image source={SPECIES_PHOTO[species]} style={styles.bubblePhoto} contentFit="cover" transition={motion.imageFade} />
@@ -166,6 +170,8 @@ export default function NewPet() {
         onboarding={!!onboarding}
         step="species"
         title="Votre compagnon est…"
+        subtitle="Chien, chat ou autre : la suite s’adapte à lui."
+        hero={onboarding ? bubble : undefined}
         back={!onboarding}
         footer={
           onboarding ? (
@@ -231,6 +237,7 @@ export default function NewPet() {
         onboarding={!!onboarding}
         step="details"
         title={`Parlez-nous de ${name.trim()}`}
+        subtitle="Le Pet Sitter saura à qui il a affaire."
         hero={bubble}
         onBack={() => setStep('name')}
         footer={<Button label="Continuer" disabled={!valid} onPress={() => setStep('care')} testID="pet-create" />}>
@@ -259,6 +266,7 @@ export default function NewPet() {
       onboarding={!!onboarding}
       step="name"
       title="Comment s’appelle votre compagnon ?"
+      subtitle="Son nom et sa race, pour bien le présenter aux Pet Sitters."
       hero={bubble}
       onBack={() => setStep('species')}
       footer={<Button label="Continuer" disabled={!nameOk} onPress={() => setStep('details')} testID="pet-next" />}>

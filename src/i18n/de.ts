@@ -2313,4 +2313,7 @@ export const DE: Dictionary = {
   "Monsieur": "Herr",
   "Indiquez votre civilité.": "Wählen Sie Ihre Anrede.",
   "Votre nom d’utilisateur est ce que verront les Pet Sitters.": "Ihren Benutzernamen sehen die Pet Sitter.",
+  "Chien, chat ou autre : la suite s’adapte à lui.": "Hund, Katze oder ein anderes Tier: Die nächsten Schritte passen sich an.",
+  "Le Pet Sitter saura à qui il a affaire.": "Der Pet Sitter weiß dann, wen er betreut.",
+  "Son nom et sa race, pour bien le présenter aux Pet Sitters.": "Name und Rasse, um es den Pet Sittern gut vorzustellen.",
 };
