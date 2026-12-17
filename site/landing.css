@@ -529,11 +529,32 @@ footer.site .legal { margin-top: 24px; border-top: 1px solid rgba(255, 255, 255,
   .deck .svc-ic { left: auto; right: -26px; bottom: auto; top: 28px; }
   .deck .svc-body { padding: 32px 36px 28px 48px; }
 }
+/* Phone (founder's request, 17/12/2026: better proportions): the pills become one segmented track on a single line,
+   a narrower card with a wide photo and smaller text, and the cards behind show only their photo. */
 @media (max-width: 760px) {
-  .deck .svc-card { width: 84%; margin-left: -42%; }
-  .deck .svc-photo { aspect-ratio: 16 / 10; }
-  .deck .svc-card[data-pos="-1"] { transform: translateX(-58%) scale(0.84) rotateY(20deg); }
-  .deck .svc-card[data-pos="1"] { transform: translateX(58%) scale(0.84) rotateY(-20deg); }
+  .svc-pills.deck-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin: 20px auto 0; max-width: 380px;
+    border-radius: 999px; background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(36, 87, 58, 0.12); box-shadow: 0 6px 16px rgba(18, 48, 31, 0.08); }
+  .deck-tabs .svc-pill { justify-content: center; padding: 9px 4px; font-size: 12.5px; line-height: 1.15; text-align: center;
+    background: transparent; border: 0; box-shadow: none; }
+  .deck-tabs .svc-pill svg { display: none; }
+  .deck-tabs .svc-pill[aria-selected="true"] { background: var(--forest); box-shadow: 0 6px 14px rgba(36, 87, 58, 0.25); }
+  .svc-grid.deck { margin-top: 28px; }
+  .deck .svc-card { width: 78%; margin-left: -39%; border-radius: 22px; }
+  .deck .svc-photo { aspect-ratio: 16 / 9; }
+  .deck .svc-ic { width: 44px; height: 44px; border-radius: 14px; left: 16px; bottom: -20px; }
+  .deck .svc-ic svg { width: 20px; height: 20px; }
+  .deck .svc-body { padding: 30px 18px 18px; }
+  .deck .svc-body h3 { font-size: 19px; }
+  .deck .svc-tag { font-size: 14.5px; margin-top: 4px; }
+  .deck .svc-body ul { margin-top: 14px; gap: 9px; }
+  .deck .svc-body li { font-size: 14px; line-height: 1.4; }
+  .deck .svc-unit { padding-top: 14px; font-size: 13px; }
+  .deck .svc-unit::before { margin-bottom: 12px; }
+  .deck .svc-card[data-pos="-1"] { transform: translateX(-62%) scale(0.86) rotateY(18deg); opacity: 0.55; }
+  .deck .svc-card[data-pos="1"] { transform: translateX(62%) scale(0.86) rotateY(-18deg); opacity: 0.55; }
+  .deck .svc-card:not([data-pos="0"]) .svc-body { opacity: 0; }
+  .deck .svc-body { transition: opacity 0.4s; }
+  .services .svc-cta { margin-top: 28px; }
 }
 
 /* Scroll cue (05/12/2026): a small frosted pill at the bottom of the first screen, like Apple or Airbnb pages,

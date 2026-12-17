@@ -226,6 +226,7 @@
   grid.classList.add('deck');
   var tabs = pills[0].parentNode;
   tabs.setAttribute('role', 'tablist');
+  tabs.classList.add('deck-tabs');
   function show(i) {
     active = (i + 3) % 3;
     cards.forEach(function (c, k) {
