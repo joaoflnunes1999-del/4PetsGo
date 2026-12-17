@@ -277,12 +277,23 @@
     panes.forEach(function (p, k) { p.classList.toggle('on', k === active); p.setAttribute('role', 'tabpanel'); });
     visuals.forEach(function (v, k) {
       v.classList.toggle('on', k === active);
+      v.setAttribute('data-pos', String(((k - active + 4) % 3) - 1));
       v.setAttribute('aria-hidden', k === active ? 'false' : 'true');
       if (k === active && replay) { v.classList.remove('in'); void v.offsetWidth; v.classList.add('in'); }
     });
   }
   function stop() { tour.classList.remove('auto'); }
   tabs.forEach(function (t, k) { t.addEventListener('click', function () { stop(); show(k, true); }); });
+  // A phone peeking out behind is a button too, and a swipe on the phones turns the deck.
+  var deck = visuals[0].parentNode, x0 = null, swiped = false;
+  visuals.forEach(function (v, k) { v.addEventListener('click', function () { if (swiped) { swiped = false; return; } if (k !== active) { stop(); show(k, true); } }); });
+  deck.addEventListener('pointerdown', function (e) { x0 = e.clientX; swiped = false; });
+  deck.addEventListener('pointerup', function (e) {
+    if (x0 === null) return;
+    var dx = e.clientX - x0; x0 = null;
+    if (Math.abs(dx) > 40) { swiped = true; stop(); show(active + (dx < 0 ? 1 : -1), true); }
+  });
+  deck.addEventListener('pointercancel', function () { x0 = null; });
   tabs[0].parentNode.addEventListener('keydown', function (e) {
     if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
     e.preventDefault(); stop(); show(active + (e.key === 'ArrowRight' ? 1 : -1), true); tabs[active].focus();

@@ -327,7 +327,7 @@ html, body { overflow-x: clip; }
 .tour { background: linear-gradient(180deg, var(--cream) 0%, var(--sky-bluesage) 24%, #d6e0d4 58%, var(--cream) 100%); }
 .tour-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.75);
   border: 1px solid rgba(36, 87, 58, 0.12); box-shadow: 0 6px 16px rgba(18, 48, 31, 0.08); max-width: 100%; }
-.tour-tab { position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border: 0; border-radius: 999px;
+.tour-tab { position: relative; overflow: hidden; -webkit-user-select: none; user-select: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border: 0; border-radius: 999px;
   background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: var(--forest); cursor: pointer; white-space: nowrap; transition: background 0.3s, color 0.3s; }
 .tour-n { font-size: 12px; opacity: 0.6; }
 .tour-tab[aria-selected="true"] { background: var(--forest); color: #fff; box-shadow: 0 6px 14px rgba(36, 87, 58, 0.25); }
@@ -345,10 +345,22 @@ html, body { overflow-x: clip; }
 .js-tour .tour-pane:not(.on) { display: none; }
 .js-tour .tour-pane.on { animation: tourin 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
 @keyframes tourin { from { opacity: 0; transform: translateY(12px); } }
-.js-tour .tour-visuals { display: grid; }
-.js-tour .tour-visuals > .visual { grid-area: 1 / 1; transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1); }
-.js-tour .tour-visuals > .visual:not(.on) { opacity: 0; visibility: hidden; transform: translateX(40px) scale(0.96); pointer-events: none;
-  transition: opacity 0.4s, transform 0.4s, visibility 0s 0.4s; }
+/* A deck of phones (founder's request of 17/12/2026: show that there are other screens to click, and the front phone
+   always stops in exactly the same place). All three share one grid cell, so the front phone is always centred on
+   the same spot; the two others peek out behind it, one on each side (data-pos -1 / 1, set by landing.js), without
+   their floating chips. Touching one, swiping or a tab brings it to the front. */
+.js-tour .tour-visuals { display: grid; touch-action: pan-y; }
+.js-tour .tour-visuals > .visual { grid-area: 1 / 1; transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.5s ease; }
+.js-tour .tour-visuals > .visual.on { z-index: 3; }
+.js-tour .tour-visuals > .visual:not(.on) { z-index: 1; opacity: 0.55; cursor: pointer; }
+.js-tour .tour-visuals > .visual[data-pos="-1"] { transform: translateX(-30%) scale(0.82); }
+.js-tour .tour-visuals > .visual[data-pos="1"] { transform: translateX(30%) scale(0.82); }
+.js-tour .tour-visuals > .visual:not(.on):hover { opacity: 0.8; }
+.js-tour .tour-visuals > .visual > :not(.phone) { transition: opacity 0.4s ease; }
+.js-tour .tour-visuals > .visual:not(.on) > :not(.phone) { opacity: 0; pointer-events: none; }
+/* Only what is drawn takes a touch: the empty frame of the front scene must not cover the phones behind it. */
+.js-tour .tour-visuals > .visual { pointer-events: none; }
+.js-tour .tour-visuals > .visual.on > *, .js-tour .tour-visuals > .visual:not(.on) .phone { pointer-events: auto; }
 .tour .tour-pane + .tour-pane { margin-top: 40px; }
 .js-tour .tour-pane + .tour-pane { margin-top: 0; }
 .feature .copy h2 { color: var(--forest-ink); margin: 14px 0 16px; }
