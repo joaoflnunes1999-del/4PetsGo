@@ -91,6 +91,8 @@ export const gradients = {
   /** Pricing pages (Pro, Owner Club; founder's request of 17/12/2026): leaf → mint → cream ground behind the glass. */
   pricingGround: ['#9CC994', '#C9E3C0', '#EEF3E4', '#F6F1E3'] as const,
   pricingGroundStops: [0, 0.3, 0.7, 1] as const,
+  /** The highlighted plan: deep forest, lighter at the top left, like the Owner Club banner. */
+  pricingHot: ['#2E6A46', palette.green[800], palette.green[900]] as const,
 } as const;
 
 export const colors = {
@@ -165,7 +167,6 @@ export const colors = {
   /** Pricing table cards: frosted glass, the highlighted plan more opaque with a gold edge. */
   pricingGlass: 'rgba(255, 255, 255, 0.48)',
   pricingGlassBorder: 'rgba(255, 255, 255, 0.75)',
-  pricingHot: 'rgba(255, 255, 255, 0.68)',
   pricingHotBorder: 'rgba(236, 176, 74, 0.85)',
   /** Phone deck: the cards stand on one another, so they are solid (the one behind never shows through). */
   pricingDeck: '#FAFCF7',
@@ -174,9 +175,6 @@ export const colors = {
   /** « Prix de lancement » pill: mint glass with a forest hairline. */
   pricingLaunch: 'rgba(156, 201, 148, 0.45)',
   pricingLaunchBorder: 'rgba(26, 64, 41, 0.18)',
-  /** Saving pill: dark forest, gold text. */
-  pricingSave: 'rgba(26, 64, 41, 0.92)',
-  pricingSaveText: '#F6D48F',
   /** Current-plan button: light glass. */
   pricingGlassButton: 'rgba(255, 255, 255, 0.6)',
   pricingGlassButtonBorder: 'rgba(23, 48, 31, 0.18)',
