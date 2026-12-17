@@ -110,7 +110,7 @@
         var text = el.textContent;
         el.setAttribute('aria-label', text);
         el.style.minWidth = el.getBoundingClientRect().width + 'px';
-        return { el: el, text: text, at: 450 + n * 260 };
+        return { el: el, text: text, at: 400 + n * 150 };
       });
       var t0 = null, last = 0;
       var tick = function (now) {

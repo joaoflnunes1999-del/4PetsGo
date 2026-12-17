@@ -23,7 +23,7 @@
   <meta property="og:description" content="Ga je op reis? 4PetsGo vindt een betrouwbare Pet Sitter bij jou in de buurt, in heel Frankrijk: opvang, bezoeken aan huis en wandelingen. De juiste prijs, samen bepaald, en nieuws bij elke stap.">
   <meta property="og:image" content="https://4petsgo.com/img/apple-touch-icon.png?v=28fd498619">
   <meta property="og:url" content="https://4petsgo.com/nl/">
-  <link rel="stylesheet" href="/landing.css?v=1d340d8b58">
+  <link rel="stylesheet" href="/landing.css?v=e40a63c5e2">
 </head>
 <body>
   <header class="nav">
@@ -101,19 +101,27 @@
     <section class="section pain" id="douleur" data-scene>
       <div class="container">
         <h2 class="pain-title" style="margin-top:0">Jij gaat weg… <span class="pain-him">en hij?</span></h2>
-        <!-- A boarding pass (founder's choice of 17/12/2026, mock-up K): you have a seat, he does not. landing.js prints it,
+        <!-- A boarding pass (founder's choice of 17/12/2026, mock-up K): a real boarding pass with one seat, stamped « Sans lui » (17/12/2026). landing.js prints it,
              flips its fields like a departure board, stamps « Sans lui » and tears off the stub with the four worries. -->
         <div class="pass" data-pass>
           <div class="pass-card">
             <div class="pass-photo"><img src="/img/leaving-dog-960.webp?v=43ef1a941d" srcset="/img/leaving-dog-960.webp?v=43ef1a941d 960w, /img/leaving-dog-1920.webp?v=4892a4fff4 1920w" sizes="(max-width: 760px) 92vw, 400px" width="1920" height="1280" alt="Een golden retriever ligt naast een koffer bij de voordeur" decoding="async"></div>
             <div class="pass-main">
-              <div class="pass-row">
-                <div class="pass-field"><span class="pl">Passagier</span><span class="pv" data-flap>Jij</span></div>
-                <div class="pass-field"><span class="pl">Vlucht</span><span class="pv" data-flap>Zaterdag 07:40</span></div>
+              <div class="pass-head"><span class="pass-air"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>4PetsGo</span><span class="pl">Instapkaart</span></div>
+              <div class="pass-route">
+                <div class="pass-field"><span class="pl">Van</span><span class="pv big" data-flap>Thuis</span></div>
+                <span class="pass-path" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span>
+                <div class="pass-field pass-to"><span class="pl">Naar</span><span class="pv big" data-flap>Vakantie</span></div>
               </div>
-              <div class="pass-field"><span class="pl">Bestemming</span><span class="pv" data-flap>Vakantie</span></div>
-              <div class="pass-field pass-him"><span class="pl">Hij</span><span class="pv gold" data-flap>Geen plek aan boord</span><span class="pass-stamp" aria-hidden="true">Zonder hem</span></div>
-              <div class="pass-field"><span class="pl">Ondertussen</span><span class="pv gold pass-q" aria-label="?"><i>?</i><i>?</i><i>?</i></span></div>
+              <div class="pass-grid">
+                <div class="pass-field"><span class="pl">Passagier</span><span class="pv" data-flap>Jij</span></div>
+                <div class="pass-field"><span class="pl">Vlucht</span><span class="pv" data-flap>4PG 740</span></div>
+                <div class="pass-field"><span class="pl">Datum</span><span class="pv" data-flap>Zaterdag</span></div>
+                <div class="pass-field"><span class="pl">Boarding</span><span class="pv" data-flap>07:40</span></div>
+                <div class="pass-field"><span class="pl">Gate</span><span class="pv" data-flap>B12</span></div>
+                <div class="pass-field"><span class="pl">Stoel</span><span class="pv" data-flap>12A</span></div>
+              </div>
+              <span class="pass-stamp" aria-hidden="true">Zonder hem</span>
             </div>
           </div>
           <div class="pass-stub">
@@ -372,6 +380,6 @@
       <div class="legal">© <span id="year">2026</span> 4PetsGo · Uitgever: João Frederico Lourenço Nunes, 30 avenue Maréchal Foch, 69006 Lyon, France · 4petsgo@gmail.com<br>Hosting: Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA.</div>
     </div>
   </footer>
-  <script src="/landing.js?v=71d653c303" defer></script>
+  <script src="/landing.js?v=4d4c212c97" defer></script>
 </body>
 </html>

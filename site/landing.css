@@ -245,16 +245,25 @@ html, body { overflow-x: clip; }
   mask: radial-gradient(circle 13px at 100% 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) bottom / 100% 51% no-repeat; }
 .pass-photo { position: relative; overflow: hidden; min-height: 340px; }
 .pass-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 62%; }
-.pass-main { padding: 28px 30px; display: flex; flex-direction: column; gap: 16px; }
-.pass-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pass-main { position: relative; padding: 22px 28px 26px; display: flex; flex-direction: column; gap: 18px; }
+/* A real boarding pass: airline strip, route in big letters with the plane between, then the six usual boxes. */
+.pass-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -22px -28px 0; padding: 12px 28px; background: var(--forest); color: var(--cream); }
+.pass-head .pl { color: rgba(254, 247, 234, 0.75); }
+.pass-air { display: inline-flex; align-items: center; gap: 6px; font-weight: 900; letter-spacing: 0.02em; }
+.pass-air svg { transform: rotate(90deg); color: #efa43a; }
+.pass-route { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 12px; }
+.pass-to { text-align: right; }
+.pass .pv.big { font-size: 27px; letter-spacing: -0.01em; }
+.pass-path { position: relative; height: 30px; color: #c98a2a; display: grid; place-items: center; }
+.pass-path::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dotted #d9cdb4; }
+.pass-path svg { position: relative; transform: rotate(90deg); background: #fff; padding: 0 4px; box-sizing: content-box; }
+.pass-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px 12px; padding-top: 16px; border-top: 1px solid #eee6d6; }
 .pass-field { position: relative; display: flex; flex-direction: column; gap: 3px; }
 .pass .pl { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #8a978e; }
 .pass .pv { display: inline-block; font-size: 20px; font-weight: 800; color: var(--forest-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pass .pv.gold { color: #b06d10; }
-.pass-q i { display: inline-block; font-style: normal; margin-right: 0.3em; }
 /* The stamp: gold ink, never red (founder, 17/12/2026). */
-.pass-stamp { position: absolute; right: 0; top: -50px; padding: 5px 12px; border: 3px solid #c98a2a; border-radius: 10px; color: #b06d10; font-weight: 900;
-  font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; transform: rotate(-9deg); opacity: 0.9; background: rgba(255, 241, 218, 0.55); white-space: nowrap; }
+.pass-stamp { position: relative; align-self: flex-end; margin: 2px 4px 0 0; padding: 6px 15px; border: 3.5px solid #c98a2a; border-radius: 11px; color: #b06d10; font-weight: 900;
+  font-size: 19px; letter-spacing: 0.12em; text-transform: uppercase; transform: rotate(-9deg); opacity: 0.9; background: rgba(255, 241, 218, 0.55); white-space: nowrap; }
 .pass-stub { position: relative; background: var(--cream); border-left: 2px dashed #e7dcc6; border-radius: 0 28px 28px 0; padding: 26px 22px 20px; display: flex; flex-direction: column;
   -webkit-mask: radial-gradient(circle 13px at 0 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 0 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle 13px at 0 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 0 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
@@ -282,10 +291,6 @@ html, body { overflow-x: clip; }
 @keyframes stampIn { 70% { opacity: 0.95; transform: scale(0.92) rotate(-8deg); } to { opacity: 0.9; transform: scale(1) rotate(-9deg); } }
 .pass.go .pass-main { animation: thump 0.35s ease 2.45s; }
 @keyframes thump { 30% { transform: translateY(3px); } 60% { transform: translateY(-1px); } }
-.pass.go .pass-q i { animation: qBob 1.6s ease-in-out infinite; }
-.pass.go .pass-q i:nth-child(2) { animation-delay: 0.2s; }
-.pass.go .pass-q i:nth-child(3) { animation-delay: 0.4s; }
-@keyframes qBob { 0%, 60%, 100% { transform: none; opacity: 0.55; } 30% { transform: translateY(-6px); opacity: 1; } }
 /* The stub is torn off along the perforation, then its worries come one by one and the barcode is scanned. */
 .pass.go .pass-stub { animation: tear 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) 2.8s forwards; }
 @keyframes tear { 0% { transform: none; } 35% { transform: translateX(6px) rotate(0.6deg); } to { transform: translateX(16px) rotate(2.4deg); } }
@@ -306,7 +311,11 @@ html, body { overflow-x: clip; }
     mask: radial-gradient(circle 13px at 0 100%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) right / 51% 100% no-repeat; }
   .pass-photo { min-height: 0; aspect-ratio: 16 / 10; }
   .pass-main { padding: 20px 20px 22px; gap: 12px; }
-  .pass .pv { font-size: 18px; }
+  .pass .pv { font-size: 16px; }
+  .pass .pv.big { font-size: 22px; }
+  .pass-head { margin: -20px -20px 0; padding: 10px 20px; }
+  .pass-grid { gap: 12px 10px; }
+  .pass-stamp { font-size: 17px; }
   .pass-stub { border-left: 0; border-top: 2px dashed #e7dcc6; border-radius: 0 0 26px 26px; padding: 20px 20px 16px; transform-origin: 50% 0;
     -webkit-mask: radial-gradient(circle 13px at 0 0, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 0, transparent 97%, #000) right / 51% 100% no-repeat;
     mask: radial-gradient(circle 13px at 0 0, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 0, transparent 97%, #000) right / 51% 100% no-repeat; }
