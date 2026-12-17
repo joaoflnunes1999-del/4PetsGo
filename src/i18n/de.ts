@@ -2271,4 +2271,8 @@ export const DE: Dictionary = {
   "Priorité": "Vorrang",
   "Rejoindre · {0} / an": "Beitreten · {0} / Jahr",
   "Deux chiens qui courent sur un chemin au coucher du soleil": "Zwei Hunde, die bei Sonnenuntergang einen Weg entlanglaufen",
+  "Tout est à vous": "Alles gehört Ihnen",
+  "Plus de visibilité": "Mehr Sichtbarkeit",
+  "Devenir Pro · {0} / mois": "Pro werden · {0} / Monat",
+  "Un Pet Sitter qui promène un chien heureux": "Ein Pet Sitter geht mit einem glücklichen Hund spazieren",
 };

@@ -2271,4 +2271,8 @@ export const NL: Dictionary = {
   "Priorité": "Voorrang",
   "Rejoindre · {0} / an": "Lid worden · {0} / jaar",
   "Deux chiens qui courent sur un chemin au coucher du soleil": "Twee honden die bij zonsondergang over een pad rennen",
+  "Tout est à vous": "Alles is voor u",
+  "Plus de visibilité": "Meer zichtbaarheid",
+  "Devenir Pro · {0} / mois": "Word Pro · {0} / maand",
+  "Un Pet Sitter qui promène un chien heureux": "Een Pet Sitter die een blije hond uitlaat",
 };

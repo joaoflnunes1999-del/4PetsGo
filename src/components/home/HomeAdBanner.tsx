@@ -27,8 +27,10 @@ export type AdSlide = {
   onPress: () => void;
   /** Advice and Owner Club: its own photo (founder's request, 04/12/2026), else the golden retriever. */
   photo?: number;
-  /** Owner Club: the advantages as short lines with a gold tick, in place of the body. */
+  /** Owner Club and 4PetsGo Pro: the advantages as short lines with a gold tick, in place of the body. */
   chips?: string[];
+  /** Where the photo is anchored (Owner Club and 4PetsGo Pro: the subject on the right of the text). */
+  photoTop?: { phone: string; wide: string };
   photoAlt?: string;
 };
 
@@ -63,6 +65,7 @@ export function HomeAdBanner() {
             cta: `Rejoindre · ${formatMoney(CLUB_PRICE_CENTS, currencyFor(getCity(owner.cityId).country))} / an`,
             onPress: () => router.push('/owner-club'),
             photo: require('@/assets/images/tips/club-walk.jpg'),
+            photoTop: { phone: '55%', wide: '28%' },
             photoAlt: 'Deux chiens qui courent sur un chemin au coucher du soleil',
           },
         ]
@@ -118,27 +121,31 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
               if (i !== index && Math.abs(e.nativeEvent.contentOffset.x - i * width) < 2) setIndex(i);
             }
           }}>
-          {slides.map((s) => (
+          {slides.map((s) => {
+            // Owner Club and the 4PetsGo Pro offer share one premium look (founder's request, 16/12/2026): unedited photo on the right,
+            // gold label on glass, advantages with gold ticks, a full-width gold button with the price.
+            const premium = !!s.chips && s.kind !== 'tip';
+            return (
             <Tappable
               key={s.id}
               accessibilityRole="button"
               accessibilityLabel={`${t(s.title)}. ${t(s.body)}`}
               onPress={s.onPress}
               noSpring
-              style={[styles.slide, wide && styles.slideWide, s.kind === 'club' && styles.clubSlide, { width: width || undefined }]}
+              style={[styles.slide, wide && styles.slideWide, premium && styles.clubSlide, { width: width || undefined }]}
               testID={`home-ad-${s.id}`}>
-              {s.kind === 'tip' || s.kind === 'club' ? (
+              {s.kind === 'tip' || premium ? (
                 <>
                   {/* Advice: the photo is the whole banner, under a forest veil that clears towards the right. */}
                   <Image
                     source={s.photo ?? require('@/assets/images/home-golden.png')}
-                    style={[StyleSheet.absoluteFill, s.kind === 'club' && (wide ? styles.clubPhotoWide : styles.clubPhoto)]}
+                    style={[StyleSheet.absoluteFill, premium && (wide ? styles.clubPhotoWide : styles.clubPhoto)]}
                     contentFit="cover"
-                    contentPosition={s.kind === 'club' ? { right: 0, top: wide ? '28%' : '55%' } : wide ? { right: 0, top: '35%' } : { right: '20%', top: '35%' }}
+                    contentPosition={premium ? { right: 0, top: (wide ? s.photoTop?.wide : s.photoTop?.phone) ?? '50%' } : wide ? { right: 0, top: '35%' } : { right: '20%', top: '35%' }}
                     transition={motion.imageFade}
                     accessibilityLabel={t(s.photoAlt ?? 'Un golden retriever souriant')}
                   />
-                  {s.kind === 'club' && (
+                  {premium && (
                     // Blends the left edge of the unedited photo into the forest background.
                     <LinearGradient
                       colors={[colors.actionPressed, gradients.clubEdgeClear]}
@@ -163,10 +170,10 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                   </View>
                 </>
               )}
-              <View style={[styles.text, wide && styles.textWide, !wide && s.kind === 'club' && styles.textClub]}>
-                <View style={[styles.titleRow, s.kind === 'tip' && styles.tipLabel, s.kind === 'club' && styles.clubLabel]}>
-                  <Icon name={s.icon} size={18} color={s.kind === 'club' ? 'goldLight' : s.kind === 'pro' ? 'accent' : 'textInverse'} />
-                  <Text variant="label" color={s.kind === 'club' ? 'goldLight' : s.kind === 'pro' ? 'accent' : 'textInverse'}>
+              <View style={[styles.text, wide && styles.textWide, !wide && premium && styles.textClub]}>
+                <View style={[styles.titleRow, s.kind === 'tip' && styles.tipLabel, premium && styles.clubLabel]}>
+                  <Icon name={s.icon} size={18} color={premium ? 'goldLight' : s.kind === 'pro' ? 'accent' : 'textInverse'} />
+                  <Text variant="label" color={premium ? 'goldLight' : s.kind === 'pro' ? 'accent' : 'textInverse'}>
                     {s.kind === 'club' ? 'Owner Club' : s.kind === 'pro' ? '4PetsGo Pro' : 'Conseil'}
                   </Text>
                 </View>
@@ -189,7 +196,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                     {s.body}
                   </Text>
                 )}
-                {s.kind === 'club' ? (
+                {premium ? (
                   <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={[styles.cta, styles.ctaClub]}>
                     <Text variant="label" color="actionPressed">
                       {s.cta}
@@ -206,7 +213,8 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                 )}
               </View>
             </Tappable>
-          ))}
+            );
+          })}
         </ScrollView>
       </View>
       {count > 1 ? (

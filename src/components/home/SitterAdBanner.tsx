@@ -3,7 +3,9 @@ import { Platform } from 'react-native';
 
 import type { IconName } from '@/components/ui';
 import { DEMO_MODE } from '@/config/demo';
-import { isProActive } from '@/features/pro/pro';
+import { currencyFor, formatMoney } from '@/features/pricing/pricing';
+import { PRO_PRICE_CENTS, isProActive } from '@/features/pro/pro';
+import { getCity } from '@/features/sitters/cities';
 import { useAppStore } from '@/store/useAppStore';
 
 import { AdCarousel, type AdSlide } from './HomeAdBanner';
@@ -19,8 +21,23 @@ export function SitterAdBanner({ onPublishStory }: { onPublishStory?: () => void
   const pro = isProActive(sitter?.proUntil);
   const slides: AdSlide[] = [
     // Pro can be bought on the web for now (Apple In-App Purchase on the iPhone comes later).
-    ...(!pro && (Platform.OS === 'web' || DEMO_MODE)
-      ? [{ id: 'pro', kind: 'pro' as const, icon: 'mci:check-decagram' as IconName, title: 'Gagnez plus à chaque mission', body: 'Tout ce que vous gagnez est à vous, avec plus de visibilité et l’Agenda Pro.', cta: 'Découvrir', onPress: () => router.push('/pro') }]
+    ...(sitter && !pro && (Platform.OS === 'web' || DEMO_MODE)
+      ? [
+          {
+            // Same premium look as the Owner Club slide (founder's request, 16/12/2026).
+            id: 'pro',
+            kind: 'pro' as const,
+            icon: 'mci:check-decagram' as IconName,
+            title: 'Gagnez plus à chaque mission',
+            body: 'Tout ce que vous gagnez est à vous, avec plus de visibilité et l’Agenda Pro.',
+            chips: ['Tout est à vous', 'Plus de visibilité', 'Agenda Pro'],
+            cta: `Devenir Pro · ${formatMoney(PRO_PRICE_CENTS.monthly, currencyFor(getCity(sitter.cityId).country))} / mois`,
+            onPress: () => router.push('/pro'),
+            photo: require('@/assets/images/tips/pro-walk.jpg'),
+            photoTop: { phone: '40%', wide: '35%' },
+            photoAlt: 'Un Pet Sitter qui promène un chien heureux',
+          },
+        ]
       : []),
     // Stories bring a Pet Sitter to more Owners (founder's request, 08/12/2026): publish one (Pro), or discover Pro.
     pro

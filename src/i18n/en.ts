@@ -2271,4 +2271,8 @@ export const EN: Dictionary = {
   "Priorité": "Priority",
   "Rejoindre · {0} / an": "Join · {0} / year",
   "Deux chiens qui courent sur un chemin au coucher du soleil": "Two dogs running along a path at sunset",
+  "Tout est à vous": "It's all yours",
+  "Plus de visibilité": "More visibility",
+  "Devenir Pro · {0} / mois": "Go Pro · {0} / month",
+  "Un Pet Sitter qui promène un chien heureux": "A Pet Sitter walking a happy dog",
 };

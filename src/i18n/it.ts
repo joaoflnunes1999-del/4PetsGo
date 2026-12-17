@@ -2271,4 +2271,8 @@ export const IT: Dictionary = {
   "Priorité": "Priorità",
   "Rejoindre · {0} / an": "Iscriviti · {0} / anno",
   "Deux chiens qui courent sur un chemin au coucher du soleil": "Due cani che corrono su un sentiero al tramonto",
+  "Tout est à vous": "È tutto tuo",
+  "Plus de visibilité": "Più visibilità",
+  "Devenir Pro · {0} / mois": "Diventa Pro · {0} / mese",
+  "Un Pet Sitter qui promène un chien heureux": "Un Pet Sitter che porta a spasso un cane felice",
 };
