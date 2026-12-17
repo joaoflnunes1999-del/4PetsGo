@@ -95,10 +95,10 @@ export const gradients = {
   pricingGround: ['#9CC994', '#C9E3C0', '#EEF3E4', '#F6F1E3'] as const,
   pricingGroundStops: [0, 0.3, 0.7, 1] as const,
   /**
-   * The highlighted plan: the brand's own greens, lighter (founder's requests of 17/12/2026): the leaf of the brand
-   * gradient → 500 → forest 700, so the cream text keeps its contrast at the bottom.
+   * The highlighted plan (founder's requests of 17/12/2026): the brand's own greens, lighter (the leaf of the brand
+   * gradient `#4C8A58` → 500 → forest 700), as translucent glass over a blur (« plus vert transparent »).
    */
-  pricingHot: [gradientStops.leaf, palette.green[500], palette.green[700]] as const,
+  pricingHotGlass: ['rgba(76, 138, 88, 0.72)', 'rgba(62, 122, 80, 0.78)', 'rgba(36, 87, 58, 0.86)'] as const,
 } as const;
 
 export const colors = {
