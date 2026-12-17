@@ -1,7 +1,8 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { colors, layout, radius, spacing } from '@/theme';
 
+import { ElasticRow } from './ElasticRow';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
 import { blockTabSwipe } from '@/components/navigation/TabSwipe';
@@ -19,7 +20,7 @@ type Props<T extends string> = {
 export function SegmentedTabs<T extends string>({ options, value, onChange, scrollable, variant = 'underline' }: Props<T>) {
   if (variant === 'pills') {
     return (
-      <ScrollView onTouchStart={blockTabSwipe} horizontal showsHorizontalScrollIndicator={false} style={styles.pillsBleed} contentContainerStyle={styles.pills}>
+      <ElasticRow onTouchStart={blockTabSwipe} showsHorizontalScrollIndicator={false} style={styles.pillsBleed} contentContainerStyle={styles.pills}>
         {options.map((o) => {
           const active = o.value === value;
           return (
@@ -36,7 +37,7 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, scro
             </Tappable>
           );
         })}
-      </ScrollView>
+      </ElasticRow>
     );
   }
   const items = options.map((o) => {
@@ -58,9 +59,9 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, scro
   if (scrollable) {
     return (
       <View style={styles.track}>
-        <ScrollView onTouchStart={blockTabSwipe} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll}>
+        <ElasticRow onTouchStart={blockTabSwipe} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scroll}>
           {items}
-        </ScrollView>
+        </ElasticRow>
       </View>
     );
   }

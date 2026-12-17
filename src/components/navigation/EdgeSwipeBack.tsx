@@ -1,7 +1,7 @@
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import { Platform, StyleSheet } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { Icon } from '@/components/ui';
 import { canSwipeBack, isBackSwipe, startsAtEdge, SWIPE_DISTANCE } from '@/features/navigation/edgeSwipe';
@@ -26,6 +26,7 @@ export function EdgeSwipeBack() {
     pathRef.current = path;
   }, [path]);
   const x = useSharedValue(0);
+  const reduced = useReducedMotion();
   useEffect(() => {
     if (Platform.OS !== 'web' || browserHasIt()) return;
     let start: { x: number; y: number } | undefined;
@@ -45,7 +46,8 @@ export function EdgeSwipeBack() {
     const onEnd = () => {
       if (!start) return;
       start = undefined;
-      x.set(withTiming(0, { duration: 180 }));
+      // Motion rule 8: the arrow goes back with a spring (none with « Réduire les animations »).
+      x.set(reduced ? 0 : withSpring(0, { damping: 20, stiffness: 260 }));
       if (isBackSwipe(dx, dy) && router.canGoBack()) router.back();
     };
     window.addEventListener('touchstart', onStart, { passive: true });
@@ -58,7 +60,7 @@ export function EdgeSwipeBack() {
       window.removeEventListener('touchend', onEnd);
       window.removeEventListener('touchcancel', onEnd);
     };
-  }, [x]);
+  }, [x, reduced]);
   const arrow = useAnimatedStyle(() => ({
     opacity: Math.min(1, x.get() / SWIPE_DISTANCE),
     transform: [{ translateX: x.get() * 0.5 - 44 }, { scale: x.get() >= SWIPE_DISTANCE ? 1.1 : 1 }],

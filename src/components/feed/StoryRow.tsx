@@ -1,9 +1,9 @@
 import { Image } from 'expo-image';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { ClubSkin } from '@/components/club/ClubSkin';
 import { ProBadge } from '@/components/pro/ProBadge';
-import { Icon, Tappable, Text } from '@/components/ui';
+import { ElasticRow, Icon, Tappable, Text } from '@/components/ui';
 import { storyBubbles } from '@/features/feed/feed';
 import { openStories } from './openStories';
 import type { FeedPet, FeedPost } from '@/lib/remote';
@@ -25,7 +25,7 @@ export function StoryRow({ posts, pets, onPublish, publishing }: { posts: FeedPo
   if (!bubbles.length && !onPublish) return null;
 
   return (
-    <ScrollView onTouchStart={blockTabSwipe} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} testID="story-row">
+    <ElasticRow onTouchStart={blockTabSwipe} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} testID="story-row">
       {onPublish ? (
         <Tappable accessibilityRole="button" accessibilityLabel="Publier une story" accessibilityState={{ busy: !!publishing }} disabled={publishing} onPress={onPublish} style={styles.bubble} testID="my-story">
           <View style={[styles.ring, styles.add]}>
@@ -65,7 +65,7 @@ export function StoryRow({ posts, pets, onPublish, publishing }: { posts: FeedPo
           </Text>
         </Tappable>
       ))}
-    </ScrollView>
+    </ElasticRow>
   );
 }
 

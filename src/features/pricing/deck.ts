@@ -17,3 +17,15 @@ export function deckTarget(position: number, velocity: number, count: number): n
   'worklet';
   return Math.min(count - 1, Math.max(0, Math.round(position - velocity * 0.2)));
 }
+
+/**
+ * Motion rule 9: a drag past the first or the last card resists like a rubber band (the further, the less it
+ * follows, never more than half a card) and the spring brings it back on release. Pure and tested.
+ */
+export function deckStretch(position: number, count: number): number {
+  'worklet';
+  const band = (over: number) => (1 - 1 / (over * 1.1 + 1)) * 0.5;
+  if (position < 0) return -band(-position);
+  if (position > count - 1) return count - 1 + band(position - (count - 1));
+  return position;
+}

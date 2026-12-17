@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Icon, Tappable, Text, ConcentricView } from '@/components/ui';
+import { Button, Icon, PopIn, Tappable, Text, ConcentricView } from '@/components/ui';
 import { cancellationAlerts } from '@/features/notifications/alerts';
 import { careToRead } from '@/features/care/careSheet';
 import { likeKey, unseenLikes, type LikeActivity } from '@/features/likes/likes';
@@ -171,7 +171,7 @@ export function AlertsCenter() {
 
   if (alert) {
     return (
-      <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
+      <PopIn style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
         <ConcentricView style={[styles.card, styles.priority]} accessibilityRole="alert" testID="priority-alert">
           <View style={styles.row}>
             <View style={[styles.icon, styles.iconDanger]}>
@@ -203,13 +203,13 @@ export function AlertsCenter() {
             <Button label="J’ai compris" size="sm" onPress={() => useAppStore.getState().dismissAlert(alert.key)} testID="priority-alert-ok" />
           </View>
         </ConcentricView>
-      </View>
+      </PopIn>
     );
   }
 
   if (careBanner) {
     return (
-      <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
+      <PopIn style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
         <Tappable
           accessibilityRole="button"
           onPress={() => {
@@ -228,13 +228,13 @@ export function AlertsCenter() {
             </Text>
           </View>
         </Tappable>
-      </View>
+      </PopIn>
     );
   }
 
   if (walkBanner) {
     return (
-      <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
+      <PopIn style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
         <Tappable
           accessibilityRole="button"
           onPress={() => {
@@ -253,13 +253,13 @@ export function AlertsCenter() {
             </Text>
           </View>
         </Tappable>
-      </View>
+      </PopIn>
     );
   }
 
   if (!likeBanner) return null;
   return (
-    <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
+    <PopIn style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
       <Tappable
         accessibilityRole="button"
         onPress={() => {
@@ -278,7 +278,7 @@ export function AlertsCenter() {
           </Text>
         </View>
       </Tappable>
-    </View>
+    </PopIn>
   );
 }
 

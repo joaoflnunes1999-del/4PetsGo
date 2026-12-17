@@ -1,8 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, Tappable, Text } from '@/components/ui';
+import { Icon, PopIn, Tappable, Text } from '@/components/ui';
 import { dayState, monthGrid, type DayIso, type Range } from '@/features/calendar/calendar';
+import { nextTooltipDelay, tooltipHidden } from '@/features/motion/tooltip';
 import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing } from '@/theme';
 
@@ -48,6 +49,23 @@ type Props = {
 export function MonthCalendar({ year, month, range, onPressDay, min, max, blocked, marks, holidays, heat, renderHover, testIDPrefix = 'calendar-day' }: Props) {
   const lang = useLanguage();
   const [hovered, setHovered] = useState<DayIso>();
+  // Motion rule 7: the first hover card waits a moment, the next ones (pointer moving along the days) show at once.
+  const wait = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(wait.current), []);
+  const hoverIn = (day: DayIso) => {
+    clearTimeout(wait.current);
+    const delay = nextTooltipDelay();
+    if (delay) wait.current = setTimeout(() => setHovered(day), delay);
+    else setHovered(day);
+  };
+  const hoverOut = (day: DayIso) => {
+    clearTimeout(wait.current);
+    setHovered((h) => {
+      if (h !== day) return h;
+      tooltipHidden();
+      return undefined;
+    });
+  };
   const popover = hovered && renderHover ? renderHover(hovered) : null;
   const today = new Date().toISOString().slice(0, 10);
   return (
@@ -84,8 +102,8 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
                   accessibilityLabel={day}
                   disabled={st.disabled && !marks}
                   onPress={() => onPressDay(day)}
-                  onHoverIn={renderHover ? () => setHovered(day) : undefined}
-                  onHoverOut={renderHover ? () => setHovered((h) => (h === day ? undefined : h)) : undefined}
+                  onHoverIn={renderHover ? () => hoverIn(day) : undefined}
+                  onHoverOut={renderHover ? () => hoverOut(day) : undefined}
                   hitSlop={0}
                   testID={`${testIDPrefix}-${day}`}
                   style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
@@ -119,9 +137,9 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
                   />
                 ) : null}
                 {showPopover ? (
-                  <View pointerEvents="none" style={[styles.popover, c < 2 ? styles.popoverLeft : c > 4 ? styles.popoverRight : styles.popoverCentre]}>
+                  <PopIn pointerEvents="none" style={[styles.popover, c < 2 ? styles.popoverLeft : c > 4 ? styles.popoverRight : styles.popoverCentre]}>
                     {popover}
-                  </View>
+                  </PopIn>
                 ) : null}
               </View>
             );

@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, PanResponder, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProBadge } from '@/components/pro/ProBadge';
@@ -21,6 +22,8 @@ import { useAppStore } from '@/store/useAppStore';
 import { colors, layout, radius, spacing } from '@/theme';
 
 /** How long a story shows before the next one (like Instagram). */
+/** The native driver runs these animations off the JS thread on the iPhone (the web has none). */
+const NATIVE_DRIVER = Platform.OS !== 'web';
 const STORY_MS = 6000;
 
 /** A comment kept on this device in the demo (no server). */
@@ -129,7 +132,7 @@ export default function StoryViewer() {
     if (!storyId || paused) return;
     let done = false;
     progress.stopAnimation((v) => {
-      Animated.timing(progress, { toValue: 1, duration: STORY_MS * (1 - v), easing: Easing.linear, useNativeDriver: false }).start(({ finished }) => {
+      Animated.timing(progress, { toValue: 1, duration: STORY_MS * (1 - v), easing: Easing.linear, useNativeDriver: NATIVE_DRIVER }).start(({ finished }) => {
         if (finished && !done) nextRef.current();
       });
     });
@@ -139,12 +142,24 @@ export default function StoryViewer() {
     };
   }, [storyId, paused, progress]);
 
-  // Touch: left third → previous, the rest → next; a swipe down closes.
+  // Touch: left third → previous, the rest → next; a swipe down closes. Motion rule 8: pulled down, the story follows
+  // the finger, then a spring that keeps the finger's speed takes it out (closes) or back. "Reduce motion": no spring.
   const [width, setWidth] = useState(1);
+  const reduced = useReducedMotion();
+  const [dragY] = useState(() => new Animated.Value(0));
   const pan = PanResponder.create({
     onStartShouldSetPanResponder: () => true,
+    onPanResponderGrant: () => dragY.stopAnimation(),
+    onPanResponderMove: (_, g) => {
+      if (g.dy > 0 && Math.abs(g.dy) > Math.abs(g.dx)) dragY.setValue(g.dy);
+    },
     onPanResponderRelease: (e, g) => {
-      if (g.dy > 80 && Math.abs(g.dy) > Math.abs(g.dx)) return close();
+      if (g.dy > 80 && Math.abs(g.dy) > Math.abs(g.dx)) {
+        if (reduced) return close();
+        return Animated.spring(dragY, { toValue: height, velocity: g.vy, overshootClamping: true, useNativeDriver: NATIVE_DRIVER }).start(() => close());
+      }
+      if (reduced) dragY.setValue(0);
+      else Animated.spring(dragY, { toValue: 0, velocity: g.vy, damping: 20, stiffness: 240, mass: 1, useNativeDriver: NATIVE_DRIVER }).start();
       if (Math.abs(g.dx) < 12 && Math.abs(g.dy) < 12) {
         if (e.nativeEvent.locationX < width / 3) prev();
         else next();
@@ -242,7 +257,7 @@ export default function StoryViewer() {
   );
 
   return (
-    <View style={styles.root} testID="story-viewer">
+    <Animated.View style={[styles.root, { transform: [{ translateY: dragY }] }]} testID="story-viewer">
       <View
         style={StyleSheet.absoluteFill}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
@@ -255,7 +270,7 @@ export default function StoryViewer() {
         <View style={styles.bars}>
           {stories.map((s, k) => (
             <View key={s.photoId} style={styles.bar}>
-              {k < i ? <View style={[styles.barFill, styles.full]} /> : k === i ? <Animated.View style={[styles.barFill, { width: progress.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} /> : null}
+              {k < i ? <View style={[styles.barFill, styles.full]} /> : k === i ? <Animated.View style={[styles.barFill, styles.full, styles.barGrow, { transform: [{ scaleX: progress }] }]} /> : null}
             </View>
           ))}
         </View>
@@ -400,7 +415,7 @@ export default function StoryViewer() {
         onConfirm={() => void removeStory()}
         onClose={() => setConfirmStory(false)}
       />
-    </View>
+    </Animated.View>
   );
 }
 
@@ -412,6 +427,8 @@ const styles = StyleSheet.create({
   bars: { flexDirection: 'row', gap: 4 },
   bar: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.storyTrack, overflow: 'hidden' },
   barFill: { height: '100%', backgroundColor: colors.textInverse },
+  // Motion rule 5: the running bar grows by scale from its left edge, never by width.
+  barGrow: { transformOrigin: 'left' },
   full: { width: '100%' },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   avatar: { width: 36, height: 36, borderRadius: radius.pill },

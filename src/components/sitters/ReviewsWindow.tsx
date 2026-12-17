@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Rating } from '@/components/sitters/Rating';
-import { Button, Icon, Sheet, Tappable, Text } from '@/components/ui';
+import { Button, ElasticRow, Icon, Sheet, Tappable, Text } from '@/components/ui';
 import type { SitterProfile } from '@/domain/types';
 import type { PublicReview } from '@/features/reviews/sitterReviews';
 import { colors, layout, radius, spacing } from '@/theme';
@@ -70,13 +70,13 @@ export function ReviewsWindow({ sitter, reviews }: { sitter: SitterProfile; revi
         </View>
       ) : (
         <>
-          <ScrollView onTouchStart={blockTabSwipe} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip} snapToInterval={cardWidth + spacing.md} decelerationRate="fast">
+          <ElasticRow onTouchStart={blockTabSwipe} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip} snapToInterval={cardWidth + spacing.md} decelerationRate="fast">
             {reviews.slice(0, 5).map((r) => (
               <View key={r.id} style={[styles.card, { width: cardWidth }]} testID={`review-${r.id}`}>
                 <ReviewItem review={r} lines={4} />
               </View>
             ))}
-          </ScrollView>
+          </ElasticRow>
           <Tappable accessibilityRole="button" onPress={() => setOpen(true)} style={styles.all} testID="sitter-reviews-all">
             <Text variant="callout" color="primary">
               Voir tous les avis ({sitter.reviewCount || reviews.length})

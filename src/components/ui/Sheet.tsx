@@ -5,6 +5,7 @@ import { Gesture, GestureDetector, GestureHandlerRootView } from 'react-native-g
 import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { APPEAR_FROM_SCALE } from '@/features/motion/appear';
 import { useIsWide } from '@/lib/useBreakpoint';
 import { colors, concentricRadius, layout, radius, spacing } from '@/theme';
 
@@ -18,7 +19,7 @@ type Props = { visible: boolean; onClose: () => void; title?: string; children: 
 /**
  * Bottom sheet built on Modal (works on iOS and web, unlike Alert with buttons). UX law 6 (founder's plan of
  * 02/12/2026): the screen behind is blurred under a light green veil, so the eye goes to the sheet; the sheet rises
- * with a soft spring (a centred dialog zooms in slightly on a computer). "Reduce motion": a plain fade.
+ * with a soft spring (a centred dialog settles from 0.96 on a computer, motion rule 1). "Reduce motion": a plain fade.
  */
 export function Sheet({ visible, onClose, title, children, wide }: Props) {
   const insets = useSafeAreaInsets();
@@ -34,25 +35,37 @@ export function Sheet({ visible, onClose, title, children, wide }: Props) {
     enter.set(reduced ? withTiming(1, { duration: 120 }) : withSpring(1, { damping: 22, stiffness: 220, mass: 0.9 }));
   }, [visible, reduced, enter]);
   // Pulled down by its handle or title, the sheet follows the finger and closes past 90 pt or on a flick
-  // (UX review, rule 14, as every iOS sheet); otherwise it springs back.
+  // (UX review, rule 14, as every iOS sheet); otherwise it springs back. Motion rule 8: springs that keep the
+  // finger's speed, and a grab during the spring-back takes the sheet where it is (interruptible).
   const drag = useSharedValue(0);
+  const grabbedAt = useSharedValue(0);
   useEffect(() => {
     if (visible) drag.set(0);
   }, [visible, drag]);
   const pan = Gesture.Pan()
     .activeOffsetY(6)
+    .onBegin(() => {
+      grabbedAt.set(drag.get());
+    })
     .onUpdate((e) => {
-      drag.set(Math.max(0, e.translationY));
+      drag.set(Math.max(0, grabbedAt.get() + e.translationY));
     })
     .onEnd((e) => {
-      if (e.translationY > 90 || e.velocityY > 900) runOnJS(onClose)();
-      else drag.set(withSpring(0, { damping: 20, stiffness: 240 }));
+      if (drag.get() > 90 || e.velocityY > 900) {
+        if (reduced) runOnJS(onClose)();
+        else
+          drag.set(
+            withSpring(SHEET_OUT, { ...SHEET_SPRING, velocity: e.velocityY, overshootClamping: true }, (done) => {
+              if (done) runOnJS(onClose)();
+            }),
+          );
+      } else drag.set(reduced ? 0 : withSpring(0, { ...SHEET_SPRING, velocity: e.velocityY }));
     });
   const entering = useAnimatedStyle(() => {
     const v = enter.get();
     if (reduced) return { opacity: v, transform: [{ translateY: drag.get() }] };
     return dialog
-      ? { opacity: Math.min(1, v * 1.4), transform: [{ scale: 0.94 + 0.06 * v }] }
+      ? { opacity: Math.min(1, v * 1.4), transform: [{ scale: APPEAR_FROM_SCALE + (1 - APPEAR_FROM_SCALE) * v }] }
       : { transform: [{ translateY: (1 - v) * 420 + drag.get() }] };
   });
   return (
@@ -86,6 +99,11 @@ export function Sheet({ visible, onClose, title, children, wide }: Props) {
     </Modal>
   );
 }
+
+/** Spring of a dragged sheet (back to its place, or out of the screen when it closes). */
+const SHEET_SPRING = { damping: 20, stiffness: 240 } as const;
+/** Far enough below the screen for any sheet to be out of sight. */
+const SHEET_OUT = 1200;
 
 export type SheetAction = { label: string; icon?: IconName; onPress: () => void; destructive?: boolean; testID?: string };
 

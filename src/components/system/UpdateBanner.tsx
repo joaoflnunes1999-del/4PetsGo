@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Button, Icon, Text, ConcentricView } from '@/components/ui';
+import { Button, Icon, PopIn, Text, ConcentricView } from '@/components/ui';
 import { colors, layout, radius, shadow, spacing } from '@/theme';
 
 const BUILD = process.env.EXPO_PUBLIC_BUILD_ID;
@@ -34,7 +34,7 @@ export function UpdateBanner() {
   }, []);
   if (!stale) return null;
   return (
-    <View style={[styles.wrap, { bottom: insets.bottom + spacing.lg }]} pointerEvents="box-none">
+    <PopIn style={[styles.wrap, { bottom: insets.bottom + spacing.lg }]} pointerEvents="box-none">
       <ConcentricView style={styles.card} testID="update-banner">
         <Icon name="refresh-cw" size={18} color="primary" />
         <Text variant="callout" style={styles.flex}>
@@ -42,7 +42,7 @@ export function UpdateBanner() {
         </Text>
         <Button label="Mettre à jour" size="sm" onPress={() => window.location.reload()} testID="update-reload" />
       </ConcentricView>
-    </View>
+    </PopIn>
   );
 }
 

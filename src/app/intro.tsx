@@ -25,7 +25,7 @@ import { NewsScene, PriceScene, TrustScene } from '@/components/intro/IntroScene
 import { ClubScene, HelloScene, PainScene, ProScene } from '@/components/intro/ShowcaseScenes';
 import { tr, useLanguage } from '@/i18n';
 import { step as window } from '@/components/intro/timeline';
-import { Button, Icon, Tappable, Text } from '@/components/ui';
+import { Button, Icon, Tappable, Text, useRowStretch } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, gradients, layout, radius, spacing } from '@/theme';
 
@@ -121,6 +121,7 @@ export default function IntroScreen() {
   const [page, setPage] = useState(0);
   const x = useSharedValue(0);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
+  const stretch = useRowStretch(scrollRef);
   const onScroll = useAnimatedScrollHandler((e) => {
     x.value = e.contentOffset.x;
   });
@@ -234,6 +235,8 @@ export default function IntroScreen() {
             })
           }>
           {size.width ? (
+            // Motion rule 9: the first and last pages stretch and spring back (web wheel; native bounce on iPhone).
+            <Animated.View style={[styles.flex, stretch]}>
             <Animated.ScrollView
               ref={scrollRef}
               horizontal
@@ -254,6 +257,7 @@ export default function IntroScreen() {
                 </View>
               ))}
             </Animated.ScrollView>
+            </Animated.View>
           ) : null}
         </View>
 

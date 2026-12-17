@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Icon, Tappable, Text } from '@/components/ui';
+import { Icon, PopIn, Tappable, Text } from '@/components/ui';
 import { newSince, pendingFor, type PendingItem } from '@/features/notifications/pending';
 import { tr, useLanguage } from '@/i18n';
 import { formatDay } from '@/lib/dates';
@@ -74,7 +74,7 @@ export function RequestNotifier() {
 
   if (!banner) return null;
   return (
-    <View style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
+    <PopIn style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
       <Tappable
         accessibilityRole="button"
         onPress={() => {
@@ -94,7 +94,7 @@ export function RequestNotifier() {
         </View>
         <Icon name="chevron-right" size={18} color="textSubtle" />
       </Tappable>
-    </View>
+    </PopIn>
   );
 }
 

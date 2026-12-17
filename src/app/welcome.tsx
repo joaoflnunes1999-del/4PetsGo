@@ -379,6 +379,8 @@ export default function Welcome() {
                     autoComplete="current-password"
                     placeholder="Votre mot de passe"
                     onSubmitEditing={() => s.canSignIn && s.signIn()}
+                    // A refused sign-in (« Mot de passe incorrect ») shakes the password field (motion rule 2).
+                    shake={s.error}
                     trailing={
                       <Tappable
                         accessibilityRole="button"

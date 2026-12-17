@@ -1,5 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
+
+import { SHAKE_OFFSETS, SHAKE_STEP_MS, shouldShake } from '@/features/motion/shake';
 
 import { FIELD_MAX, stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
@@ -21,7 +24,26 @@ type Props = TextInputProps & {
   helperColor?: 'textMuted' | 'success';
   /** Required field: a red « * » after the label (founder's request of 12/12/2026). */
   required?: boolean;
+  /**
+   * An error shown elsewhere (e.g. « Mot de passe incorrect » under the sign-in button): each new value shakes the
+   * field like its own `error` does (motion rule 2).
+   */
+  shake?: unknown;
 };
+
+/** Motion rule 2: a short sideways shake when an error appears or changes. "Reduce motion": none (the red stays). */
+function useShake(trigger: unknown) {
+  const reduced = useReducedMotion();
+  const x = useSharedValue(0);
+  const previous = useRef(trigger);
+  useEffect(() => {
+    if (shouldShake(previous.current, trigger) && !reduced) {
+      x.set(withSequence(...SHAKE_OFFSETS.map((v) => withTiming(v, { duration: SHAKE_STEP_MS }))));
+    }
+    previous.current = trigger;
+  }, [trigger, reduced, x]);
+  return useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
+}
 
 /** The red « * » of a required field (labels of `Input`, section titles of the sign-up forms). */
 export function RequiredMark({ variant = 'label' }: { variant?: 'label' | 'title' }) {
@@ -32,8 +54,9 @@ export function RequiredMark({ variant = 'label' }: { variant?: 'label' | 'title
   );
 }
 
-export function Input({ label, helper, error, suffix, leading, trailing, helperColor = 'textMuted', required, multiline, style, ...rest }: Props) {
+export function Input({ label, helper, error, suffix, leading, trailing, helperColor = 'textMuted', required, shake, multiline, style, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
+  const shaking = useShake(error || shake);
   const lang = useLanguage();
   // Concentric corners inside a Card or a Sheet.
   const corner = useConcentricRadius(radius.md);
@@ -47,8 +70,9 @@ export function Input({ label, helper, error, suffix, leading, trailing, helperC
           {required ? <RequiredMark /> : null}
         </View>
       ) : null}
-      <View
+      <Animated.View
         style={[
+          shaking,
           styles.field,
           { borderRadius: corner },
           multiline ? styles.multiline : null,
@@ -82,7 +106,7 @@ export function Input({ label, helper, error, suffix, leading, trailing, helperC
           </Text>
         ) : null}
         {trailing}
-      </View>
+      </Animated.View>
       {error ? (
         <Text variant="caption" color="danger">
           {error}

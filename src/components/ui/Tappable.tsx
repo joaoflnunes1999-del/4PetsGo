@@ -2,7 +2,6 @@ import { useState } from 'react';
 import {
   Pressable,
   type GestureResponderEvent,
-  type LayoutChangeEvent,
   type PressableProps,
   type PressableStateCallbackType,
   type StyleProp,
@@ -10,7 +9,7 @@ import {
 } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 
-import { PRESS_IN, PRESS_OUT, pressScale } from '@/features/motion/press';
+import { PRESS_IN, PRESS_OUT, PRESS_SCALE } from '@/features/motion/press';
 import { tr, useLanguage } from '@/i18n';
 import { haptic, type HapticKind } from '@/lib/haptics';
 import { layout, motion } from '@/theme';
@@ -29,7 +28,7 @@ type Props = Omit<PressableProps, 'style'> & {
 /**
  * Every tappable element of the app (use it instead of react-native's Pressable):
  * - UX law 1 (founder's plan of 02/12/2026): it reacts at once — it shrinks a little on press and comes back with a
- *   small spring (the same visual travel whatever its size, `pressScale`), plus a slight dimming; on the iPhone an
+ *   small spring (to 0.97 whatever its size, `PRESS_SCALE`, motion rule 1), plus a slight dimming; on the iPhone an
  *   optional haptic tick. With "Reduce motion", only the dimming;
  * - a minimum hit area of 44 pt via `hitSlop` (Fitts);
  * - on the web, a light hover state.
@@ -45,7 +44,6 @@ export function Tappable({
   onPressOut,
   onHoverIn,
   onHoverOut,
-  onLayout,
   onPress,
   disabled,
   ...rest
@@ -55,7 +53,6 @@ export function Tappable({
   const [pressed, setPressed] = useState(false);
   const [hovered, setHovered] = useState(false);
   const scale = useSharedValue(1);
-  const target = useSharedValue(0.96);
   const spring = !noSpring && !reduced && !disabled;
 
   const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
@@ -71,13 +68,9 @@ export function Tappable({
       hitSlop={hitSlop}
       disabled={disabled}
       accessibilityLabel={accessibilityLabel ? tr(accessibilityLabel, lang) : undefined}
-      onLayout={(e: LayoutChangeEvent) => {
-        target.set(pressScale(e.nativeEvent.layout.width));
-        onLayout?.(e);
-      }}
       onPressIn={(e: GestureResponderEvent) => {
         setPressed(true);
-        if (spring) scale.set(withSpring(target.get(), PRESS_IN));
+        if (spring) scale.set(withSpring(PRESS_SCALE, PRESS_IN));
         onPressIn?.(e);
       }}
       onPressOut={(e: GestureResponderEvent) => {

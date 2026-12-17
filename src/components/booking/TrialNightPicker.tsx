@@ -1,6 +1,6 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Card, Chip, Icon, Input, Tappable, Text } from '@/components/ui';
+import { Card, Chip, ElasticRow, Icon, Input, Tappable, Text } from '@/components/ui';
 import type { Currency } from '@/domain/types';
 import { TRIAL_MAX_CENTS } from '@/features/booking/trialNight';
 import { formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
@@ -50,11 +50,11 @@ export function TrialNightPicker({ draft, onChange, days, currency }: { draft: T
           <Text variant="label" color="textMuted">
             Date de la nuit d’essai
           </Text>
-          <ScrollView onTouchStart={blockTabSwipe} horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.days}>
+          <ElasticRow onTouchStart={blockTabSwipe} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.days}>
             {days.map((d) => (
               <Chip key={d} label={formatDay(d)} selected={draft.date === d} onPress={() => onChange({ ...draft, date: d })} testID={`trial-day-${d}`} />
             ))}
-          </ScrollView>
+          </ElasticRow>
           <Input
             label="Prix proposé pour la nuit d’essai"
             value={draft.price}

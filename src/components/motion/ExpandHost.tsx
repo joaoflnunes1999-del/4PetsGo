@@ -83,10 +83,33 @@ export function ExpandHost() {
   const to = current?.to;
   const rFrom = current?.radiusFrom ?? radius.lg;
   const rTo = current?.radiusTo ?? 0;
+  // Motion rule 5: the shape is laid out once where it ends (`to`) and moved there by transforms only (translate +
+  // scale), never by animating left / top / width / height. The photo inside is counter-scaled to stay undistorted
+  // (uniform scale, cropped by the shape like "cover").
   const shape = useAnimatedStyle(() => {
     if (!from || !to) return { opacity: 0 };
     const r = lerpRect(from, to, p.get());
-    return { left: r.x, top: r.y, width: r.width, height: r.height, borderRadius: rFrom + (rTo - rFrom) * p.get(), opacity: fade.get() };
+    const sx = r.width / to.width;
+    const sy = r.height / to.height;
+    const corner = rFrom + (rTo - rFrom) * p.get();
+    return {
+      opacity: fade.get(),
+      borderRadius: corner / ((sx + sy) / 2),
+      transform: [
+        { translateX: r.x + r.width / 2 - (to.x + to.width / 2) },
+        { translateY: r.y + r.height / 2 - (to.y + to.height / 2) },
+        { scaleX: sx },
+        { scaleY: sy },
+      ],
+    };
+  });
+  const photo = useAnimatedStyle(() => {
+    if (!from || !to) return {};
+    const r = lerpRect(from, to, p.get());
+    const sx = r.width / to.width;
+    const sy = r.height / to.height;
+    const k = Math.max(sx, sy);
+    return { transform: [{ scaleX: k / sx }, { scaleY: k / sy }] };
   });
   const veil = useAnimatedStyle(() => {
     if (!current?.backdrop) return { opacity: 0 };
@@ -98,8 +121,13 @@ export function ExpandHost() {
   return (
     <View style={[StyleSheet.absoluteFill, styles.layer, { width, height }]} pointerEvents="none">
       {current.backdrop ? <Animated.View style={[StyleSheet.absoluteFill, styles.veil, veil]} /> : null}
-      <Animated.View style={[styles.shape, { backgroundColor: current.color ?? colors.background }, shape]}>
-        {current.image ? <Image source={{ uri: current.image }} style={StyleSheet.absoluteFill} contentFit="cover" /> : null}
+      <Animated.View
+        style={[styles.shape, { left: current.to.x, top: current.to.y, width: current.to.width, height: current.to.height, backgroundColor: current.color ?? colors.background }, shape]}>
+        {current.image ? (
+          <Animated.View style={[StyleSheet.absoluteFill, photo]}>
+            <Image source={{ uri: current.image }} style={StyleSheet.absoluteFill} contentFit="cover" />
+          </Animated.View>
+        ) : null}
       </Animated.View>
     </View>
   );

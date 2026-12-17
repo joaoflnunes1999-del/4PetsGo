@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router, usePathname } from 'expo-router';
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react';
 import { StyleSheet, View, useWindowDimensions, type GestureResponderEvent } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 
 import { dragOffset, dragProgress, inSwipeZone, lockAxis, skyLayout, skyShift, swipeTarget, type Axis } from '@/features/navigation/tabSwipe';
 import { gradients } from '@/theme';
@@ -61,13 +61,14 @@ export function TabSwipe({ tabs, bottomSpace, children }: { tabs: SkyTab[]; bott
     drag.set(reduceMotion ? 0 : withSpring(0, SETTLE));
   }, [index, reduceMotion, progress, drag]);
 
-  const gesture = useRef<{ x: number; y: number; t: number; axis: Axis; dx: number } | null>(null);
+  // `vx`: the finger's last speed (pt/s), handed to the release spring (motion rule 8).
+  const gesture = useRef<{ x: number; y: number; t: number; axis: Axis; dx: number; vx: number; at: number } | null>(null);
   const onTouchStart = (e: GestureResponderEvent) => {
     const wasBlocked = blocked;
     blocked = false;
     const p = point(e);
     // Only in the bottom third above the tab bar, with one finger, outside a sideways scroller.
-    gesture.current = !p || e.nativeEvent.touches.length > 1 || wasBlocked || !inSwipeZone(p.y, height, bottomSpace) ? null : { ...p, t: Date.now(), axis: undefined, dx: 0 };
+    gesture.current = !p || e.nativeEvent.touches.length > 1 || wasBlocked || !inSwipeZone(p.y, height, bottomSpace) ? null : { ...p, t: Date.now(), axis: undefined, dx: 0, vx: 0, at: Date.now() };
   };
   const onTouchMove = (e: GestureResponderEvent) => {
     const g = gesture.current;
@@ -78,6 +79,9 @@ export function TabSwipe({ tabs, bottomSpace, children }: { tabs: SkyTab[]; bott
     const dy = p.y - g.y;
     if (!g.axis) g.axis = lockAxis(dx, dy);
     if (g.axis !== 'x') return;
+    const now = Date.now();
+    if (now > g.at) g.vx = ((dx - g.dx) / (now - g.at)) * 1000;
+    g.at = now;
     g.dx = dx;
     progress.set(dragProgress(index, count, dx, width));
     drag.set(reduceMotion ? 0 : dragOffset(index, count, dx));
@@ -88,8 +92,9 @@ export function TabSwipe({ tabs, bottomSpace, children }: { tabs: SkyTab[]; bott
     if (!g || g.axis !== 'x') return;
     const target = swipeTarget(index, count, g.dx, Date.now() - g.t);
     const settleOn = target ?? index;
-    progress.set(reduceMotion ? settleOn : withSpring(settleOn, SETTLE));
-    drag.set(reduceMotion ? 0 : withTiming(0, { duration: 220 }));
+    // Motion rule 8: springs that carry on at the finger's speed (the page and the sky never stop dead on release).
+    progress.set(reduceMotion ? settleOn : withSpring(settleOn, { ...SETTLE, velocity: -g.vx / width }));
+    drag.set(reduceMotion ? 0 : withSpring(0, { ...SETTLE, velocity: g.vx }));
     if (target !== undefined) router.navigate(`/${tabs[target].name}` as never);
   };
 

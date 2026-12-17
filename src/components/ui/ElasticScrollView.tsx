@@ -4,9 +4,10 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSprin
 
 import { PULL_HOLD, pullProgress, releasePull } from '@/features/motion/pull';
 import { rubberBand } from '@/features/motion/rubber';
+
+import { EDGE_SPRING, useWheelStretch } from './useWheelStretch';
 import { colors } from '@/theme';
 
-const WHEEL_DAMPING = 0.3;
 const MAX_STRETCH_BASE = 360;
 
 type Props = ComponentProps<typeof ScrollView> & {
@@ -67,19 +68,19 @@ export function ElasticScrollView({ children, scrollRef, contentContainerStyle, 
       if (releasePull(stretch, busy) === 'settle') {
         stretch = 0;
         pull.set(withTiming(0, { duration: 160 }));
-        offset.set(withSpring(0, { damping: 18, stiffness: 180, mass: 0.8 }));
+        offset.set(withSpring(0, EDGE_SPRING));
         return;
       }
       busy = true;
       stretch = 0;
       pull.set(PULL_HOLD);
-      if (!reduced) offset.set(withSpring(PULL_HOLD, { damping: 18, stiffness: 180, mass: 0.8 }));
+      if (!reduced) offset.set(withSpring(PULL_HOLD, EDGE_SPRING));
       try {
         await onPullRef.current?.();
       } finally {
         busy = false;
         pull.set(withTiming(0, { duration: 200 }));
-        offset.set(withSpring(0, { damping: 18, stiffness: 180, mass: 0.8 }));
+        offset.set(withSpring(0, EDGE_SPRING));
       }
     };
     node.addEventListener('touchstart', onStart, { passive: true });
@@ -94,38 +95,7 @@ export function ElasticScrollView({ children, scrollRef, contentContainerStyle, 
     };
   }, [pullable, reduced, offset, pull, inner]);
 
-  useEffect(() => {
-    if (!elastic) return;
-    const node = (inner.current as unknown as { getScrollableNode?: () => HTMLElement })?.getScrollableNode?.();
-    if (!node) return;
-    let pulled = 0;
-    let edge: 'top' | 'bottom' | undefined;
-    let release: ReturnType<typeof setTimeout> | undefined;
-    const settle = () => {
-      pulled = 0;
-      edge = undefined;
-      offset.set(withSpring(0, { damping: 18, stiffness: 180, mass: 0.8 }));
-    };
-    const onWheel = (e: WheelEvent) => {
-      if (!edge) {
-        const scrollable = node.scrollHeight > node.clientHeight;
-        if (node.scrollTop <= 0 && e.deltaY < 0) edge = 'top';
-        else if (scrollable && node.scrollTop + node.clientHeight >= node.scrollHeight - 1 && e.deltaY > 0) edge = 'bottom';
-        else return;
-      }
-      // Further past the edge, or back towards the content.
-      pulled = Math.max(0, pulled + (edge === 'top' ? -e.deltaY : e.deltaY));
-      // A wheel tick moves far more than a finger: damp it so the stretch stays discreet (about 60 to 90 pt).
-      offset.set((edge === 'top' ? 1 : -1) * rubberBand(pulled * WHEEL_DAMPING, Math.min(node.clientHeight, MAX_STRETCH_BASE)));
-      if (release) clearTimeout(release);
-      release = setTimeout(settle, 90);
-    };
-    node.addEventListener('wheel', onWheel, { passive: true });
-    return () => {
-      node.removeEventListener('wheel', onWheel);
-      if (release) clearTimeout(release);
-    };
-  }, [elastic, offset, inner]);
+  useWheelStretch(inner, 'y', offset, elastic);
 
   const stretch = useAnimatedStyle(() => ({ transform: [{ translateY: offset.get() }] }));
   const spinner = useAnimatedStyle(() => ({ opacity: pullProgress(pull.get()) }));

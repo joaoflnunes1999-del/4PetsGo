@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { step as window } from '@/components/intro/timeline';
 import { islandOnScroll, islandStart } from '@/features/layout/islandHeader';
+import { slideDirection, type Journey } from '@/features/motion/slide';
 import { ConcentricScope, ElasticScrollView, Icon, PrimaryVariantContext, RevealProvider, Tappable, Text, useRevealRegistry } from '@/components/ui';
 import { colors, layout, radius, shadow, spacing, gradients } from '@/theme';
 
@@ -44,20 +45,25 @@ type Props = {
 
 function StageBar({ step, steps }: { step: number; steps: number }) {
   const reduced = useReducedMotion();
-  // Each slide opens with the bar where the previous one left it, then it slides on.
+  // Each slide opens with the bar where the previous one left it, then it slides on. Motion rule 5: the fill is the
+  // full track moved sideways (transform), never a changing width.
   const fill = useSharedValue(reduced ? step / steps : (step - 1) / steps);
+  const track = useSharedValue(0);
   useEffect(() => {
     fill.value = reduced ? step / steps : withTiming(step / steps, { duration: 520, easing: Easing.bezier(0.32, 0.72, 0, 1) });
   }, [fill, step, steps, reduced]);
-  const width = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
+  const slide = useAnimatedStyle(() => ({ opacity: track.value ? 1 : 0, transform: [{ translateX: -(1 - fill.value) * track.value }] }));
   return (
-    <View style={styles.track}>
-      <Animated.View style={[styles.trackFill, width]}>
+    <View style={styles.track} onLayout={(e) => track.set(e.nativeEvent.layout.width)}>
+      <Animated.View style={[styles.trackFill, slide]}>
         <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
       </Animated.View>
     </View>
   );
 }
+
+/** The step shown last (each step is its own screen): gives the direction of the next slide (motion rule 3). */
+let lastJourney: Journey | undefined;
 
 function ProgressDot({ active, done }: { active: boolean; done: boolean }) {
   return <View style={[styles.dot, active ? styles.dotActive : done ? styles.dotDone : null]} />;
@@ -82,10 +88,22 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
   const short = height < 700;
   // On iPhone the stack slides the page up; on the web (no stack animation) the page does it itself.
   const rise = useSharedValue(riseIn && Platform.OS === 'web' && !reduced ? 1 : 0);
+  // Motion rule 3: moving between the steps of one journey slides the step in from the right (forward) or the left
+  // (back) instead of the fade-and-rise of a first screen. "Reduce motion": no movement.
+  const path = usePathname();
+  const [direction] = useState(() => (reduced ? 0 : slideDirection(lastJourney, { step, steps, path })));
+  const slide = useSharedValue(direction ? 1 : 0);
   useEffect(() => {
-    enter.value = reduced ? 1 : withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) });
+    lastJourney = { step, steps, path };
+  }, [step, steps, path]);
+  useEffect(() => {
+    if (direction) {
+      enter.value = 1;
+      slide.value = withTiming(0, { duration: 420, easing: Easing.bezier(0.32, 0.72, 0, 1) });
+    } else enter.value = reduced ? 1 : withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) });
     rise.value = withTiming(0, { duration: 420, easing: Easing.out(Easing.cubic) });
-  }, [enter, rise, reduced]);
+  }, [enter, rise, slide, direction, reduced]);
+  const slideIn = useAnimatedStyle(() => ({ transform: [{ translateX: slide.value * direction * width }] }));
   // The header is an island that contracts to its title while the form scrolls down, and opens again on the way
   // up (founder's request, 03/12/2026): the subtitle is never lost, only folded.
   const island = useRef(islandStart());
@@ -141,7 +159,7 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
               </View>
               <LanguagePill onDark />
             </View>
-            <Animated.View style={[styles.intro, head]}>
+            <Animated.View style={[styles.intro, head, direction ? slideIn : null]}>
               {hero ? (
                 <Animated.View style={[styles.bubbleBox, bubbleBox]}>
                   <Animated.View style={bubbleScale}>{hero(enter)}</Animated.View>
@@ -168,7 +186,7 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
           </View>
 
           <RevealProvider registry={reveal}>
-            <Animated.View style={[styles.cardWrap, panel]}>
+            <Animated.View style={[styles.cardWrap, panel, direction ? slideIn : null]}>
               <View style={styles.card}>
               <ElasticScrollView
                 scrollRef={scroller}
@@ -215,7 +233,7 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
           <LanguagePill />
         </View>
 
-        <Animated.View style={[styles.head, wide && styles.headWide, short && styles.headShort, head]}>
+        <Animated.View style={[styles.head, wide && styles.headWide, short && styles.headShort, head, direction ? slideIn : null]}>
           <Animated.View style={[styles.island, islandPad]} testID="onboarding-island">
             {/* The island carries the header's colours; the page itself has no header band any more (03/12/2026). */}
             <LinearGradient colors={gradients.welcome} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
@@ -234,7 +252,7 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
           </Animated.View>
         </Animated.View>
 
-        <Animated.View style={[styles.panel, panel]}>
+        <Animated.View style={[styles.panel, panel, direction ? slideIn : null]}>
           {/* The footer can point to a field of the form ("go to what is missing"). */}
           <RevealProvider registry={reveal}>
             <ElasticScrollView
@@ -257,7 +275,8 @@ const BUBBLE_MIN = 52;
 const HEAD_OVERLAP = 72;
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.background },
+  // A step sliding in from the side never makes the page scroll sideways.
+  root: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   rootCream: { backgroundColor: colors.cream },
   flex: { flex: 1 },
   forest: {
@@ -312,7 +331,7 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', gap: spacing.xs },
   stage: { flex: 1, alignItems: 'center' },
   track: { width: '100%', maxWidth: layout.maxContentWidth, height: 8, borderRadius: radius.pill, backgroundColor: colors.creamGlass, overflow: 'hidden' },
-  trackFill: { height: '100%', borderRadius: radius.pill, overflow: 'hidden' },
+  trackFill: { width: '100%', height: '100%', borderRadius: radius.pill, overflow: 'hidden' },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.surface, opacity: 0.7 },
   dotActive: { width: 24, backgroundColor: colors.action, opacity: 1 },
   dotDone: { backgroundColor: colors.action, opacity: 0.35 },

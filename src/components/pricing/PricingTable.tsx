@@ -6,7 +6,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 
 import { Icon, Tappable, Text } from '@/components/ui';
-import { deckPose, deckTarget } from '@/features/pricing/deck';
+import { deckPose, deckStretch, deckTarget } from '@/features/pricing/deck';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { colors, concentricRadius, gradients, radius, shadow, spacing } from '@/theme';
 
@@ -68,9 +68,10 @@ function PlanDeck({ plans, testID }: { plans: PlanCard[]; testID?: string }) {
   const width = useSharedValue(360);
   const count = plans.length;
 
-  const turnTo = (i: number) => {
+  // `velocity`: the swipe's speed in cards per second, carried on by the spring (motion rule 8).
+  const turnTo = (i: number, velocity = 0) => {
     setFront(i);
-    position.set(reduced ? i : withSpring(i, DECK_SPRING));
+    position.set(reduced ? i : withSpring(i, { ...DECK_SPRING, velocity }));
   };
   const pan = Gesture.Pan()
     .activeOffsetX([-12, 12])
@@ -79,10 +80,11 @@ function PlanDeck({ plans, testID }: { plans: PlanCard[]; testID?: string }) {
       from.set(position.get());
     })
     .onUpdate((e) => {
-      position.set(Math.min(count - 0.65, Math.max(-0.35, from.get() - e.translationX / width.get())));
+      // Motion rule 9: past the first or the last card the deck resists (rubber band) instead of stopping dead.
+      position.set(deckStretch(from.get() - e.translationX / width.get(), count));
     })
     .onEnd((e) => {
-      runOnJS(turnTo)(deckTarget(position.get(), e.velocityX / width.get(), count));
+      runOnJS(turnTo)(deckTarget(position.get(), e.velocityX / width.get(), count), -e.velocityX / width.get());
     });
 
   const tallest = Math.max(0, ...Object.values(heights));

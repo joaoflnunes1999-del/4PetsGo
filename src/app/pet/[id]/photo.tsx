@@ -3,10 +3,11 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { expand, originOf } from '@/components/motion/ExpandHost';
-import { ActionSheet, Button, ConfirmSheet, Icon, Input, Sheet, Text, Tappable } from '@/components/ui';
+import { ActionSheet, Button, ConfirmSheet, Icon, Input, Sheet, Text, Tappable, useRowStretch } from '@/components/ui';
 import type { PetPhoto } from '@/domain/types';
 import { timeAgo } from '@/features/likes/likes';
 import { containRect } from '@/features/motion/expand';
@@ -33,6 +34,7 @@ export default function PhotoViewer() {
   const [caption, setCaption] = useState('');
   const [confirm, setConfirm] = useState(false);
   const listRef = useRef<FlatList<PetPhoto>>(null);
+  const stretch = useRowStretch(listRef);
   // Who liked this photo (real accounts only): count under the photo, names and times in a sheet.
   const [likers, setLikers] = useState<{ memberId: string; name: string; createdAt: string }[]>([]);
   const [likersOpen, setLikersOpen] = useState(false);
@@ -66,6 +68,8 @@ export default function PhotoViewer() {
 
   return (
     <View style={styles.root}>
+      {/* Motion rule 9: the first and last photos stretch and spring back (web wheel; native bounce on iPhone). */}
+      <Animated.View style={[styles.pager, stretch]}>
       <FlatList
         ref={listRef}
         data={photos}
@@ -86,6 +90,7 @@ export default function PhotoViewer() {
           </View>
         )}
       />
+      </Animated.View>
 
       <View style={[styles.top, { paddingTop: insets.top + spacing.sm }]}>
         <Tappable accessibilityRole="button" accessibilityLabel="Fermer" hitSlop={layout.hitSlop} onPress={close} testID="viewer-close">
@@ -193,6 +198,7 @@ export default function PhotoViewer() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.overlay },
+  pager: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
   image: { flex: 1 },
   top: {

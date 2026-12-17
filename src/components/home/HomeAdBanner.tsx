@@ -3,9 +3,9 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 
-import { Icon, Tappable, Text, type IconName } from '@/components/ui';
+import { Icon, Tappable, Text, useRowStretch, type IconName } from '@/components/ui';
 import { DEMO_MODE } from '@/config/demo';
 import { CLUB_PRICE_CENTS, isClubActive } from '@/features/club/club';
 import { currencyFor, formatMoney } from '@/features/pricing/pricing';
@@ -87,6 +87,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
   // Tablet and computer: a taller banner, a wider photo and larger text (founder's request, 05/12/2026).
   const wide = useBreakpoint() !== 'phone';
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  const stretch = useRowStretch(scroller);
   const [width, setWidth] = useState(0);
   const [index, setIndex] = useState(0);
   const count = slides.length;
@@ -106,6 +107,8 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
   return (
     <View style={styles.wrap} testID={testID}>
       <View style={[styles.frame, wide && styles.frameWide]} onLayout={(e) => setWidth(Math.round(e.nativeEvent.layout.width))}>
+        {/* Motion rule 9: past the first or the last slide, the banner stretches and springs back (web wheel; native bounce on iPhone). */}
+        <Animated.View style={stretch}>
         <ScrollView
           onTouchStart={blockTabSwipe} // the banner keeps its own swipe
           ref={scroller}
@@ -202,6 +205,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
             );
           })}
         </ScrollView>
+        </Animated.View>
       </View>
       {count > 1 ? (
         <View style={styles.dots} accessibilityRole="tablist">

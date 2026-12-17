@@ -1,4 +1,4 @@
-import { deckPose, deckTarget } from '../deck';
+import { deckPose, deckStretch, deckTarget } from '../deck';
 
 describe('plans deck', () => {
   it('faces the front card, turns and pushes back the others', () => {
@@ -19,5 +19,18 @@ describe('plans deck', () => {
     expect(deckTarget(1.3, -2, 3)).toBe(2);
     expect(deckTarget(0.2, 3, 3)).toBe(0);
     expect(deckTarget(2.4, -5, 3)).toBe(2);
+  });
+});
+
+describe('deckStretch (motion rule 9)', () => {
+  it('follows the finger between the cards', () => {
+    expect(deckStretch(1.4, 3)).toBe(1.4);
+  });
+  it('resists past the ends, never more than half a card', () => {
+    expect(deckStretch(-0.3, 3)).toBeLessThan(0);
+    expect(deckStretch(-0.3, 3)).toBeGreaterThan(-0.3);
+    expect(deckStretch(-50, 3)).toBeGreaterThan(-0.5);
+    expect(deckStretch(2.3, 3)).toBeGreaterThan(2);
+    expect(deckStretch(2.3, 3)).toBeLessThan(2.3);
   });
 });
