@@ -1,8 +1,11 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 
 import { Icon, Tappable, Text } from '@/components/ui';
+import { deckPose, deckTarget } from '@/features/pricing/deck';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { colors, concentricRadius, gradients, radius, shadow, spacing } from '@/theme';
 
@@ -35,18 +38,111 @@ const frost = Platform.OS === 'web' ? ({ backdropFilter: 'blur(18px)', WebkitBac
 
 /**
  * Pricing table of 4PetsGo Pro and the Owner Club (founder's request of 17/12/2026, approved mock-up): Gratuit ·
- * Annuel (highlighted, « Le plus choisi ») · Mensuel, in frosted glass cards side by side; stacked on a phone with
- * the highlighted plan first. The saving is shown in percent against twelve real months of the monthly plan.
+ * Annuel (highlighted, « Le plus choisi ») · Mensuel, in frosted glass cards side by side. On a phone, a deck in
+ * depth (founder's request of 17/12/2026): the highlighted plan in front, the two others turned behind it on each
+ * side; a swipe, a tap on a card behind or on its name below turns the deck. The saving is shown in percent against
+ * twelve real months of the monthly plan.
  */
 export function PricingTable({ plans, testID }: { plans: PlanCard[]; testID?: string }) {
   const phone = useBreakpoint() === 'phone';
-  const ordered = phone ? [...plans].sort((a, b) => Number(!!b.hot) - Number(!!a.hot)) : plans;
+  if (phone) return <PlanDeck plans={plans} testID={testID} />;
   return (
-    <View style={[styles.grid, phone ? styles.column : styles.row]} testID={testID}>
-      {ordered.map((p) => (
-        <Plan key={p.id} plan={p} phone={phone} />
+    <View style={[styles.grid, styles.row]} testID={testID}>
+      {plans.map((p) => (
+        <Plan key={p.id} plan={p} phone={false} />
       ))}
     </View>
+  );
+}
+
+const DECK_SPRING = { damping: 18, stiffness: 160, mass: 0.9 };
+
+function PlanDeck({ plans, testID }: { plans: PlanCard[]; testID?: string }) {
+  const start = Math.max(0, plans.findIndex((p) => p.hot));
+  const reduced = useReducedMotion();
+  const [front, setFront] = useState(start);
+  const [heights, setHeights] = useState<Record<string, number>>({});
+  const position = useSharedValue(start);
+  const from = useSharedValue(start);
+  const width = useSharedValue(360);
+  const count = plans.length;
+
+  const turnTo = (i: number) => {
+    setFront(i);
+    position.set(reduced ? i : withSpring(i, DECK_SPRING));
+  };
+  const pan = Gesture.Pan()
+    .activeOffsetX([-12, 12])
+    .failOffsetY([-14, 14])
+    .onBegin(() => {
+      from.set(position.get());
+    })
+    .onUpdate((e) => {
+      position.set(Math.min(count - 0.65, Math.max(-0.35, from.get() - e.translationX / width.get())));
+    })
+    .onEnd((e) => {
+      runOnJS(turnTo)(deckTarget(position.get(), e.velocityX / width.get(), count));
+    });
+
+  const tallest = Math.max(0, ...Object.values(heights));
+  return (
+    <View style={styles.deckWrap} testID={testID}>
+      <GestureDetector gesture={pan}>
+        <View style={[styles.deck, tallest ? { height: tallest } : null]} onLayout={(e) => width.set(e.nativeEvent.layout.width)}>
+          {plans.map((p, i) => (
+            <DeckCard key={p.id} index={i} position={position} width={width} front={front === i} onBringFront={() => turnTo(i)} onHeight={(h) => setHeights((x) => (x[p.id] === h ? x : { ...x, [p.id]: h }))}>
+              <Plan plan={p} phone solid />
+            </DeckCard>
+          ))}
+        </View>
+      </GestureDetector>
+      <View style={styles.deckTabs} accessibilityRole="tablist">
+        {plans.map((p, i) => (
+          <Tappable
+            key={p.id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: front === i }}
+            onPress={() => turnTo(i)}
+            style={[styles.deckTab, front === i ? styles.deckTabOn : null]}
+            testID={`plan-tab-${p.id}`}>
+            <Text variant="label" color={front === i ? 'cream' : 'primaryPressed'}>
+              {p.name}
+            </Text>
+          </Tappable>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function DeckCard(p: {
+  index: number;
+  position: SharedValue<number>;
+  width: SharedValue<number>;
+  front: boolean;
+  onBringFront: () => void;
+  onHeight: (h: number) => void;
+  children: ReactNode;
+}) {
+  const { index, position, width } = p;
+  const pose = useAnimatedStyle(() => {
+    const d = deckPose(index - position.get());
+    return {
+      opacity: d.opacity,
+      zIndex: d.z,
+      transform: [{ perspective: 1100 }, { translateX: d.shift * width.get() }, { rotateY: `${d.rotate}deg` }, { scale: d.scale }],
+    };
+  });
+  return (
+    <Animated.View
+      style={[styles.deckCard, pose]}
+      onLayout={(e) => p.onHeight(e.nativeEvent.layout.height)}
+      accessibilityElementsHidden={!p.front}
+      importantForAccessibility={p.front ? 'auto' : 'no-hide-descendants'}>
+      {p.children}
+      {/* A card behind only comes to the front: its button cannot be pressed through the deck. */}
+      {p.front ? null : <Tappable noSpring accessibilityLabel="Afficher ce plan" onPress={p.onBringFront} style={StyleSheet.absoluteFill} />}
+    </Animated.View>
   );
 }
 
@@ -60,9 +156,9 @@ export function PricingGround({ children }: { children: ReactNode }) {
   );
 }
 
-function Plan({ plan: p, phone }: { plan: PlanCard; phone: boolean }) {
+function Plan({ plan: p, phone, solid }: { plan: PlanCard; phone: boolean; solid?: boolean }) {
   return (
-    <View style={[styles.card, frost, p.hot ? styles.hot : null, phone ? null : styles.cardWide]} testID={`plan-${p.id}`}>
+    <View style={[styles.card, frost, p.hot ? styles.hot : null, phone ? null : styles.cardWide, solid ? styles.solid : null]} testID={`plan-${p.id}`}>
       {p.hot ? (
         <View style={styles.tagWrap} pointerEvents="none">
           <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.tag}>
@@ -155,7 +251,12 @@ const styles = StyleSheet.create({
   ground: { flex: 1, backgroundColor: colors.background },
   grid: { gap: spacing.lg, paddingTop: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  column: { flexDirection: 'column', alignItems: 'stretch', gap: spacing.xl },
+  deckWrap: { gap: spacing.lg, paddingTop: spacing.lg },
+  deck: { width: '100%' },
+  deckCard: { position: 'absolute', top: 0, left: '6%', right: '6%' },
+  deckTabs: { flexDirection: 'row', alignSelf: 'center', gap: spacing.xs, padding: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.pricingGlass, borderWidth: 1, borderColor: colors.pricingGlassBorder },
+  deckTab: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm - 2, borderRadius: radius.pill },
+  deckTabOn: { backgroundColor: colors.actionPressed },
   card: {
     borderRadius: CARD_RADIUS,
     padding: CARD_PADDING,
@@ -166,6 +267,7 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   cardWide: { flex: 1, maxWidth: 320 },
+  solid: { backgroundColor: colors.pricingDeck },
   hot: { backgroundColor: colors.pricingHot, borderColor: colors.pricingHotBorder, borderWidth: 1.5, paddingVertical: CARD_PADDING + spacing.sm, ...shadow.floating },
   tagWrap: { position: 'absolute', top: -14, left: 0, right: 0, alignItems: 'center' },
   tag: { borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },

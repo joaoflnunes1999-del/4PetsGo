@@ -167,6 +167,8 @@ export const colors = {
   pricingGlassBorder: 'rgba(255, 255, 255, 0.75)',
   pricingHot: 'rgba(255, 255, 255, 0.68)',
   pricingHotBorder: 'rgba(236, 176, 74, 0.85)',
+  /** Phone deck: the cards stand on one another, so they are solid (the one behind never shows through). */
+  pricingDeck: '#FAFCF7',
   /** Crossed reference price: grey text, red line. */
   pricingWas: '#8B998F',
   /** « Prix de lancement » pill: mint glass with a forest hairline. */

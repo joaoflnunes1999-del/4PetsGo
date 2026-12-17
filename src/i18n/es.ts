@@ -2290,4 +2290,5 @@ export const ES: Dictionary = {
   "Sans engagement : résiliable à tout moment, le Club reste actif jusqu’à la fin de la période payée. Paiement sécurisé par Stripe.": "Sin compromiso: cancelable en cualquier momento, el Club sigue activo hasta el final del período pagado. Pago seguro con Stripe.",
   "soit {0} / mois · au lieu de 12 × {1}": "o sea {0} / mes · en lugar de 12 × {1}",
   "Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais.": "Tu nivel sigue siendo la reputación ganada con tus misiones: los Paw Points nunca se compran.",
+  "Afficher ce plan": "Mostrar este plan",
 };

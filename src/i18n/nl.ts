@@ -2290,4 +2290,5 @@ export const NL: Dictionary = {
   "Sans engagement : résiliable à tout moment, le Club reste actif jusqu’à la fin de la période payée. Paiement sécurisé par Stripe.": "Zonder verplichting: altijd opzegbaar, de Club blijft actief tot het einde van de betaalde periode. Veilig betalen via Stripe.",
   "soit {0} / mois · au lieu de 12 × {1}": "dus {0} / maand · in plaats van 12 × {1}",
   "Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais.": "Uw niveau blijft de reputatie die u met uw opdrachten verdient: Paw Points zijn nooit te koop.",
+  "Afficher ce plan": "Dit abonnement tonen",
 };

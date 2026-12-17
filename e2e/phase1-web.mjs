@@ -1422,6 +1422,11 @@ try {
     await id('pro-subscribe-yearly').getByText(/49[.,]90.*\/ an/).waitFor();
     await shot('pro-paywall');
     await id('pro-subscribe').getByText(/9[.,]90.*\/ mois/).waitFor();
+    // Phone: the plans stand in a deck, the yearly in front; the monthly comes to the front before its button.
+    if (await id('plan-tab-monthly').count()) {
+      await id('plan-tab-monthly').click();
+      await page.waitForTimeout(800);
+    }
     await id('pro-subscribe').click();
     await id('pro-active').getByText('Vous êtes 4PetsGo Pro').waitFor();
     // What was bought, in plain sight: every advantage « Actif » with a shortcut, and what Pro does not change.
