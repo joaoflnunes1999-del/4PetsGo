@@ -16,7 +16,7 @@ import { loadedDays } from '@/features/sitters/capacity';
 import { usesHandoverCodes } from '@/features/booking/missionFlow';
 import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchClubUntil, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchShowcaseLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
-import { ADMIN_ROUTE, adminStatus, touchActivity } from '@/lib/admin';
+import { adminStatus, touchActivity } from '@/lib/admin';
 import { isSupabaseConfigured, onAccountGone, savePendingSignup, signingOutHere, supabase } from '@/lib/supabase';
 import { endedElsewhere, type SessionEnd } from '@/features/account/accountGone';
 import { router } from 'expo-router';
