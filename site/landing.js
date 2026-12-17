@@ -95,10 +95,10 @@
   );
   targets.forEach(function (el) { io.observe(el); });
 
-  // Plane of the pain section (founder's drawing of 03/12/2026): it comes in low on the left, at the height of the
-  // first worry card, climbs across the dog and leaves through the right edge at the height of the top of the dog's
-  // photo, as if it flew out into the real world. Big as it comes in, smaller as it goes (and slower). The path is
-  // measured on the page itself, so it is the same on every screen. Paused off-screen and with reduced motion.
+  // Plane of the pain section: it comes in low on the left, climbs behind the boarding pass and leaves through the right
+  // edge just above it, as if it flew out into the real world (founder's drawing of 03/12/2026, then the boarding pass of
+  // 17/12/2026). Big as it comes in, smaller as it goes. The path is measured on the page itself, so it is the same on
+  // every screen. Paused off-screen and with reduced motion.
   var flight = document.querySelector('.flight');
   var plane = flight && flight.querySelector('.plane');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -109,17 +109,14 @@
     var progress = function (t) { return Math.min(1, Math.max(0, t)); };
     var measurePath = function () {
       var box = flight.getBoundingClientRect();
-      var card = flight.parentElement.querySelector('.worry');
-      var dog = flight.parentElement.querySelector('.pain-dog');
-      if (!card || !dog) return null;
-      var c = card.getBoundingClientRect(), d = dog.getBoundingClientRect();
+      var ticket = flight.parentElement.querySelector('.pass');
+      if (!ticket) return null;
+      var c = ticket.getBoundingClientRect();
       var w = box.width;
-      // Two points of the drawing: near the left edge, a little below the first card's middle; on the right edge,
-      // level with the top of the dog's photo. The line is extended beyond both edges.
-      var p0 = { x: w * 0.03, y: c.top - box.top + c.height * 0.5 + 40 };
-      var p1 = { x: w, y: d.top - box.top };
-      // Phones and tablets (03/12/2026): the cards sit under the dog in one column, which would make the climb steep
-      // (about 40° on a phone). The climb stays between 10° and 16°, like the drawing; the exit point is kept.
+      // From near the left edge, at the middle of the pass, to the right edge, a little above its top.
+      var p0 = { x: w * 0.03, y: c.top - box.top + c.height * 0.5 };
+      var p1 = { x: w, y: c.top - box.top - 40 };
+      // The climb stays between 10° and 16°, like the drawing (steeper on a tall phone pass); the exit point is kept.
       var MIN = 10 * Math.PI / 180, MAX = 16 * Math.PI / 180;
       var climb = Math.min(MAX, Math.max(MIN, Math.atan2(p0.y - p1.y, p1.x - p0.x)));
       p0.y = p1.y + Math.tan(climb) * (p1.x - p0.x);
@@ -158,8 +155,72 @@
         io.disconnect();
       }
     }, { threshold: 0.6 });
-    // It takes off when the dog's photo is well in view (the section itself can be taller than a phone screen).
-    io.observe(section.querySelector('.pain-dog') || section);
+    // It takes off when the boarding pass is well in view (the section itself can be taller than a phone screen).
+    io.observe(section.querySelector('.pass') || section);
+  }
+
+  // Boarding pass of the pain section (founder's choice of 17/12/2026): printed when it comes into view, its fields flip
+  // like a departure board, then the CSS stamps « Sans lui » and tears off the stub. On a mouse, it tilts a little
+  // towards the pointer. With reduced motion or without script: shown as it ends.
+  var pass = document.querySelector('[data-pass]');
+  if (pass && !reduce && 'IntersectionObserver' in window && 'requestAnimationFrame' in window) {
+    pass.classList.add('armed');
+    var flaps = Array.prototype.slice.call(pass.querySelectorAll('[data-flap]'));
+    var UP = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', DIGITS = '0123456789';
+    var flip = function () {
+      var jobs = flaps.map(function (el, n) {
+        var text = el.textContent;
+        el.setAttribute('aria-label', text);
+        el.style.minWidth = el.getBoundingClientRect().width + 'px';
+        return { el: el, text: text, at: 450 + n * 260 };
+      });
+      var t0 = null, last = 0;
+      var tick = function (now) {
+        if (t0 === null) t0 = now;
+        var e = now - t0, busy = false;
+        if (now - last >= 55) {
+          last = now;
+          jobs.forEach(function (j) {
+            var out = '';
+            for (var i = 0; i < j.text.length; i++) {
+              var ch = j.text.charAt(i), settle = j.at + 260 + i * 28;
+              if (e >= settle || !/[A-Za-zÀ-ÿ0-9]/.test(ch)) { out += ch; continue; }
+              busy = true;
+              if (e < j.at) { out += ' '; continue; }
+              var set = /[0-9]/.test(ch) ? DIGITS : UP, r = set.charAt(Math.floor(Math.random() * set.length));
+              out += ch === ch.toLowerCase() && ch !== ch.toUpperCase() ? r.toLowerCase() : r;
+            }
+            j.el.textContent = out;
+          });
+        } else busy = true;
+        if (busy) requestAnimationFrame(tick);
+        else jobs.forEach(function (j) { j.el.textContent = j.text; j.el.style.minWidth = ''; });
+      };
+      requestAnimationFrame(tick);
+    };
+    var seen = new IntersectionObserver(function (entries) {
+      if (!entries[0].isIntersecting) return;
+      seen.disconnect();
+      pass.classList.add('go');
+      flip();
+    }, { threshold: 0.45 });
+    seen.observe(pass);
+    if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      var card = pass.querySelector('.pass-card');
+      pass.addEventListener('pointermove', function (ev) {
+        if (!pass.classList.contains('go')) return;
+        var r = card.getBoundingClientRect();
+        var x = (ev.clientX - r.left) / r.width - 0.5, y = (ev.clientY - r.top) / r.height - 0.5;
+        card.style.transition = 'transform 0.25s ease-out';
+        pass.style.setProperty('--ry', (x * 6).toFixed(2) + 'deg');
+        pass.style.setProperty('--rx', (-y * 5).toFixed(2) + 'deg');
+      });
+      pass.addEventListener('pointerleave', function () {
+        card.style.transition = 'transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+        pass.style.setProperty('--ry', '0deg');
+        pass.style.setProperty('--rx', '0deg');
+      });
+    }
   }
 
   var year = document.getElementById('year');

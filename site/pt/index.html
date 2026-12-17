@@ -23,7 +23,7 @@
   <meta property="og:description" content="Vai viajar? A 4PetsGo encontra um Pet Sitter de confiança perto de si, em toda a França: estadia, visitas e passeios. O preço justo, definido em conjunto, e notícias em cada etapa.">
   <meta property="og:image" content="https://4petsgo.com/img/apple-touch-icon.png?v=28fd498619">
   <meta property="og:url" content="https://4petsgo.com/pt/">
-  <link rel="stylesheet" href="/landing.css?v=835ebd6d43">
+  <link rel="stylesheet" href="/landing.css?v=a24100da01">
 </head>
 <body>
   <header class="nav">
@@ -106,21 +106,33 @@
       </div>
       <div class="container">
         <h2 class="pain-title" style="margin-top:0">Vai viajar… <span class="pain-him">e ele?</span></h2>
-        <div class="pain-stage">
-          <div class="pain-dog">
-            <img src="/img/sad-dog-960.webp?v=6c41b9e8cd" srcset="/img/sad-dog-480.webp?v=1e4d85ff78 480w, /img/sad-dog-960.webp?v=6c41b9e8cd 960w, /img/sad-dog-1920.webp?v=962c6701db 1920w" sizes="170px" width="1920" height="1920" alt="Um cãozinho triste, com a cabeça pousada nas patas">
-            <span class="pain-say" role="note"><span>«Vais viajar… e eu, quem vai cuidar de mim?»</span></span>
-            <span class="q">?</span>
-            <span class="bag" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24573A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
+        <!-- A boarding pass (founder's choice of 17/12/2026, mock-up K): you have a seat, he does not. landing.js prints it,
+             flips its fields like a departure board, stamps « Sans lui » and tears off the stub with the four worries. -->
+        <div class="pass" data-pass>
+          <div class="pass-card">
+            <div class="pass-photo"><img src="/img/leaving-dog-960.webp?v=43ef1a941d" srcset="/img/leaving-dog-960.webp?v=43ef1a941d 960w, /img/leaving-dog-1920.webp?v=4892a4fff4 1920w" sizes="(max-width: 760px) 92vw, 400px" width="1920" height="1280" alt="Um golden retriever deitado junto a uma mala, à porta de casa" decoding="async"></div>
+            <div class="pass-main">
+              <div class="pass-row">
+                <div class="pass-field"><span class="pl">Passageiro</span><span class="pv" data-flap>Você</span></div>
+                <div class="pass-field"><span class="pl">Voo</span><span class="pv" data-flap>Sábado 07:40</span></div>
+              </div>
+              <div class="pass-field"><span class="pl">Destino</span><span class="pv" data-flap>Férias</span></div>
+              <div class="pass-field pass-him"><span class="pl">Ele</span><span class="pv gold" data-flap>Sem lugar a bordo</span><span class="pass-stamp" aria-hidden="true">Sem ele</span></div>
+              <div class="pass-field"><span class="pl">Entretanto</span><span class="pv gold pass-q" aria-label="?"><i>?</i><i>?</i><i>?</i></span></div>
+            </div>
           </div>
-          <div class="worries">
-            <div class="worry"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="wt"><strong>Hotéis muitas vezes sobrelotados</strong><span class="ws">Uma só pessoa para dezenas de animais: o seu espera pela vez dele.</span></span></div>
-            <div class="worry"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg></span><span class="wt"><strong>Família e amigos nem sempre disponíveis</strong><span class="ws">Já não tem coragem de pedir, e eles aceitam a contragosto.</span></span></div>
-            <div class="worry"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span><span class="wt"><strong>Nenhuma notícia durante a estadia</strong><span class="ws">Parte de coração apertado, sem saber se ele come ou se dorme.</span></span></div>
-            <div class="worry"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span><span class="wt"><strong>Preços pouco claros, más surpresas</strong><span class="ws">A conta sobe no regresso, sem explicação.</span></span></div>
+          <div class="pass-stub">
+            <span class="pl">O que o preocupa</span>
+            <ul class="pass-worries">
+              <li class="pass-worry"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Hotéis muitas vezes sobrelotados</li>
+              <li class="pass-worry"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="18" y1="8" x2="23" y2="13"/><line x1="23" y1="8" x2="18" y2="13"/></svg></span>Família e amigos nem sempre disponíveis</li>
+              <li class="pass-worry"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg></span>Nenhuma notícia durante a estadia</li>
+              <li class="pass-worry"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>Preços pouco claros, más surpresas</li>
+            </ul>
+            <div class="pass-code" aria-hidden="true"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i></div>
           </div>
-          <p class="pain-answer">A 4PetsGo responde às quatro.</p>
         </div>
+        <a class="btn btn-primary pass-cta" href="#services">Encontrar-lhe um lugar <span aria-hidden="true">↓</span></a>
       </div>
     </section>
 
@@ -365,6 +377,6 @@
       <div class="legal">© <span id="year">2026</span> 4PetsGo · Editor: João Frederico Lourenço Nunes, 30 avenue Maréchal Foch, 69006 Lyon, France · 4petsgo@gmail.com<br>Alojamento: Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA.</div>
     </div>
   </footer>
-  <script src="/landing.js?v=587e584545" defer></script>
+  <script src="/landing.js?v=f235466bb9" defer></script>
 </body>
 </html>
