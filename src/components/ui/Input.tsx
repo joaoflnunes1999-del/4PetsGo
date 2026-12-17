@@ -116,6 +116,8 @@ const styles = StyleSheet.create({
   errored: { borderColor: colors.danger },
   input: {
     flex: 1,
+    // Web: a text field has an intrinsic width; without this, a narrow field pushed its suffix (CHF, m²) outside.
+    minWidth: 0,
     ...typography.body,
     color: colors.text,
     paddingVertical: spacing.sm,

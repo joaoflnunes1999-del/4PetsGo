@@ -1,4 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
+import { createContext, useContext } from 'react';
 import { ActivityIndicator, StyleSheet, View, type GestureResponderEvent, type ViewStyle } from 'react-native';
 
 import { useDelayedFlag } from '@/lib/useDelayedFlag';
@@ -9,7 +10,13 @@ import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger' | 'warm';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger' | 'warm' | 'gold';
+
+/**
+ * A frame can turn its primary buttons gold (sign-up slides, founder's choice D of 17/12/2026) without each screen
+ * choosing the variant itself.
+ */
+export const PrimaryVariantContext = createContext<'primary' | 'gold'>('primary');
 
 type Props = {
   label: string;
@@ -33,12 +40,14 @@ const styleByVariant: Record<Variant, { bg: string; bgPressed: string; fg: keyof
   danger: { bg: colors.dangerSoft, bgPressed: colors.dangerSoft, fg: 'danger' },
   /** Map card action (v6: same forest gradient as primary). */
   warm: { bg: colors.mapAction, bgPressed: colors.actionPressed, fg: 'textInverse' },
+  /** Gold gradient with dark gold text (sign-up slides). */
+  gold: { bg: colors.accent, bgPressed: colors.accentStrong, fg: 'accentStrong' },
 };
 
 export function Button({
   label,
   onPress,
-  variant = 'primary',
+  variant: asked = 'primary',
   size = 'md',
   icon,
   disabled,
@@ -48,6 +57,8 @@ export function Button({
   testID,
   accessibilityHint,
 }: Props) {
+  const primaryAs = useContext(PrimaryVariantContext);
+  const variant: Variant = asked === 'primary' ? primaryAs : asked;
   const v = styleByVariant[variant];
   // Concentric corners inside a Card or a Sheet (the capsule of the small size keeps its shape).
   const corner = { borderRadius: useConcentricRadius(radius.md) };
@@ -55,7 +66,7 @@ export function Button({
   const slow = useDelayedFlag(!!loading);
   const inactive = disabled || loading;
   // v6 premium: the primary action is a forest gradient with a soft glow.
-  const gradient = variant === 'primary' || variant === 'warm';
+  const gradient = variant === 'primary' || variant === 'warm' || variant === 'gold';
   return (
     <Tappable
       testID={testID}
@@ -77,7 +88,7 @@ export function Button({
         style,
       ]}>
       {gradient ? (
-        <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, corner, size === 'sm' ? styles.pill : null, style?.borderRadius !== undefined ? { borderRadius: style.borderRadius } : null]} />
+        <LinearGradient colors={variant === 'gold' ? gradients.gold : gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, corner, size === 'sm' ? styles.pill : null, style?.borderRadius !== undefined ? { borderRadius: style.borderRadius } : null]} />
       ) : null}
       {slow ? (
         <ActivityIndicator color={colors[v.fg]} />

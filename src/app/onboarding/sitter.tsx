@@ -707,7 +707,7 @@ export default function SitterOnboarding() {
 
 const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xxs },
-  bubble: { width: 92, height: 92, borderRadius: radii.pill, borderWidth: 5, borderColor: colors.surface, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
+  bubble: { width: 84, height: 84, borderRadius: radii.pill, borderWidth: 3, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
   bubbleImage: { width: '100%', height: '100%' },
   badge: {
     position: 'absolute',

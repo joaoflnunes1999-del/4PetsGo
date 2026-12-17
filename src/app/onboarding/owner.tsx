@@ -238,7 +238,7 @@ export default function OwnerOnboarding() {
 }
 
 const styles = StyleSheet.create({
-  bubble: { width: 92, height: 92, borderRadius: radius.pill, borderWidth: 5, borderColor: colors.surface, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
+  bubble: { width: 84, height: 84, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
   pet: { width: '100%', height: '100%' },
   badge: {
     position: 'absolute',

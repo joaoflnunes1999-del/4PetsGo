@@ -68,6 +68,8 @@ export const gradients = {
   welcome: ['#E4F3DE', '#CFE7C7', '#AFD6A7'] as const,
   /** Progress bar of the Owner sign-up slides (left → right): the leaf of the sky into forest. */
   stageBar: ['#9CC994', palette.green[700]] as const,
+  /** Sign-up slides (founder's choice D of 17/12/2026): forest head behind the question, gold progress. */
+  onboardingHead: [palette.green[500], palette.green[700], palette.green[900]] as const,
   /**
    * Entry screen ground (top → bottom), the green of the logo's own ground so its cream house and "Go" read
    * as on the founder's file (03/12/2026). The showcase pages hand over to it.

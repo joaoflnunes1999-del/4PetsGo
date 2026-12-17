@@ -340,7 +340,7 @@ export default function NewPet() {
 }
 
 const styles = StyleSheet.create({
-  bubble: { width: 92, height: 92, borderRadius: radius.pill, borderWidth: 5, borderColor: colors.surface, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
+  bubble: { width: 84, height: 84, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
   bubblePhoto: { width: '100%', height: '100%' },
   labelRow: { flexDirection: 'row', alignItems: 'center', marginLeft: spacing.xxs },
   speciesThumb: { width: 88, height: 88, borderRadius: 44, borderWidth: 3, borderColor: colors.surface },

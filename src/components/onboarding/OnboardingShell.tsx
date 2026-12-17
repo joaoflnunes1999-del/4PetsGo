@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { step as window } from '@/components/intro/timeline';
 import { islandOnScroll, islandStart } from '@/features/layout/islandHeader';
-import { ElasticScrollView, Icon, RevealProvider, Tappable, Text, useRevealRegistry } from '@/components/ui';
+import { ConcentricScope, ElasticScrollView, Icon, PrimaryVariantContext, RevealProvider, Tappable, Text, useRevealRegistry } from '@/components/ui';
 import { colors, layout, radius, shadow, spacing, gradients } from '@/theme';
 
 import { LanguagePill } from './LanguagePill';
@@ -53,7 +53,7 @@ function StageBar({ step, steps }: { step: number; steps: number }) {
   return (
     <View style={styles.track}>
       <Animated.View style={[styles.trackFill, width]}>
-        <LinearGradient colors={gradients.stageBar} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
       </Animated.View>
     </View>
   );
@@ -80,9 +80,6 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
   // centred and wide enough for the subtitle to fit on one line; on a short window it gets tighter.
   const wide = width >= 768;
   const short = height < 700;
-  // With a picture above it, the header is a centred composition (bubble, title, subtitle) on the sage ground,
-  // and the form sits on a white sheet below it (founder's request of 17/12/2026: « melhora o design »).
-  const centred = wide || !!hero;
   // On iPhone the stack slides the page up; on the web (no stack animation) the page does it itself.
   const rise = useSharedValue(riseIn && Platform.OS === 'web' && !reduced ? 1 : 0);
   useEffect(() => {
@@ -102,12 +99,6 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
     island.current = next;
   };
   const fold = useAnimatedStyle(() => ({ height: subHeight ? open.value * subHeight : undefined, opacity: open.value, overflow: 'hidden' }));
-  const heroFold = useAnimatedStyle(() => ({
-    height: open.value * HALO,
-    marginTop: open.value * spacing.md,
-    opacity: open.value,
-    transform: [{ scale: 0.6 + open.value * 0.4 }],
-  }));
   const islandPad = useAnimatedStyle(() => ({ paddingVertical: spacing.xs + open.value * (spacing.md - spacing.xs) }));
   const page = useAnimatedStyle(() => ({ transform: [{ translateY: rise.value * height }] }));
   const head = useAnimatedStyle(() => {
@@ -118,6 +109,90 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
     const p = window(enter.value, 0.25, 1);
     return { opacity: Math.min(1, p * 1.6), transform: [{ translateY: (1 - p) * 80 }] };
   });
+
+  const stepsLabel = t('Étape {0} sur {1}').replace('{0}', String(step)).replace('{1}', String(steps));
+  // Slides (founder's choice D of 17/12/2026, like the Pro and Club pages): a forest head with the picture in a
+  // gold ring, the gold progress and the question in cream; the form on a white card that overlaps the head, on a
+  // cream ground; the main action in gold below the card. The picture shrinks with the subtitle while the form
+  // scrolls, to leave the room to the fields.
+  const [headHeight, setHeadHeight] = useState(0);
+  const bubbleBox = useAnimatedStyle(() => ({ width: BUBBLE_MIN + open.value * (BUBBLE - BUBBLE_MIN), height: BUBBLE_MIN + open.value * (BUBBLE - BUBBLE_MIN) }));
+  const bubbleScale = useAnimatedStyle(() => ({ transform: [{ scale: (BUBBLE_MIN + open.value * (BUBBLE - BUBBLE_MIN)) / BUBBLE }] }));
+  if (stage) {
+    const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/welcome')));
+    return (
+      <KeyboardAvoidingView style={[styles.root, styles.rootCream]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <Animated.View style={[styles.page, page]}>
+          <StatusBar style="light" />
+          <LinearGradient
+            colors={gradients.onboardingHead}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0.6, y: 1 }}
+            style={[styles.forest, { height: headHeight + HEAD_OVERLAP }]}
+            pointerEvents="none"
+          />
+          <View onLayout={(e) => setHeadHeight(e.nativeEvent.layout.height)}>
+            <View style={[styles.bar, { paddingTop: insets.top + spacing.sm }]}>
+              <Tappable accessibilityRole="button" accessibilityLabel="Retour" onPress={back} style={[styles.back, styles.backDark]} testID="onboarding-back">
+                <Icon name="chevron-left" size={22} color="cream" />
+              </Tappable>
+              <View style={styles.stage} accessibilityLabel={stepsLabel} testID="onboarding-stage">
+                <StageBar step={step} steps={steps} />
+              </View>
+              <LanguagePill onDark />
+            </View>
+            <Animated.View style={[styles.intro, head]}>
+              {hero ? (
+                <Animated.View style={[styles.bubbleBox, bubbleBox]}>
+                  <Animated.View style={bubbleScale}>{hero(enter)}</Animated.View>
+                </Animated.View>
+              ) : null}
+              <View style={styles.flex} testID="onboarding-island">
+                <Text variant="label" color="goldLight" testID="onboarding-stage-label">
+                  {t('Étape {0} sur {1} · {2}').replace('{0}', String(step)).replace('{1}', String(steps)).replace('{2}', t(stage))}
+                </Text>
+                <Text variant={short ? 'displayS' : 'displayM'} color="cream" accessibilityRole="header">
+                  {title}
+                </Text>
+                {subtitle ? (
+                  <Animated.View style={fold}>
+                    <View onLayout={(e) => setSubHeight(e.nativeEvent.layout.height)} style={styles.subWrap} testID="onboarding-subtitle">
+                      <Text variant="callout" color="creamSoft">
+                        {subtitle}
+                      </Text>
+                    </View>
+                  </Animated.View>
+                ) : null}
+              </View>
+            </Animated.View>
+          </View>
+
+          <RevealProvider registry={reveal}>
+            <Animated.View style={[styles.cardWrap, panel]}>
+              <View style={styles.card}>
+              <ElasticScrollView
+                scrollRef={scroller}
+                onScroll={(e) => onScroll(e.nativeEvent.contentOffset.y)}
+                scrollEventThrottle={16}
+                contentContainerStyle={styles.cardContent}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}>
+                <ConcentricScope outer={radius.xl} gap={layout.screenPadding}>
+                  {children}
+                </ConcentricScope>
+              </ElasticScrollView>
+              </View>
+            </Animated.View>
+            {footer ? (
+              <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
+                <PrimaryVariantContext.Provider value="gold">{footer}</PrimaryVariantContext.Provider>
+              </View>
+            ) : null}
+          </RevealProvider>
+        </Animated.View>
+      </KeyboardAvoidingView>
+    );
+  }
 
   return (
     <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -132,43 +207,25 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
             testID="onboarding-back">
             <Icon name="chevron-left" size={22} />
           </Tappable>
-          {stage ? (
-            <View style={styles.stage} accessibilityLabel={t('Étape {0} sur {1}').replace('{0}', String(step)).replace('{1}', String(steps))} testID="onboarding-stage">
-              <StageBar step={step} steps={steps} />
-            </View>
-          ) : (
-            <View style={styles.dots} accessibilityLabel={t('Étape {0} sur {1}').replace('{0}', String(step)).replace('{1}', String(steps))}>
-              {Array.from({ length: steps }, (_, i) => (
-                <ProgressDot key={i} active={i + 1 === step} done={i + 1 < step} />
-              ))}
-            </View>
-          )}
+          <View style={styles.dots} accessibilityLabel={stepsLabel}>
+            {Array.from({ length: steps }, (_, i) => (
+              <ProgressDot key={i} active={i + 1 === step} done={i + 1 < step} />
+            ))}
+          </View>
           <LanguagePill />
         </View>
 
-        {stage ? (
-          <Text variant="label" color="primary" style={[styles.stageLabel, centred && styles.stageLabelWide]} testID="onboarding-stage-label">
-            {t('Étape {0} sur {1} · {2}').replace('{0}', String(step)).replace('{1}', String(steps)).replace('{2}', t(stage))}
-          </Text>
-        ) : null}
-        {hero ? (
-          <Animated.View style={[styles.hero, heroFold]}>
-            {/* A soft double halo around the bubble, in the leaf green of the progress bar; it folds away with the
-                subtitle while the form scrolls, to leave the room to the form. */}
-            <View style={styles.haloOuter} pointerEvents="none" />
-            <View style={styles.haloInner} pointerEvents="none" />
-            {hero(enter)}
-          </Animated.View>
-        ) : null}
         <Animated.View style={[styles.head, wide && styles.headWide, short && styles.headShort, head]}>
           <Animated.View style={[styles.island, islandPad]} testID="onboarding-island">
-            <Text variant={short ? 'displayS' : 'displayM'} accessibilityRole="header" align={centred ? 'center' : undefined}>
+            {/* The island carries the header's colours; the page itself has no header band any more (03/12/2026). */}
+            <LinearGradient colors={gradients.welcome} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} pointerEvents="none" />
+            <Text variant={short ? 'displayS' : 'displayM'} accessibilityRole="header" align={wide ? 'center' : undefined}>
               {title}
             </Text>
             {subtitle ? (
               <Animated.View style={fold}>
                 <View onLayout={(e) => setSubHeight(e.nativeEvent.layout.height)} style={styles.subWrap} testID="onboarding-subtitle">
-                  <Text variant="callout" color="textMuted" align={centred ? 'center' : undefined}>
+                  <Text variant="callout" color="textMuted" align={wide ? 'center' : undefined}>
                     {subtitle}
                   </Text>
                 </View>
@@ -177,7 +234,7 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
           </Animated.View>
         </Animated.View>
 
-        <Animated.View style={[styles.panel, hero && styles.sheet, panel]}>
+        <Animated.View style={[styles.panel, panel]}>
           {/* The footer can point to a field of the form ("go to what is missing"). */}
           <RevealProvider registry={reveal}>
             <ElasticScrollView
@@ -195,10 +252,47 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
   );
 }
 
-const HALO = 116;
+const BUBBLE = 84;
+const BUBBLE_MIN = 52;
+const HEAD_OVERLAP = 72;
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.background },
+  rootCream: { backgroundColor: colors.cream },
+  flex: { flex: 1 },
+  forest: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: 0,
+    borderBottomLeftRadius: radius.xl,
+    borderBottomRightRadius: radius.xl,
+  },
+  backDark: { backgroundColor: colors.creamGlass },
+  intro: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+    paddingHorizontal: layout.screenPadding + spacing.xs,
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.lg,
+    maxWidth: layout.maxContentWidth + layout.screenPadding * 2,
+    width: '100%',
+    alignSelf: 'center',
+  },
+  bubbleBox: { alignItems: 'center', justifyContent: 'center' },
+  cardWrap: { flex: 1, paddingHorizontal: layout.screenPadding },
+  card: {
+    flex: 1,
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: radius.xl,
+    overflow: 'hidden',
+    ...shadow.card,
+  },
+  cardContent: { gap: spacing.lg, padding: layout.screenPadding, paddingTop: spacing.lg },
   page: { flex: 1 },
   bar: {
     flexDirection: 'row',
@@ -217,16 +311,11 @@ const styles = StyleSheet.create({
   },
   dots: { flexDirection: 'row', gap: spacing.xs },
   stage: { flex: 1, alignItems: 'center' },
-  track: { width: '100%', maxWidth: layout.maxContentWidth, height: 8, borderRadius: radius.pill, backgroundColor: colors.stageTrack, overflow: 'hidden' },
+  track: { width: '100%', maxWidth: layout.maxContentWidth, height: 8, borderRadius: radius.pill, backgroundColor: colors.creamGlass, overflow: 'hidden' },
   trackFill: { height: '100%', borderRadius: radius.pill, overflow: 'hidden' },
-  stageLabel: { paddingHorizontal: layout.screenPadding, marginTop: spacing.md, maxWidth: layout.maxContentWidth, width: '100%', alignSelf: 'center' },
-  stageLabelWide: { textAlign: 'center' },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.surface, opacity: 0.7 },
   dotActive: { width: 24, backgroundColor: colors.action, opacity: 1 },
   dotDone: { backgroundColor: colors.action, opacity: 0.35 },
-  hero: { alignItems: 'center', justifyContent: 'center' },
-  haloOuter: { position: 'absolute', width: HALO, height: HALO, borderRadius: radius.pill, backgroundColor: colors.stageTrack, opacity: 0.45 },
-  haloInner: { position: 'absolute', width: HALO - 20, height: HALO - 24, borderRadius: radius.pill, backgroundColor: colors.stageTrack, opacity: 0.8 },
   head: {
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing.md,
@@ -235,7 +324,12 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-  island: { paddingHorizontal: spacing.sm },
+  island: {
+    paddingHorizontal: spacing.lg,
+    borderRadius: radius.xl,
+    overflow: 'hidden',
+    ...shadow.card,
+  },
   subWrap: { position: 'absolute', left: 0, right: 0, top: 0, paddingTop: spacing.xxs },
   headWide: { maxWidth: layout.maxContentWidth + spacing.xxl * 6 },
   headShort: { paddingTop: spacing.xs, paddingBottom: spacing.md },
@@ -243,16 +337,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: colors.background,
     overflow: 'hidden',
-  },
-  /** The form on a white sheet that rises from the bottom, as on the role choice. */
-  sheet: {
-    backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    width: '100%',
-    maxWidth: layout.maxContentWidth + layout.screenPadding * 4,
-    alignSelf: 'center',
-    ...shadow.card,
   },
   content: {
     gap: spacing.lg,
