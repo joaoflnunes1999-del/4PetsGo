@@ -6,6 +6,8 @@ All photos are from Unsplash, under the Unsplash License (free use, no attributi
 |---|---|
 | `hug.webp` (First Night Update chat photo: a man hugging his dog) | https://images.unsplash.com/photo-1522276498395-f4f68f7f8454 |
 | `leaving-dog-{960,1920}.webp` (pain section boarding pass: a golden retriever lying by a packed suitcase at the front door) | Generated with Canva AI for 4PetsGo on 17/12/2026 (Canva media MAHd_k3mHck), not retouched |
+| `sitter-prices.webp` (« Vos prix » card of the Pet Sitters deck: a woman on a sofa with a golden dog, setting her price on her phone) | Generated with Canva AI for 4PetsGo on 17/12/2026 (Canva media MAHeBdhvPYk), not retouched |
+| `sitter-paid.webp` (« Paiement garanti » card of the Pet Sitters deck: an owner back home with her suitcase, greeted by her golden retriever) | Generated with Canva AI for 4PetsGo on 17/12/2026 (Canva media MAHeBR8qR48), not retouched |
 | `pets/sitter-woman-{840,1680}.webp` (front card of the Pet Sitters deck) and `pets/sitter-woman-176.webp` (square crop of the face: hero Pet Sitter banner and the walker of the Paw Points card, not retouched) | https://images.unsplash.com/photo-1580489944761-15a19d654956 |
 
 Other site photos reuse the app images listed in `assets/images/*/CREDITS.md`.

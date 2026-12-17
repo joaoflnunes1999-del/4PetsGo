@@ -541,20 +541,24 @@ html, body { overflow-x: clip; }
 .sit-coin { position: absolute; left: 14px; top: 12px; width: 34px; opacity: 0; transform: translateY(8px) scale(0.7); transition: opacity 0.4s, transform 0.4s; }
 .sit-coin img { width: 100%; display: block; }
 .sit-coin.pop { opacity: 1; transform: none; }
-/* 4PetsGo Pro, discreet: a small note under the free sign-up; gold belongs to Pro only. */
-.pro-note { display: flex; align-items: center; gap: 10px; margin-top: 18px; max-width: 520px; color: #c8dcc9; font-size: 14px; line-height: 1.45; }
-.pro-note p { margin: 0; }
-.pro-note strong { color: var(--gold); font-weight: 700; }
-.pro-seal { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(239, 164, 58, 0.16); color: var(--gold); }
+/* The 4PetsGo Pro card (founder's request, 17/12/2026): gold belongs to Pro, so this card is the only gold one. */
+.sit-pro-ph { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; background: radial-gradient(110% 90% at 50% 0%, #2f6b45 0%, var(--forest-deep) 55%, var(--forest-ink) 100%); color: #fff; }
+.sit-pro-seal { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; color: var(--gold); background: rgba(239, 164, 58, 0.16); box-shadow: 0 0 0 8px rgba(239, 164, 58, 0.08); }
+.sit-pro-seal svg { width: 38px; height: 38px; }
+.sit-pro-name { font-size: 20px; font-weight: 700; letter-spacing: 0.01em; }
+.sit-pro-name b { color: var(--gold); }
+.sit-pro-zero { font-size: 44px; font-weight: 800; line-height: 1; color: var(--gold); }
+.sit-pro .sit-k { color: #b06d0c; }
+.sit-pills button.pill-pro { color: var(--gold); }
+.sit-pills button.pill-pro[aria-selected="true"] { background: var(--gold); color: #3a2304; }
 @media (max-width: 900px) {
   /* On a phone the title, then the cards, then the text and the button under them (founder's request, 17/12/2026). */
   .sitters .container { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "deck" "more"; row-gap: 32px; }
   .sit-copy, .sit-more { text-align: center; }
   .sit-act { justify-content: center; }
-  .sitters .pro-note { text-align: left; margin-inline: auto; }
 }
 @media (max-width: 520px) {
-  .sit-pills { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; max-width: 400px; border-radius: 18px; }
+  .sit-pills { display: grid; grid-template-columns: repeat(5, 1fr); width: 100%; max-width: 400px; border-radius: 18px; }
   .sit-pills button { padding: 9px 4px; font-size: 12.5px; line-height: 1.15; border-radius: 14px; }
 }
 
