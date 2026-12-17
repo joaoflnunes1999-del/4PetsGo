@@ -2316,4 +2316,5 @@ export const ES: Dictionary = {
   "Chien, chat ou autre : la suite s’adapte à lui.": "Perro, gato u otro: lo siguiente se adapta a él.",
   "Le Pet Sitter saura à qui il a affaire.": "El Pet Sitter sabrá a quién va a cuidar.",
   "Son nom et sa race, pour bien le présenter aux Pet Sitters.": "Su nombre y su raza, para presentarlo bien a los Pet Sitters.",
+  "Votre choix": "Tu elección",
 };

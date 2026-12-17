@@ -2316,4 +2316,5 @@ export const NL: Dictionary = {
   "Chien, chat ou autre : la suite s’adapte à lui.": "Hond, kat of iets anders: de volgende stappen passen zich aan.",
   "Le Pet Sitter saura à qui il a affaire.": "De Pet Sitter weet dan voor wie hij zorgt.",
   "Son nom et sa race, pour bien le présenter aux Pet Sitters.": "Naam en ras, om het goed voor te stellen aan Pet Sitters.",
+  "Votre choix": "Uw keuze",
 };

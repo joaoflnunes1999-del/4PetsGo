@@ -13,6 +13,7 @@ import { addressFromPlace } from '@/features/address/memberAddress';
 import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
 import { NameFields, useNameFields } from '@/components/onboarding/NameFields';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { FIRST_MEMBER_STEP, SIGNUP_STEPS } from '@/components/onboarding/ownerJourney';
 import { ActionSheet, AnimatedIcon, Button, Card, Chip, Icon, Input, RequiredMark, RevealTarget, Stepper, Tappable, Text } from '@/components/ui';
 import {
   ageOn,
@@ -309,8 +310,8 @@ export default function SitterOnboarding() {
   return (
     <OnboardingShell
       key={slide}
-      step={slide + 1}
-      steps={SLIDES.length}
+      step={slide + FIRST_MEMBER_STEP}
+      steps={SIGNUP_STEPS}
       stage={current.stage}
       title={current.title}
       subtitle={current.subtitle}

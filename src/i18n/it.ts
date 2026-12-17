@@ -2316,4 +2316,5 @@ export const IT: Dictionary = {
   "Chien, chat ou autre : la suite s’adapte à lui.": "Cane, gatto o altro: i passaggi successivi si adattano a lui.",
   "Le Pet Sitter saura à qui il a affaire.": "Il Pet Sitter saprà di chi si prende cura.",
   "Son nom et sa race, pour bien le présenter aux Pet Sitters.": "Nome e razza, per presentarlo bene ai Pet Sitter.",
+  "Votre choix": "La tua scelta",
 };

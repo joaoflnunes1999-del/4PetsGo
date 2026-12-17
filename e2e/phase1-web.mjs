@@ -178,7 +178,7 @@ try {
   await step('owner onboarding', async () => {
     await id('role-owner').click();
     // Three slides with a progress bar (17/12/2026): first name, account, address; the pet's four follow (7 in all).
-    await id('onboarding-stage-label').getByText('Étape 1 sur 7 · Vous').waitFor();
+    await id('onboarding-stage-label').getByText('Étape 2 sur 8 · Vous').waitFor();
     // Slide 1: civility, first name, last name and username (17/12/2026).
     if (!(await id('owner-next').isDisabled())) throw new Error('owner next enabled with an empty first slide');
     await id('owner-civility-mrs').click();
@@ -187,13 +187,13 @@ try {
     await page.waitForTimeout(300);
     await id('owner-next').click();
     // The account: e-mail + password (confirmed by e-mail when a Supabase project is configured).
-    await id('onboarding-stage-label').getByText('Étape 2 sur 7 · Votre compte').waitFor();
+    await id('onboarding-stage-label').getByText('Étape 3 sur 8 · Votre compte').waitFor();
     await id('owner-email').fill('julie@exemple.fr');
     await id('owner-password').fill('chien');
     await page.getByText('Au moins 8 caractères, dont une lettre et un chiffre').first().waitFor();
     await id('owner-password').fill('chien2026');
     await id('owner-next').click();
-    await id('onboarding-stage-label').getByText('Étape 3 sur 7 · Votre adresse').waitFor();
+    await id('onboarding-stage-label').getByText('Étape 4 sur 8 · Votre adresse').waitFor();
     // Sign-up asks for the address (or the location permission) instead of a list of cities.
     await id('address-gps').waitFor();
     // Geolocation in Saint-Julien-en-Genevois (France, on the Geneva border): France and euros, with the real address (bug of 02/12/2026).
@@ -1275,7 +1275,7 @@ try {
     await id('role-sitter').click();
     // Seven slides with a progress bar, like the Owner (17/12/2026). 1 · Vous: username suggested from the
     // first name, editable when free (any case).
-    await id('onboarding-stage-label').getByText('Étape 1 sur 7 · Vous').waitFor();
+    await id('onboarding-stage-label').getByText('Étape 2 sur 8 · Vous').waitFor();
     if (!(await id('sitter-next').isDisabled())) throw new Error('the first slide needs a name');
     await id('sitter-civility-mr').click();
     await id('sitter-firstname').fill('Alex');
@@ -1288,7 +1288,7 @@ try {
     await page.getByText(/Ce nom d’utilisateur est disponible/).waitFor();
     await id('sitter-next').click();
     // 2 · Votre compte: e-mail and password (no confirmation field, the eye shows it).
-    await id('onboarding-stage-label').getByText('Étape 2 sur 7 · Votre compte').waitFor();
+    await id('onboarding-stage-label').getByText('Étape 3 sur 8 · Votre compte').waitFor();
     await id('sitter-email').fill('alex@exemple.ch');
     await id('sitter-password').fill('chien2026');
     await id('sitter-next').click();
@@ -1307,7 +1307,7 @@ try {
     await id('address-chosen').getByText('Suisse ou Liechtenstein · paiements en CHF').waitFor();
     await id('sitter-next').click();
     // 5 · Vos services.
-    await id('onboarding-stage-label').getByText('Étape 5 sur 7 · Vos services').waitFor();
+    await id('onboarding-stage-label').getByText('Étape 6 sur 8 · Vos services').waitFor();
     await id('svc-boarding').click();
     await id('sitter-next').click();
     // 6 · Vos animaux: the daily rates, never below the 4PetsGo floor.

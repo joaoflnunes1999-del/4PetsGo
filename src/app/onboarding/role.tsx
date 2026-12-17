@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { SIGNUP_STEPS } from '@/components/onboarding/ownerJourney';
 import { useMemberRedirect } from '@/components/onboarding/useMemberRedirect';
 import { signOutRemote } from '@/lib/remote';
 import { useSignedInProfile } from '@/lib/supabase';
@@ -15,6 +16,8 @@ import { colors, radius, shadow, spacing } from '@/theme';
 const FRENCHIE = require('@/assets/images/signup/frenchie.jpg');
 const WHITE_CAT = require('@/assets/images/signup/white-cat.jpg');
 const SITTER = require('@/assets/images/signup/sitter-woman.jpg');
+// A cat and a puppy together, as on « Son espèce » (Unsplash, assets/images/tips/CREDITS.md).
+const FRIENDS = require('@/assets/images/tips/pro-friends.jpg');
 
 
 function Bubble({ source, size, style }: { source: number; size: number; style?: object }) {
@@ -65,11 +68,17 @@ export default function RoleScreen() {
     <OnboardingShell
       riseIn
       onBack={cancelSignUp}
+      // The sign-up starts here (founder's request of 17/12/2026): step 1 of the same journey, in the same design.
       step={1}
-      steps={3}
+      steps={SIGNUP_STEPS}
+      stage="Votre choix"
       title="Comment allez-vous utiliser 4PetsGo ?"
       subtitle="Vous pourrez proposer vos services plus tard depuis le même compte."
-      // Same bubbles as the entry screen (beagle, waving cat, Australian shepherd): the page continues it.
+      hero={() => (
+        <View style={styles.heroBubble}>
+          <Image source={FRIENDS} style={styles.heroPhoto} contentFit="cover" accessibilityIgnoresInvertColors />
+        </View>
+      )}
       footer={
         <Tappable accessibilityRole="button" onPress={() => router.replace('/welcome?signin=1')} style={styles.signIn} testID="role-sign-in">
           <Text variant="callout" color="textMuted">
@@ -142,5 +151,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   text: { flex: 1, gap: spacing.xs },
+  heroBubble: { width: 84, height: 84, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
+  heroPhoto: { width: '100%', height: '100%' },
   signIn: { alignSelf: 'center', alignItems: 'center', paddingVertical: spacing.xs, gap: 2 },
 });

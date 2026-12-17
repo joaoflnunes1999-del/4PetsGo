@@ -13,7 +13,7 @@ import { addressFromPlace } from '@/features/address/memberAddress';
 import { MissingHint } from '@/components/onboarding/MissingHint';
 import { NameFields, useNameFields } from '@/components/onboarding/NameFields';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
-import { OWNER_JOURNEY_STEPS } from '@/components/onboarding/ownerJourney';
+import { FIRST_MEMBER_STEP, OWNER_JOURNEY_STEPS } from '@/components/onboarding/ownerJourney';
 import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
 import { ActionSheet, AnimatedIcon, Button, Icon, Input, Tappable, Text } from '@/components/ui';
 import { signedInLabel } from '@/features/account/socialProfile';
@@ -121,7 +121,7 @@ export default function OwnerOnboarding() {
   return (
     <OnboardingShell
       key={slide}
-      step={slide + 1}
+      step={slide + FIRST_MEMBER_STEP}
       steps={OWNER_JOURNEY_STEPS}
       stage={current.stage}
       title={current.title}
