@@ -366,6 +366,9 @@ html, body { overflow-x: clip; }
 .js-tour .tour-visuals > .visual[data-pos="-1"] { transform: translateX(-30%) scale(0.82); }
 .js-tour .tour-visuals > .visual[data-pos="1"] { transform: translateX(30%) scale(0.82); }
 .js-tour .tour-visuals > .visual:not(.on):hover { opacity: 0.8; }
+/* The screens of the phones behind are blurred (founder's request of 17/12/2026: on a phone they made the front one
+   hard to read). A fixed blur, set as the phone changes place: the move itself stays transform and opacity. */
+.js-tour .tour-visuals > .visual:not(.on) .screen > img, .js-tour .tour-visuals > .visual:not(.on) .screen > .chat-screen { filter: blur(5px); }
 .js-tour .tour-visuals > .visual > :not(.phone) { transition: opacity 0.4s ease; }
 .js-tour .tour-visuals > .visual:not(.on) > :not(.phone) { opacity: 0; pointer-events: none; }
 /* Only what is drawn takes a touch: the empty frame of the front scene must not cover the phones behind it. */
