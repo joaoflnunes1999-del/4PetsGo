@@ -10,7 +10,7 @@ export type PlanFeature = { ok: boolean; text: string };
 export type PlanCard = {
   id: 'free' | 'yearly' | 'monthly';
   name: string;
-  /** Big price, already formatted (« 79,00 € »), and its period (« / an »). */
+  /** Big price, already formatted (« 49,90 € »), and its period (« / an »). */
   price: string;
   period?: string;
   /** Crossed real reference (12 × the monthly price), shown above the price. */

@@ -5,6 +5,9 @@
 export type ProPlan = 'monthly' | 'yearly';
 export const PRO_APP = '4petsgo-pro';
 
+/** Pro prices (founder's decisions: 9.90 a month, 03/12/2026; 49.90 a year, 17/12/2026), same amounts in CHF. */
+export const PRO_PRICE_CENTS: Record<ProPlan, number> = { monthly: 990, yearly: 4990 };
+
 export function proLookupKey(plan: ProPlan, country: string): string {
   return `pro_${plan}_${country === 'CH' ? 'chf' : 'eur'}`;
 }
@@ -26,11 +29,10 @@ export function subscriptionState(sub: any): ProState | undefined {
 
 /**
  * Owner Club: yearly (founder's decision, 03/12/2026, 49.90) or monthly (founder's decision, 17/12/2026, 9.90), lookup
- * keys club_{yearly|monthly}_{eur|chf}. The monthly prices are created by stripe-club the first time they are needed,
- * on the yearly price's product (CLUB_MONTHLY_CENTS, same amount in EUR and CHF).
+ * keys club_{yearly|monthly}_{eur|chf}, same amounts in EUR and CHF (kept in step with Stripe by `ensurePrice`).
  */
 export const CLUB_APP = '4petsgo-club';
-export const CLUB_MONTHLY_CENTS = 990;
+export const CLUB_PRICE_CENTS: Record<ProPlan, number> = { yearly: 4990, monthly: 990 };
 export function clubLookupKey(plan: ProPlan, country: string): string {
   return `club_${plan}_${country === 'CH' ? 'chf' : 'eur'}`;
 }

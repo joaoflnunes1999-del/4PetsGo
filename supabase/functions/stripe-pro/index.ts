@@ -1,11 +1,13 @@
-// 4PetsGo Pro for Pet Sitters (founder's decision, 03/12/2026), web purchase with Stripe Billing.
+// 4PetsGo Pro for Pet Sitters (founder's decisions, 03/12/2026 and 17/12/2026: 9.90 a month or 49.90 a year), web purchase with Stripe Billing.
 // Body: { action: 'checkout', plan: 'monthly' | 'yearly', returnUrl } → Stripe Checkout URL (subscription);
 //       { action: 'portal', returnUrl } → Stripe customer portal (cancel, card, invoices);
 //       { action: 'refresh' } → reads the subscription from Stripe now (back from Checkout, before the webhook).
-// Prices come from their lookup keys (pro_monthly_eur…); the member's country decides EUR or CHF.
+// Prices come from their lookup keys (pro_monthly_eur…), kept at PRO_PRICE_CENTS by `ensurePrice`; the member's
+// country decides EUR or CHF.
 // The subscription carries metadata { app: '4petsgo-pro', profile_id }: the webhook only ever trusts that.
 import { guard, json, readJson } from '../_shared/guard.ts';
-import { PRO_APP, proLookupKey, subscriptionState, type ProPlan } from '../_shared/pro.ts';
+import { ensurePrice } from '../_shared/prices.ts';
+import { PRO_APP, PRO_PRICE_CENTS, proLookupKey, subscriptionState, type ProPlan } from '../_shared/pro.ts';
 import { safeReturnUrl, StripeError, v1, withQuery } from '../_shared/stripe.ts';
 
 type Body = { action?: string; plan?: string; returnUrl?: string };
@@ -62,15 +64,16 @@ Deno.serve(async (req) => {
       const { error } = await admin.from('stripe_customers').insert({ profile_id: user.id, customer_id: customerId });
       if (error && !error.message.includes('duplicate')) throw error;
     }
-    const prices = await v1<{ data: { id: string }[] }>('GET', '/v1/prices', {
-      lookup_keys: [proLookupKey(plan, me.country)], active: true, limit: 1,
+    const price = await ensurePrice({
+      key: proLookupKey(plan, me.country), cents: PRO_PRICE_CENTS[plan], currency: me.country === 'CH' ? 'chf' : 'eur',
+      interval: plan === 'yearly' ? 'year' : 'month', siblingKey: proLookupKey(plan === 'yearly' ? 'monthly' : 'yearly', me.country),
     });
-    if (!prices.data.length) return json(503, { code: 'PRICE_MISSING' });
+    if (!price) return json(503, { code: 'PRICE_MISSING' });
     const session = await v1<{ url: string }>('POST', '/v1/checkout/sessions', {
       mode: 'subscription',
       customer: customerId,
       client_reference_id: user.id,
-      line_items: [{ price: prices.data[0].id, quantity: 1 }],
+      line_items: [{ price: price.id, quantity: 1 }],
       subscription_data: { metadata: { app: PRO_APP, profile_id: user.id } },
       metadata: { app: PRO_APP, profile_id: user.id },
       success_url: withQuery(back, { pro: 'success' }),

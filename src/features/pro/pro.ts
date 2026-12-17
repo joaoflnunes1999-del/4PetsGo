@@ -13,7 +13,7 @@ export type ProPlan = 'monthly' | 'yearly';
 export const PRO_COMMISSION_RATE = 0;
 
 /** Prices in cents, the same figures in EUR and CHF. */
-export const PRO_PRICE_CENTS: Record<ProPlan, number> = { monthly: 990, yearly: 7900 };
+export const PRO_PRICE_CENTS: Record<ProPlan, number> = { monthly: 990, yearly: 4990 };
 
 /** At most this many Pro Pet Sitters are put « En avant » at the top of a search list. */
 export const FEATURED_MAX = 2;

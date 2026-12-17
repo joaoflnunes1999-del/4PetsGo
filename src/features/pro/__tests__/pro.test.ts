@@ -14,8 +14,8 @@ describe('4PetsGo Pro', () => {
     expect(isProActive('nonsense', NOW)).toBe(false);
   });
 
-  it('prices: 9,90 a month, 79 a year (33 % less, 6,58 a month)', () => {
-    expect(PRO_PRICE_CENTS).toEqual({ monthly: 990, yearly: 7900 });
+  it('prices: 9,90 a month, 49,90 a year', () => {
+    expect(PRO_PRICE_CENTS).toEqual({ monthly: 990, yearly: 4990 });
   });
 
   it('takes 0 % at any level while Pro (even a Master saves their 1 %), the level rate otherwise', () => {

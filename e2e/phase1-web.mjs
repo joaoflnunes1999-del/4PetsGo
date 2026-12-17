@@ -1418,8 +1418,8 @@ try {
     await id('pro-plans').getByText('Résiliable à tout moment.').waitFor();
     await id('plan-yearly').getByText('Commission 0 % à tous les niveaux').waitFor();
     await id('plan-yearly').getByText(/118[.,]80/).waitFor();
-    await id('plan-yearly').getByText('−33 % par rapport au mensuel').waitFor();
-    await id('pro-subscribe-yearly').getByText(/79[.,]00.*\/ an/).waitFor();
+    await id('plan-yearly').getByText('−57 % par rapport au mensuel').waitFor();
+    await id('pro-subscribe-yearly').getByText(/49[.,]90.*\/ an/).waitFor();
     await shot('pro-paywall');
     await id('pro-subscribe').getByText(/9[.,]90.*\/ mois/).waitFor();
     await id('pro-subscribe').click();

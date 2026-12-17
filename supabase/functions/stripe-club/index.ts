@@ -5,27 +5,11 @@
 //       { action: 'refresh' } → reads the subscription from Stripe now (back from Checkout, before the webhook).
 // The subscription carries metadata { app: '4petsgo-club', profile_id }: the webhook only ever trusts that.
 import { guard, json, readJson } from '../_shared/guard.ts';
-import { CLUB_APP, CLUB_MONTHLY_CENTS, clubLookupKey, clubSubscriptionState, type ProPlan } from '../_shared/pro.ts';
+import { ensurePrice } from '../_shared/prices.ts';
+import { CLUB_APP, CLUB_PRICE_CENTS, clubLookupKey, clubSubscriptionState, type ProPlan } from '../_shared/pro.ts';
 import { safeReturnUrl, StripeError, v1, withQuery } from '../_shared/stripe.ts';
 
 type Body = { action?: string; plan?: string; returnUrl?: string };
-type Price = { id: string; product: string };
-
-const findPrice = async (key: string) =>
-  (await v1<{ data: Price[] }>('GET', '/v1/prices', { lookup_keys: [key], active: true, limit: 1 })).data[0];
-
-/** The Club price of a plan; the monthly one is created on the yearly price's product the first time it is asked for. */
-async function clubPrice(plan: ProPlan, country: string): Promise<Price | undefined> {
-  const found = await findPrice(clubLookupKey(plan, country));
-  if (found || plan === 'yearly') return found;
-  const yearly = await findPrice(clubLookupKey('yearly', country));
-  if (!yearly) return undefined;
-  const key = clubLookupKey('monthly', country);
-  return v1<Price>('POST', '/v1/prices', {
-    product: yearly.product, unit_amount: CLUB_MONTHLY_CENTS, currency: country === 'CH' ? 'chf' : 'eur',
-    recurring: { interval: 'month' }, lookup_key: key, nickname: 'Owner Club monthly',
-  }, `price-${key}`);
-}
 
 Deno.serve(async (req) => {
   const g = await guard(req, 'stripe');
@@ -78,7 +62,10 @@ Deno.serve(async (req) => {
       if (error && !error.message.includes('duplicate')) throw error;
     }
     const plan: ProPlan = body.plan === 'monthly' ? 'monthly' : 'yearly';
-    const price = await clubPrice(plan, me.country);
+    const price = await ensurePrice({
+      key: clubLookupKey(plan, me.country), cents: CLUB_PRICE_CENTS[plan], currency: me.country === 'CH' ? 'chf' : 'eur',
+      interval: plan === 'yearly' ? 'year' : 'month', siblingKey: clubLookupKey('yearly', me.country),
+    });
     if (!price) return json(503, { code: 'PRICE_MISSING' });
     const session = await v1<{ url: string }>('POST', '/v1/checkout/sessions', {
       mode: 'subscription',
