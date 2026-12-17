@@ -2362,5 +2362,5 @@ export const PT: Dictionary = {
   "Tout est à vous": "Tudo é seu",
   "Plus de visibilité": "Mais visibilidade",
   "Devenir Pro · {0} / mois": "Tornar-me Pro · {0} / mês",
-  "Un Pet Sitter qui promène un chien heureux": "Um Pet Sitter a passear um cão feliz",
+  "Un chat et un chien allongés dans l’herbe": "Um gato e um cão deitados na relva",
 };

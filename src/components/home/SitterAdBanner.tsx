@@ -33,9 +33,9 @@ export function SitterAdBanner({ onPublishStory }: { onPublishStory?: () => void
             chips: ['Tout est à vous', 'Plus de visibilité', 'Agenda Pro'],
             cta: `Devenir Pro · ${formatMoney(PRO_PRICE_CENTS.monthly, currencyFor(getCity(sitter.cityId).country))} / mois`,
             onPress: () => router.push('/pro'),
-            photo: require('@/assets/images/tips/pro-walk.jpg'),
-            photoTop: { phone: '40%', wide: '35%' },
-            photoAlt: 'Un Pet Sitter qui promène un chien heureux',
+            photo: require('@/assets/images/tips/pro-friends.jpg'),
+            photoTop: { phone: '60%', wide: '60%' },
+            photoAlt: 'Un chat et un chien allongés dans l’herbe',
           },
         ]
       : []),

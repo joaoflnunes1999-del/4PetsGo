@@ -2274,5 +2274,5 @@ export const NL: Dictionary = {
   "Tout est à vous": "Alles is voor u",
   "Plus de visibilité": "Meer zichtbaarheid",
   "Devenir Pro · {0} / mois": "Word Pro · {0} / maand",
-  "Un Pet Sitter qui promène un chien heureux": "Een Pet Sitter die een blije hond uitlaat",
+  "Un chat et un chien allongés dans l’herbe": "Een kat en een hond die in het gras liggen",
 };

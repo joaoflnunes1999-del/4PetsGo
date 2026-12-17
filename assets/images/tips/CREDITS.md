@@ -11,4 +11,4 @@ Free photos under the [Unsplash License](https://unsplash.com/license) (commerci
 - `meet.jpg` (« Une rencontre avant la garde »): a couple with their dog, https://images.unsplash.com/photo-1601758124510-52d02ddb7cbd
 - `sleeping-cat.jpg` (« Des nouvelles dès le premier soir »): a cat asleep, https://images.unsplash.com/photo-1511044568932-338cba0ad803
 - `club-walk.jpg` (bannière « Partez l'esprit léger », Owner Club): two dogs running on a path at sunset, https://images.unsplash.com/photo-1548199973-03cce0bbc87b (photo as is, 1500 × 1000)
-- `pro-walk.jpg` (bannière « Gagnez plus à chaque mission », 4PetsGo Pro): a dog on a walk, its walker behind, https://images.unsplash.com/photo-1477884213360-7e9d7dcc1e48 (photo as is, 1500 × 1000)
+- `pro-friends.jpg` (bannière « Gagnez plus à chaque mission », 4PetsGo Pro): a cat and a puppy lying in the grass, https://images.unsplash.com/photo-1623387641168-d9803ddd3f35 (photo as is, 1500 × 1000)
