@@ -1268,7 +1268,10 @@ try {
   await step('sitter onboarding: floor validation + dynamic home section', async () => {
     await id('welcome-start').click();
     await id('role-sitter').click();
-    // Personal information: username suggested from the first name, editable when free (any case).
+    // Seven slides with a progress bar, like the Owner (17/12/2026). 1 · Vous: username suggested from the
+    // first name, editable when free (any case).
+    await id('onboarding-stage-label').getByText('Étape 1 sur 7 · Vous').waitFor();
+    if (!(await id('sitter-next').isDisabled())) throw new Error('the first slide needs a name');
     await id('sitter-firstname').fill('Alex');
     await id('sitter-lastname').fill('Martin');
     const suggested = await id('sitter-handle').inputValue();
@@ -1277,27 +1280,39 @@ try {
     await page.getByText('Ce nom d’utilisateur est déjà pris.').waitFor();
     await id('sitter-handle').fill('Alex2026');
     await page.getByText(/Ce nom d’utilisateur est disponible/).waitFor();
+    await id('sitter-next').click();
+    // 2 · Votre compte: e-mail and password (no confirmation field, the eye shows it).
+    await id('onboarding-stage-label').getByText('Étape 2 sur 7 · Votre compte').waitFor();
     await id('sitter-email').fill('alex@exemple.ch');
+    await id('sitter-password').fill('chien2026');
+    await id('sitter-next').click();
+    // 3 · Vos coordonnées.
     await id('sitter-birth').fill('15031997');
     if ((await id('sitter-birth').inputValue()) !== '15/03/1997') throw new Error('the birth date gets its slashes by itself');
     await id('sitter-dial').click();
     await id('dial-CH').click();
     await id('sitter-dial').getByText('+41').waitFor();
     await id('sitter-phone').fill('079 123 45 67');
-    await id('sitter-password').fill('chien2026');
-    await id('sitter-password-confirm').fill('chien2027');
-    await page.getByText('Les mots de passe ne correspondent pas').waitFor();
-    await id('sitter-password-confirm').fill('chien2026');
     await shot('sitter-personal');
+    await id('sitter-next').click();
+    // 4 · Votre adresse.
     await id('address-postal').fill('1204');
     await id('address-save').click();
     await id('address-chosen').getByText('Suisse ou Liechtenstein · paiements en CHF').waitFor();
+    await id('sitter-next').click();
+    // 5 · Vos services.
+    await id('onboarding-stage-label').getByText('Étape 5 sur 7 · Vos services').waitFor();
     await id('svc-boarding').click();
-    await page.getByText('My Home & Environment').waitFor();
+    await id('sitter-next').click();
+    // 6 · Vos animaux: the daily rates, never below the 4PetsGo floor.
     const catRate = page.getByPlaceholder(/CHF.20\.20/);
     await catRate.fill('15'); // below the CH cat minimum (CHF 20.20)
-    if (!(await id('sitter-submit').isDisabled())) throw new Error('submit should be disabled below the floor');
+    if (!(await id('sitter-next').isDisabled())) throw new Error('going on should be blocked below the floor');
+    await id('sitter-missing').waitFor();
     await catRate.fill('28');
+    await id('sitter-next').click();
+    // 7 · Votre profil: presentation and the home (boarding).
+    await page.getByText('My Home & Environment').waitFor();
     if (await id('sitter-submit').isDisabled()) throw new Error('submit should be enabled');
     await shot('sitter-onboarding');
     await id('sitter-submit').click();

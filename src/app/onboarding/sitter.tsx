@@ -39,7 +39,7 @@ import { DOG_SIZES, SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { SERVICE_LABELS, SIZE_LABELS, currencyFor, formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { takenHandles, useAppStore } from '@/store/useAppStore';
-import { colors, motion, spacing } from '@/theme';
+import { colors, motion, radius as radii, shadow, spacing } from '@/theme';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { geoCountry } from '@/lib/geoCountry';
 import { useLanguage } from '@/i18n';
@@ -54,6 +54,22 @@ const GARDEN: { value: HomeDetails['garden']; label: string }[] = [
   { value: 'partlyFenced', label: 'Partiellement clôturé' },
   { value: 'open', label: 'Jardin ouvert' },
 ];
+
+/**
+ * One subject per slide with a progress bar, like the Owner's sign-up (founder's request of 17/12/2026, replaces
+ * the single long form). The profile photo, once given, replaces these pictures in the bubble of every slide.
+ */
+const SLIDES = [
+  { stage: 'Vous', title: 'Comment vous appelez-vous ?', subtitle: 'Votre nom d’utilisateur est ce que verront les propriétaires.', photo: require('@/assets/images/signup/sitter-woman.jpg') },
+  { stage: 'Votre compte', title: 'Créez votre compte', subtitle: 'En un clic avec Google, ou avec votre e-mail.', photo: require('@/assets/images/signup/account.jpg') },
+  { stage: 'Vos coordonnées', title: 'Vos coordonnées', subtitle: 'Il faut avoir au moins 18 ans pour être Pet Sitter.', photo: require('@/assets/images/signup/name-tag.jpg') },
+  { stage: 'Votre adresse', title: 'Où habitez-vous ?', subtitle: 'Les propriétaires voient seulement votre ville et une distance approximative.', photo: require('@/assets/images/signup/home.jpg') },
+  { stage: 'Vos services', title: 'Que proposez-vous ?', subtitle: 'Garde chez vous, visites à domicile ou promenades.', photo: require('@/assets/images/tips/answer.jpg') },
+  { stage: 'Vos animaux', title: 'Quels animaux accueillez-vous ?', subtitle: 'Et votre tarif par jour pour chacun.', photo: require('@/assets/images/tips/pro-friends.jpg') },
+  { stage: 'Votre profil', title: 'Présentez-vous', subtitle: 'Ce que les propriétaires liront sur votre profil.', photo: require('@/assets/images/tips/trust.jpg') },
+] as const;
+/** The slide where each field of `missing` is asked. */
+const FIELD_SLIDE: Record<string, number> = { firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, address: 3, services: 4, walk: 4, animals: 5, rates: 5 };
 
 function ToggleRow({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -91,11 +107,11 @@ export default function SitterOnboarding() {
   const [dialOpen, setDialOpen] = useState(false);
   const [phone, setPhone] = useDraft('signup:sitter:phone', '');
   const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [pickedPhoto, setPhotoUri] = useState<string>();
   const photoUri = pickedPhoto ?? social?.avatarUrl;
   const [photoOpen, setPhotoOpen] = useState(false);
+  const [slide, setSlide] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string>();
   const owner = useAppStore((s) => s.owner);
@@ -158,13 +174,12 @@ export default function SitterOnboarding() {
   const phoneE164 = toE164(dial, phone);
   const phoneError = phone.replace(/\D/g, '').length >= 6 && !phoneE164 ? 'Numéro incomplet ou trop long pour ce pays' : undefined;
   const pwError = passwordError(password);
-  const confirmError = confirm && confirm !== password ? 'Les mots de passe ne correspondent pas' : undefined;
   const emailError = !social && email.trim() && !isValidEmail(email) ? 'Adresse e-mail invalide' : undefined;
   // Signed in with an e-mail account that has no profile yet (form lost on another browser): the password exists.
   const askPassword = !social?.hasPassword;
   // An address that already has an account: say so while it is typed, and offer to sign in (04/12/2026).
   const emailTaken = useEmailTaken(email, !social);
-  const accountValid = (!!social || (isValidEmail(email) && !emailTaken)) && (!askPassword || (!!password && !pwError && confirm === password));
+  const accountValid = (!!social || (isValidEmail(email) && !emailTaken)) && (!askPassword || (!!password && !pwError));
   const personalValid =
     firstName.trim().length >= 2 && lastName.trim().length >= 1 && hStatus === 'free' && accountValid && !!birthIso && !birthError && !!phoneE164;
   const valid =
@@ -188,7 +203,7 @@ export default function SitterOnboarding() {
           : emailTaken
             ? ['Un compte existe déjà avec cette adresse e-mail.', 'email']
             : !accountValid
-            ? ['Indiquez votre e-mail et un mot de passe valide (confirmé).', social || isValidEmail(email) ? 'password' : 'email']
+            ? ['Indiquez votre e-mail et un mot de passe valide.', social || isValidEmail(email) ? 'password' : 'email']
             : !birthIso || birthError
               ? ['Indiquez votre date de naissance (18 ans minimum).', 'birth']
               : !phoneE164
@@ -300,12 +315,46 @@ export default function SitterOnboarding() {
     } else router.replace('/feed');
   };
 
+  // The slide of each field (same keys as `missing`): « Continuer » waits for the slide's own fields.
+  const missingSlide = missing ? FIELD_SLIDE[missing[1]] : SLIDES.length;
+  const canGoOn = missingSlide > slide;
+  const last = slide === SLIDES.length - 1;
+  const current = SLIDES[slide];
+
   return (
     <OnboardingShell
-      step={2}
-      steps={2}
-      title="Votre profil Pet Sitter"
-      subtitle="Quelques minutes pour vous présenter : les propriétaires vous trouveront sur la carte."
+      key={slide}
+      step={slide + 1}
+      steps={SLIDES.length}
+      stage={current.stage}
+      title={current.title}
+      subtitle={current.subtitle}
+      onBack={slide > 0 ? () => setSlide(slide - 1) : undefined}
+      hero={() => {
+        const bubble = (
+          <View style={styles.bubble}>
+            <Image
+              source={photoUri ? { uri: photoUri } : current.photo}
+              style={styles.bubbleImage}
+              contentFit="cover"
+              transition={motion.imageFade}
+              accessibilityIgnoresInvertColors
+              testID={photoUri ? 'sitter-bubble-photo' : 'sitter-bubble-image'}
+            />
+          </View>
+        );
+        // First slide: the bubble is where the profile photo is added.
+        return slide === 0 ? (
+          <Tappable accessibilityRole="button" accessibilityLabel={photoUri ? 'Changer la photo de profil' : 'Ajouter une photo de profil'} onPress={() => setPhotoOpen(true)} testID="sitter-photo">
+            {bubble}
+            <View style={styles.badge}>
+              <Icon name="camera" size={14} color="textInverse" />
+            </View>
+          </Tappable>
+        ) : (
+          bubble
+        );
+      }}
       footer={
         <>
           {submitError ? (
@@ -313,174 +362,314 @@ export default function SitterOnboarding() {
               {submitError}
             </Text>
           ) : null}
-          {missing ? <MissingHint text={missing[0]} target={missing[1]} testID="sitter-missing" /> : null}
-          {/* Anti-bot check before the account is created (not for a Google account, already verified). */}
-          {social ? null : <Captcha />}
-          <Button label="Publier mon profil" disabled={!valid || submitting} loading={submitting} onPress={submit} testID="sitter-submit" />
+          {missing && missingSlide === slide ? <MissingHint text={missing[0]} target={missing[1]} testID="sitter-missing" /> : null}
+          {last ? (
+            <>
+              {/* Anti-bot check before the account is created (not for a Google account, already verified). */}
+              {social ? null : <Captcha />}
+              <Button label="Publier mon profil" disabled={!valid || submitting} loading={submitting} onPress={submit} testID="sitter-submit" />
+            </>
+          ) : (
+            <Button label="Continuer" disabled={!canGoOn} onPress={() => setSlide(slide + 1)} testID="sitter-next" />
+          )}
         </>
       }>
-      {social ? null : <GoogleSignupButton form="/onboarding/sitter" testID="sitter-google" />}
-      <Text variant="title">Vos informations personnelles</Text>
-      <View style={styles.photoRow}>
-        <Tappable
-          accessibilityRole="button"
-          accessibilityLabel="Ajouter une photo de profil"
-          onPress={() => setPhotoOpen(true)}
-          testID="sitter-photo">
-          {photoUri ? (
-            <Image source={{ uri: photoUri }} style={styles.photo} contentFit="cover" transition={motion.imageFade} />
-          ) : (
-            <View style={[styles.photo, styles.photoEmpty]}>
-              <Icon name="camera" size={26} color="textMuted" />
-            </View>
-          )}
-        </Tappable>
-        <Button
-          label={photoUri ? 'Changer la photo de profil' : 'Ajouter une photo de profil'}
-          variant="ghost"
-          size="sm"
-          fullWidth={false}
-          onPress={() => setPhotoOpen(true)}
-        />
-      </View>
-      <RevealTarget id="firstname">
-        <Input
-          label="Prénom"
-          required
-          value={firstName}
-          onChangeText={setFirstName}
-          autoCapitalize="words"
-          autoComplete="given-name"
-          testID="sitter-firstname"
-        />
-      </RevealTarget>
-      <RevealTarget id="lastname">
-        <Input label="Nom" required value={lastName} onChangeText={setLastName} autoCapitalize="words" autoComplete="family-name" testID="sitter-lastname" />
-      </RevealTarget>
-      <RevealTarget id="handle">
-        <Input
-          label="Nom d’utilisateur"
-          required
-          value={handle}
-          onChangeText={(t) => setHandleTyped(t.replace(/\s/g, ''))}
-          autoCapitalize="none"
-          autoCorrect={false}
-          leading={
-            <Text variant="body" color="textMuted">
-              @
-            </Text>
-          }
-          error={
-            hStatus === 'taken'
-              ? 'Ce nom d’utilisateur est déjà pris.'
-              : hStatus === 'invalid'
-                ? '3 à 24 lettres ou chiffres, en commençant par une lettre.'
-                : undefined
-          }
-          helper={
-            hStatus === 'free'
-              ? 'Ce nom d’utilisateur est disponible. Il ne pourra plus être modifié.'
-              : 'Proposé à partir de votre prénom, vous pouvez le modifier.'
-          }
-          helperColor={hStatus === 'free' ? 'success' : 'textMuted'}
-          testID="sitter-handle"
-        />
-      </RevealTarget>
-      {social ? (
-        <Text variant="callout" color="textMuted" testID="sitter-signed-in">
-          {signedInLabel(social)}
-        </Text>
-      ) : null}
-      <RevealTarget id="email">
-        <Input
-          label="E-mail"
-          required
-          editable={!social}
-          value={email}
-          onChangeText={setEmail}
-          keyboardType="email-address"
-          autoCapitalize="none"
-          autoComplete="email"
-          placeholder="votre.email@exemple.com"
-          error={emailError}
-          testID="sitter-email"
-        />
-        {emailTaken ? <EmailTakenNotice testID="sitter-email-taken" /> : null}
-      </RevealTarget>
-      <RevealTarget id="birth">
-        <Input
-          label="Date de naissance"
-          required
-          value={birth}
-          onChangeText={(t) => setBirth(formatBirthInput(t))}
-          keyboardType="number-pad"
-          placeholder="jj/mm/aaaa"
-          maxLength={10}
-          error={birthError}
-          testID="sitter-birth"
-        />
-      </RevealTarget>
-      <RevealTarget id="phone">
-        <Input
-          label="Téléphone principal"
-          required
-          value={phone}
-          onChangeText={setPhone}
-          keyboardType="phone-pad"
-          autoComplete="tel"
-          placeholder={phoneHint}
-          error={phoneError}
-          leading={
-            <Tappable
-              accessibilityRole="button"
-              accessibilityLabel="Indicatif du pays"
-              onPress={() => setDialOpen(true)}
-              style={styles.dial}
-              testID="sitter-dial">
-              <Text variant="bodyStrong">{dial.dial}</Text>
-              <Icon name="chevron-down" size={14} color="textMuted" />
-            </Tappable>
-          }
-          testID="sitter-phone"
-        />
-      </RevealTarget>
-      {askPassword ? (
+      {slide === 0 ? (
         <>
-      <RevealTarget id="password">
+        <RevealTarget id="firstname">
+          <Input
+            label="Prénom"
+            required
+            value={firstName}
+            onChangeText={setFirstName}
+            autoCapitalize="words"
+            autoComplete="given-name"
+            testID="sitter-firstname"
+          />
+        </RevealTarget>
+        <RevealTarget id="lastname">
+          <Input label="Nom" required value={lastName} onChangeText={setLastName} autoCapitalize="words" autoComplete="family-name" testID="sitter-lastname" />
+        </RevealTarget>
+        <RevealTarget id="handle">
+          <Input
+            label="Nom d’utilisateur"
+            required
+            value={handle}
+            onChangeText={(t) => setHandleTyped(t.replace(/\s/g, ''))}
+            autoCapitalize="none"
+            autoCorrect={false}
+            leading={
+              <Text variant="body" color="textMuted">
+                @
+              </Text>
+            }
+            error={
+              hStatus === 'taken'
+                ? 'Ce nom d’utilisateur est déjà pris.'
+                : hStatus === 'invalid'
+                  ? '3 à 24 lettres ou chiffres, en commençant par une lettre.'
+                  : undefined
+            }
+            helper={
+              hStatus === 'free'
+                ? 'Ce nom d’utilisateur est disponible. Il ne pourra plus être modifié.'
+                : 'Proposé à partir de votre prénom, vous pouvez le modifier.'
+            }
+            helperColor={hStatus === 'free' ? 'success' : 'textMuted'}
+            testID="sitter-handle"
+          />
+        </RevealTarget>
+          <Button
+            label={photoUri ? 'Changer la photo de profil' : 'Ajouter une photo de profil'}
+            variant="ghost"
+            size="sm"
+            icon="camera"
+            onPress={() => setPhotoOpen(true)}
+            testID="sitter-photo-add"
+          />
+        </>
+      ) : null}
+      {slide === 1 ? (
+        <>
+          {social ? null : <GoogleSignupButton form="/onboarding/sitter" testID="sitter-google" />}
+        {social ? (
+          <Text variant="callout" color="textMuted" testID="sitter-signed-in">
+            {signedInLabel(social)}
+          </Text>
+        ) : null}
+        <RevealTarget id="email">
+          <Input
+            label="E-mail"
+            required
+            editable={!social}
+            value={email}
+            onChangeText={setEmail}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            placeholder="votre.email@exemple.com"
+            error={emailError}
+            testID="sitter-email"
+          />
+          {emailTaken ? <EmailTakenNotice testID="sitter-email-taken" /> : null}
+        </RevealTarget>
+        {askPassword ? (
+          <>
+        <RevealTarget id="password">
+          <Input
+            label="Mot de passe"
+            required
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry={!showPassword}
+            autoCapitalize="none"
+            autoComplete="new-password"
+            placeholder="Votre mot de passe"
+            error={pwError}
+            helper="Au moins 8 caractères, dont une lettre et un chiffre"
+            trailing={
+              <Tappable
+                accessibilityRole="button"
+                accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
+                onPress={() => setShowPassword(!showPassword)}>
+                <AnimatedIcon name={showPassword ? 'eye-off' : 'eye'} size={20} color="textMuted" />
+              </Tappable>
+            }
+            testID="sitter-password"
+          />
+        </RevealTarget>
+          </>
+        ) : null}
+        </>
+      ) : null}
+      {slide === 2 ? (
+        <>
+        <RevealTarget id="birth">
+          <Input
+            label="Date de naissance"
+            required
+            value={birth}
+            onChangeText={(t) => setBirth(formatBirthInput(t))}
+            keyboardType="number-pad"
+            placeholder="jj/mm/aaaa"
+            maxLength={10}
+            error={birthError}
+            testID="sitter-birth"
+          />
+        </RevealTarget>
+        <RevealTarget id="phone">
+          <Input
+            label="Téléphone principal"
+            required
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            autoComplete="tel"
+            placeholder={phoneHint}
+            error={phoneError}
+            leading={
+              <Tappable
+                accessibilityRole="button"
+                accessibilityLabel="Indicatif du pays"
+                onPress={() => setDialOpen(true)}
+                style={styles.dial}
+                testID="sitter-dial">
+                <Text variant="bodyStrong">{dial.dial}</Text>
+                <Icon name="chevron-down" size={14} color="textMuted" />
+              </Tappable>
+            }
+            testID="sitter-phone"
+          />
+        </RevealTarget>
+        </>
+      ) : null}
+      {slide === 3 ? (
+        <>
+          <RevealTarget id="address">
+            <AddressPicker value={place} onChange={setPlace} />
+          </RevealTarget>
+          <AddressNotice role="sitter" testID="signup-address-notice" />
+        </>
+      ) : null}
+      {slide === 4 ? (
+        <>
+        <View style={styles.titleRow}>
+          <Text variant="title">Services proposés</Text>
+          <RequiredMark variant="title" />
+        </View>
+        <RevealTarget id="services">
+          <View style={styles.chips}>
+            {SERVICES.map((s) => (
+              <Chip
+                key={s}
+                label={SERVICE_LABELS[s]}
+                selected={services.includes(s)}
+                onPress={() => setServices(toggle(services, s))}
+                testID={`svc-${s}`}
+              />
+            ))}
+          </View>
+        </RevealTarget>
+        {/* Right under the services: the walk price appears where the member just tapped. */}
+        {walking ? (
+          <RevealTarget id="walk">
+            <Input
+              label="Prix d’une promenade"
+            required
+              value={walkPrice}
+              placeholder={currency === 'EUR' ? 'Ex. 15' : 'Ex. 20'}
+              error={walkPrice && !(Number.isFinite(walkCents) && walkCents > 0) ? 'Montant invalide' : undefined}
+              onChangeText={setWalkPrice}
+              keyboardType="decimal-pad"
+              suffix={currency === 'EUR' ? '€' : 'CHF'}
+              helper={`Négociable. Les frais de déplacement (${country === 'CH' ? '0,45 CHF' : '0,37 €'}/km aller-retour) sont calculés automatiquement.`}
+              testID="sitter-walk-price"
+            />
+          </RevealTarget>
+        ) : null}
+
+        {services.some((s) => s !== 'boarding') ? (
+          <>
+            <Text variant="title">Rayon de déplacement</Text>
+            <View style={styles.chips}>
+              {RADII.map((r) => (
+                <Chip key={r} label={`${r} km`} selected={radius === r} onPress={() => setRadius(r)} />
+              ))}
+            </View>
+          </>
+        ) : null}
+
+        </>
+      ) : null}
+      {slide === 5 ? (
+        <>
+        <View style={styles.titleRow}>
+          <Text variant="title">Animaux acceptés</Text>
+          <RequiredMark variant="title" />
+        </View>
+        <RevealTarget id="animals">
+          <View style={styles.chips}>
+            {SPECIES.map((sp) => (
+              <Chip
+                key={sp}
+                label={SPECIES_INFO[sp].plural}
+                icon={SPECIES_INFO[sp].icon}
+                selected={species.includes(sp)}
+                onPress={() => setSpecies(toggle(species, sp))}
+                testID={`sitter-species-${sp}`}
+              />
+            ))}
+          </View>
+          {species.includes('dog') ? (
+            <View style={styles.chips}>
+              {DOG_SIZES.map((s) => (
+                <Chip key={s} label={SIZE_LABELS[s]} selected={dogSizes.includes(s)} onPress={() => setDogSizes(toggle(dogSizes, s))} />
+              ))}
+            </View>
+          ) : null}
+        </RevealTarget>
+
+        {daily && sizes.length ? (
+          <RevealTarget id="rates">
+            <Card style={styles.gap}>
+              <Text variant="title">Tarif par jour et par animal</Text>
+              <Text variant="caption" color="textMuted">
+                Garde et visites. Laissez vide pour appliquer le prix minimum 4PetsGo.
+              </Text>
+              {sizes.map((s) => (
+                <Input
+                  key={s}
+                  label={s === 'cat' ? smallLabel : SIZE_LABELS[s]}
+                  value={rates[s] ?? ''}
+                  onChangeText={(t) => setRates({ ...rates, [s]: t })}
+                  keyboardType="decimal-pad"
+                  placeholder={formatMoney(MIN_DAILY_PRICE[country][s], currency)}
+                  suffix={currency === 'EUR' ? '€' : 'CHF'}
+                  error={rateErrors[s]}
+                  helper={`Minimum ${formatMoney(MIN_DAILY_PRICE[country][s], currency)}`}
+                />
+              ))}
+            </Card>
+          </RevealTarget>
+        ) : null}
+
+        </>
+      ) : null}
+      {slide === 6 ? (
+        <>
         <Input
-          label="Mot de passe"
-          required
-          value={password}
-          onChangeText={setPassword}
-          secureTextEntry={!showPassword}
-          autoCapitalize="none"
-          autoComplete="new-password"
-          placeholder="Votre mot de passe"
-          error={pwError}
-          helper="Au moins 8 caractères, dont une lettre et un chiffre"
-          trailing={
-            <Tappable
-              accessibilityRole="button"
-              accessibilityLabel={showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'}
-              onPress={() => setShowPassword(!showPassword)}>
-              <AnimatedIcon name={showPassword ? 'eye-off' : 'eye'} size={20} color="textMuted" />
-            </Tappable>
-          }
-          testID="sitter-password"
+          label="Présentation"
+          value={bio}
+          onChangeText={setBio}
+          multiline
+          placeholder="Votre expérience, votre cadre de vie, ce qui vous rend unique…"
         />
-      </RevealTarget>
-      <Input
-        label="Confirmation du mot de passe"
-          required
-        value={confirm}
-        onChangeText={setConfirm}
-        secureTextEntry={!showPassword}
-        autoCapitalize="none"
-        autoComplete="new-password"
-        placeholder="Confirmer votre mot de passe"
-        error={confirmError}
-        testID="sitter-password-confirm"
-      />
+        <Stepper label="Années d’expérience" value={experience} onChange={setExperience} min={0} max={40} />
+
+        {services.includes('boarding') ? (
+          <Card style={styles.gap}>
+            <Text variant="title">My Home & Environment</Text>
+            <View style={styles.chips}>
+              <Chip label="Appartement" selected={home.housing === 'apartment'} onPress={() => setHome({ ...home, housing: 'apartment' })} />
+              <Chip label="Maison" selected={home.housing === 'house'} onPress={() => setHome({ ...home, housing: 'house' })} />
+            </View>
+            <Input label="Surface" value={surface} onChangeText={setSurface} keyboardType="number-pad" suffix="m²" />
+            <View style={styles.chips}>
+              {GARDEN.map((g) => (
+                <Chip key={g.value} label={g.label} selected={home.garden === g.value} onPress={() => setHome({ ...home, garden: g.value })} />
+              ))}
+            </View>
+            <ToggleRow label="Balcon" value={home.balcony} onChange={(v) => setHome({ ...home, balcony: v })} />
+            <ToggleRow label="Enfants au domicile" value={home.children} onChange={(v) => setHome({ ...home, children: v })} />
+            <ToggleRow label="Possibilité de séparer les animaux" value={home.canSeparate} onChange={(v) => setHome({ ...home, canSeparate: v })} />
+            <Input
+              label="Animaux résidents"
+              value={home.residentAnimals ?? ''}
+              onChangeText={(t) => setHome({ ...home, residentAnimals: t })}
+              placeholder="Espèce, race, âge, tempérament"
+            />
+          </Card>
+        ) : null}
         </>
       ) : null}
       <ActionSheet
@@ -512,157 +701,24 @@ export default function SitterOnboarding() {
           },
         ]}
       />
-      <Text variant="title">Votre activité</Text>
-      <View style={styles.titleRow}>
-        <Text variant="title">Votre adresse</Text>
-        <RequiredMark variant="title" />
-      </View>
-      <Text variant="caption" color="textMuted">
-        Les propriétaires voient seulement votre ville et une distance approximative.
-      </Text>
-      <RevealTarget id="address">
-        <AddressPicker value={place} onChange={setPlace} />
-      </RevealTarget>
-      <AddressNotice role="sitter" testID="signup-address-notice" />
-      <Input
-        label="Présentation"
-        value={bio}
-        onChangeText={setBio}
-        multiline
-        placeholder="Votre expérience, votre cadre de vie, ce qui vous rend unique…"
-      />
-      <Stepper label="Années d’expérience" value={experience} onChange={setExperience} min={0} max={40} />
-
-      <View style={styles.titleRow}>
-        <Text variant="title">Services proposés</Text>
-        <RequiredMark variant="title" />
-      </View>
-      <RevealTarget id="services">
-        <View style={styles.chips}>
-          {SERVICES.map((s) => (
-            <Chip
-              key={s}
-              label={SERVICE_LABELS[s]}
-              selected={services.includes(s)}
-              onPress={() => setServices(toggle(services, s))}
-              testID={`svc-${s}`}
-            />
-          ))}
-        </View>
-      </RevealTarget>
-      {/* Right under the services: the walk price appears where the member just tapped. */}
-      {walking ? (
-        <RevealTarget id="walk">
-          <Input
-            label="Prix d’une promenade"
-          required
-            value={walkPrice}
-            placeholder={currency === 'EUR' ? 'Ex. 15' : 'Ex. 20'}
-            error={walkPrice && !(Number.isFinite(walkCents) && walkCents > 0) ? 'Montant invalide' : undefined}
-            onChangeText={setWalkPrice}
-            keyboardType="decimal-pad"
-            suffix={currency === 'EUR' ? '€' : 'CHF'}
-            helper={`Négociable. Les frais de déplacement (${country === 'CH' ? '0,45 CHF' : '0,37 €'}/km aller-retour) sont calculés automatiquement.`}
-            testID="sitter-walk-price"
-          />
-        </RevealTarget>
-      ) : null}
-
-      <View style={styles.titleRow}>
-        <Text variant="title">Animaux acceptés</Text>
-        <RequiredMark variant="title" />
-      </View>
-      <RevealTarget id="animals">
-        <View style={styles.chips}>
-          {SPECIES.map((sp) => (
-            <Chip
-              key={sp}
-              label={SPECIES_INFO[sp].plural}
-              icon={SPECIES_INFO[sp].icon}
-              selected={species.includes(sp)}
-              onPress={() => setSpecies(toggle(species, sp))}
-              testID={`sitter-species-${sp}`}
-            />
-          ))}
-        </View>
-        {species.includes('dog') ? (
-          <View style={styles.chips}>
-            {DOG_SIZES.map((s) => (
-              <Chip key={s} label={SIZE_LABELS[s]} selected={dogSizes.includes(s)} onPress={() => setDogSizes(toggle(dogSizes, s))} />
-            ))}
-          </View>
-        ) : null}
-      </RevealTarget>
-
-      {daily && sizes.length ? (
-        <RevealTarget id="rates">
-          <Card style={styles.gap}>
-            <Text variant="title">Tarif par jour et par animal</Text>
-            <Text variant="caption" color="textMuted">
-              Garde et visites. Laissez vide pour appliquer le prix minimum 4PetsGo.
-            </Text>
-            {sizes.map((s) => (
-              <Input
-                key={s}
-                label={s === 'cat' ? smallLabel : SIZE_LABELS[s]}
-                value={rates[s] ?? ''}
-                onChangeText={(t) => setRates({ ...rates, [s]: t })}
-                keyboardType="decimal-pad"
-                placeholder={formatMoney(MIN_DAILY_PRICE[country][s], currency)}
-                suffix={currency === 'EUR' ? '€' : 'CHF'}
-                error={rateErrors[s]}
-                helper={`Minimum ${formatMoney(MIN_DAILY_PRICE[country][s], currency)}`}
-              />
-            ))}
-          </Card>
-        </RevealTarget>
-      ) : null}
-
-      {services.some((s) => s !== 'boarding') ? (
-        <>
-          <Text variant="title">Rayon de déplacement</Text>
-          <View style={styles.chips}>
-            {RADII.map((r) => (
-              <Chip key={r} label={`${r} km`} selected={radius === r} onPress={() => setRadius(r)} />
-            ))}
-          </View>
-        </>
-      ) : null}
-
-      {services.includes('boarding') ? (
-        <Card style={styles.gap}>
-          <Text variant="title">My Home & Environment</Text>
-          <View style={styles.chips}>
-            <Chip label="Appartement" selected={home.housing === 'apartment'} onPress={() => setHome({ ...home, housing: 'apartment' })} />
-            <Chip label="Maison" selected={home.housing === 'house'} onPress={() => setHome({ ...home, housing: 'house' })} />
-          </View>
-          <Input label="Surface" value={surface} onChangeText={setSurface} keyboardType="number-pad" suffix="m²" />
-          <View style={styles.chips}>
-            {GARDEN.map((g) => (
-              <Chip key={g.value} label={g.label} selected={home.garden === g.value} onPress={() => setHome({ ...home, garden: g.value })} />
-            ))}
-          </View>
-          <ToggleRow label="Balcon" value={home.balcony} onChange={(v) => setHome({ ...home, balcony: v })} />
-          <ToggleRow label="Enfants au domicile" value={home.children} onChange={(v) => setHome({ ...home, children: v })} />
-          <ToggleRow label="Possibilité de séparer les animaux" value={home.canSeparate} onChange={(v) => setHome({ ...home, canSeparate: v })} />
-          <Input
-            label="Animaux résidents"
-            value={home.residentAnimals ?? ''}
-            onChangeText={(t) => setHome({ ...home, residentAnimals: t })}
-            placeholder="Espèce, race, âge, tempérament"
-          />
-        </Card>
-      ) : null}
     </OnboardingShell>
   );
 }
 
 const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xxs },
-  photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  photo: { width: 84, height: 84, borderRadius: 42 },
-  photoEmpty: {
-    backgroundColor: colors.surfaceMuted,
+  bubble: { width: 92, height: 92, borderRadius: radii.pill, borderWidth: 5, borderColor: colors.surface, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
+  bubbleImage: { width: '100%', height: '100%' },
+  badge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 2,
+    width: 30,
+    height: 30,
+    borderRadius: radii.pill,
+    borderWidth: 3,
+    borderColor: colors.surface,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },
