@@ -24,7 +24,7 @@ import { colors, radius, shadow } from '@/theme';
 const SLIDES = [
   { stage: 'Vous', title: 'Comment vous appelez-vous ?', subtitle: 'C’est le prénom que verront les Pet Sitters.', pet: require('@/assets/images/signup/name-tag.jpg') },
   { stage: 'Votre compte', title: 'Créez votre compte', subtitle: 'En un clic avec Google, ou avec votre e-mail.', pet: require('@/assets/images/signup/account.jpg') },
-  { stage: 'Votre adresse', title: 'Où habitez-vous ?', subtitle: 'Pour trouver des Pet Sitters près de chez vous. Votre adresse n’est jamais affichée publiquement.', pet: require('@/assets/images/welcome/beagle.jpg') },
+  { stage: 'Votre adresse', title: 'Où habitez-vous ?', subtitle: 'Pour trouver des Pet Sitters près de chez vous. Votre adresse n’est jamais affichée publiquement.', pet: require('@/assets/images/signup/home.jpg') },
 ] as const;
 
 /**

@@ -12,3 +12,4 @@ Generated with Canva AI for 4PetsGo on 17/12/2026, cropped square and resized to
 
 - `name-tag.jpg` (French bulldog with a blank name tag, "Comment vous appelez-vous ?"): Canva media MAHeAeiJgiA
 - `account.jpg` (kitten with a paw on a laptop, "Créez votre compte"): Canva media MAHeAVOAO9c
+- `home.jpg` (golden retriever on the front steps of its house, "Où habitez-vous ?"): Canva media MAHeAeCXkGM
