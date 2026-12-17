@@ -173,8 +173,7 @@ export const colors = {
   /** Pricing table cards: frosted glass, the highlighted plan more opaque with a gold edge. */
   pricingGlass: 'rgba(255, 255, 255, 0.48)',
   pricingGlassBorder: 'rgba(255, 255, 255, 0.75)',
-  /** Edge of the blurred gold glass pills on the highlighted plan. */
-  pricingGoldEdge: 'rgba(248, 196, 108, 0.5)',
+  pricingHotBorder: 'rgba(236, 176, 74, 0.85)',
   /** Phone deck: the cards stand on one another, so they are solid (the one behind never shows through). */
   pricingDeck: '#FAFCF7',
   /** Crossed reference price: grey text, red line. */

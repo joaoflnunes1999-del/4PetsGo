@@ -35,7 +35,6 @@ const CARD_PADDING = spacing.lg;
 const BUTTON_RADIUS = concentricRadius(CARD_RADIUS, CARD_PADDING);
 // The web draws real frosted glass; iOS shows the same translucent white over the ground (no blur on a view).
 const frost = Platform.OS === 'web' ? ({ backdropFilter: 'blur(18px)', WebkitBackdropFilter: 'blur(18px)' } as object) : null;
-const goldFrost = Platform.OS === 'web' ? ({ backdropFilter: 'blur(10px) saturate(140%)', WebkitBackdropFilter: 'blur(10px) saturate(140%)' } as object) : null;
 
 /**
  * Pricing table of 4PetsGo Pro and the Owner Club (founder's request of 17/12/2026, approved mock-up): Gratuit ·
@@ -158,9 +157,8 @@ export function PricingGround({ children }: { children: ReactNode }) {
 }
 
 /**
- * One plan. The highlighted one (founder's requests of 17/12/2026: « plus premium », then « trop de doré ») is a card
- * in the brand's greens with cream text; gold only for the essential (its button) and, as blurred gold glass, for the
- * important facts (« Le plus choisi », launch price, saving). The others stay frosted glass.
+ * One plan. The highlighted one (founder's request of 17/12/2026, « plus premium ») is a deep forest card with a gold
+ * edge and halo, cream text and gold ticks, like the Owner Club banner; the others stay frosted glass.
  */
 function Plan({ plan: p, phone, solid }: { plan: PlanCard; phone: boolean; solid?: boolean }) {
   const dark = !!p.hot;
@@ -172,17 +170,20 @@ function Plan({ plan: p, phone, solid }: { plan: PlanCard; phone: boolean; solid
         <LinearGradient colors={gradients.pricingHot} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.hotFill]} pointerEvents="none" />
       ) : null}
       {dark ? (
-        <View style={[styles.goldBlur, goldFrost]}>
-          <Text variant="label" color="goldLight">
-            Le plus choisi
-          </Text>
+        <View style={styles.tagWrap} pointerEvents="none">
+          <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.tag}>
+            <Icon name="mci:crown" size={14} color="primaryPressed" />
+            <Text variant="label" color="primaryPressed">
+              Le plus choisi
+            </Text>
+          </LinearGradient>
         </View>
       ) : null}
-      <Text variant="label" align="center" color={dark ? 'cream' : 'textMuted'} style={styles.name}>
+      <Text variant="label" align="center" color={dark ? 'goldLight' : 'textMuted'} style={styles.name}>
         {p.name}
       </Text>
       {p.launch ? (
-        <View style={dark ? [styles.goldBlur, goldFrost] : styles.launch}>
+        <View style={[styles.launch, dark ? styles.launchDark : null]}>
           <Text variant="label" color={dark ? 'goldLight' : 'primaryPressed'}>
             {p.launch}
           </Text>
@@ -211,18 +212,18 @@ function Plan({ plan: p, phone, solid }: { plan: PlanCard; phone: boolean; solid
         {p.note}
       </Text>
       {p.save ? (
-        <View style={[styles.goldBlur, goldFrost]}>
-          <Text variant="label" color="goldLight">
+        <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.save}>
+          <Text variant="label" color="primaryPressed">
             {p.save}
           </Text>
-        </View>
+        </LinearGradient>
       ) : null}
       <View style={[styles.rule, dark ? styles.ruleDark : null]} />
       <View style={styles.features}>
         {p.features.map((f) => (
           <View key={f.text} style={styles.feature}>
-            <View style={[styles.tick, f.ok ? (dark ? styles.tickCream : styles.tickMint) : null]}>
-              <Icon name={f.ok ? 'check' : 'x'} size={12} color={f.ok ? (dark ? 'cream' : 'primary') : 'textSubtle'} />
+            <View style={[styles.tick, f.ok ? (dark ? styles.tickGold : styles.tickMint) : null]}>
+              <Icon name={f.ok ? 'check' : 'x'} size={12} color={f.ok ? (dark ? 'goldLight' : 'primary') : 'textSubtle'} />
             </View>
             <Text variant="callout" color={f.ok ? (dark ? 'cream' : 'text') : 'textSubtle'} style={styles.flex}>
               {f.text}
@@ -280,25 +281,17 @@ const styles = StyleSheet.create({
   },
   cardWide: { flex: 1, maxWidth: 320 },
   solid: { backgroundColor: colors.pricingDeck },
-  hot: { backgroundColor: colors.actionPressed, borderColor: colors.creamGlass, borderWidth: 1, ...shadow.floating },
+  hot: { backgroundColor: colors.actionPressed, borderColor: colors.pricingHotBorder, borderWidth: 1.5, paddingVertical: CARD_PADDING + spacing.sm, ...shadow.floating, shadowColor: colors.accent, shadowOpacity: 0.35 },
   hotFill: { borderRadius: CARD_RADIUS - 1.5 },
+  tagWrap: { position: 'absolute', top: -14, left: 0, right: 0, alignItems: 'center' },
+  tag: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   name: { textTransform: 'uppercase', letterSpacing: 1.4 },
-  /** Important facts on the highlighted plan: blurred gold glass, light gold text. */
-  goldBlur: {
-    alignSelf: 'center',
-    marginTop: spacing.xs,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    backgroundColor: colors.goldGlass,
-    borderWidth: 1,
-    borderColor: colors.pricingGoldEdge,
-  },
+  launchDark: { backgroundColor: colors.goldGlass, borderColor: colors.pricingHotBorder },
   wasDark: { color: colors.creamSoft, opacity: 0.7 },
   ruleDark: { backgroundColor: colors.creamGlass },
   tick: { width: 20, height: 20, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   tickMint: { backgroundColor: colors.pricingLaunch },
-  tickCream: { backgroundColor: colors.creamGlass },
+  tickGold: { backgroundColor: colors.goldGlass },
   launch: {
     alignSelf: 'center',
     marginTop: spacing.xs,
@@ -312,6 +305,7 @@ const styles = StyleSheet.create({
   was: { marginTop: spacing.xs, color: colors.pricingWas, textDecorationLine: 'line-through', textDecorationColor: colors.danger },
   ghost: { marginTop: spacing.xs, opacity: 0 },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: spacing.xs },
+  save: { alignSelf: 'center', marginTop: spacing.xs, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   rule: { height: StyleSheet.hairlineWidth, backgroundColor: colors.pricingGlassButtonBorder, marginVertical: spacing.sm },
   features: { gap: spacing.sm, marginBottom: spacing.md },
   feature: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
