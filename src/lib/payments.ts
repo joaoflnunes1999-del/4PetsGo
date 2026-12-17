@@ -141,9 +141,9 @@ export async function openProPortal(): Promise<Result<'redirecting' | 'returned'
 export type ClubState = { club: boolean; periodEnd?: string; cancelAtPeriodEnd?: boolean };
 
 /** Owner: subscribes on Stripe Checkout; back on `owner-club?club=success` (or `cancel`). */
-export async function subscribeClub(): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
+export async function subscribeClub(plan: 'monthly' | 'yearly'): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
   const back = returnUrlFor('owner-club');
-  const res = await invoke<{ url: string }>('stripe-club', { action: 'checkout', returnUrl: back, locale: currentLanguage() });
+  const res = await invoke<{ url: string }>('stripe-club', { action: 'checkout', plan, returnUrl: back, locale: currentLanguage() });
   if (!res.ok) return res;
   return { ok: true, value: await openStripe(res.value.url, back) };
 }

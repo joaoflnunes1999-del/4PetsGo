@@ -38,5 +38,6 @@ Deno.test('Owner Club subscriptions are read apart from Pro ones', () => {
   const club = clubSubscriptionState(sub);
   if (!club || club.profileId !== 'u1' || club.currency !== 'CHF' || club.plan !== 'yearly') throw new Error(JSON.stringify(club));
   if (subscriptionState(sub)) throw new Error('a Club subscription is not Pro');
-  if (clubLookupKey('CH') !== 'club_yearly_chf' || clubLookupKey('FR') !== 'club_yearly_eur') throw new Error('lookup key');
+  if (clubLookupKey('yearly', 'CH') !== 'club_yearly_chf' || clubLookupKey('yearly', 'FR') !== 'club_yearly_eur') throw new Error('lookup key');
+  if (clubLookupKey('monthly', 'CH') !== 'club_monthly_chf' || clubLookupKey('monthly', 'FR') !== 'club_monthly_eur') throw new Error('monthly key');
 });

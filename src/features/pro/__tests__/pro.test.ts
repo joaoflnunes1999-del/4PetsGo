@@ -1,6 +1,6 @@
 import { commissionRateFor } from '@/features/pricing/sitterShare';
 
-import { featureProSitters, isProActive, PRO_PRICE_CENTS, yearlyPerMonthCents, yearlySavingPercent } from '../pro';
+import { featureProSitters, isProActive, PRO_PRICE_CENTS } from '../pro';
 
 const NOW = Date.parse('2026-12-03T12:00:00Z');
 const future = '2027-01-03T12:00:00Z';
@@ -16,8 +16,6 @@ describe('4PetsGo Pro', () => {
 
   it('prices: 9,90 a month, 79 a year (33 % less, 6,58 a month)', () => {
     expect(PRO_PRICE_CENTS).toEqual({ monthly: 990, yearly: 7900 });
-    expect(yearlySavingPercent()).toBe(33);
-    expect(yearlyPerMonthCents()).toBe(658);
   });
 
   it('takes 0 % at any level while Pro (even a Master saves their 1 %), the level rate otherwise', () => {

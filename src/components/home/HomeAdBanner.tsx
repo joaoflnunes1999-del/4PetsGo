@@ -62,7 +62,7 @@ export function HomeAdBanner() {
             title: 'Partez l’esprit léger',
             body: '1 % de frais au lieu de 5 %, annulation remboursée et vos demandes en priorité.',
             chips: ['1 % de frais', 'Annulation remboursée', 'Priorité'],
-            cta: `Rejoindre · ${formatMoney(CLUB_PRICE_CENTS, currencyFor(getCity(owner.cityId).country))} / an`,
+            cta: `Rejoindre · ${formatMoney(CLUB_PRICE_CENTS.yearly, currencyFor(getCity(owner.cityId).country))} / an`,
             onPress: () => router.push('/owner-club'),
             photo: require('@/assets/images/tips/club-walk.jpg'),
             photoTop: { phone: '55%', wide: '28%' },

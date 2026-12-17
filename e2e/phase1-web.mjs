@@ -971,10 +971,16 @@ try {
     await page.waitForTimeout(700);
     await id('home-ad-club').click();
     await id('club-offer-page').waitFor();
-    await id('club-plan').getByText(/49,90/).first().waitFor();
+    // Pricing table (founder's requests of 17/12/2026): yearly crossed against twelve real months, −57 %, launch price.
+    await id('plan-yearly').getByText(/49,90/).first().waitFor();
+    await id('plan-yearly').getByText(/118,80/).waitFor();
+    await id('plan-yearly').getByText('−57 % par rapport au mensuel').waitFor();
+    await id('plan-yearly').getByText(/Prix de lancement · bientôt 79,90/).waitFor();
+    if (await id('plan-monthly').getByText(/Prix de lancement/).count()) throw new Error('no launch price on the monthly plan');
+    await id('club-join-monthly').getByText(/9,90.*\/ mois/).waitFor();
     // 1 % instead of 5 % (founder's decision of 04/12/2026): five times less.
-    await id('club-perk-fees').getByText('5 fois moins de frais').waitFor();
-    await id('club-perk-fees').getByText('Sur chaque mission, vos frais de service passent de 5 % à seulement 1 % : vous payez 5 fois moins.').waitFor();
+    await id('plan-free').getByText('Frais de service 5 %').waitFor();
+    await id('plan-yearly').getByText('Frais de service 1 % (5 fois moins)').waitFor();
     await shot('owner-club-offer');
     await id('club-join').click();
     await id('club-active').waitFor();
@@ -1410,11 +1416,11 @@ try {
   });
   await step('4PetsGo Pro: plans, subscribe (demo), badge and commission', async () => {
     await id('pro-plans').getByText('Résiliable à tout moment.').waitFor();
-    await page.getByText('Commission de 0 % à tous les niveaux').first().waitFor();
-    await id('pro-plan-yearly').click();
-    await id('pro-subscribe').getByText(/79[.,]00.*\/ an/).waitFor();
+    await id('plan-yearly').getByText('Commission 0 % à tous les niveaux').waitFor();
+    await id('plan-yearly').getByText(/118[.,]80/).waitFor();
+    await id('plan-yearly').getByText('−33 % par rapport au mensuel').waitFor();
+    await id('pro-subscribe-yearly').getByText(/79[.,]00.*\/ an/).waitFor();
     await shot('pro-paywall');
-    await id('pro-plan-monthly').click();
     await id('pro-subscribe').getByText(/9[.,]90.*\/ mois/).waitFor();
     await id('pro-subscribe').click();
     await id('pro-active').getByText('Vous êtes 4PetsGo Pro').waitFor();

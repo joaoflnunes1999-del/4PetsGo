@@ -3,8 +3,10 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
+import { PricingGround, PricingTable, type PlanCard, type PlanFeature } from '@/components/pricing/PricingTable';
 import { Badge, Button, Card, EmptyState, Icon, Screen, Text, type IconName } from '@/components/ui';
-import { CLUB_PRICE_CENTS, isClubActive } from '@/features/club/club';
+import { CLUB_NEXT_YEARLY_CENTS, CLUB_PRICE_CENTS, isClubActive } from '@/features/club/club';
+import { twelveMonthsCents, yearlyPerMonthCents, yearlySavingPercent } from '@/features/pricing/plans';
 import { currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { formatDay, toIsoDay } from '@/lib/dates';
@@ -17,9 +19,10 @@ import { colors, gradients, radius, shadow, spacing } from '@/theme';
 type Perk = { id: string; icon: IconName; title: string; body: string; action?: { label: string; onPress: () => void } };
 
 /**
- * Owner Club (founder's decisions of 03/12/2026): the Owners' yearly subscription, 49,90 € or CHF 49.90, paid on
- * Stripe (web; Apple In-App Purchase on the iPhone comes later). The server decides who is a member from Stripe's
- * events; this screen only opens Stripe and reads the result. Once a member, it shows what was bought.
+ * Owner Club (founder's decisions of 03/12/2026 and 17/12/2026): the Owners' subscription, yearly 49,90 (launch
+ * price) or monthly 9,90 (€ or CHF), paid on Stripe (web; Apple In-App Purchase on the iPhone comes later). Before
+ * joining, a pricing table (Gratuit · Annuel · Mensuel); the server decides who is a member from Stripe's events and
+ * this screen only opens Stripe and reads the result. Once a member, it shows what was bought.
  */
 export default function OwnerClubScreen() {
   const { club: back } = useLocalSearchParams<{ club?: string }>();
@@ -28,7 +31,7 @@ export default function OwnerClubScreen() {
   const uid = useAppStore((s) => s.sync?.uid);
   const live = isSupabaseConfigured && !!uid;
   const canBuy = Platform.OS === 'web' || !live;
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<'monthly' | 'yearly' | 'manage'>();
   const [error, setError] = useState<string>();
   const [state, setState] = useState<ClubState>();
   const member = isClubActive(owner);
@@ -62,16 +65,16 @@ export default function OwnerClubScreen() {
   const plannerHref = '/my-planner';
   const savingsHref = '/my-savings';
 
-  const join = async () => {
+  const join = async (plan: 'monthly' | 'yearly') => {
     setError(undefined);
     if (!live) {
       // Demo and E2E (no Supabase project): a member for a year on this device only.
       useAppStore.getState().setClubDemo(true);
       return;
     }
-    setBusy(true);
-    const res = await subscribeClub();
-    setBusy(false);
+    setBusy(plan);
+    const res = await subscribeClub(plan);
+    setBusy(undefined);
     if (!res.ok) setError(res.error);
     else if (res.value === 'returned') void refreshSitters();
   };
@@ -82,9 +85,9 @@ export default function OwnerClubScreen() {
       useAppStore.getState().setClubDemo(false);
       return;
     }
-    setBusy(true);
+    setBusy('manage');
     const res = await openClubPortal();
-    setBusy(false);
+    setBusy(undefined);
     if (!res.ok) setError(res.error);
   };
 
@@ -94,14 +97,14 @@ export default function OwnerClubScreen() {
       icon: 'mci:calendar-heart',
       title: 'L’agenda de tous les Pet Sitters',
       body: 'Avant de réserver vos vacances, voyez quand les Pet Sitters près de chez vous sont libres et trouvez la période qui « matche ».',
-      action: member ? { label: 'Planifier mes vacances', onPress: () => router.push(plannerHref) } : undefined,
+      action: { label: 'Planifier mes vacances', onPress: () => router.push(plannerHref) },
     },
     {
       id: 'fees',
       icon: 'percent',
       title: '5 fois moins de frais',
       body: 'Sur chaque mission, vos frais de service passent de 5 % à seulement 1 % : vous payez 5 fois moins.',
-      action: member ? { label: 'Voir mes économies', onPress: () => router.push(savingsHref) } : undefined,
+      action: { label: 'Voir mes économies', onPress: () => router.push(savingsHref) },
     },
     {
       id: 'refund',
@@ -120,19 +123,63 @@ export default function OwnerClubScreen() {
       icon: 'bell',
       title: 'Alertes de disponibilité',
       body: 'Prévenu quand un Pet Sitter favori libère des jours, ou quand un Pet Sitter Pro s’installe près de chez vous.',
-      action: member ? { label: 'Ouvrir mes alertes', onPress: () => router.push(alertsHref) } : undefined,
+      action: { label: 'Ouvrir mes alertes', onPress: () => router.push(alertsHref) },
     },
     {
       id: 'crown',
       icon: 'mci:crown',
       title: 'La couronne sur votre profil',
       body: 'Visible par les Pet Sitters sur votre photo et vos demandes.',
-      action: member ? { label: 'Voir mon profil', onPress: () => router.push('/profile') } : undefined,
+      action: { label: 'Voir mon profil', onPress: () => router.push('/profile') },
+    },
+  ];
+
+  const money = (cents: number) => formatMoney(cents, currency);
+  const paid: PlanFeature[] = [
+    { ok: true, text: 'Réserver un Pet Sitter' },
+    { ok: true, text: 'Frais de service 1 % (5 fois moins)' },
+    { ok: true, text: 'Annulation remboursée à 100 % jusqu’à 24 h' },
+    { ok: true, text: 'L’agenda de tous les Pet Sitters' },
+    { ok: true, text: 'Demandes prioritaires' },
+    { ok: true, text: 'Alertes de disponibilité' },
+    { ok: true, text: 'La couronne' },
+  ];
+  const free: PlanFeature[] = [
+    { ok: true, text: 'Réserver un Pet Sitter' },
+    { ok: true, text: 'Frais de service 5 %' },
+    { ok: false, text: 'Frais de service 1 %' },
+    { ok: false, text: 'Annulation remboursée à 100 %' },
+    ...paid.slice(3).map((f) => ({ ...f, ok: false })),
+  ];
+  const plans: PlanCard[] = [
+    { id: 'free', name: 'Gratuit', price: money(0), note: 'Pour toujours', features: free, cta: { label: 'Votre plan actuel', kind: 'glass', testID: 'club-plan-free' } },
+    {
+      id: 'yearly',
+      name: 'Annuel',
+      hot: true,
+      price: money(CLUB_PRICE_CENTS.yearly),
+      period: '/ an',
+      was: money(twelveMonthsCents(CLUB_PRICE_CENTS.monthly)),
+      launch: `Prix de lancement · bientôt ${money(CLUB_NEXT_YEARLY_CENTS)}`,
+      note: `soit ${money(yearlyPerMonthCents(CLUB_PRICE_CENTS.yearly))} / mois · au lieu de 12 × ${money(CLUB_PRICE_CENTS.monthly)}`,
+      save: `−${yearlySavingPercent(CLUB_PRICE_CENTS.yearly, CLUB_PRICE_CENTS.monthly)} % par rapport au mensuel`,
+      features: paid,
+      cta: canBuy ? { label: `Rejoindre · ${money(CLUB_PRICE_CENTS.yearly)} / an`, kind: 'gold', onPress: () => void join('yearly'), busy: busy === 'yearly', testID: 'club-join' } : undefined,
+    },
+    {
+      id: 'monthly',
+      name: 'Mensuel',
+      price: money(CLUB_PRICE_CENTS.monthly),
+      period: '/ mois',
+      note: 'Résiliable à tout moment.',
+      features: paid,
+      cta: canBuy ? { label: `Rejoindre · ${money(CLUB_PRICE_CENTS.monthly)} / mois`, kind: 'forest', onPress: () => void join('monthly'), busy: busy === 'monthly', testID: 'club-join-monthly' } : undefined,
     },
   ];
 
   return (
-    <Screen back title="Owner Club">
+    <PricingGround>
+    <Screen back title="Owner Club" background="transparent" wide={!member}>
       {back === 'success' ? (
         <Card tone="muted" style={styles.card} testID="club-welcome">
           <Text variant="title">{member ? 'Bienvenue dans l’Owner Club' : 'Paiement reçu, activation en cours…'}</Text>
@@ -146,74 +193,74 @@ export default function OwnerClubScreen() {
         </Text>
       ) : null}
 
-      <View style={styles.heroCard} testID={member ? 'club-active' : 'club-offer-page'}>
-        <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.heroRound]} />
-        <View style={styles.seal}>
-          <Icon name="mci:crown" size={30} color="accentStrong" />
-        </View>
-        <Text variant="displayS">{member ? 'Vous êtes membre de l’Owner Club' : 'Owner Club'}</Text>
-        {member && owner.clubUntil ? (
-          <Text variant="callout" testID="club-renewal">
-            {state?.cancelAtPeriodEnd
-              ? `Abonnement résilié : membre jusqu’au ${formatDay(toIsoDay(new Date(owner.clubUntil)))}.`
-              : `Prochain renouvellement le ${formatDay(toIsoDay(new Date(owner.clubUntil)))}.`}
-          </Text>
-        ) : (
-          <Text variant="callout">Vos gardes à moindres frais, et en priorité.</Text>
-        )}
-      </View>
-      {member && !live ? (
-        <Text variant="caption" color="textMuted">
-          Mode démo : membre sur cet appareil seulement, sans paiement.
-        </Text>
-      ) : null}
-
-      {perks.map((x) => (
-        <Card key={x.id} style={styles.perk} testID={`club-perk-${x.id}`}>
-          <View style={styles.perkHead}>
-            <View style={styles.perkIcon}>
-              <Icon name={x.icon} size={20} color="accentStrong" />
-            </View>
-            <Text variant="title" style={styles.flex}>
-              {x.title}
-            </Text>
-            {member ? <Badge label="Actif" tone="accent" icon="check" /> : null}
-          </View>
-          <Text variant="callout" color="textMuted">
-            {x.body}
-          </Text>
-          {x.action ? <Button label={x.action.label} size="sm" variant="secondary" icon="chevron-right" onPress={x.action.onPress} testID={`club-perk-open-${x.id}`} /> : null}
-        </Card>
-      ))}
-
       {member ? (
-        canBuy || state?.club ? (
-          <Button label={live ? 'Gérer mon abonnement' : 'Quitter l’Owner Club (démo)'} variant="secondary" icon="settings" loading={busy} onPress={manage} testID="club-manage" />
-        ) : null
-      ) : canBuy ? (
-        <Card style={styles.card} testID="club-plan">
-          <View style={styles.priceRow}>
-            <View style={styles.flex}>
-              <Text variant="bodyStrong">Annuel</Text>
+        <>
+          <View style={styles.heroCard} testID="club-active">
+            <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.heroRound]} />
+            <View style={styles.seal}>
+              <Icon name="mci:crown" size={30} color="accentStrong" />
             </View>
-            <Text variant="title" raw>
-              {formatMoney(CLUB_PRICE_CENTS, currency)}
-            </Text>
-            <Text variant="caption" color="textMuted">
-              / an
-            </Text>
+            <Text variant="displayS">Vous êtes membre de l’Owner Club</Text>
+            {owner.clubUntil ? (
+              <Text variant="callout" testID="club-renewal">
+                {state?.cancelAtPeriodEnd
+                  ? `Abonnement résilié : membre jusqu’au ${formatDay(toIsoDay(new Date(owner.clubUntil)))}.`
+                  : `Prochain renouvellement le ${formatDay(toIsoDay(new Date(owner.clubUntil)))}.`}
+              </Text>
+            ) : null}
           </View>
-          <Button label={`Rejoindre l’Owner Club · ${formatMoney(CLUB_PRICE_CENTS, currency)} / an`} icon="mci:crown" loading={busy} onPress={join} testID="club-join" />
-          <Text variant="caption" color="textMuted">
-            Sans engagement : résiliable à tout moment, le Club reste actif jusqu’à la fin de l’année payée. Paiement sécurisé par Stripe.
-          </Text>
           {!live ? (
             <Text variant="caption" color="textMuted">
+              Mode démo : membre sur cet appareil seulement, sans paiement.
+            </Text>
+          ) : null}
+
+          {perks.map((x) => (
+            <Card key={x.id} style={styles.perk} testID={`club-perk-${x.id}`}>
+              <View style={styles.perkHead}>
+                <View style={styles.perkIcon}>
+                  <Icon name={x.icon} size={20} color="accentStrong" />
+                </View>
+                <Text variant="title" style={styles.flex}>
+                  {x.title}
+                </Text>
+                <Badge label="Actif" tone="accent" icon="check" />
+              </View>
+              <Text variant="callout" color="textMuted">
+                {x.body}
+              </Text>
+              {x.action ? <Button label={x.action.label} size="sm" variant="secondary" icon="chevron-right" onPress={x.action.onPress} testID={`club-perk-open-${x.id}`} /> : null}
+            </Card>
+          ))}
+
+          {canBuy || state?.club ? (
+            <Button label={live ? 'Gérer mon abonnement' : 'Quitter l’Owner Club (démo)'} variant="secondary" icon="settings" loading={busy === 'manage'} onPress={manage} testID="club-manage" />
+          ) : null}
+        </>
+      ) : (
+        <>
+          <View style={styles.head} testID="club-offer-page">
+            <View style={styles.seal}>
+              <Icon name="mci:crown" size={30} color="accentStrong" />
+            </View>
+            <Text variant="displayM" align="center">
+              Owner Club
+            </Text>
+            <Text variant="callout" color="textMuted" align="center">
+              Vos gardes à moindres frais, et en priorité.
+            </Text>
+          </View>
+          <PricingTable plans={plans} testID="club-plan" />
+          <Text variant="caption" color="textMuted" align="center">
+            Sans engagement : résiliable à tout moment, le Club reste actif jusqu’à la fin de la période payée. Paiement sécurisé par Stripe.
+          </Text>
+          {!live ? (
+            <Text variant="caption" color="textMuted" align="center">
               Mode démo : le Club s’active sur cet appareil, sans paiement.
             </Text>
           ) : null}
-        </Card>
-      ) : null}
+        </>
+      )}
 
       {error ? (
         <Text variant="callout" color="danger" testID="club-error">
@@ -221,6 +268,7 @@ export default function OwnerClubScreen() {
         </Text>
       ) : null}
     </Screen>
+    </PricingGround>
   );
 }
 
@@ -232,6 +280,6 @@ const styles = StyleSheet.create({
   perk: { gap: spacing.sm },
   perkHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   perkIcon: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  head: { alignItems: 'center', gap: spacing.xs },
   flex: { flex: 1 },
 });

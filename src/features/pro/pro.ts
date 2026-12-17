@@ -25,14 +25,6 @@ export function isProActive(proUntil: string | undefined | null, now = Date.now(
   return Number.isFinite(t) && t > now;
 }
 
-/** Saving of the yearly plan against twelve months, in whole percent (33). */
-export function yearlySavingPercent(): number {
-  return Math.floor((1 - PRO_PRICE_CENTS.yearly / (PRO_PRICE_CENTS.monthly * 12)) * 100);
-}
-
-/** Price of one month on the yearly plan, in cents (rounded down: 6,58). */
-export const yearlyPerMonthCents = (): number => Math.floor(PRO_PRICE_CENTS.yearly / 12);
-
 function hash(s: string): number {
   let h = 2166136261;
   for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);

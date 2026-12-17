@@ -1,5 +1,5 @@
 /**
- * Owner Club (founder's decisions of 03/12/2026): a yearly subscription for Owners, 49,90 € or CHF 49.90, the
+ * Owner Club (founder's decisions of 03/12/2026 and 17/12/2026): a yearly or monthly subscription for Owners, the
  * Owners' half of what 4PetsGo Pro is for Pet Sitters. It gives:
  *  - 4PetsGo's service fee at 1 % instead of 5 % (founder's decision of 04/12/2026, 2 % before): five times less;
  *    with a Pro Pet Sitter at 0 % commission, a mission's card processing can cost a little more than 1 %, which the
@@ -15,7 +15,12 @@ import { OWNER_CLUB_FEE_RATE, OWNER_FEE_RATE } from '@/features/pricing/config';
 import { isProActive } from '@/features/pro/pro';
 import { distanceKm } from '@/features/sitters/geo';
 
-export const CLUB_PRICE_CENTS = 4990;
+/**
+ * Yearly 49,90 (03/12/2026) or monthly 9,90 (founder's decision of 17/12/2026), same amounts in CHF. The yearly one is
+ * a launch price: it will become CLUB_NEXT_YEARLY_CENTS (date still to be announced, ⚠️ À valider).
+ */
+export const CLUB_PRICE_CENTS = { yearly: 4990, monthly: 990 } as const;
+export const CLUB_NEXT_YEARLY_CENTS = 7990;
 
 /** Member while `clubUntil` is in the future (written by the server, or by the demo switch without one). */
 export function isClubActive(owner: { clubUntil?: string } | undefined | null, now = Date.now()): boolean {

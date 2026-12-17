@@ -3,21 +3,16 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { Badge, Button, Card, EmptyState, Icon, Screen, Tappable, Text, type IconName } from '@/components/ui';
+import { PricingGround, PricingTable, type PlanCard, type PlanFeature } from '@/components/pricing/PricingTable';
+import { Badge, Button, Card, EmptyState, Icon, Screen, Text, type IconName } from '@/components/ui';
 import { ProBadge } from '@/components/pro/ProBadge';
 import type { Currency, SitterProfile } from '@/domain/types';
 import { levelFor } from '@/features/levels/levels';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
 import { currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
-import {
-  isProActive,
-  PRO_COMMISSION_RATE,
-  PRO_PRICE_CENTS,
-  yearlyPerMonthCents,
-  yearlySavingPercent,
-  type ProPlan,
-} from '@/features/pro/pro';
+import { twelveMonthsCents, yearlyPerMonthCents, yearlySavingPercent } from '@/features/pricing/plans';
+import { isProActive, PRO_COMMISSION_RATE, PRO_PRICE_CENTS, type ProPlan } from '@/features/pro/pro';
 import { formatDay, toIsoDay } from '@/lib/dates';
 import { openProPortal, refreshPro, subscribePro, type ProState } from '@/lib/payments';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -27,11 +22,14 @@ import { useAppStore } from '@/store/useAppStore';
 import { colors, gradients, radius, shadow, spacing } from '@/theme';
 
 const pct = (rate: number) => `${Math.round(rate * 100)} %`;
+/** Demo and E2E: the end of a subscription started now. */
+const demoUntil = (days: number) => new Date(Date.now() + days * 86400_000).toISOString();
 
 /**
  * 4PetsGo Pro (founder's decision of 03/12/2026): a monthly or yearly subscription for Pet Sitters, paid on
- * Stripe (web; Apple In-App Purchase on the iPhone comes next). The server decides who is Pro from Stripe's
- * events; this screen only opens Stripe and reads the result.
+ * Stripe (web; Apple In-App Purchase on the iPhone comes next). Before subscribing, a pricing table (Gratuit ·
+ * Annuel · Mensuel, founder's request of 17/12/2026). The server decides who is Pro from Stripe's events; this
+ * screen only opens Stripe and reads the result.
  */
 export default function ProScreen() {
   const bp = useBreakpoint();
@@ -41,8 +39,7 @@ export default function ProScreen() {
   const uid = useAppStore((s) => s.sync?.uid);
   const live = isSupabaseConfigured && !!uid;
   const canBuy = Platform.OS === 'web' || !live;
-  const [plan, setPlan] = useState<ProPlan>('monthly');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<ProPlan | 'manage'>();
   const [error, setError] = useState<string>();
   const [state, setState] = useState<ProState>();
   const pro = isProActive(sitter?.proUntil);
@@ -77,17 +74,16 @@ export default function ProScreen() {
   const example = 30000;
   const kept = Math.round(example * levelRate) - Math.round(example * PRO_COMMISSION_RATE);
 
-  const subscribe = async () => {
+  const subscribe = async (plan: ProPlan) => {
     setError(undefined);
     if (!live) {
       // Demo and E2E (no Supabase project): Pro for a month on this device only.
-      const until = new Date(Date.now() + (plan === 'yearly' ? 365 : 30) * 86400_000).toISOString();
-      useAppStore.setState({ mySitter: { ...sitter, proUntil: until } });
+      useAppStore.setState({ mySitter: { ...sitter, proUntil: demoUntil(plan === 'yearly' ? 365 : 30) } });
       return;
     }
-    setBusy(true);
+    setBusy(plan);
     const res = await subscribePro(plan);
-    setBusy(false);
+    setBusy(undefined);
     if (!res.ok) setError(res.error);
     else if (res.value === 'returned') void refreshSitters();
   };
@@ -98,29 +94,56 @@ export default function ProScreen() {
       useAppStore.setState({ mySitter: { ...sitter, proUntil: undefined } });
       return;
     }
-    setBusy(true);
+    setBusy('manage');
     const res = await openProPortal();
-    setBusy(false);
+    setBusy(undefined);
     if (!res.ok) setError(res.error);
   };
 
-  const benefits: { icon: IconName; title: string; body: string }[] = [
+  const money = (cents: number) => formatMoney(cents, currency);
+  const paid: PlanFeature[] = [
+    { ok: true, text: 'Demandes, chat et paiements' },
+    { ok: true, text: `Commission ${pct(PRO_COMMISSION_RATE)} à tous les niveaux` },
+    { ok: true, text: 'Statistiques complètes' },
+    { ok: true, text: 'Agenda Pro' },
+    { ok: true, text: 'Badge Pro et « En avant »' },
+    { ok: true, text: 'Stories et vitrine' },
+    { ok: true, text: 'Mes clients, revenus, extras' },
+  ];
+  const free: PlanFeature[] = [
+    { ok: true, text: 'Demandes, chat et paiements' },
+    { ok: true, text: 'Commission 5 → 1 % selon le niveau' },
+    { ok: false, text: `Commission ${pct(PRO_COMMISSION_RATE)}` },
+    ...paid.slice(2).map((f) => ({ ...f, ok: false })),
+  ];
+  const plans: PlanCard[] = [
+    { id: 'free', name: 'Gratuit', price: money(0), note: 'Pour toujours', features: free, cta: { label: 'Votre plan actuel', kind: 'glass', testID: 'pro-plan-free' } },
     {
-      icon: 'percent',
-      title: `Commission de ${pct(PRO_COMMISSION_RATE)} à tous les niveaux`,
-      body:
-        levelRate > PRO_COMMISSION_RATE
-          ? `Au lieu de ${pct(levelRate)} aujourd’hui : sur une garde de ${formatMoney(example, currency)}, vous gardez ${formatMoney(kept, currency)} de plus.`
-          : 'Votre niveau vous donne déjà la commission la plus basse : elle reste la même.',
+      id: 'yearly',
+      name: 'Annuel',
+      hot: true,
+      price: money(PRO_PRICE_CENTS.yearly),
+      period: '/ an',
+      was: money(twelveMonthsCents(PRO_PRICE_CENTS.monthly)),
+      note: `soit ${money(yearlyPerMonthCents(PRO_PRICE_CENTS.yearly))} / mois · au lieu de 12 × ${money(PRO_PRICE_CENTS.monthly)}`,
+      save: `−${yearlySavingPercent(PRO_PRICE_CENTS.yearly, PRO_PRICE_CENTS.monthly)} % par rapport au mensuel`,
+      features: paid,
+      cta: canBuy ? { label: `Devenir Pro · ${money(PRO_PRICE_CENTS.yearly)} / an`, kind: 'gold', onPress: () => void subscribe('yearly'), busy: busy === 'yearly', testID: 'pro-subscribe-yearly' } : undefined,
     },
-    { icon: 'bar-chart-2', title: 'Statistiques complètes', body: 'Sur 30 et 90 jours : réponse, prix de votre zone, avis, revenus et conseils.' },
-    { icon: 'map-pin', title: 'La demande dans votre zone', body: 'Combien de propriétaires cherchent un Pet Sitter près de chez vous.' },
-    { icon: 'trending-up', title: 'En avant dans la recherche', body: 'Deux places au plus en tête de liste, partagées chaque jour entre les Pet Sitters Pro.' },
-    { icon: 'mci:check-decagram', title: 'Badge Pro', body: 'Sur votre profil et dans la recherche.' },
+    {
+      id: 'monthly',
+      name: 'Mensuel',
+      price: money(PRO_PRICE_CENTS.monthly),
+      period: '/ mois',
+      note: 'Résiliable à tout moment.',
+      features: paid,
+      cta: canBuy ? { label: `Devenir Pro · ${money(PRO_PRICE_CENTS.monthly)} / mois`, kind: 'forest', onPress: () => void subscribe('monthly'), busy: busy === 'monthly', testID: 'pro-subscribe' } : undefined,
+    },
   ];
 
   return (
-    <Screen back title="4PetsGo Pro">
+    <PricingGround>
+    <Screen back title="4PetsGo Pro" background="transparent" wide={!pro}>
       {back === 'success' ? (
         <Card tone="muted" style={styles.card} testID="pro-welcome">
           <Text variant="title">{pro ? 'Bienvenue dans 4PetsGo Pro' : 'Paiement reçu, activation en cours…'}</Text>
@@ -134,34 +157,6 @@ export default function ProScreen() {
         </Text>
       ) : null}
 
-      {!pro ? (
-        <>
-      <View style={styles.hero}>
-          <ProBadge />
-          <Text variant="displayM">Gagnez plus à chaque mission</Text>
-          <Text variant="body" color="textMuted">
-            Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais. Pro vous donne les outils et la commission la plus basse.
-          </Text>
-        </View>
-  
-        <Card style={styles.card}>
-          {benefits.map((b) => (
-            <View key={b.title} style={styles.benefit}>
-              <View style={styles.benefitIcon}>
-                <Icon name={b.icon} size={18} color="primary" />
-              </View>
-              <View style={styles.flex}>
-                <Text variant="bodyStrong">{b.title}</Text>
-                <Text variant="caption" color="textMuted">
-                  {b.body}
-                </Text>
-              </View>
-            </View>
-          ))}
-        </Card>
-        </>
-      ) : null}
-
       {pro ? (
         <ProDashboard
           sitter={sitter}
@@ -173,59 +168,30 @@ export default function ProScreen() {
           example={example}
           currency={currency}
           statsHref={bp === 'phone' ? '/stats' : '/statistics'}
-          manage={canBuy || state?.pro ? { label: live ? 'Gérer mon abonnement' : 'Arrêter Pro (démo)', busy, onPress: manage } : undefined}
+          manage={canBuy || state?.pro ? { label: live ? 'Gérer mon abonnement' : 'Arrêter Pro (démo)', busy: busy === 'manage', onPress: manage } : undefined}
         />
-      ) : canBuy ? (
-        <Card style={styles.card} testID="pro-plans">
-          {(['monthly', 'yearly'] as const).map((p) => (
-            <Tappable
-              key={p}
-              accessibilityRole="radio"
-              accessibilityState={{ selected: plan === p }}
-              onPress={() => setPlan(p)}
-              style={[styles.plan, plan === p ? styles.planOn : null]}
-              testID={`pro-plan-${p}`}>
-              <View style={[styles.radio, plan === p ? styles.radioOn : null]} />
-              <View style={styles.flex}>
-                <Text variant="bodyStrong">{p === 'monthly' ? 'Mensuel' : 'Annuel'}</Text>
-                <Text variant="caption" color="textMuted">
-                  {p === 'monthly'
-                    ? 'Résiliable à tout moment.'
-                    : `Soit ${formatMoney(yearlyPerMonthCents(), currency)} par mois.`}
-                </Text>
-              </View>
-              <View style={styles.price}>
-                <Text variant="title" raw>
-                  {formatMoney(PRO_PRICE_CENTS[p], currency)}
-                </Text>
-                <Text variant="caption" color="textMuted">
-                  {p === 'monthly' ? '/ mois' : '/ an'}
-                </Text>
-              </View>
-              {p === 'yearly' ? <Badge label={`−${yearlySavingPercent()} %`} tone="accent" /> : null}
-            </Tappable>
-          ))}
-          <Button
-            label={
-              plan === 'monthly'
-                ? `S’abonner · ${formatMoney(PRO_PRICE_CENTS.monthly, currency)} / mois`
-                : `S’abonner · ${formatMoney(PRO_PRICE_CENTS.yearly, currency)} / an`
-            }
-            icon="mci:check-decagram"
-            loading={busy}
-            onPress={subscribe}
-            testID="pro-subscribe"
-          />
-          <Text variant="caption" color="textMuted">
+      ) : (
+        <>
+          <View style={styles.head} testID="pro-offer-page">
+            <ProBadge />
+            <Text variant="displayM" align="center">
+              Gagnez plus à chaque mission
+            </Text>
+            <Text variant="callout" color="textMuted" align="center">
+              Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais.
+            </Text>
+          </View>
+          <PricingTable plans={plans} testID="pro-plans" />
+          <Text variant="caption" color="textMuted" align="center">
             Sans engagement : résiliable à tout moment, Pro reste actif jusqu’à la fin de la période payée. Paiement sécurisé par Stripe.
           </Text>
           {!live ? (
-            <Text variant="caption" color="textMuted">
+            <Text variant="caption" color="textMuted" align="center">
               Mode démo : Pro s’active sur cet appareil, sans paiement.
             </Text>
           ) : null}
-        </Card>
-      ) : null}
+        </>
+      )}
 
       {error ? (
         <Text variant="callout" color="danger" testID="pro-error">
@@ -236,6 +202,7 @@ export default function ProScreen() {
         <Button label="Voir mes statistiques" variant="ghost" icon="bar-chart-2" onPress={() => router.push(bp === 'phone' ? '/stats' : '/statistics')} />
       ) : null}
     </Screen>
+    </PricingGround>
   );
 }
 
@@ -371,22 +338,5 @@ const styles = StyleSheet.create({
   perkIcon: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   card: { gap: spacing.md },
-  hero: { gap: spacing.sm, alignItems: 'flex-start' },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  benefit: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
-  benefitIcon: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
-  plan: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
-    padding: spacing.md,
-    borderRadius: radius.md,
-    borderWidth: 2,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
-  },
-  planOn: { borderColor: colors.action, backgroundColor: colors.brandSurface },
-  radio: { width: 20, height: 20, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.border },
-  radioOn: { borderColor: colors.action, borderWidth: 6 },
-  price: { alignItems: 'flex-end' },
+  head: { alignItems: 'center', gap: spacing.sm },
 });

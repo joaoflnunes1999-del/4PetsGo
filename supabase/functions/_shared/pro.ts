@@ -24,10 +24,15 @@ export function subscriptionState(sub: any): ProState | undefined {
   return readSubscription(sub, PRO_APP);
 }
 
-/** Owner Club (founder's decision, 03/12/2026): yearly only, lookup keys club_yearly_eur / club_yearly_chf. */
+/**
+ * Owner Club: yearly (founder's decision, 03/12/2026, 49.90) or monthly (founder's decision, 17/12/2026, 9.90), lookup
+ * keys club_{yearly|monthly}_{eur|chf}. The monthly prices are created by stripe-club the first time they are needed,
+ * on the yearly price's product (CLUB_MONTHLY_CENTS, same amount in EUR and CHF).
+ */
 export const CLUB_APP = '4petsgo-club';
-export function clubLookupKey(country: string): string {
-  return `club_yearly_${country === 'CH' ? 'chf' : 'eur'}`;
+export const CLUB_MONTHLY_CENTS = 990;
+export function clubLookupKey(plan: ProPlan, country: string): string {
+  return `club_${plan}_${country === 'CH' ? 'chf' : 'eur'}`;
 }
 // deno-lint-ignore no-explicit-any
 export function clubSubscriptionState(sub: any): ProState | undefined {

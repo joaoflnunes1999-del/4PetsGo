@@ -88,6 +88,9 @@ export const gradients = {
   clubEdgeClear: 'rgba(26,64,41,0)',
   /** Rewards: Paw Points, levels. */
   gold: ['#F8C46C', palette.gold[500]] as const,
+  /** Pricing pages (Pro, Owner Club; founder's request of 17/12/2026): leaf → mint → cream ground behind the glass. */
+  pricingGround: ['#9CC994', '#C9E3C0', '#EEF3E4', '#F6F1E3'] as const,
+  pricingGroundStops: [0, 0.3, 0.7, 1] as const,
 } as const;
 
 export const colors = {
@@ -159,6 +162,22 @@ export const colors = {
   plannerFree1: palette.green[50],
   plannerFree2: palette.green[200],
   plannerFree3: palette.green[400],
+  /** Pricing table cards: frosted glass, the highlighted plan more opaque with a gold edge. */
+  pricingGlass: 'rgba(255, 255, 255, 0.48)',
+  pricingGlassBorder: 'rgba(255, 255, 255, 0.75)',
+  pricingHot: 'rgba(255, 255, 255, 0.68)',
+  pricingHotBorder: 'rgba(236, 176, 74, 0.85)',
+  /** Crossed reference price: grey text, red line. */
+  pricingWas: '#8B998F',
+  /** « Prix de lancement » pill: mint glass with a forest hairline. */
+  pricingLaunch: 'rgba(156, 201, 148, 0.45)',
+  pricingLaunchBorder: 'rgba(26, 64, 41, 0.18)',
+  /** Saving pill: dark forest, gold text. */
+  pricingSave: 'rgba(26, 64, 41, 0.92)',
+  pricingSaveText: '#F6D48F',
+  /** Current-plan button: light glass. */
+  pricingGlassButton: 'rgba(255, 255, 255, 0.6)',
+  pricingGlassButtonBorder: 'rgba(23, 48, 31, 0.18)',
   /** Owner Club banner: gold label text and its glass pill on the forest veil. */
   goldLight: '#F8C46C',
   goldGlass: 'rgba(239, 164, 58, 0.24)',
