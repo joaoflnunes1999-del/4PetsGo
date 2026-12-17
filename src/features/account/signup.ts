@@ -88,6 +88,31 @@ export const DIAL_CODES: readonly DialCode[] = [
 
 export const dialFor = (iso: string): DialCode => DIAL_CODES.find((c) => c.iso === iso) ?? DIAL_CODES[0];
 
+const LANGUAGE_DIAL: Record<string, string> = { fr: 'FR', pt: 'PT', es: 'ES', de: 'DE', it: 'IT', nl: 'NL', en: 'GB' };
+
+/**
+ * The dialling code offered first (founder's request of 17/12/2026): the country of the address picked in the form,
+ * else where the visitor is (country of the connection, Cloudflare), else the language of the app (Portuguese →
+ * +351, French → +33…). A country we have no code for is skipped.
+ */
+export function defaultDialIso(o: { addressCountry?: string | null; geoCountry?: string | null; language: string }): string {
+  const known = (iso?: string | null) => (iso && DIAL_CODES.some((c) => c.iso === iso) ? iso : undefined);
+  return known(o.addressCountry) ?? known(o.geoCountry) ?? LANGUAGE_DIAL[o.language] ?? 'FR';
+}
+
+/** A mobile number of the country, as a hint in the phone field (without the trunk 0). */
+const EXAMPLES: Record<string, string> = {
+  FR: '6 12 34 56 78', CH: '78 123 45 67', LI: '660 12 34', BE: '470 12 34 56', LU: '628 123 456', MC: '6 12 34 56 78',
+  DE: '151 23456789', IT: '312 345 6789', ES: '612 34 56 78', PT: '912 345 678', GB: '7400 123456', NL: '6 12345678',
+  AT: '664 1234567',
+};
+
+export function phoneExample(code: DialCode): string {
+  if (EXAMPLES[code.iso]) return EXAMPLES[code.iso];
+  const digits = '123456789012'.slice(0, code.lengths[0]);
+  return digits.replace(/(\d{2})(?=\d)/g, '$1 ');
+}
+
 /** National number as typed ("06 12 34 56 78") → E.164, or undefined when its length does not fit the country. */
 export function toE164(code: DialCode, typed: string): string | undefined {
   let digits = typed.replace(/\D/g, '');

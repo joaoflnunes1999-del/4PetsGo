@@ -154,9 +154,13 @@ export default {
     const ext = path.split('.').pop().toLowerCase();
     const hashed = path.startsWith('/_expo/static/') || /\\.[0-9a-f]{16,}\\.\\w+$/.test(path);
     const headers = { ...SECURITY, 'content-type': TYPES[ext] || 'application/octet-stream', 'cache-control': hashed ? 'public, max-age=31536000, immutable' : ext === 'html' || path === '/version.json' ? 'no-cache' : 'public, max-age=3600' };
-    // The app reads this suggestion until the member picks a language (src/i18n/index.ts).
-    if ((env.GEO || '').split(',').includes('app') && ext === 'html') headers['set-cookie'] = 'geo_lang=' + visitorLang() + '; Path=/; Max-Age=86400; SameSite=Lax; Secure';
     const response = new Response(request.method === 'HEAD' ? null : body, { status, headers });
+    // The app reads these suggestions: the language until the member picks one (src/i18n/index.ts), the visitor's
+    // country for the phone's dialling code (src/lib/geoCountry.ts).
+    if ((env.GEO || '').split(',').includes('app') && ext === 'html') {
+      response.headers.append('set-cookie', 'geo_lang=' + visitorLang() + '; Path=/; Max-Age=86400; SameSite=Lax; Secure');
+      if (/^[A-Z]{2}$/.test(cf.country || '')) response.headers.append('set-cookie', 'geo_cc=' + cf.country + '; Path=/; Max-Age=86400; SameSite=Lax; Secure');
+    }
     if (request.method === 'GET' && status === 200 && ext !== 'html' && path !== '/version.json') ctx.waitUntil(edge.put(edgeKey, response.clone()));
     return response;
   },

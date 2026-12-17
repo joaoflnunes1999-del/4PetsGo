@@ -17,7 +17,9 @@ import {
   ageOn,
   birthDateError,
   DIAL_CODES,
+  defaultDialIso,
   dialFor,
+  phoneExample,
   formatBirthInput,
   handleStatus,
   parseBirthDate,
@@ -39,6 +41,8 @@ import { getCity } from '@/features/sitters/cities';
 import { takenHandles, useAppStore } from '@/store/useAppStore';
 import { colors, motion, spacing } from '@/theme';
 import { deviceCountry } from '@/lib/deviceRegion';
+import { geoCountry } from '@/lib/geoCountry';
+import { useLanguage } from '@/i18n';
 import { Captcha } from '@/components/auth/Captcha';
 import { MissingHint } from '@/components/onboarding/MissingHint';
 
@@ -80,7 +84,10 @@ export default function SitterOnboarding() {
   const [typedEmail, setEmail] = useDraft('signup:sitter:email', '');
   const email = social ? social.email : typedEmail;
   const [birth, setBirth] = useDraft('signup:sitter:birth', '');
-  const [dialIso, setDialIso] = useDraft<string>('signup:sitter:dial', deviceCountry());
+  const language = useLanguage();
+  const [geo] = useState(geoCountry);
+  // Chosen by hand, else from the address, the visitor's country, then the language (17/12/2026).
+  const [pickedDial, setDialIso] = useDraft<string | undefined>('signup:sitter:dialPicked', undefined);
   const [dialOpen, setDialOpen] = useState(false);
   const [phone, setPhone] = useDraft('signup:sitter:phone', '');
   const [password, setPassword] = useState('');
@@ -145,7 +152,9 @@ export default function SitterOnboarding() {
   const birthIso = parseBirthDate(birth);
   const birthError = birthDateError(birth);
   const age = birthIso ? ageOn(birthIso) : 0;
+  const dialIso = pickedDial ?? defaultDialIso({ addressCountry: place?.address?.country ?? (cityId ? getCity(cityId).country : undefined), geoCountry: geo, language });
   const dial = dialFor(dialIso);
+  const phoneHint = phoneExample(dial);
   const phoneE164 = toE164(dial, phone);
   const phoneError = phone.replace(/\D/g, '').length >= 6 && !phoneE164 ? 'Numéro incomplet ou trop long pour ce pays' : undefined;
   const pwError = passwordError(password);
@@ -419,7 +428,7 @@ export default function SitterOnboarding() {
           onChangeText={setPhone}
           keyboardType="phone-pad"
           autoComplete="tel"
-          placeholder="6 12 34 56 78"
+          placeholder={phoneHint}
           error={phoneError}
           leading={
             <Tappable

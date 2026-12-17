@@ -1,6 +1,6 @@
 import { uniqueHandle } from '@/features/owners/handle';
 
-import { ageOn, birthDateError, dialFor, formatBirthInput, handleStatus, parseBirthDate, passwordError, seededRandom, toE164 } from '../signup';
+import { ageOn, birthDateError, defaultDialIso, dialFor, phoneExample, formatBirthInput, handleStatus, parseBirthDate, passwordError, seededRandom, toE164 } from '../signup';
 
 const NOW = new Date('2026-12-01T12:00:00Z');
 
@@ -57,5 +57,25 @@ describe('username at sign-up', () => {
     const b = uniqueHandle('Alex', ['Ines41'], seededRandom(0.42));
     expect(a).toBe(b);
     expect(a).toMatch(/^Alex\d{2}$/);
+  });
+});
+
+describe('default dialling code', () => {
+  it('follows the address, then the visitor\'s country, then the language', () => {
+    expect(defaultDialIso({ addressCountry: 'CH', geoCountry: 'PT', language: 'pt' })).toBe('CH');
+    expect(defaultDialIso({ geoCountry: 'PT', language: 'fr' })).toBe('PT');
+    expect(defaultDialIso({ geoCountry: 'US', language: 'pt' })).toBe('PT');
+    expect(defaultDialIso({ language: 'fr' })).toBe('FR');
+    expect(defaultDialIso({ language: 'de' })).toBe('DE');
+    expect(defaultDialIso({ language: 'en' })).toBe('GB');
+  });
+  it('gives a number of that country as a hint', () => {
+    expect(phoneExample(dialFor('PT'))).toBe('912 345 678');
+    expect(phoneExample(dialFor('FR'))).toBe('6 12 34 56 78');
+    expect(phoneExample(dialFor('DK'))).toBe('12 34 56 78');
+    for (const iso of ['FR', 'CH', 'PT', 'DE', 'IT', 'ES', 'GB', 'NL', 'BE']) {
+      const c = dialFor(iso);
+      expect(c.lengths).toContain(phoneExample(c).replace(/\D/g, '').length);
+    }
   });
 });
