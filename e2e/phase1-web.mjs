@@ -177,13 +177,18 @@ try {
   });
   await step('owner onboarding', async () => {
     await id('role-owner').click();
+    // Three slides with a progress bar (17/12/2026): first name, account, address.
+    await id('onboarding-stage-label').getByText('Étape 1 sur 3 · Vous').waitFor();
     await id('owner-firstname').fill('Julie');
+    await id('owner-next').click();
     // The account: e-mail + password (confirmed by e-mail when a Supabase project is configured).
+    await id('onboarding-stage-label').getByText('Étape 2 sur 3 · Votre compte').waitFor();
     await id('owner-email').fill('julie@exemple.fr');
+    await id('owner-password').fill('chien');
+    await page.getByText('Au moins 8 caractères, dont une lettre et un chiffre').first().waitFor();
     await id('owner-password').fill('chien2026');
-    await id('owner-password-confirm').fill('chien2027');
-    await page.getByText('Les mots de passe ne correspondent pas').waitFor();
-    await id('owner-password-confirm').fill('chien2026');
+    await id('owner-next').click();
+    await id('onboarding-stage-label').getByText('Étape 3 sur 3 · Votre adresse').waitFor();
     // Sign-up asks for the address (or the location permission) instead of a list of cities.
     await id('address-gps').waitFor();
     // Geolocation in Saint-Julien-en-Genevois (France, on the Geneva border): France and euros, with the real address (bug of 02/12/2026).

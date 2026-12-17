@@ -35,7 +35,29 @@ type Props = {
   onBack?: () => void;
   /** The whole page rises from the bottom (swipe up), as the native "slide from bottom" transition on iPhone. */
   riseIn?: boolean;
+  /**
+   * A continuous progress bar in place of the dots, with « Étape n sur m · name » under it (Owner sign-up in
+   * slides, founder's choice B of 17/12/2026). The bar slides to its new length at each step.
+   */
+  stage?: string;
 };
+
+function StageBar({ step, steps }: { step: number; steps: number }) {
+  const reduced = useReducedMotion();
+  // Each slide opens with the bar where the previous one left it, then it slides on.
+  const fill = useSharedValue(reduced ? step / steps : (step - 1) / steps);
+  useEffect(() => {
+    fill.value = reduced ? step / steps : withTiming(step / steps, { duration: 520, easing: Easing.bezier(0.32, 0.72, 0, 1) });
+  }, [fill, step, steps, reduced]);
+  const width = useAnimatedStyle(() => ({ width: `${fill.value * 100}%` }));
+  return (
+    <View style={styles.track}>
+      <Animated.View style={[styles.trackFill, width]}>
+        <LinearGradient colors={gradients.stageBar} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+      </Animated.View>
+    </View>
+  );
+}
 
 function ProgressDot({ active, done }: { active: boolean; done: boolean }) {
   return <View style={[styles.dot, active ? styles.dotActive : done ? styles.dotDone : null]} />;
@@ -46,7 +68,7 @@ function ProgressDot({ active, done }: { active: boolean; done: boolean }) {
  * a round back button, the progress dots and the language pill on top, a title that rises in, then a white
  * rounded panel coming up from below with the form; the main action stays at the bottom of the panel.
  */
-export function OnboardingShell({ step, steps, title, subtitle, hero, children, footer, onBack, riseIn }: Props) {
+export function OnboardingShell({ step, steps, title, subtitle, hero, children, footer, onBack, riseIn, stage }: Props) {
   const t = useT();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const reveal = useRevealRegistry(scroller);
@@ -101,14 +123,25 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
             testID="onboarding-back">
             <Icon name="chevron-left" size={22} />
           </Tappable>
-          <View style={styles.dots} accessibilityLabel={t('Étape {0} sur {1}').replace('{0}', String(step)).replace('{1}', String(steps))}>
-            {Array.from({ length: steps }, (_, i) => (
-              <ProgressDot key={i} active={i + 1 === step} done={i + 1 < step} />
-            ))}
-          </View>
+          {stage ? (
+            <View style={styles.stage} accessibilityLabel={t('Étape {0} sur {1}').replace('{0}', String(step)).replace('{1}', String(steps))} testID="onboarding-stage">
+              <StageBar step={step} steps={steps} />
+            </View>
+          ) : (
+            <View style={styles.dots} accessibilityLabel={t('Étape {0} sur {1}').replace('{0}', String(step)).replace('{1}', String(steps))}>
+              {Array.from({ length: steps }, (_, i) => (
+                <ProgressDot key={i} active={i + 1 === step} done={i + 1 < step} />
+              ))}
+            </View>
+          )}
           <LanguagePill />
         </View>
 
+        {stage ? (
+          <Text variant="label" color="primary" style={[styles.stageLabel, wide && styles.stageLabelWide]} testID="onboarding-stage-label">
+            {t('Étape {0} sur {1} · {2}').replace('{0}', String(step)).replace('{1}', String(steps)).replace('{2}', t(stage))}
+          </Text>
+        ) : null}
         {hero ? <View style={styles.hero}>{hero(enter)}</View> : null}
         <Animated.View style={[styles.head, wide && styles.headWide, short && styles.headShort, head]}>
           <Animated.View style={[styles.island, islandPad]} testID="onboarding-island">
@@ -166,6 +199,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dots: { flexDirection: 'row', gap: spacing.xs },
+  stage: { flex: 1, alignItems: 'center' },
+  track: { width: '100%', maxWidth: layout.maxContentWidth, height: 8, borderRadius: radius.pill, backgroundColor: colors.stageTrack, overflow: 'hidden' },
+  trackFill: { height: '100%', borderRadius: radius.pill, overflow: 'hidden' },
+  stageLabel: { paddingHorizontal: layout.screenPadding, marginTop: spacing.md, maxWidth: layout.maxContentWidth, width: '100%', alignSelf: 'center' },
+  stageLabelWide: { textAlign: 'center' },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.surface, opacity: 0.7 },
   dotActive: { width: 24, backgroundColor: colors.action, opacity: 1 },
   dotDone: { backgroundColor: colors.action, opacity: 0.35 },

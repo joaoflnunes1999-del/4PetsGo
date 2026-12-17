@@ -1,6 +1,8 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { saveSignupNow } from '@/store/accountSync';
 import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import { dropDrafts, useDraft } from '@/store/drafts';
 
@@ -16,10 +18,19 @@ import { useMemberRedirect } from '@/components/onboarding/useMemberRedirect';
 import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useEmailTaken, useSignedInProfile } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import { Captcha } from '@/components/auth/Captcha';
+import { colors, radius, shadow } from '@/theme';
+
+/** One question per slide (founder's choice B of 17/12/2026), each with its pet in a bubble. */
+const SLIDES = [
+  { stage: 'Vous', title: 'Comment vous appelez-vous ?', subtitle: 'C’est le prénom que verront les Pet Sitters.', pet: require('@/assets/images/signup/frenchie.jpg') },
+  { stage: 'Votre compte', title: 'Créez votre compte', subtitle: 'En un clic avec Google, ou avec votre e-mail.', pet: require('@/assets/images/welcome/cat.jpg') },
+  { stage: 'Votre adresse', title: 'Où habitez-vous ?', subtitle: 'Pour trouver des Pet Sitters près de chez vous. Votre adresse n’est jamais affichée publiquement.', pet: require('@/assets/images/welcome/beagle.jpg') },
+] as const;
 
 /**
- * Owner sign-up, step 2 of 3: first name, the account (e-mail + password, founder's decision of 01/12/2026) and
- * the address. With a Supabase project the account must be confirmed by e-mail before going on.
+ * Owner sign-up in three slides with a progress bar (founder's choice B of 17/12/2026, replaces the single form):
+ * first name, then the account (Google, or e-mail + password, founder's decision of 01/12/2026; no confirmation
+ * field, the eye shows the password), then the address. With a Supabase project the account must be confirmed by e-mail before going on.
  * Signed in with Google (founder's decision of 01/12/2026): first name and e-mail come from the Google account;
  * the member only chooses a password (to sign in with an e-mail too) and gives the address.
  */
@@ -35,20 +46,23 @@ export default function OwnerOnboarding() {
   const [typedEmail, setEmail] = useDraft('signup:owner:email', '');
   const email = social ? social.email : typedEmail;
   const [password, setPassword] = useState('');
-  const [confirm, setConfirm] = useState('');
   const [show, setShow] = useState(false);
   const [place, setPlace] = useDraft<PickedPlace | undefined>('signup:owner:place', undefined);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
-  const pw = passwordFieldsError(password, confirm);
+  const [slide, setSlide] = useState(0);
+  const pw = passwordFieldsError(password, '');
   const emailError = !social && email.trim() && !isValidEmail(email) ? 'Adresse e-mail invalide' : undefined;
   // Signed in with an e-mail account that has no profile yet (form lost on another browser): the password exists.
   const askPassword = !social?.hasPassword;
-  const passwordOk = !askPassword || (password.length > 0 && !pw.password && password === confirm);
+  const passwordOk = !askPassword || (password.length > 0 && !pw.password);
   // An address that already has an account: say so while it is typed, and offer to sign in (04/12/2026).
   const emailTaken = useEmailTaken(email, !social);
   const accountOk = passwordOk && (!!social || (isValidEmail(email) && !emailTaken));
-  const valid = firstName.trim().length >= 2 && accountOk && !!place;
+  const nameOk = firstName.trim().length >= 2;
+  const valid = nameOk && accountOk && !!place;
+  const canGoOn = [nameOk, accountOk, valid][slide];
+  const current = SLIDES[slide];
 
   const submit = async () => {
     if (!place) return;
@@ -84,10 +98,18 @@ export default function OwnerOnboarding() {
 
   return (
     <OnboardingShell
-      step={2}
-      steps={3}
-      title="Faisons connaissance"
-      subtitle="Votre adresse sert à trouver des Pet Sitters près de chez vous. Elle n’est jamais affichée publiquement."
+      key={slide}
+      step={slide + 1}
+      steps={SLIDES.length}
+      stage={current.stage}
+      title={current.title}
+      subtitle={current.subtitle}
+      onBack={slide > 0 ? () => setSlide(slide - 1) : undefined}
+      hero={() => (
+        <View style={styles.bubble}>
+          <Image source={current.pet} style={styles.pet} contentFit="cover" accessibilityIgnoresInvertColors />
+        </View>
+      )}
       footer={
         <>
           {error ? (
@@ -95,68 +117,71 @@ export default function OwnerOnboarding() {
               {error}
             </Text>
           ) : null}
-          {/* Anti-bot check before the account is created (not for a Google account, already verified). */}
-          {social ? null : <Captcha />}
-          <Button testID="owner-continue" label="Créer mon compte" disabled={!valid} loading={busy} onPress={submit} />
+          {slide < SLIDES.length - 1 ? (
+            <Button testID="owner-next" label="Continuer" disabled={!canGoOn} onPress={() => setSlide(slide + 1)} />
+          ) : (
+            <>
+              {/* Anti-bot check before the account is created (not for a Google account, already verified). */}
+              {social ? null : <Captcha />}
+              <Button testID="owner-continue" label="Créer mon compte" disabled={!valid} loading={busy} onPress={submit} />
+            </>
+          )}
         </>
       }>
-      {social ? (
-        <Text variant="callout" color="textMuted" testID="owner-signed-in">
-          {signedInLabel(social)}
-        </Text>
+      {slide === 0 ? (
+        <Input label="Prénom" required value={firstName} onChangeText={setFirstName} placeholder="Ex. Julie" autoCapitalize="words" autoFocus testID="owner-firstname" />
       ) : null}
-      {social ? null : <GoogleSignupButton form="/onboarding/owner" testID="owner-google" />}
-      <Input label="Prénom" required value={firstName} onChangeText={setFirstName} placeholder="Ex. Julie" autoCapitalize="words" testID="owner-firstname" />
-      <Input
-        label="E-mail"
-        required
-        value={email}
-        onChangeText={setEmail}
-        editable={!social}
-        keyboardType="email-address"
-        autoCapitalize="none"
-        autoComplete="email"
-        placeholder="votre.email@exemple.com"
-        error={emailError}
-        testID="owner-email"
-      />
-      {emailTaken ? <EmailTakenNotice testID="owner-email-taken" /> : null}
-      {askPassword ? (
+      {slide === 1 ? (
         <>
-      <Input
-        label="Mot de passe"
-        required
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry={!show}
-        autoCapitalize="none"
-        autoComplete="new-password"
-        placeholder="Votre mot de passe"
-        error={pw.password}
-        helper={social ? 'Pour vous connecter aussi avec votre e-mail. Au moins 8 caractères, dont une lettre et un chiffre' : 'Au moins 8 caractères, dont une lettre et un chiffre'}
-        trailing={
-          <Tappable accessibilityRole="button" accessibilityLabel={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => setShow(!show)}>
-            <AnimatedIcon name={show ? 'eye-off' : 'eye'} size={20} color="textMuted" />
-          </Tappable>
-        }
-        testID="owner-password"
-      />
-      <Input
-        label="Confirmation du mot de passe"
-        required
-        value={confirm}
-        onChangeText={setConfirm}
-        secureTextEntry={!show}
-        autoCapitalize="none"
-        autoComplete="new-password"
-        placeholder="Confirmer votre mot de passe"
-        error={pw.confirm}
-        testID="owner-password-confirm"
-      />
+          {social ? (
+            <Text variant="callout" color="textMuted" testID="owner-signed-in">
+              {signedInLabel(social)}
+            </Text>
+          ) : (
+            <GoogleSignupButton form="/onboarding/owner" testID="owner-google" />
+          )}
+          <Input
+            label="E-mail"
+            required
+            value={email}
+            onChangeText={setEmail}
+            editable={!social}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="email"
+            placeholder="votre.email@exemple.com"
+            error={emailError}
+            testID="owner-email"
+          />
+          {emailTaken ? <EmailTakenNotice testID="owner-email-taken" /> : null}
+          {askPassword ? (
+            <Input
+              label="Mot de passe"
+              required
+              value={password}
+              onChangeText={setPassword}
+              secureTextEntry={!show}
+              autoCapitalize="none"
+              autoComplete="new-password"
+              placeholder="Votre mot de passe"
+              error={pw.password}
+              helper={social ? 'Pour vous connecter aussi avec votre e-mail. Au moins 8 caractères, dont une lettre et un chiffre' : 'Au moins 8 caractères, dont une lettre et un chiffre'}
+              trailing={
+                <Tappable accessibilityRole="button" accessibilityLabel={show ? 'Masquer le mot de passe' : 'Afficher le mot de passe'} onPress={() => setShow(!show)}>
+                  <AnimatedIcon name={show ? 'eye-off' : 'eye'} size={20} color="textMuted" />
+                </Tappable>
+              }
+              testID="owner-password"
+            />
+          ) : null}
         </>
       ) : null}
-      <Text variant="title">Votre adresse</Text>
-      <AddressPicker value={place} onChange={setPlace} />
+      {slide === 2 ? <AddressPicker value={place} onChange={setPlace} /> : null}
     </OnboardingShell>
   );
 }
+
+const styles = StyleSheet.create({
+  bubble: { width: 92, height: 92, borderRadius: radius.pill, borderWidth: 5, borderColor: colors.surface, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
+  pet: { width: '100%', height: '100%' },
+});

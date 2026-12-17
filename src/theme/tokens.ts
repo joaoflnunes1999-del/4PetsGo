@@ -66,6 +66,8 @@ export const gradients = {
   brand: ['#A9D7A1', '#6FAA6E', gradientStops.leaf] as const,
   /** Entry screen and sign-up ground (top → bottom). */
   welcome: ['#E4F3DE', '#CFE7C7', '#AFD6A7'] as const,
+  /** Progress bar of the Owner sign-up slides (left → right): the leaf of the sky into forest. */
+  stageBar: ['#9CC994', palette.green[700]] as const,
   /**
    * Entry screen ground (top → bottom), the green of the logo's own ground so its cream house and "Go" read
    * as on the founder's file (03/12/2026). The showcase pages hand over to it.
@@ -154,6 +156,8 @@ export const colors = {
   /** Home screen: mint-to-cream ground, white cards, leaf banner, forest active tab, gold favourites. */
   /** Top colours of the tab sky (see `gradients.tabSkyFade`): homes, search and agenda, missions and requests, statistics, profile. */
   skyLeaf: '#9CC994',
+  /** Empty part of the sign-up progress bar. */
+  stageTrack: '#D6E2D1',
   skyWaterMint: '#A6D4C6',
   skyHoney: '#E2D59C',
   skyBlueSage: '#AFC9BE',

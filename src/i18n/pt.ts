@@ -167,7 +167,6 @@ export const PT: Dictionary = {
   'Choisir sa race': 'Escolher a raça',
   'Votre adresse': 'A sua morada',
   'Valider l’adresse': 'Validar a morada',
-  'Votre adresse sert à trouver des Pet Sitters près de chez vous. Elle n’est jamais affichée publiquement.': 'A sua morada serve para encontrar Pet Sitters perto de si. Nunca é mostrada publicamente.',
   'Les propriétaires voient seulement votre ville et une distance approximative, jamais votre adresse.': 'Os donos só veem a sua cidade e uma distância aproximada, nunca a sua morada.',
   'Vos informations personnelles': 'As suas informações pessoais',
   'Votre activité': 'A sua atividade',
@@ -257,7 +256,6 @@ export const PT: Dictionary = {
   'Proposez la garde, les visites ou la promenade, et progressez de Beginner à Master.':
     'Ofereça estadias, visitas ou passeios e progrida de Beginner a Master.',
   'Vous pourrez proposer vos services plus tard depuis le même compte.': 'Poderá oferecer os seus serviços mais tarde a partir da mesma conta.',
-  'Faisons connaissance': 'Vamos conhecer-nos',
   'Prénom': 'Nome próprio',
   'Ex. Julie': 'Ex. Julie',
   'Votre ville': 'A sua cidade',
@@ -2379,4 +2377,12 @@ export const PT: Dictionary = {
   "soit {0} / mois · au lieu de 12 × {1}": "ou seja, {0} / mês · em vez de 12 × {1}",
   "Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais.": "O seu nível continua a ser a reputação ganha com as suas missões: os Paw Points nunca se compram.",
   "Afficher ce plan": "Mostrar este plano",
+  "Étape {0} sur {1} · {2}": "Passo {0} de {1} · {2}",
+  "Votre compte": "A sua conta",
+  "Comment vous appelez-vous ?": "Como se chama?",
+  "C’est le prénom que verront les Pet Sitters.": "É o nome que os Pet Sitters vão ver.",
+  "Créez votre compte": "Crie a sua conta",
+  "En un clic avec Google, ou avec votre e-mail.": "Num clique com o Google, ou com o seu e-mail.",
+  "Où habitez-vous ?": "Onde mora?",
+  "Pour trouver des Pet Sitters près de chez vous. Votre adresse n’est jamais affichée publiquement.": "Para encontrar Pet Sitters perto de si. A sua morada nunca é mostrada publicamente.",
 };
