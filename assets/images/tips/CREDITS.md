@@ -12,3 +12,4 @@ Free photos under the [Unsplash License](https://unsplash.com/license) (commerci
 - `sleeping-cat.jpg` (« Des nouvelles dès le premier soir »): a cat asleep, https://images.unsplash.com/photo-1511044568932-338cba0ad803
 - `club-walk.jpg` (bannière « Partez l'esprit léger », Owner Club): two dogs running on a path at sunset, https://images.unsplash.com/photo-1548199973-03cce0bbc87b (photo as is, 1500 × 1000)
 - `pro-friends.jpg` (bannière « Gagnez plus à chaque mission », 4PetsGo Pro): a cat and a puppy lying in the grass, https://images.unsplash.com/photo-1623387641168-d9803ddd3f35 (photo as is, 1500 × 1000)
+- `pro-story.jpg` (diapositive « Publiez une story », 4PetsGo Pro): a happy dog on a path, https://images.unsplash.com/photo-1544568100-847a948585b9 (photo as is, 1500 × 1125)

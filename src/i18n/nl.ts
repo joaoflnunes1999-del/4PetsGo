@@ -2275,4 +2275,7 @@ export const NL: Dictionary = {
   "Plus de visibilité": "Meer zichtbaarheid",
   "Devenir Pro · {0} / mois": "Word Pro · {0} / maand",
   "Un chat et un chien allongés dans l’herbe": "Een kat en een hond die in het gras liggen",
+  "Visible 24 h": "24 u zichtbaar",
+  "Propriétaires à 30 km": "Eigenaren binnen 30 km",
+  "Un chien heureux sur un chemin": "Een blije hond op een pad",
 };

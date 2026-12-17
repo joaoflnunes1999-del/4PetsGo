@@ -18,7 +18,7 @@ import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 
 export type AdSlide = {
   id: string;
-  /** club: holiday photo under the forest veil, gold label (Owner Club), pro: forest green (4PetsGo Pro), tip: photo under the forest veil. */
+  /** club (Owner Club) and pro (4PetsGo Pro): unedited photo on the right, gold label, ticks and gold button; tip: photo under the forest veil. */
   kind: 'club' | 'pro' | 'tip';
   icon: IconName;
   title: string;
@@ -122,9 +122,9 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
             }
           }}>
           {slides.map((s) => {
-            // Owner Club and the 4PetsGo Pro offer share one premium look (founder's request, 16/12/2026): unedited photo on the right,
-            // gold label on glass, advantages with gold ticks, a full-width gold button with the price.
-            const premium = !!s.chips && s.kind !== 'tip';
+            // Owner Club and every 4PetsGo Pro slide share one premium look (founder's requests, 16-17/12/2026): unedited photo on the
+            // right, gold label on glass, advantages with gold ticks, a full-width gold button.
+            const premium = s.kind !== 'tip';
             return (
             <Tappable
               key={s.id}
@@ -134,9 +134,8 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
               noSpring
               style={[styles.slide, wide && styles.slideWide, premium && styles.clubSlide, { width: width || undefined }]}
               testID={`home-ad-${s.id}`}>
-              {s.kind === 'tip' || premium ? (
-                <>
-                  {/* Advice: the photo is the whole banner, under a forest veil that clears towards the right. */}
+              <>
+                  {/* The photo is the whole banner (advice) or its right part (Owner Club, Pro), under a forest veil. */}
                   <Image
                     source={s.photo ?? require('@/assets/images/home-golden.png')}
                     style={[StyleSheet.absoluteFill, premium && (wide ? styles.clubPhotoWide : styles.clubPhoto)]}
@@ -156,28 +155,15 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                   )}
                   <LinearGradient colors={gradients.tipShade} start={{ x: 0.5, y: 0.4 }} end={{ x: 0.5, y: 1 }} style={StyleSheet.absoluteFill} />
                   <LinearGradient colors={gradients.tipVeil} locations={gradients.tipVeilStops} start={{ x: 0, y: 0.5 }} end={{ x: wide ? 0.72 : 1.1, y: 0.5 }} style={StyleSheet.absoluteFill} />
-                </>
-              ) : (
-                <>
-                  <LinearGradient
-                    colors={gradients.action}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={StyleSheet.absoluteFill}
-                  />
-                  <View style={styles.crownWrap}>
-                    <Icon name="mci:check-decagram" size={72} color="accent" />
-                  </View>
-                </>
-              )}
+              </>
               <View style={[styles.text, wide && styles.textWide, !wide && premium && styles.textClub]}>
                 <View style={[styles.titleRow, s.kind === 'tip' && styles.tipLabel, premium && styles.clubLabel]}>
-                  <Icon name={s.icon} size={18} color={premium ? 'goldLight' : s.kind === 'pro' ? 'accent' : 'textInverse'} />
-                  <Text variant="label" color={premium ? 'goldLight' : s.kind === 'pro' ? 'accent' : 'textInverse'}>
+                  <Icon name={s.icon} size={18} color={premium ? 'goldLight' : 'textInverse'} />
+                  <Text variant="label" color={premium ? 'goldLight' : 'textInverse'}>
                     {s.kind === 'club' ? 'Owner Club' : s.kind === 'pro' ? '4PetsGo Pro' : 'Conseil'}
                   </Text>
                 </View>
-                <Text variant={wide ? 'displayS' : 'title'} color={s.kind === 'club' || s.kind === 'pro' ? 'cream' : 'textInverse'} numberOfLines={2}>
+                <Text variant={wide ? 'displayS' : 'title'} color={premium ? 'cream' : 'textInverse'} numberOfLines={2}>
                   {s.title}
                 </Text>
                 {s.chips ? (
@@ -192,7 +178,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                     ))}
                   </View>
                 ) : (
-                  <Text variant={wide ? 'callout' : 'caption'} color={s.kind === 'pro' ? 'creamSoft' : 'textInverse'} numberOfLines={3}>
+                  <Text variant={wide ? 'callout' : 'caption'} color={premium ? 'cream' : 'textInverse'} numberOfLines={3}>
                     {s.body}
                   </Text>
                 )}
@@ -204,7 +190,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                     <Icon name="chevron-right" size={14} color="actionPressed" />
                   </LinearGradient>
                 ) : (
-                  <View style={[styles.cta, s.kind === 'pro' ? styles.ctaPro : styles.ctaTip]}>
+                  <View style={[styles.cta, styles.ctaTip]}>
                     <Text variant="label" color="text">
                       {s.cta}
                     </Text>
@@ -251,7 +237,6 @@ const styles = StyleSheet.create({
   clubEdgePhone: { left: '26%', width: '22%' },
   clubEdgeWide: { left: '48%', width: '16%' },
   tipLabel: { alignSelf: 'flex-start', paddingVertical: 4, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.glassOnDark, marginBottom: spacing.xxs },
-  crownWrap: { position: 'absolute', right: spacing.xl, top: 0, bottom: 0, justifyContent: 'center', opacity: 0.9 },
   text: { flex: 1, justifyContent: 'center', width: '64%', maxWidth: 360, gap: spacing.xxs, padding: spacing.lg, zIndex: 1 },
   textWide: { flex: 1, width: '50%', maxWidth: 520, justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.xl },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
@@ -265,7 +250,6 @@ const styles = StyleSheet.create({
   ctaTip: { backgroundColor: colors.surface },
   /** Owner Club: a full-width pill under the benefits (founder's mock-up of 16/12/2026). */
   ctaClub: { alignSelf: 'stretch', paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
-  ctaPro: { backgroundColor: colors.accent },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.border },
   dotOn: { width: 20, backgroundColor: colors.action },

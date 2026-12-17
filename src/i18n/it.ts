@@ -2275,4 +2275,7 @@ export const IT: Dictionary = {
   "Plus de visibilité": "Più visibilità",
   "Devenir Pro · {0} / mois": "Diventa Pro · {0} / mese",
   "Un chat et un chien allongés dans l’herbe": "Un gatto e un cane sdraiati sull’erba",
+  "Visible 24 h": "Visibile 24 h",
+  "Propriétaires à 30 km": "Proprietari entro 30 km",
+  "Un chien heureux sur un chemin": "Un cane felice su un sentiero",
 };
