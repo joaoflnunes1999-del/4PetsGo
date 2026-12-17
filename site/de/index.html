@@ -23,7 +23,7 @@
   <meta property="og:description" content="Sie verreisen? 4PetsGo findet einen vertrauenswürdigen Pet Sitter in Ihrer Nähe, in ganz Frankreich: Betreuung, Hausbesuche und Spaziergänge. Der faire Preis, gemeinsam festgelegt, und Neuigkeiten bei jedem Schritt.">
   <meta property="og:image" content="https://4petsgo.com/img/apple-touch-icon.png?v=28fd498619">
   <meta property="og:url" content="https://4petsgo.com/de/">
-  <link rel="stylesheet" href="/landing.css?v=f6f1d6255e">
+  <link rel="stylesheet" href="/landing.css?v=384cf0566c">
 </head>
 <body>
   <header class="nav">
@@ -130,14 +130,14 @@
         <div class="head">
           <h2 class="svc-title">Drei Arten, <span class="svc-mark">für ihn da zu sein</span></h2>
           <p class="lead">Ob er beim Pet Sitter schläft, zu Hause bleibt oder sich austoben muss: Wählen Sie, was zu ihm passt.</p>
-          <div class="svc-pills" aria-hidden="true">
-            <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>Betreuung zu Hause</span>
-            <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hausbesuch</span>
-            <span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M7 21l3-6 2 2v4M14 21l-1-6 3-3-2-4-4 2-2 4"/></svg>Spaziergang</span>
+          <div class="svc-pills">
+            <button type="button" class="svc-pill" data-svc="0" aria-controls="svc-card-0"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>Betreuung zu Hause</button>
+            <button type="button" class="svc-pill" data-svc="1" aria-controls="svc-card-1"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Hausbesuch</button>
+            <button type="button" class="svc-pill" data-svc="2" aria-controls="svc-card-2"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M7 21l3-6 2 2v4M14 21l-1-6 3-3-2-4-4 2-2 4"/></svg>Spaziergang</button>
           </div>
         </div>
         <div class="svc-grid">
-          <article class="svc-card">
+          <article class="svc-card" id="svc-card-0">
             <div class="svc-photo"><img src="/img/svc-home.webp?v=2a0dfc1e0c" width="900" height="600" alt="Zwei Freundinnen und ein kleiner Hund entspannt auf einem Bett zu Hause" loading="eager" decoding="async"><span class="svc-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></span></div>
             <div class="svc-body">
               <h3>Betreuung zu Hause</h3>
@@ -150,7 +150,7 @@
               <p class="svc-unit">Preis gemeinsam vereinbart, pro Nacht</p>
             </div>
           </article>
-          <article class="svc-card">
+          <article class="svc-card" id="svc-card-1">
             <div class="svc-photo"><img src="/img/svc-visit.webp?v=b44f4b0f43" width="900" height="600" alt="Hände, die sich um eine Katze kümmern" loading="eager" decoding="async"><span class="svc-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div>
             <div class="svc-body">
               <h3>Hausbesuch</h3>
@@ -163,7 +163,7 @@
               <p class="svc-unit">Preis gemeinsam vereinbart, pro Besuch</p>
             </div>
           </article>
-          <article class="svc-card">
+          <article class="svc-card" id="svc-card-2">
             <div class="svc-photo"><img src="/img/svc-walk.webp?v=511392b1d1" width="900" height="600" alt="Ein Gassigeher mit mehreren Hunden" loading="eager" decoding="async"><span class="svc-ic"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="4" r="2"/><path d="M7 21l3-6 2 2v4M14 21l-1-6 3-3-2-4-4 2-2 4"/></svg></span></div>
             <div class="svc-body">
               <h3>Spaziergang</h3>
@@ -375,6 +375,6 @@
       <div class="legal">© <span id="year">2026</span> 4PetsGo · Herausgeber: João Frederico Lourenço Nunes, 30 avenue Maréchal Foch, 69006 Lyon, France · 4petsgo@gmail.com<br>Hosting: Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA.</div>
     </div>
   </footer>
-  <script src="/landing.js?v=0572b79e53" defer></script>
+  <script src="/landing.js?v=2d7ecb9236" defer></script>
 </body>
 </html>

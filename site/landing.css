@@ -486,7 +486,7 @@ footer.site .legal { margin-top: 24px; border-top: 1px solid rgba(255, 255, 255,
   transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s; }
 .services.in .svc-mark::before, .no-js .svc-mark::before { transform: scaleX(1) rotate(-1.2deg); }
 .svc-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 22px; }
-.svc-pills span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.85);
+.svc-pills button { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: rgba(255, 255, 255, 0.85);
   border: 1px solid rgba(36, 87, 58, 0.12); box-shadow: 0 6px 16px rgba(18, 48, 31, 0.08); font-weight: 700; font-size: 14.5px; color: var(--forest); }
 .svc-pills svg { color: var(--forest); }
 .services .head .lead { margin: 14px auto 0; }
@@ -504,18 +504,37 @@ footer.site .legal { margin-top: 24px; border-top: 1px solid rgba(255, 255, 255,
 .svc-unit { margin-top: auto; padding-top: 18px; font-size: 13.5px; font-weight: 700; color: var(--forest); }
 .svc-unit::before { content: ""; display: block; height: 1px; background: rgba(36, 87, 58, 0.12); margin-bottom: 14px; }
 .svc-cta { text-align: center; margin-top: 40px; }
-@media (max-width: 960px) { .svc-grid { grid-template-columns: 1fr; max-width: 520px; margin-left: auto; margin-right: auto; } }
+@media (max-width: 960px) { .svc-grid:not(.deck) { grid-template-columns: 1fr; max-width: 520px; margin-left: auto; margin-right: auto; } }
 
-/* Service cards entrance (05/12/2026, replaces the diagonal sweep the founder did not like): once, as the section
-   enters the screen, the three cards rise one after another (0.18 s apart) while each photo settles from a slight zoom,
-   iOS-like expo ease. Only set up by landing.js (no script, or « Réduire les animations »: the cards are simply there). */
-.svc-grid.rise .svc-card { opacity: 0; transform: translateY(46px) scale(0.96); }
-.svc-grid.rise .svc-photo img { transform: scale(1.18); }
-.svc-grid.rise.go .svc-card { opacity: 1; transform: none;
-  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 1.3s cubic-bezier(0.16, 1, 0.3, 1); }
-.svc-grid.rise.go .svc-photo img { transform: none; transition: transform 1.8s cubic-bezier(0.16, 1, 0.3, 1); }
-.svc-grid.rise.go .svc-card:nth-child(2), .svc-grid.rise.go .svc-card:nth-child(2) .svc-photo img { transition-delay: 0.18s; }
-.svc-grid.rise.go .svc-card:nth-child(3), .svc-grid.rise.go .svc-card:nth-child(3) .svc-photo img { transition-delay: 0.36s; }
+/* Services deck (founder's request, 17/12/2026, like the pricing tables of the app; replaces the three cards side by
+   side and their entrance): one card in front, the two others turned behind it on each side. The pills above are the
+   tabs; touching a card behind, swiping or the arrow keys bring another one to the front. Set up by landing.js only:
+   without a script the three cards stay in their grid. On a computer the card in front lies flat (photo on the left). */
+.svc-pill { font: inherit; cursor: pointer; transition: background 0.3s, color 0.3s, box-shadow 0.3s; }
+.svc-pill[aria-selected="true"] { background: var(--forest); color: #fff; border-color: var(--forest); box-shadow: 0 10px 22px rgba(36, 87, 58, 0.25); }
+.svc-pill[aria-selected="true"] svg { color: #fff; }
+.svc-pill:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.services { overflow-x: clip; }
+.svc-grid.deck { display: block; position: relative; max-width: none; perspective: 1400px; touch-action: pan-y; margin-top: 40px; }
+.deck .svc-card { position: absolute; top: 0; left: 50%; width: min(860px, 82%); margin-left: calc(min(860px, 82%) / -2);
+  transition: transform 0.75s cubic-bezier(0.32, 0.72, 0, 1), opacity 0.6s cubic-bezier(0.32, 0.72, 0, 1), box-shadow 0.6s;
+  transform-origin: 50% 50%; will-change: transform; }
+.deck .svc-card[data-pos="0"] { transform: none; z-index: 3; box-shadow: 0 30px 60px rgba(18, 48, 31, 0.18); }
+.deck .svc-card[data-pos="-1"] { transform: translateX(-44%) scale(0.8) rotateY(22deg); opacity: 0.5; z-index: 1; cursor: pointer; }
+.deck .svc-card[data-pos="1"] { transform: translateX(44%) scale(0.8) rotateY(-22deg); opacity: 0.5; z-index: 1; cursor: pointer; }
+.deck .svc-card[data-pos="-1"]:hover, .deck .svc-card[data-pos="1"]:hover { opacity: 0.7; }
+@media (min-width: 761px) {
+  .deck .svc-card { flex-direction: row; }
+  .deck .svc-photo { flex: 0 0 44%; aspect-ratio: auto; min-height: 340px; }
+  .deck .svc-ic { left: auto; right: -26px; bottom: auto; top: 28px; }
+  .deck .svc-body { padding: 32px 36px 28px 48px; }
+}
+@media (max-width: 760px) {
+  .deck .svc-card { width: 84%; margin-left: -42%; }
+  .deck .svc-photo { aspect-ratio: 16 / 10; }
+  .deck .svc-card[data-pos="-1"] { transform: translateX(-58%) scale(0.84) rotateY(20deg); }
+  .deck .svc-card[data-pos="1"] { transform: translateX(58%) scale(0.84) rotateY(-20deg); }
+}
 
 /* Scroll cue (05/12/2026): a small frosted pill at the bottom of the first screen, like Apple or Airbnb pages,
    so visitors know the page goes on. Appears 1.2 s after load, only at the top of the page; fades away at the

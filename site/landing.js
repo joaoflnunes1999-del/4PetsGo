@@ -215,22 +215,49 @@
   Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
 })();
 
-// Services: the three cards rise one after another, photos settling from a slight zoom (once).
+// Services deck (17/12/2026): one card in front, the two others behind it; pills, a touch on a card behind, a swipe
+// or the arrow keys turn another one to the front. The deck's height follows its tallest card.
 (function () {
   var grid = document.querySelector('.svc-grid');
-  if (!grid || !('IntersectionObserver' in window)) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var r = grid.getBoundingClientRect();
-  if (r.top < window.innerHeight * 0.9 && r.bottom > 0) return; // already on screen when the page opens: no hiding
-  grid.classList.add('rise');
-  var io = new IntersectionObserver(function (entries) {
-    if (!entries.some(function (e) { return e.isIntersecting; })) return;
-    io.disconnect();
-    grid.classList.add('go');
-  }, { rootMargin: '0px 0px -8% 0px', threshold: 0 });
-  io.observe(grid);
+  var pills = Array.prototype.slice.call(document.querySelectorAll('.svc-pill'));
+  if (!grid || pills.length !== 3) return;
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.svc-card'));
+  var active = 0;
+  grid.classList.add('deck');
+  var tabs = pills[0].parentNode;
+  tabs.setAttribute('role', 'tablist');
+  function show(i) {
+    active = (i + 3) % 3;
+    cards.forEach(function (c, k) {
+      var pos = ((k - active + 4) % 3) - 1;
+      c.setAttribute('data-pos', String(pos));
+      c.setAttribute('aria-hidden', pos === 0 ? 'false' : 'true');
+      Array.prototype.forEach.call(c.querySelectorAll('a, button'), function (el) { el.tabIndex = pos === 0 ? 0 : -1; });
+    });
+    pills.forEach(function (p, k) { p.setAttribute('role', 'tab'); p.setAttribute('aria-selected', k === active ? 'true' : 'false'); p.tabIndex = k === active ? 0 : -1; });
+  }
+  function fit() {
+    var h = 0;
+    cards.forEach(function (c) { h = Math.max(h, c.offsetHeight); });
+    grid.style.height = h + 'px';
+  }
+  pills.forEach(function (p, k) { p.addEventListener('click', function () { show(k); }); });
+  tabs.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault(); show(active + (e.key === 'ArrowRight' ? 1 : -1)); pills[active].focus();
+  });
+  cards.forEach(function (c, k) { c.addEventListener('click', function () { if (k !== active) show(k); }); });
+  var x0 = null, y0 = 0;
+  grid.addEventListener('pointerdown', function (e) { x0 = e.clientX; y0 = e.clientY; });
+  grid.addEventListener('pointerup', function (e) {
+    if (x0 === null) return;
+    var dx = e.clientX - x0, dy = e.clientY - y0; x0 = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(active + (dx < 0 ? 1 : -1));
+  });
+  show(0); fit();
+  window.addEventListener('resize', fit);
+  Array.prototype.forEach.call(grid.querySelectorAll('img'), function (img) { if (!img.complete) img.addEventListener('load', fit); });
 })();
-
 
 // Scroll cue: shown 1.2 s after load when the visitor is still at the top; gone for good at the first scroll.
 (function () {
