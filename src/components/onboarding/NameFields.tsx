@@ -12,7 +12,6 @@ import { spacing } from '@/theme';
 export const CIVILITIES: { id: Civility; label: string }[] = [
   { id: 'mrs', label: 'Madame' },
   { id: 'mr', label: 'Monsieur' },
-  { id: 'unsaid', label: 'Je préfère ne pas le dire' },
 ];
 
 /**

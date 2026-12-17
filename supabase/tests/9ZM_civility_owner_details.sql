@@ -1,5 +1,5 @@
 -- Civility and the Owner's private details: last name and civility without birth date or phone; a Pet Sitter
--- still needs both; the civility is one of three values; nobody else reads them.
+-- still needs both; the civility is Madame or Monsieur only; nobody else reads them.
 create or replace function pg_temp.act(p_uid text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
@@ -14,13 +14,13 @@ begin
   insert into public.profiles (id, role, first_name, city_id, country, handle) values ('00000000-0000-0000-0000-00000000f201', 'owner', 'Inès', 'paris', 'FR', 'Ines2026');
   insert into public.personal_details (id, last_name, civility) values ('00000000-0000-0000-0000-00000000f201', 'Durand', 'mrs');
   assert (select civility from public.personal_details where id = '00000000-0000-0000-0000-00000000f201') = 'mrs', 'owner civility kept';
-  update public.personal_details set civility = 'unsaid' where id = '00000000-0000-0000-0000-00000000f201';
+  update public.personal_details set civility = 'mr' where id = '00000000-0000-0000-0000-00000000f201';
   begin
-    update public.personal_details set civility = 'dr' where id = '00000000-0000-0000-0000-00000000f201';
+    update public.personal_details set civility = 'unsaid' where id = '00000000-0000-0000-0000-00000000f201';
     v_ok := false;
   exception when check_violation then v_ok := true;
   end;
-  assert v_ok, 'unknown civility refused';
+  assert v_ok, 'only Madame or Monsieur accepted';
   reset role;
 
   -- A Pet Sitter without a birth date or phone is refused.

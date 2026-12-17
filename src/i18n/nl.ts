@@ -2311,7 +2311,6 @@ export const NL: Dictionary = {
   "Civilité": "Aanhef",
   "Madame": "Mevrouw",
   "Monsieur": "Meneer",
-  "Je préfère ne pas le dire": "Zeg ik liever niet",
   "Indiquez votre civilité.": "Kies uw aanhef.",
   "Votre nom d’utilisateur est ce que verront les Pet Sitters.": "Uw gebruikersnaam is wat Pet Sitters zien.",
 };

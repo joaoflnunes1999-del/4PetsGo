@@ -2399,7 +2399,6 @@ export const PT: Dictionary = {
   "Civilité": "Tratamento",
   "Madame": "Senhora",
   "Monsieur": "Senhor",
-  "Je préfère ne pas le dire": "Prefiro não dizer",
   "Indiquez votre civilité.": "Indique o seu tratamento.",
   "Votre nom d’utilisateur est ce que verront les Pet Sitters.": "O seu nome de utilizador é o que os Pet Sitters vão ver.",
 };

@@ -2311,7 +2311,6 @@ export const EN: Dictionary = {
   "Civilité": "Title",
   "Madame": "Ms",
   "Monsieur": "Mr",
-  "Je préfère ne pas le dire": "I’d rather not say",
   "Indiquez votre civilité.": "Choose your title.",
   "Votre nom d’utilisateur est ce que verront les Pet Sitters.": "Your username is what Pet Sitters will see.",
 };

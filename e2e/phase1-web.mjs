@@ -1277,7 +1277,7 @@ try {
     // first name, editable when free (any case).
     await id('onboarding-stage-label').getByText('Étape 1 sur 7 · Vous').waitFor();
     if (!(await id('sitter-next').isDisabled())) throw new Error('the first slide needs a name');
-    await id('sitter-civility-unsaid').click();
+    await id('sitter-civility-mr').click();
     await id('sitter-firstname').fill('Alex');
     await id('sitter-lastname').fill('Martin');
     const suggested = await id('sitter-handle').inputValue();
