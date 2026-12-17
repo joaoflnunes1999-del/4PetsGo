@@ -1,0 +1,112 @@
+[
+  {
+    "id": "lukas",
+    "platform": "ios",
+    "profile": "Bank clerk, 41, Swiss German living in Geneva, owns a young Labrador, big iPhone, reads German only. Has never seen 4PetsGo.",
+    "goal": "As a dog owner: create an account, add his dog with its care sheet, find a Pet Sitter near Geneva, send a boarding request, accept an offer, pay (demo) and open the mission chat. The whole journey, end to end.",
+    "locale": "de-CH",
+    "geo": [46.2044, 6.1432],
+    "email": "lukas@example.com",
+    "device": {"simulator": "iPhone 16 Pro Max", "ios": 18, "text_size": "large", "theme": "light"}
+  },
+  {
+    "id": "camille",
+    "platform": "ios",
+    "profile": "Retired librarian, 68, Paris, low vision: the largest accessibility text size on a small iPhone, reduced motion on. First pet-sitting app of her life, reads every word, slow and careful.",
+    "goal": "As a cat owner: create an account and set up her cat's profile and care sheet without help. Every button must stay readable and reachable.",
+    "locale": "fr-FR",
+    "geo": [48.8566, 2.3522],
+    "email": "camille@example.com",
+    "device": {"simulator": "iPhone SE (3rd generation)", "ios": 18, "text_size": "accessibility-extra-extra-extra-large", "theme": "light", "reduce_motion": true}
+  },
+  {
+    "id": "beatriz",
+    "platform": "ios",
+    "profile": "Nurse, 34, Portuguese living in Paris, reads European Portuguese, larger text, wants to earn extra money pet-sitting at weekends.",
+    "goal": "Sign up as a Pet Sitter through every step until the profile is published, then block a holiday period in the Agenda.",
+    "locale": "pt-PT",
+    "geo": [48.8462, 2.3371],
+    "email": "beatriz@example.com",
+    "device": {"simulator": "iPhone 16e", "ios": 18, "text_size": "extra-large", "theme": "light"}
+  },
+  {
+    "id": "marco",
+    "platform": "ios",
+    "profile": "Delivery driver, 24, from Ticino, reads Italian, dark mode everywhere, impatient: taps the first thing that looks clickable, skips every text and optional step.",
+    "goal": "Get from first launch to a sent request for his dog as fast as possible, skipping everything optional. Report every place that slows him down.",
+    "locale": "it-CH",
+    "geo": [46.5197, 6.6323],
+    "email": "marco@example.com",
+    "device": {"simulator": "iPhone 16", "ios": 18, "text_size": "medium", "theme": "dark"}
+  },
+  {
+    "id": "eva",
+    "platform": "ios",
+    "profile": "Lawyer, 52, Dutch living in Paris, accessibility text size, reads every word including the fine print, careful with money.",
+    "goal": "Understand what the Owner Club costs and gives, read the cancellation terms before paying a mission, and check that no text is cut off.",
+    "locale": "nl-NL",
+    "geo": [48.8738, 2.2950],
+    "email": "eva@example.com",
+    "device": {"simulator": "iPhone 16 Plus", "ios": 18, "text_size": "accessibility-medium", "theme": "light"}
+  },
+  {
+    "id": "james",
+    "platform": "ios",
+    "profile": "Engineer, 38, British expat in Geneva, small iPhone, owns two cats, travels for work and wants daily visits, not boarding.",
+    "goal": "Book home visits for his two cats for one week: account, both cats, request, compare offers, pay (demo).",
+    "locale": "en-GB",
+    "geo": [46.1983, 6.1430],
+    "email": "james@example.com",
+    "device": {"simulator": "iPhone SE (3rd generation)", "ios": 18, "text_size": "large", "theme": "light"}
+  },
+  {
+    "id": "sophie",
+    "platform": "android",
+    "profile": "Student, 22, Lausanne, reads French, small cheap Android phone with larger text, wants to pet-sit dogs near campus.",
+    "goal": "Sign up as a Pet Sitter (dogs only, walks included) until the profile is published, then look at her requests and agenda.",
+    "locale": "fr-CH",
+    "geo": [46.5197, 6.6323],
+    "email": "sophie@example.com",
+    "device": {"name": "Small phone, Android 11", "profile": "Nexus 5", "android_api": 30, "font_scale": 1.3, "theme": "light"}
+  },
+  {
+    "id": "helga",
+    "platform": "android",
+    "profile": "Retired nurse, 71, German living near Geneva, low vision: Android's largest font (200%), increased contrast. Loves animals, slow and careful.",
+    "goal": "Sign up as a Pet Sitter for cats and small animals. Every screen must be readable and every button reachable without zooming.",
+    "locale": "de-DE",
+    "geo": [46.1950, 6.2350],
+    "email": "helga@example.com",
+    "device": {"name": "Pixel 7, Android 14, 200% font", "profile": "pixel_7", "android_api": 34, "font_scale": 2.0, "theme": "light", "increase_contrast": true}
+  },
+  {
+    "id": "rui",
+    "platform": "android",
+    "profile": "Construction worker, 29, Portuguese living in Annemasse, reads Portuguese, taps fast with big fingers, skips every text, red-green color blind.",
+    "goal": "Become a Pet Sitter as fast as possible, skipping everything optional, then set his prices again from his profile.",
+    "locale": "pt-PT",
+    "geo": [46.1934, 6.2342],
+    "email": "rui@example.com",
+    "device": {"name": "Pixel 3a, Android 12", "profile": "pixel_3a", "android_api": 31, "font_scale": 1.15, "theme": "light", "color_filter": "deuteranopia"}
+  },
+  {
+    "id": "paolo",
+    "platform": "android",
+    "profile": "Chef, 45, Italian living in Lyon, dark mode, flaky connection on the train, leaves the app and comes back.",
+    "goal": "As a dog owner: create an account and fill his dog's profile and care sheet in short sessions, leaving the app and coming back each time.",
+    "locale": "it-IT",
+    "geo": [45.7640, 4.8357],
+    "email": "paolo@example.com",
+    "device": {"name": "Pixel 5, Android 12", "profile": "pixel_5", "android_api": 31, "font_scale": 1.0, "theme": "dark", "network": "flaky"}
+  },
+  {
+    "id": "lucia",
+    "platform": "android",
+    "profile": "Teacher, 47, Spanish living in Geneva, uses the family tablet, reads Spanish.",
+    "goal": "Sign up as a Pet Sitter on the big screen and judge whether the layout uses the space.",
+    "locale": "es-ES",
+    "geo": [46.2044, 6.1432],
+    "email": "lucia@example.com",
+    "device": {"name": "Pixel Tablet, Android 14", "profile": "pixel_tablet", "android_api": 34, "font_scale": 1.0, "theme": "light"}
+  }
+]
