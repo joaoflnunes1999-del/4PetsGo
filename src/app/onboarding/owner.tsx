@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { saveSignupNow } from '@/store/accountSync';
 import { useState } from 'react';
@@ -11,14 +12,14 @@ import { AddressPicker, type PickedPlace } from '@/components/onboarding/Address
 import { addressFromPlace } from '@/features/address/memberAddress';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
-import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
+import { ActionSheet, AnimatedIcon, Button, Icon, Input, Tappable, Text } from '@/components/ui';
 import { signedInLabel } from '@/features/account/socialProfile';
 import { EmailTakenNotice } from '@/components/auth/EmailTakenNotice';
 import { useMemberRedirect } from '@/components/onboarding/useMemberRedirect';
 import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useEmailTaken, useSignedInProfile } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import { Captcha } from '@/components/auth/Captcha';
-import { colors, radius, shadow } from '@/theme';
+import { colors, motion, radius, shadow } from '@/theme';
 
 /** One question per slide (founder's choice B of 17/12/2026), each with its pet in a bubble. */
 const SLIDES = [
@@ -51,6 +52,11 @@ export default function OwnerOnboarding() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [slide, setSlide] = useState(0);
+  // Optional profile photo (founder's request of 17/12/2026): once given, it replaces the pets in the bubble of
+  // every slide. A Google photo counts too.
+  const [pickedPhoto, setPickedPhoto] = useState<string>();
+  const photoUri = pickedPhoto ?? social?.avatarUrl;
+  const [photoOpen, setPhotoOpen] = useState(false);
   const pw = passwordFieldsError(password, '');
   const emailError = !social && email.trim() && !isValidEmail(email) ? 'Adresse e-mail invalide' : undefined;
   // Signed in with an e-mail account that has no profile yet (form lost on another browser): the password exists.
@@ -63,6 +69,15 @@ export default function OwnerOnboarding() {
   const valid = nameOk && accountOk && !!place;
   const canGoOn = [nameOk, accountOk, valid][slide];
   const current = SLIDES[slide];
+
+  const pickPhoto = async (source: 'camera' | 'library') => {
+    setPhotoOpen(false);
+    const perm = source === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!perm.granted) return;
+    const opts = { mediaTypes: ['images'] as ImagePicker.MediaType[], quality: 0.7, allowsEditing: true, aspect: [1, 1] as [number, number] };
+    const res = source === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
+    if (!res.canceled && res.assets?.length) setPickedPhoto(res.assets[0].uri);
+  };
 
   const submit = async () => {
     if (!place) return;
@@ -81,6 +96,7 @@ export default function OwnerOnboarding() {
       return;
     }
     complete(owner);
+    if (pickedPhoto) await useAppStore.getState().updateOwner({ photoUri: pickedPhoto });
     if (address) useAppStore.getState().setMyAddress(address);
     dropDrafts('signup:owner:');
     // Signed in with Google or Apple: the profile reaches the server before moving on (any browser finds it).
@@ -105,11 +121,31 @@ export default function OwnerOnboarding() {
       title={current.title}
       subtitle={current.subtitle}
       onBack={slide > 0 ? () => setSlide(slide - 1) : undefined}
-      hero={() => (
-        <View style={styles.bubble}>
-          <Image source={current.pet} style={styles.pet} contentFit="cover" accessibilityIgnoresInvertColors />
-        </View>
-      )}
+      hero={() => {
+        const bubble = (
+          <View style={styles.bubble}>
+            <Image
+              source={photoUri ? { uri: photoUri } : current.pet}
+              style={styles.pet}
+              contentFit="cover"
+              transition={motion.imageFade}
+              accessibilityIgnoresInvertColors
+              testID={photoUri ? 'owner-bubble-photo' : 'owner-bubble-pet'}
+            />
+          </View>
+        );
+        // First slide: the bubble is where the photo is added.
+        return slide === 0 ? (
+          <Tappable accessibilityRole="button" accessibilityLabel={photoUri ? 'Changer la photo de profil' : 'Ajouter une photo de profil'} onPress={() => setPhotoOpen(true)} testID="owner-photo">
+            {bubble}
+            <View style={styles.badge}>
+              <Icon name="camera" size={14} color="textInverse" />
+            </View>
+          </Tappable>
+        ) : (
+          bubble
+        );
+      }}
       footer={
         <>
           {error ? (
@@ -129,7 +165,17 @@ export default function OwnerOnboarding() {
         </>
       }>
       {slide === 0 ? (
-        <Input label="Prénom" required value={firstName} onChangeText={setFirstName} placeholder="Ex. Julie" autoCapitalize="words" autoFocus testID="owner-firstname" />
+        <>
+          <Input label="Prénom" required value={firstName} onChangeText={setFirstName} placeholder="Ex. Julie" autoCapitalize="words" autoFocus testID="owner-firstname" />
+          <Button
+            label={photoUri ? 'Changer la photo de profil' : 'Ajouter une photo (facultatif)'}
+            variant="ghost"
+            size="sm"
+            icon="camera"
+            onPress={() => setPhotoOpen(true)}
+            testID="owner-photo-add"
+          />
+        </>
       ) : null}
       {slide === 1 ? (
         <>
@@ -177,6 +223,15 @@ export default function OwnerOnboarding() {
         </>
       ) : null}
       {slide === 2 ? <AddressPicker value={place} onChange={setPlace} /> : null}
+      <ActionSheet
+        visible={photoOpen}
+        onClose={() => setPhotoOpen(false)}
+        title="Photo de profil"
+        actions={[
+          { label: 'Prendre une photo', icon: 'camera', onPress: () => pickPhoto('camera') },
+          { label: 'Choisir dans la photothèque', icon: 'image', onPress: () => pickPhoto('library'), testID: 'owner-photo-library' },
+        ]}
+      />
     </OnboardingShell>
   );
 }
@@ -184,4 +239,17 @@ export default function OwnerOnboarding() {
 const styles = StyleSheet.create({
   bubble: { width: 92, height: 92, borderRadius: radius.pill, borderWidth: 5, borderColor: colors.surface, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
   pet: { width: '100%', height: '100%' },
+  badge: {
+    position: 'absolute',
+    right: 0,
+    bottom: 2,
+    width: 30,
+    height: 30,
+    borderRadius: radius.pill,
+    borderWidth: 3,
+    borderColor: colors.surface,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
 });
