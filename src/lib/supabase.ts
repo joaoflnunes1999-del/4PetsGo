@@ -180,6 +180,7 @@ export async function exchangeAuthCode(code: string): Promise<string | undefined
 }
 
 const GOOGLE_PENDING_KEY = '4petsgo-google-signin';
+const GOOGLE_PENDING_MS = 10 * 60 * 1000;
 
 /**
  * Sign in with Google. On the web (founder's choice B of 12/12/2026) the page asks Google itself for an ID token
@@ -195,7 +196,9 @@ export async function signInWithGoogle(): Promise<string | undefined> {
     if (!clientId || typeof window === 'undefined') return GOOGLE_UNAVAILABLE;
     const nonce = randomToken();
     const state = randomToken();
-    window.sessionStorage.setItem(GOOGLE_PENDING_KEY, JSON.stringify({ nonce, state }));
+    // localStorage, not sessionStorage: on an iPhone, Google can come back in another tab (account chooser, Google
+    // app), where sessionStorage is empty and the sign-in was lost (founder's report of 17/12/2026).
+    window.localStorage.setItem(GOOGLE_PENDING_KEY, JSON.stringify({ nonce, state, at: Date.now() }));
     const lang = currentLanguage();
     window.location.assign(
       googleAuthUrl({ clientId, redirectUri: `${window.location.origin}/auth/callback`, nonceHash: await sha256Hex(nonce), state, lang: lang === 'pt' ? 'pt-PT' : lang }),
@@ -216,11 +219,11 @@ export async function finishGoogleSignIn(url: string): Promise<string | undefine
   const got = idTokenFrom(url);
   if (!got) return undefined;
   if (!supabase) return AUTH_NOT_CONFIGURED;
-  const raw = typeof window !== 'undefined' ? window.sessionStorage.getItem(GOOGLE_PENDING_KEY) : null;
-  if (typeof window !== 'undefined') window.sessionStorage.removeItem(GOOGLE_PENDING_KEY);
-  const pending = raw ? (JSON.parse(raw) as { nonce?: string; state?: string }) : undefined;
-  // Only a sign-in started on this page: same state, and the nonce Supabase checks against the token.
-  if (!pending?.nonce || pending.state !== got.state) return GOOGLE_UNAVAILABLE;
+  const raw = typeof window !== 'undefined' ? window.localStorage.getItem(GOOGLE_PENDING_KEY) : null;
+  if (typeof window !== 'undefined') window.localStorage.removeItem(GOOGLE_PENDING_KEY);
+  const pending = raw ? (JSON.parse(raw) as { nonce?: string; state?: string; at?: number }) : undefined;
+  // Only a sign-in started in this browser in the last 10 minutes: same state, and the nonce Supabase checks.
+  if (!pending?.nonce || pending.state !== got.state || Date.now() - (pending.at ?? 0) > GOOGLE_PENDING_MS) return GOOGLE_UNAVAILABLE;
   const { error } = await supabase.auth.signInWithIdToken({ provider: 'google', token: got.idToken, nonce: pending.nonce });
   return error ? GOOGLE_UNAVAILABLE : undefined;
 }

@@ -2286,7 +2286,6 @@ export const NL: Dictionary = {
   "Votre compte": "Je account",
   "Comment vous appelez-vous ?": "Hoe heet je?",
   "Créez votre compte": "Maak je account aan",
-  "En un clic avec Google, ou avec votre e-mail.": "In één klik met Google, of met je e-mail.",
   "Où habitez-vous ?": "Waar woon je?",
   "Pour trouver des Pet Sitters près de chez vous. Votre adresse n’est jamais affichée publiquement.": "Om Pet Sitters bij jou in de buurt te vinden. Je adres wordt nooit openbaar getoond.",
   "Son espèce": "Soort",
@@ -2317,4 +2316,5 @@ export const NL: Dictionary = {
   "Le Pet Sitter saura à qui il a affaire.": "De Pet Sitter weet dan voor wie hij zorgt.",
   "Son nom et sa race, pour bien le présenter aux Pet Sitters.": "Naam en ras, om het goed voor te stellen aan Pet Sitters.",
   "Votre choix": "Uw keuze",
+  "Votre e-mail et un mot de passe pour vous connecter.": "Je e-mail en een wachtwoord om in te loggen.",
 };

@@ -27,7 +27,7 @@ import { colors, motion, radius, shadow } from '@/theme';
 /** One question per slide (founder's choice B of 17/12/2026), each with its pet in a bubble. */
 const SLIDES = [
   { stage: 'Vous', title: 'Comment vous appelez-vous ?', subtitle: 'Votre nom d’utilisateur est ce que verront les Pet Sitters.', pet: require('@/assets/images/signup/name-tag.jpg') },
-  { stage: 'Votre compte', title: 'Créez votre compte', subtitle: 'En un clic avec Google, ou avec votre e-mail.', pet: require('@/assets/images/signup/account.jpg') },
+  { stage: 'Votre compte', title: 'Créez votre compte', subtitle: 'Votre e-mail et un mot de passe pour vous connecter.', pet: require('@/assets/images/signup/account.jpg') },
   { stage: 'Votre adresse', title: 'Où habitez-vous ?', subtitle: 'Pour trouver des Pet Sitters près de chez vous. Votre adresse n’est jamais affichée publiquement.', pet: require('@/assets/images/signup/home.jpg') },
 ] as const;
 
@@ -175,6 +175,7 @@ export default function OwnerOnboarding() {
       }>
       {slide === 0 ? (
         <>
+          {social ? null : <GoogleSignupButton form="/onboarding/owner" testID="owner-google" />}
           <NameFields fields={names} />
           <Button
             label={photoUri ? 'Changer la photo de profil' : 'Ajouter une photo (facultatif)'}
@@ -192,9 +193,7 @@ export default function OwnerOnboarding() {
             <Text variant="callout" color="textMuted" testID="owner-signed-in">
               {signedInLabel(social)}
             </Text>
-          ) : (
-            <GoogleSignupButton form="/onboarding/owner" testID="owner-google" />
-          )}
+          ) : null}
           <Input
             label="E-mail"
             required

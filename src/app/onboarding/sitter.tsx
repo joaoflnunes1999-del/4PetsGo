@@ -60,7 +60,7 @@ const GARDEN: { value: HomeDetails['garden']; label: string }[] = [
  */
 const SLIDES = [
   { stage: 'Vous', title: 'Comment vous appelez-vous ?', subtitle: 'Votre nom d’utilisateur est ce que verront les propriétaires.', photo: require('@/assets/images/signup/sitter-woman.jpg') },
-  { stage: 'Votre compte', title: 'Créez votre compte', subtitle: 'En un clic avec Google, ou avec votre e-mail.', photo: require('@/assets/images/signup/account.jpg') },
+  { stage: 'Votre compte', title: 'Créez votre compte', subtitle: 'Votre e-mail et un mot de passe pour vous connecter.', photo: require('@/assets/images/signup/account.jpg') },
   { stage: 'Vos coordonnées', title: 'Vos coordonnées', subtitle: 'Il faut avoir au moins 18 ans pour être Pet Sitter.', photo: require('@/assets/images/signup/name-tag.jpg') },
   { stage: 'Votre adresse', title: 'Où habitez-vous ?', subtitle: 'Les propriétaires voient seulement votre ville et une distance approximative.', photo: require('@/assets/images/signup/home.jpg') },
   { stage: 'Vos services', title: 'Que proposez-vous ?', subtitle: 'Garde chez vous, visites à domicile ou promenades.', photo: require('@/assets/images/tips/answer.jpg') },
@@ -362,7 +362,8 @@ export default function SitterOnboarding() {
       }>
       {slide === 0 ? (
         <>
-        <NameFields fields={names} />
+          {social ? null : <GoogleSignupButton form="/onboarding/sitter" testID="sitter-google" />}
+          <NameFields fields={names} />
           <Button
             label={photoUri ? 'Changer la photo de profil' : 'Ajouter une photo de profil'}
             variant="ghost"
@@ -375,7 +376,6 @@ export default function SitterOnboarding() {
       ) : null}
       {slide === 1 ? (
         <>
-          {social ? null : <GoogleSignupButton form="/onboarding/sitter" testID="sitter-google" />}
         {social ? (
           <Text variant="callout" color="textMuted" testID="sitter-signed-in">
             {signedInLabel(social)}

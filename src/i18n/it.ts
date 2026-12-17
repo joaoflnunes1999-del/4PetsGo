@@ -2286,7 +2286,6 @@ export const IT: Dictionary = {
   "Votre compte": "Il suo account",
   "Comment vous appelez-vous ?": "Come si chiama?",
   "Créez votre compte": "Crei il suo account",
-  "En un clic avec Google, ou avec votre e-mail.": "Con un clic tramite Google, o con la sua e-mail.",
   "Où habitez-vous ?": "Dove abita?",
   "Pour trouver des Pet Sitters près de chez vous. Votre adresse n’est jamais affichée publiquement.": "Per trovare Pet Sitter vicino a lei. Il suo indirizzo non viene mai mostrato pubblicamente.",
   "Son espèce": "La specie",
@@ -2317,4 +2316,5 @@ export const IT: Dictionary = {
   "Le Pet Sitter saura à qui il a affaire.": "Il Pet Sitter saprà di chi si prende cura.",
   "Son nom et sa race, pour bien le présenter aux Pet Sitters.": "Nome e razza, per presentarlo bene ai Pet Sitter.",
   "Votre choix": "La tua scelta",
+  "Votre e-mail et un mot de passe pour vous connecter.": "La sua e-mail e una password per accedere.",
 };
