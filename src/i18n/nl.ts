@@ -187,7 +187,6 @@ export const NL: Dictionary = {
   "Portugal (+351)": "Portugal (+351)",
   "Royaume-Uni (+44)": "Verenigd Koninkrijk (+44)",
   "Déjà un compte ?": "Heb je al een account?",
-  "Parlez-nous de lui": "Vertel ons over hem",
   "Étape {0} sur {1}": "Stap {0} van {1}",
   "Quelques minutes pour vous présenter : les propriétaires vous trouveront sur la carte.": "Een paar minuten om jezelf voor te stellen: eigenaren vinden je op de kaart.",
   "Coucou !": "Hoi!",
@@ -2297,4 +2296,10 @@ export const NL: Dictionary = {
   "En un clic avec Google, ou avec votre e-mail.": "In één klik met Google, of met je e-mail.",
   "Où habitez-vous ?": "Waar woon je?",
   "Pour trouver des Pet Sitters près de chez vous. Votre adresse n’est jamais affichée publiquement.": "Om Pet Sitters bij jou in de buurt te vinden. Je adres wordt nooit openbaar getoond.",
+  "Son espèce": "Soort",
+  "Son nom": "Naam",
+  "Son profil": "Profiel",
+  "Ses soins": "Verzorging",
+  "Comment s’appelle votre compagnon ?": "Hoe heet uw maatje?",
+  "Parlez-nous de {0}": "Vertel ons over {0}",
 };

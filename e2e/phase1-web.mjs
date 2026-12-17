@@ -177,18 +177,18 @@ try {
   });
   await step('owner onboarding', async () => {
     await id('role-owner').click();
-    // Three slides with a progress bar (17/12/2026): first name, account, address.
-    await id('onboarding-stage-label').getByText('Étape 1 sur 3 · Vous').waitFor();
+    // Three slides with a progress bar (17/12/2026): first name, account, address; the pet's four follow (7 in all).
+    await id('onboarding-stage-label').getByText('Étape 1 sur 7 · Vous').waitFor();
     await id('owner-firstname').fill('Julie');
     await id('owner-next').click();
     // The account: e-mail + password (confirmed by e-mail when a Supabase project is configured).
-    await id('onboarding-stage-label').getByText('Étape 2 sur 3 · Votre compte').waitFor();
+    await id('onboarding-stage-label').getByText('Étape 2 sur 7 · Votre compte').waitFor();
     await id('owner-email').fill('julie@exemple.fr');
     await id('owner-password').fill('chien');
     await page.getByText('Au moins 8 caractères, dont une lettre et un chiffre').first().waitFor();
     await id('owner-password').fill('chien2026');
     await id('owner-next').click();
-    await id('onboarding-stage-label').getByText('Étape 3 sur 3 · Votre adresse').waitFor();
+    await id('onboarding-stage-label').getByText('Étape 3 sur 7 · Votre adresse').waitFor();
     // Sign-up asks for the address (or the location permission) instead of a list of cities.
     await id('address-gps').waitFor();
     // Geolocation in Saint-Julien-en-Genevois (France, on the Geneva border): France and euros, with the real address (bug of 02/12/2026).
@@ -221,15 +221,18 @@ try {
     await shot('owner-onboarding');
     await id('owner-continue').click();
   });
-  await step('create pet: species → « Parlez-nous de lui » (breed, age, weight)', async () => {
+  await step('create pet: species → name and breed → profile (age, weight), one slide each', async () => {
     await id('species-dog').click();
-    // No separate breed page: the breed is picked from a sheet on the details page.
+    // One question per slide, continuing the Owner's progress bar (step 5 of 7).
+    if (!(await id('onboarding-stage-label').innerText()).includes('5')) throw new Error('the pet slides continue the sign-up steps');
+    if (!(await id('pet-next').isDisabled())) throw new Error('a name and a breed are needed to go on');
     await id('pet-name').fill('Pistache');
     if (await page.getByText('Date de naissance').count()) throw new Error('only the age is asked, no birth date');
     await id('pet-breed').click();
     await id('breed-search').fill('golden');
     await id('breed-dog-golden-retriever').click();
     await page.getByText('Cette image sera sa photo de profil par défaut').waitFor();
+    await id('pet-next').click();
     await id('pet-age').fill('4');
     await shot('breed-selected');
     if (!(await id('pet-create').isDisabled())) throw new Error('a dog cannot be created without its weight');

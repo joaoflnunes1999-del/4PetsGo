@@ -187,7 +187,6 @@ export const EN: Dictionary = {
   "Portugal (+351)": "Portugal (+351)",
   "Royaume-Uni (+44)": "United Kingdom (+44)",
   "Déjà un compte ?": "Already have an account?",
-  "Parlez-nous de lui": "Tell us about them",
   "Étape {0} sur {1}": "Step {0} of {1}",
   "Quelques minutes pour vous présenter : les propriétaires vous trouveront sur la carte.": "A few minutes to introduce yourself: owners will find you on the map.",
   "Coucou !": "Hi there!",
@@ -2297,4 +2296,10 @@ export const EN: Dictionary = {
   "En un clic avec Google, ou avec votre e-mail.": "In one click with Google, or with your e-mail.",
   "Où habitez-vous ?": "Where do you live?",
   "Pour trouver des Pet Sitters près de chez vous. Votre adresse n’est jamais affichée publiquement.": "To find Pet Sitters near you. Your address is never shown publicly.",
+  "Son espèce": "Kind",
+  "Son nom": "Name",
+  "Son profil": "Profile",
+  "Ses soins": "Care",
+  "Comment s’appelle votre compagnon ?": "What is your companion called?",
+  "Parlez-nous de {0}": "Tell us about {0}",
 };

@@ -6,14 +6,15 @@ import { StyleSheet, View } from 'react-native';
 import { CareForm } from '@/components/care/CareForm';
 import { useCareSigning } from '@/components/care/useCareSigning';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { FIRST_PET_STEP, OWNER_JOURNEY_STEPS } from '@/components/onboarding/ownerJourney';
 import { BreedImage } from '@/components/pets/BreedImage';
-import { Button, Chip, Icon, Input, Screen, Sheet, Text, Tappable } from '@/components/ui';
+import { Button, Chip, Icon, Input, RequiredMark, Screen, Sheet, Text, Tappable } from '@/components/ui';
 import type { Sex, Species } from '@/domain/types';
 import { GENERIC_BREED_ID, getBreed, searchBreeds } from '@/features/pets/breeds';
 import { SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { useT } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, motion, radius, spacing } from '@/theme';
+import { colors, motion, radius, shadow, spacing } from '@/theme';
 
 const SPECIES_PHOTO: Record<Species, number> = {
   dog: require('@/assets/images/welcome/beagle.jpg'),
@@ -24,23 +25,34 @@ const SPECIES_PHOTO: Record<Species, number> = {
   reptile: require('@/assets/images/species/reptile.jpg'),
 };
 
-/** Founder's request (04/12/2026): no separate breed page; the breed is asked on « Parlez-nous de lui ». */
-type Step = 'species' | 'details' | 'care';
+/**
+ * One question per slide, like the Owner's sign-up (founder's request of 17/12/2026, replaces « Parlez-nous de
+ * lui » with every field): its kind, its name and breed, its profile (age, sex, weight), then its care sheet.
+ */
+const STEPS = ['species', 'name', 'details', 'care'] as const;
+type Step = (typeof STEPS)[number];
+const STAGE: Record<Step, string> = { species: 'Son espèce', name: 'Son nom', details: 'Son profil', care: 'Ses soins' };
 
 /**
- * During sign-up (step 3 of 3), the pet steps use the sign-up frame (sage ground, progress, white panel);
- * from the Profile tab they stay a regular screen.
+ * During sign-up, the pet slides continue the Owner's journey (same progress bar, steps 4 to 7); from the Profile
+ * tab they are regular screens, with the same questions.
  */
 function Frame({
   onboarding,
+  step,
   title,
+  subtitle,
+  hero,
   back = true,
   onBack,
   footer,
   children,
 }: {
   onboarding: boolean;
-  title?: string;
+  step: Step;
+  title: string;
+  subtitle?: string;
+  hero?: ReactNode;
   back?: boolean;
   onBack?: () => void;
   footer?: ReactNode;
@@ -48,14 +60,29 @@ function Frame({
 }) {
   if (onboarding) {
     return (
-      <OnboardingShell step={3} steps={3} title={title ?? ''} onBack={onBack} footer={footer}>
+      <OnboardingShell
+        key={step}
+        step={FIRST_PET_STEP + STEPS.indexOf(step)}
+        steps={OWNER_JOURNEY_STEPS}
+        stage={STAGE[step]}
+        title={title}
+        subtitle={subtitle}
+        hero={hero ? () => hero : undefined}
+        onBack={onBack}
+        footer={footer}>
         {children}
       </OnboardingShell>
     );
   }
   return (
     <Screen back={back} footer={footer}>
-      {title ? <Text variant="displayM">{title}</Text> : null}
+      {hero ? <View style={styles.center}>{hero}</View> : null}
+      <Text variant="displayM">{title}</Text>
+      {subtitle ? (
+        <Text variant="callout" color="textMuted">
+          {subtitle}
+        </Text>
+      ) : null}
       {children}
     </Screen>
   );
@@ -88,7 +115,8 @@ export default function NewPet() {
   };
   // A dog's weight is mandatory (it drives the minimum price — never explained to owners, to avoid under-declaring).
   const weightMissing = species === 'dog' && !weight.trim();
-  const valid = name.trim().length >= 1 && !!breedId && !weightMissing && !errors.weight && !errors.age;
+  const nameOk = name.trim().length >= 1 && !!breedId;
+  const valid = nameOk && !weightMissing && !errors.weight && !errors.age;
 
   // Care sheet (09/12/2026): a mandatory step, signed; the pet is created at the first « Je signe ».
   const created = useRef<string | undefined>(undefined);
@@ -121,10 +149,22 @@ export default function NewPet() {
   };
   const care = useCareSigning(name.trim() || 'votre animal', undefined, ensurePet, done);
 
+  // The pet in a bubble above each question: its breed once chosen, else its kind (same frame as the Owner's slides).
+  const bubble = (
+    <View style={styles.bubble}>
+      {breedId ? (
+        <BreedImage breedId={breedId} species={species} size={82} rounded={41} />
+      ) : (
+        <Image source={SPECIES_PHOTO[species]} style={styles.bubblePhoto} contentFit="cover" transition={motion.imageFade} />
+      )}
+    </View>
+  );
+
   if (step === 'species') {
     return (
       <Frame
         onboarding={!!onboarding}
+        step="species"
         title="Votre compagnon est…"
         back={!onboarding}
         footer={
@@ -144,7 +184,7 @@ export default function NewPet() {
                 setSpecies(sp);
                 setBreedId(undefined);
                 setQuery('');
-                setStep('details');
+                setStep('name');
               }}
               style={({ pressed }) => [styles.speciesCard, pressed ? styles.pressed : null]}>
               {/* Happy real pets (same photos as the entry screen) rather than generic icons. */}
@@ -163,7 +203,10 @@ export default function NewPet() {
     return (
       <Frame
         onboarding={!!onboarding}
+        step="care"
         title={`Les soins de ${name.trim()}`}
+        subtitle="Obligatoire. Le Pet Sitter suivra exactement ce que vous écrivez."
+        hero={bubble}
         onBack={createdId ? undefined : () => setStep('details')}
         back={!createdId}
         footer={
@@ -176,11 +219,37 @@ export default function NewPet() {
             <Button label="Relire et signer" disabled={care.missing.length > 0} onPress={care.review} testID="care-review" />
           </>
         }>
-        <Text variant="callout" color="textMuted">
-          Obligatoire. Le Pet Sitter suivra exactement ce que vous écrivez.
-        </Text>
         <CareForm petName={name.trim()} form={care.form} onChange={care.setForm} files={care.files} onFilesChange={care.setFiles} />
         {care.sheet}
+      </Frame>
+    );
+  }
+
+  if (step === 'details') {
+    return (
+      <Frame
+        onboarding={!!onboarding}
+        step="details"
+        title={`Parlez-nous de ${name.trim()}`}
+        hero={bubble}
+        onBack={() => setStep('name')}
+        footer={<Button label="Continuer" disabled={!valid} onPress={() => setStep('care')} testID="pet-create" />}>
+        <Input label="Âge" value={age} onChangeText={setAge} placeholder="Ex. 4" keyboardType="decimal-pad" suffix="ans" error={errors.age} testID="pet-age" />
+        <Text variant="title">Sexe</Text>
+        <View style={styles.chips}>
+          <Chip label="Mâle" selected={sex === 'male'} onPress={() => setSex('male')} />
+          <Chip label="Femelle" selected={sex === 'female'} onPress={() => setSex('female')} />
+        </View>
+        <Input
+          label="Poids"
+          required={species === 'dog'}
+          value={weight}
+          onChangeText={setWeight}
+          keyboardType="decimal-pad"
+          suffix="kg"
+          error={errors.weight}
+          testID="pet-weight"
+        />
       </Frame>
     );
   }
@@ -188,9 +257,11 @@ export default function NewPet() {
   return (
     <Frame
       onboarding={!!onboarding}
-      title="Parlez-nous de lui"
+      step="name"
+      title="Comment s’appelle votre compagnon ?"
+      hero={bubble}
       onBack={() => setStep('species')}
-      footer={<Button label="Continuer" disabled={!valid} onPress={() => setStep('care')} testID="pet-create" />}>
+      footer={<Button label="Continuer" disabled={!nameOk} onPress={() => setStep('details')} testID="pet-next" />}>
       {!onboarding ? (
         <Tappable accessibilityRole="button" onPress={() => setStep('species')} style={styles.backLink}>
           <Icon name="chevron-left" size={18} color="primary" />
@@ -199,19 +270,15 @@ export default function NewPet() {
           </Text>
         </Tappable>
       ) : null}
-      <View style={styles.center}>
-        {breedId ? (
-          <BreedImage breedId={breedId} species={species} size={120} rounded={60} />
-        ) : (
-          <Image source={SPECIES_PHOTO[species]} style={styles.speciesPhoto} contentFit="cover" transition={motion.imageFade} />
-        )}
-      </View>
-      <Input label="Nom" value={name} onChangeText={setName} placeholder="Ex. Pistache" autoCapitalize="words" testID="pet-name" />
+      <Input label="Nom" required value={name} onChangeText={setName} placeholder="Ex. Pistache" autoCapitalize="words" testID="pet-name" />
 
       <View style={styles.field}>
-        <Text variant="label" color="textMuted" style={styles.fieldLabel}>
-          {info.breedLabel}
-        </Text>
+        <View style={styles.labelRow}>
+          <Text variant="label" color="textMuted">
+            {info.breedLabel}
+          </Text>
+          <RequiredMark variant="label" />
+        </View>
         <Tappable
           accessibilityRole="button"
           accessibilityLabel={kinds ? 'Choisir son espèce' : 'Choisir sa race'}
@@ -235,22 +302,6 @@ export default function NewPet() {
           </Text>
         ) : null}
       </View>
-
-      <Input label="Âge" value={age} onChangeText={setAge} placeholder="Ex. 4" keyboardType="decimal-pad" suffix="ans" error={errors.age} testID="pet-age" />
-      <Text variant="title">Sexe</Text>
-      <View style={styles.chips}>
-        <Chip label="Mâle" selected={sex === 'male'} onPress={() => setSex('male')} />
-        <Chip label="Femelle" selected={sex === 'female'} onPress={() => setSex('female')} />
-      </View>
-      <Input
-        label={species === 'dog' ? 'Poids (obligatoire)' : 'Poids'}
-        value={weight}
-        onChangeText={setWeight}
-        keyboardType="decimal-pad"
-        suffix="kg"
-        error={errors.weight}
-        testID="pet-weight"
-      />
 
       <Sheet visible={breedOpen} onClose={() => setBreedOpen(false)} title={kinds ? 'Quelle est son espèce ?' : 'Quelle est sa race ?'}>
         <Input value={query} onChangeText={setQuery} placeholder={kinds ? 'Rechercher une espèce' : 'Rechercher une race'} autoCorrect={false} testID="breed-search" />
@@ -289,7 +340,9 @@ export default function NewPet() {
 }
 
 const styles = StyleSheet.create({
-  speciesPhoto: { width: 120, height: 120, borderRadius: 60, borderWidth: 4, borderColor: colors.surface },
+  bubble: { width: 92, height: 92, borderRadius: radius.pill, borderWidth: 5, borderColor: colors.surface, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
+  bubblePhoto: { width: '100%', height: '100%' },
+  labelRow: { flexDirection: 'row', alignItems: 'center', marginLeft: spacing.xxs },
   speciesThumb: { width: 88, height: 88, borderRadius: 44, borderWidth: 3, borderColor: colors.surface },
   // Six animals: two per row, three rows (founder's decision of 11/12/2026).
   speciesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.lg },

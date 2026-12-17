@@ -201,7 +201,6 @@ export const PT: Dictionary = {
   'Portugal (+351)': 'Portugal (+351)',
   'Royaume-Uni (+44)': 'Reino Unido (+44)',
   'Déjà un compte ?': 'Já tem conta?',
-  'Parlez-nous de lui': 'Fale-nos dele',
   'Étape {0} sur {1}': 'Passo {0} de {1}',
   'Quelques minutes pour vous présenter : les propriétaires vous trouveront sur la carte.': 'Alguns minutos para se apresentar: os donos vão encontrá-lo no mapa.',
   'Coucou !': 'Olá!',
@@ -2385,4 +2384,10 @@ export const PT: Dictionary = {
   "En un clic avec Google, ou avec votre e-mail.": "Num clique com o Google, ou com o seu e-mail.",
   "Où habitez-vous ?": "Onde mora?",
   "Pour trouver des Pet Sitters près de chez vous. Votre adresse n’est jamais affichée publiquement.": "Para encontrar Pet Sitters perto de si. A sua morada nunca é mostrada publicamente.",
+  "Son espèce": "A espécie",
+  "Son nom": "O nome",
+  "Son profil": "O perfil",
+  "Ses soins": "Os cuidados",
+  "Comment s’appelle votre compagnon ?": "Como se chama o seu companheiro?",
+  "Parlez-nous de {0}": "Fale-nos de {0}",
 };

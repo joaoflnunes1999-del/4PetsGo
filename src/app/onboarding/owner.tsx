@@ -11,6 +11,7 @@ import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { addressFromPlace } from '@/features/address/memberAddress';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
+import { OWNER_JOURNEY_STEPS } from '@/components/onboarding/ownerJourney';
 import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
 import { ActionSheet, AnimatedIcon, Button, Icon, Input, Tappable, Text } from '@/components/ui';
 import { signedInLabel } from '@/features/account/socialProfile';
@@ -116,7 +117,7 @@ export default function OwnerOnboarding() {
     <OnboardingShell
       key={slide}
       step={slide + 1}
-      steps={SLIDES.length}
+      steps={OWNER_JOURNEY_STEPS}
       stage={current.stage}
       title={current.title}
       subtitle={current.subtitle}
