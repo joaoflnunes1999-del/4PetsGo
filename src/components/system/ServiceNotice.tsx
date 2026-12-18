@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Icon, Text, ConcentricView } from '@/components/ui';
-import { colors, layout, radius, shadow, spacing } from '@/theme';
+import { colors, layout, radius, shadow, spacing, themedStyles } from '@/theme';
 
 /**
  * Shown instead of any error page (founder's decision, 01/12/2026): a calm card over the app's ground that says
@@ -32,7 +32,7 @@ export function ServiceNotice({ onRetry }: { onRetry?: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: layout.screenPadding, backgroundColor: colors.groupedBackground },
   card: {
     width: '100%',
@@ -45,4 +45,4 @@ const styles = StyleSheet.create({
     ...shadow.floating,
   },
   badge: { alignSelf: 'center', width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandSurface },
-});
+}));

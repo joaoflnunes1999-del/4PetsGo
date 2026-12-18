@@ -5,6 +5,7 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ThemeChips } from '@/components/system/ThemeChoice';
 import { Button, Card, Chip, ConfirmSheet, Icon, type IconName, Screen, Sheet, Tappable, Text } from '@/components/ui';
 import { isOpenCountry } from '@/features/locale/countries';
 import { formatMoney } from '@/features/pricing/pricing';
@@ -13,7 +14,7 @@ import { LANGUAGES, currentLanguage, useLanguage } from '@/i18n';
 import { closeRemoteAccount, signOutRemote } from '@/lib/remote';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themedStyles } from '@/theme';
 
 const LEGAL = {
   terms: { fr: '/conditions.html', pt: '/pt/termos.html' },
@@ -102,6 +103,12 @@ export default function SettingsScreen() {
               <Chip key={l.id} label={l.label} selected={language === l.id} onPress={() => useAppStore.getState().setLanguage(l.id)} testID={`settings-language-${l.id}`} />
             ))}
           </View>
+        </Row>
+        <Row icon="moon" label="Apparence" testID="settings-theme">
+          <ThemeChips />
+          <Text variant="caption" color="textMuted">
+            Automatique suit le réglage du téléphone.
+          </Text>
         </Row>
         <Row icon="credit-card" label="Monnaie" testID="settings-country">
           {/* The choice exists only when Switzerland is open (France first, 05/12/2026: euros only). */}
@@ -269,7 +276,7 @@ export default function SettingsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   value: { flexShrink: 1, maxWidth: '55%' },
   section: { gap: spacing.xs },
@@ -282,4 +289,4 @@ const styles = StyleSheet.create({
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginLeft: spacing.lg },
   inlineAction: { alignSelf: 'flex-start', paddingVertical: spacing.xxs },
   note: { marginTop: -spacing.sm, paddingHorizontal: spacing.xs },
-});
+}));

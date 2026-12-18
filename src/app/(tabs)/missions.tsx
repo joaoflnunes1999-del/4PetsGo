@@ -16,7 +16,7 @@ import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
 import { commissionRateFor, sitterNetCents } from '@/features/pricing/sitterShare';
 import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themedStyles } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
 
 export default function MissionsTab() {
@@ -134,11 +134,11 @@ export default function MissionsTab() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   notif: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   card: { gap: spacing.sm },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
-});
+}));

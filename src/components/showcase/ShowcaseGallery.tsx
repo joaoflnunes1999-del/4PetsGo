@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { View, type LayoutChangeEvent } from 'react-native';
 
 import { Icon, RevealImage, Tappable } from '@/components/ui';
 import type { ShowcasePhoto } from '@/lib/remote';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 /** Square photos, 3 per row; with `onRemove`, each carries a small « × » (the member's own showcase). */
 export function ShowcaseGallery({ photos, onRemove, testID }: { photos: ShowcasePhoto[]; onRemove?: (p: ShowcasePhoto) => void; testID?: string }) {
@@ -27,7 +27,7 @@ export function ShowcaseGallery({ photos, onRemove, testID }: { photos: Showcase
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   photo: { borderRadius: radius.md },
   remove: {
@@ -41,4 +41,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

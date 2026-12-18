@@ -5,7 +5,7 @@ import { isImage } from '@/features/chat/format';
 import { currentPhotoSlot, photoSchedule } from '@/features/chat/photoSchedule';
 import type { ChatParty, MissionChat } from '@/features/chat/types';
 import { useNow } from '@/lib/useNow';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 const fmt = (t: number) =>
   new Date(t).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -72,7 +72,7 @@ export function PhotoReminderBanner({ chat, days, me, sitterName, onSendPhoto }:
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -88,4 +88,4 @@ const styles = StyleSheet.create({
   dotDone: { backgroundColor: colors.success, borderColor: colors.success },
   dotLate: { borderColor: colors.danger },
   cta: { backgroundColor: colors.action, paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: radius.pill },
-});
+}));

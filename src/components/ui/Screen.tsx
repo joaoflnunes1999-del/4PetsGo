@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { contentMaxWidth } from '@/features/layout/breakpoints';
 import { useBreakpoint } from '@/lib/useBreakpoint';
-import { colors, layout, spacing } from '@/theme';
+import { colors, layout, spacing, themedStyles } from '@/theme';
 
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -162,7 +162,7 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   header: {
@@ -204,4 +204,4 @@ const styles = StyleSheet.create({
     borderTopColor: colors.border,
   },
   footerInner: { width: '100%', alignSelf: 'center', gap: spacing.sm },
-});
+}));

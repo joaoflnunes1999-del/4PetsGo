@@ -7,7 +7,7 @@ import { dayLabel, formatTime } from '@/features/chat/format';
 import { buildInbox, type InboxEntry } from '@/features/messages/inbox';
 import type { SitterProfile } from '@/domain/types';
 import { findSitter, useAppStore } from '@/store/useAppStore';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themedStyles } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
 
 /**
@@ -86,11 +86,11 @@ export default function MessagesScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   list: { overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   flex: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   initial: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
-});
+}));

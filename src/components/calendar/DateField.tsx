@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Icon, Sheet, Tappable, Text } from '@/components/ui';
 import { addDays, daysOf, rangeLength, selectDay, shiftMonth, type DayIso, type Range } from '@/features/calendar/calendar';
 import { formatDay, formatRange, toIsoDay } from '@/lib/dates';
 import { useIsWide } from '@/lib/useBreakpoint';
-import { colors, concentricRadius, radius, spacing } from '@/theme';
+import { colors, concentricRadius, radius, spacing, themedStyles } from '@/theme';
 
 import { MonthCalendar } from './MonthCalendar';
 
@@ -129,7 +129,7 @@ export function DateField({ startDate, days, single, blocked, holidays, onChange
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   field: {
     flexDirection: 'row',
@@ -150,4 +150,4 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   strike: { textDecorationLine: 'line-through' },
   actions: { flexDirection: 'row', gap: spacing.sm },
-});
+}));

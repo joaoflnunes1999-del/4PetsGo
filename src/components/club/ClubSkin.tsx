@@ -1,10 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon } from '@/components/ui';
 import { clubBadgePlacement } from '@/features/owners/crown';
-import { colors, gradients } from '@/theme';
+import { colors, gradients, themedStyles } from '@/theme';
 
 /**
  * The Owner Club skin around a round photo (founder's choice of 06/12/2026): a thin gold ring and a gold medal with a
@@ -38,7 +38,7 @@ export function ClubSkin({ size, member, children, testID }: { size: number; mem
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   ring: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   medal: {
     position: 'absolute',
@@ -51,4 +51,4 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-});
+}));

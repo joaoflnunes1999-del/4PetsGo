@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { currentLanguage, tr } from '@/i18n';
 import * as Clipboard from 'expo-clipboard';
 import { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Dimensions, Share, StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { ActivityIndicator, Dimensions, Share, View, type GestureResponderEvent } from 'react-native';
 
 import { expand, measure, rememberOrigin } from '@/components/motion/ExpandHost';
 import { GalleryGrid } from '@/components/pets/GalleryGrid';
@@ -31,7 +31,7 @@ import { containRect } from '@/features/motion/expand';
 import { getBreed } from '@/features/pets/breeds';
 import { useAppStore } from '@/store/useAppStore';
 import { useIsWide } from '@/lib/useBreakpoint';
-import { colors, layout, radius, spacing } from '@/theme';
+import { colors, layout, radius, spacing, themedStyles } from '@/theme';
 import type { PetSection } from '@/components/pets/PetInfoSection';
 
 
@@ -452,7 +452,7 @@ export default function PetProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   selectBar: { flexDirection: 'row', gap: spacing.sm },
   bold: { fontWeight: '700' },
   galleryHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingBottom: 0 },
@@ -519,4 +519,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   visRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-});
+}));

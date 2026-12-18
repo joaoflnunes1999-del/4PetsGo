@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 import { ActivityIndicator, StyleSheet, View, type GestureResponderEvent, type ViewStyle } from 'react-native';
 
 import { useDelayedFlag } from '@/lib/useDelayedFlag';
-import { colors, gradients, radius, shadow, spacing } from '@/theme';
+import { colors, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
 
 import { useConcentricRadius } from './Concentric';
 import { Icon, type IconName } from './Icon';
@@ -32,17 +32,17 @@ type Props = {
   accessibilityHint?: string;
 };
 
-const styleByVariant: Record<Variant, { bg: string; bgPressed: string; fg: keyof typeof colors; border?: string }> = {
+const variants = (): Record<Variant, { bg: string; bgPressed: string; fg: keyof typeof colors; border?: string }> => ({
   primary: { bg: colors.action, bgPressed: colors.actionPressed, fg: 'textInverse' },
-  accent: { bg: colors.accent, bgPressed: colors.accentStrong, fg: 'text' },
+  accent: { bg: colors.accent, bgPressed: colors.accentStrong, fg: 'onAccent' },
   secondary: { bg: colors.surfaceMuted, bgPressed: colors.border, fg: 'text' },
   ghost: { bg: 'transparent', bgPressed: colors.surfaceMuted, fg: 'primary' },
   danger: { bg: colors.dangerSoft, bgPressed: colors.dangerSoft, fg: 'danger' },
   /** Map card action (v6: same forest gradient as primary). */
   warm: { bg: colors.mapAction, bgPressed: colors.actionPressed, fg: 'textInverse' },
   /** Gold gradient with dark gold text (sign-up slides). */
-  gold: { bg: colors.accent, bgPressed: colors.accentStrong, fg: 'accentStrong' },
-};
+  gold: { bg: colors.accent, bgPressed: colors.accentStrong, fg: 'onGold' },
+});
 
 export function Button({
   label,
@@ -59,7 +59,7 @@ export function Button({
 }: Props) {
   const primaryAs = useContext(PrimaryVariantContext);
   const variant: Variant = asked === 'primary' ? primaryAs : asked;
-  const v = styleByVariant[variant];
+  const v = variants()[variant];
   // Concentric corners inside a Card or a Sheet (the capsule of the small size keeps its shape).
   const corner = { borderRadius: useConcentricRadius(radius.md) };
   // UX law 9: a quick answer (< 400 ms) never flashes a spinner; the label stays until the wait gets long.
@@ -104,7 +104,7 @@ export function Button({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   base: { borderRadius: radius.md, alignItems: 'center', justifyContent: 'center' },
   md: { minHeight: 52, paddingHorizontal: spacing.xl },
   sm: { minHeight: 44, paddingHorizontal: spacing.lg, borderRadius: radius.pill },
@@ -115,4 +115,4 @@ const styles = StyleSheet.create({
   gradientBase: { backgroundColor: colors.action },
   pill: { borderRadius: radius.pill },
   smLabel: { fontSize: 15, lineHeight: 20 },
-});
+}));

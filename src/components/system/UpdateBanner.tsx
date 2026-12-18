@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Icon, PopIn, Text, ConcentricView } from '@/components/ui';
-import { colors, layout, radius, shadow, spacing } from '@/theme';
+import { colors, layout, radius, shadow, spacing, themedStyles } from '@/theme';
 
 const BUILD = process.env.EXPO_PUBLIC_BUILD_ID;
 
@@ -46,8 +46,8 @@ export function UpdateBanner() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   wrap: { position: 'absolute', left: layout.screenPadding, right: layout.screenPadding, alignItems: 'center', zIndex: 60 },
   card: { width: '100%', maxWidth: 480, flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, ...shadow.floating },
-});
+}));

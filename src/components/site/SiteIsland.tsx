@@ -11,7 +11,7 @@ import { LANGUAGES, useLanguage } from '@/i18n';
 import type { Language } from '@/i18n/translate';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, layout, radius, shadow, spacing } from '@/theme';
+import { colors, layout, radius, shadow, spacing, themedStyles } from '@/theme';
 
 /** The site's sections, as in its menu (site-src/index.template.html). */
 const SECTIONS = [
@@ -159,7 +159,7 @@ export function SiteIsland({ onNavigate, compact = false }: { onNavigate?: () =>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { position: 'absolute', left: spacing.md, right: spacing.md, alignItems: 'center', zIndex: 50 },
   island: {
     width: '100%',
@@ -195,4 +195,4 @@ const styles = StyleSheet.create({
   panel: { position: 'absolute', right: spacing.xs, top: '100%', marginTop: spacing.xs, minWidth: 190, padding: spacing.xxs, borderRadius: radius.lg, backgroundColor: colors.surface, ...shadow.floating },
   panelRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md, paddingHorizontal: spacing.sm, paddingVertical: spacing.sm, borderRadius: radius.md },
   current: { fontWeight: '600', color: colors.action },
-});
+}));

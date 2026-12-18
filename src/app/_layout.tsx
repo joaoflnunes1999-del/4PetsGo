@@ -1,10 +1,10 @@
-import { Stack, usePathname } from 'expo-router';
+import { Stack, router, usePathname } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Platform, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { useReducedMotion } from 'react-native-reanimated';
+import { ReduceMotion, ReducedMotionConfig, useReducedMotion } from 'react-native-reanimated';
 
 import { ExpandHost, setExpandReducedMotion } from '@/components/motion/ExpandHost';
 import { AlertsCenter } from '@/components/notifications/AlertsCenter';
@@ -16,8 +16,10 @@ import { noteActivity, startAccountSync } from '@/store/accountSync';
 import '@/store/drafts';
 import { DeepLinkGate } from '@/components/navigation/DeepLinkGate';
 import { EdgeSwipeBack } from '@/components/navigation/EdgeSwipeBack';
-import { useHydrated } from '@/store/useAppStore';
-import { colors } from '@/theme';
+import { switchTheme } from '@/components/system/themeSwitch';
+import { effectiveTheme, shownTheme } from '@/features/theme/themePref';
+import { useAppStore, useHydrated } from '@/store/useAppStore';
+import { colors, themeMode } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // Opened from the website in another language ("?lang=de"): that language from the first screen.
@@ -50,11 +52,28 @@ export default function RootLayout() {
   const path = usePathname();
   useEffect(() => noteActivity(), [path]);
 
+  // Night mode (18/12/2026): the member's choice, or the phone's setting in automatic mode. A change remounts the
+  // screens under a new key (their styles are made once per render tree), then returns to the same page.
+  const pref = useAppStore((s) => s.theme);
+  const system = useColorScheme();
+  const mode = shownTheme(effectiveTheme(pref, system), themeMode(), path);
+  // The page to come back to after the remount, while the switch lasts (also motion rule 6).
+  const [switching, setSwitching] = useState<string | null>(null);
+  if (ready && switchTheme(mode)) setSwitching(Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.pathname + window.location.search : path);
+  useEffect(() => {
+    if (switching === null) return;
+    if (switching !== '/') router.replace(switching as never);
+    // Rule 6: no spring, slide or fade while everything changes colour.
+    const t = setTimeout(() => setSwitching(null), 400);
+    return () => clearTimeout(t);
+  }, [switching]);
+
   if (!ready) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: colors.background }}>
-      <StatusBar style="dark" />
+    <GestureHandlerRootView key={mode} style={{ flex: 1, backgroundColor: colors.background }}>
+      {switching !== null ? <ReducedMotionConfig mode={ReduceMotion.Always} /> : null}
+      <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
         <Stack.Screen name="pet/[id]/photo" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
         <Stack.Screen name="story" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />

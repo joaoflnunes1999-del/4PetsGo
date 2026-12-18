@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AddressMissing, AddressNotice } from '@/components/address/AddressNotice';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
@@ -13,7 +13,7 @@ import { formatMoney } from '@/features/pricing/pricing';
 import { useT } from '@/i18n';
 import { priceForNet, sitterNetCents } from '@/features/pricing/sitterShare';
 import { formatDateTime, formatDay, formatTimeLeft } from '@/lib/dates';
-import { colors, radius, spacing, concentricRadius } from '@/theme';
+import { colors, radius, spacing, concentricRadius, themedStyles } from '@/theme';
 
 import { CounterOfferSheet } from './CounterOfferSheet';
 
@@ -304,7 +304,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { gap: spacing.md },
   agreed: { borderWidth: 1.5, borderColor: colors.success },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -322,4 +322,4 @@ const styles = StyleSheet.create({
   actions: { gap: spacing.sm },
   demo: { backgroundColor: colors.infoSoft, padding: spacing.md, borderRadius: radius.md },
   demoHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-});
+}));

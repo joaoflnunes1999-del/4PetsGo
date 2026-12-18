@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -38,7 +38,7 @@ export function Stepper({ label, value, onChange, min = 1, max = 60, unit }: Pro
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   label: { flex: 1 },
   btn: {
@@ -53,4 +53,4 @@ const styles = StyleSheet.create({
   },
   off: { opacity: 0.35 },
   value: { minWidth: 64, textAlign: 'center' },
-});
+}));

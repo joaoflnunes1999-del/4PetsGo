@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { LevelIcon } from '@/components/levels/LevelIcon';
 import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { Card, Icon, Tappable, Text } from '@/components/ui';
 import { LEVELS, levelProgress } from '@/features/levels/levels';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themedStyles } from '@/theme';
 
 /**
  * The Pet Sitter's level: badge, Paw Points to the next level, the five paws and their advantages. In the profile
@@ -50,7 +50,7 @@ export function SitterLevelCard({ pawPoints }: { pawPoints: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { gap: spacing.md },
   track: { height: 8, borderRadius: 4, backgroundColor: colors.surfaceMuted, overflow: 'hidden' },
   fill: { height: 8, borderRadius: 4, backgroundColor: colors.accent },
@@ -59,4 +59,4 @@ const styles = StyleSheet.create({
   /** Levels not yet reached are dimmed; the current one stays fully visible. */
   levelOther: { opacity: 0.45 },
   infoButton: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingVertical: spacing.sm },
-});
+}));

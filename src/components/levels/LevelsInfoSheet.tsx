@@ -1,10 +1,10 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { Sheet, Text } from '@/components/ui';
 import type { LevelId } from '@/domain/types';
 import { LEVELS } from '@/features/levels/levels';
 import { SITTER_COMMISSION_RATE } from '@/features/pricing/config';
-import { colors, concentricRadius, layout, radius, spacing } from '@/theme';
+import { colors, concentricRadius, layout, radius, spacing, themedStyles } from '@/theme';
 
 import { LevelIcon } from './LevelIcon';
 import { PawCoin } from './PawCoin';
@@ -60,7 +60,7 @@ export function LevelsInfoSheet({ visible, onClose, current }: { visible: boolea
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   scroll: { maxHeight: 520 },
   list: { gap: spacing.sm, paddingBottom: spacing.sm },
   intro: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
@@ -76,4 +76,4 @@ const styles = StyleSheet.create({
   },
   current: { borderColor: colors.brand, backgroundColor: colors.brandTint },
   flex: { flex: 1, gap: spacing.xxs },
-});
+}));

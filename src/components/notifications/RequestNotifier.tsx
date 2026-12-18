@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, PopIn, Tappable, Text } from '@/components/ui';
@@ -8,7 +8,7 @@ import { newSince, pendingFor, type PendingItem } from '@/features/notifications
 import { tr, useLanguage } from '@/i18n';
 import { formatDay } from '@/lib/dates';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, layout, radius, shadow, spacing } from '@/theme';
+import { colors, layout, radius, shadow, spacing, themedStyles } from '@/theme';
 
 /** What waits for this member's answer (badge of the Demandes / Missions tab). */
 export function usePending(): PendingItem[] {
@@ -98,7 +98,7 @@ export function RequestNotifier() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   wrap: { position: 'absolute', left: layout.screenPadding, right: layout.screenPadding, alignItems: 'center', zIndex: 50 },
   banner: {
@@ -113,4 +113,4 @@ const styles = StyleSheet.create({
     ...shadow.floating,
   },
   icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.action },
-});
+}));

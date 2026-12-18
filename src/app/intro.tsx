@@ -20,14 +20,14 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { BRAND_LOGO, BRAND_LOGO_RATIO, HANDOFF_MS, INTRO_LOGO_WIDTH, welcomeLogoWidth } from '@/components/intro/brandLogo';
+import { BRAND_LOGO_RATIO, brandLogo, HANDOFF_MS, INTRO_LOGO_WIDTH, welcomeLogoWidth } from '@/components/intro/brandLogo';
 import { NewsScene, PriceScene, TrustScene } from '@/components/intro/IntroScenes';
 import { ClubScene, HelloScene, PainScene, ProScene } from '@/components/intro/ShowcaseScenes';
 import { tr, useLanguage } from '@/i18n';
 import { step as window } from '@/components/intro/timeline';
 import { Button, Icon, Tappable, Text, useRowStretch } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, gradients, layout, radius, spacing } from '@/theme';
+import { colors, gradients, layout, radius, spacing, themedStyles } from '@/theme';
 
 const LOGO_HEIGHT = INTRO_LOGO_WIDTH * BRAND_LOGO_RATIO;
 
@@ -60,7 +60,7 @@ const PAGES = [
   { key: 'pro', Scene: ProScene, tone: 'forest', badge: '4PetsGo Pro', title: 'Pet Sitter ?', mark: 'Gagnez plus', body: 'Inscription gratuite. Pro en option, quand vous voulez aller plus loin.' },
 ] as const satisfies readonly { key: string; Scene: unknown; tone: Tone; title: string; mark: string; body: string; badge?: string; big?: boolean }[];
 
-const GROUNDS = [colors.introHello, colors.introPain, colors.introTrust, colors.introPrice, colors.introNews, colors.introClub, colors.introPro];
+const introGrounds = () => [colors.introHello, colors.introPain, colors.introTrust, colors.introPrice, colors.introNews, colors.introClub, colors.introPro];
 
 /** Title and text slide a little slower than the page, so the scene and the words separate (parallax). */
 function PageText({ x, index, width, page }: { x: SharedValue<number>; index: number; width: number; page: (typeof PAGES)[number] }) {
@@ -133,11 +133,12 @@ export default function IntroScreen() {
       if (current !== previous) scheduleOnRN(setPage, current);
     },
   );
+  const grounds = introGrounds();
   const ground = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(
       x.value,
-      GROUNDS.map((_, i) => i * Math.max(size.width, 1)),
-      GROUNDS,
+      grounds.map((_, i) => i * Math.max(size.width, 1)),
+      grounds,
     ),
   }));
 
@@ -278,13 +279,13 @@ export default function IntroScreen() {
         style={[styles.logo, { top: logoTop, left: (screen.width - INTRO_LOGO_WIDTH) / 2 }, logoStyle]}
         pointerEvents="none"
         testID="intro-logo">
-        <Image source={BRAND_LOGO} style={{ width: INTRO_LOGO_WIDTH, height: LOGO_HEIGHT }} contentFit="contain" accessibilityLabel="4PetsGo" />
+        <Image source={brandLogo()} style={{ width: INTRO_LOGO_WIDTH, height: LOGO_HEIGHT }} contentFit="contain" accessibilityLabel="4PetsGo" />
       </Animated.View>
     </Animated.View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1 },
   flex: { flex: 1 },
   top: {
@@ -335,4 +336,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: colors.accentSoft,
   },
-});
+}));

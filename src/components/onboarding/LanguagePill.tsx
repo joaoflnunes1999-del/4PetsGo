@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { type StyleProp, type ViewStyle } from 'react-native';
 
 import { ActionSheet, Icon, Tappable, Text } from '@/components/ui';
 import { LANGUAGES, useLanguage } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { radius, colors, spacing } from '@/theme';
+import { radius, colors, spacing, themedStyles } from '@/theme';
 
 /** Globe + "FR" / "PT": change the language before having an account (entry screen and sign-up). */
 export function LanguagePill({ style, testID = 'welcome-language', onDark }: { style?: StyleProp<ViewStyle>; testID?: string; onDark?: boolean }) {
@@ -31,7 +31,7 @@ export function LanguagePill({ style, testID = 'welcome-language', onDark }: { s
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -43,4 +43,4 @@ const styles = StyleSheet.create({
   },
   /** On the forest head of the sign-up slides: cream on cream glass. */
   pillDark: { backgroundColor: colors.creamGlass },
-});
+}));

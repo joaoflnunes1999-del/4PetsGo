@@ -13,7 +13,7 @@ import { inviteClientRemote, saveClientNote } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useT } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 const INVITE_DAYS = 30;
 const PERKS = [
@@ -186,7 +186,7 @@ function ClientSheet({ client, note, invitedAt, onClose }: { client: Client; not
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   list: { gap: spacing.md },
   card: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -196,4 +196,4 @@ const styles = StyleSheet.create({
   fact: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
   sheet: { gap: spacing.md },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
-});
+}));

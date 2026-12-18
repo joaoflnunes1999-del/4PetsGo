@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { qrRuns } from '@/features/chat/qrCode';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 /** A mission code as a QR code (features/chat/qrCode), drawn with a few rectangles: no image, no network. */
 export function QrCode({ code, size = 190, testID }: { code: string; size?: number; testID?: string }) {
@@ -19,7 +19,7 @@ export function QrCode({ code, size = 190, testID }: { code: string; size?: numb
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   frame: {
     alignSelf: 'center',
     padding: spacing.md,
@@ -29,4 +29,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   dark: { position: 'absolute', backgroundColor: colors.qrInk },
-});
+}));

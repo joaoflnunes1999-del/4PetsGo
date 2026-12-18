@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button, Icon, PopIn, Tappable, Text, ConcentricView } from '@/components/ui';
@@ -11,7 +11,7 @@ import { tr, useLanguage } from '@/i18n';
 import { formatDay } from '@/lib/dates';
 import { localIdOf } from '@/store/likes';
 import { findSitter, useAppStore } from '@/store/useAppStore';
-import { colors, layout, radius, shadow, spacing } from '@/theme';
+import { colors, layout, radius, shadow, spacing, themedStyles } from '@/theme';
 
 const canNotify = () =>
   Platform.OS === 'web' && typeof window !== 'undefined' && 'Notification' in window && window.Notification.permission === 'granted';
@@ -307,7 +307,7 @@ function alertTexts(kind: 'cancelled' | 'closed', by: 'owner' | 'sitter', ended:
     : { title: 'Mission annulée', body: `${who} a supprimé son compte : la mission du ${day} est annulée.`, detail: 'Les règles d’annulation s’appliquent : vous recevez les frais d’annulation éventuels.' };
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1, gap: 2 },
   wrap: { position: 'absolute', left: layout.screenPadding, right: layout.screenPadding, alignItems: 'center', zIndex: 60 },
   card: {
@@ -327,4 +327,4 @@ const styles = StyleSheet.create({
   iconLike: { backgroundColor: colors.accent },
   iconWalk: { backgroundColor: colors.success },
   iconCare: { backgroundColor: colors.warning },
-});
+}));

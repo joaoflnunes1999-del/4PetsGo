@@ -1,12 +1,12 @@
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Card, Icon, SearchField, Tappable, Text } from '@/components/ui';
 import { searchOwnersByHandle, type OwnerHit } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 /**
  * Pet Sitters find an Owner by username (« @Julie41 », founder's request of 04/12/2026): their public page shows
@@ -81,7 +81,7 @@ export function OwnerSearch() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: spacing.sm },
   list: { overflow: 'hidden' },
   empty: { padding: spacing.md },
@@ -90,4 +90,4 @@ const styles = StyleSheet.create({
   avatarEmpty: { backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
   meta: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
-});
+}));

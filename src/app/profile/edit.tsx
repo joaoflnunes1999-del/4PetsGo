@@ -20,7 +20,7 @@ import { SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { SERVICE_LABELS, currencyFor, parseMoneyInput } from '@/features/pricing/pricing';
 import { SERVICE_ORDER, editedServices, servicesError } from '@/features/sitters/editServices';
 import { SITTER_BIO_MAX, useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 const SERVICE_ICONS: Record<ServiceType, IconName> = { boarding: 'home', homeVisits: 'key', dogWalking: 'mci:walk' };
 const SERVICE_HINTS: Record<ServiceType, string> = {
@@ -260,7 +260,7 @@ export default function EditProfile() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   photo: { alignItems: 'center', gap: spacing.sm, paddingTop: spacing.md },
   center: { alignSelf: 'center' },
@@ -271,4 +271,4 @@ const styles = StyleSheet.create({
   svcRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, minHeight: 44 },
   svcIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMuted },
   svcIconOn: { backgroundColor: colors.brandSurface },
-});
+}));

@@ -6,7 +6,7 @@ import { agreedOffer, agreedPriceCents } from '@/features/booking/negotiation';
 import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
 import { sitterNetCents } from '@/features/pricing/sitterShare';
 import { formatRange } from '@/lib/dates';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 import { speciesIcon } from '@/features/pets/species';
 
 type Props = {
@@ -70,9 +70,9 @@ export function MissionDayCard({ request, commissionRate, floating }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { gap: spacing.xs },
   floating: { padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, ...shadow.floating },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
-});
+}));

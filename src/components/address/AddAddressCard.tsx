@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Card, Icon, Text } from '@/components/ui';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 /**
  * Profile card for a member with no address (founder's request of 09/12/2026): the other party receives it once a
@@ -29,9 +29,9 @@ export function AddAddressCard({ role }: { role: 'owner' | 'sitter' }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { gap: spacing.md, borderColor: colors.danger },
   head: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start' },
   icon: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.dangerSoft, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-});
+}));

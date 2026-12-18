@@ -14,7 +14,7 @@ import { openClubPortal, refreshClub, subscribeClub, type ClubState } from '@/li
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { refreshSitters } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, gradients, radius, shadow, spacing } from '@/theme';
+import { colors, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
 
 type Perk = { id: string; icon: IconName; title: string; body: string; action?: { label: string; onPress: () => void } };
 
@@ -198,11 +198,11 @@ export default function OwnerClubScreen() {
           <View style={styles.heroCard} testID="club-active">
             <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.heroRound]} />
             <View style={styles.seal}>
-              <Icon name="mci:crown" size={30} color="accentStrong" />
+              <Icon name="mci:crown" size={30} color="onGold" />
             </View>
-            <Text variant="displayS">Vous êtes membre de l’Owner Club</Text>
+            <Text variant="displayS" color="onAccent">Vous êtes membre de l’Owner Club</Text>
             {owner.clubUntil ? (
-              <Text variant="callout" testID="club-renewal">
+              <Text variant="callout" color="onAccent" testID="club-renewal">
                 {state?.cancelAtPeriodEnd
                   ? `Abonnement résilié : membre jusqu’au ${formatDay(toIsoDay(new Date(owner.clubUntil)))}.`
                   : `Prochain renouvellement le ${formatDay(toIsoDay(new Date(owner.clubUntil)))}.`}
@@ -241,7 +241,7 @@ export default function OwnerClubScreen() {
         <>
           <View style={styles.head} testID="club-offer-page">
             <View style={styles.seal}>
-              <Icon name="mci:crown" size={30} color="accentStrong" />
+              <Icon name="mci:crown" size={30} color="onGold" />
             </View>
             <Text variant="displayM" align="center">
               Owner Club
@@ -272,14 +272,14 @@ export default function OwnerClubScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { gap: spacing.md },
   heroCard: { padding: spacing.lg, borderRadius: radius.lg, overflow: 'hidden', gap: spacing.xs, ...shadow.card },
   heroRound: { borderRadius: radius.lg },
-  seal: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
+  seal: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.goldSeal, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
   perk: { gap: spacing.sm },
   perkHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   perkIcon: { width: 40, height: 40, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   head: { alignItems: 'center', gap: spacing.xs },
   flex: { flex: 1 },
-});
+}));

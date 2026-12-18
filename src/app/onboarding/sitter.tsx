@@ -38,7 +38,7 @@ import { DOG_SIZES, SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { SERVICE_LABELS, SIZE_LABELS, currencyFor, formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, motion, radius as radii, shadow, spacing } from '@/theme';
+import { colors, motion, radius as radii, shadow, spacing, themedStyles } from '@/theme';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { geoCountry } from '@/lib/geoCountry';
 import { useLanguage } from '@/i18n';
@@ -649,7 +649,7 @@ export default function SitterOnboarding() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   titleRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xxs },
   bubble: { width: 84, height: 84, borderRadius: radii.pill, borderWidth: 3, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
   bubbleImage: { width: '100%', height: '100%' },
@@ -679,4 +679,4 @@ const styles = StyleSheet.create({
   gap: { gap: spacing.md },
   toggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   flex: { flex: 1 },
-});
+}));

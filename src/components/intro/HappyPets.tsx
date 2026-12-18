@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
@@ -14,7 +14,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Icon, Text } from '@/components/ui';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 
 import { step } from './timeline';
 import { CENTRE_MAX, CENTRE_SHARE, HEADROOM, ROW_HEIGHT } from '@/features/layout/welcomeFit';
@@ -97,7 +97,7 @@ export function HappyPets({ width, enter, photos = WELCOME_TRIO, headroom = HEAD
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { alignSelf: 'center' },
   pet: { position: 'absolute', borderWidth: 4, borderColor: colors.surface, backgroundColor: colors.surface, ...shadow.floating },
   bubble: {
@@ -114,4 +114,4 @@ const styles = StyleSheet.create({
     ...shadow.floating,
   },
   heart: { position: 'absolute' },
-});
+}));

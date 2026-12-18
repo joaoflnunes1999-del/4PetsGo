@@ -1,6 +1,6 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { colors, radius, shadow } from '@/theme';
+import { colors, radius, shadow, themedStyles } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Tappable } from './Tappable';
@@ -17,7 +17,7 @@ export function IconButton({ icon, accessibilityLabel, onPress, dot, testID, col
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   button: {
     width: 44,
     height: 44,
@@ -39,4 +39,4 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.surface,
   },
-});
+}));

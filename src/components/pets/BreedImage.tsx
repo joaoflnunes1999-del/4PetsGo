@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon } from '@/components/ui';
 import type { Species } from '@/domain/types';
 import { getBreed } from '@/features/pets/breeds';
-import { colors, motion } from '@/theme';
+import { colors, motion, themedStyles } from '@/theme';
 import { useT } from '@/i18n';
 import { SPECIES_INFO } from '@/features/pets/species';
 
@@ -37,7 +37,7 @@ export function BreedImage({ breedId, species, size, rounded = 0 }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   generic: {
     backgroundColor: colors.photoBackdrop,
     alignItems: 'center',
@@ -45,4 +45,4 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     borderColor: colors.border,
   },
-});
+}));

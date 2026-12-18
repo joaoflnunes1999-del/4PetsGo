@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { colors, layout, radius, spacing } from '@/theme';
+import { colors, layout, radius, spacing, themedStyles } from '@/theme';
 
 import { ElasticRow } from './ElasticRow';
 import { Text } from './Text';
@@ -68,7 +68,7 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, scro
   return <View style={[styles.track, styles.row]}>{items}</View>;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   track: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: colors.border },
   row: { flexDirection: 'row' },
   scroll: { gap: spacing.lg },
@@ -94,4 +94,4 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   pillActive: { backgroundColor: colors.selected, borderColor: colors.selectedBorder },
-});
+}));

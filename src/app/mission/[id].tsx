@@ -28,7 +28,7 @@ import { dayLabel } from '@/features/chat/format';
 import { tickState, type ChatParty } from '@/features/chat/types';
 import { formatRange, toIsoDay } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
-import { colors, layout, radius, spacing } from '@/theme';
+import { colors, layout, radius, spacing, themedStyles } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
 import { dropDrafts } from '@/store/drafts';
 import {
@@ -394,7 +394,7 @@ export default function MissionChatScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: colors.chatBackground },
   header: {
     flexDirection: 'row',
@@ -422,4 +422,4 @@ const styles = StyleSheet.create({
   viewChip: { paddingHorizontal: spacing.sm, paddingVertical: spacing.xxs + 1, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.info },
   viewChipOn: { backgroundColor: colors.info },
   bodyContent: { paddingVertical: spacing.md, maxWidth: layout.maxContentWidth + 80, width: '100%', alignSelf: 'center' },
-});
+}));

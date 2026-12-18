@@ -6,7 +6,7 @@ import { ProLocked } from '@/components/pro/ProLocked';
 import { Button, ConfirmSheet, Text } from '@/components/ui';
 import { isProActive } from '@/features/pro/pro';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themedStyles } from '@/theme';
 
 import { ShowcaseGallery } from './ShowcaseGallery';
 import { SHOWCASE_MAX, STORIES_MAX, useShowcase, useShowcaseEditor } from './useShowcase';
@@ -99,9 +99,9 @@ export function ShowcaseSection() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   stack: { gap: spacing.md },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
-});
+}));

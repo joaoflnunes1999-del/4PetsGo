@@ -12,7 +12,7 @@ import { currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, gradients, motion, radius, shadow, spacing } from '@/theme';
+import { colors, gradients, motion, radius, shadow, spacing, themedStyles } from '@/theme';
 import { useT } from '@/i18n';
 import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 
@@ -227,7 +227,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: spacing.sm },
   frame: { height: 184, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: colors.homeBanner, ...shadow.card },
   slide: { height: 184, overflow: 'hidden' },
@@ -257,4 +257,4 @@ const styles = StyleSheet.create({
   dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.border },
   dotOn: { width: 20, backgroundColor: colors.action },
-});
+}));

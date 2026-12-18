@@ -21,7 +21,7 @@ import { levelProgress } from '@/features/levels/levels';
 import { isProActive } from '@/features/pro/pro';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themedStyles } from '@/theme';
 import { DEMO_MODE } from '@/config/demo';
 import { refreshAll } from '@/store/accountSync';
 
@@ -240,7 +240,7 @@ function ClubToolRow({ icon, label, count, onPress, testID }: { icon: IconName; 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   proTools: { paddingVertical: spacing.xs, gap: 0 },
   proToolRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 44 },
   unread: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
@@ -259,4 +259,4 @@ const styles = StyleSheet.create({
   city: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   flex: { flex: 1 },
   demo: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-});
+}));

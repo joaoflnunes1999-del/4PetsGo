@@ -19,7 +19,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { toggleLike } from '@/store/likes';
 import { useStoryStore } from '@/store/stories';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, layout, radius, spacing } from '@/theme';
+import { colors, layout, radius, spacing, themedStyles } from '@/theme';
 
 /** How long a story shows before the next one (like Instagram). */
 /** The native driver runs these animations off the JS thread on the iPhone (the web has none). */
@@ -419,7 +419,7 @@ export default function StoryViewer() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: colors.overlay },
   center: { alignItems: 'center', justifyContent: 'center', gap: spacing.md },
   image: { width: '100%', height: '100%' },
@@ -445,4 +445,4 @@ const styles = StyleSheet.create({
   error: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.sm },
   list: { gap: spacing.md, paddingBottom: spacing.sm },
   comment: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-});
+}));

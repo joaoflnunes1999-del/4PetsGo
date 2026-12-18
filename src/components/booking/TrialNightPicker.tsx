@@ -1,11 +1,11 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Card, Chip, ElasticRow, Icon, Input, Tappable, Text } from '@/components/ui';
 import type { Currency } from '@/domain/types';
 import { TRIAL_MAX_CENTS } from '@/features/booking/trialNight';
 import { formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
 import { formatDay } from '@/lib/dates';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 
 export type TrialDraft = { on: boolean; date?: string; price: string };
@@ -78,7 +78,7 @@ export function TrialNightPicker({ draft, onChange, days, currency }: { draft: T
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
@@ -89,4 +89,4 @@ const styles = StyleSheet.create({
   knobOn: { alignSelf: 'flex-end' },
   days: { gap: spacing.xs, paddingVertical: 2 },
   note: { flexDirection: 'row', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.brandSurface },
-});
+}));

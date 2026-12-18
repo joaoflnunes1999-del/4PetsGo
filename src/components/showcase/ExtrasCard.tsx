@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Card, Icon, Tappable, Text } from '@/components/ui';
 import { EXTRAS, type ExtraKey } from '@/features/extras/extras';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 /**
  * « Mes extras » (4PetsGo Pro, 03/12/2026): the paid extras the Pet Sitter offers. Extras carry no price here: each is
@@ -80,7 +80,7 @@ export function ExtrasCard() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
   extrasCard: { gap: spacing.sm },
@@ -98,4 +98,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   extraOn: { borderColor: colors.primary, backgroundColor: colors.brandSurface },
-});
+}));

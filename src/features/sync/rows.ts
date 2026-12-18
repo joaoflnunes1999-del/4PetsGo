@@ -17,6 +17,8 @@ export type ProfileRow = {
   club_until?: string | null;
   /** The app language the member uses (server e-mails are written in it). */
   language?: string | null;
+  /** Day, night or like the phone (night mode, 18/12/2026); null = never chosen, the device keeps its own. */
+  theme?: string | null;
   created_at?: string;
 };
 
@@ -137,9 +139,9 @@ const round2 = (n: number) => Math.round(n * 100) / 100;
 
 const nul = <T,>(v: T | undefined): T | null => (v === undefined || v === '' ? null : v);
 
-export function profileRow(uid: string, role: Role, p: { firstName: string; handle: string; cityId: string }, language?: string): ProfileRow {
+export function profileRow(uid: string, role: Role, p: { firstName: string; handle: string; cityId: string }, language?: string, theme?: string): ProfileRow {
   const row: ProfileRow = { id: uid, role, first_name: p.firstName, city_id: p.cityId, country: getCity(p.cityId).country, handle: p.handle };
-  return language ? { ...row, language } : row;
+  return { ...row, ...(language ? { language } : {}), ...(theme ? { theme } : {}) };
 }
 
 export function sitterRow(uid: string, s: SitterProfile): SitterRow {

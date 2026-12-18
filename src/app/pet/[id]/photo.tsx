@@ -2,7 +2,7 @@ import { profilePhotos } from '@/features/photos/stories';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { FlatList, useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,7 +15,7 @@ import { formatDateTime } from '@/lib/dates';
 import { fetchPhotoLikers } from '@/lib/remote';
 import { likesAvailable, remoteIdOf } from '@/store/likes';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, layout, spacing } from '@/theme';
+import { colors, layout, spacing, themedStyles } from '@/theme';
 
 /** Full-screen viewer with swipe between photos (newest first, same order as the grid). */
 export default function PhotoViewer() {
@@ -196,7 +196,7 @@ export default function PhotoViewer() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: colors.overlay },
   pager: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center' },
@@ -216,4 +216,4 @@ const styles = StyleSheet.create({
   likes: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start' },
   liker: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
   flex: { flex: 1 },
-});
+}));

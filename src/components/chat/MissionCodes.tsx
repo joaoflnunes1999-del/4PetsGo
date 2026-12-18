@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Icon, Text, Tappable } from '@/components/ui';
 import { PICKUP_REASON_LABELS, type ChatParty, type MissionChat, type PickupReason } from '@/features/chat/types';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 import { DropoffCodeEntry } from './DropoffCodeEntry';
 import { QrCode } from './QrCode';
@@ -178,7 +178,7 @@ export function MissionCodes({ chat, me, sitterName, ownerName, petName, isLastD
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   box: { gap: spacing.md },
   flex: { flex: 1 },
   give: { gap: spacing.sm },
@@ -186,4 +186,4 @@ const styles = StyleSheet.create({
   warning: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', backgroundColor: colors.warningSoft, padding: spacing.md, borderRadius: radius.md },
   option: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: 2 },
   optionOn: { borderColor: colors.action, backgroundColor: colors.brandTint },
-});
+}));

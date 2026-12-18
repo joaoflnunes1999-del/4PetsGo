@@ -25,7 +25,7 @@ import { prefetchImages } from '@/lib/prefetch';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing, themedStyles, themeMode } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
 import { toggleFavorite } from '@/store/favorites';
 import { useT } from '@/i18n';
@@ -107,7 +107,7 @@ export default function HomeTab() {
         {/* The logo top left, the house then « 4PetsGo », like TikTok's header (founder's request of 16/12/2026). */}
         {/* The logo's own colours (cream house and « Go », forest « 4Pets », gold spark), on the leaf green of the top of the ground. */}
         <View style={styles.flex}>
-          <Image source={require('@/assets/images/logo-header.png')} style={styles.logo} contentFit="contain" accessibilityRole="image" accessibilityLabel="4PetsGo" testID="home-logo" />
+          <Image source={themeMode() === 'dark' ? require('@/assets/images/logo-header-night.png') : require('@/assets/images/logo-header.png')} style={styles.logo} contentFit="contain" accessibilityRole="image" accessibilityLabel="4PetsGo" testID="home-logo" />
         </View>
         {/* Messages, then notifications (founder's order, 01/12/2026); the favourites heart left the bar on 08/12/2026, « Mes favoris » is in Réglages. */}
         <View style={styles.actions}>
@@ -362,7 +362,7 @@ export default function HomeTab() {
 
 const LOGO_HEIGHT = 30;
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   topRow: {
     flexDirection: 'row',
@@ -472,4 +472,4 @@ const styles = StyleSheet.create({
     gap: spacing.md,
     paddingVertical: spacing.md,
   },
-});
+}));

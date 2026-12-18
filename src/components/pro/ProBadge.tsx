@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, Text } from '@/components/ui';
-import { colors, radius } from '@/theme';
+import { colors, radius, themedStyles } from '@/theme';
 
 /**
  * The « Pro » logo (founder's request, 05/12/2026, replaces the green « Pro » pill everywhere): the gold seal in a
@@ -28,7 +28,7 @@ export function ProBadge({ testID, compact }: { testID?: string; compact?: boole
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   compact: { width: 24, height: 24, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
-});
+}));

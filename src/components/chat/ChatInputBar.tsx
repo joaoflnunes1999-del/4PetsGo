@@ -1,10 +1,10 @@
-import { Platform, StyleSheet, TextInput, View } from 'react-native';
+import { Platform, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon, Tappable } from '@/components/ui';
 import { cleanText, stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing, typography, themedStyles } from '@/theme';
 import { useDraft } from '@/store/drafts';
 
 type Props = { onSend: (text: string) => void; onAttach: () => void; onCamera: () => void; /** Kept on the device until sent (UX review, rule 12). */ draftKey?: string };
@@ -67,7 +67,7 @@ export function ChatInputBar({ onSend, onAttach, onCamera, draftKey }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   bar: {
     flexDirection: 'row',
     alignItems: 'flex-end',
@@ -89,4 +89,4 @@ const styles = StyleSheet.create({
   input: { flex: 1, ...typography.body, color: colors.text, paddingVertical: spacing.sm, maxHeight: 120 },
   send: { width: 46, height: 46, borderRadius: radius.pill, backgroundColor: colors.sendButton, alignItems: 'center', justifyContent: 'center' },
   sendIdle: { opacity: 0.55 },
-});
+}));

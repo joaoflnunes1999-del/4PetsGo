@@ -1,12 +1,12 @@
 import { isClubActive } from '@/features/club/club';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, Text } from '@/components/ui';
 import type { OwnerProfile } from '@/domain/types';
 import { clubBadgePlacement } from '@/features/owners/crown';
-import { colors, gradients, motion } from '@/theme';
+import { colors, gradients, motion, themedStyles } from '@/theme';
 
 type Props = { owner: Pick<OwnerProfile, 'firstName' | 'clubUntil'> & { photoUri?: string }; size: number };
 
@@ -61,7 +61,7 @@ export function OwnerAvatar({ owner, size }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   circle: { backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   ring: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
   medal: {
@@ -75,4 +75,4 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-});
+}));

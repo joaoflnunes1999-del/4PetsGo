@@ -2,7 +2,7 @@ import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'reac
 
 import { stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing, typography, themedStyles } from '@/theme';
 
 import { Icon } from './Icon';
 import { Tappable } from './Tappable';
@@ -49,7 +49,7 @@ export function SearchField({ value, onChangeText, variant = 'filled', surface, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   field: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -69,4 +69,4 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     ...(Platform.OS === 'web' ? ({ outlineWidth: 0, outlineStyle: 'none' } as object) : null),
   },
-});
+}));

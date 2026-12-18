@@ -1,10 +1,10 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, Text } from '@/components/ui';
 import { formatFileSize, formatTime, isImage } from '@/features/chat/format';
 import type { ChatMessage } from '@/features/chat/types';
-import { colors, radius, spacing, motion } from '@/theme';
+import { colors, radius, spacing, motion, themedStyles } from '@/theme';
 
 /** WhatsApp-like bubble: own messages on the right (terracotta tint), the other party on the left (white). */
 /** `ticks`: WhatsApp style, two grey ticks once sent, two blue ticks once the other party has read it. */
@@ -66,7 +66,7 @@ export function SystemChip({ text, icon }: { text: string; icon?: 'lock' | 'cale
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: 'row', paddingHorizontal: spacing.md, marginVertical: 2 },
   rowMine: { justifyContent: 'flex-end' },
   rowOther: { justifyContent: 'flex-start' },
@@ -92,4 +92,4 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     borderRadius: radius.md,
   },
-});
+}));

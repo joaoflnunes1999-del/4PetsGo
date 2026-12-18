@@ -22,19 +22,20 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { usePrefetchRoutes } from '@/lib/usePrefetchRoutes';
 import { useSignIn } from '@/components/auth/useSignIn';
-import { ARRIVE_MS, BRAND_LOGO, BRAND_LOGO_RATIO, welcomeLogoWidth } from '@/components/intro/brandLogo';
+import { ARRIVE_MS, BRAND_LOGO_RATIO, brandLogo, welcomeLogoWidth } from '@/components/intro/brandLogo';
 import { HappyPets } from '@/components/intro/HappyPets';
 import { HEADROOM, ONE_LINE_TAGLINE, SHORT_HEADROOM, SHORT_SCREEN, happyPetsWidth } from '@/features/layout/welcomeFit';
 import { PawTrail } from '@/components/intro/PawTrail';
 import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
+import { ThemePill } from '@/components/system/ThemeChoice';
 import { AnimatedIcon, Button, Icon, Input, Tappable, Text } from '@/components/ui';
 import { isSupabaseConfigured, useAuthProviders, useSignedInProfile } from '@/lib/supabase';
 import { isAdminSession, landingWithoutProfile, syncAccount } from '@/store/accountSync';
 import { takeReturnTo } from '@/components/navigation/DeepLinkGate';
 import { ADMIN_ROUTE } from '@/lib/admin';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, fontFamily, gradients, layout, radius, spacing } from '@/theme';
+import { colors, fontFamily, gradients, layout, radius, spacing, themedStyles } from '@/theme';
 import { Captcha } from '@/components/auth/Captcha';
 import { sessionEndNotice } from '@/features/account/accountGone';
 
@@ -245,6 +246,7 @@ export default function Welcome() {
           testID="welcome-discover">
           <Icon name="info" size={20} color="action" />
         </Tappable>
+        <ThemePill />
         <LanguagePill />
       </View>
       {fromIntro ? <DiscoverHint top={insets.top + spacing.sm + 46} /> : null}
@@ -253,7 +255,7 @@ export default function Welcome() {
           <PawTrail progress={paws} size={logoWidth} />
           <Animated.View style={logo}>
             <Image
-              source={BRAND_LOGO}
+              source={brandLogo()}
               style={{ width: logoWidth, height: logoHeight }}
               contentFit="contain"
               accessibilityRole="header"
@@ -479,7 +481,7 @@ function DiscoverHint({ top }: { top: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: gradients.logoGround[2] },
   language: { position: 'absolute', right: layout.screenPadding, zIndex: 3, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   hint: { position: 'absolute', right: layout.screenPadding + 40, zIndex: 3, backgroundColor: colors.action, borderRadius: radius.md, paddingHorizontal: spacing.sm + 2, paddingVertical: spacing.xs + 2 },
@@ -537,4 +539,4 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
     paddingVertical: spacing.xxs,
   },
-});
+}));

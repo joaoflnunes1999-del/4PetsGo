@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { APPEAR_FROM_SCALE } from '@/features/motion/appear';
 import { useIsWide } from '@/lib/useBreakpoint';
-import { colors, concentricRadius, layout, radius, spacing } from '@/theme';
+import { colors, concentricRadius, layout, radius, spacing, themedStyles } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -148,7 +148,7 @@ export function ActionSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   backdrop: { flex: 1, backgroundColor: colors.scrimBlur },
   sheet: {
     backgroundColor: colors.background,
@@ -187,4 +187,4 @@ const styles = StyleSheet.create({
   },
   cancel: { justifyContent: 'center' },
   pressed: { backgroundColor: colors.surfaceMuted },
-});
+}));

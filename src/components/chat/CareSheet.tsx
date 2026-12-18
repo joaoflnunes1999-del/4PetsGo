@@ -1,7 +1,7 @@
 import * as Linking from 'expo-linking';
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Card, Icon, InfoRow, Sheet, Skeleton, SkeletonLines, Tappable, Text, ConcentricView } from '@/components/ui';
 import type { BookingRequest } from '@/domain/types';
@@ -11,7 +11,7 @@ import { formatDateTime } from '@/lib/dates';
 import { fetchMissionCareSheets } from '@/lib/remote';
 import { markCareReadAny } from '@/store/care';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing, concentricRadius } from '@/theme';
+import { colors, radius, spacing, concentricRadius, themedStyles } from '@/theme';
 
 /**
  * The signed care sheets of the mission's pets (09/12/2026): the copy the Owner signed (a later unsigned change is
@@ -188,7 +188,7 @@ export function CareAlertCard({ petName, onOpen }: { petName: string; onOpen: ()
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   alert: {
     gap: spacing.xs,
     padding: spacing.md,
@@ -213,4 +213,4 @@ const styles = StyleSheet.create({
     gap: spacing.xxs,
     backgroundColor: colors.primarySoft,
   },
-});
+}));

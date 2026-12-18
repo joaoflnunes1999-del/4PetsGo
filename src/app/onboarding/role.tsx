@@ -10,7 +10,7 @@ import { useSignedInProfile } from '@/lib/supabase';
 import { usePrefetchRoutes } from '@/lib/usePrefetchRoutes';
 import { useAppStore } from '@/store/useAppStore';
 import { Icon, Tappable, Text } from '@/components/ui';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 
 // People and their pets (founder's request, 01/12/2026). Unsplash photos, see assets/images/signup/CREDITS.md.
 const FRENCHIE = require('@/assets/images/signup/frenchie.jpg');
@@ -120,7 +120,7 @@ export default function RoleScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -154,4 +154,4 @@ const styles = StyleSheet.create({
   heroBubble: { width: 84, height: 84, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
   heroPhoto: { width: '100%', height: '100%' },
   signIn: { alignSelf: 'center', alignItems: 'center', paddingVertical: spacing.xs, gap: 2 },
-});
+}));

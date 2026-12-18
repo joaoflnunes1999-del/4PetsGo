@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Icon, Text, ConcentricView } from '@/components/ui';
 import { OWNER_ADDRESS_NOTICE, SITTER_ADDRESS_NOTICE } from '@/features/address/memberAddress';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 /**
  * What happens to the address (founder's request of 09/12/2026): shown at sign-up next to the address, in the profile
@@ -20,7 +20,7 @@ export function AddressNotice({ role, testID }: { role: 'owner' | 'sitter'; test
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   box: {
     flexDirection: 'row',
     alignItems: 'flex-start',
@@ -32,7 +32,7 @@ const styles = StyleSheet.create({
   text: { flex: 1 },
   missing: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.danger, backgroundColor: colors.surface },
   missingHead: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-});
+}));
 
 /** No address yet: a Pet Sitter cannot accept, an Owner cannot pay (the other party needs it once confirmed). */
 export function AddressMissing({ role, testID }: { role: 'owner' | 'sitter'; testID?: string }) {

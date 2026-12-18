@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { distanceKm } from '@/features/sitters/geo';
 import { pinOffsets } from '@/features/sitters/pinSpread';
-import { colors, mapTint } from '@/theme';
+import { colors, mapTint, themedStyles, themeMode } from '@/theme';
 
 import { SchematicMap } from './SchematicMap';
 import type { SitterMapProps } from './types';
@@ -132,6 +132,31 @@ export function MapLibreSitterMap(props: SitterMapProps) {
             ['park', 'fill-color', mapTint.park],
             ['landcover_wood', 'fill-color', mapTint.wood],
             ['water', 'fill-color', mapTint.water],
+            // Roads keep the positron look by day; only the night recolours them.
+            ...(themeMode() === 'dark' ? ([
+            ['highway_major_inner', 'line-color', mapTint.road],
+            ['highway_motorway_inner', 'line-color', mapTint.road],
+            ['highway_motorway_bridge_inner', 'line-color', mapTint.road],
+            ['highway_minor', 'line-color', mapTint.roadMinor],
+            ['highway_major_subtle', 'line-color', mapTint.roadMinor],
+            ['highway_motorway_subtle', 'line-color', mapTint.roadMinor],
+            ['tunnel_motorway_inner', 'line-color', mapTint.roadMinor],
+            ['tunnel_motorway_casing', 'line-color', mapTint.roadCasing],
+            ['road_pier', 'line-color', mapTint.roadMinor],
+            ['railway', 'line-color', mapTint.roadCasing],
+            ['railway_transit', 'line-color', mapTint.roadCasing],
+            ['railway_service', 'line-color', mapTint.roadCasing],
+            ['railway_dashline', 'line-color', mapTint.roadMinor],
+            ['railway_transit_dashline', 'line-color', mapTint.roadMinor],
+            ['railway_service_dashline', 'line-color', mapTint.roadMinor],
+            ['waterway', 'line-color', mapTint.water],
+            ['boundary_2', 'line-color', mapTint.road],
+            ['boundary_3', 'line-color', mapTint.road],
+            ['highway_path', 'line-color', mapTint.roadMinor],
+            ['highway_major_casing', 'line-color', mapTint.roadCasing],
+            ['highway_motorway_casing', 'line-color', mapTint.roadCasing],
+            ['highway_motorway_bridge_casing', 'line-color', mapTint.roadCasing],
+            ] as [string, string, string][]) : []),
           ];
           const mm = m as unknown as { getLayer(id: string): unknown; setPaintProperty(id: string, p: string, v: string): void };
           for (const [layer, prop, value] of tint) if (mm.getLayer(layer)) mm.setPaintProperty(layer, prop, value);
@@ -216,4 +241,4 @@ export function MapLibreSitterMap(props: SitterMapProps) {
   return <View ref={host as never} style={styles.map} testID="sitter-map" />;
 }
 
-const styles = StyleSheet.create({ map: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.mapLand } });
+const styles = themedStyles(() => ({ map: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.mapLand } }));

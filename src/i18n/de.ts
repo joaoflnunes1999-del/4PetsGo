@@ -2317,4 +2317,10 @@ export const DE: Dictionary = {
   "Son nom et sa race, pour bien le présenter aux Pet Sitters.": "Name und Rasse, um es den Pet Sittern gut vorzustellen.",
   "Votre choix": "Ihre Wahl",
   "Votre e-mail et un mot de passe pour vous connecter.": "Ihre E-Mail und ein Passwort zum Anmelden.",
+  "Apparence": "Erscheinungsbild",
+  "Automatique": "Automatisch",
+  "Jour": "Tag",
+  "Nuit": "Nacht",
+  "Automatique (comme le téléphone)": "Automatisch (wie das Telefon)",
+  "Automatique suit le réglage du téléphone.": "Automatisch folgt der Einstellung des Telefons.",
 };

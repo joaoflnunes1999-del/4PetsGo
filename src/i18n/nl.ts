@@ -2317,4 +2317,10 @@ export const NL: Dictionary = {
   "Son nom et sa race, pour bien le présenter aux Pet Sitters.": "Naam en ras, om het goed voor te stellen aan Pet Sitters.",
   "Votre choix": "Uw keuze",
   "Votre e-mail et un mot de passe pour vous connecter.": "Je e-mail en een wachtwoord om in te loggen.",
+  "Apparence": "Weergave",
+  "Automatique": "Automatisch",
+  "Jour": "Dag",
+  "Nuit": "Nacht",
+  "Automatique (comme le téléphone)": "Automatisch (zoals de telefoon)",
+  "Automatique suit le réglage du téléphone.": "Automatisch volgt de instelling van je telefoon.",
 };

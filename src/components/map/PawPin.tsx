@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon } from '@/components/ui';
-import { colors } from '@/theme';
+import { colors, themedStyles } from '@/theme';
 
 /** Teardrop map pin with a white paw (founder's mock-up). Selected pin turns terracotta and grows. */
 export function PawPin({ selected }: { selected?: boolean }) {
@@ -26,7 +26,7 @@ export function MeDot() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { alignItems: 'center' },
   head: {
     alignItems: 'center',
@@ -51,4 +51,4 @@ const styles = StyleSheet.create({
   },
   meHalo: { width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(47,128,237,0.2)', alignItems: 'center', justifyContent: 'center' },
   me: { width: 14, height: 14, borderRadius: 7, backgroundColor: colors.meDot, borderWidth: 2, borderColor: colors.textInverse },
-});
+}));

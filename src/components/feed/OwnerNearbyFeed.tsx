@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { FeedPosts } from '@/components/feed/FeedPosts';
 import type { NearbyFeed } from '@/components/feed/useNearbyFeed';
@@ -7,7 +7,7 @@ import { LocationSheet } from '@/components/map/LocationSheet';
 import { Button, Card, Icon, Skeleton, Text } from '@/components/ui';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 /**
  * « Les Pet Sitters Pro près de chez vous » on the Owner's home (founder's decision of 08/12/2026): the stories and
@@ -67,10 +67,10 @@ export function OwnerNearbyFeed({ feed }: { feed: NearbyFeed }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   section: { gap: spacing.md, width: '100%', maxWidth: 600, alignSelf: 'center' },
   loading: { gap: spacing.md },
   ask: { alignItems: 'center', gap: spacing.sm },
   askIcon: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
   center: { textAlign: 'center' },
-});
+}));

@@ -38,6 +38,7 @@ import {
 import { useFeedStore } from "@/store/feed";
 import { toggleLike } from "@/store/likes";
 import { useAppStore } from "@/store/useAppStore";
+import { themedStyles } from '@/theme';
 import { colors, concentricRadius, radius, spacing } from "@/theme";
 
 type Likes = Record<string, { count: number; mine: boolean }>;
@@ -450,7 +451,7 @@ export function FeedPosts({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   // A readable column on a computer, like Instagram on the web.
   column: {
     gap: spacing.md,
@@ -515,4 +516,4 @@ const styles = StyleSheet.create({
   fullPhoto: { width: "100%", aspectRatio: 1 },
   bar: { flexDirection: "row", alignItems: "center", gap: spacing.sm },
   nameRow: { flexDirection: "row", alignItems: "center", gap: spacing.xs },
-});
+}));

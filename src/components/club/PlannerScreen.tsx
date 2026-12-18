@@ -19,7 +19,7 @@ import { formatDay, toIsoDay } from '@/lib/dates';
 import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
 import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 import { speciesIcon } from '@/features/pets/species';
 
 const PERKS = [
@@ -319,7 +319,7 @@ function Planner({ sitters, pets, favorites, origin, preview }: PlannerProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   planner: { gap: spacing.md },
   gap: { gap: spacing.sm },
   flex: { flex: 1 },
@@ -348,11 +348,11 @@ const styles = StyleSheet.create({
   sitterInfo: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   bestRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   freePill: { backgroundColor: colors.primarySoft, borderRadius: radius.pill, paddingVertical: spacing.xxs, paddingHorizontal: spacing.sm },
-});
+}));
 
-const LEVEL_STYLE = StyleSheet.create({
+const LEVEL_STYLE = themedStyles(() => ({
   0: { backgroundColor: colors.surfaceMuted },
   1: { backgroundColor: colors.plannerFree1 },
   2: { backgroundColor: colors.plannerFree2 },
   3: { backgroundColor: colors.plannerFree3 },
-});
+}));

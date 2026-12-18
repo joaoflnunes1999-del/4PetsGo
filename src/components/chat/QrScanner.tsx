@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, Icon, Tappable, Text } from '@/components/ui';
 import { codeFromQr } from '@/features/chat/qrCode';
 import { prepareQrReader } from '@/lib/qrReader';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 type Props = { visible: boolean; onClose: () => void; onCode: (code: string) => void };
 
@@ -79,7 +79,7 @@ export function QrScanner({ visible, onClose, onCode }: Props) {
 
 const FRAME = 240;
 const CORNER = 40;
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   screen: { flex: 1, backgroundColor: colors.overlay },
   center: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center', gap: spacing.lg, padding: spacing.xl },
   frame: { width: FRAME, height: FRAME },
@@ -100,4 +100,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

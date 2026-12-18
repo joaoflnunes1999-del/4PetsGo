@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Card, Chip, ConfirmSheet, Icon, Input, Text } from '@/components/ui';
 import { formatDay } from '@/lib/dates';
 import { adminFindMember, adminGiveMembership, adminListGifts, adminRevokeGift, adminTestGiftEmail, GIFT_DURATIONS, type AdminGift, type AdminMember } from '@/lib/admin';
-import { colors, radius, spacing, concentricRadius } from '@/theme';
+import { colors, radius, spacing, concentricRadius, themedStyles } from '@/theme';
 
 const durationLabel = (n: number) => (n === 12 ? '1 an' : `${n} mois`);
 /** « lun. 7 juin 2027 »: an end date always with its year (a gift of 1 year ends on the same day). */
@@ -171,7 +171,7 @@ export function GiftsSection() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { gap: spacing.md },
   row: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm },
   flex: { flex: 1 },
@@ -180,4 +180,4 @@ const styles = StyleSheet.create({
   history: { gap: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border, paddingTop: spacing.md },
   giftRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44 },
   struck: { textDecorationLine: 'line-through', color: colors.textMuted },
-});
+}));

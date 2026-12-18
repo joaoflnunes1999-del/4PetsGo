@@ -1,12 +1,12 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Card, EmptyState, Icon, Screen, SkeletonLines, Tappable, Text } from '@/components/ui';
 import { getBreed } from '@/features/pets/breeds';
 import { fetchPublicOwner, type PublicOwner } from '@/lib/remote';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 import { SPECIES_INFO, speciesIcon } from '@/features/pets/species';
 
 /**
@@ -125,7 +125,7 @@ export default function OwnerPage() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   avatar: { width: 64, height: 64, borderRadius: radius.pill },
   avatarEmpty: { backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
@@ -134,4 +134,4 @@ const styles = StyleSheet.create({
   list: { overflow: 'hidden' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   pet: { width: 48, height: 48, borderRadius: radius.pill },
-});
+}));

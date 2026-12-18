@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ActionSheet, Icon, Tappable, Text } from '@/components/ui';
 import type { Country } from '@/domain/types';
 import { OPEN_COUNTRY_CODES, countryName } from '@/features/locale/countries';
 import { tr, useLanguage } from '@/i18n';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 /**
  * The country of an address typed by hand (Europe, 04/12/2026): its postal codes, its minimum prices and its
@@ -45,7 +45,7 @@ export function CountryField({ value, onChange, testID }: { value: Country; onCh
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: spacing.xs },
   label: { marginLeft: spacing.xxs },
   flex: { flex: 1 },
@@ -60,4 +60,4 @@ const styles = StyleSheet.create({
     borderColor: colors.fieldBorder,
     backgroundColor: colors.field,
   },
-});
+}));

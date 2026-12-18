@@ -17,7 +17,7 @@ import { step as window } from '@/components/intro/timeline';
 import { islandOnScroll, islandStart } from '@/features/layout/islandHeader';
 import { slideDirection, type Journey } from '@/features/motion/slide';
 import { ConcentricScope, ElasticScrollView, Icon, PrimaryVariantContext, RevealProvider, Tappable, Text, useRevealRegistry } from '@/components/ui';
-import { colors, layout, radius, shadow, spacing, gradients } from '@/theme';
+import { colors, layout, radius, shadow, spacing, gradients, themedStyles } from '@/theme';
 
 import { LanguagePill } from './LanguagePill';
 import { useT } from '@/i18n';
@@ -139,7 +139,7 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
   if (stage) {
     const back = onBack ?? (() => (router.canGoBack() ? router.back() : router.replace('/welcome')));
     return (
-      <KeyboardAvoidingView style={[styles.root, styles.rootCream]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <KeyboardAvoidingView style={[styles.root, styles.rootGround]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Animated.View style={[styles.page, page]}>
           <StatusBar style="light" />
           <LinearGradient
@@ -274,10 +274,10 @@ const BUBBLE = 84;
 const BUBBLE_MIN = 52;
 const HEAD_OVERLAP = 72;
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   // A step sliding in from the side never makes the page scroll sideways.
   root: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
-  rootCream: { backgroundColor: colors.cream },
+  rootGround: { backgroundColor: colors.onboardingGround },
   flex: { flex: 1 },
   forest: {
     position: 'absolute',
@@ -373,4 +373,4 @@ const styles = StyleSheet.create({
     width: '100%',
     alignSelf: 'center',
   },
-});
+}));

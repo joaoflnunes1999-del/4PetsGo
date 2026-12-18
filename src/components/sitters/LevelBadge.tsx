@@ -1,10 +1,10 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { LevelIcon } from '@/components/levels/LevelIcon';
 import { PawCoin } from '@/components/levels/PawCoin';
 import { Text } from '@/components/ui';
 import { levelFor } from '@/features/levels/levels';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 /** Numbered level paw + level name ("Expert", charcoal) + Paw Points coin (never "XP"). */
 export function LevelBadge({ pawPoints, compact }: { pawPoints: number; compact?: boolean }) {
@@ -28,7 +28,7 @@ export function LevelBadge({ pawPoints, compact }: { pawPoints: number; compact?
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -40,4 +40,4 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.text, opacity: 0.35 },
-});
+}));

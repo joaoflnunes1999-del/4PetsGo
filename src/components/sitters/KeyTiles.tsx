@@ -1,8 +1,8 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, Text } from '@/components/ui';
 import type { KeyTile } from '@/features/sitters/facts';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 import { useT } from '@/i18n';
 
 /** One row of 4 compact rectangles: icon + short value, no labels (details in accessibility labels). */
@@ -22,7 +22,7 @@ export function KeyTiles({ tiles }: { tiles: KeyTile[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { flexDirection: 'row', gap: spacing.sm },
   tile: {
     flex: 1,
@@ -36,4 +36,4 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   value: { color: colors.text, fontSize: 13, letterSpacing: 0 },
-});
+}));

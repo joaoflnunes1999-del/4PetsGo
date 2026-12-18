@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { colors, shadow } from '@/theme';
+import { colors, shadow, themedStyles } from '@/theme';
 
 /**
  * Official logo (v6, 02/12/2026): the rounded mint tile with the cream house and paw, "4Pets" in forest
@@ -15,6 +15,6 @@ export function Logo({ size = 120 }: { size?: number; wordmark?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { ...shadow.card, backgroundColor: colors.welcomeBackground },
-});
+}));

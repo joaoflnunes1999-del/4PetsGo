@@ -1,7 +1,7 @@
 import * as ImagePicker from 'expo-image-picker';
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { PawCoin } from '@/components/levels/PawCoin';
 import { Button, Chip, Icon, Input, Text, ConcentricView } from '@/components/ui';
@@ -9,7 +9,7 @@ import { formatTime } from '@/features/chat/format';
 import { walkClock, walkProgress } from '@/features/chat/walkUpdates';
 import { WALK_DOGS_LABELS, WALK_MOOD_LABELS, type ChatFile, type MissionChat, type WalkDogs, type WalkMood, type WalkUpdate } from '@/features/chat/types';
 import { useDraft } from '@/store/drafts';
-import { colors, motion, radius, shadow, spacing, concentricRadius } from '@/theme';
+import { colors, motion, radius, shadow, spacing, concentricRadius, themedStyles } from '@/theme';
 
 import { RewardHint } from './FirstNightCard';
 
@@ -212,7 +212,7 @@ export function WalkUpdateForm({ draftKey, onSubmit }: { draftKey: string; onSub
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { paddingHorizontal: spacing.md, marginVertical: spacing.sm, alignItems: 'center' },
   card: {
     width: '100%',
@@ -259,4 +259,4 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   photoRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   thumb: { width: 64, height: 64, borderRadius: radius.md },
-});
+}));

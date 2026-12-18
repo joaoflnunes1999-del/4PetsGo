@@ -8,7 +8,7 @@ import type { AgendaRules, SitterProfile } from '@/domain/types';
 import { AGENDA_LIMITS, DEFAULT_AGENDA_RULES } from '@/features/sitters/capacity';
 import { formatDay } from '@/lib/dates';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, gradients, radius, shadow, spacing } from '@/theme';
+import { colors, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
 
 const WEEKDAYS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
 const GAPS = [0, 1, 2, 3];
@@ -203,7 +203,7 @@ function AgendaProLocked({ onDiscover }: { onDiscover: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
     button: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -226,4 +226,4 @@ const styles = StyleSheet.create({
   sheet: { gap: spacing.md },
   panel: { gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-});
+}));

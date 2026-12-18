@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { SiteIsland, useIslandSpace } from '@/components/site/SiteIsland';
 import { ProBadge } from '@/components/pro/ProBadge';
@@ -19,7 +19,7 @@ import { locateAddress } from '@/lib/ownerLocation';
 import { fetchPublicSitters } from '@/lib/remote';
 import { supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, concentricRadius, radius, shadow, spacing } from '@/theme';
+import { colors, concentricRadius, radius, shadow, spacing, themedStyles } from '@/theme';
 
 const SERVICES = [
   { value: 'boarding', label: 'Garde' },
@@ -238,7 +238,7 @@ function PublicCard({ card, onPress }: { card: PublicSitterCard; onPress: () => 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   root: { flex: 1 },
   form: { gap: spacing.md },
   track: { flexDirection: 'row', gap: spacing.xxs, padding: spacing.xxs, borderRadius: concentricRadius(radius.lg, spacing.lg), backgroundColor: colors.surfaceMuted },
@@ -258,4 +258,4 @@ const styles = StyleSheet.create({
   placeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xxs },
   placeIcon: { marginTop: 3 },
   placeText: { flexShrink: 1 },
-});
+}));

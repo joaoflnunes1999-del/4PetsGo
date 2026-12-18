@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Card, Icon, Text, ConcentricView } from '@/components/ui';
 import type { PetProfile } from '@/domain/types';
 import { careSigned } from '@/features/care/careSheet';
 import { formatDateTime } from '@/lib/dates';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 /**
  * The care sheet's state on the pet's profile (09/12/2026): signed (date, « Modifier » asks for a new signature) or
@@ -45,7 +45,7 @@ export function CareStatusCard({ pet }: { pet: PetProfile }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { gap: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
@@ -57,4 +57,4 @@ const styles = StyleSheet.create({
     borderColor: colors.warning,
     backgroundColor: colors.warningSoft,
   },
-});
+}));

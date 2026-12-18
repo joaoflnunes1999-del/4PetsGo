@@ -19,7 +19,7 @@ import { fetchAreaDemand } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
 
 const MONTHS_AHEAD = 6;
@@ -366,7 +366,7 @@ export default function AgendaScreen() {
 }
 
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   flex2: { flex: 2 },
   footerRow: { flexDirection: 'row', gap: spacing.sm },
@@ -389,4 +389,4 @@ const styles = StyleSheet.create({
   monthsGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   monthCard: { padding: spacing.md, borderRadius: radius.lg, backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
   monthHalf: { width: '48.5%' },
-});
+}));

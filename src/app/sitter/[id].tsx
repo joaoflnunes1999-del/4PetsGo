@@ -5,7 +5,7 @@ import { useShowcase } from '@/components/showcase/useShowcase';
 import { extraInfo } from '@/features/extras/extras';
 import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { noteSitterViews } from '@/store/sitterViews';
 
 import { LevelIcon } from '@/components/levels/LevelIcon';
@@ -31,7 +31,7 @@ import { SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { useT } from '@/i18n';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { colors, layout, radius, spacing, concentricRadius } from '@/theme';
+import { colors, layout, radius, spacing, concentricRadius, themedStyles } from '@/theme';
 import { toggleFavorite } from '@/store/favorites';
 
 /**
@@ -285,7 +285,7 @@ export default function SitterProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   holidays: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md },
   flexFill: { flex: 1, gap: spacing.xxs },
   messageButton: { padding: spacing.xs },
@@ -319,4 +319,4 @@ const styles = StyleSheet.create({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   levelCard: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   cert: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-});
+}));

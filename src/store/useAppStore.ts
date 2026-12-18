@@ -40,6 +40,7 @@ import { localDay, usesHandoverCodes } from '@/features/booking/missionFlow';
 import { firstNightReward } from '@/features/levels/levels';
 import { reviewRating } from '@/features/reviews/criteria';
 import type { Language } from '@/i18n/translate';
+import type { ThemePref } from '@/features/theme/themePref';
 import type { ServerMissionMoney } from '@/features/wallet/wallet';
 import type { ClientInvite, ShowcasePhoto } from '@/lib/remote';
 import type { ExtraPrices, RequestExtra } from '@/features/extras/extras';
@@ -94,6 +95,8 @@ type State = {
   /** Direct conversations outside missions, keyed by the other member's id (local until Supabase). */
   /** Interface language chosen in the settings (device language until then). */
   language?: Language;
+  /** Day, night or the phone's setting (night mode, 18/12/2026); kept with the account on the server. */
+  theme?: ThemePref;
   /** The showcase pages before sign-in have been seen (shown again after "Supprimer mes données"). */
   introSeen?: boolean;
   /** Private personal details from the sign-up (never the password). */
@@ -137,6 +140,7 @@ type Actions = {
   setMyAddress: (address: MemberAddress) => void;
   clearOwnerLocation: () => void;
   setLanguage: (language: Language) => void;
+  setTheme: (theme: ThemePref) => void;
   markIntroSeen: () => void;
   setAuthPending: (pending: { email: string; next: string } | undefined) => void;
   /** Settings: country (and so currency and minimum prices). A position in the other country is cleared. */
@@ -205,7 +209,7 @@ type Actions = {
   /** Account sync (store/accountSync.ts) records what reached the server. */
   setSync: (sync: State['sync']) => void;
   /** Replaces this device's profile, pets and photos with the account found on the server. */
-  loadAccount: (account: Pick<State, 'role' | 'owner' | 'mySitter' | 'personal' | 'myAddress' | 'pets' | 'photos' | 'sync'>) => void;
+  loadAccount: (account: Pick<State, 'role' | 'owner' | 'mySitter' | 'personal' | 'myAddress' | 'pets' | 'photos' | 'sync'> & Partial<Pick<State, 'theme'>>) => void;
   setRemoteSitters: (sitters: SitterProfile[], booked?: Record<string, string[]>, loads?: Record<string, Record<string, DayLoad>>) => void;
   /** Requests read from the server (signed-in account): they replace the requests of this device. */
   setRemoteRequests: (requests: BookingRequest[]) => void;
@@ -290,6 +294,7 @@ export const useAppStore = create<State & Actions>()(
       setMyAddress: (myAddress) => set({ myAddress }),
       setOwnerLocation: (location, cityId) => set((s) => (s.owner ? { owner: { ...s.owner, location, cityId } } : s)),
       setLanguage: (language) => set({ language }),
+      setTheme: (theme) => set({ theme }),
       markIntroSeen: () => set({ introSeen: true }),
       setAuthPending: (authPending) => set({ authPending }),
       clearOwnerLocation: () => set((s) => (s.owner ? { owner: { ...s.owner, location: undefined } } : s)),
@@ -770,7 +775,7 @@ export const useAppStore = create<State & Actions>()(
       refreshPhotoUris: (byPath) =>
         set((s) => ({ photos: s.photos.map((p) => (p.remotePath && byPath[p.remotePath] ? { ...p, uri: byPath[p.remotePath] } : p)) })),
       forgetAccount: () =>
-        set((s) => ({ ...initial, language: s.language, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, myAddress: undefined, authPending: undefined, profileFor: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined, contractDrafts: undefined })),
+        set((s) => ({ ...initial, language: s.language, theme: s.theme, introSeen: s.introSeen, role: undefined, owner: undefined, mySitter: undefined, personal: undefined, myAddress: undefined, authPending: undefined, profileFor: undefined, sync: undefined, wallet: undefined, likeActivity: undefined, likesSeenAt: undefined, dismissedAlerts: undefined, clientNotes: undefined, clientInvitedAt: undefined, ownerInvites: undefined, myShowcase: undefined, clubWatch: undefined, contractDrafts: undefined })),
     }),
     {
       name: STORE_KEY,

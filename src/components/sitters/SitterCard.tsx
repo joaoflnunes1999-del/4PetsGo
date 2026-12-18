@@ -5,7 +5,7 @@ import type { SitterProfile } from '@/domain/types';
 import { sitterPlaceName } from '@/features/sitters/cities';
 import { SERVICE_NAMES, sitterHighlights } from '@/features/sitters/facts';
 import { formatDistance } from '@/features/sitters/geo';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 import { LevelBadge } from './LevelBadge';
 import { SitterBadges } from './SitterBadges';
@@ -73,7 +73,7 @@ export function SitterCard({ sitter, distanceKm, boosted, featured, selected, on
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { gap: spacing.md, borderWidth: 1.5, borderColor: 'transparent' },
   selected: { borderColor: colors.action },
   row: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
@@ -94,4 +94,4 @@ const styles = StyleSheet.create({
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   footer: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   services: { flexDirection: 'row', gap: spacing.sm },
-});
+}));

@@ -4,7 +4,7 @@ import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
 import { Tappable, Text } from '@/components/ui';
 import { fitView, panView, toScreen, viewRadiusKm, type MapView2D } from '@/features/location/map';
 import { pinOffsets } from '@/features/sitters/pinSpread';
-import { colors } from '@/theme';
+import { colors, themedStyles } from '@/theme';
 
 import { MeDot, PawPin } from './PawPin';
 import type { SitterMapProps } from './types';
@@ -106,9 +106,9 @@ export function SchematicMap({ me, center, centerLabel, pins, selectedId, onSele
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   land: { backgroundColor: colors.mapLand, overflow: 'hidden' },
   road: { position: 'absolute', backgroundColor: colors.mapRoad, opacity: 0.9 },
   cityLabel: { position: 'absolute', width: 120, textAlign: 'center', color: colors.text, opacity: 0.6 },
   abs: { position: 'absolute' },
-});
+}));

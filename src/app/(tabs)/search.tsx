@@ -38,7 +38,7 @@ import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { colors, layout, radius, shadow, spacing } from '@/theme';
+import { colors, layout, radius, shadow, spacing, themedStyles } from '@/theme';
 import { toggleFavorite } from '@/store/favorites';
 import { speciesIcon } from '@/features/pets/species';
 import { blockTabSwipe } from '@/components/navigation/TabSwipe';
@@ -638,7 +638,7 @@ export default function SearchTab() {
 /** Width of the results panel beside the map (web app on a computer). */
 const PANEL_WIDTH = 400;
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   block: { gap: spacing.sm },
   moreToggle: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, alignSelf: 'flex-start', minHeight: 44 },
@@ -744,4 +744,4 @@ const styles = StyleSheet.create({
   panelList: { gap: spacing.md, paddingBottom: spacing.sm },
   besidePanel: { left: PANEL_WIDTH + spacing.lg, paddingTop: spacing.lg },
   bottomSplit: { left: PANEL_WIDTH + spacing.lg * 2, right: undefined, width: 420 },
-});
+}));

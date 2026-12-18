@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { AddressMissing, AddressNotice } from '@/components/address/AddressNotice';
 import { AddToCalendar } from '@/components/calendar/AddToCalendar';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { PriceBreakdown } from '@/components/booking/PriceBreakdown';
 import { ThreadCard } from '@/components/booking/ThreadCard';
@@ -20,7 +20,7 @@ import { commissionRateFor } from '@/features/pricing/sitterShare';
 import { CITIES, getCity } from '@/features/sitters/cities';
 import { formatDay, formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 import { isClubActive } from '@/features/club/club';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { DEMO_MODE } from '@/config/demo';
@@ -402,7 +402,7 @@ function cancelMissionMessage(a: {
   return `Vous serez remboursé de ${Math.round(rate * 100)} % du prix du service (${amount}). Les frais de service 4PetsGo ne sont pas remboursés.`;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   idRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   ownerRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   clubOffer: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.accentSoft },
@@ -410,4 +410,4 @@ const styles = StyleSheet.create({
   gap: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   pets: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
-});
+}));

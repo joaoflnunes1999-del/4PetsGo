@@ -1,7 +1,7 @@
 import * as DocumentPicker from 'expo-document-picker';
 import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Card, Chip, Icon, Input, Text, Tappable } from '@/components/ui';
 import type { CareFile, Medication } from '@/domain/types';
@@ -17,7 +17,7 @@ import {
   type CareForm as Form,
 } from '@/features/care/careSheet';
 import { newId } from '@/store/ids';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 type Props = {
   petName: string;
@@ -238,7 +238,7 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: spacing.lg },
   question: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -256,4 +256,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   fileIcon: { width: 36, height: 36, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.primarySoft },
-});
+}));

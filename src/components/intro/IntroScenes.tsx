@@ -15,7 +15,7 @@ import Animated, {
 
 import { Icon, Text } from '@/components/ui';
 import { DEMO_SITTER_PHOTOS } from '@/features/sitters/demoSitterPhotos';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 
 import { playLoop, step } from './timeline';
 
@@ -399,7 +399,7 @@ export function NewsScene({ active, width, height }: SceneProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   stage: { position: 'relative' },
   mapCard: { borderRadius: radius.xl, backgroundColor: colors.mapLand, overflow: 'hidden' },
@@ -517,4 +517,4 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
   },
   worryIcon: { width: 32, height: 32, borderRadius: 16, backgroundColor: colors.dangerSoft, alignItems: 'center', justifyContent: 'center' },
-});
+}));

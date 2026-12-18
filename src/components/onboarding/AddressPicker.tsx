@@ -11,7 +11,7 @@ import { tr, useLanguage } from '@/i18n';
 import { searchAddresses } from '@/lib/addressSearch';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateAddress, locateWithGps, placeFromSuggestion, type LocationResult } from '@/lib/ownerLocation';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 import { CountryField } from './CountryField';
 
@@ -250,7 +250,7 @@ export function AddressPicker({ value, onChange }: { value?: PickedPlace; onChan
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: spacing.sm },
   flex: { flex: 1 },
   chosen: {
@@ -288,4 +288,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

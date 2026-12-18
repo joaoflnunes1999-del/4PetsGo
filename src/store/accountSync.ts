@@ -22,6 +22,7 @@ import { endedElsewhere, type SessionEnd } from '@/features/account/accountGone'
 import { router } from 'expo-router';
 import { dropDrafts, useDraftStore } from './drafts';
 import { pendingFromMetadata, type PendingSignup } from '@/features/account/pendingSignup';
+import { isThemePref } from '@/features/theme/themePref';
 
 import { useSyncStatus } from './syncStatus';
 import { STORE_KEY, useAppStore } from './useAppStore';
@@ -59,6 +60,7 @@ function syncInput(uid: string) {
     hashes: s.sync?.uid === uid ? s.sync.hashes : {},
     remoteIds: s.sync?.remoteIds ?? {},
     language: currentLanguage(),
+    theme: s.theme,
   };
 }
 
@@ -108,6 +110,8 @@ function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
     mySitter: role === 'sitter' && a.sitter ? sitterFromRows(a.profile, a.sitter, a.services, a.avatarUrl) : undefined,
     personal: a.personal ? { lastName: a.personal.last_name, birthDate: a.personal.birth_date ?? '', phone: a.personal.phone ?? '', civility: a.personal.civility ?? undefined, email: email ?? '' } : undefined,
     myAddress: addressFromRow(a.address),
+    // The account's day / night choice follows the member to every device (a never-chosen one keeps this device's).
+    ...(isThemePref(a.profile.theme) ? { theme: a.profile.theme } : {}),
     pets,
     photos,
   };
@@ -521,7 +525,7 @@ export function startAccountSync(): void {
   });
   useAppStore.subscribe((s, prev) => {
     if (!s.sync?.uid) return;
-    if (s.pets === prev.pets && s.photos === prev.photos && s.owner === prev.owner && s.mySitter === prev.mySitter && s.personal === prev.personal && s.myAddress === prev.myAddress && s.role === prev.role && s.language === prev.language) return;
+    if (s.pets === prev.pets && s.photos === prev.photos && s.owner === prev.owner && s.mySitter === prev.mySitter && s.personal === prev.personal && s.myAddress === prev.myAddress && s.role === prev.role && s.language === prev.language && s.theme === prev.theme) return;
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       const uid = useAppStore.getState().sync?.uid;

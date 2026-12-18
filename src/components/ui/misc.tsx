@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -63,7 +63,7 @@ export function EmptyState({ icon, title, body, children }: { icon: IconName; ti
 }
 
 type BadgeTone = 'primary' | 'accent' | 'success' | 'warning' | 'danger' | 'info' | 'muted' | 'pro';
-const badgeTone: Record<BadgeTone, { bg: string; fg: keyof typeof colors }> = {
+const badgeTones = (): Record<BadgeTone, { bg: string; fg: keyof typeof colors }> => ({
   primary: { bg: colors.primarySoft, fg: 'primary' },
   accent: { bg: colors.accentSoft, fg: 'accentStrong' },
   success: { bg: colors.successSoft, fg: 'success' },
@@ -73,7 +73,7 @@ const badgeTone: Record<BadgeTone, { bg: string; fg: keyof typeof colors }> = {
   muted: { bg: colors.surfaceMuted, fg: 'textMuted' },
   /** 4PetsGo Pro: forest pill, cream text. */
   pro: { bg: colors.action, fg: 'textInverse' },
-};
+});
 
 /**
  * Status tag. `textColor` overrides the tone's text/icon colour (e.g. charcoal on a sage tag);
@@ -90,7 +90,7 @@ export function Badge({
   icon?: IconName;
   textColor?: keyof typeof colors;
 }) {
-  const t = badgeTone[tone];
+  const t = badgeTones()[tone];
   const fg = textColor ?? t.fg;
   return (
     <View style={[styles.badge, { backgroundColor: t.bg }]}>
@@ -102,7 +102,7 @@ export function Badge({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
@@ -127,4 +127,4 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignSelf: 'flex-start',
   },
-});
+}));

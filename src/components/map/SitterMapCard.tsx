@@ -1,4 +1,4 @@
-import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { View, type GestureResponderEvent } from 'react-native';
 
 import { LevelBadge } from '@/components/sitters/LevelBadge';
 import { SitterBadges } from '@/components/sitters/SitterBadges';
@@ -10,7 +10,7 @@ import { formatMoney } from '@/features/pricing/pricing';
 import { PRICE_UNIT } from '@/features/sitters/averagePrice';
 import { sitterPlaceName } from '@/features/sitters/cities';
 import { formatDistance } from '@/features/sitters/geo';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 
 type Props = {
   sitter: SitterProfile;
@@ -83,11 +83,11 @@ export function SitterMapCard({ sitter, distanceKm, service, averageCents, curre
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { backgroundColor: colors.surface, borderRadius: radius.xl, padding: spacing.lg, gap: spacing.md, ...shadow.floating },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
   flex: { flex: 1, gap: spacing.xxs },
   place: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   actions: { gap: spacing.xxs },
   heart: { alignSelf: 'flex-start', padding: spacing.xxs },
-});
+}));

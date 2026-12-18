@@ -1,12 +1,12 @@
 import { profilePhotos } from '@/features/photos/stories';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, Text, Tappable } from '@/components/ui';
 import type { PetProfile } from '@/domain/types';
 import { formatAge } from '@/features/pets/age';
 import { getBreed } from '@/features/pets/breeds';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 
 import { PetAvatar } from './PetAvatar';
 
@@ -64,7 +64,7 @@ export function AddPetTile({ size, onPress }: { size: number; onPress: () => voi
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   tile: {
     alignItems: 'center',
     backgroundColor: colors.surface,
@@ -86,4 +86,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   pressed: { opacity: 0.8 },
-});
+}));

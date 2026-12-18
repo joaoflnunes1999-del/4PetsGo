@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Chip, Icon, Input, Tappable, Text, ConcentricView } from '@/components/ui';
 import type { Currency } from '@/domain/types';
@@ -16,7 +16,7 @@ import type { ChatParty, TrialNight, TrialReport } from '@/features/chat/types';
 import { formatMoney } from '@/features/pricing/pricing';
 import { formatDay, formatRange } from '@/lib/dates';
 import { useT } from '@/i18n';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 type Props = {
   trial: TrialNight;
@@ -215,7 +215,7 @@ export function TrialReportForm({ onSubmit }: { onSubmit: (r: Omit<TrialReport, 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: { backgroundColor: colors.surface, borderRadius: radius.lg, borderWidth: 1.5, borderColor: colors.primarySoft, padding: spacing.md, gap: spacing.sm, marginVertical: spacing.sm },
   done: { borderColor: colors.success },
   confirmBox: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', padding: spacing.md, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.action },
@@ -230,4 +230,4 @@ const styles = StyleSheet.create({
   form: { gap: spacing.md },
   group: { gap: spacing.xs },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
-});
+}));

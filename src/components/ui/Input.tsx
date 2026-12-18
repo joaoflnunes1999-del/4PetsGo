@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'react-native';
+import { Platform, TextInput, View, type TextInputProps } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import { SHAKE_OFFSETS, SHAKE_STEP_MS, shouldShake } from '@/features/motion/shake';
 
 import { FIELD_MAX, stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing, typography, themedStyles } from '@/theme';
 
 import { Text } from './Text';
 import { useConcentricRadius } from './Concentric';
@@ -120,7 +120,7 @@ export function Input({ label, helper, error, suffix, leading, trailing, helperC
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: spacing.xs },
   labelRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xxs, marginLeft: spacing.xxs },
   field: {
@@ -149,4 +149,4 @@ const styles = StyleSheet.create({
     ...(Platform.OS === 'web' ? ({ outlineWidth: 0, outlineStyle: 'none' } as object) : null),
   },
   inputMultiline: { minHeight: 84, textAlignVertical: 'top', paddingVertical: 0 },
-});
+}));

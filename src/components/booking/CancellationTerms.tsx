@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { Icon, Tappable, Text } from '@/components/ui';
 import { cancellationBrackets, isStartSoon } from '@/features/booking/cancellation';
 import { formatDay } from '@/lib/dates';
-import { colors, radius, spacing, concentricRadius } from '@/theme';
+import { colors, radius, spacing, concentricRadius, themedStyles } from '@/theme';
 
 /**
  * The cancellation conditions, shown before every payment (boarding, home visit, walk; founder's decision of
@@ -66,7 +66,7 @@ export function CancellationTerms({ startDate, accepted, onToggle, trialDate, cl
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   box: { gap: spacing.xs + 2, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1.5 },
   calm: { backgroundColor: colors.surface, borderColor: colors.primarySoft },
   soon: { backgroundColor: colors.accentSoft, borderColor: colors.accent },
@@ -77,4 +77,4 @@ const styles = StyleSheet.create({
   bold: { fontWeight: '700' },
   check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
   checkOn: { backgroundColor: colors.primary },
-});
+}));

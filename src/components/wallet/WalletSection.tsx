@@ -11,7 +11,7 @@ import { walletLines, walletTotals, type WalletState } from '@/features/wallet/w
 import { formatRange } from '@/lib/dates';
 import { ProToolLink } from '@/components/pro/ProToolLink';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 const AWAITING = { label: 'Paiement en attente', icon: 'clock' as const };
 const STATE: Record<WalletState, { label: string; icon: 'lock' | 'check-circle' | 'send' }> = {
@@ -145,7 +145,7 @@ export function WalletSection({ children }: { children?: ReactNode }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   section: { gap: spacing.md },
   balance: { gap: spacing.sm },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.xs },
@@ -159,4 +159,4 @@ const styles = StyleSheet.create({
   right: { alignItems: 'flex-end', gap: 2 },
   state: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   why: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
-});
+}));

@@ -1,7 +1,7 @@
 import { hoursLeft } from '@/features/photos/stories';
 import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AnimatedIcon, Button, Icon, EmptyState, RevealImage, Screen, Tappable, Text, Skeleton } from '@/components/ui';
 import { likeSummary } from '@/features/likes/likes';
@@ -11,7 +11,7 @@ import { toggleFollow, useFeedStore } from '@/store/feed';
 import { haptic } from '@/lib/haptics';
 import { toggleLike } from '@/store/likes';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 type Likes = Record<string, { count: number; mine: boolean }>;
 
@@ -203,7 +203,7 @@ export default function PublicPetScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   storyChip: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: colors.accentSoft, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 3 },
   storyText: { fontWeight: '700' },
   loading: { alignItems: 'center', gap: spacing.md },
@@ -214,4 +214,4 @@ const styles = StyleSheet.create({
   photo: { width: '100%', aspectRatio: 1, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted },
   bar: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   heart: { padding: 2 },
-});
+}));

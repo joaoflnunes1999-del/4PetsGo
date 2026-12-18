@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ClubSkin } from '@/components/club/ClubSkin';
 import { ProBadge } from '@/components/pro/ProBadge';
@@ -8,7 +8,7 @@ import { storyBubbles } from '@/features/feed/feed';
 import { openStories } from './openStories';
 import type { FeedPet, FeedPost } from '@/lib/remote';
 import { useFeedStore } from '@/store/feed';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 import { speciesIcon } from '@/features/pets/species';
 import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 
@@ -69,7 +69,7 @@ export function StoryRow({ posts, pets, onPublish, publishing }: { posts: FeedPo
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   row: { gap: spacing.md, paddingVertical: spacing.xs },
   bubble: { width: 72, alignItems: 'center', gap: 4 },
   ring: { width: 66, height: 66, borderRadius: radius.pill, padding: 3 },
@@ -81,4 +81,4 @@ const styles = StyleSheet.create({
   // The Pro seal on the top-right rim, where the Owner Club medal sits.
   pro: { position: 'absolute', right: -4, top: -4, borderRadius: radius.pill, borderWidth: 2, borderColor: colors.background },
   name: { maxWidth: 72, textAlign: 'center' },
-});
+}));

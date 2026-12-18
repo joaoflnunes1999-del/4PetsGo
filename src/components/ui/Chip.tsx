@@ -1,6 +1,6 @@
-import { StyleSheet } from 'react-native';
 
-import { colors, radius, spacing } from '@/theme';
+
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -37,7 +37,7 @@ export function Chip({ label, selected, onPress, icon, testID }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   base: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -50,4 +50,4 @@ const styles = StyleSheet.create({
   idle: { backgroundColor: colors.surfaceMuted, borderColor: colors.surfaceMuted },
   selected: { backgroundColor: colors.selected, borderColor: colors.selectedBorder },
   pressed: { opacity: 0.8 },
-});
+}));

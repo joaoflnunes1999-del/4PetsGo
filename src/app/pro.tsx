@@ -19,7 +19,7 @@ import { isSupabaseConfigured } from '@/lib/supabase';
 import { refreshSitters } from '@/store/accountSync';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, gradients, radius, shadow, spacing } from '@/theme';
+import { colors, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
 
 const pct = (rate: number) => `${Math.round(rate * 100)} %`;
 /** Demo and E2E: the end of a subscription started now. */
@@ -328,7 +328,7 @@ function ProDashboard(p: {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   dash: { gap: spacing.md },
   heroCard: { padding: spacing.lg, borderRadius: radius.lg, overflow: 'hidden', gap: spacing.xs, ...shadow.action },
   heroRound: { borderRadius: radius.lg },
@@ -339,4 +339,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   card: { gap: spacing.md },
   head: { alignItems: 'center', gap: spacing.sm },
-});
+}));

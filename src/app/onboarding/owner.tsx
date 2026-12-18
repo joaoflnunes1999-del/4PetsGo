@@ -3,7 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { saveSignupNow } from '@/store/accountSync';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { dropDrafts, useDraft } from '@/store/drafts';
 
@@ -22,7 +22,7 @@ import { useMemberRedirect } from '@/components/onboarding/useMemberRedirect';
 import { isSupabaseConfigured, isValidEmail, setAccountPassword, signUpWithPassword, useEmailTaken, useSignedInProfile } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import { Captcha } from '@/components/auth/Captcha';
-import { colors, motion, radius, shadow } from '@/theme';
+import { colors, motion, radius, shadow, themedStyles } from '@/theme';
 
 /** One question per slide (founder's choice B of 17/12/2026), each with its pet in a bubble. */
 const SLIDES = [
@@ -244,7 +244,7 @@ export default function OwnerOnboarding() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   bubble: { width: 84, height: 84, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
   pet: { width: '100%', height: '100%' },
   badge: {
@@ -260,4 +260,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

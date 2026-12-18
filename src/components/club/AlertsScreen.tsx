@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ClubBadge } from '@/components/club/ClubBadge';
 import { ClubLocked } from '@/components/club/ClubLocked';
@@ -9,7 +9,7 @@ import { isClubActive } from '@/features/club/club';
 import { timeAgo } from '@/features/likes/likes';
 import { formatDay } from '@/lib/dates';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 const PERKS = [
   'Prévenu quand un Pet Sitter favori libère des jours',
@@ -112,9 +112,9 @@ function AlertsPreview() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   list: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   icon: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-});
+}));

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Platform, Share, StyleSheet, View } from 'react-native';
+import { Platform, Share, View } from 'react-native';
 
 import { ProBadge } from '@/components/pro/ProBadge';
 import { ProLocked } from '@/components/pro/ProLocked';
@@ -11,7 +11,7 @@ import { isProActive } from '@/features/pro/pro';
 import { monthsOf, revenuesCsv, yearTotals, yearsOf } from '@/features/wallet/revenues';
 import { useT } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 const PERKS = ['Vos revenus par mois et par année', 'Ce qui vous attend sur les missions à venir', 'Un fichier pour votre comptable, en un geste'];
@@ -175,7 +175,7 @@ export function RevenuesScreen({ asTab }: { asTab?: boolean }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   stack: { gap: spacing.md },
   card: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
@@ -190,4 +190,4 @@ const styles = StyleSheet.create({
   dot: { width: 10, height: 10, borderRadius: radius.pill },
   dotEarned: { backgroundColor: colors.primary },
   dotUpcoming: { backgroundColor: colors.border, marginLeft: spacing.sm },
-});
+}));

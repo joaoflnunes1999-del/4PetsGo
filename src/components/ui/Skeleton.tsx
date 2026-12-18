@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View, type DimensionValue, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 
-import { colors, motion, radius, spacing } from '@/theme';
+import { colors, motion, radius, spacing, themedStyles } from '@/theme';
 
 type Props = { width?: DimensionValue; height?: number; round?: boolean; style?: ViewStyle };
 
@@ -52,7 +52,7 @@ export function SkeletonLines({ lines = 3, testID }: { lines?: number; testID?: 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   base: { backgroundColor: colors.skeleton, overflow: 'hidden' },
   lines: { gap: spacing.sm },
-});
+}));

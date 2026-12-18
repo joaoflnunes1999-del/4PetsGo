@@ -5,7 +5,7 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 import { Button, Card, Icon, Text } from '@/components/ui';
 import { isSupabaseConfigured } from '@/lib/supabase';
-import { colors, spacing } from '@/theme';
+import { colors, spacing, themedStyles } from '@/theme';
 
 /**
  * An Owner Club screen seen by a non-member: what it gives and the way to the Club (bought on the web for now),
@@ -50,7 +50,7 @@ export function ClubLocked({ title, perks, note, preview, testID }: { title: str
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { position: 'relative' },
   card: { gap: spacing.md, backgroundColor: colors.accentSoft, borderColor: colors.accent },
   cardOver: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2 },
@@ -58,4 +58,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   preview: { overflow: 'hidden' },
   previewInner: { opacity: 0.45, gap: spacing.md },
-});
+}));

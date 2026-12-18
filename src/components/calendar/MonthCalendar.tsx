@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Icon, PopIn, Tappable, Text } from '@/components/ui';
 import { dayState, monthGrid, type DayIso, type Range } from '@/features/calendar/calendar';
 import { nextTooltipDelay, tooltipHidden } from '@/features/motion/tooltip';
 import { tr, useLanguage } from '@/i18n';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 export const MONTHS_FR = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 export const WEEK = {
@@ -152,7 +152,7 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
 
 const CELL = 44;
 const POPOVER = 240;
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   month: { gap: spacing.xxs, flex: 1, minWidth: 280 },
   monthTitle: { marginBottom: spacing.sm },
   week: { flexDirection: 'row' },
@@ -182,6 +182,6 @@ const styles = StyleSheet.create({
   dayTextDisabled: { color: colors.textSubtle },
   dayTextBlocked: { textDecorationLine: 'line-through' },
   todayDot: { position: 'absolute', bottom: 4, width: 4, height: 4, borderRadius: 2, backgroundColor: colors.primary },
-});
+}));
 
 const capitalize = (s: string) => s.charAt(0).toLocaleUpperCase() + s.slice(1);

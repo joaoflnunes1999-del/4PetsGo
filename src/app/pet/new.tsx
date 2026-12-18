@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useRef, useState, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { CareForm } from '@/components/care/CareForm';
 import { useCareSigning } from '@/components/care/useCareSigning';
@@ -14,7 +14,7 @@ import { GENERIC_BREED_ID, getBreed, searchBreeds } from '@/features/pets/breeds
 import { SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { useT } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, motion, radius, shadow, spacing } from '@/theme';
+import { colors, motion, radius, shadow, spacing, themedStyles } from '@/theme';
 
 const SPECIES_PHOTO: Record<Species, number> = {
   dog: require('@/assets/images/welcome/beagle.jpg'),
@@ -347,7 +347,7 @@ export default function NewPet() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   bubble: { width: 84, height: 84, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
   bubblePhoto: { width: '100%', height: '100%' },
   labelRow: { flexDirection: 'row', alignItems: 'center', marginLeft: spacing.xxs },
@@ -393,4 +393,4 @@ const styles = StyleSheet.create({
     backgroundColor: colors.field,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-});
+}));

@@ -10,7 +10,7 @@ import { tr, useLanguage } from '@/i18n';
 import { formatDay } from '@/lib/dates';
 import { fetchMissionAddress, missionIdOf } from '@/lib/remote';
 import { saveIcs } from '@/lib/saveFile';
-import { colors, concentricRadius, layout, radius, spacing } from '@/theme';
+import { colors, concentricRadius, layout, radius, spacing, themedStyles } from '@/theme';
 
 /** What the Owner of a boarding brings for their pet's stay (founder's request, 09/12/2026). */
 export const BOARDING_CHECKLIST =
@@ -173,7 +173,7 @@ export function AddToCalendar({ request, viewer, otherHandle, petNames, compact,
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   compact: {
     width: 36,
@@ -194,4 +194,4 @@ const styles = StyleSheet.create({
     borderBottomColor: colors.border,
   },
   dim: { opacity: 0.5 },
-});
+}));

@@ -58,8 +58,8 @@ export const palette = {
 /** Shared gradient stops. */
 const gradientStops = { leaf: '#4C8A58' } as const;
 
-/** Gradients (expo-linear-gradient), top-left → bottom-right unless stated. */
-export const gradients = {
+/** Gradients (expo-linear-gradient), top-left → bottom-right unless stated. Day values; night in `NIGHT_GRADIENTS`. */
+const LIGHT_GRADIENTS = {
   /** The one primary action per screen: deep forest. */
   action: ['#3A7A52', palette.green[700], palette.green[800]] as const,
   /** Mint → leaf, as the logo tile: hero banners, brand badges. */
@@ -105,7 +105,11 @@ export const gradients = {
   pricingHotGlass: ['rgba(76, 138, 88, 0.72)', 'rgba(62, 122, 80, 0.78)', 'rgba(36, 87, 58, 0.86)'] as const,
 } as const;
 
-export const colors = {
+/** The gradients in use: day values, replaced in place by `applyThemeTokens` (theme/mode.ts) at night. */
+export const gradients: typeof LIGHT_GRADIENTS = { ...LIGHT_GRADIENTS };
+
+/** Day colours; night in `NIGHT_COLORS`. */
+const LIGHT_COLORS = {
   /** App ground (founder's request, 02/12/2026): soft sage rather than white; cards stay white on it. */
   background: palette.ink[25],
   /** iOS grouped background: behind inset cards and lists. */
@@ -147,6 +151,12 @@ export const colors = {
   accent: palette.gold[500],
   accentStrong: palette.gold[700],
   accentSoft: palette.gold[100],
+  /** Text on the gold accent and gold buttons: the same by day and at night. */
+  onAccent: palette.ink[900],
+  onGold: palette.gold[700],
+  /** Forest text and the white seal on gold surfaces (pills, buttons, Club cards): the same by day and at night. */
+  onGoldDeep: palette.green[800],
+  goldSeal: palette.white,
   success: palette.green[700],
   successSoft: palette.green[50],
   warning: palette.gold[700],
@@ -256,11 +266,66 @@ export const colors = {
   skeletonShine: 'rgba(255, 255, 255, 0.55)',
   skeletonClear: 'rgba(255, 255, 255, 0)',
   photoBackdrop: palette.white,
+  /** Ground of the sign-up slides under the white form card (cream by day). */
+  onboardingGround: palette.cream,
 } as const;
+
+/** The colours in use: day values, replaced in place by `applyThemeTokens` (theme/mode.ts) at night. */
+export const colors: typeof LIGHT_COLORS = { ...LIGHT_COLORS };
 
 /** 4-pt spacing scale. */
 /** Web search map (MapLibre): the OpenFreeMap tiles tinted to the app's sage, not plain grey (02/12/2026). */
-export const mapTint = { background: '#EDF3E8', residential: '#E6EEE0', building: '#E1E9DB', park: '#D8E9CF', wood: '#D2E4C9', water: '#C6DDE6' } as const;
+const LIGHT_MAP_TINT = { background: '#EDF3E8', residential: '#E6EEE0', building: '#E1E9DB', park: '#D8E9CF', wood: '#D2E4C9', water: '#C6DDE6', road: '#FFFFFF', roadMinor: '#E0E0E0', roadCasing: '#D5D5D5' } as const;
+export const mapTint: typeof LIGHT_MAP_TINT = { ...LIGHT_MAP_TINT };
+
+type Widen<T> = { -readonly [K in keyof T]?: T[K] extends readonly unknown[] ? readonly [string, string, ...string[]] : string };
+
+/**
+ * Night mode (founder's request of 17/12/2026, plan approved on 18/12/2026): the same app after dark, as faithful as
+ * possible. Forest grounds instead of sage and white, cream-green text, leaf green for links and the active tab, the
+ * same gold. Only what differs from the day is listed; the forest actions, gold and photo veils stay as they are.
+ */
+const NIGHT_COLORS: Widen<typeof LIGHT_COLORS> = {
+  background: '#0E1712', groupedBackground: '#0A120D', surface: '#16231B', surfaceMuted: '#1D2C23', field: '#18261E', fieldBorder: '#2B3D31', border: '#26362C',
+  text: '#E9F1E6', textMuted: '#A5B4A8', textSubtle: '#728277',
+  primary: '#8DBF87', primaryPressed: '#A9D7A1', primarySoft: '#1B3324', secondary: '#8DBF87', brand: '#8DBF87', brandText: '#9FCF98', brandTint: '#1B3324', brandSurface: '#1B3324',
+  welcomeBackground: '#12301F', wordmark: '#BFE0B7', selected: '#2F6B45', selectedBorder: '#2F6B45',
+  accentStrong: '#F8C46C', accentSoft: '#3A2C12', success: '#8DBF87', successSoft: '#1B3324', warning: '#F8C46C', warningSoft: '#3A2C12',
+  danger: '#FF6B7A', dangerSoft: '#3A1D22', info: '#8DBF87', infoSoft: '#1B3324',
+  skyLeaf: '#1F3A28', stageTrack: '#2A3D30', skyWaterMint: '#183630', skyHoney: '#3A3418', skyBlueSage: '#1E3230', skySage: '#253323',
+  homeCard: 'rgba(28, 44, 34, 0.86)', homeCardBorder: 'rgba(191, 224, 183, 0.12)',
+  plannerFree1: '#1B3324', plannerFree2: '#2E5A3A', plannerFree3: '#4C8A58',
+  pricingGlass: 'rgba(28, 44, 34, 0.6)', pricingGlassBorder: 'rgba(191, 224, 183, 0.18)', pricingDeck: '#16231B', pricingWas: '#7D8C82',
+  pricingLaunch: 'rgba(76, 138, 88, 0.35)', pricingLaunchBorder: 'rgba(191, 224, 183, 0.2)',
+  pricingGlassButton: 'rgba(28, 44, 34, 0.7)', pricingGlassButtonBorder: 'rgba(191, 224, 183, 0.2)',
+  tabActive: '#A9D7A1', mapAction: '#2F6B45',
+  mapLand: '#18241C', mapBlock: '#1E2C23', mapRoad: '#2A3A30', mapPark: '#1D3424', mapWater: '#173040',
+  introMist: '#1A2A20', introSage: '#1C3324', introCream: '#1D3626', introMint: '#1F3A28',
+  introHello: '#1F3A28', introPain: '#1A3022', introTrust: '#1D3626', introPrice: '#1C3324', introNews: '#203C29', introClub: '#3A2E14',
+  introMark: '#2F6B45', introMarkGold: '#8A5A00',
+  chatBackground: '#0F1813', bubbleOwn: '#1F4A30', bubbleOther: '#1D2C23', sentTicks: '#7D8C82',
+  scrim: 'rgba(0, 0, 0, 0.55)', scrimBlur: 'rgba(0, 0, 0, 0.45)', skeleton: 'rgba(191, 224, 183, 0.07)', skeletonShine: 'rgba(255, 255, 255, 0.08)',
+  islandGlass: 'rgba(22, 35, 27, 0.88)', islandOutline: 'rgba(191, 224, 183, 0.18)', photoBackdrop: '#16231B', onboardingGround: '#0E1712',
+};
+
+const NIGHT_GRADIENTS: Widen<typeof LIGHT_GRADIENTS> = {
+  welcome: ['#12301F', '#0F2519', '#0A1A11'],
+  logoGround: ['#1A4029', '#12301F', '#0B1D13'],
+  stageBar: ['#4C8A58', '#8DBF87'],
+  tabSkyFade: ['rgba(14,23,18,0)', 'rgba(14,23,18,0.82)', '#0E1712'],
+  pricingGround: ['#1A4029', '#12301F', '#0F1E15', '#0E1712'],
+};
+
+const NIGHT_MAP_TINT: Widen<typeof LIGHT_MAP_TINT> = { background: '#16211A', residential: '#1A261E', building: '#1E2B22', park: '#1C3122', wood: '#1A2E20', water: '#15283A', road: '#3B4C40', roadMinor: '#2C3B31', roadCasing: '#243128' };
+
+export type ThemeMode = 'light' | 'dark';
+
+/** Puts the day or night values in the live `colors`, `gradients` and `mapTint` (in place: every import sees them). */
+export function applyThemeTokens(mode: ThemeMode): void {
+  Object.assign(colors, LIGHT_COLORS, mode === 'dark' ? NIGHT_COLORS : {});
+  Object.assign(gradients, LIGHT_GRADIENTS, mode === 'dark' ? NIGHT_GRADIENTS : {});
+  Object.assign(mapTint, LIGHT_MAP_TINT, mode === 'dark' ? NIGHT_MAP_TINT : {});
+}
 
 export const spacing = {
   xxs: 2,

@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { StyleSheet, View, type GestureResponderEvent } from 'react-native';
+import { View, type GestureResponderEvent } from 'react-native';
 
 import { Icon, RevealImage, Tappable } from '@/components/ui';
 import type { PetPhoto } from '@/domain/types';
-import { colors, layout, radius } from '@/theme';
+import { colors, layout, radius, themedStyles } from '@/theme';
 
 type Props = {
   photos: PetPhoto[];
@@ -62,7 +62,7 @@ export function GalleryGrid({ photos, onOpen, selecting, selectedIds = [], onTog
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   grid: { flexDirection: 'row', flexWrap: 'wrap', width: '100%' },
   photo: { backgroundColor: colors.surfaceMuted },
   dimmed: { opacity: 0.75 },
@@ -80,4 +80,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   checkOn: { backgroundColor: colors.primary, borderColor: colors.textInverse },
-});
+}));

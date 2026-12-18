@@ -1,7 +1,7 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Badge, Icon } from '@/components/ui';
-import { colors, radius } from '@/theme';
+import { colors, radius, themedStyles } from '@/theme';
 
 /**
  * The gold « Club » seal with the crown (Owner Club, as the « Pro » seal is for Pet Sitters; one per screen).
@@ -22,6 +22,6 @@ export function ClubBadge({ testID, compact }: { testID?: string; compact?: bool
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   compact: { width: 24, height: 24, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
-});
+}));

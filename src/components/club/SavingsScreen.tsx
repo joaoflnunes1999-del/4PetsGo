@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { ClubBadge } from '@/components/club/ClubBadge';
 import { ClubLocked } from '@/components/club/ClubLocked';
@@ -13,7 +13,7 @@ import { formatRange } from '@/lib/dates';
 import { fetchOwnerMissionFees, type OwnerMissionFee } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 const PERKS = [
   'Frais de service à 1 % au lieu de 5 % sur chaque mission',
@@ -167,10 +167,10 @@ function SavingsPreview({ currency }: { currency: 'EUR' | 'CHF' }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   total: { gap: spacing.xxs, alignItems: 'flex-start' },
   list: { gap: spacing.sm },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   icon: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-});
+}));

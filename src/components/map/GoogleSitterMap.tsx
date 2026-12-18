@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { distanceKm } from '@/features/sitters/geo';
 import { pinOffsets } from '@/features/sitters/pinSpread';
-import { colors } from '@/theme';
+import { colors, themedStyles } from '@/theme';
 
 import type { SitterMapProps } from './types';
 
@@ -174,4 +174,4 @@ export function GoogleSitterMap({ me, center, pins, selectedId, onSelect, onRegi
   return <View ref={host as never} style={styles.map} testID="google-map" />;
 }
 
-const styles = StyleSheet.create({ map: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.mapLand } });
+const styles = themedStyles(() => ({ map: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.mapLand } }));

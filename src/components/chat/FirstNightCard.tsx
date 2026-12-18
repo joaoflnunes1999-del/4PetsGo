@@ -1,12 +1,12 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { PawCoin } from '@/components/levels/PawCoin';
 import { Button, Chip, Icon, Input, Text, ConcentricView } from '@/components/ui';
 import { formatTime } from '@/features/chat/format';
 import { FIRST_NIGHT_REWARD, countWords, firstNightReward } from '@/features/levels/levels';
 import { MORNING_LABELS, NIGHT_LABELS, type FirstNightUpdate, type MorningAnswer, type NightAnswer } from '@/features/chat/types';
-import { colors, radius, shadow, spacing, motion, concentricRadius } from '@/theme';
+import { colors, radius, shadow, spacing, motion, concentricRadius, themedStyles } from '@/theme';
 import { useDraft } from '@/store/drafts';
 
 type Props = {
@@ -164,7 +164,7 @@ export function RewardHint({ comment, testID = 'fnu-reward-hint' }: { comment: s
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   hint: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -218,4 +218,4 @@ const styles = StyleSheet.create({
   photo: { width: '100%', height: 180, borderRadius: concentricRadius(radius.lg, spacing.lg)},
   form: { gap: spacing.md },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-});
+}));

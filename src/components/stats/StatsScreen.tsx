@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { Button, Card, Chip, EmptyState, Icon, Screen, Skeleton, Text, type IconName } from '@/components/ui';
 import { currencyFor, formatMoney, SERVICE_LABELS } from '@/features/pricing/pricing';
@@ -24,7 +24,7 @@ import { ProSection } from '@/components/pro/ProSection';
 import { fetchSitterStats } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, radius, spacing, typography, themedStyles } from '@/theme';
 
 const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
 
@@ -426,7 +426,7 @@ function Tile({ icon, label, value, testID }: { icon: IconName; label: string; v
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   periods: { flexDirection: 'row', gap: spacing.sm },
   proBanner: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, alignSelf: 'flex-start', paddingVertical: spacing.xs, paddingHorizontal: spacing.md, borderRadius: radius.pill, backgroundColor: colors.accentSoft },
   stack: { gap: spacing.md },
@@ -449,4 +449,4 @@ const styles = StyleSheet.create({
   bar: { flex: 1, alignItems: 'center', gap: spacing.xs, height: '100%' },
   barTrack: { flex: 1, width: '70%', justifyContent: 'flex-end' },
   barFill: { width: '100%', borderTopLeftRadius: radius.sm, borderTopRightRadius: radius.sm, backgroundColor: colors.primary },
-});
+}));

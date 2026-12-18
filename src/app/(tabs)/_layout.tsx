@@ -28,13 +28,13 @@ const OWNER_ORDER: TabName[] = ['pets', 'search', 'missions', 'profile', 'agenda
  */
 const SITTER_ORDER: TabName[] = ['feed', 'missions', 'agenda', 'statistics', 'profile', 'pets', 'search'];
 /** The visible tabs, left to right, with the top colour of their part of the sky (founder's choice of 16/12/2026). */
-const OWNER_SKY: SkyTab[] = [
+const ownerSky = (): SkyTab[] => [
   { name: 'pets', sky: colors.skyLeaf },
   { name: 'search', sky: colors.skyWaterMint },
   { name: 'missions', sky: colors.skyHoney },
   { name: 'profile', sky: colors.skySage },
 ];
-const SITTER_SKY: SkyTab[] = [
+const sitterSky = (): SkyTab[] => [
   { name: 'feed', sky: colors.skyLeaf },
   { name: 'missions', sky: colors.skyHoney },
   { name: 'agenda', sky: colors.skyWaterMint },
@@ -77,7 +77,7 @@ export default function TabsLayout() {
   };
   return (
     <TabBarSpaceContext.Provider value={space}>
-      <TabSwipe tabs={isOwner ? OWNER_SKY : SITTER_SKY} bottomSpace={space}>
+      <TabSwipe tabs={isOwner ? ownerSky() : sitterSky()} bottomSpace={space}>
       <Tabs
         screenLayout={({ children }) => <TabScene>{children}</TabScene>}
         screenOptions={{

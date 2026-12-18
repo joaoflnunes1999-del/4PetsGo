@@ -5,7 +5,7 @@ import { Rating } from '@/components/sitters/Rating';
 import { Button, ElasticRow, Icon, Sheet, Tappable, Text } from '@/components/ui';
 import type { SitterProfile } from '@/domain/types';
 import type { PublicReview } from '@/features/reviews/sitterReviews';
-import { colors, layout, radius, spacing } from '@/theme';
+import { colors, layout, radius, spacing, themedStyles } from '@/theme';
 import { useT } from '@/i18n';
 import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 
@@ -105,7 +105,7 @@ export function ReviewsWindow({ sitter, reviews }: { sitter: SitterProfile; revi
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { gap: spacing.sm },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   flex: { flex: 1 },
@@ -126,4 +126,4 @@ const styles = StyleSheet.create({
   sheetHead: { gap: spacing.xxs, marginBottom: spacing.sm },
   sheetItem: { gap: spacing.sm, paddingVertical: spacing.md },
   divider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
-});
+}));

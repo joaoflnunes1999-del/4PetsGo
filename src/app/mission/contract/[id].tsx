@@ -29,7 +29,7 @@ import { saveContractPdf } from '@/lib/contractPdf';
 import { formatDay, toIsoDay } from '@/lib/dates';
 import { fetchContractPets, type ContractPet } from '@/lib/remote';
 import { findSitter, useAppStore } from '@/store/useAppStore';
-import { colors, gradients, radius, spacing } from '@/theme';
+import { colors, gradients, radius, spacing, themedStyles } from '@/theme';
 
 /**
  * Contrat de garde 4PetsGo (founder's decisions of 04/12/2026), for the Owner of a paid mission: a contract
@@ -354,7 +354,7 @@ function Row({ label, value, raw }: { label: string; value: string; raw?: boolea
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   hero: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, overflow: 'hidden' },
   heroIcon: { width: 44, height: 44, borderRadius: radius.pill, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
@@ -367,4 +367,4 @@ const styles = StyleSheet.create({
   rowLabel: { width: 120 },
   qtyBtn: { width: 32, height: 32, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
   two: { flexDirection: 'row', gap: spacing.sm },
-});
+}));

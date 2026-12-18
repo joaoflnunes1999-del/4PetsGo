@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View, type ImageStyle, type StyleProp } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { colors } from '@/theme';
+import { colors, themedStyles } from '@/theme';
 
 type Props = {
   source: ImageSource | string | number | null | undefined;
@@ -64,7 +64,7 @@ export function RevealImage({ source, style, contentFit = 'cover', recyclingKey,
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   ground: { backgroundColor: colors.brandSurface, overflow: 'hidden' },
   clip: { overflow: 'hidden' },
-});
+}));

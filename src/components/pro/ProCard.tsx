@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
 import { Icon, Tappable, Text } from '@/components/ui';
-import { colors, gradients, radius, shadow, spacing } from '@/theme';
+import { colors, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
 
 /**
  * Entry to 4PetsGo Pro on the Pet Sitter's Profile: a forest-gradient card with a gold seal, so the offer stands
@@ -35,7 +35,7 @@ export function ProCard({ active, onPress }: { active: boolean; onPress: () => v
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -57,4 +57,4 @@ const styles = StyleSheet.create({
   body: { flex: 1, gap: spacing.xxs },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, flexWrap: 'wrap' },
   pill: { backgroundColor: colors.accent, borderRadius: radius.pill, paddingHorizontal: spacing.sm, paddingVertical: 2 },
-});
+}));

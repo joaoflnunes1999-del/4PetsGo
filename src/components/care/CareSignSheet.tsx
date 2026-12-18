@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 
 import { Button, Icon, Sheet, Text } from '@/components/ui';
 import type { PetProfile } from '@/domain/types';
 import { doseText, routeText } from '@/features/care/careSheet';
-import { colors, concentricRadius, layout, radius, spacing } from '@/theme';
+import { colors, concentricRadius, layout, radius, spacing, themedStyles } from '@/theme';
 
 type Done = { ok: true } | { ok: false; error: string };
 
@@ -172,7 +172,7 @@ export function CareSignSheet({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   box: { maxHeight: 300, borderRadius: concentricRadius(radius.xl, layout.screenPadding), borderWidth: 1, borderColor: colors.border, backgroundColor: colors.field },
   boxContent: { padding: spacing.md, gap: spacing.md },
   strong: { fontWeight: '700' },
@@ -189,4 +189,4 @@ const styles = StyleSheet.create({
   },
   center: { textAlign: 'center' },
   recap: { gap: spacing.sm, padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.field },
-});
+}));

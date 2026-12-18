@@ -1,11 +1,11 @@
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { Icon } from '@/components/ui';
 import { canSwipeBack, isBackSwipe, startsAtEdge, SWIPE_DISTANCE } from '@/features/navigation/edgeSwipe';
-import { colors, shadow } from '@/theme';
+import { colors, shadow, themedStyles } from '@/theme';
 
 /** Safari on the iPhone already goes back with this gesture (not once added to the Home Screen). */
 function browserHasIt(): boolean {
@@ -73,7 +73,7 @@ export function EdgeSwipeBack() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   arrow: {
     position: 'absolute',
     left: 0,
@@ -87,4 +87,4 @@ const styles = StyleSheet.create({
     zIndex: 1000,
     ...shadow.card,
   },
-});
+}));

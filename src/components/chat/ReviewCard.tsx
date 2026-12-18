@@ -1,9 +1,9 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Icon, Input, Text, Tappable, ConcentricView } from '@/components/ui';
 import type { ChatParty, MissionChat } from '@/features/chat/types';
 import { REVIEW_CRITERIA, REVIEW_PUBLISH_DAYS } from '@/features/reviews/criteria';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 import { useDraft } from '@/store/drafts';
 import { useT } from '@/i18n';
 
@@ -114,7 +114,7 @@ export function ReviewForm({ role, otherName, onSubmit, draftKey = 'review:none'
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   wrap: { paddingHorizontal: spacing.md, marginVertical: spacing.sm, alignItems: 'center' },
   card: { width: '100%', maxWidth: 420, backgroundColor: colors.surface, borderRadius: radius.lg, ...shadow.card, padding: spacing.lg, gap: spacing.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
@@ -125,4 +125,4 @@ const styles = StyleSheet.create({
   comment: { fontStyle: 'italic' },
   form: { gap: spacing.lg },
   criterion: { gap: spacing.sm },
-});
+}));

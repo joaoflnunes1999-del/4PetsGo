@@ -54,6 +54,8 @@ export type SyncInput = {
   remoteIds: Record<string, string>;
   /** The app language (sent with the profile). */
   language?: string;
+  /** Day, night or automatic (sent with the profile). */
+  theme?: string;
 };
 
 export type SyncPlan = { ops: SyncOp[]; remoteIds: Record<string, string> };
@@ -71,7 +73,7 @@ export function planSync(input: SyncInput, newUuid: () => string): SyncPlan {
   if (!role || !person) return { ops, remoteIds };
 
   // 1. The profile comes first: every other row points to it.
-  const profile = profileRow(uid, role, person, input.language);
+  const profile = profileRow(uid, role, person, input.language, input.theme);
   const profileHash = stableHash({ ...profile, handle: undefined });
   if (hashes.profile !== profileHash) ops.push({ kind: 'profile', key: 'profile', hash: profileHash, row: profile, insert: !hashes.profile });
   const profileReady = !!hashes.profile;

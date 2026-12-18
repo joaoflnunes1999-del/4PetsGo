@@ -4,7 +4,7 @@ import { Dimensions, StyleSheet, useWindowDimensions, View } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { isRect, lerpRect, type Rect } from '@/features/motion/expand';
-import { colors, radius } from '@/theme';
+import { colors, radius, themedStyles } from '@/theme';
 
 /**
  * UX law 2 (founder's plan of 02/12/2026): "grow the element instead of changing screen". A tapped photo or card
@@ -138,11 +138,11 @@ export function setExpandReducedMotion(reduced: boolean) {
   reducedMotion = reduced;
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   layer: { zIndex: 1000 },
   veil: { backgroundColor: colors.overlay },
   shape: { position: 'absolute', overflow: 'hidden' },
-});
+}));
 
 /**
  * A tapped card opens its page by growing to the full screen (the page appears underneath). Takes the press event

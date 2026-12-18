@@ -13,7 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { Icon, Text, type IconName } from '@/components/ui';
-import { colors, radius, shadow, spacing } from '@/theme';
+import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 
 import { step } from './timeline';
 
@@ -68,19 +68,19 @@ function popStyle(t: number, from: number, len = 0.14) {
 }
 
 type CardTone = 'red' | 'green' | 'gold';
-const TONE: Record<CardTone, { bg: string; fg: string }> = {
+const tones = (): Record<CardTone, { bg: string; fg: string }> => ({
   red: { bg: colors.dangerSoft, fg: colors.danger },
   green: { bg: colors.primarySoft, fg: colors.action },
   gold: { bg: colors.accentSoft, fg: colors.accentStrong },
-};
+});
 
 /** A white card with a round pictogram, a title and a line (worries, Club and Pro advantages). */
 function SceneCard({ t, from, icon, tone, title, sub, compact, testID }: { t: SharedValue<number>; from: number; icon: IconName; tone: CardTone; title: string; sub: string; compact?: boolean; testID?: string }) {
   const style = useAnimatedStyle(() => riseStyle(t.value, from));
   return (
     <Animated.View style={[styles.card, style]} testID={testID}>
-      <View style={[styles.cardIcon, compact ? styles.cardIconSmall : null, { backgroundColor: TONE[tone].bg }]}>
-        <Icon name={icon} size={18} color={TONE[tone].fg} />
+      <View style={[styles.cardIcon, compact ? styles.cardIconSmall : null, { backgroundColor: tones()[tone].bg }]}>
+        <Icon name={icon} size={18} color={tones()[tone].fg} />
       </View>
       <View style={styles.flex}>
         <Text variant={compact ? 'callout' : 'bodyStrong'} numberOfLines={compact ? 1 : 2} style={compact ? styles.bold : null}>
@@ -217,7 +217,7 @@ export function PainScene({ active, width, height }: SceneProps) {
 /** Free Pet Sitters per day in the mini calendar (darker = more free), with a chosen period. */
 const CAL = [2, 3, 3, 3, 3, 2, 1, 1, 2, 2, 1, 2, 3, 3];
 const CHOSEN = [2, 3, 4];
-const LEVEL = [colors.surface, colors.plannerFree1, colors.plannerFree2, colors.plannerFree3];
+const levels = () => [colors.surface, colors.plannerFree1, colors.plannerFree2, colors.plannerFree3];
 
 function Seal({ t, icon, small }: { t: SharedValue<number>; icon: IconName; small?: boolean }) {
   const style = useAnimatedStyle(() => popStyle(t.value, 0, 0.16));
@@ -235,7 +235,7 @@ function Day({ t, index, level, chosen }: { t: SharedValue<number>; index: numbe
     return { opacity: p, borderColor: pick > 0.5 ? colors.accent : 'transparent' };
   });
   return (
-    <Animated.View style={[styles.day, { backgroundColor: LEVEL[level] }, style]}>
+    <Animated.View style={[styles.day, { backgroundColor: levels()[level] }, style]}>
       <Text variant="caption" color={level === 3 ? 'textInverse' : 'text'} raw>
         {String(7 + index)}
       </Text>
@@ -275,7 +275,7 @@ export function ProScene({ active, width, height }: SceneProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
   stage: { position: 'relative', alignItems: 'center' },
@@ -342,4 +342,4 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   day: { width: '12.9%', height: 26, borderRadius: 7, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-});
+}));

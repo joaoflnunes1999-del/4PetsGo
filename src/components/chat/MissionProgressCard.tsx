@@ -1,11 +1,11 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Button, Icon, Text, Tappable } from '@/components/ui';
 import { autoEndAt, missionStep } from '@/features/booking/missionFlow';
 import { PICKUP_REASON_LABELS, type ChatParty, type MissionChat, type PickupReason } from '@/features/chat/types';
 import { formatDateTime, formatDay } from '@/lib/dates';
-import { colors, radius, spacing } from '@/theme';
+import { colors, radius, spacing, themedStyles } from '@/theme';
 
 type Props = {
   chat: MissionChat;
@@ -176,7 +176,7 @@ export function MissionProgressCard({ chat, me, startDate, isLastDay, sitterName
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   card: {
     backgroundColor: colors.surface,
     borderRadius: radius.lg,
@@ -207,4 +207,4 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   optionOn: { borderColor: colors.action, backgroundColor: colors.brandTint },
-});
+}));

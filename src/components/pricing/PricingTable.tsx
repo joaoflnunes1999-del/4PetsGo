@@ -8,7 +8,7 @@ import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, 
 import { Icon, Tappable, Text } from '@/components/ui';
 import { deckPose, deckStretch, deckTarget } from '@/features/pricing/deck';
 import { useBreakpoint } from '@/lib/useBreakpoint';
-import { colors, concentricRadius, gradients, radius, shadow, spacing } from '@/theme';
+import { colors, concentricRadius, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
 
 export type PlanFeature = { ok: boolean; text: string };
 export type PlanCard = {
@@ -178,8 +178,8 @@ function Plan({ plan: p, phone, solid }: { plan: PlanCard; phone: boolean; solid
       {dark ? (
         <View style={styles.tagWrap} pointerEvents="none">
           <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.tag}>
-            <Icon name="mci:crown" size={14} color="primaryPressed" />
-            <Text variant="label" color="primaryPressed">
+            <Icon name="mci:crown" size={14} color="onGoldDeep" />
+            <Text variant="label" color="onGoldDeep">
               Le plus choisi
             </Text>
           </LinearGradient>
@@ -219,7 +219,7 @@ function Plan({ plan: p, phone, solid }: { plan: PlanCard; phone: boolean; solid
       </Text>
       {p.save ? (
         <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.save}>
-          <Text variant="label" color="primaryPressed">
+          <Text variant="label" color="onGoldDeep">
             {p.save}
           </Text>
         </LinearGradient>
@@ -243,7 +243,7 @@ function Plan({ plan: p, phone, solid }: { plan: PlanCard; phone: boolean; solid
 }
 
 function PlanButton({ label, kind, onPress, busy, testID }: NonNullable<PlanCard['cta']>) {
-  const fg = kind === 'forest' ? 'cream' : 'primaryPressed';
+  const fg = kind === 'forest' ? 'cream' : kind === 'gold' ? 'onGoldDeep' : 'primaryPressed';
   const content = busy ? <ActivityIndicator color={colors[fg]} /> : <Text variant="button" color={fg} align="center">{label}</Text>;
   if (!onPress) {
     return (
@@ -266,7 +266,7 @@ function PlanButton({ label, kind, onPress, busy, testID }: NonNullable<PlanCard
   );
 }
 
-const styles = StyleSheet.create({
+const styles = themedStyles(() => ({
   ground: { flex: 1, backgroundColor: colors.background },
   grid: { gap: spacing.lg, paddingTop: spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
@@ -320,4 +320,4 @@ const styles = StyleSheet.create({
   buttonFill: { borderRadius: BUTTON_RADIUS },
   forestButton: { backgroundColor: colors.actionPressed },
   glassButton: { backgroundColor: colors.pricingGlassButton, borderWidth: 1, borderColor: colors.pricingGlassButtonBorder },
-});
+}));
