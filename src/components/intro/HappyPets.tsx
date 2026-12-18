@@ -99,7 +99,7 @@ export function HappyPets({ width, enter, photos = WELCOME_TRIO, headroom = HEAD
 
 const styles = themedStyles(() => ({
   wrap: { alignSelf: 'center' },
-  pet: { position: 'absolute', borderWidth: 4, borderColor: colors.surface, backgroundColor: colors.surface, ...shadow.floating },
+  pet: { position: 'absolute', borderWidth: 4, borderColor: colors.petRing, backgroundColor: colors.surface, ...shadow.floating },
   bubble: {
     position: 'absolute',
     paddingHorizontal: spacing.md,

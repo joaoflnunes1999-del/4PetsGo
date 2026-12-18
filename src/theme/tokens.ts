@@ -268,6 +268,8 @@ const LIGHT_COLORS = {
   photoBackdrop: palette.white,
   /** Ground of the sign-up slides under the white form card (cream by day). */
   onboardingGround: palette.cream,
+  /** Ring around the happy pets' photos (entry screen): white by day, light mint at night so it shows on the dark ground. */
+  petRing: palette.white,
 } as const;
 
 /** The colours in use: day values, replaced in place by `applyThemeTokens` (theme/mode.ts) at night. */
@@ -305,7 +307,7 @@ const NIGHT_COLORS: Widen<typeof LIGHT_COLORS> = {
   introMark: '#2F6B45', introMarkGold: '#8A5A00',
   chatBackground: '#0F1813', bubbleOwn: '#1F4A30', bubbleOther: '#1D2C23', sentTicks: '#7D8C82',
   scrim: 'rgba(0, 0, 0, 0.55)', scrimBlur: 'rgba(0, 0, 0, 0.45)', skeleton: 'rgba(191, 224, 183, 0.07)', skeletonShine: 'rgba(255, 255, 255, 0.08)',
-  islandGlass: 'rgba(22, 35, 27, 0.88)', islandOutline: 'rgba(191, 224, 183, 0.18)', photoBackdrop: '#16231B', onboardingGround: '#0E1712',
+  islandGlass: 'rgba(22, 35, 27, 0.88)', islandOutline: 'rgba(191, 224, 183, 0.18)', photoBackdrop: '#16231B', onboardingGround: '#0E1712', petRing: '#BFE0B7',
 };
 
 const NIGHT_GRADIENTS: Widen<typeof LIGHT_GRADIENTS> = {
