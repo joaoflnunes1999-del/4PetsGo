@@ -275,7 +275,7 @@ export const colors: typeof LIGHT_COLORS = { ...LIGHT_COLORS };
 
 /** 4-pt spacing scale. */
 /** Web search map (MapLibre): the OpenFreeMap tiles tinted to the app's sage, not plain grey (02/12/2026). */
-const LIGHT_MAP_TINT = { background: '#EDF3E8', residential: '#E6EEE0', building: '#E1E9DB', park: '#D8E9CF', wood: '#D2E4C9', water: '#C6DDE6', road: '#FFFFFF', roadMinor: '#E0E0E0', roadCasing: '#D5D5D5' } as const;
+const LIGHT_MAP_TINT = { background: '#EDF3E8', residential: '#E6EEE0', building: '#E1E9DB', park: '#D8E9CF', wood: '#D2E4C9', water: '#C6DDE6', road: '#FFFFFF', roadMinor: '#E0E0E0', roadCasing: '#D5D5D5', label: '#000000', labelHalo: '#FFFFFF' } as const;
 export const mapTint: typeof LIGHT_MAP_TINT = { ...LIGHT_MAP_TINT };
 
 type Widen<T> = { -readonly [K in keyof T]?: T[K] extends readonly unknown[] ? readonly [string, string, ...string[]] : string };
@@ -316,7 +316,7 @@ const NIGHT_GRADIENTS: Widen<typeof LIGHT_GRADIENTS> = {
   pricingGround: ['#1A4029', '#12301F', '#0F1E15', '#0E1712'],
 };
 
-const NIGHT_MAP_TINT: Widen<typeof LIGHT_MAP_TINT> = { background: '#16211A', residential: '#1A261E', building: '#1E2B22', park: '#1C3122', wood: '#1A2E20', water: '#15283A', road: '#3B4C40', roadMinor: '#2C3B31', roadCasing: '#243128' };
+const NIGHT_MAP_TINT: Widen<typeof LIGHT_MAP_TINT> = { background: '#16211A', residential: '#1A261E', building: '#1E2B22', park: '#1C3122', wood: '#1A2E20', water: '#15283A', road: '#3B4C40', roadMinor: '#2C3B31', roadCasing: '#243128', label: '#FFFFFF', labelHalo: '#0E1712' };
 
 export type ThemeMode = 'light' | 'dark';
 

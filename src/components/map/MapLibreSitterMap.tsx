@@ -19,6 +19,12 @@ import type { SitterMapProps } from './types';
 
 const MAPLIBRE = '/vendor/maplibre/maplibre-gl.mjs';
 const MAPLIBRE_CSS = '/vendor/maplibre/maplibre-gl.css';
+/** The name layers of the positron style (road shields keep their own colours). */
+const MAP_LABEL_LAYERS = [
+  'waterway_line_label', 'water_name_point_label', 'water_name_line_label', 'highway-name-path', 'highway-name-minor', 'highway-name-major',
+  'airport', 'label_other', 'label_village', 'label_town', 'label_state', 'label_city', 'label_city_capital', 'label_country_3', 'label_country_2', 'label_country_1',
+];
+
 export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/positron';
 
 // Minimal typing of the MapLibre API used here.
@@ -160,6 +166,14 @@ export function MapLibreSitterMap(props: SitterMapProps) {
           ];
           const mm = m as unknown as { getLayer(id: string): unknown; setPaintProperty(id: string, p: string, v: string): void };
           for (const [layer, prop, value] of tint) if (mm.getLayer(layer)) mm.setPaintProperty(layer, prop, value);
+          // Night: every place, street and water name in white on a dark halo (founder's request, 18/12/2026).
+          if (themeMode() === 'dark') {
+            for (const layer of MAP_LABEL_LAYERS) {
+              if (!mm.getLayer(layer)) continue;
+              mm.setPaintProperty(layer, 'text-color', mapTint.label);
+              mm.setPaintProperty(layer, 'text-halo-color', mapTint.labelHalo);
+            }
+          }
         });
         m.on('click', () => callbacks.current.onSelect(undefined));
         // Only the member's own gestures offer "Rechercher dans cette zone" (not our fitBounds).
