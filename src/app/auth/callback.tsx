@@ -81,7 +81,8 @@ export default function AuthCallback() {
       finishGoogleSignIn(href).then(finish);
     } else if (params.token_hash) verifyEmailLink(params.token_hash, params.type ?? 'signup').then(finish);
     else if (params.code) exchangeAuthCode(params.code).then(finish);
-    else setTimeout(() => alive && setOutcome('confirmed'), 0);
+    // Nothing to read: « Adresse confirmée » only after a sign-up waiting for its e-mail (never after Google).
+    else setTimeout(() => alive && setOutcome(useAppStore.getState().authPending ? 'confirmed' : 'provider'), 0);
     return () => {
       alive = false;
     };

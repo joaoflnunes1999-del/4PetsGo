@@ -34,6 +34,9 @@ function paintPage(mode: ThemeMode) {
  * right colours). Returns true when the screens already shown change theme: the root then remounts them under a new
  * key and comes back to the same page. The first call (app start) only sets the theme.
  */
+/** True once the app has shown its first theme. */
+export const themeStarted = () => started;
+
 export function switchTheme(mode: ThemeMode): boolean {
   const first = !started;
   started = true;

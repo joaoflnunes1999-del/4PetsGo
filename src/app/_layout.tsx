@@ -16,8 +16,8 @@ import { noteActivity, startAccountSync } from '@/store/accountSync';
 import '@/store/drafts';
 import { DeepLinkGate } from '@/components/navigation/DeepLinkGate';
 import { EdgeSwipeBack } from '@/components/navigation/EdgeSwipeBack';
-import { switchTheme } from '@/components/system/themeSwitch';
-import { effectiveTheme, shownTheme } from '@/features/theme/themePref';
+import { switchTheme, themeStarted } from '@/components/system/themeSwitch';
+import { effectiveTheme, shownTheme, themeReturnTo } from '@/features/theme/themePref';
 import { useAppStore, useHydrated } from '@/store/useAppStore';
 import { colors, themeMode } from '@/theme';
 
@@ -56,13 +56,13 @@ export default function RootLayout() {
   // screens under a new key (their styles are made once per render tree), then returns to the same page.
   const pref = useAppStore((s) => s.theme);
   const system = useColorScheme();
-  const mode = shownTheme(effectiveTheme(pref, system), themeMode(), path);
+  const mode = shownTheme(effectiveTheme(pref, system), themeMode(), path, themeStarted());
   // The page to come back to after the remount, while the switch lasts (also motion rule 6).
-  const [switching, setSwitching] = useState<string | null>(null);
-  if (ready && switchTheme(mode)) setSwitching(Platform.OS === 'web' && typeof window !== 'undefined' ? window.location.pathname + window.location.search : path);
+  const [switching, setSwitching] = useState<{ to: string | null } | null>(null);
+  if (ready && switchTheme(mode)) setSwitching({ to: themeReturnTo(path, Platform.OS === 'web' && typeof window !== 'undefined' ? window.location : undefined) });
   useEffect(() => {
     if (switching === null) return;
-    if (switching !== '/') router.replace(switching as never);
+    if (switching.to && switching.to !== '/') router.replace(switching.to as never);
     // Rule 6: no spring, slide or fade while everything changes colour.
     const t = setTimeout(() => setSwitching(null), 400);
     return () => clearTimeout(t);
