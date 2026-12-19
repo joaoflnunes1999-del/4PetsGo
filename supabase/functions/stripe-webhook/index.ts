@@ -1,8 +1,9 @@
 // Stripe → 4PetsGo events (signature checked with STRIPE_WEBHOOK_SECRET; no member JWT: verify_jwt is off).
 //  * checkout.session.completed / async_payment_succeeded → the mission is paid: confirmed, and both parties get the
 //    confirmation e-mail with the other's address (or refunded if too late)
-//  * checkout.session.expired / async_payment_failed → the open payment is forgotten
-//  * charge.dispute.created → the Sitter's transfers for that payment are reversed (4PetsGo owns the losses)
+//  * a tip's Checkout (metadata kind 'tip', 19/12/2026) → tip_mark_paid queues the transfer to the Sitter, run at once
+//  * checkout.session.expired / async_payment_failed → the open payment (or tip) is forgotten
+//  * charge.dispute.created → the Sitter's transfers for that payment (or tip) are reversed (4PetsGo owns the losses)
 //  * account.updated → the connected account's state is refreshed
 //  * customer.subscription.created / updated / deleted → 4PetsGo Pro (pro_sync_subscription) or Owner Club
 //    (club_sync_subscription) state
@@ -15,8 +16,19 @@ import { clubSubscriptionState, subscriptionState } from '../_shared/pro.ts';
 
 type Session = {
   id: string; payment_status: string; payment_intent: string | null; amount_total: number; currency: string;
-  metadata?: { mission_id?: string };
+  metadata?: { mission_id?: string; kind?: string };
 };
+
+/** Reverses what is left of the transfers of one group (a mission, or « tip-<mission> »). */
+async function reverseTransfers(group: string, eventId: string) {
+  const transfers = await v1<{ data: { id: string; amount: number; amount_reversed: number }[] }>('GET', '/v1/transfers', {
+    transfer_group: group, limit: 10,
+  });
+  for (const t of transfers.data) {
+    const left = t.amount - t.amount_reversed;
+    if (left > 0) await v1('POST', `/v1/transfers/${t.id}/reversals`, { amount: left, metadata: { reason: 'dispute' } }, `dispute-${eventId}-${t.id}`);
+  }
+}
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json(405, { code: 'METHOD_NOT_ALLOWED' });
@@ -38,6 +50,20 @@ Deno.serve(async (req) => {
         const s = obj as Session;
         const missionId = s.metadata?.mission_id;
         if (s.payment_status !== 'paid' || !missionId || !s.payment_intent) break;
+        if (s.metadata?.kind === 'tip') {
+          const { error } = await admin.rpc('tip_mark_paid', {
+            p_session: s.id, p_payment_intent: s.payment_intent, p_amount: s.amount_total, p_currency: s.currency,
+          });
+          if (error?.message.includes('UNKNOWN_PAYMENT') || error?.message.includes('AMOUNT_MISMATCH')) {
+            await v1('POST', '/v1/refunds', { payment_intent: s.payment_intent, metadata: { mission_id: missionId, reason: 'unmatched_tip' } },
+              `unmatched-${s.id}`);
+            console.error('unmatched tip refunded', s.id, error.message);
+            break;
+          }
+          if (error) throw error;
+          await runDueJobs(admin, missionId);
+          break;
+        }
         const { data, error } = await admin.rpc('stripe_mark_paid', {
           p_mission_id: missionId, p_session: s.id, p_payment_intent: s.payment_intent,
           p_amount: s.amount_total, p_currency: s.currency,
@@ -58,22 +84,23 @@ Deno.serve(async (req) => {
       case 'checkout.session.expired':
       case 'checkout.session.async_payment_failed': {
         const s = obj as Session;
-        if (s.metadata?.mission_id) await admin.rpc('stripe_mark_expired', { p_mission_id: s.metadata.mission_id, p_session: s.id });
+        if (s.metadata?.kind === 'tip') await admin.rpc('tip_mark_expired', { p_session: s.id });
+        else if (s.metadata?.mission_id) await admin.rpc('stripe_mark_expired', { p_mission_id: s.metadata.mission_id, p_session: s.id });
         break;
       }
       case 'charge.dispute.created': {
         // Disputes are debited from 4PetsGo; recover what was already sent to the Sitter.
         const paymentIntent = obj.payment_intent as string | null;
         if (!paymentIntent) break;
+        const { data: tipMission } = await admin.rpc('tip_mark_reversed', { p_payment_intent: paymentIntent });
+        if (tipMission) {
+          await reverseTransfers(`tip-${tipMission}`, event.id);
+          console.warn('dispute: tip transfer reversed', tipMission);
+          break;
+        }
         const { data: payment } = await admin.from('mission_payments').select('mission_id').eq('payment_intent_id', paymentIntent).maybeSingle();
         if (!payment) break;
-        const transfers = await v1<{ data: { id: string; amount: number; amount_reversed: number }[] }>('GET', '/v1/transfers', {
-          transfer_group: payment.mission_id, limit: 10,
-        });
-        for (const t of transfers.data) {
-          const left = t.amount - t.amount_reversed;
-          if (left > 0) await v1('POST', `/v1/transfers/${t.id}/reversals`, { amount: left, metadata: { reason: 'dispute' } }, `dispute-${event.id}-${t.id}`);
-        }
+        await reverseTransfers(payment.mission_id, event.id);
         console.warn('dispute: transfers reversed', payment.mission_id);
         break;
       }

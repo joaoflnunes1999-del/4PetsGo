@@ -130,3 +130,16 @@ describe('WhatsApp ticks', () => {
     expect(tickState({}, 'owner', '2026-12-02T10:00:00+00:00')).toBe('sent');
   });
 });
+
+describe('tips', () => {
+  it('shows the paid tip as a card and keeps it on the chat', () => {
+    const chat = chatFromRows({
+      ...base,
+      mission: { ...mission, status: 'completed', ended_at: '2026-12-05T10:00:00+00:00' },
+      events: [{ id: 12, mission_id: 'm1', kind: 'tip_paid', payload: { amount_cents: 1000, net_cents: 925, fee_cents: 75, currency: 'EUR' }, created_at: '2026-12-06T09:00:00+00:00' }],
+    })!;
+    expect(chat.messages.map((m) => `${m.from}:${m.kind}`)).toEqual(['owner:tip']);
+    expect(chat.tip).toEqual({ amountCents: 1000, netCents: 925, feeCents: 75, currency: 'EUR', paidAt: '2026-12-06T09:00:00+00:00' });
+    expect(chat.endedAt).toBe('2026-12-05T10:00:00+00:00');
+  });
+});

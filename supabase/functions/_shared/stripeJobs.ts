@@ -14,6 +14,8 @@ type Job = {
   currency: string;
   account_id: string | null;
   transfers_enabled: boolean;
+  /** The mission id, or « tip-<mission> » for a tip (its own group: a dispute on one never touches the other). */
+  transfer_group: string;
 };
 
 type Charge = { id: string; balance_transaction?: { currency: string; exchange_rate: number | null } | null };
@@ -54,7 +56,7 @@ async function runOne(admin: SupabaseClient, job: Job): Promise<'done' | 'waitin
       currency,
       destination: job.account_id,
       source_transaction: charge.id,
-      transfer_group: job.mission_id,
+      transfer_group: job.transfer_group,
       metadata: { mission_id: job.mission_id, reason: job.reason },
     }, `job-${job.id}`);
     await admin.rpc('stripe_job_done', { p_job: job.id, p_stripe_id: transfer.id });

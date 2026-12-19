@@ -26,8 +26,9 @@ export function clientsFrom(lines: WalletLine[], requests: Pick<BookingRequest, 
     const r = owners.get(l.requestId);
     if (!r?.ownerId) continue;
     const c: Client & { money: Map<Currency, number> } = by.get(r.ownerId) ?? { ownerId: r.ownerId, name: l.ownerName ?? r.ownerName ?? '', pets: [], missions: 0, completed: 0, firstDate: l.startDate, lastDate: l.startDate, earned: [], money: new Map() };
-    c.missions += 1;
-    if (l.state !== 'held') c.completed += 1;
+    // A tip adds to what was received, not to the number of missions.
+    if (l.kind === 'mission') c.missions += 1;
+    if (l.kind === 'mission' && l.state !== 'held') c.completed += 1;
     if (l.startDate < c.firstDate) c.firstDate = l.startDate;
     if (l.startDate > c.lastDate) c.lastDate = l.startDate;
     l.petNames

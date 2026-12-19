@@ -1,3 +1,5 @@
+import type { PaidTip } from '@/features/tips/tips';
+
 /** Mission chat model (local in phase 1/2 demo; mirrors public.messages / mission_events on Supabase). */
 export type ChatParty = 'owner' | 'sitter';
 export type PickupReason = 'completed' | 'early_owner' | 'early_sitter';
@@ -15,7 +17,7 @@ export type ChatFile = { name: string; mime: string; uri: string; size?: number;
 export type ChatMessage = {
   id: string;
   from: ChatParty | 'system';
-  kind: 'text' | 'file' | 'event' | 'firstNight' | 'walkUpdate';
+  kind: 'text' | 'file' | 'event' | 'firstNight' | 'walkUpdate' | 'tip';
   body?: string;
   /** Walk Update: which walk of the mission (1, 2…). */
   walkIndex?: number;
@@ -110,6 +112,8 @@ export type MissionChat = {
   careToSee?: boolean;
   /** When the Pet Sitter tapped « J'ai lu la fiche de soins ». */
   careReadAt?: string;
+  /** The Owner's tip once paid (19/12/2026): one per mission. */
+  tip?: PaidTip;
 };
 
 /** WhatsApp ticks of one of my messages: 'read' (blue) once the other party opened the chat after it. */

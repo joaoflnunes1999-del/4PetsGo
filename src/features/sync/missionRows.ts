@@ -6,6 +6,7 @@
  */
 import { firstNightReward } from '@/features/levels/levels';
 import { careReadText } from '@/features/care/careSheet';
+import { paidTipFrom, type PaidTip } from '@/features/tips/tips';
 import { PICKUP_REASON_LABELS, type ChatMessage, type ChatParty, type LocalReview, type MissionChat, type MorningAnswer, type NightAnswer, type PickupReason, type TrialReport, type WalkDogs, type WalkMood, type WalkUpdate } from '@/features/chat/types';
 
 export type MissionRow = {
@@ -108,7 +109,13 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
   }
   let pickupReason: PickupReason | undefined;
   let reward: number | undefined;
+  let tip: PaidTip | undefined;
   for (const e of i.events) {
+    if (e.kind === 'tip_paid') {
+      tip = paidTipFrom(e.payload, e.created_at);
+      if (tip) messages.push({ id: `tip-${e.id}`, from: 'owner', kind: 'tip', createdAt: e.created_at });
+      continue;
+    }
     if (e.kind === 'pickup_code_generated') pickupReason = (e.payload?.reason as PickupReason) ?? 'completed';
     if (e.kind === 'first_night_update' && typeof e.payload?.reward === 'number') reward = e.payload.reward;
     const text = EVENT_TEXT[e.kind];
@@ -189,6 +196,7 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
     remote: { missionId: m.id, ownerId: m.owner_id, sitterId: m.sitter_id },
     careToSee: i.careToSee,
     careReadAt: m.care_read_at ?? undefined,
+    tip,
     readAt: Object.fromEntries(i.reads.map((r) => [r.member_id === m.owner_id ? 'owner' : 'sitter', r.read_at])),
   };
 }

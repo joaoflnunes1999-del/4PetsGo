@@ -15,10 +15,14 @@ export type WalletState = 'held' | 'available' | 'paid_out';
 export type ServerMissionMoney = {
   missionStatus: 'pending_payment' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
   entry?: { amountCents: number; currency: Currency; status: 'held' | 'available' | 'paid_out' | 'cancelled' };
+  /** The Owner's tip once paid (mission_tips, 19/12/2026): what the Pet Sitter receives, fees taken off. */
+  tip?: { netCents: number; currency: Currency; status: 'paid' | 'transferred' | 'reversed' };
 };
 
 export type WalletLine = {
   requestId: string;
+  /** A tip is its own line, never added to the mission's pay (founder's request of 19/12/2026). */
+  kind: 'mission' | 'tip';
   state: WalletState;
   amountCents: number;
   currency: Currency;
@@ -56,7 +60,12 @@ export function walletLines(args: {
       days: r.days,
       petNames: (r.petSummaries ?? []).map((p) => p.name).join(' & '),
       ownerName: r.ownerName,
+      kind: 'mission' as const,
     };
+    // A paid tip: available at once (the mission is over), « Versé » once transferred; a disputed one is gone.
+    if (s?.tip && s.tip.status !== 'reversed') {
+      lines.push({ ...base, kind: 'tip', state: s.tip.status === 'transferred' ? 'paid_out' : 'available', amountCents: s.tip.netCents, currency: s.tip.currency });
+    }
     if (s?.entry) {
       // A cancelled entry is money the Pet Sitter will not receive.
       if (s.entry.status === 'cancelled') continue;
@@ -75,7 +84,8 @@ export function walletLines(args: {
       currency: r.currency,
     });
   }
-  return lines.sort((a, b) => b.startDate.localeCompare(a.startDate));
+  // Newest first; a tip right after its mission.
+  return lines.sort((a, b) => b.startDate.localeCompare(a.startDate) || (a.kind === b.kind ? 0 : a.kind === 'tip' ? -1 : 1));
 }
 
 /** Balances per currency (a Pet Sitter can work in France and in Switzerland). */

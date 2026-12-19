@@ -707,20 +707,29 @@ export function watchMissions(uid: string, onChange: () => void): () => void {
  * The Pet Sitter's money per request (wallet tab): the status of each of their missions and its wallet entry
  * (RLS: their own rows only).
  */
+const tipFor = (t?: { net_cents: number; currency: string; status: string }): ServerMissionMoney['tip'] =>
+  t && (t.status === 'paid' || t.status === 'transferred' || t.status === 'reversed')
+    ? { netCents: t.net_cents, currency: t.currency as 'EUR' | 'CHF', status: t.status }
+    : undefined;
+
 export async function fetchWallet(uid: string): Promise<Record<string, ServerMissionMoney>> {
   const db = supabase!;
-  const [missions, entries] = await Promise.all([
+  const [missions, entries, tips] = await Promise.all([
     db.from('missions').select('id,request_id,status').eq('sitter_id', uid).limit(500),
     db.from('wallet_entries').select('mission_id,amount_cents,currency,status').eq('sitter_id', uid).limit(500),
+    // Tips (19/12/2026): the Pet Sitter reads them once paid (RLS); always their own line.
+    db.from('mission_tips').select('mission_id,net_cents,currency,status').eq('sitter_id', uid).limit(500),
   ]);
-  fail(missions.error ?? entries.error, 'wallet');
+  fail(missions.error ?? entries.error ?? tips.error, 'wallet');
   const byMission = new Map(((entries.data ?? []) as { mission_id: string; amount_cents: number; currency: string; status: string }[]).map((e) => [e.mission_id, e]));
+  const tipOf = new Map(((tips.data ?? []) as { mission_id: string; net_cents: number; currency: string; status: string }[]).map((t) => [t.mission_id, t]));
   const out: Record<string, ServerMissionMoney> = {};
   for (const m of (missions.data ?? []) as { id: string; request_id: string; status: ServerMissionMoney['missionStatus'] }[]) {
     const e = byMission.get(m.id);
     out[m.request_id] = {
       missionStatus: m.status,
       entry: e ? { amountCents: e.amount_cents, currency: e.currency as 'EUR' | 'CHF', status: e.status as NonNullable<ServerMissionMoney['entry']>['status'] } : undefined,
+      tip: tipFor(tipOf.get(m.id)),
     };
   }
   return out;

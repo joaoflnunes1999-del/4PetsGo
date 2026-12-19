@@ -91,17 +91,27 @@ export function WalletSection({ children }: { children?: ReactNode }) {
             // Accepted but not paid yet: "Paiement en attente" (the mission is only confirmed).
             const st = l.awaitingPayment && l.state === 'held' ? AWAITING : STATE[l.state];
             const held = l.state === 'held';
+            const tip = l.kind === 'tip';
             return (
               <Tappable
-                key={l.requestId}
+                key={`${l.requestId}-${l.kind}`}
                 accessibilityRole="button"
                 onPress={() => router.push({ pathname: '/request/[id]', params: { id: l.requestId } })}
                 style={[styles.row, i > 0 ? styles.rowDivider : null]}
-                testID={`wallet-line-${l.requestId}`}>
+                testID={tip ? `wallet-tip-${l.requestId}` : `wallet-line-${l.requestId}`}>
                 <View style={styles.flex}>
-                  <Text variant="bodyStrong" numberOfLines={1}>
-                    {SERVICE_LABELS[l.service]}
-                  </Text>
+                  {tip ? (
+                    <View style={styles.tipTitle}>
+                      <Icon name="heart" size={14} color="accentStrong" />
+                      <Text variant="bodyStrong" numberOfLines={1}>
+                        Pourboire
+                      </Text>
+                    </View>
+                  ) : (
+                    <Text variant="bodyStrong" numberOfLines={1}>
+                      {SERVICE_LABELS[l.service]}
+                    </Text>
+                  )}
                   <Text variant="caption" color="textMuted" numberOfLines={1}>
                     {formatRange(l.startDate, l.service === 'dogWalking' ? 1 : l.days)}
                   </Text>
@@ -115,7 +125,7 @@ export function WalletSection({ children }: { children?: ReactNode }) {
                   <Text variant="bodyStrong" style={held ? styles.heldAmount : null}>
                     {formatMoney(l.amountCents, l.currency)}
                   </Text>
-                  <View style={styles.state} testID={`wallet-state-${l.requestId}-${l.state}`}>
+                  <View style={styles.state} testID={`wallet-state-${l.requestId}${tip ? '-tip' : ''}-${l.state}`}>
                     <Icon name={st.icon} size={12} color={held ? 'textSubtle' : l.state === 'available' ? 'success' : 'textMuted'} />
                     <Text variant="caption" color={held ? 'textMuted' : l.state === 'available' ? 'success' : 'textMuted'}>
                       {st.label}
@@ -158,5 +168,6 @@ const styles = themedStyles(() => ({
   rowDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
   right: { alignItems: 'flex-end', gap: 2 },
   state: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  tipTitle: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   why: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm },
 }));

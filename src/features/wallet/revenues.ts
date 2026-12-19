@@ -19,7 +19,7 @@ export function yearTotals(lines: WalletLine[], year: number): YearTotals[] {
     const t = by.get(l.currency) ?? { currency: l.currency, earnedCents: 0, upcomingCents: 0, missions: 0 };
     if (l.state === 'held') t.upcomingCents += l.amountCents;
     else t.earnedCents += l.amountCents;
-    t.missions += 1;
+    if (l.kind === 'mission') t.missions += 1;
     by.set(l.currency, t);
   }
   return [...by.values()];
@@ -38,15 +38,16 @@ export function monthsOf(lines: WalletLine[], year: number, currency: Currency):
 }
 
 const STATE = { held: 'Retenu', available: 'Disponible', paid_out: 'Versé' } as const;
+const KIND = { mission: 'Mission', tip: 'Pourboire' } as const;
 const cell = (v: string) => (/[;"\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
 const amount = (cents: number) => `${Math.floor(cents / 100)},${String(cents % 100).padStart(2, '0')}`;
 
-/** CSV for the accountant (French Excel: « ; » and decimal comma), one line per mission of the year. */
+/** CSV for the accountant (French Excel: « ; » and decimal comma), one line per mission (and per tip) of the year. */
 export function revenuesCsv(lines: WalletLine[], year: number, t: (s: string) => string = (x) => x): string {
-  const head = ['Date de début', 'Identifiant', 'Service', 'Propriétaire', 'Animaux', 'Jours', 'Montant reçu', 'Devise', 'Statut'].map(t);
+  const head = ['Date de début', 'Identifiant', 'Type', 'Service', 'Propriétaire', 'Animaux', 'Jours', 'Montant reçu', 'Devise', 'Statut'].map(t);
   const rows = lines
     .filter((l) => l.startDate.startsWith(String(year)))
-    .sort((a, b) => a.startDate.localeCompare(b.startDate))
-    .map((l) => [l.startDate, l.requestId, t(SERVICE_LABELS[l.service]), l.ownerName ? `@${l.ownerName}` : '', l.petNames, String(l.days), amount(l.amountCents), l.currency, t(STATE[l.state])]);
+    .sort((a, b) => a.startDate.localeCompare(b.startDate) || (a.kind === b.kind ? 0 : a.kind === 'mission' ? -1 : 1))
+    .map((l) => [l.startDate, l.requestId, t(KIND[l.kind]), t(SERVICE_LABELS[l.service]), l.ownerName ? `@${l.ownerName}` : '', l.petNames, String(l.days), amount(l.amountCents), l.currency, t(STATE[l.state])]);
   return [head, ...rows].map((r) => r.map(cell).join(';')).join('\n') + '\n';
 }

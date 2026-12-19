@@ -9,6 +9,7 @@ import { Platform } from 'react-native';
 
 import { currentLanguage } from '@/i18n';
 import { serverErrorMessage } from '@/features/sync/requestRows';
+import type { TipSettingsByCurrency } from '@/features/tips/tips';
 
 import { supabase } from './supabase';
 
@@ -69,6 +70,26 @@ export async function payMission(missionId: string, requestId: string): Promise<
   const res = await invoke<{ url: string }>('stripe-checkout', { missionId, returnUrl: back, locale: currentLanguage() });
   if (!res.ok) return res;
   return { ok: true, value: await openStripe(res.value.url, back) };
+}
+
+/** Owner: a tip for the Pet Sitter of a finished mission (19/12/2026), a separate Stripe Checkout. */
+export async function payTip(missionId: string, requestId: string, amountCents: number): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
+  const back = returnUrlFor(`mission/${requestId}`);
+  const res = await invoke<{ url: string }>('stripe-tip', { missionId, amountCents, returnUrl: back, locale: currentLanguage() });
+  if (!res.ok) return res;
+  return { ok: true, value: await openStripe(res.value.url, back) };
+}
+
+/** Tip limits and fees of the server, per currency (pricing_config). */
+export async function tipSettings(): Promise<TipSettingsByCurrency> {
+  if (!supabase) return {};
+  const { data, error } = await supabase.rpc('tip_settings');
+  if (error) return {};
+  const out: TipSettingsByCurrency = {};
+  for (const r of (data ?? []) as { currency: 'EUR' | 'CHF'; fee_rate: number | string; fee_fixed_cents: number; min_cents: number; max_cents: number }[]) {
+    out[r.currency] = { feeRate: Number(r.fee_rate), feeFixedCents: r.fee_fixed_cents, minCents: r.min_cents, maxCents: r.max_cents };
+  }
+  return out;
 }
 
 /** Pet Sitter: state of their Stripe account (refreshed from Stripe). */

@@ -15,7 +15,9 @@ import { MissionProgressCard } from '@/components/chat/MissionProgressCard';
 import { PhotoReminderBanner } from '@/components/chat/PhotoReminderBanner';
 import { WalkUpdateCard, WalkUpdateForm, WalkUpdatePrompt } from '@/components/chat/WalkUpdateCard';
 import { walkMinutes, walkProgress } from '@/features/chat/walkUpdates';
-import { ReviewCard, ReviewForm } from '@/components/chat/ReviewCard';
+import { ReviewCard, ReviewForm, TipCard, TipForm, type TipOffer } from '@/components/chat/ReviewCard';
+import { payTip, paymentsEnabled, tipSettings } from '@/lib/payments';
+import { tipOpen, type TipSettingsByCurrency } from '@/features/tips/tips';
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { FirstNightCard, FirstNightForm } from '@/components/chat/FirstNightCard';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
@@ -72,6 +74,9 @@ export default function MissionChatScreen() {
   const [walkOpen, setWalkOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [trialReportOpen, setTrialReportOpen] = useState(false);
+  const [tipOpenSheet, setTipOpenSheet] = useState(false);
+  /** Tip limits and fees of the server, loaded once the Owner's mission is over (Stripe on only). */
+  const [tipCfg, setTipCfg] = useState<TipSettingsByCurrency>();
   const [trialCancelOpen, setTrialCancelOpen] = useState(false);
   const nowMs = useNow();
   // An action refused by the server (network, rate limit, wrong step): said in the chat, never silent.
@@ -93,6 +98,20 @@ export default function MissionChatScreen() {
   useEffect(() => {
     if (chat?.remote) void markReadAny(id, viewer);
   }, [id, viewer, count, chat?.remote]);
+
+  const ownerSide = (viewAs ?? (role === 'sitter' ? 'sitter' : 'owner')) === 'owner';
+  const tipsPossible = ownerSide && !!chat?.remote && chat.status === 'completed' && !chat.tip;
+  useEffect(() => {
+    if (!tipsPossible || tipCfg) return;
+    let alive = true;
+    void paymentsEnabled().then(async (on) => {
+      const cfg = on ? await tipSettings() : {};
+      if (alive) setTipCfg(cfg);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [tipsPossible, tipCfg]);
 
   const sitter = request?.lockedSitterId ? findSitter(request.lockedSitterId, mySitter) : undefined;
   if (!request || !chat || !sitter) {
@@ -121,6 +140,18 @@ export default function MissionChatScreen() {
   const petNames = pets.filter((p) => request.petIds.includes(p.id)).map((p) => p.name);
   if (!petNames.length) petNames.push(...(request.petSummaries ?? []).map((p) => p.name));
   const report = (r: { ok: boolean; error?: string }) => setNotice(r.ok ? undefined : r.error);
+  // The tip (19/12/2026): Owner only, within 14 days of the end, once; asked with the review, else from its card.
+  const tipSettingsHere = tipCfg?.[request.currency];
+  const tipOffer: TipOffer | undefined =
+    tipsPossible && tipSettingsHere && tipOpen({ endedAt: chat.endedAt, tip: chat.tip, now: nowMs })
+      ? { currency: request.currency, settings: tipSettingsHere, sitterName: sitter.firstName }
+      : undefined;
+  const sendTip = async (cents: number) => {
+    if (!chat.remote) return;
+    const r = await payTip(chat.remote.missionId, id, cents);
+    report(r);
+    if (r.ok) setTipOpenSheet(false);
+  };
   // Visits and walks (founder's decision of 04/12/2026): no codes, the Pet Sitter starts and ends in the chat.
   const withCodes = usesHandoverCodes(request.service);
 
@@ -251,6 +282,7 @@ export default function MissionChatScreen() {
           const sep = i === 0 || dayLabel(chat.messages[i - 1].createdAt) !== day ? <SystemChip key={`d-${m.id}`} text={day} /> : null;
           let content;
           if (m.kind === 'event') content = <SystemChip key={m.id} icon="check" text={m.body ?? ''} />;
+          else if (m.kind === 'tip') content = <TipCard key={m.id} chat={chat} me={me} sitterName={sitter.firstName} ownerName={ownerName} />;
           else if (m.kind === 'firstNight')
             content = (
               <FirstNightCard
@@ -289,7 +321,13 @@ export default function MissionChatScreen() {
           />
         ) : null}
         {chat.status === 'completed' ? (
-          <ReviewCard chat={chat} me={me} otherName={me === 'owner' ? sitter.firstName : ownerName} onReview={() => setReviewOpen(true)} />
+          <ReviewCard
+            chat={chat}
+            me={me}
+            otherName={me === 'owner' ? sitter.firstName : ownerName}
+            onReview={() => setReviewOpen(true)}
+            onTip={tipOffer ? () => setTipOpenSheet(true) : undefined}
+          />
         ) : null}
       </ElasticScrollView>
 
@@ -334,14 +372,23 @@ export default function MissionChatScreen() {
           draftKey={`review:${id}:${me}`}
           role={me}
           otherName={me === 'owner' ? sitter.firstName : ownerName}
-          onSubmit={async (criteria, comment) => {
+          tip={tipOffer}
+          onSubmit={async (criteria, comment, tipCents) => {
             const r = await submitReviewAny(id, me, criteria, comment);
             report(r);
             if (r.ok) dropDrafts(`review:${id}:${me}`);
             if (r.ok) setReviewOpen(false);
+            // The review is in; the tip is its own Stripe payment (left unpaid: « Donner un pourboire » stays).
+            if (r.ok && tipCents) await sendTip(tipCents);
           }}
         />
       </Sheet>
+
+      {tipOffer ? (
+        <Sheet visible={tipOpenSheet} onClose={() => setTipOpenSheet(false)} title="Pourboire">
+          <TipForm tip={tipOffer} onPay={sendTip} />
+        </Sheet>
+      ) : null}
 
       <Sheet visible={walkOpen} onClose={() => setWalkOpen(false)} title="Walk Update">
         <WalkUpdateForm

@@ -4,6 +4,7 @@ import { canInvite, clientsFrom } from '../clients';
 
 const line = (requestId: string, startDate: string, state: WalletLine['state'], amountCents: number, petNames = 'Teddy'): WalletLine => ({
   requestId,
+  kind: 'mission',
   state,
   amountCents,
   currency: 'EUR',

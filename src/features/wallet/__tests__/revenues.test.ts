@@ -3,6 +3,7 @@ import { monthsOf, revenuesCsv, yearTotals, yearsOf } from '../revenues';
 
 const l = (requestId: string, startDate: string, state: WalletLine['state'], amountCents: number, currency: WalletLine['currency'] = 'EUR'): WalletLine => ({
   requestId,
+  kind: 'mission',
   state,
   amountCents,
   currency,
@@ -32,9 +33,14 @@ describe('Mes revenus', () => {
   });
   it('exports a CSV for the accountant (semicolons, decimal comma)', () => {
     const csv = revenuesCsv(lines, 2026).split('\n');
-    expect(csv[0]).toBe('Date de début;Identifiant;Service;Propriétaire;Animaux;Jours;Montant reçu;Devise;Statut');
-    expect(csv[1]).toBe('2026-01-15;4PG-AAAAAA;Garde chez le Pet Sitter;@Julie41;Teddy & Lune;3;123,45;EUR;Versé');
+    expect(csv[0]).toBe('Date de début;Identifiant;Type;Service;Propriétaire;Animaux;Jours;Montant reçu;Devise;Statut');
+    expect(csv[1]).toBe('2026-01-15;4PG-AAAAAA;Mission;Garde chez le Pet Sitter;@Julie41;Teddy & Lune;3;123,45;EUR;Versé');
     expect(csv).toHaveLength(6);
     expect(revenuesCsv([{ ...lines[0], petNames: 'A;B' }], 2026)).toContain('"A;B"');
+  });
+  it('lists a tip on its own line, not as a mission', () => {
+    const tip = { ...lines[0], kind: 'tip' as const, amountCents: 925 };
+    expect(revenuesCsv([tip, lines[0]], 2026).split('\n')[2]).toBe('2026-01-15;4PG-AAAAAA;Pourboire;Garde chez le Pet Sitter;@Julie41;Teddy & Lune;3;9,25;EUR;Versé');
+    expect(yearTotals([lines[0], tip], 2026)[0]).toMatchObject({ missions: 1, earnedCents: 12345 + 925 });
   });
 });

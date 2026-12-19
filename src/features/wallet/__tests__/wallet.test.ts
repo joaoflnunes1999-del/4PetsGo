@@ -79,4 +79,14 @@ describe('Pet Sitter wallet', () => {
       { currency: 'CHF', heldCents: 4750, availableCents: 0, paidOutCents: 0 },
     ]);
   });
+
+  it('shows a paid tip as its own line, never added to the mission', () => {
+    const server = { A: { missionStatus: 'completed' as const, entry: { amountCents: 11400, currency: 'EUR' as const, status: 'available' as const }, tip: { netCents: 925, currency: 'EUR' as const, status: 'paid' as const } } };
+    const lines = walletLines({ requests: [locked('A', 12000)], sitterId: 's', commissionRate: 0.05, server });
+    expect(lines.map((l) => [l.kind, l.amountCents, l.state])).toEqual([['tip', 925, 'available'], ['mission', 11400, 'available']]);
+    const sent = walletLines({ requests: [locked('A', 12000)], sitterId: 's', commissionRate: 0.05, server: { A: { ...server.A, tip: { ...server.A.tip, status: 'transferred' as const } } } });
+    expect(sent[0].state).toBe('paid_out');
+    const disputed = walletLines({ requests: [locked('A', 12000)], sitterId: 's', commissionRate: 0.05, server: { A: { ...server.A, tip: { ...server.A.tip, status: 'reversed' as const } } } });
+    expect(disputed.map((l) => l.kind)).toEqual(['mission']);
+  });
 });
