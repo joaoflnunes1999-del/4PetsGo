@@ -98,9 +98,14 @@
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // Boarding pass of the pain section (founder's choice of 17/12/2026): printed when it comes into view, its fields flip
-  // like a departure board, then the CSS stamps « Sans lui » and tears off the stub. On a mouse, it tilts a little
+  // like a departure board (always showing letters, never blank: founder's request of 19/12/2026), then the CSS stamps « Sans lui » and tears off the stub. On a mouse, it tilts a little
   // towards the pointer. With reduced motion or without script: shown as it ends.
   var pass = document.querySelector('[data-pass]');
+  // The date of the boarding pass is always today, in the page's language (founder's request of 19/12/2026).
+  var today = pass && pass.querySelector('[data-today]');
+  if (today && window.Intl) {
+    today.textContent = new Intl.DateTimeFormat(document.documentElement.lang || 'fr', { day: 'numeric', month: 'short' }).format(new Date());
+  }
   if (pass && !reduce && 'IntersectionObserver' in window && 'requestAnimationFrame' in window) {
     pass.classList.add('armed');
     var flaps = Array.prototype.slice.call(pass.querySelectorAll('[data-flap]'));
@@ -124,7 +129,6 @@
               var ch = j.text.charAt(i), settle = j.at + 260 + i * 28;
               if (e >= settle || !/[A-Za-zÀ-ÿ0-9]/.test(ch)) { out += ch; continue; }
               busy = true;
-              if (e < j.at) { out += ' '; continue; }
               var set = /[0-9]/.test(ch) ? DIGITS : UP, r = set.charAt(Math.floor(Math.random() * set.length));
               out += ch === ch.toLowerCase() && ch !== ch.toUpperCase() ? r.toLowerCase() : r;
             }
