@@ -1,4 +1,4 @@
-import { accountingSheets, chartBars, type AdminDashboard, type AdminInsights, type AdminSeries } from '../admin';
+import { accountingSheets, stackBars, type AdminDashboard, type AdminGrowth, type AdminInsights, type AdminSeries, type TipLine } from '../admin';
 import { buildXlsx, colName, crc32, sheetName, zipStore } from '../xlsx';
 
 /** Reads back a stored zip: name → text. */
@@ -68,35 +68,57 @@ describe('accounting workbook', () => {
   const dashboard = {
     users: { owners: 3, sitters: 2, new_owners: 1, new_sitters: 1, deleted: 0 },
     pets: { dogs: 2, cats: 1 },
-    subscriptions: { club_active: 1, club_new: 0, club_ending: 0, pro_active: 1, pro_monthly: 1, pro_yearly: 0, pro_ending: 0 },
     money: { EUR: money, CHF: { ...money, paid: 0 } },
     missions: { boarding: zero, homeVisits: zero, dogWalking: zero },
   } as unknown as AdminDashboard;
   const insights = {
     countries: [{ country: 'FR', members: 4, owners: 3, sitters: 1, paid_missions: 2 }],
-    subscriptions_mrr_cents: { club: 415, pro_monthly: 990, pro_yearly: 0 },
   } as unknown as AdminInsights;
   const series: AdminSeries = {
     months: [{ month: '2026-12', new_owners: 1, new_sitters: 1, requests: 4, paid_missions: 2, completed: 1, cancelled: 0, money: { EUR: { paid: 10000, owner_fees: 500, commissions: 300, to_sitters: 9200, refunded: 0 }, CHF: { paid: 0, owner_fees: 0, commissions: 0, to_sitters: 0, refunded: 0 } } }],
     days: [],
   };
+  const point = { at: '2026-12', owners: 2, sitters: 1, deleted: 1, pets_added: 3, pets_removed: 1, pro_monthly: 1, pro_yearly: 0, pro_gift: 0, club_monthly: 0, club_yearly: 1, club_gift: 1, pro_ended: 0, club_ended: 1 };
+  const growth = {
+    unit: 'month',
+    points: [point],
+    species_added: { dog: 2, cat: 1 },
+    species_removed: { cat: 1 },
+    totals: { owners: 3, sitters: 2, pets: 3, species: { dog: 2, cat: 1 }, club: 1, club_monthly: 0, club_yearly: 1, club_ending: 0, pro: 1, pro_monthly: 1, pro_yearly: 0, pro_ending: 0, mrr_cents: 1405, ended_30d: 1, started_30d: 2, paid_live: 2 },
+  } as AdminGrowth;
+  const tips: TipLine[] = [
+    { request_id: '4PG-ABC', paid_at: '2026-12-14', transferred_at: '2026-12-14', country: 'FR', currency: 'EUR', status: 'transferred', amount: 1000, fee: 75, net: 925 },
+    { request_id: '4PG-DEF', paid_at: '2026-12-15', transferred_at: null, country: 'FR', currency: 'EUR', status: 'reversed', amount: 500, fee: 50, net: 450 },
+  ];
   const missions = [
     { request_id: '4PG-ABC', created: '2026-12-01', paid_at: '2026-12-01', start: '2026-12-10', end: '2026-12-12', ended_at: null, service: 'boarding' as const, country: 'FR', currency: 'EUR' as const, status: 'confirmed', price: 9000, owner_fee: 450, owner_fee_refund: 0, commission_rate: 0.05, commission: 0, sitter_earned: 0, refund: 0, paid: 9450, owner_club: false, cancelled_by: null },
   ];
 
-  it('has a summary, months by currency, one line per mission and the countries', () => {
-    const sheets = accountingSheets({ dashboard, insights, series, missions, from: '2026-01-01', to: '2026-12-31' });
-    expect(sheets.map((s) => s.name)).toEqual(['Résumé', 'Par mois', 'Missions', 'Par pays']);
+  it('has a summary, months by currency, missions, tips apart, members, subscriptions and the countries', () => {
+    const sheets = accountingSheets({ dashboard, insights, series, growth, missions, tips, from: '2026-01-01', to: '2026-12-31' });
+    expect(sheets.map((s) => s.name)).toEqual(['Résumé', 'Par mois', 'Missions', 'Pourboires', 'Membres et animaux', 'Abonnements', 'Par pays']);
     const monthly = sheets[1].rows;
     expect(monthly).toHaveLength(2); // the empty CHF month is left out
     expect(monthly[1].slice(0, 3)).toEqual(['2026-12', 'EUR', 2]);
     expect(monthly[1][8]).toEqual({ amount: 8 });
+    // Tips in their own columns, never in the missions' money (the disputed one left out).
+    expect(monthly[1].slice(11, 15)).toEqual([1, { amount: 10 }, { amount: 0.75 }, { amount: 9.25 }]);
+    expect(monthly[1][5]).toEqual({ amount: 100 });
     expect(sheets[2].rows[1]).toEqual(expect.arrayContaining(['4PG-ABC', 'Garde', 'Payée', { amount: 94.5 }, 'Non']));
+    expect(sheets[3].rows).toHaveLength(3);
+    expect(sheets[3].rows[2]).toEqual(['4PG-DEF', '2026-12-15', null, 'FR', 'EUR', 'Annulé (litige)', { amount: 5 }, { amount: 0.5 }, { amount: 4.5 }]);
     expect(sheets[0].rows).toContainEqual(['Abonnements, revenu mensuel estimé (€)', { amount: 14.05 }]);
+    expect(sheets[0].rows).toContainEqual(['Frais de paiement des pourboires (EUR)', { amount: 0.75 }]);
+    expect(sheets[4].rows[1]).toEqual(['2026-12', 2, 1, 1, 3, 1]);
+    expect(sheets[5].rows[1]).toEqual(['2026-12', 1, 0, 1, 1, 0, 1, 0, 0]);
+    expect(sheets[6].rows[1]).toEqual(['FR', 4, 3, 1, 2, 1, { amount: 10 }]);
     expect(JSON.stringify(sheets)).not.toMatch(/@|first_name|handle/);
   });
 
-  it('draws one bar per month against the tallest', () => {
-    expect(chartBars(series.months, (p) => p.paid_missions)).toEqual([{ label: 'déc.', value: 2, ratio: 1 }]);
+  it('stacks two series against the tallest bar', () => {
+    expect(stackBars(['a', 'b'], [2, 1], [2, 0])).toEqual([
+      { label: 'a', a: 2, b: 2, ratioA: 0.5, ratioB: 0.5 },
+      { label: 'b', a: 1, b: 0, ratioA: 0.25, ratioB: 0 },
+    ]);
   });
 });

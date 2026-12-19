@@ -2,7 +2,7 @@
  * Admin dashboard (founder's request of 04/12/2026): admin status, second factor (TOTP) and the numbers. The
  * server decides everything (private.admins, session aal2); the app only asks and draws.
  */
-import type { AdminDashboard, AdminInsights, AdminSeries, MissionLine } from '@/features/admin/admin';
+import type { AdminDashboard, AdminEvent, AdminGrowth, AdminInsights, AdminMarketing, AdminSeries, AdminTips, GrowthUnit, MissionLine, TipLine } from '@/features/admin/admin';
 import { serverErrorMessage } from '@/features/sync/requestRows';
 
 import { supabase } from './supabase';
@@ -38,6 +38,30 @@ export const fetchAdminSeries = (months: number, country: string | null) => admi
 export const fetchAdminInsights = (days: number | null, country: string | null) => adminRpc<AdminInsights>('admin_insights', { p_days: days, p_country: country });
 export const fetchMissionLines = (from: string, to: string, country: string | null) =>
   adminRpc<MissionLine[]>('admin_missions_export', { p_from: from, p_to: to, p_country: country });
+export const fetchAdminGrowth = (unit: GrowthUnit, country: string | null) => adminRpc<AdminGrowth>('admin_growth', { p_unit: unit, p_country: country });
+export const fetchAdminRecent = (kinds: string[] | null, limit: number) => adminRpc<AdminEvent[]>('admin_recent', { p_kinds: kinds, p_limit: limit });
+export const fetchAdminMarketing = (days: number | null, country: string | null) => adminRpc<AdminMarketing>('admin_marketing', { p_days: days, p_country: country });
+export const fetchAdminTips = (days: number | null, country: string | null) => adminRpc<AdminTips>('admin_tips', { p_days: days, p_country: country });
+export const fetchTipLines = (from: string, to: string, country: string | null) =>
+  adminRpc<TipLine[]>('admin_tips_export', { p_from: from, p_to: to, p_country: country });
+
+/**
+ * Live admin numbers without polling: every change that moves a number writes a line in admin_pulses (read by the
+ * admin only, Realtime); `onPulse` runs for each one and once the channel is (re)joined, to catch up.
+ */
+export function watchAdminPulses(onPulse: () => void): () => void {
+  if (!supabase) return () => undefined;
+  const db = supabase;
+  const channel = db
+    .channel('admin-pulses')
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'admin_pulses' }, onPulse)
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') onPulse();
+    });
+  return () => {
+    void db.removeChannel(channel);
+  };
+}
 
 /**
  * The dashboard's address (founder's request of 04/12/2026: not « /admin », so that nobody stumbles on it). It only

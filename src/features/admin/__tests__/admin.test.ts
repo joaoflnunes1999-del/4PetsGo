@@ -1,4 +1,4 @@
-import { compactAmount, funnelRows, lostShare, missionTotals, platformRevenue } from '../admin';
+import { ADMIN_TABS, churnRate, cityLabel, compactAmount, eventTitle, firstSub, funnelRows, lostShare, missionTotals, platformRevenue, pointLabel, reloadDelay, tipsByCountry, tipsByCurrency, tipsByMonth } from '../admin';
 
 describe('admin dashboard', () => {
   it('turns the funnel into shares and marks where most people stop', () => {
@@ -33,5 +33,52 @@ describe('admin dashboard', () => {
   it('counts the share of requests lost (open ones aside)', () => {
     expect(lostShare({ total: 10, open: 2, expired: 3, cancelled: 1, all_declined: 1, never_paid: 1 })).toBe(60);
     expect(lostShare({ total: 0, open: 0, expired: 0, cancelled: 0, all_declined: 0, never_paid: 0 })).toBe(0);
+  });
+});
+
+describe('admin reorganized', () => {
+  it('opens each tab on its first sub-tab (none on Accueil)', () => {
+    expect(ADMIN_TABS.map((t) => t.key)).toEqual(['home', 'growth', 'activity', 'finances', 'marketing', 'tools']);
+    expect(firstSub('home')).toBe('');
+    expect(firstSub('finances')).toBe('revenue');
+    expect(ADMIN_TABS.find((t) => t.key === 'finances')?.subs.map((x) => x.label)).toEqual(['Revenus', 'Pourboires', 'Paiements', 'Comptabilité']);
+  });
+
+  it('labels days, months and years', () => {
+    expect(pointLabel('2026-12-19', 'day')).toBe('19/12');
+    expect(pointLabel('2026-12', 'month')).toBe('déc.');
+    expect(pointLabel('2026', 'year')).toBe('2026');
+  });
+
+  it('measures cancellations against the subscriptions alive 30 days ago', () => {
+    const t = { paid_live: 18, ended_30d: 2, started_30d: 0 } as Parameters<typeof churnRate>[0];
+    expect(churnRate(t)).toBe(10);
+    expect(churnRate({ ...t, paid_live: 0, ended_30d: 0 })).toBe(0);
+  });
+
+  it('names what happened, an end marked as such', () => {
+    expect(eventTitle({ kind: 'club_started', detail: 'yearly' })).toEqual({ title: 'Owner Club', detail: 'Annuel', ended: false });
+    expect(eventTitle({ kind: 'pro_ended', detail: 'monthly' })).toEqual({ title: '4PetsGo Pro', detail: 'Mensuel', ended: true });
+    expect(eventTitle({ kind: 'pet_removed', detail: 'rodent' })).toEqual({ title: 'Animal retiré', detail: 'Lapin ou rongeur', ended: true });
+    expect(cityLabel('lyon')).toBe('Lyon');
+    expect(cityLabel('nowhere')).toBe('nowhere');
+  });
+
+  it('gives a burst of pulses one reload, never later than 6 s after the first', () => {
+    expect(reloadDelay(0, 0)).toBe(1500);
+    expect(reloadDelay(0, 5000)).toBe(1000);
+    expect(reloadDelay(0, 7000)).toBe(0);
+  });
+
+  it('adds the tips up by month, country and currency, disputes aside', () => {
+    const line = { request_id: 'x', transferred_at: null, country: 'FR', currency: 'EUR' as const, status: 'paid' as const, amount: 1000, fee: 75, net: 925 };
+    const rows = [
+      { ...line, paid_at: '2026-11-30' },
+      { ...line, paid_at: '2026-12-01', country: 'CH', currency: 'CHF' as const },
+      { ...line, paid_at: '2026-12-02', status: 'reversed' as const },
+    ];
+    expect(tipsByMonth(rows)).toEqual({ '2026-11': { EUR: { tips: 1, amount: 1000, fee: 75, net: 925 } }, '2026-12': { CHF: { tips: 1, amount: 1000, fee: 75, net: 925 } } });
+    expect(tipsByCountry(rows).FR.tips).toBe(1);
+    expect(tipsByCurrency(rows)).toEqual({ EUR: { tips: 1, amount: 1000, fee: 75, net: 925 }, CHF: { tips: 1, amount: 1000, fee: 75, net: 925 } });
   });
 });

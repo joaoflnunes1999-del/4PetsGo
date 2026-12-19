@@ -110,7 +110,7 @@ Deno.serve(async (req) => {
         const club = clubSubscriptionState(obj);
         if (club?.profileId) {
           const { error } = await admin.rpc('club_sync_subscription', {
-            p_profile: club.profileId, p_source: 'stripe', p_currency: club.currency,
+            p_profile: club.profileId, p_source: 'stripe', p_plan: club.plan, p_currency: club.currency,
             p_status: event.type === 'customer.subscription.deleted' ? 'canceled' : club.status,
             p_period_end: club.periodEnd, p_cancel_at_period_end: club.cancelAtPeriodEnd, p_stripe_subscription_id: club.subscriptionId,
           });

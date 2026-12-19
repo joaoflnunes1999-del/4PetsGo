@@ -27,7 +27,7 @@ begin
   -- A member cannot make themself a Club member.
   perform pg_temp.act(v_a1::text); set local role authenticated;
   update public.profiles set club_until = now() + interval '1 year' where id = auth.uid();
-  begin perform public.club_sync_subscription(auth.uid(), 'stripe', 'EUR', 'active', now() + interval '1 year', false);
+  begin perform public.club_sync_subscription(auth.uid(), 'stripe', 'yearly', 'EUR', 'active', now() + interval '1 year', false);
     assert false, 'members cannot write subscriptions';
   exception when insufficient_privilege then null; end;
   begin insert into public.owner_subscriptions (profile_id, source, status) values (auth.uid(), 'stripe', 'active');
@@ -35,7 +35,7 @@ begin
   exception when insufficient_privilege then null; end;
   reset role;
   assert (select club_until is null from public.profiles where id = v_a1), 'club_until is server-owned';
-  begin perform public.club_sync_subscription(v_c1, 'stripe', 'EUR', 'active', now() + interval '1 year', false);
+  begin perform public.club_sync_subscription(v_c1, 'stripe', 'yearly', 'EUR', 'active', now() + interval '1 year', false);
     assert false, 'owners only';
   exception when raise_exception then assert sqlerrm = 'OWNERS_ONLY', sqlerrm; end;
 
@@ -48,7 +48,7 @@ begin
   reset role;
 
   -- The webhook records the yearly subscription: member until the end of the period, 1 % fee.
-  perform public.club_sync_subscription(v_a1, 'stripe', 'EUR', 'active', now() + interval '1 year', false, 'sub_club_1');
+  perform public.club_sync_subscription(v_a1, 'stripe', 'yearly', 'EUR', 'active', now() + interval '1 year', false, 'sub_club_1');
   assert private.is_club(v_a1), 'member';
   v_m := pg_temp.locked_mission(current_date + 74, 2);
   select * into v_q from public.stripe_checkout_quote(v_m, v_a1);
@@ -73,7 +73,7 @@ begin
   reset role;
 
   -- Cancelled: no longer a member, 5 % again.
-  perform public.club_sync_subscription(v_a1, 'stripe', 'EUR', 'canceled', now() + interval '1 year', false);
+  perform public.club_sync_subscription(v_a1, 'stripe', 'yearly', 'EUR', 'canceled', now() + interval '1 year', false);
   assert not private.is_club(v_a1);
   raise notice 'owner club: server-only subscriptions, 1 %% fee for members (5 %% otherwise), free cancellation up to 24 h for members (fee kept)';
 end $$;

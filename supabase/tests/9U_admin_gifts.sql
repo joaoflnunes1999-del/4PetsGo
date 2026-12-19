@@ -61,8 +61,8 @@ begin
   assert (select club_until from public.profiles where id = v_owner) = v_until + interval '1 month';
 
   -- A Stripe subscription ending earlier does not shorten the gifts; one ending later wins.
-  insert into public.owner_subscriptions (profile_id, source, currency, status, current_period_end)
-  values (v_owner, 'stripe', 'EUR', 'active', now() + interval '10 days');
+  insert into public.owner_subscriptions (profile_id, source, plan, currency, status, current_period_end)
+  values (v_owner, 'stripe', 'yearly', 'EUR', 'active', now() + interval '10 days');
   assert (select club_until from public.profiles where id = v_owner) = v_until + interval '1 month';
   update public.owner_subscriptions set current_period_end = now() + interval '2 years' where profile_id = v_owner;
   assert (select club_until from public.profiles where id = v_owner) > now() + interval '700 days';

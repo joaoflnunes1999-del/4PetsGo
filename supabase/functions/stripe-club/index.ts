@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     const state = list.data.map(clubSubscriptionState).find((s) => s && s.profileId === user.id);
     if (!state) return null;
     const { error } = await admin.rpc('club_sync_subscription', {
-      p_profile: user.id, p_source: 'stripe', p_currency: state.currency, p_status: state.status,
+      p_profile: user.id, p_source: 'stripe', p_plan: state.plan, p_currency: state.currency, p_status: state.status,
       p_period_end: state.periodEnd, p_cancel_at_period_end: state.cancelAtPeriodEnd, p_stripe_subscription_id: state.subscriptionId,
     });
     if (error) throw error;

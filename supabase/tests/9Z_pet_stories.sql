@@ -13,7 +13,7 @@ insert into auth.users (id) values
 insert into public.profiles (id, role, first_name, city_id, country) values
   ('00000000-0000-0000-0000-00000000ca01', 'owner', 'Iris', 'paris', 'FR'),
   ('00000000-0000-0000-0000-00000000ca02', 'owner', 'Leo', 'paris', 'FR');
-select public.club_sync_subscription('00000000-0000-0000-0000-00000000ca01', 'stripe', 'EUR', 'active', now() + interval '300 days', false, 'sub_story_iris');
+select public.club_sync_subscription('00000000-0000-0000-0000-00000000ca01', 'stripe', 'yearly', 'EUR', 'active', now() + interval '300 days', false, 'sub_story_iris');
 insert into public.pets (id, owner_id, name, species, breed_id, weight_kg) values
   ('00000000-0000-0000-0000-00000000cb01', '00000000-0000-0000-0000-00000000ca01', 'Biscuit', 'dog', 'dog-golden-retriever', 25);
 insert into public.member_areas (member_id, lat, lng) values
