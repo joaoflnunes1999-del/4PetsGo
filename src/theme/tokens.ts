@@ -219,26 +219,36 @@ const LIGHT_COLORS = {
   meDot: '#2F80ED',
   /** Halo of the selected pin (gold glow under the paw). */
   mapPinHalo: 'rgba(239, 164, 58, 0.35)',
-  /** Showcase pages before sign-in: the ground glides from mist to mint to cream to pale green while swiping. */
-  // Green enough for the cream logo at the top of every page (03/12/2026).
-  introMist: '#CAD7C5',
-  introSage: '#BCDCB3',
-  introCream: '#C6E1BC',
-  introMint: '#B3D7AB',
-  /** Showcase pages, current design (06/12/2026): one ground per page, gold for the Owner Club, forest for Pro. */
-  introHello: '#C3E2B9',
-  introPain: '#D4EACC',
-  introTrust: '#C8E4BF',
-  introPrice: '#D0E8C6',
-  introNews: '#BFDFB5',
-  introClub: '#F6E3BA',
-  introPro: palette.green[700],
-  /** Highlighter strokes under the end of a title (mint on green pages, honey on the Club page). */
-  introMark: '#A8DDB5',
-  introMarkGold: '#FFD98A',
-  /** Text on the forest Pro page. */
-  introProText: '#FFF7E6',
-  introProMuted: '#D9EAD9',
+  /** Showcase pages before sign-in, photo design (19/12/2026): pale green ground, honey for the Pet Sitter page. */
+  introGround: '#CDEBC4',
+  introGroundHoney: '#FBE3A8',
+  /** Highlighter strokes under the end of a title (mint, honey on the Pet Sitter page). */
+  introMark: '#8FE0A6',
+  introMarkHoney: '#FFC94D',
+  /** Cards, chips and list icons laid on the pages (coral, blue, green, gold by position). */
+  introCard: '#FFFFFF',
+  introChip: 'rgba(255, 255, 255, 0.82)',
+  introChipText: '#24573A',
+  introCross: '#C2412D',
+  introCrossSoft: '#FBE7E3',
+  introIcon1: '#D9572F',
+  introIcon1Soft: '#FFE3D8',
+  introIcon2: '#2F7BD9',
+  introIcon2Soft: '#DDEBFF',
+  introIcon3: '#1F8F55',
+  introIcon3Soft: '#D7F3E1',
+  introIcon4: '#B57400',
+  introIcon4Soft: '#FFEFC7',
+  /** « En négociation » badge of the example offer. */
+  introBadge: '#DDEBFF',
+  introBadgeText: '#2F6FC4',
+  /** On the photos, same by day and by night: dark glass of the logo and of the chat example, light text, top shade. */
+  introGlass: 'rgba(18, 48, 31, 0.55)',
+  introChatGlass: 'rgba(18, 48, 31, 0.35)',
+  introGlassBorder: 'rgba(255, 255, 255, 0.2)',
+  introOnPhoto: '#FEF7EA',
+  introPhotoShade: 'rgba(0, 0, 0, 0.38)',
+  introPhotoClear: 'rgba(0, 0, 0, 0)',
   favorite: palette.gold[500],
   /** Chat (WhatsApp-like) */
   chatBackground: palette.chat.wallpaper,
@@ -302,9 +312,12 @@ const NIGHT_COLORS: Widen<typeof LIGHT_COLORS> = {
   pricingGlassButton: 'rgba(28, 44, 34, 0.7)', pricingGlassButtonBorder: 'rgba(191, 224, 183, 0.2)',
   tabActive: '#A9D7A1', mapAction: '#2F6B45',
   mapLand: '#18241C', mapBlock: '#1E2C23', mapRoad: '#2A3A30', mapPark: '#1D3424', mapWater: '#173040',
-  introMist: '#1A2A20', introSage: '#1C3324', introCream: '#1D3626', introMint: '#1F3A28',
-  introHello: '#1F3A28', introPain: '#1A3022', introTrust: '#1D3626', introPrice: '#1C3324', introNews: '#203C29', introClub: '#3A2E14',
-  introMark: '#2F6B45', introMarkGold: '#8A5A00',
+  introGround: '#12301F', introGroundHoney: '#3A2A0C', introMark: '#2F6B45', introMarkHoney: '#B87800',
+  introCard: '#21382A', introChip: 'rgba(18, 48, 31, 0.72)', introChipText: '#BFE0B7',
+  introCross: '#F08A78', introCrossSoft: 'rgba(240, 138, 120, 0.15)',
+  introIcon1: '#FF9B7A', introIcon1Soft: 'rgba(255, 140, 105, 0.18)', introIcon2: '#8CBBFF', introIcon2Soft: 'rgba(110, 170, 255, 0.18)',
+  introIcon3: '#7BE0A6', introIcon3Soft: 'rgba(90, 210, 140, 0.18)', introIcon4: '#FFD27A', introIcon4Soft: 'rgba(255, 200, 90, 0.18)',
+  introBadge: 'rgba(110, 170, 255, 0.18)', introBadgeText: '#8CBBFF',
   chatBackground: '#0F1813', bubbleOwn: '#1F4A30', bubbleOther: '#1D2C23', sentTicks: '#7D8C82',
   scrim: 'rgba(0, 0, 0, 0.55)', scrimBlur: 'rgba(0, 0, 0, 0.45)', skeleton: 'rgba(191, 224, 183, 0.07)', skeletonShine: 'rgba(255, 255, 255, 0.08)',
   islandGlass: 'rgba(22, 35, 27, 0.88)', islandOutline: 'rgba(191, 224, 183, 0.18)', photoBackdrop: '#16231B', onboardingGround: '#0E1712', petRing: palette.green[500],

@@ -106,36 +106,23 @@ try {
     await id('public-postal-error').waitFor();
   });
   await page.goto(BASE);
-  await step('showcase pages before sign-in (motion scenes)', async () => {
-    // Seven pages since 06/12/2026: presentation, pain (with the plane), trust, price, news, Owner Club, Pro.
-    await id('intro-page-hello').waitFor();
-    await page.waitForTimeout(2800);
-    await shot('intro-hello');
-    await id('intro-next').click();
-    await page.getByText('Tu pars… et moi, qui va s’occuper de moi ?').waitFor();
-    await page.waitForTimeout(4800); // the plane has crossed, the worries have landed
-    await shot('intro-pain');
-    await id('intro-next').click();
-    await page.getByText('Identité vérifiée').first().waitFor();
-    await page.waitForTimeout(1600); // let the pins land
-    await shot('intro-trust');
-    await id('intro-next').click();
-    await page.waitForTimeout(3200); // the agreement pill appears around 2.6 s
-    await shot('intro-price');
-    await id('intro-next').click();
-    await page.waitForTimeout(3300);
-    await shot('intro-news');
-    await id('intro-next').click();
-    await id('intro-club-calendar').waitFor();
-    await page.getByText('1 % de frais au lieu de 5 %').waitFor();
-    await page.waitForTimeout(2800);
-    await shot('intro-club');
-    await id('intro-next').click();
-    await page.getByText('0 % de commission').waitFor();
-    await page.waitForTimeout(2400);
-    await shot('intro-pro');
+  await step('intro photo story before sign-in', async () => {
+    // Eight photo pages since 19/12/2026: one owner, one Pet Sitter and their dog, in story order.
+    const keys = ['home', 'leaving', 'price', 'meeting', 'handover', 'holidays', 'walk', 'choose'];
+    await id('intro-page-home').waitFor();
+    for (const [i, key] of keys.entries()) {
+      await page.waitForTimeout(1200); // photo push-in and staggered items
+      await shot(`intro-${key}`);
+      if (i < keys.length - 1) await id('intro-next').click();
+    }
+    await page.getByText('Accepter 140,00 €').waitFor({ state: 'attached' }); // the app's own negotiation card
     if (await id('intro-skip').count()) throw new Error('"Passer" is gone on the last page');
-    await id('intro-start').click();
+    if (await id('intro-next').count()) throw new Error('the last page ends on the role cards');
+    await id('intro-role-sitter').waitFor();
+    await id('intro-sign-in').waitFor();
+    await id('intro-role-owner').click();
+    await id('onboarding-stage-label').last().getByText('Étape 2 sur 8 · Vous').waitFor();
+    await page.goto(BASE); // the intro is seen: the app now opens on the entry screen
   });
   await step('welcome screen', async () => {
     await page.getByText('Your Pet, their care, one place!').waitFor();
@@ -153,7 +140,7 @@ try {
     await page.getByText('Continuer avec un e-mail').waitFor();
     // The « i » opens the showcase pages again; « Passer » comes back here.
     await id('welcome-discover').click();
-    await id('intro-page-hello').waitFor();
+    await id('intro-page-home').waitFor();
     await id('intro-skip').click();
     await id('welcome-discover').waitFor();
     await page.waitForTimeout(1200);

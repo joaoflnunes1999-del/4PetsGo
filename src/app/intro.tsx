@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -21,103 +21,66 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BRAND_LOGO_RATIO, brandLogo, HANDOFF_MS, INTRO_LOGO_WIDTH, welcomeLogoWidth } from '@/components/intro/brandLogo';
-import { NewsScene, PriceScene, TrustScene } from '@/components/intro/IntroScenes';
-import { ClubScene, HelloScene, PainScene, ProScene } from '@/components/intro/ShowcaseScenes';
-import { tr, useLanguage } from '@/i18n';
+import { RoleChoice, SlideBody, SlideOverlay, SlidePhoto, SLIDES, slideGround, useSlideReveal, type Slide } from '@/components/intro/PhotoSlides';
 import { step as window } from '@/components/intro/timeline';
-import { Button, Icon, Tappable, Text, useRowStretch } from '@/components/ui';
+import { Button, Tappable, Text, useRowStretch } from '@/components/ui';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, gradients, layout, radius, spacing, themedStyles } from '@/theme';
 
 const LOGO_HEIGHT = INTRO_LOGO_WIDTH * BRAND_LOGO_RATIO;
+/** Widest the story gets: a portrait column on tablets and computers. */
+const INTRO_COLUMN_WIDTH = 480;
 
-type Tone = 'green' | 'gold' | 'forest';
+/** Share of the screen height taken by the photo of each page (mockups approved on 19/12/2026). */
+const PHOTO_SHARE = 0.66;
+const HOUSE_SIZE = 54;
 
 /**
- * Showcase pages shown before the sign-in screen (founder's request, 01/12/2026), in the current design and with
- * the Owner Club and 4PetsGo Pro since 06/12/2026 (mockups approved the same day): a presentation first, then the
- * pain, the three answers, the Club and Pro. Also opened from the « i » of the entry screen. The end of each title
- * gets a highlighter stroke, as on the site.
+ * Showcase pages shown before the sign-in screen (founder's request, 01/12/2026), also opened from the « i » of the
+ * entry screen. Photo design since 19/12/2026 (mockups approved the same day, replaces the drawn scenes and the Owner
+ * Club page): one story in the order it happens, told in `components/intro/PhotoSlides`; the last page offers the two
+ * ways in and sign-in.
  */
-/** Pages whose scene starts right under the logo and takes more of the height (founder's request, 06/12/2026). */
-const TOP_SCENE: Record<string, number> = { hello: 0.58, pain: 0.7 };
+type PageProps = { slide: Slide; index: number; active: boolean; x: SharedValue<number>; width: number; height: number; bottomSpace: number; onRole: (path: Href) => void };
 
-const PAGES = [
-  { key: 'hello', Scene: HelloScene, tone: 'green', big: true, title: 'Bienvenue sur', mark: '4PetsGo', body: 'Des Pet Sitters de confiance près de chez vous, pour la garde, les visites et les promenades.' },
-  // The pain first (founder's request, 01/12/2026): why people turn to pet sitting.
-  { key: 'pain', Scene: PainScene, tone: 'green', title: 'Vous partez…', mark: 'et lui ?', body: 'Qui va s’occuper de lui, et comment savoir qu’il va bien ?' },
-  {
-    key: 'trust',
-    Scene: TrustScene,
-    tone: 'green',
-    title: 'Des Pet Sitters de confiance,',
-    mark: 'près de chez vous',
-    body: 'Identité vérifiée, avis des propriétaires et niveaux Paw Points : choisissez en toute sérénité.',
-  },
-  { key: 'price', Scene: PriceScene, tone: 'green', title: 'Le juste prix,', mark: 'fixé ensemble', body: 'Proposez votre prix, le Pet Sitter vous répond. Dès que vous êtes d’accord, la mission est réservée.' },
-  { key: 'news', Scene: NewsScene, tone: 'green', title: 'Des nouvelles', mark: 'à chaque étape', body: 'Le récit de sa première nuit, une photo toutes les 48 h et un chat rien que pour vous deux.' },
-  { key: 'club', Scene: ClubScene, tone: 'gold', badge: 'Owner Club', title: 'Vos vacances,', mark: 'au bon moment', body: 'L’agenda de tous les Pet Sitters pour choisir vos dates.' },
-  { key: 'pro', Scene: ProScene, tone: 'forest', badge: '4PetsGo Pro', title: 'Pet Sitter ?', mark: 'Gagnez plus', body: 'Inscription gratuite. Pro en option, quand vous voulez aller plus loin.' },
-] as const satisfies readonly { key: string; Scene: unknown; tone: Tone; title: string; mark: string; body: string; badge?: string; big?: boolean }[];
-
-const introGrounds = () => [colors.introHello, colors.introPain, colors.introTrust, colors.introPrice, colors.introNews, colors.introClub, colors.introPro];
-
-/** Title and text slide a little slower than the page, so the scene and the words separate (parallax). */
-function PageText({ x, index, width, page }: { x: SharedValue<number>; index: number; width: number; page: (typeof PAGES)[number] }) {
-  const language = useLanguage();
-  const style = useAnimatedStyle(() => {
+function Page({ slide, index, active, x, width, height, bottomSpace, onRole }: PageProps) {
+  const t = useSlideReveal(active);
+  const photoHeight = Math.round(height * PHOTO_SHARE);
+  // Title and words slide a little slower than the page, so the photo and the words separate (parallax).
+  const parallax = useAnimatedStyle(() => {
     const d = (x.value - index * width) / Math.max(width, 1);
-    return {
-      opacity: interpolate(Math.abs(d), [0, 0.6], [1, 0], 'clamp'),
-      transform: [{ translateX: d * width * 0.35 }],
-    };
+    return { opacity: interpolate(Math.abs(d), [0, 0.6], [1, 0], 'clamp'), transform: [{ translateX: d * width * 0.35 }] };
   });
-  const forest = page.tone === 'forest';
-  const badge = 'badge' in page ? page.badge : undefined;
-  // The presentation page: bigger words, to use the room (founder's request, 06/12/2026).
-  const big = 'big' in page && page.big;
   return (
-    <Animated.View style={[styles.text, style]}>
-      {badge ? (
-        <View style={styles.badge}>
-          <Icon name={page.tone === 'gold' ? 'mci:crown' : 'mci:check-decagram'} size={14} color="accentStrong" />
-          <Text variant="caption" color="accentStrong" style={styles.bold}>
-            {badge}
-          </Text>
-        </View>
-      ) : null}
-      {/* The highlighted end of the title: both halves are translated, then drawn as one sentence. */}
-      <Text variant={big ? 'displayL' : 'displayM'} accessibilityRole="header" color={forest ? 'introProText' : 'text'} style={big ? null : styles.title} raw>
-        {tr(page.title, language)}{' '}
-        <Text
-          variant={big ? 'displayL' : 'displayM'}
-          raw
-          style={[big ? null : styles.title, forest ? null : { backgroundColor: page.tone === 'gold' ? colors.introMarkGold : colors.introMark }]}
-          color={forest ? 'accent' : 'text'}>
-          {tr(page.mark, language)}
-        </Text>
-      </Text>
-      <Text variant={big ? 'displayS' : 'body'} color={forest ? 'introProMuted' : 'text'} style={big ? styles.bigBody : styles.body}>
-        {page.body}
-      </Text>
-    </Animated.View>
+    <View style={{ width, height }} testID={`intro-page-${slide.key}`}>
+      <SlidePhoto slide={slide} active={active} height={photoHeight} />
+      <SlideOverlay slide={slide} t={t} width={width} photoHeight={photoHeight} />
+      <Animated.View style={[styles.pageBody, { paddingBottom: bottomSpace }, parallax]}>
+        <SlideBody slide={slide} t={t}>
+          {slide.key === 'choose' ? (
+            <RoleChoice t={t} onOwner={() => onRole('/onboarding/owner')} onSitter={() => onRole('/onboarding/sitter')} onSignIn={() => onRole('/welcome?signin=1')} />
+          ) : null}
+        </SlideBody>
+      </Animated.View>
+    </View>
   );
 }
 
-function Dot({ x, index, width, forest }: { x: SharedValue<number>; index: number; width: number; forest: boolean }) {
+function Dot({ x, index, width }: { x: SharedValue<number>; index: number; width: number }) {
   const style = useAnimatedStyle(() => {
     const d = Math.abs(x.value / Math.max(width, 1) - index);
     return {
-      width: interpolate(d, [0, 1], [24, 8], 'clamp'),
-      opacity: interpolate(d, [0, 1], [1, 0.3], 'clamp'),
+      width: interpolate(d, [0, 1], [26, 7], 'clamp'),
+      opacity: interpolate(d, [0, 1], [1, 0.22], 'clamp'),
     };
   });
-  return <Animated.View style={[styles.dot, forest ? styles.dotGold : null, style]} />;
+  return <Animated.View style={[styles.dot, style]} />;
 }
 
 export default function IntroScreen() {
   const insets = useSafeAreaInsets();
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [bottomHeight, setBottomHeight] = useState(0);
   const [page, setPage] = useState(0);
   const x = useSharedValue(0);
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
@@ -133,7 +96,7 @@ export default function IntroScreen() {
       if (current !== previous) scheduleOnRN(setPage, current);
     },
   );
-  const grounds = introGrounds();
+  const grounds = SLIDES.map(slideGround);
   const ground = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(
       x.value,
@@ -142,25 +105,21 @@ export default function IntroScreen() {
     ),
   }));
 
-  const last = page === PAGES.length - 1;
-  const forest = PAGES[page]?.tone === 'forest';
-  // Hand-off to the entry screen (founder's request, 03/12/2026): the pages fade into the logo's green while
-  // the logo glides to the centre of the screen and grows to its entry-screen size; the entry screen then
+  const last = page === SLIDES.length - 1;
+  // Hand-off to the entry screen (founder's request, 03/12/2026): the pages fade into the logo's green while the
+  // full logo appears, glides to the centre of the screen and grows to its entry-screen size; the entry screen then
   // starts from exactly there (`from=intro`).
   const [screen, setScreen] = useState({ width: 0, height: 0 });
   const [leaving, setLeaving] = useState(false);
   const exit = useSharedValue(0);
   const reduced = useReducedMotion();
-  const logoTop = insets.top + spacing.xs;
+  const logoTop = insets.top + spacing.sm;
   const toCentre = screen.height / 2 - (logoTop + LOGO_HEIGHT / 2);
   const toScale = screen.width ? welcomeLogoWidth(screen.width, screen.height, insets.top) / INTRO_LOGO_WIDTH : 1;
-  // The forest Pro page hides the logo (« 4Pets » is forest too); it comes back for the hand-off.
-  const proAt = (PAGES.length - 1) * Math.max(size.width, 1);
   const logoStyle = useAnimatedStyle(() => {
     const p = exit.value;
-    const onPro = interpolate(x.value, [proAt - Math.max(size.width, 1) * 0.6, proAt], [0, 1], 'clamp');
     return {
-      opacity: Math.max(1 - onPro, p),
+      opacity: window(p, 0, 0.35),
       transform: [{ translateY: p * toCentre }, { scale: 1 + p * (toScale - 1) }],
     };
   });
@@ -194,17 +153,17 @@ export default function IntroScreen() {
       }),
     );
   };
-  const next = () => {
-    if (last) finish();
-    else
-      scrollRef.current?.scrollTo({
-        x: (page + 1) * size.width,
-        animated: true,
-      });
+  // Last page: « J'ai un animal », « Je suis Pet Sitter » (their sign-up, from step 2) or « Me connecter ».
+  const startWith = (path: Href) => {
+    useAppStore.getState().markIntroSeen();
+    router.replace(path);
   };
-  // The pain page has a short text: its scene (big dog photo, plane, worries) gets more room.
-  const sceneHeight = (key: string) => Math.max(220, size.height * (TOP_SCENE[key] ?? 0.52));
-  const sceneWidth = Math.min(size.width, layout.maxContentWidth) - layout.screenPadding * 2;
+  const next = () =>
+    scrollRef.current?.scrollTo({
+      x: (page + 1) * size.width,
+      animated: true,
+    });
+  const bottomSpace = last ? Math.max(insets.bottom, spacing.lg) : bottomHeight + spacing.md;
 
   return (
     <Animated.View
@@ -215,18 +174,8 @@ export default function IntroScreen() {
           height: e.nativeEvent.layout.height,
         })
       }>
-      <StatusBar style="dark" />
-      <Animated.View style={[styles.flex, contentStyle]} pointerEvents={leaving ? 'none' : 'auto'}>
-        <View style={[styles.top, { paddingTop: logoTop, minHeight: logoTop + LOGO_HEIGHT }]}>
-          {!last ? (
-            <Tappable accessibilityRole="button" onPress={finish} style={styles.skip} testID="intro-skip">
-              <Text variant="bodyStrong" color={forest ? 'introProText' : 'text'}>
-                Passer
-              </Text>
-            </Tappable>
-          ) : null}
-        </View>
-
+      <StatusBar style="light" />
+      <Animated.View style={[styles.column, contentStyle]} pointerEvents={leaving ? 'none' : 'auto'}>
         <View
           style={styles.flex}
           onLayout={(e) =>
@@ -238,38 +187,45 @@ export default function IntroScreen() {
           {size.width ? (
             // Motion rule 9: the first and last pages stretch and spring back (web wheel; native bounce on iPhone).
             <Animated.View style={[styles.flex, stretch]}>
-            <Animated.ScrollView
-              ref={scrollRef}
-              horizontal
-              pagingEnabled
-              showsHorizontalScrollIndicator={false}
-              onScroll={onScroll}
-              scrollEventThrottle={16}
-              testID="intro-pager">
-              {PAGES.map((p, i) => (
-                <View key={p.key} style={[styles.page, TOP_SCENE[p.key] ? styles.pageTop : null, { width: size.width, height: size.height }]} testID={`intro-page-${p.key}`}>
-                  <View
-                    style={[styles.scene, { width: sceneWidth, height: sceneHeight(p.key) }]}
-                    accessibilityElementsHidden
-                    importantForAccessibility="no-hide-descendants">
-                    <p.Scene active={page === i} width={sceneWidth} height={sceneHeight(p.key)} />
-                  </View>
-                  <PageText x={x} index={i} width={size.width} page={p} />
-                </View>
-              ))}
-            </Animated.ScrollView>
+              <Animated.ScrollView
+                ref={scrollRef}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                onScroll={onScroll}
+                scrollEventThrottle={16}
+                testID="intro-pager">
+                {SLIDES.map((s, i) => (
+                  <Page key={s.key} slide={s} index={i} active={page === i} x={x} width={size.width} height={size.height} bottomSpace={bottomSpace} onRole={startWith} />
+                ))}
+              </Animated.ScrollView>
             </Animated.View>
           ) : null}
         </View>
 
-        <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
-          <View style={styles.dots}>
-            {PAGES.map((p, i) => (
-              <Dot key={p.key} x={x} index={i} width={size.width} forest={forest} />
-            ))}
+        <View style={[styles.top, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
+          <View style={styles.house}>
+            <Image source={require('@/assets/images/logo-house.png')} style={styles.houseImage} contentFit="contain" accessibilityLabel="4PetsGo" />
           </View>
-          <Button label={last ? 'Commencer' : page === 0 ? 'Découvrir' : 'Suivant'} variant={last ? 'accent' : 'primary'} onPress={next} testID={last ? 'intro-start' : 'intro-next'} />
+          {!last ? (
+            <Tappable accessibilityRole="button" onPress={finish} style={styles.skip} testID="intro-skip">
+              <Text variant="bodyStrong" style={styles.skipText}>
+                Passer
+              </Text>
+            </Tappable>
+          ) : null}
         </View>
+
+        {!last ? (
+          <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} onLayout={(e) => setBottomHeight(e.nativeEvent.layout.height)}>
+            <View style={styles.dots}>
+              {SLIDES.map((s, i) => (
+                <Dot key={s.key} x={x} index={i} width={size.width} />
+              ))}
+            </View>
+            <Button label={page === 0 ? 'Découvrir' : 'Suivant'} onPress={next} testID="intro-next" />
+          </View>
+        ) : null}
       </Animated.View>
 
       <Animated.View style={[StyleSheet.absoluteFill, handoffGround]} pointerEvents="none">
@@ -279,7 +235,7 @@ export default function IntroScreen() {
         style={[styles.logo, { top: logoTop, left: (screen.width - INTRO_LOGO_WIDTH) / 2 }, logoStyle]}
         pointerEvents="none"
         testID="intro-logo">
-        <Image source={brandLogo()} style={{ width: INTRO_LOGO_WIDTH, height: LOGO_HEIGHT }} contentFit="contain" accessibilityLabel="4PetsGo" />
+        <Image source={brandLogo()} style={{ width: INTRO_LOGO_WIDTH, height: LOGO_HEIGHT }} contentFit="contain" />
       </Animated.View>
     </Animated.View>
   );
@@ -288,52 +244,52 @@ export default function IntroScreen() {
 const styles = themedStyles(() => ({
   root: { flex: 1 },
   flex: { flex: 1 },
+  // On a computer the story keeps the phone's portrait framing, centred on the page's ground (heads are never cropped).
+  column: { flex: 1, width: '100%', maxWidth: INTRO_COLUMN_WIDTH, alignSelf: 'center', overflow: 'hidden' },
+  pageBody: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    alignSelf: 'center',
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    marginHorizontal: 'auto',
+  },
   top: {
+    position: 'absolute',
+    left: layout.screenPadding,
+    right: layout.screenPadding,
     flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'flex-end',
-    paddingHorizontal: layout.screenPadding,
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   logo: { position: 'absolute' },
-  skip: { paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },
-  page: {
+  house: {
+    width: HOUSE_SIZE,
+    height: HOUSE_SIZE,
+    borderRadius: HOUSE_SIZE / 2,
+    backgroundColor: colors.introGlass,
+    borderColor: colors.introGlassBorder,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xl,
-    paddingBottom: spacing.xl,
   },
-  pageTop: { justifyContent: 'flex-start', gap: spacing.lg },
-  bigBody: { fontWeight: '400', lineHeight: 27 },
-  /** The other pages: a little bigger than the screens' Title 2 and Body (founder's request, 06/12/2026). */
-  title: { fontSize: 27, lineHeight: 33 },
-  body: { fontSize: 19, lineHeight: 25 },
-  scene: { alignItems: 'center', justifyContent: 'center' },
-  text: {
-    gap: spacing.sm,
-    paddingHorizontal: layout.screenPadding,
-    maxWidth: layout.maxContentWidth,
-    width: '100%',
-  },
+  houseImage: { width: 34, height: 30 },
+  skip: { paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },
+  skipText: { color: colors.introOnPhoto, textShadowColor: colors.introPhotoShade, textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
   bottom: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
     width: '100%',
     maxWidth: layout.maxContentWidth,
     alignSelf: 'center',
-    gap: spacing.lg,
-    paddingHorizontal: layout.screenPadding,
-    paddingTop: spacing.md,
+    marginHorizontal: 'auto',
+    gap: spacing.md,
+    paddingHorizontal: spacing.xl,
   },
-  dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },
-  dot: { height: 8, borderRadius: radius.pill, backgroundColor: colors.action },
-  dotGold: { backgroundColor: colors.accent },
-  bold: { fontWeight: '700' },
-  badge: {
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.pill,
-    backgroundColor: colors.accentSoft,
-  },
+  dots: { flexDirection: 'row', gap: 6 },
+  dot: { height: 7, borderRadius: radius.pill, backgroundColor: colors.action },
 }));
