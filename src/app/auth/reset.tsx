@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import { AuthFrame } from '@/components/auth/AuthFrame';
 import { passwordFieldsError } from '@/components/auth/useSignIn';
 import { AnimatedIcon, Button, Input, Tappable, Text } from '@/components/ui';
-import { updatePassword, verifyEmailLink } from '@/lib/supabase';
+import { MFA_CODE_REQUIRED, updatePassword, verifyEmailLink } from '@/lib/supabase';
 import { isAdminSession, landingWithoutProfile, syncAccount } from '@/store/accountSync';
 import { useAppStore } from '@/store/useAppStore';
-import { ADMIN_ROUTE } from '@/lib/admin';
+import { ADMIN_ROUTE, verifiedTotp, verifyTotp } from '@/lib/admin';
 import { currentUser } from '@/lib/remote';
 
 /**
@@ -28,6 +28,9 @@ export default function ResetPassword() {
   const [done, setDone] = useState(false);
   const [linkFailed, setLinkFailed] = useState(false);
   const [account, setAccount] = useState<string>();
+  // Account with two-step verification (the admin account): its 6-digit code before the new password.
+  const [factorId, setFactorId] = useState<string>();
+  const [code, setCode] = useState('');
   const errors = passwordFieldsError(password, confirm);
   const valid = password.length > 0 && password === confirm && !errors.password;
 
@@ -43,6 +46,9 @@ export default function ResetPassword() {
       const user = await currentUser().catch(() => undefined);
       if (!alive) return;
       setAccount(user?.email);
+      const factor = await verifiedTotp().catch(() => undefined);
+      if (!alive) return;
+      setFactorId(factor);
       setReady(true);
     });
     return () => {
@@ -64,8 +70,18 @@ export default function ResetPassword() {
   const save = async () => {
     setBusy(true);
     setError(undefined);
+    if (factorId) {
+      const wrong = await verifyTotp(factorId, code);
+      if (wrong) {
+        setBusy(false);
+        setError(wrong);
+        return;
+      }
+    }
     const e = await updatePassword(password);
     setBusy(false);
+    // Two-step verification met only now (session opened elsewhere): ask for the code.
+    if (e === MFA_CODE_REQUIRED && !factorId) setFactorId(await verifiedTotp().catch(() => undefined));
     if (e) setError(e);
     else setDone(true);
   };
@@ -128,7 +144,18 @@ export default function ResetPassword() {
         error={errors.confirm}
         testID="reset-password-confirm"
       />
-      <Button label="Enregistrer" disabled={!ready || !valid} loading={busy} onPress={save} testID="reset-save" />
+      {factorId ? (
+        <Input
+          label="Code de double authentification"
+          value={code}
+          onChangeText={(v) => setCode(v.replace(/\D/g, '').slice(0, 6))}
+          keyboardType="number-pad"
+          autoComplete="one-time-code"
+          helper="Le code à 6 chiffres de votre application d’authentification"
+          testID="reset-mfa-code"
+        />
+      ) : null}
+      <Button label="Enregistrer" disabled={!ready || !valid || (!!factorId && code.length !== 6)} loading={busy} onPress={save} testID="reset-save" />
       {error ? (
         <Text variant="caption" color="danger" align="center">
           {error}

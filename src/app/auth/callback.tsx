@@ -6,7 +6,7 @@ import { AuthFrame } from '@/components/auth/AuthFrame';
 import { Button, Text } from '@/components/ui';
 import { authErrorFrom, exchangeAuthCode, finishGoogleSignIn, resendConfirmation, verifyEmailLink } from '@/lib/supabase';
 import { currentUser } from '@/lib/remote';
-import { isAdminSession, landingWithoutProfile, rememberSignupForm, syncAccount } from '@/store/accountSync';
+import { isAdminSession, landingWithoutProfile, takeSignupNext, rememberSignupForm, syncAccount } from '@/store/accountSync';
 import { takeReturnTo } from '@/components/navigation/DeepLinkGate';
 import { ADMIN_ROUTE } from '@/lib/admin';
 import { useAppStore } from '@/store/useAppStore';
@@ -67,7 +67,7 @@ export default function AuthCallback() {
       const role = useAppStore.getState().role;
       // An account that already had a profile: the sign-up form it came from is not needed any more.
       if (role) rememberSignupForm(undefined);
-      const next = role ? (takeReturnTo() ?? pending?.next ?? '/') : landingWithoutProfile();
+      const next = role ? (takeReturnTo() ?? pending?.next ?? takeSignupNext() ?? '/') : landingWithoutProfile();
       if (!alive) return;
       router.replace(next as Href);
     };

@@ -2483,4 +2483,6 @@ export const ES: Dictionary = {
   "Illustration en feutrine : Thomas en chemise bleue, en vacances à la plage, sourit en regardant son téléphone": "Ilustración de fieltro: Thomas con camisa azul, de vacaciones en la playa, sonríe mirando su teléfono",
   "Illustration en feutrine : Camille, en gilet 4PetsGo, promène le golden retriever dans un parc": "Ilustración de fieltro: Camille, con chaleco 4PetsGo, pasea al golden retriever por un parque",
   "Illustration en feutrine : Thomas, de retour de vacances, rit pendant que son golden retriever lui lèche la joue": "Ilustración de fieltro: Thomas, de vuelta de vacaciones, ríe mientras su golden retriever le lame la mejilla",
+  "Code de double authentification": "Código de autenticación en dos pasos",
+  "Le code à 6 chiffres de votre application d’authentification": "El código de 6 dígitos de tu aplicación de autenticación",
 };

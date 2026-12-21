@@ -152,8 +152,17 @@ export async function updatePassword(password: string): Promise<string | undefin
   const { error } = await supabase.auth.updateUser({ password });
   if (!error) return undefined;
   if (isRateLimited(error)) return RATE_LIMITED;
-  return /same|different/i.test(error.message) ? 'Choisissez un mot de passe différent de l’ancien.' : 'Le lien a expiré. Demandez un nouvel e-mail.';
+  if (/same|different/i.test(error.message)) return 'Choisissez un mot de passe différent de l’ancien.';
+  // Account with two-step verification: the code of the authenticator app comes first (founder's report of
+  // 21/12/2026: « Le lien a expiré » was shown although the link was valid).
+  if (error.code === 'insufficient_aal') return MFA_CODE_REQUIRED;
+  if (/weak|short|character/i.test(error.message)) return 'Ce mot de passe est trop simple : au moins 8 caractères, dont une lettre et un chiffre.';
+  if (error.code === 'session_not_found' || error.code === 'session_expired' || error.status === 401) return 'Le lien a expiré. Demandez un nouvel e-mail.';
+  return 'Le mot de passe n’a pas pu être enregistré. Réessayez dans un instant.';
 }
+
+/** `updatePassword` refused because the account's two-step verification code was not given yet. */
+export const MFA_CODE_REQUIRED = 'Saisissez d’abord le code de votre application d’authentification.';
 
 /** Google or Apple account: adds a password, so the member can also sign in with their e-mail. */
 export async function setAccountPassword(password: string): Promise<string | undefined> {

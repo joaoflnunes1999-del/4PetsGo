@@ -2483,4 +2483,6 @@ export const NL: Dictionary = {
   "Illustration en feutrine : Thomas en chemise bleue, en vacances à la plage, sourit en regardant son téléphone": "Vilten illustratie: Thomas in een blauw overhemd, op vakantie aan het strand, glimlacht naar zijn telefoon",
   "Illustration en feutrine : Camille, en gilet 4PetsGo, promène le golden retriever dans un parc": "Vilten illustratie: Camille, in een 4PetsGo-bodywarmer, laat de golden retriever uit in een park",
   "Illustration en feutrine : Thomas, de retour de vacances, rit pendant que son golden retriever lui lèche la joue": "Vilten illustratie: Thomas, terug van vakantie, lacht terwijl zijn golden retriever zijn wang likt",
+  "Code de double authentification": "Code voor tweestapsverificatie",
+  "Le code à 6 chiffres de votre application d’authentification": "De 6-cijferige code uit uw authenticator-app",
 };

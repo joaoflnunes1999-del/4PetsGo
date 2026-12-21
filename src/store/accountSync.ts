@@ -9,6 +9,7 @@
  */
 import { addressFromRow } from '@/features/address/memberAddress';
 import { ownerFromRow, savedOwnerLocation, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
+import { signupLanding } from '@/features/account/signupLanding';
 import { dropForeignData, localDataBelongsTo, profileOnServer, savedIdentity, tabAction } from '@/features/sync/foreign';
 import { planSync, settledHashes } from '@/features/sync/plan';
 import { currentLanguage } from '@/i18n';
@@ -39,6 +40,15 @@ const newUuid = (): string => {
 
 // One sync at a time, in order.
 let queue: Promise<void> = Promise.resolve();
+/** Role of a sign-up rebuilt from the copy kept in the account by the last sync (another browser), read once. */
+let restoredSignup: 'owner' | 'sitter' | undefined;
+
+/** The next step of a sign-up finished in another browser (the first animal of a new Owner), once. */
+export function takeSignupNext(): string | undefined {
+  const role = restoredSignup;
+  restoredSignup = undefined;
+  return signupLanding(role, useAppStore.getState().pets.length);
+}
 const enqueue = (task: () => Promise<void>) => {
   queue = queue.then(task).catch((e) => {
     if (__DEV__) console.warn('[sync]', e);
@@ -185,6 +195,7 @@ async function settleAccount(): Promise<string | undefined> {
         if (pending.address) st.setMyAddress(pending.address);
         useAppStore.setState({ profileFor: user.id });
         restored = true;
+        restoredSignup = pending.role;
       }
     }
   } else {

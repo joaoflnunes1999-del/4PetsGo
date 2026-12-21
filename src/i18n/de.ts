@@ -2483,4 +2483,6 @@ export const DE: Dictionary = {
   "Illustration en feutrine : Thomas en chemise bleue, en vacances à la plage, sourit en regardant son téléphone": "Filzillustration: Thomas im blauen Hemd lächelt im Strandurlaub auf sein Handy",
   "Illustration en feutrine : Camille, en gilet 4PetsGo, promène le golden retriever dans un parc": "Filzillustration: Camille in 4PetsGo-Weste geht mit dem Golden Retriever im Park spazieren",
   "Illustration en feutrine : Thomas, de retour de vacances, rit pendant que son golden retriever lui lèche la joue": "Filzillustration: Thomas, zurück aus dem Urlaub, lacht, während sein Golden Retriever ihm die Wange leckt",
+  "Code de double authentification": "Code der Zwei-Faktor-Authentifizierung",
+  "Le code à 6 chiffres de votre application d’authentification": "Der 6-stellige Code Ihrer Authenticator-App",
 };

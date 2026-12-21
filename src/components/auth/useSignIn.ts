@@ -11,7 +11,7 @@ import {
   signInWithEmailPassword,
   signInWithGoogle,
 } from '@/lib/supabase';
-import { isAdminSession, landingWithoutProfile, syncAccount } from '@/store/accountSync';
+import { isAdminSession, landingWithoutProfile, takeSignupNext, syncAccount } from '@/store/accountSync';
 import { takeReturnTo } from '@/components/navigation/DeepLinkGate';
 import { ADMIN_ROUTE } from '@/lib/admin';
 import { useAppStore } from '@/store/useAppStore';
@@ -42,7 +42,7 @@ export function useSignIn(initialStep: SignInStep = 'choices') {
     useAppStore.getState().setAuthPending(undefined);
     // A Google or Apple account without a 4PetsGo profile yet goes straight to "Owner or Pet Sitter?".
     const role = useAppStore.getState().role;
-    router.replace((role ? (takeReturnTo() ?? pending?.next ?? '/') : landingWithoutProfile()) as Href);
+    router.replace((role ? (takeReturnTo() ?? pending?.next ?? takeSignupNext() ?? '/') : landingWithoutProfile()) as Href);
   };
   const go = (next: SignInStep) => {
     setError(undefined);
