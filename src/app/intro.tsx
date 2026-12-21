@@ -1,13 +1,11 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   interpolate,
-  interpolateColor,
   useAnimatedReaction,
   useAnimatedRef,
   useAnimatedScrollHandler,
@@ -21,60 +19,72 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BRAND_LOGO_RATIO, brandLogo, HANDOFF_MS, INTRO_LOGO_WIDTH, welcomeLogoWidth } from '@/components/intro/brandLogo';
-import { RoleChoice, SlideBody, SlideOverlay, SlidePhoto, SLIDES, slideGround, useSlideReveal, type Slide } from '@/components/intro/PhotoSlides';
+import { ChapterRing, RoleChoice, SlideBody, SlideFrame, SLIDES, useSlideReveal, type Slide } from '@/components/intro/PhotoSlides';
 import { step as window } from '@/components/intro/timeline';
 import { Button, Tappable, Text, useRowStretch } from '@/components/ui';
+import { frameScale, twoColumns } from '@/features/intro/layout';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, gradients, layout, radius, spacing, themedStyles } from '@/theme';
+import { colors, gradients, layout, spacing, themedStyles } from '@/theme';
 
 const LOGO_HEIGHT = INTRO_LOGO_WIDTH * BRAND_LOGO_RATIO;
-/** Widest the story gets: a portrait column on tablets and computers. */
+/** Widest the story gets on a phone or tablet: a portrait column (computers get two columns, `twoColumns`). */
 const INTRO_COLUMN_WIDTH = 480;
-
-/** Share of the screen height taken by the photo of each page (mockups approved on 19/12/2026). */
-const PHOTO_SHARE = 0.66;
-const HOUSE_SIZE = 54;
+/** Widest the two columns get on a computer. */
+const WIDE_COLUMN_WIDTH = 1180;
+const HOUSE_SIZE = 40;
+/** Biggest frame on a computer (scale of the 280 × 330 frame). */
+const WIDE_FRAME_MAX = 1.9;
+const STANDARD_FRAME = SLIDES[0].frame;
 
 /**
  * Showcase pages shown before the sign-in screen (founder's request, 01/12/2026), also opened from the « i » of the
- * entry screen. Photo design since 19/12/2026 (mockups approved the same day, replaces the drawn scenes and the Owner
- * Club page): one story in the order it happens, told in `components/intro/PhotoSlides`; the last page offers the two
- * ways in and sign-in.
+ * entry screen. Felt design since 21/12/2026 (mockups approved the same day, replaces the photo design): nine
+ * chapters of one story told in `components/intro/PhotoSlides`, a ring capsule that shows the chapter; the last page
+ * offers the two ways in and sign-in. Phone: the frame above the words; computer: the frame on the left.
  */
-type PageProps = { slide: Slide; index: number; active: boolean; x: SharedValue<number>; width: number; height: number; bottomSpace: number; onRole: (path: Href) => void };
+type PageProps = {
+  slide: Slide;
+  index: number;
+  active: boolean;
+  x: SharedValue<number>;
+  width: number;
+  height: number;
+  topSpace: number;
+  bottomSpace: number;
+  wide: boolean;
+  onRole: (path: Href) => void;
+};
 
-function Page({ slide, index, active, x, width, height, bottomSpace, onRole }: PageProps) {
+function Page({ slide, index, active, x, width, height, topSpace, bottomSpace, wide, onRole }: PageProps) {
   const t = useSlideReveal(active);
-  const photoHeight = Math.round(height * PHOTO_SHARE);
-  // Title and words slide a little slower than the page, so the photo and the words separate (parallax).
+  const [area, setArea] = useState({ width: 0, height: 0 });
+  // The words slide a little slower than the page, so the frame and the words separate (parallax).
   const parallax = useAnimatedStyle(() => {
     const d = (x.value - index * width) / Math.max(width, 1);
     return { opacity: interpolate(Math.abs(d), [0, 0.6], [1, 0], 'clamp'), transform: [{ translateX: d * width * 0.35 }] };
   });
+  const scale = frameScale(slide.frame, area, wide ? WIDE_FRAME_MAX : 1);
+  const body = (
+    <SlideBody slide={slide} t={t} wide={wide}>
+      {slide.key === 'choose' ? (
+        <RoleChoice t={t} onOwner={() => onRole('/onboarding/owner')} onSitter={() => onRole('/onboarding/sitter')} onSignIn={() => onRole('/welcome?signin=1')} />
+      ) : null}
+    </SlideBody>
+  );
   return (
-    <View style={{ width, height }} testID={`intro-page-${slide.key}`}>
-      <SlidePhoto slide={slide} active={active} height={photoHeight} />
-      <SlideOverlay slide={slide} t={t} width={width} photoHeight={photoHeight} />
-      <Animated.View style={[styles.pageBody, { paddingBottom: bottomSpace }, parallax]}>
-        <SlideBody slide={slide} t={t}>
-          {slide.key === 'choose' ? (
-            <RoleChoice t={t} onOwner={() => onRole('/onboarding/owner')} onSitter={() => onRole('/onboarding/sitter')} onSignIn={() => onRole('/welcome?signin=1')} />
-          ) : null}
-        </SlideBody>
-      </Animated.View>
+    <View style={[{ width, height, paddingTop: topSpace }, wide ? styles.pageWide : null]} testID={`intro-page-${slide.key}`}>
+      <View style={styles.frameArea} onLayout={(e) => setArea({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height })}>
+        {area.height ? <SlideFrame slide={slide} active={active} scale={scale} t={t} /> : null}
+      </View>
+      {wide ? (
+        <View style={[styles.wordsWide, { paddingBottom: bottomSpace }]}>
+          <Animated.View style={[styles.wordsColumn, parallax]}>{body}</Animated.View>
+        </View>
+      ) : (
+        <Animated.View style={[styles.words, { paddingBottom: bottomSpace }, parallax]}>{body}</Animated.View>
+      )}
     </View>
   );
-}
-
-function Dot({ x, index, width }: { x: SharedValue<number>; index: number; width: number }) {
-  const style = useAnimatedStyle(() => {
-    const d = Math.abs(x.value / Math.max(width, 1) - index);
-    return {
-      width: interpolate(d, [0, 1], [26, 7], 'clamp'),
-      opacity: interpolate(d, [0, 1], [1, 0.22], 'clamp'),
-    };
-  });
-  return <Animated.View style={[styles.dot, style]} />;
 }
 
 export default function IntroScreen() {
@@ -96,15 +106,7 @@ export default function IntroScreen() {
       if (current !== previous) scheduleOnRN(setPage, current);
     },
   );
-  const grounds = SLIDES.map(slideGround);
-  const ground = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(
-      x.value,
-      grounds.map((_, i) => i * Math.max(size.width, 1)),
-      grounds,
-    ),
-  }));
-
+  const [topHeight, setTopHeight] = useState(0);
   const last = page === SLIDES.length - 1;
   // Hand-off to the entry screen (founder's request, 03/12/2026): the pages fade into the logo's green while the
   // full logo appears, glides to the centre of the screen and grows to its entry-screen size; the entry screen then
@@ -163,19 +165,50 @@ export default function IntroScreen() {
       x: (page + 1) * size.width,
       animated: true,
     });
-  const bottomSpace = last ? Math.max(insets.bottom, spacing.lg) : bottomHeight + spacing.md;
+  const wide = twoColumns(screen.width, screen.height, Platform.OS === 'web');
+  const topSpace = topHeight + spacing.sm;
+  // Computer: the words and the button end level with the bottom of the frame (same fit as `Page`).
+  const wideArea = { width: size.width / 2, height: size.height - topSpace };
+  const wideFrameGap = (wideArea.height - STANDARD_FRAME.h * frameScale(STANDARD_FRAME, wideArea, WIDE_FRAME_MAX)) / 2;
+  const wideColumn = Math.min(460, size.width / 2 - spacing.xl * 2);
+  const bottomSpace = wide
+    ? Math.max(wideFrameGap, spacing.xl) + (last ? 0 : bottomHeight + spacing.lg)
+    : last
+      ? Math.max(insets.bottom, spacing.lg)
+      : bottomHeight + spacing.md;
+
+  const brand = (
+    <View style={styles.brand}>
+      <View style={styles.house}>
+        <Image source={require('@/assets/images/logo-house.png')} style={styles.houseImage} contentFit="contain" />
+      </View>
+      <Text variant="title" style={styles.brandName} raw>
+        4PetsGo
+      </Text>
+    </View>
+  );
+  const skip = !last ? (
+    <Tappable accessibilityRole="button" onPress={finish} style={styles.skip} testID="intro-skip">
+      <Text variant="bodyStrong" color="textMuted">
+        Passer
+      </Text>
+    </Tappable>
+  ) : (
+    <View style={styles.skip} />
+  );
+  const ring = size.width ? <ChapterRing x={x} pageWidth={size.width} page={page} /> : null;
 
   return (
-    <Animated.View
-      style={[styles.root, ground]}
+    <View
+      style={styles.root}
       onLayout={(e) =>
         setScreen({
           width: e.nativeEvent.layout.width,
           height: e.nativeEvent.layout.height,
         })
       }>
-      <StatusBar style="light" />
-      <Animated.View style={[styles.column, contentStyle]} pointerEvents={leaving ? 'none' : 'auto'}>
+      <View style={styles.disc} pointerEvents="none" />
+      <Animated.View style={[styles.column, wide ? styles.columnWide : null, contentStyle]} pointerEvents={leaving ? 'none' : 'auto'}>
         <View
           style={styles.flex}
           onLayout={(e) =>
@@ -184,7 +217,7 @@ export default function IntroScreen() {
               height: e.nativeEvent.layout.height,
             })
           }>
-          {size.width ? (
+          {size.width && topHeight ? (
             // Motion rule 9: the first and last pages stretch and spring back (web wheel; native bounce on iPhone).
             <Animated.View style={[styles.flex, stretch]}>
               <Animated.ScrollView
@@ -196,34 +229,53 @@ export default function IntroScreen() {
                 scrollEventThrottle={16}
                 testID="intro-pager">
                 {SLIDES.map((s, i) => (
-                  <Page key={s.key} slide={s} index={i} active={page === i} x={x} width={size.width} height={size.height} bottomSpace={bottomSpace} onRole={startWith} />
+                  <Page
+                    key={s.key}
+                    slide={s}
+                    index={i}
+                    active={page === i}
+                    x={x}
+                    width={size.width}
+                    height={size.height}
+                    topSpace={topSpace}
+                    bottomSpace={bottomSpace}
+                    wide={wide}
+                    onRole={startWith}
+                  />
                 ))}
               </Animated.ScrollView>
             </Animated.View>
           ) : null}
         </View>
 
-        <View style={[styles.top, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
-          <View style={styles.house}>
-            <Image source={require('@/assets/images/logo-house.png')} style={styles.houseImage} contentFit="contain" accessibilityLabel="4PetsGo" />
-          </View>
-          {!last ? (
-            <Tappable accessibilityRole="button" onPress={finish} style={styles.skip} testID="intro-skip">
-              <Text variant="bodyStrong" style={styles.skipText}>
-                Passer
-              </Text>
-            </Tappable>
-          ) : null}
+        <View style={[styles.top, { top: insets.top + spacing.sm }]} pointerEvents="box-none" onLayout={(e) => setTopHeight(insets.top + spacing.sm + e.nativeEvent.layout.height)}>
+          {wide ? (
+            <View style={styles.topRow}>
+              {brand}
+              {ring}
+              {skip}
+            </View>
+          ) : (
+            <>
+              <View style={styles.topRow}>
+                {brand}
+                {skip}
+              </View>
+              {ring}
+            </>
+          )}
         </View>
 
         {!last ? (
-          <View style={[styles.bottom, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]} onLayout={(e) => setBottomHeight(e.nativeEvent.layout.height)}>
-            <View style={styles.dots}>
-              {SLIDES.map((s, i) => (
-                <Dot key={s.key} x={x} index={i} width={size.width} />
-              ))}
-            </View>
-            <Button label={page === 0 ? 'Découvrir' : 'Suivant'} onPress={next} testID="intro-next" />
+          <View
+            style={[
+              styles.bottom,
+              wide
+                ? { left: size.width / 2 + spacing.xl, width: wideColumn, paddingHorizontal: 0, bottom: Math.max(wideFrameGap, spacing.xl) }
+                : { paddingBottom: Math.max(insets.bottom, spacing.lg) },
+            ]}
+            onLayout={(e) => setBottomHeight(e.nativeEvent.layout.height)}>
+            <Button label={page === 0 ? 'Découvrir' : 'Suivant'} icon="arrow-right" onPress={next} testID="intro-next" />
           </View>
         ) : null}
       </Animated.View>
@@ -237,33 +289,31 @@ export default function IntroScreen() {
         testID="intro-logo">
         <Image source={brandLogo()} style={{ width: INTRO_LOGO_WIDTH, height: LOGO_HEIGHT }} contentFit="contain" />
       </Animated.View>
-    </Animated.View>
+    </View>
   );
 }
 
 const styles = themedStyles(() => ({
-  root: { flex: 1 },
+  root: { flex: 1, backgroundColor: colors.background, overflow: 'hidden' },
   flex: { flex: 1 },
-  // On a computer the story keeps the phone's portrait framing, centred on the page's ground (heads are never cropped).
+  /** Pale green disc behind the header (mockups of 21/12/2026). */
+  disc: { position: 'absolute', right: -140, top: -90, width: 380, height: 380, borderRadius: 190, backgroundColor: colors.introGround },
   column: { flex: 1, width: '100%', maxWidth: INTRO_COLUMN_WIDTH, alignSelf: 'center', overflow: 'hidden' },
-  pageBody: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    alignSelf: 'center',
-    width: '100%',
-    maxWidth: layout.maxContentWidth,
-    marginHorizontal: 'auto',
-  },
+  columnWide: { maxWidth: WIDE_COLUMN_WIDTH },
+  pageWide: { flexDirection: 'row' },
+  frameArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  words: { paddingHorizontal: spacing.xl },
+  wordsWide: { flex: 1, justifyContent: 'flex-end', paddingHorizontal: spacing.xl },
+  wordsColumn: { width: '100%', maxWidth: 460 },
   top: {
     position: 'absolute',
     left: layout.screenPadding,
     right: layout.screenPadding,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: spacing.sm,
   },
+  topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  brandName: { fontSize: 18, fontWeight: '800' },
   logo: { position: 'absolute' },
   house: {
     width: HOUSE_SIZE,
@@ -275,9 +325,8 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  houseImage: { width: 34, height: 30 },
-  skip: { paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },
-  skipText: { color: colors.introOnPhoto, textShadowColor: colors.introPhotoShade, textShadowRadius: 6, textShadowOffset: { width: 0, height: 1 } },
+  houseImage: { width: 24, height: 21 },
+  skip: { minWidth: 60, alignItems: 'flex-end', paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },
   bottom: {
     position: 'absolute',
     left: 0,
@@ -287,9 +336,6 @@ const styles = themedStyles(() => ({
     maxWidth: layout.maxContentWidth,
     alignSelf: 'center',
     marginHorizontal: 'auto',
-    gap: spacing.md,
     paddingHorizontal: spacing.xl,
   },
-  dots: { flexDirection: 'row', gap: 6 },
-  dot: { height: 7, borderRadius: radius.pill, backgroundColor: colors.action },
 }));

@@ -219,36 +219,24 @@ const LIGHT_COLORS = {
   meDot: '#2F80ED',
   /** Halo of the selected pin (gold glow under the paw). */
   mapPinHalo: 'rgba(239, 164, 58, 0.35)',
-  /** Showcase pages before sign-in, photo design (19/12/2026): pale green ground, honey for the Pet Sitter page. */
+  /**
+   * Showcase pages before sign-in, felt illustrations (mockups approved on 21/12/2026): pale green disc behind the
+   * header, mint highlighter under the end of the titles, cards, track of the chapter ring, « Identité vérifiée ».
+   */
   introGround: '#CDEBC4',
-  introGroundHoney: '#FBE3A8',
-  /** Highlighter strokes under the end of a title (mint, honey on the Pet Sitter page). */
   introMark: '#8FE0A6',
-  introMarkHoney: '#FFC94D',
-  /** Cards, chips and list icons laid on the pages (coral, blue, green, gold by position). */
   introCard: '#FFFFFF',
-  introChip: 'rgba(255, 255, 255, 0.82)',
   introChipText: '#24573A',
-  introCross: '#C2412D',
-  introCrossSoft: '#FBE7E3',
-  introIcon1: '#D9572F',
-  introIcon1Soft: '#FFE3D8',
-  introIcon2: '#2F7BD9',
-  introIcon2Soft: '#DDEBFF',
-  introIcon3: '#1F8F55',
-  introIcon3Soft: '#D7F3E1',
-  introIcon4: '#B57400',
-  introIcon4Soft: '#FFEFC7',
-  /** « En négociation » badge of the example offer. */
-  introBadge: '#DDEBFF',
-  introBadgeText: '#2F6FC4',
-  /** On the photos, same by day and by night: dark glass of the logo and of the chat example, light text, top shade. */
+  introTrack: 'rgba(36, 87, 58, 0.15)',
+  introVerified: '#1F8F55',
+  /** Dark glass circle of the house logo (same by day and by night). */
   introGlass: 'rgba(18, 48, 31, 0.55)',
-  introChatGlass: 'rgba(18, 48, 31, 0.35)',
   introGlassBorder: 'rgba(255, 255, 255, 0.2)',
-  introOnPhoto: '#FEF7EA',
-  introPhotoShade: 'rgba(0, 0, 0, 0.38)',
-  introPhotoClear: 'rgba(0, 0, 0, 0)',
+  /** Glass of the phone screen in the « Le prix » illustration: light glare, then a dark hairline at its edge. */
+  introGlare: 'rgba(255, 255, 255, 0.28)',
+  introGlareSoft: 'rgba(255, 255, 255, 0.06)',
+  introGlareClear: 'rgba(255, 255, 255, 0)',
+  introScreenEdge: 'rgba(0, 0, 0, 0.18)',
   favorite: palette.gold[500],
   /** Chat (WhatsApp-like) */
   chatBackground: palette.chat.wallpaper,
@@ -312,12 +300,8 @@ const NIGHT_COLORS: Widen<typeof LIGHT_COLORS> = {
   pricingGlassButton: 'rgba(28, 44, 34, 0.7)', pricingGlassButtonBorder: 'rgba(191, 224, 183, 0.2)',
   tabActive: '#A9D7A1', mapAction: '#2F6B45',
   mapLand: '#18241C', mapBlock: '#1E2C23', mapRoad: '#2A3A30', mapPark: '#1D3424', mapWater: '#173040',
-  introGround: '#12301F', introGroundHoney: '#3A2A0C', introMark: '#2F6B45', introMarkHoney: '#B87800',
-  introCard: '#21382A', introChip: 'rgba(18, 48, 31, 0.72)', introChipText: '#BFE0B7',
-  introCross: '#F08A78', introCrossSoft: 'rgba(240, 138, 120, 0.15)',
-  introIcon1: '#FF9B7A', introIcon1Soft: 'rgba(255, 140, 105, 0.18)', introIcon2: '#8CBBFF', introIcon2Soft: 'rgba(110, 170, 255, 0.18)',
-  introIcon3: '#7BE0A6', introIcon3Soft: 'rgba(90, 210, 140, 0.18)', introIcon4: '#FFD27A', introIcon4Soft: 'rgba(255, 200, 90, 0.18)',
-  introBadge: 'rgba(110, 170, 255, 0.18)', introBadgeText: '#8CBBFF',
+  introGround: '#12301F', introMark: '#2F6B45', introCard: '#21382A', introChipText: '#BFE0B7',
+  introTrack: 'rgba(191, 224, 183, 0.18)', introVerified: '#7BE0A6',
   chatBackground: '#0F1813', bubbleOwn: '#1F4A30', bubbleOther: '#1D2C23', sentTicks: '#7D8C82',
   scrim: 'rgba(0, 0, 0, 0.55)', scrimBlur: 'rgba(0, 0, 0, 0.45)', skeleton: 'rgba(191, 224, 183, 0.07)', skeletonShine: 'rgba(255, 255, 255, 0.08)',
   islandGlass: 'rgba(22, 35, 27, 0.88)', islandOutline: 'rgba(191, 224, 183, 0.18)', photoBackdrop: '#16231B', onboardingGround: '#0E1712', petRing: palette.green[500],

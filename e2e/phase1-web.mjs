@@ -106,16 +106,17 @@ try {
     await id('public-postal-error').waitFor();
   });
   await page.goto(BASE);
-  await step('intro photo story before sign-in', async () => {
-    // Eight photo pages since 19/12/2026: one owner, one Pet Sitter and their dog, in story order.
-    const keys = ['home', 'leaving', 'price', 'meeting', 'handover', 'holidays', 'walk', 'choose'];
+  await step('intro felt story before sign-in', async () => {
+    // Nine felt chapters since 21/12/2026: one owner, one Pet Sitter and their dog, in story order.
+    const keys = ['home', 'leaving', 'search', 'price', 'meeting', 'handover', 'holidays', 'walk', 'choose'];
     await id('intro-page-home').waitFor();
     for (const [i, key] of keys.entries()) {
-      await page.waitForTimeout(1200); // photo push-in and staggered items
+      await page.waitForTimeout(1200); // push-in and the example windows
+      await id('intro-chapter').and(page.locator(`[aria-label*="${i + 1} sur 9"]`)).waitFor();
       await shot(`intro-${key}`);
       if (i < keys.length - 1) await id('intro-next').click();
     }
-    await page.getByText('Accepter 140,00 €').waitFor({ state: 'attached' }); // the app's own negotiation card
+    await page.getByText('Garde · Hiky').waitFor({ state: 'attached' }); // the negotiation drawn on the phone screen
     if (await id('intro-skip').count()) throw new Error('"Passer" is gone on the last page');
     if (await id('intro-next').count()) throw new Error('the last page ends on the role cards');
     await id('intro-role-sitter').waitFor();

@@ -1,18 +1,22 @@
-# Intro photos (showcase pages before sign-in)
+# Intro illustrations (showcase pages before sign-in)
 
-Generated with Canva AI (Magic Media) for 4PetsGo on 19/12/2026, never retouched: only resized to 800 × 1200 (JPEG).
-One owner (« Thomas »), one Pet Sitter (« Camille ») and the same golden retriever in every picture, in the order of the
-story (founder's request, mockups approved the same day). The people are fictional.
+Felt-puppet illustrations generated with Canva AI (Magic Media) for 4PetsGo on 20–21/12/2026 (founder's request,
+mockups approved on 21/12/2026). One owner (« Thomas », grey t-shirt), one Pet Sitter (« Camille », green vest) and
+the same golden retriever (« Hiky ») in every picture, in the order of the story. The people are fictional.
+
+Never retouched: only resized to 800 × 1200 (`price.jpg`: 864 × 1080), JPEG. On the vest of `meeting.jpg`,
+`handover.jpg` and `walk.jpg`, the real 4PetsGo house logo (`assets/images/logo-house.png`) was composited on the blank
+patch, at the patch's size (the generator cannot draw the logo).
 
 | File | Scene |
 | --- | --- |
-| `home.jpg` | The owner and his golden retriever on the front steps, both smiling at the camera |
-| `leaving.jpg` | The owner leaves with his suitcase, the dog lies sadly in the hallway |
-| `price.jpg` | The owner on the sofa reads a price offer, the dog on his lap |
-| `meeting.jpg` | First meeting at the door: the Pet Sitter greets the dog |
-| `handover.jpg` | The owner hands the key and the leash to the Pet Sitter |
-| `holidays.jpg` | The owner on holiday at a seaside terrace, phone in hand |
-| `walk.jpg` | The Pet Sitter walks the golden retriever in a park |
-| `reunion.jpg` | The owner is back and hugs his dog |
-| `first-night.jpg` | The dog asleep in its bed (landscape crop), shown in the First Night Update example |
-| `camille.jpg` | The Pet Sitter's face, cropped from an earlier picture of the same series, for the chat avatar |
+| `home.jpg` | Thomas and Hiky on the front steps, smiling |
+| `leaving.jpg` | Thomas leaves with his suitcase, Hiky lies sadly on the rug |
+| `search.jpg` | Thomas at the kitchen table looks for a Pet Sitter (back of the phone), Hiky's head on his knee |
+| `price.jpg` | Over Thomas's shoulder: his phone (the negotiation is drawn on its screen by the app) |
+| `meeting.jpg` | Camille meets Hiky at Thomas's door |
+| `handover.jpg` | Thomas gives the keys to Camille, Hiky between them |
+| `holidays.jpg` | Thomas in a blue shirt on the beach, looking at his phone |
+| `walk.jpg` | Camille walks Hiky in a park |
+| `reunion.jpg` | Thomas is back, Hiky licks his cheek |
+| `camille.jpg` | Camille's face, cropped (layout only) from `walk.jpg`, for the avatars |
