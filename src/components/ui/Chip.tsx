@@ -1,6 +1,6 @@
 
 
-import { colors, radius, spacing, themedStyles } from '@/theme';
+import { colors, glass, radius, spacing, themedStyles } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -46,8 +46,9 @@ const styles = themedStyles(() => ({
     paddingVertical: spacing.xs + 3,
     borderRadius: radius.pill,
     borderWidth: 1,
+    boxShadow: glass.rim,
   },
-  idle: { backgroundColor: colors.surfaceMuted, borderColor: colors.surfaceMuted },
+  idle: { backgroundColor: glass.quiet, borderColor: 'transparent' },
   selected: { backgroundColor: colors.selected, borderColor: colors.selectedBorder },
   pressed: { opacity: 0.8 },
 }));

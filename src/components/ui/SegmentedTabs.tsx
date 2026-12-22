@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { colors, layout, radius, spacing, themedStyles } from '@/theme';
+import { colors, glass, layout, radius, spacing, themedStyles } from '@/theme';
 
 import { ElasticRow } from './ElasticRow';
 import { Text } from './Text';
@@ -89,9 +89,10 @@ const styles = themedStyles(() => ({
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: radius.pill,
-    backgroundColor: colors.surface,
+    backgroundColor: glass.fill,
     borderWidth: 1,
     borderColor: colors.border,
+    boxShadow: glass.rim,
   },
   pillActive: { backgroundColor: colors.selected, borderColor: colors.selectedBorder },
 }));

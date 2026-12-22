@@ -3,7 +3,7 @@ import { createContext, useContext } from 'react';
 import { ActivityIndicator, StyleSheet, View, type GestureResponderEvent, type ViewStyle } from 'react-native';
 
 import { useDelayedFlag } from '@/lib/useDelayedFlag';
-import { colors, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
+import { colors, glass, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
 
 import { useConcentricRadius } from './Concentric';
 import { Icon, type IconName } from './Icon';
@@ -35,7 +35,7 @@ type Props = {
 const variants = (): Record<Variant, { bg: string; bgPressed: string; fg: keyof typeof colors; border?: string }> => ({
   primary: { bg: colors.action, bgPressed: colors.actionPressed, fg: 'textInverse' },
   accent: { bg: colors.accent, bgPressed: colors.accentStrong, fg: 'onAccent' },
-  secondary: { bg: colors.surfaceMuted, bgPressed: colors.border, fg: 'text' },
+  secondary: { bg: glass.quiet, bgPressed: glass.quietPressed, fg: 'text' },
   ghost: { bg: 'transparent', bgPressed: colors.surfaceMuted, fg: 'primary' },
   danger: { bg: colors.dangerSoft, bgPressed: colors.dangerSoft, fg: 'danger' },
   /** Map card action (v6: same forest gradient as primary). */
@@ -67,6 +67,7 @@ export function Button({
   const inactive = disabled || loading;
   // v6 premium: the primary action is a forest gradient with a soft glow.
   const gradient = variant === 'primary' || variant === 'warm' || variant === 'gold';
+  const fillShape = [corner, size === 'sm' ? styles.pill : null, style?.borderRadius !== undefined ? { borderRadius: style.borderRadius } : null];
   return (
     <Tappable
       testID={testID}
@@ -82,14 +83,17 @@ export function Button({
         corner,
         size === 'sm' ? styles.sm : styles.md,
         gradient ? [styles.gradientBase, inactive ? null : shadow.action] : { backgroundColor: pressed ? v.bgPressed : v.bg },
+        gradient || variant === 'ghost' ? null : { boxShadow: variant === 'accent' ? glass.tintedRim : glass.rim },
         v.border ? { borderWidth: 1, borderColor: v.border } : null,
         fullWidth ? styles.full : styles.auto,
         inactive ? styles.disabled : null,
         style,
       ]}>
       {gradient ? (
-        <LinearGradient colors={variant === 'gold' ? gradients.gold : gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, corner, size === 'sm' ? styles.pill : null, style?.borderRadius !== undefined ? { borderRadius: style.borderRadius } : null]} />
+        <LinearGradient colors={variant === 'gold' ? gradients.gold : gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, fillShape]} />
       ) : null}
+      {/* Tinted glass: the rim that catches the light, over the gradient. */}
+      {gradient ? <View style={[StyleSheet.absoluteFill, fillShape, { boxShadow: glass.tintedRim }]} pointerEvents="none" /> : null}
       {slow ? (
         <ActivityIndicator color={colors[v.fg]} />
       ) : (

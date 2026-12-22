@@ -10,14 +10,14 @@ describe('intro layout', () => {
   });
 
   it('keeps the frame at its size when there is room, never bigger than asked', () => {
-    expect(frameScale({ w: 280, h: 330 }, { width: 390, height: 600 }, 1)).toBe(1);
-    expect(frameScale({ w: 280, h: 330 }, { width: 640, height: 700 }, 1.8)).toBe(1.8);
-    expect(frameScale({ w: 280, h: 330 }, { width: 640, height: 600 }, 1.8)).toBeCloseTo((600 - 24) / 342, 6);
+    expect(frameScale({ w: 270, h: 405 }, { width: 390, height: 600 }, 1)).toBe(1);
+    expect(frameScale({ w: 270, h: 405 }, { width: 640, height: 800 }, 1.8)).toBe(1.8);
+    expect(frameScale({ w: 270, h: 405 }, { width: 640, height: 600 }, 1.8)).toBeCloseTo((600 - 24) / 417, 6);
   });
 
   it('shrinks the frame on a short screen, down to 0.4', () => {
-    expect(frameScale({ w: 280, h: 330 }, { width: 390, height: 300 }, 1)).toBeCloseTo((300 - 24) / 342, 6);
-    expect(frameScale({ w: 280, h: 330 }, { width: 390, height: 20 }, 1)).toBe(0.4);
+    expect(frameScale({ w: 270, h: 405 }, { width: 390, height: 300 }, 1)).toBeCloseTo((300 - 24) / 417, 6);
+    expect(frameScale({ w: 270, h: 405 }, { width: 390, height: 20 }, 1)).toBe(0.4);
   });
 
   it('fills the chapter ring with the scroll', () => {

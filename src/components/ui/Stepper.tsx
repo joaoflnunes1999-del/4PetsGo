@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { colors, radius, spacing, themedStyles } from '@/theme';
+import { glass, radius, spacing, themedStyles } from '@/theme';
 
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -45,9 +45,8 @@ const styles = themedStyles(() => ({
     width: 40,
     height: 40,
     borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.field,
+    backgroundColor: glass.quiet,
+    boxShadow: glass.rim,
     alignItems: 'center',
     justifyContent: 'center',
   },

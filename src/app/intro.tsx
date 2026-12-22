@@ -19,12 +19,12 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BRAND_LOGO_RATIO, brandLogo, HANDOFF_MS, INTRO_LOGO_WIDTH, welcomeLogoWidth } from '@/components/intro/brandLogo';
-import { ChapterRing, RoleChoice, SlideBody, SlideFrame, SLIDES, useSlideReveal, type Slide } from '@/components/intro/PhotoSlides';
+import { ChapterRing, FRAME, RoleChoice, SlideBody, SlideFrame, SLIDES, useSlideReveal, type Slide } from '@/components/intro/PhotoSlides';
 import { step as window } from '@/components/intro/timeline';
-import { Button, Tappable, Text, useRowStretch } from '@/components/ui';
+import { Button, Glass, Tappable, Text, useRowStretch } from '@/components/ui';
 import { frameScale, twoColumns } from '@/features/intro/layout';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, gradients, layout, spacing, themedStyles } from '@/theme';
+import { colors, gradients, layout, radius, spacing, themedStyles } from '@/theme';
 
 const LOGO_HEIGHT = INTRO_LOGO_WIDTH * BRAND_LOGO_RATIO;
 /** Widest the story gets on a phone or tablet: a portrait column (computers get two columns, `twoColumns`). */
@@ -32,15 +32,13 @@ const INTRO_COLUMN_WIDTH = 480;
 /** Widest the two columns get on a computer. */
 const WIDE_COLUMN_WIDTH = 1180;
 const HOUSE_SIZE = 40;
-/** Biggest frame on a computer (scale of the 280 × 330 frame). */
-const WIDE_FRAME_MAX = 1.9;
-const STANDARD_FRAME = SLIDES[0].frame;
+/** Biggest frame on a computer (scale of the 270 × 405 frame). */
+const WIDE_FRAME_MAX = 1.6;
 
 /**
  * Showcase pages shown before the sign-in screen (founder's request, 01/12/2026), also opened from the « i » of the
- * entry screen. Felt design since 21/12/2026 (mockups approved the same day, replaces the photo design): nine
- * chapters of one story told in `components/intro/PhotoSlides`, a ring capsule that shows the chapter; the last page
- * offers the two ways in and sign-in. Phone: the frame above the words; computer: the frame on the left.
+ * entry screen. Five felt pages of one story since 22/12/2026 (`components/intro/PhotoSlides`), with a ring capsule
+ * that shows the chapter; the last page offers the two ways in and sign-in. Phone: the frame above the words; computer: the frame on the left.
  */
 type PageProps = {
   slide: Slide;
@@ -63,7 +61,7 @@ function Page({ slide, index, active, x, width, height, topSpace, bottomSpace, w
     const d = (x.value - index * width) / Math.max(width, 1);
     return { opacity: interpolate(Math.abs(d), [0, 0.6], [1, 0], 'clamp'), transform: [{ translateX: d * width * 0.35 }] };
   });
-  const scale = frameScale(slide.frame, area, wide ? WIDE_FRAME_MAX : 1);
+  const scale = frameScale(FRAME, area, wide ? WIDE_FRAME_MAX : 1);
   const body = (
     <SlideBody slide={slide} t={t} wide={wide}>
       {slide.key === 'choose' ? (
@@ -169,7 +167,7 @@ export default function IntroScreen() {
   const topSpace = topHeight + spacing.sm;
   // Computer: the words and the button end level with the bottom of the frame (same fit as `Page`).
   const wideArea = { width: size.width / 2, height: size.height - topSpace };
-  const wideFrameGap = (wideArea.height - STANDARD_FRAME.h * frameScale(STANDARD_FRAME, wideArea, WIDE_FRAME_MAX)) / 2;
+  const wideFrameGap = (wideArea.height - FRAME.h * frameScale(FRAME, wideArea, WIDE_FRAME_MAX)) / 2;
   const wideColumn = Math.min(460, size.width / 2 - spacing.xl * 2);
   const bottomSpace = wide
     ? Math.max(wideFrameGap, spacing.xl) + (last ? 0 : bottomHeight + spacing.lg)
@@ -189,7 +187,8 @@ export default function IntroScreen() {
   );
   const skip = !last ? (
     <Tappable accessibilityRole="button" onPress={finish} style={styles.skip} testID="intro-skip">
-      <Text variant="bodyStrong" color="textMuted">
+      <Glass radius={radius.pill} />
+      <Text variant="bodyStrong" color="text">
         Passer
       </Text>
     </Tappable>
@@ -271,7 +270,7 @@ export default function IntroScreen() {
             style={[
               styles.bottom,
               wide
-                ? { left: size.width / 2 + spacing.xl, width: wideColumn, paddingHorizontal: 0, bottom: Math.max(wideFrameGap, spacing.xl) }
+                ? { left: size.width / 2 + spacing.xl, right: 'auto', marginHorizontal: 0, width: wideColumn, paddingHorizontal: 0, bottom: Math.max(wideFrameGap, spacing.xl) }
                 : { paddingBottom: Math.max(insets.bottom, spacing.lg) },
             ]}
             onLayout={(e) => setBottomHeight(e.nativeEvent.layout.height)}>
@@ -326,7 +325,7 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
   },
   houseImage: { width: 24, height: 21 },
-  skip: { minWidth: 60, alignItems: 'flex-end', paddingVertical: spacing.sm, paddingHorizontal: spacing.xs },
+  skip: { minWidth: 60, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg, borderRadius: radius.pill },
   bottom: {
     position: 'absolute',
     left: 0,

@@ -1,5 +1,6 @@
 export { Button, PrimaryVariantContext } from './Button';
 export { Card } from './Card';
+export { Glass } from './Glass';
 export { Chip } from './Chip';
 export { Icon, type IconName } from './Icon';
 export { Input, RequiredMark } from './Input';

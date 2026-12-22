@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { type StyleProp, View, type ViewStyle } from 'react-native';
 
-import { ActionSheet, Chip, Icon, type IconName, Tappable } from '@/components/ui';
+import { ActionSheet, Chip, Glass, Icon, type IconName, Tappable } from '@/components/ui';
 import { THEME_PREFS, type ThemePref } from '@/features/theme/themePref';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, radius, spacing, themedStyles } from '@/theme';
+import { radius, spacing, themedStyles } from '@/theme';
 
 /** Night mode (18/12/2026): follow the phone, always day or always night. */
 const LABEL: Record<ThemePref, string> = { auto: 'Automatique', light: 'Jour', dark: 'Nuit' };
@@ -19,6 +19,7 @@ export function ThemePill({ style, testID = 'welcome-theme' }: { style?: StylePr
   return (
     <>
       <Tappable accessibilityRole="button" accessibilityLabel="Apparence" onPress={() => setOpen(true)} style={[styles.pill, style]} testID={testID}>
+        <Glass radius={radius.pill} />
         <Icon name={ICON[pref]} size={18} color="text" />
       </Tappable>
       <ActionSheet
@@ -55,7 +56,6 @@ const styles = themedStyles(() => ({
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: spacing.xs + 2,
     borderRadius: radius.pill,
-    backgroundColor: colors.surface,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
 }));

@@ -2,7 +2,7 @@ import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'reac
 
 import { stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
-import { colors, radius, spacing, typography, themedStyles } from '@/theme';
+import { colors, glass, radius, spacing, typography, themedStyles } from '@/theme';
 
 import { Icon } from './Icon';
 import { Tappable } from './Tappable';
@@ -61,7 +61,7 @@ const styles = themedStyles(() => ({
     borderColor: colors.fieldBorder,
     backgroundColor: colors.field,
   },
-  card: { backgroundColor: colors.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, minHeight: 52, borderRadius: radius.lg },
+  card: { backgroundColor: glass.fill, boxShadow: glass.rim, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, minHeight: 52, borderRadius: radius.lg },
   input: {
     flex: 1,
     ...typography.body,

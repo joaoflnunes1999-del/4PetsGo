@@ -8,10 +8,10 @@ import { ProfileTabIcon } from '@/components/navigation/ProfileTabIcon';
 import { TabScene, TabSwipe, type SkyTab } from '@/components/navigation/TabSwipe';
 import { unreadClubAlerts } from '@/features/club/club';
 import { RequestNotifier, usePending } from '@/components/notifications/RequestNotifier';
-import { AnimatedIcon, TabBarSpaceContext, type IconName } from '@/components/ui';
+import { AnimatedIcon, Glass, TabBarSpaceContext, type IconName } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, fontFamily, layout, radius, shadow, spacing } from '@/theme';
+import { colors, fontFamily, glass, layout, radius, shadow, spacing } from '@/theme';
 
 /** Filled symbol for the active tab, outline otherwise (HIG › Tab bars: prefer filled symbols). */
 const icon = (outline: IconName, filled: IconName) =>
@@ -98,9 +98,10 @@ export default function TabsLayout() {
             paddingBottom: spacing.xs,
             borderRadius: radius.pill,
             borderTopWidth: 0,
-            backgroundColor: colors.surface,
+            backgroundColor: 'transparent',
             ...shadow.floating,
           },
+          tabBarBackground: () => <Glass radius={radius.pill} fill={glass.bar} />,
           tabBarItemStyle: { borderRadius: radius.pill },
           tabBarLabelStyle: { fontFamily: fontFamily.system, fontWeight: '500', fontSize: 10 },
           sceneStyle: { backgroundColor: 'transparent' },

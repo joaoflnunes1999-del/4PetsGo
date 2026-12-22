@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { type StyleProp, type ViewStyle } from 'react-native';
 
-import { ActionSheet, Icon, Tappable, Text } from '@/components/ui';
+import { ActionSheet, Glass, Icon, Tappable, Text } from '@/components/ui';
 import { LANGUAGES, useLanguage } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
-import { radius, colors, spacing, themedStyles } from '@/theme';
+import { radius, colors, glass, spacing, themedStyles } from '@/theme';
 
 /** Globe + "FR" / "PT": change the language before having an account (entry screen and sign-up). */
 export function LanguagePill({ style, testID = 'welcome-language', onDark }: { style?: StyleProp<ViewStyle>; testID?: string; onDark?: boolean }) {
@@ -13,6 +13,7 @@ export function LanguagePill({ style, testID = 'welcome-language', onDark }: { s
   return (
     <>
       <Tappable accessibilityRole="button" accessibilityLabel="Langue" onPress={() => setOpen(true)} style={[styles.pill, onDark && styles.pillDark, style]} testID={testID}>
+        {onDark ? null : <Glass radius={radius.pill} />}
         <Icon name="globe" size={18} color={onDark ? 'cream' : 'text'} />
         <Text variant="badge" color={onDark ? 'cream' : 'text'}>{language.toUpperCase()}</Text>
       </Tappable>
@@ -39,8 +40,7 @@ const styles = themedStyles(() => ({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.xs + 2,
     borderRadius: radius.pill,
-    backgroundColor: colors.surface,
   },
   /** On the forest head of the sign-up slides: cream on cream glass. */
-  pillDark: { backgroundColor: colors.creamGlass },
+  pillDark: { backgroundColor: colors.creamGlass, boxShadow: glass.tintedRim },
 }));

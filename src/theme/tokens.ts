@@ -232,11 +232,6 @@ const LIGHT_COLORS = {
   /** Dark glass circle of the house logo (same by day and by night). */
   introGlass: 'rgba(18, 48, 31, 0.55)',
   introGlassBorder: 'rgba(255, 255, 255, 0.2)',
-  /** Glass of the phone screen in the « Le prix » illustration: light glare, then a dark hairline at its edge. */
-  introGlare: 'rgba(255, 255, 255, 0.28)',
-  introGlareSoft: 'rgba(255, 255, 255, 0.06)',
-  introGlareClear: 'rgba(255, 255, 255, 0)',
-  introScreenEdge: 'rgba(0, 0, 0, 0.18)',
   favorite: palette.gold[500],
   /** Chat (WhatsApp-like) */
   chatBackground: palette.chat.wallpaper,
@@ -317,12 +312,38 @@ const NIGHT_GRADIENTS: Widen<typeof LIGHT_GRADIENTS> = {
 
 const NIGHT_MAP_TINT: Widen<typeof LIGHT_MAP_TINT> = { background: '#16211A', residential: '#1A261E', building: '#1E2B22', park: '#1C3122', wood: '#1A2E20', water: '#15283A', road: '#3B4C40', roadMinor: '#2C3B31', roadCasing: '#243128', label: '#FFFFFF', labelHalo: '#0E1712' };
 
+/**
+ * Liquid glass of the controls (founder's request of 22/12/2026). `fill`: floating controls over content (with a blur,
+ * `Glass`); `bar`: the tab bar, denser so its labels always read; `quiet`: controls on a flat ground (a green tint,
+ * clear glass would look grey there); `sheet`: windows, over the blurred screen. Rims: light from the top left.
+ */
+const LIGHT_GLASS = {
+  fill: 'rgba(255, 255, 255, 0.55)',
+  bar: 'rgba(255, 255, 255, 0.72)',
+  quiet: 'rgba(36, 87, 58, 0.08)',
+  quietPressed: 'rgba(36, 87, 58, 0.16)',
+  sheet: 'rgba(242, 247, 238, 0.95)',
+  rim: 'inset 1px 1px 1px rgba(255, 255, 255, 0.95), inset -1px -1px 1px rgba(255, 255, 255, 0.5), inset 0px 0px 0px 0.5px rgba(23, 48, 31, 0.12)',
+  tintedRim: 'inset 0px 1.5px 1px rgba(255, 255, 255, 0.42), inset 0px -1px 1px rgba(255, 255, 255, 0.16), inset 0px 0px 0px 0.5px rgba(0, 0, 0, 0.14)',
+};
+const NIGHT_GLASS: typeof LIGHT_GLASS = {
+  fill: 'rgba(38, 56, 45, 0.55)',
+  bar: 'rgba(22, 35, 27, 0.74)',
+  quiet: 'rgba(191, 224, 183, 0.1)',
+  quietPressed: 'rgba(191, 224, 183, 0.18)',
+  sheet: 'rgba(14, 23, 18, 0.94)',
+  rim: 'inset 1px 1px 1px rgba(255, 255, 255, 0.22), inset -1px -1px 1px rgba(255, 255, 255, 0.08), inset 0px 0px 0px 0.5px rgba(191, 224, 183, 0.18)',
+  tintedRim: 'inset 0px 1.5px 1px rgba(255, 255, 255, 0.26), inset 0px -1px 1px rgba(255, 255, 255, 0.1), inset 0px 0px 0px 0.5px rgba(0, 0, 0, 0.3)',
+};
+export const glass = { ...LIGHT_GLASS };
+
 export type ThemeMode = 'light' | 'dark';
 
-/** Puts the day or night values in the live `colors`, `gradients` and `mapTint` (in place: every import sees them). */
+/** Puts the day or night values in the live `colors`, `gradients` and `mapTint` and `glass` (in place: every import sees them). */
 export function applyThemeTokens(mode: ThemeMode): void {
   Object.assign(colors, LIGHT_COLORS, mode === 'dark' ? NIGHT_COLORS : {});
   Object.assign(gradients, LIGHT_GRADIENTS, mode === 'dark' ? NIGHT_GRADIENTS : {});
+  Object.assign(glass, mode === 'dark' ? NIGHT_GLASS : LIGHT_GLASS);
   Object.assign(mapTint, LIGHT_MAP_TINT, mode === 'dark' ? NIGHT_MAP_TINT : {});
 }
 
