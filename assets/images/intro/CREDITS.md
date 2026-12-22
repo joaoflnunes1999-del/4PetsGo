@@ -10,5 +10,5 @@ Only resized to 800 × 1200, JPEG.
 | `leaving.jpg` | Thomas leaves with his suitcase, Hiky lies on the rug | final |
 | `search.jpg` | Thomas looks for a Pet Sitter on his phone, Hiky beside him | final |
 | `walk.jpg` | Camille walks Hiky, Thomas waves behind | to replace: without Thomas, Canva media `MAHeck99zTg` |
-| `reunion.jpg` | Thomas is back, Hiky licks his cheek | to replace: green wall version, Canva media `MAHecp8k4N0` |
+| `reunion.jpg` | Thomas is back, Hiky licks his cheek | final |
 | `camille.jpg` | Camille's face, cropped (layout only) from `home.jpg`, for the avatar | final |
