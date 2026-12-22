@@ -315,23 +315,24 @@ const NIGHT_MAP_TINT: Widen<typeof LIGHT_MAP_TINT> = { background: '#16211A', re
 /**
  * Liquid glass of the controls (founder's request of 22/12/2026). `fill`: floating controls over content (with a blur,
  * `Glass`); `bar`: the tab bar, denser so its labels always read; `quiet`: controls on a flat ground (a green tint,
- * clear glass would look grey there); `sheet`: windows, over the blurred screen. Rims: light from the top left.
+ * clear glass would look grey there). Only bars and buttons are glass. Rims: light from the top left.
  */
 const LIGHT_GLASS = {
   fill: 'rgba(255, 255, 255, 0.55)',
   bar: 'rgba(255, 255, 255, 0.72)',
+  /** The travelling lens of a tab bar: clearer, brighter glass. */
+  lens: 'rgba(255, 255, 255, 0.78)',
   quiet: 'rgba(36, 87, 58, 0.08)',
   quietPressed: 'rgba(36, 87, 58, 0.16)',
-  sheet: 'rgba(242, 247, 238, 0.95)',
   rim: 'inset 1px 1px 1px rgba(255, 255, 255, 0.95), inset -1px -1px 1px rgba(255, 255, 255, 0.5), inset 0px 0px 0px 0.5px rgba(23, 48, 31, 0.12)',
   tintedRim: 'inset 0px 1.5px 1px rgba(255, 255, 255, 0.42), inset 0px -1px 1px rgba(255, 255, 255, 0.16), inset 0px 0px 0px 0.5px rgba(0, 0, 0, 0.14)',
 };
 const NIGHT_GLASS: typeof LIGHT_GLASS = {
   fill: 'rgba(38, 56, 45, 0.55)',
   bar: 'rgba(22, 35, 27, 0.74)',
+  lens: 'rgba(255, 255, 255, 0.14)',
   quiet: 'rgba(191, 224, 183, 0.1)',
   quietPressed: 'rgba(191, 224, 183, 0.18)',
-  sheet: 'rgba(14, 23, 18, 0.94)',
   rim: 'inset 1px 1px 1px rgba(255, 255, 255, 0.22), inset -1px -1px 1px rgba(255, 255, 255, 0.08), inset 0px 0px 0px 0.5px rgba(191, 224, 183, 0.18)',
   tintedRim: 'inset 0px 1.5px 1px rgba(255, 255, 255, 0.26), inset 0px -1px 1px rgba(255, 255, 255, 0.1), inset 0px 0px 0px 0.5px rgba(0, 0, 0, 0.3)',
 };

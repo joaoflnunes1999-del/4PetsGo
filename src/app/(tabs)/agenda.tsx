@@ -6,7 +6,7 @@ import { AgendaProButton, AgendaProPanel } from '@/components/calendar/AgendaPro
 import { ProBadge } from '@/components/pro/ProBadge';
 import { MissionDayCard } from '@/components/calendar/MissionDayCard';
 import { MonthCalendar, type DayMark } from '@/components/calendar/MonthCalendar';
-import { Button, Card, ConfirmSheet, Icon, Screen, Sheet, Tappable, Text } from '@/components/ui';
+import { Button, Card, ConfirmSheet, Icon, Screen, SegmentedTabs, Sheet, Tappable, Text } from '@/components/ui';
 import { addDays, addHolidayRange, daysOf, selectDay, shiftMonth, toggleHoliday, type DayIso, type Range } from '@/features/calendar/calendar';
 import { gridColumns } from '@/features/layout/breakpoints';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
@@ -159,30 +159,21 @@ export default function AgendaScreen() {
       }>
       {/* Tabs (founder's requests, 03/12/2026): Calendrier · Vacances (free) · Réglages (Pro, its one seal). */}
       {!periodMode ? (
-        <View style={styles.tabs} accessibilityRole="tablist">
-          {(pro ? (['calendar', 'holidays', 'settings'] as const) : (['calendar', 'holidays'] as const)).map((v) => (
-            <Tappable
-              key={v}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: view === v }}
-              onPress={() => {
-                setView(v);
-                setPeriodMode(false);
-                setPeriod(undefined);
-              }}
-              style={[styles.tab, phone ? styles.tabPhone : null, view === v ? styles.tabOn : null]}
-              testID={`agenda-tab-${v}`}>
-              {phone ? null : (
-                <Icon name={v === 'calendar' ? 'calendar' : v === 'holidays' ? 'mci:island' : 'sliders'} size={16} color={view === v ? 'primary' : 'text'} />
-              )}
-              <Text variant={phone ? 'callout' : 'bodyStrong'} color={view === v ? 'primary' : 'text'} numberOfLines={1} style={phone ? styles.tabLabel : null}>
-                {v === 'calendar' ? 'Calendrier' : v === 'holidays' ? 'Vacances' : 'Réglages'}
-              </Text>
-              {/* The one Pro seal of the agenda: everything in « Réglages » comes with 4PetsGo Pro. */}
-              {v === 'settings' ? <ProBadge compact={phone} /> : null}
-            </Tappable>
-          ))}
-        </View>
+        <SegmentedTabs
+          compact={phone}
+          value={view}
+          onChange={(v) => {
+            setView(v);
+            setPeriodMode(false);
+            setPeriod(undefined);
+          }}
+          options={[
+            { value: 'calendar', label: 'Calendrier', icon: 'calendar', testID: 'agenda-tab-calendar' },
+            { value: 'holidays', label: 'Vacances', icon: 'mci:island', testID: 'agenda-tab-holidays' },
+            // The one Pro seal of the agenda: everything in « Réglages » comes with 4PetsGo Pro.
+            ...(pro ? [{ value: 'settings' as const, label: 'Réglages', icon: 'sliders' as const, trailing: <ProBadge compact={phone} />, testID: 'agenda-tab-settings' }] : []),
+          ]}
+        />
       ) : null}
 
       {pro && view === 'settings' && !periodMode ? (
@@ -374,12 +365,7 @@ const styles = themedStyles(() => ({
   count: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginRight: spacing.lg },
   info: { width: 36, height: 36, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandSurface },
   infoSheet: { gap: spacing.md },
-  tabs: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, alignItems: 'stretch' },
   period: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  tab: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.sm, paddingHorizontal: spacing.lg, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted, borderWidth: 1.5, borderColor: 'transparent' },
-  tabPhone: { flex: 1, flexBasis: 0, justifyContent: 'center', gap: spacing.xxs, paddingHorizontal: spacing.xs, minWidth: 0 },
-  tabLabel: { fontWeight: '600', flexShrink: 1 },
-  tabOn: { backgroundColor: colors.brandSurface, borderColor: colors.action },
   legendRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   swatch: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   swatchMission: { backgroundColor: colors.brandSurface },

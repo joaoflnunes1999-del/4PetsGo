@@ -158,7 +158,6 @@ export function SlideFrame({ slide, active, scale, t }: { slide: Slide; active: 
 function FindCard() {
   return (
     <View style={styles.card}>
-      <Glass radius={CARD_RADIUS} fill={glass.bar} />
       <View style={styles.row}>
         <Image source={CAMILLE} style={styles.avatar} />
         <View>
@@ -310,7 +309,7 @@ const styles = themedStyles(() => ({
   },
   overlay: { position: 'absolute' },
   findCard: { right: -26, bottom: -18, width: 196 },
-  card: { borderRadius: CARD_RADIUS, padding: CARD_PAD, gap: spacing.xs, ...shadow.floating },
+  card: { borderRadius: CARD_RADIUS, padding: CARD_PAD, gap: spacing.xs, backgroundColor: colors.introCard, ...shadow.floating },
   avatar: { width: 30, height: 30, borderRadius: 15 },
   strong: { fontWeight: '800' },
   verified: { color: colors.introVerified, fontWeight: '600' },

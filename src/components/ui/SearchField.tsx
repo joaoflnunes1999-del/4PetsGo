@@ -2,9 +2,10 @@ import { Platform, StyleSheet, TextInput, View, type TextInputProps } from 'reac
 
 import { stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
-import { colors, glass, radius, spacing, typography, themedStyles } from '@/theme';
+import { colors, radius, spacing, typography, themedStyles } from '@/theme';
 
 import { Icon } from './Icon';
+import { Glass } from './Glass';
 import { Tappable } from './Tappable';
 import { useConcentricRadius } from './Concentric';
 
@@ -23,7 +24,8 @@ export function SearchField({ value, onChangeText, variant = 'filled', surface, 
   // Concentric corners inside a Card or a Sheet.
   const corner = useConcentricRadius(variant === 'card' ? radius.lg : radius.md);
   return (
-    <View style={[styles.field, variant === 'card' ? styles.card : null, surface ? { backgroundColor: surface.background, borderColor: surface.border } : null, { borderRadius: corner }]}>
+    <View style={[styles.field, variant === 'card' ? styles.card : null, surface ? (variant === 'card' ? { borderColor: surface.border } : { backgroundColor: surface.background, borderColor: surface.border }) : null, { borderRadius: corner }]}>
+      {variant === 'card' ? <Glass radius={corner} fill={surface?.background} /> : null}
       <Icon name="search" size={18} color="textSubtle" />
       <TextInput
         value={value}
@@ -61,7 +63,7 @@ const styles = themedStyles(() => ({
     borderColor: colors.fieldBorder,
     backgroundColor: colors.field,
   },
-  card: { backgroundColor: glass.fill, boxShadow: glass.rim, borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, minHeight: 52, borderRadius: radius.lg },
+  card: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, minHeight: 52, borderRadius: radius.lg },
   input: {
     flex: 1,
     ...typography.body,

@@ -186,8 +186,8 @@ export default function IntroScreen() {
     </View>
   );
   const skip = !last ? (
-    <Tappable accessibilityRole="button" onPress={finish} style={styles.skip} testID="intro-skip">
-      <Glass radius={radius.pill} />
+    <Tappable accessibilityRole="button" onPress={finish} style={styles.skip} testID="intro-skip" glass>
+      <Glass radius={radius.pill} interactive />
       <Text variant="bodyStrong" color="text">
         Passer
       </Text>

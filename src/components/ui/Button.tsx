@@ -6,6 +6,7 @@ import { useDelayedFlag } from '@/lib/useDelayedFlag';
 import { colors, glass, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
 
 import { useConcentricRadius } from './Concentric';
+import { Glass } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
@@ -77,13 +78,14 @@ export function Button({
       accessibilityState={{ disabled: !!inactive, busy: !!loading }}
       disabled={inactive}
       haptic={gradient ? 'light' : 'selection'}
+      glass
       onPress={onPress}
       style={({ pressed }) => [
         styles.base,
         corner,
         size === 'sm' ? styles.sm : styles.md,
-        gradient ? [styles.gradientBase, inactive ? null : shadow.action] : { backgroundColor: pressed ? v.bgPressed : v.bg },
-        gradient || variant === 'ghost' ? null : { boxShadow: variant === 'accent' ? glass.tintedRim : glass.rim },
+        gradient ? [styles.gradientBase, inactive ? null : shadow.action] : variant === 'secondary' ? null : { backgroundColor: pressed ? v.bgPressed : v.bg },
+        gradient || variant === 'ghost' || variant === 'secondary' ? null : { boxShadow: variant === 'accent' ? glass.tintedRim : glass.rim },
         v.border ? { borderWidth: 1, borderColor: v.border } : null,
         fullWidth ? styles.full : styles.auto,
         inactive ? styles.disabled : null,
@@ -92,6 +94,8 @@ export function Button({
       {gradient ? (
         <LinearGradient colors={variant === 'gold' ? gradients.gold : gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, fillShape]} />
       ) : null}
+      {/* Quiet buttons are clear glass (bars and buttons only, founder's rule of 22/12/2026). */}
+      {variant === 'secondary' ? <Glass radius={typeof style?.borderRadius === 'number' ? style.borderRadius : size === 'sm' ? radius.pill : corner.borderRadius} fill={glass.quiet} interactive /> : null}
       {/* Tinted glass: the rim that catches the light, over the gradient. */}
       {gradient ? <View style={[StyleSheet.absoluteFill, fillShape, { boxShadow: glass.tintedRim }]} pointerEvents="none" /> : null}
       {slow ? (

@@ -12,8 +12,8 @@ export function LanguagePill({ style, testID = 'welcome-language', onDark }: { s
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Tappable accessibilityRole="button" accessibilityLabel="Langue" onPress={() => setOpen(true)} style={[styles.pill, onDark && styles.pillDark, style]} testID={testID}>
-        {onDark ? null : <Glass radius={radius.pill} />}
+      <Tappable accessibilityRole="button" accessibilityLabel="Langue" onPress={() => setOpen(true)} style={[styles.pill, onDark && styles.pillDark, style]} testID={testID} glass>
+        {onDark ? null : <Glass radius={radius.pill} interactive />}
         <Icon name="globe" size={18} color={onDark ? 'cream' : 'text'} />
         <Text variant="badge" color={onDark ? 'cream' : 'text'}>{language.toUpperCase()}</Text>
       </Tappable>

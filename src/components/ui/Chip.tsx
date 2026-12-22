@@ -2,6 +2,7 @@
 
 import { colors, glass, radius, spacing, themedStyles } from '@/theme';
 
+import { Glass } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
@@ -24,11 +25,13 @@ export function Chip({ label, selected, onPress, icon, testID }: Props) {
       accessibilityLabel={label}
       disabled={!onPress}
       onPress={onPress}
+      glass={!!onPress}
       style={({ pressed }) => [
         styles.base,
         selected ? styles.selected : styles.idle,
         pressed ? styles.pressed : null,
       ]}>
+      {selected ? null : <Glass radius={radius.pill} fill={glass.quiet} interactive={!!onPress} />}
       {icon ? <Icon name={icon} size={15} color={fg} /> : null}
       <Text variant="callout" color={fg}>
         {label}
@@ -48,7 +51,7 @@ const styles = themedStyles(() => ({
     borderWidth: 1,
     boxShadow: glass.rim,
   },
-  idle: { backgroundColor: glass.quiet, borderColor: 'transparent' },
+  idle: { borderColor: 'transparent' },
   selected: { backgroundColor: colors.selected, borderColor: colors.selectedBorder },
   pressed: { opacity: 0.8 },
 }));

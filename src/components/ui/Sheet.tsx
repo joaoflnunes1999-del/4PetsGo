@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { APPEAR_FROM_SCALE } from '@/features/motion/appear';
 import { useIsWide } from '@/lib/useBreakpoint';
-import { colors, concentricRadius, glass, layout, radius, spacing, themedStyles } from '@/theme';
+import { colors, concentricRadius, layout, radius, spacing, themedStyles } from '@/theme';
 
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
@@ -150,10 +150,9 @@ export function ActionSheet({
 
 const styles = themedStyles(() => ({
   backdrop: { flex: 1, backgroundColor: colors.scrimBlur },
-  /** Glass: the screen behind is already blurred, so the window only needs its tint and its rim. */
+  /** Opaque window over the blurred screen (glass is only for bars and buttons, founder's rule of 22/12/2026). */
   sheet: {
-    backgroundColor: glass.sheet,
-    boxShadow: glass.rim,
+    backgroundColor: colors.background,
     borderTopLeftRadius: radius.xl,
     borderTopRightRadius: radius.xl,
     paddingHorizontal: layout.screenPadding,

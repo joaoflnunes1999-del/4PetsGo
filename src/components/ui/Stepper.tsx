@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { glass, radius, spacing, themedStyles } from '@/theme';
 
+import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
@@ -19,7 +20,9 @@ export function Stepper({ label, value, onChange, min = 1, max = 60, unit }: Pro
         accessibilityLabel={`Diminuer ${label}`}
         disabled={value <= min}
         onPress={() => onChange(Math.max(min, value - 1))}
+        glass
         style={[styles.btn, value <= min ? styles.off : null]}>
+        <Glass radius={radius.pill} fill={glass.quiet} interactive />
         <Icon name="minus" size={18} />
       </Tappable>
       <Text variant="number" style={styles.value}>
@@ -31,7 +34,9 @@ export function Stepper({ label, value, onChange, min = 1, max = 60, unit }: Pro
         accessibilityLabel={`Augmenter ${label}`}
         disabled={value >= max}
         onPress={() => onChange(Math.min(max, value + 1))}
+        glass
         style={[styles.btn, value >= max ? styles.off : null]}>
+        <Glass radius={radius.pill} fill={glass.quiet} interactive />
         <Icon name="plus" size={18} />
       </Tappable>
     </View>
@@ -45,8 +50,6 @@ const styles = themedStyles(() => ({
     width: 40,
     height: 40,
     borderRadius: radius.pill,
-    backgroundColor: glass.quiet,
-    boxShadow: glass.rim,
     alignItems: 'center',
     justifyContent: 'center',
   },

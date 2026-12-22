@@ -18,8 +18,8 @@ export function ThemePill({ style, testID = 'welcome-theme' }: { style?: StylePr
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Tappable accessibilityRole="button" accessibilityLabel="Apparence" onPress={() => setOpen(true)} style={[styles.pill, style]} testID={testID}>
-        <Glass radius={radius.pill} />
+      <Tappable accessibilityRole="button" accessibilityLabel="Apparence" onPress={() => setOpen(true)} style={[styles.pill, style]} testID={testID} glass>
+        <Glass radius={radius.pill} interactive />
         <Icon name={ICON[pref]} size={18} color="text" />
       </Tappable>
       <ActionSheet
