@@ -354,7 +354,8 @@ const styles = themedStyles(() => ({
   mark: { backgroundColor: colors.introMark },
   lead: { fontSize: 16, lineHeight: 23 },
   leadWide: { fontSize: 19, lineHeight: 28 },
-  roles: { gap: spacing.sm, marginTop: spacing.xs },
+  // Clear air between the page's title and the two choices (founder's request of 23/12/2026).
+  roles: { gap: spacing.md, marginTop: spacing.xl },
   role: {
     flexDirection: 'row',
     alignItems: 'center',
