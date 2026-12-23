@@ -1,4 +1,3 @@
-import { BlurView } from 'expo-blur';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useState, type ReactNode } from 'react';
 import { ActivityIndicator, Platform, StyleSheet, View } from 'react-native';
@@ -6,6 +5,7 @@ import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 
 import { Icon, Tappable, Text } from '@/components/ui';
+import { PlanGlass, planGround } from './PlanGlass';
 import { deckPose, deckStretch, deckTarget } from '@/features/pricing/deck';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { colors, concentricRadius, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
@@ -167,14 +167,9 @@ function Plan({ plan: p, phone, solid }: { plan: PlanCard; phone: boolean; solid
   const dark = !!p.hot;
   return (
     <View
-      style={[styles.card, dark ? styles.hot : frost, phone ? null : styles.cardWide, solid && !dark ? styles.solid : null]}
+      style={[styles.card, dark ? styles.hot : frost, phone ? null : styles.cardWide, solid && !dark ? styles.solid : null, planGround || dark ? null : styles.bare]}
       testID={`plan-${p.id}`}>
-      {dark ? (
-        <View style={[StyleSheet.absoluteFill, styles.hotFill]} pointerEvents="none">
-          <BlurView intensity={40} tint="light" style={StyleSheet.absoluteFill} />
-          <LinearGradient colors={gradients.pricingHotGlass} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
-        </View>
-      ) : null}
+      <PlanGlass hot={dark} radius={CARD_RADIUS} />
       {dark ? (
         <View style={styles.tagWrap} pointerEvents="none">
           <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.tag}>
@@ -288,7 +283,7 @@ const styles = themedStyles(() => ({
   cardWide: { flex: 1, maxWidth: 320 },
   solid: { backgroundColor: colors.pricingDeck },
   hot: { backgroundColor: 'transparent', borderColor: colors.pricingHotBorder, borderWidth: 1.5, paddingVertical: CARD_PADDING + spacing.sm, ...shadow.floating, shadowColor: colors.accent, shadowOpacity: 0.35 },
-  hotFill: { borderRadius: CARD_RADIUS - 1.5, overflow: 'hidden' },
+  bare: { backgroundColor: 'transparent', borderWidth: 0 },
   tagWrap: { position: 'absolute', top: -14, left: 0, right: 0, alignItems: 'center' },
   tag: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.xs },
   name: { textTransform: 'uppercase', letterSpacing: 1.4 },

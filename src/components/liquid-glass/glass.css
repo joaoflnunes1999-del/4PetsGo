@@ -1,0 +1,32 @@
+/*
+ * Web beta (founder's request of 23/12/2026): Tailwind CSS v4 for the Liquid Glass UI components, built by
+ * scripts/glass-css.mjs into public/vendor/liquid-glass/glass.css. No preflight: react-native-web lays out the app,
+ * a global reset would change it; only the kit's buttons get the reset they need.
+ */
+@layer theme, base, components, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) source(none);
+
+@source '../liquid-glass';
+@source '../ui/*.web.tsx';
+@source '../**/*.web.tsx';
+
+/* Night follows the app's own theme choice (class on <html>), not only the system's. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  [data-glass-host],
+  [data-glass-host] * {
+    box-sizing: border-box;
+    border-width: 0;
+    border-style: solid;
+  }
+  button[data-glass-host] {
+    font: inherit;
+    background-color: transparent;
+    margin: 0;
+    padding: 0;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+}

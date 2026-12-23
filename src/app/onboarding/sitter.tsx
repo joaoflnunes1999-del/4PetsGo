@@ -1,11 +1,12 @@
 import * as ImagePicker from 'expo-image-picker';
+import { turnPage } from '@/features/motion/pageTurn';
 import { saveSignupNow } from '@/store/accountSync';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 
 import { dropDrafts, useDraft } from '@/store/drafts';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AddressNotice } from '@/components/address/AddressNotice';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
@@ -14,7 +15,7 @@ import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
 import { NameFields, useNameFields } from '@/components/onboarding/NameFields';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { FIRST_MEMBER_STEP, SIGNUP_STEPS } from '@/components/onboarding/ownerJourney';
-import { ActionSheet, AnimatedIcon, Button, Card, Chip, Icon, Input, RequiredMark, RevealTarget, Stepper, Tappable, Text } from '@/components/ui';
+import { ActionSheet, AnimatedIcon, Button, Card, Chip, Icon, Input, RequiredMark, RevealTarget, Stepper, Tappable, Text, Toggle } from '@/components/ui';
 import {
   ageOn,
   birthDateError,
@@ -76,7 +77,7 @@ function ToggleRow({ label, value, onChange }: { label: string; value: boolean; 
       <Text variant="body" style={styles.flex}>
         {label}
       </Text>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={label} />
+      <Toggle value={value} onValueChange={onChange} accessibilityLabel={label} />
     </View>
   );
 }
@@ -297,8 +298,12 @@ export default function SitterOnboarding() {
         email: email.trim().toLowerCase(),
         next: '/feed',
       });
-      router.replace('/auth/check-email');
-    } else router.replace('/feed');
+      const go = () => router.replace('/auth/check-email');
+      if (!turnPage(go)) go();
+    } else {
+      const go = () => router.replace('/feed');
+      if (!turnPage(go)) go();
+    }
   };
 
   // The slide of each field (same keys as `missing`): « Continuer » waits for the slide's own fields.

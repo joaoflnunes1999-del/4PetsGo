@@ -24,3 +24,5 @@ const copy = (name, from, to, files, license) => {
 };
 copy('MapLibre', 'node_modules/maplibre-gl/dist', 'public/vendor/maplibre', ['maplibre-gl.mjs', 'maplibre-gl-worker.mjs', 'maplibre-gl.css'], 'node_modules/maplibre-gl/LICENSE.txt');
 copy('ZXing', 'node_modules/zxing-wasm/dist/reader', 'public/vendor/zxing', ['zxing_reader.wasm'], 'node_modules/zxing-wasm/LICENSE');
+// Web beta: the Liquid Glass UI kit's Tailwind CSS (scripts/glass-css.mjs).
+await import('./glass-css.mjs');

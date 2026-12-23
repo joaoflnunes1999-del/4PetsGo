@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Chip, Icon, Input, Tappable, Text, ConcentricView } from '@/components/ui';
+import { Button, CheckMark, Chip, Icon, Input, Tappable, Text, ConcentricView } from '@/components/ui';
 import type { Currency } from '@/domain/types';
 import {
   TRIAL_ATE_LABELS,
@@ -103,7 +103,7 @@ export function TrialNightCard({ trial, me, today, currency, sitterNetCents, pet
             onPress={() => setNightOk((v) => !v)}
             style={[styles.confirmBox, nightOk ? styles.confirmBoxOn : null]}
             testID="trial-night-ok">
-            <View style={[styles.checkbox, nightOk ? styles.checkboxOn : null]}>{nightOk ? <Icon name="check" size={16} color="textInverse" /> : null}</View>
+            <CheckMark checked={nightOk} />
             <View style={styles.flex}>
               <Text variant="bodyStrong">Confirmer que la nuit s’est bien passée</Text>
               <Text variant="caption" color="textMuted">{`La garde (${stay}) devient alors définitive.`}</Text>
@@ -220,8 +220,6 @@ const styles = themedStyles(() => ({
   done: { borderColor: colors.success },
   confirmBox: { flexDirection: 'row', gap: spacing.md, alignItems: 'flex-start', padding: spacing.md, borderRadius: radius.md, borderWidth: 1.5, borderColor: colors.action },
   confirmBoxOn: { backgroundColor: colors.brandSurface },
-  checkbox: { width: 24, height: 24, borderRadius: radius.sm, borderWidth: 2, borderColor: colors.action, alignItems: 'center', justifyContent: 'center' },
-  checkboxOn: { backgroundColor: colors.action },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   icon: { width: 36, height: 36, borderRadius: radius.pill, backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },

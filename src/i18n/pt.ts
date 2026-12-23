@@ -2560,4 +2560,5 @@ export const PT: Dictionary = {
   "Illustration en feutrine : Thomas et Camille, la Pet Sitter en gilet 4PetsGo, font connaissance, le golden retriever entre eux": "Ilustração em feltro: o Thomas e a Camille, a Pet Sitter de colete 4PetsGo, conhecem-se, com o golden retriever entre os dois",
   "Illustration en feutrine : Thomas cherche un Pet Sitter sur son téléphone, son golden retriever à côté de lui": "Ilustração em feltro: o Thomas procura um Pet Sitter no telemóvel, com o golden retriever ao lado",
   "Illustration en feutrine : Camille, en gilet 4PetsGo, promène le golden retriever": "Ilustração em feltro: a Camille, de colete 4PetsGo, passeia o golden retriever",
+  "Onglets": "Separadores",
 };

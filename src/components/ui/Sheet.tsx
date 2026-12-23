@@ -9,6 +9,7 @@ import { APPEAR_FROM_SCALE } from '@/features/motion/appear';
 import { useIsWide } from '@/lib/useBreakpoint';
 import { colors, concentricRadius, layout, radius, spacing, themedStyles } from '@/theme';
 
+import { DialogGlass, dialogGround } from './DialogGlass';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { ConcentricScope } from './Concentric';
@@ -75,7 +76,8 @@ export function Sheet({ visible, onClose, title, children, wide }: Props) {
       <BlurView intensity={28} tint="light" style={StyleSheet.absoluteFill} pointerEvents="none" />
       <Tappable noSpring style={() => (dialog ? [StyleSheet.absoluteFill, styles.backdrop] : styles.backdrop)} onPress={onClose} accessibilityLabel="Fermer" />
       {dialog ? <View style={styles.dialogSpacer} pointerEvents="none" /> : null}
-      <Animated.View style={[entering, styles.sheet, dialog ? [styles.dialog, wide ? styles.dialogWide : null] : { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
+      <Animated.View style={[entering, styles.sheet, dialog ? [styles.dialog, wide ? styles.dialogWide : null, dialogGround ? null : styles.clear] : { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
+        {dialog ? <DialogGlass radius={radius.xl} /> : null}
         <GestureDetector gesture={pan.enabled(!dialog)}>
           <View testID="sheet-grab">
             {dialog ? null : <View style={styles.handle} />}
@@ -172,6 +174,7 @@ const styles = themedStyles(() => ({
     paddingHorizontal: spacing.xl,
   },
   dialogWide: { maxWidth: 760 },
+  clear: { backgroundColor: 'transparent' },
   dialogSpacer: { flex: 1 },
   scroll: { flexGrow: 0 },
   content: { gap: spacing.md },

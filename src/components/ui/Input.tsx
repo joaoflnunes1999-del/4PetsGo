@@ -8,6 +8,7 @@ import { FIELD_MAX, stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
 import { colors, radius, spacing, typography, themedStyles } from '@/theme';
 
+import { FieldGlass, fieldGround, fieldHost } from './FieldGlass';
 import { Text } from './Text';
 import { useConcentricRadius } from './Concentric';
 
@@ -71,14 +72,17 @@ export function Input({ label, helper, error, suffix, leading, trailing, helperC
         </View>
       ) : null}
       <Animated.View
+        {...fieldHost}
         style={[
           shaking,
           styles.field,
+          fieldGround ? null : styles.glassy,
           { borderRadius: corner },
           multiline ? styles.multiline : null,
           focused ? styles.focused : null,
           error ? styles.errored : null,
         ]}>
+        <FieldGlass />
         {leading}
         <TextInput
           accessibilityLabel={label ? `${tr(label, lang)}${required ? ' *' : ''}` : undefined}
@@ -136,6 +140,7 @@ const styles = themedStyles(() => ({
     gap: spacing.sm,
   },
   multiline: { alignItems: 'flex-start', paddingVertical: spacing.md },
+  glassy: { backgroundColor: 'transparent', borderColor: 'transparent' },
   focused: { borderColor: colors.primary },
   errored: { borderColor: colors.danger },
   input: {

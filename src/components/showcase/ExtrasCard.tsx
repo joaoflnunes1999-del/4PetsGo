@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
-import { Button, Card, Icon, Tappable, Text } from '@/components/ui';
+import { Button, Card, CheckMark, Icon, Tappable, Text } from '@/components/ui';
 import { EXTRAS, type ExtraKey } from '@/features/extras/extras';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing, themedStyles } from '@/theme';
@@ -66,7 +66,7 @@ export function ExtrasCard() {
                   {e.kind === 'unit' ? 'Payé à l’unité' : 'Un prix pour tout le séjour'}
                 </Text>
               </View>
-              <Icon name={on ? 'check-circle' : 'circle'} size={18} color={on ? 'primary' : 'textSubtle'} />
+              <CheckMark checked={on} shape="circle" />
             </Tappable>
           );
         })}

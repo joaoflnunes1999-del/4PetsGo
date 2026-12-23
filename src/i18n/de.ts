@@ -2472,4 +2472,5 @@ export const DE: Dictionary = {
   "Illustration en feutrine : Thomas et Camille, la Pet Sitter en gilet 4PetsGo, font connaissance, le golden retriever entre eux": "Filzillustration: Thomas und Camille, die Pet Sitterin mit 4PetsGo-Weste, lernen sich kennen, der Golden Retriever zwischen ihnen",
   "Illustration en feutrine : Thomas cherche un Pet Sitter sur son téléphone, son golden retriever à côté de lui": "Filzillustration: Thomas sucht auf seinem Handy einen Pet Sitter, sein Golden Retriever neben ihm",
   "Illustration en feutrine : Camille, en gilet 4PetsGo, promène le golden retriever": "Filzillustration: Camille mit 4PetsGo-Weste geht mit dem Golden Retriever spazieren",
+  "Onglets": "Tabs",
 };

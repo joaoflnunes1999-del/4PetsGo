@@ -4,6 +4,7 @@ import { useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ClubWatcher } from '@/components/club/ClubWatcher';
+import { glassTabBar } from '@/components/navigation/GlassBar';
 import { ProfileTabIcon } from '@/components/navigation/ProfileTabIcon';
 import { TabScene, TabSwipe, type SkyTab } from '@/components/navigation/TabSwipe';
 import { unreadClubAlerts } from '@/features/club/club';
@@ -80,6 +81,7 @@ export default function TabsLayout() {
       <TabSwipe tabs={isOwner ? ownerSky() : sitterSky()} bottomSpace={space}>
       <Tabs
         screenLayout={({ children }) => <TabScene>{children}</TabScene>}
+        tabBar={glassTabBar}
         screenOptions={{
           // Screens shift sideways when the tab changes, while the sky behind them slides (TabSwipe).
           animation: 'shift',

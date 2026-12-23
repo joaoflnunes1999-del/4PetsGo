@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { turnPage } from '@/features/motion/pageTurn';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
@@ -143,6 +144,8 @@ export default function IntroScreen() {
       return;
     }
     setLeaving(true);
+    // Web beta: the page turns behind the kit's wave of colour.
+    if (turnPage(goToWelcome)) return;
     if (reduced || !screen.width) {
       goToWelcome();
       return;

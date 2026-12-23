@@ -25,6 +25,8 @@ function pauseTransitions() {
 function paintPage(mode: ThemeMode) {
   if (Platform.OS !== 'web' || typeof document === 'undefined') return;
   document.documentElement.style.colorScheme = mode;
+  // Night of the web beta's Liquid Glass UI components (Tailwind `dark:`, its controls' theme).
+  document.documentElement.classList.toggle('dark', mode === 'dark');
   document.body.style.backgroundColor = colors.background;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', colors.background);
 }

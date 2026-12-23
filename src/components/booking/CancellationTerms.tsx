@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, Tappable, Text } from '@/components/ui';
+import { CheckMark, Icon, Tappable, Text } from '@/components/ui';
 import { cancellationBrackets, isStartSoon } from '@/features/booking/cancellation';
 import { formatDay } from '@/lib/dates';
 import { colors, radius, spacing, concentricRadius, themedStyles } from '@/theme';
@@ -57,7 +57,7 @@ export function CancellationTerms({ startDate, accepted, onToggle, trialDate, cl
           : 'Les frais de service 4PetsGo ne sont pas remboursés. Si le Pet Sitter annule, tout vous est remboursé.'}
       </Text>
       <Tappable accessibilityRole="checkbox" accessibilityState={{ checked: accepted }} onPress={onToggle} style={styles.row} testID="cancel-terms-accept">
-        <View style={[styles.check, accepted ? styles.checkOn : null]}>{accepted ? <Icon name="check" size={14} color="textInverse" /> : null}</View>
+        <CheckMark checked={accepted} />
         <Text variant="callout" style={[styles.flex, styles.bold]}>
           J’ai lu les conditions d’annulation
         </Text>
@@ -75,6 +75,4 @@ const styles = themedStyles(() => ({
   flex: { flex: 1 },
   trial: { flexDirection: 'row', gap: spacing.sm, padding: spacing.sm, borderRadius: concentricRadius(radius.lg, spacing.md), backgroundColor: colors.brandSurface },
   bold: { fontWeight: '700' },
-  check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  checkOn: { backgroundColor: colors.primary },
 }));

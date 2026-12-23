@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Platform, StyleSheet, Switch, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { PetAvatar } from '@/components/pets/PetAvatar';
@@ -13,7 +13,7 @@ import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { ShowcaseSection } from '@/components/showcase/ShowcaseSection';
 import { AddAddressCard } from '@/components/address/AddAddressCard';
-import { Button, Card, ConfirmSheet, Icon, IconButton, Screen, Text, Tappable, type IconName } from '@/components/ui';
+import { Button, Card, ConfirmSheet, Icon, IconButton, Screen, Text, Tappable, Toggle, type IconName } from '@/components/ui';
 import { signOutRemote } from '@/lib/remote';
 import { getBreed } from '@/features/pets/breeds';
 import { isClubActive, unreadClubAlerts } from '@/features/club/club';
@@ -185,13 +185,9 @@ export default function ProfileTab() {
             </Text>
             <Text variant="callout">Simuler l’abonnement Owner Club</Text>
           </View>
-          <Switch
-            value={isClubActive(owner)}
-            onValueChange={(v) => useAppStore.getState().setClubDemo(v)}
-            trackColor={{ true: colors.action, false: colors.border }}
-            accessibilityLabel="Simuler l’abonnement Owner Club"
-            testID="demo-owner-club"
-          />
+          <View testID="demo-owner-club">
+            <Toggle value={isClubActive(owner)} onValueChange={(v) => useAppStore.getState().setClubDemo(v)} color={colors.action} accessibilityLabel="Simuler l’abonnement Owner Club" />
+          </View>
         </Card>
       ) : null}
 
