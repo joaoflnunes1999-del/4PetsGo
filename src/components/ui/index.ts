@@ -9,6 +9,7 @@ export { Screen } from './Screen';
 export { SegmentedTabs } from './SegmentedTabs';
 export { Stepper } from './Stepper';
 export { Text } from './Text';
+export { OneLineText } from './OneLineText';
 export { ActionSheet, Sheet, type SheetAction } from './Sheet';
 export { ConfirmSheet } from './ConfirmSheet';
 export { Tappable } from './Tappable';

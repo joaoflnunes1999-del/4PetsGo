@@ -14,7 +14,7 @@ import { ProBadge } from '@/components/pro/ProBadge';
 import { isProActive } from '@/features/pro/pro';
 import { likeKey, timeAgo, unseenLikes } from '@/features/likes/likes';
 import { localIdOf } from '@/store/likes';
-import { AnimatedIcon, Button, Card, Icon, IconButton, Screen, SearchField, Sheet, Tappable, Text, type IconName } from '@/components/ui';
+import { AnimatedIcon, Button, Card, Icon, IconButton, OneLineText, Screen, SearchField, Sheet, Tappable, Text, type IconName } from '@/components/ui';
 import type { ServiceType } from '@/domain/types';
 import { turnOf } from '@/features/booking/negotiation';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
@@ -28,12 +28,11 @@ import { useSearchStore } from '@/store/useSearchStore';
 import { colors, radius, shadow, spacing, themedStyles, themeMode } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
 import { toggleFavorite } from '@/store/favorites';
-import { useT } from '@/i18n';
 
 /** Shortcuts to the three services (founder's mock-up of 30/11/2026). */
 const SERVICES: { type: ServiceType; label: string; icon: IconName }[] = [
-  { type: 'boarding', label: 'Garde\nà domicile', icon: 'home' },
-  { type: 'homeVisits', label: 'Visite\nà domicile', icon: 'mci:paw-outline' },
+  { type: 'boarding', label: 'Garde à domicile', icon: 'home' },
+  { type: 'homeVisits', label: 'Visite à domicile', icon: 'mci:paw-outline' },
   { type: 'dogWalking', label: 'Promenade', icon: 'calendar' },
 ];
 
@@ -41,7 +40,6 @@ const NEARBY_COUNT = 3;
 
 /** Home tab ("Accueil"), reproduced from the founder's mock-up of 30/11/2026. */
 export default function HomeTab() {
-  const t = useT();
   const columns = gridColumns(useBreakpoint());
   const feed = useNearbyFeed();
   const owner = useAppStore((s) => s.owner);
@@ -104,10 +102,10 @@ export default function HomeTab() {
         await refreshAll();
       }}>
       <View style={styles.topRow}>
-        {/* The logo top left, the house then « 4PetsGo », like TikTok's header (founder's request of 16/12/2026). */}
-        {/* The logo's own colours (cream house and « Go », forest « 4Pets », gold spark), on the leaf green of the top of the ground. */}
+        {/* Top left, only the logo's house, without the wordmark (founder's request of 26/12/2026; it was the house then « 4PetsGo »). */}
+        {/* The logo's own colours (cream house, gold spark), on the leaf green of the top of the ground. */}
         <View style={styles.flex}>
-          <Image source={themeMode() === 'dark' ? require('@/assets/images/logo-header-night.png') : require('@/assets/images/logo-header.png')} style={styles.logo} contentFit="contain" accessibilityRole="image" accessibilityLabel="4PetsGo" testID="home-logo" />
+          <Image source={themeMode() === 'dark' ? require('@/assets/images/logo-house-night.png') : require('@/assets/images/logo-house.png')} style={styles.logo} contentFit="contain" accessibilityRole="image" accessibilityLabel="4PetsGo" testID="home-logo" />
         </View>
         {/* Messages, then notifications (founder's order, 01/12/2026); the favourites heart left the bar on 08/12/2026, « Mes favoris » is in Réglages. */}
         <View style={styles.actions}>
@@ -191,14 +189,13 @@ export default function HomeTab() {
           <Tappable
             key={s.type}
             accessibilityRole="button"
-            accessibilityLabel={t(s.label).replace('\n', ' ')}
+            accessibilityLabel={s.label}
             onPress={() => openService(s.type)}
             style={styles.serviceTile}
             testID={`home-service-${s.type}`}>
             <Icon name={s.icon} size={28} />
-            <Text variant="label" align="center">
-              {s.label}
-            </Text>
+            {/* One line, whatever the width (founder's request of 26/12/2026). */}
+            <OneLineText>{s.label}</OneLineText>
           </Tappable>
         ))}
       </View>
@@ -360,7 +357,7 @@ export default function HomeTab() {
   );
 }
 
-const LOGO_HEIGHT = 30;
+const LOGO_HEIGHT = 36;
 
 const styles = themedStyles(() => ({
   flex: { flex: 1 },
@@ -370,8 +367,8 @@ const styles = themedStyles(() => ({
     paddingTop: spacing.sm,
   },
   actions: { flexDirection: 'row', gap: spacing.sm },
-  // The header logo: 971 × 240 (house, then the wordmark).
-  logo: { height: LOGO_HEIGHT, width: (LOGO_HEIGHT * 971) / 240 },
+  // The header logo: the house alone, 274 × 240.
+  logo: { height: LOGO_HEIGHT, width: (LOGO_HEIGHT * 274) / 240 },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',

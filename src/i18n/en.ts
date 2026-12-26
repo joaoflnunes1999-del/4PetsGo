@@ -268,8 +268,6 @@ export const EN: Dictionary = {
   "Rechercher un pet sitter…": "Search for a pet sitter…",
   "Rechercher un Pet Sitter par nom d’utilisateur": "Search for a Pet Sitter by username",
   "Aucun Pet Sitter avec ce nom d’utilisateur.": "No Pet Sitter with this username.",
-  "Garde\nà domicile": "Home\nboarding",
-  "Visite\nà domicile": "Home\nvisit",
   "Promenade": "Walk",
   "Votre animal entre de bonnes pattes !": "Your pet is in good paws!",
   "Un golden retriever souriant": "A smiling golden retriever",
@@ -2472,4 +2470,5 @@ export const EN: Dictionary = {
   "Illustration en feutrine : Thomas et Camille, la Pet Sitter en gilet 4PetsGo, font connaissance, le golden retriever entre eux": "Felt illustration: Thomas meets Camille, the Pet Sitter in a 4PetsGo vest, with the golden retriever between them",
   "Illustration en feutrine : Thomas cherche un Pet Sitter sur son téléphone, son golden retriever à côté de lui": "Felt illustration: Thomas looks for a Pet Sitter on his phone, his golden retriever beside him",
   "Illustration en feutrine : Camille, en gilet 4PetsGo, promène le golden retriever": "Felt illustration: Camille, in a 4PetsGo vest, walks the golden retriever",
+  "Visite à domicile": "Home visit",
 };
