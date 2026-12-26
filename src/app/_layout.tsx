@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
 import { Platform, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { ReduceMotion, ReducedMotionConfig, useReducedMotion } from 'react-native-reanimated';
+import { useReducedMotion } from 'react-native-reanimated';
 
 import { ExpandHost, setExpandReducedMotion } from '@/components/motion/ExpandHost';
 import { AlertsCenter } from '@/components/notifications/AlertsCenter';
@@ -63,7 +63,9 @@ export default function RootLayout() {
   useEffect(() => {
     if (switching === null) return;
     if (switching.to && switching.to !== '/') router.replace(switching.to as never);
-    // Rule 6: no spring, slide or fade while everything changes colour.
+    // Rule 6: the return to the same page has no slide or fade (the screens below have animation 'none' meanwhile).
+    // Reduced motion is no longer forced: an endless animation started in that window stayed still until the page
+    // was reloaded (founder's report of 26/12/2026: after day ↔ night, nothing moved any more).
     const t = setTimeout(() => setSwitching(null), 400);
     return () => clearTimeout(t);
   }, [switching]);
@@ -72,15 +74,14 @@ export default function RootLayout() {
 
   return (
     <GestureHandlerRootView key={mode} style={{ flex: 1, backgroundColor: colors.background }}>
-      {switching !== null ? <ReducedMotionConfig mode={ReduceMotion.Always} /> : null}
       <StatusBar style={mode === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-        <Stack.Screen name="pet/[id]/photo" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
-        <Stack.Screen name="story" options={{ presentation: 'fullScreenModal', animation: 'fade' }} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, ...(switching ? { animation: 'none' } : null) }}>
+        <Stack.Screen name="pet/[id]/photo" options={{ presentation: 'fullScreenModal', animation: switching ? 'none' : 'fade' }} />
+        <Stack.Screen name="story" options={{ presentation: 'fullScreenModal', animation: switching ? 'none' : 'fade' }} />
         {/* "Créer un compte" rises from the bottom of the entry screen (swipe up). */}
-        <Stack.Screen name="onboarding/role" options={{ animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="onboarding/role" options={{ animation: switching ? 'none' : 'slide_from_bottom' }} />
         {/* The showcase pages hand the logo over to the entry screen: a fade keeps it in place. */}
-        <Stack.Screen name="welcome" options={{ animation: 'fade' }} />
+        <Stack.Screen name="welcome" options={{ animation: switching ? 'none' : 'fade' }} />
       </Stack>
       {/* A member page opened without an account: sign-in first, then that page (UX review, rule 15). */}
       <DeepLinkGate />
