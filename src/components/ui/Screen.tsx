@@ -31,7 +31,7 @@ type Props = {
    */
   /** Screen ground (defaults to the app background). Inside the tabs the screen is see-through: the tab sky shows. */
   background?: string;
-  hero?: { title: string; subtitle?: string; right?: ReactNode; titleVariant?: 'displayL' | 'displayM' };
+  hero?: { title: string; subtitle?: string; right?: ReactNode; /** Above the title, e.g. the home logo. */ top?: ReactNode; titleVariant?: 'displayL' | 'displayM' };
   /** Web app on a tablet or computer: a wider column for grids and lists (forms keep a reading width). */
   wide?: boolean;
   /**
@@ -44,23 +44,37 @@ type Props = {
   onScrollY?: (y: number, maxY: number) => void;
 };
 
-function Hero({ title, subtitle, right, titleVariant = 'displayL', topInset, maxWidth, onGradient }: NonNullable<Props['hero']> & { topInset: number; maxWidth: number; onGradient: boolean }) {
+function Hero({ title, subtitle, right, top, titleVariant = 'displayL', topInset, maxWidth, onGradient }: NonNullable<Props['hero']> & { topInset: number; maxWidth: number; onGradient: boolean }) {
+  const heading = (
+    <View style={styles.flex}>
+      {subtitle ? (
+        <Text variant="callout" style={styles.heroSubtitle}>
+          {subtitle}
+        </Text>
+      ) : null}
+      <Text variant={titleVariant} accessibilityRole="header">
+        {title}
+      </Text>
+    </View>
+  );
   return (
     // Inside the tabs the hero is see-through, so the tab sky runs behind it.
     <View style={[styles.hero, onGradient && styles.heroClear]}>
-      <View style={[styles.heroInner, { paddingTop: topInset + spacing.md, maxWidth }]}>
-        <View style={styles.flex}>
-          {subtitle ? (
-            <Text variant="callout" style={styles.heroSubtitle}>
-              {subtitle}
-            </Text>
-          ) : null}
-          <Text variant={titleVariant} accessibilityRole="header">
-            {title}
-          </Text>
+      {top ? (
+        // A top row (the home logo, then the actions on the right, like the Owner's home), the title under it.
+        <View style={[styles.heroStack, { paddingTop: topInset + spacing.sm, maxWidth }]}>
+          <View style={styles.heroTopRow}>
+            <View style={styles.flex}>{top}</View>
+            {right}
+          </View>
+          {heading}
         </View>
-        {right}
-      </View>
+      ) : (
+        <View style={[styles.heroInner, { paddingTop: topInset + spacing.md, maxWidth }]}>
+          {heading}
+          {right}
+        </View>
+      )}
     </View>
   );
 }
@@ -181,7 +195,15 @@ const styles = themedStyles(() => ({
   // iOS large title on the white canvas (Instagram / Uber): no coloured band.
   hero: { backgroundColor: colors.background, marginBottom: spacing.sm },
   heroClear: { backgroundColor: 'transparent' },
+  heroTopRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm },
   clear: { backgroundColor: 'transparent' },
+  heroStack: {
+    width: '100%',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
+    paddingHorizontal: layout.screenPadding,
+    paddingBottom: spacing.sm,
+  },
   heroInner: {
     flexDirection: 'row',
     alignItems: 'flex-end',

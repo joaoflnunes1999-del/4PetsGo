@@ -1,3 +1,4 @@
+import { HomeLogo } from '@/components/home/HomeLogo';
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -54,7 +55,7 @@ export function FeedScreen() {
   return (
     <Screen
       onRefresh={load}
-      hero={{ subtitle: 'Bonjour', title: `${firstName ?? ''} 👋`, right: (
+      hero={{ top: <HomeLogo testID="sitter-home-logo" />, subtitle: 'Bonjour', title: `${firstName ?? ''} 👋`, right: (
           // Messages, then the bell with the likes, as on the Owner's home (founder's request, 08/12/2026).
           <View style={styles.actions}>
             <IconButton icon="message-circle" accessibilityLabel="Messages" onPress={() => router.push('/messages')} testID="sitter-home-messages" />

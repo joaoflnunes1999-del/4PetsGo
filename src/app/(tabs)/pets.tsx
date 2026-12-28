@@ -1,4 +1,3 @@
-import { Image } from 'expo-image';
 import { OwnerNearbyFeed } from '@/components/feed/OwnerNearbyFeed';
 import { StoryRow } from '@/components/feed/StoryRow';
 import { useNearbyFeed } from '@/components/feed/useNearbyFeed';
@@ -25,8 +24,9 @@ import { prefetchImages } from '@/lib/prefetch';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { allSitters, findSitter, useAppStore } from '@/store/useAppStore';
 import { useSearchStore } from '@/store/useSearchStore';
-import { colors, radius, shadow, spacing, themedStyles, themeMode } from '@/theme';
+import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
+import { HomeLogo } from '@/components/home/HomeLogo';
 import { toggleFavorite } from '@/store/favorites';
 
 /** Shortcuts to the three services (founder's mock-up of 30/11/2026). */
@@ -102,10 +102,9 @@ export default function HomeTab() {
         await refreshAll();
       }}>
       <View style={styles.topRow}>
-        {/* Top left, only the logo's house, without the wordmark (founder's request of 26/12/2026; it was the house then « 4PetsGo »). */}
-        {/* The logo's own colours (cream house, gold spark), on the leaf green of the top of the ground. */}
+        {/* Top left, the house then « 4PetsGo » (wordmark back on 28/12/2026, founder's request). */}
         <View style={styles.flex}>
-          <Image source={themeMode() === 'dark' ? require('@/assets/images/logo-house-night.png') : require('@/assets/images/logo-house.png')} style={styles.logo} contentFit="contain" accessibilityRole="image" accessibilityLabel="4PetsGo" testID="home-logo" />
+          <HomeLogo />
         </View>
         {/* Messages, then notifications (founder's order, 01/12/2026); the favourites heart left the bar on 08/12/2026, « Mes favoris » is in Réglages. */}
         <View style={styles.actions}>
@@ -357,8 +356,6 @@ export default function HomeTab() {
   );
 }
 
-const LOGO_HEIGHT = 36;
-
 const styles = themedStyles(() => ({
   flex: { flex: 1 },
   topRow: {
@@ -367,8 +364,6 @@ const styles = themedStyles(() => ({
     paddingTop: spacing.sm,
   },
   actions: { flexDirection: 'row', gap: spacing.sm },
-  // The header logo: the house alone, 274 × 240.
-  logo: { height: LOGO_HEIGHT, width: (LOGO_HEIGHT * 274) / 240 },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
