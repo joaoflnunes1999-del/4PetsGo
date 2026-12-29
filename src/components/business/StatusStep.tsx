@@ -49,13 +49,12 @@ export const businessReady = (draft: StatusDraft, lookup: ReturnType<typeof useB
 /** No professional status for this draft: a country without a register we can read, or no VAT number. */
 const noProStatus = (draft: StatusDraft) => !businessKind(draft.country) || (businessKind(draft.country) === 'vat' && !!draft.noVat);
 
+/** Particulier or Professionnel: two buttons side by side, icon above the name (founder's mock-up of 29/12/2026). */
 function Choice({ on, icon, title, onPress, testID }: { on: boolean; icon: IconName; title: string; onPress: () => void; testID: string }) {
   return (
     <Tappable accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={onPress} style={[styles.choice, on ? styles.choiceOn : null]} testID={testID}>
-      <View style={[styles.choiceIcon, on ? styles.choiceIconOn : null]}>
-        <Icon name={icon} size={18} color={on ? 'textInverse' : 'primary'} />
-      </View>
-      <Text variant="bodyStrong" style={styles.flex}>
+      <Icon name={icon} size={24} color={on ? 'primary' : 'text'} />
+      <Text variant="bodyStrong" color={on ? 'primary' : 'text'} numberOfLines={1} adjustsFontSizeToFit>
         {title}
       </Text>
     </Tappable>
@@ -142,7 +141,7 @@ export function StatusStep({ draft, onChange, lookup }: { draft: StatusDraft; on
   return (
     <View style={styles.gap}>
       <RevealTarget id="status">
-        <View style={styles.gap}>
+        <View style={styles.choices}>
           <Choice
             on={draft.status === 'individual'}
             icon="user"
@@ -255,19 +254,19 @@ const styles = themedStyles(() => ({
   flex: { flex: 1 },
   bold: { fontWeight: '700' },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  choices: { flexDirection: 'row', gap: spacing.sm + 2 },
   choice: {
-    flexDirection: 'row',
+    flex: 1,
     alignItems: 'center',
-    gap: spacing.sm + 2,
-    padding: spacing.md,
+    gap: spacing.xs + 2,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.sm,
     borderRadius: concentricRadius(radius.lg, spacing.md),
     borderWidth: 1.5,
     borderColor: colors.fieldBorder,
     backgroundColor: colors.surface,
   },
   choiceOn: { borderColor: colors.selectedBorder, backgroundColor: colors.brandSurface },
-  choiceIcon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.brandSurface },
-  choiceIconOn: { backgroundColor: colors.primary },
   note: {
     padding: spacing.sm + 4,
     borderRadius: concentricRadius(radius.lg, spacing.md),

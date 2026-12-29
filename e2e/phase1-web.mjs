@@ -1320,6 +1320,7 @@ try {
     if ((await id('sitter-business-number').inputValue()) !== 'CHE-116.281.710') throw new Error('the IDE is formatted');
     await id('business-later').waitFor(); // demo: no register, checked after the sign-up
     await id('sitter-status-attest').click();
+    await page.waitForTimeout(500); // the country sheet has finished closing
     await shot('sitter-status');
     await id('sitter-next').click();
     // 5 · Votre adresse.
