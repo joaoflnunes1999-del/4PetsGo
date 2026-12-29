@@ -4,10 +4,10 @@
 // (public.consume_api_budget, configured in private.api_budgets).
 import { createClient, type SupabaseClient, type User } from 'npm:@supabase/supabase-js@2.49.4';
 
-export type ApiName = 'stripe' | 'resend' | 'push' | 'geocoding';
+export type ApiName = 'stripe' | 'resend' | 'push' | 'geocoding' | 'registry';
 export type Guarded = { user: User; admin: SupabaseClient };
 
-const CORS = {
+export const CORS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',

@@ -207,6 +207,8 @@ export type RemoteAccount = {
   care: PetCareRow[];
   careFiles: CareFileRow[];
   photos: (PhotoRow & { url: string })[];
+  /** The Pet Sitter's business and the register's last answer (statut professionnel, 29/12/2026). */
+  business?: { country: 'FR' | 'CH'; number: string; name: string; verified: boolean; failure: string | null };
 };
 
 /** The member's whole account, or undefined when the profile does not exist yet. */
@@ -216,7 +218,7 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
   fail(error, 'profile');
   if (!profile) return undefined;
   const p = profile as ProfileRow;
-  const [sitter, services, personal, address, area, pets, photos] = await Promise.all([
+  const [sitter, services, personal, address, area, pets, photos, business] = await Promise.all([
     db.from('sitter_profiles').select('*').eq('id', uid).maybeSingle(),
     db.from('sitter_services').select('*').eq('sitter_id', uid),
     db.from('personal_details').select('id,last_name,birth_date,phone,civility').eq('id', uid).maybeSingle(),
@@ -224,6 +226,7 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
     db.from('member_areas').select('lat,lng').eq('member_id', uid).maybeSingle(),
     db.from('pets').select('*').eq('owner_id', uid).order('created_at'),
     db.from('pet_photos').select('*').eq('owner_id', uid).order('created_at'),
+    db.from('sitter_business').select('country,number,name,verified,failure').eq('profile_id', uid).maybeSingle(),
   ]);
   const petRows = (pets.data ?? []) as PetRow[];
   const petIds = petRows.map((x) => x.id);
@@ -250,6 +253,7 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
     personal: (personal.data ?? undefined) as PersonalRow | undefined,
     address: (address.data ?? undefined) as AddressRow | undefined,
     area: (area.data ?? undefined) as { lat: number; lng: number } | undefined,
+    business: (business.data ?? undefined) as RemoteAccount['business'],
     pets: petRows,
     care,
     careFiles,

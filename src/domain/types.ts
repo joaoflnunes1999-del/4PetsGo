@@ -198,6 +198,14 @@ export type SitterProfile = {
   rating?: number; // 0–5
   reviewCount: number;
   identityVerified: boolean;
+  /** Particulier (default) or professionnel (29/12/2026); the badge only with `businessVerifiedAt`. */
+  sitterStatus?: 'individual' | 'professional';
+  /** The business number given by this Pet Sitter (own profile only, never sent in the profile row). */
+  business?: { country: 'FR' | 'CH'; number: string };
+  /** Set by the server once the register confirmed the business: the badge « Professionnel vérifié ». */
+  businessVerifiedAt?: string;
+  /** Own profile: the last answer of the register for `business` (`checked` = that number). */
+  businessCheck?: { number: string; verified: boolean; failure: 'NOT_FOUND' | 'INACTIVE' | 'NAME_MISMATCH' | 'BUSINESS_TAKEN' | null; name?: string };
   /** ISO dates the sitter is NOT available (holidays, set in their agenda). */
   unavailableDates: string[];
   /** ISO dates already taken by a locked or confirmed mission (from the server, or this device's requests). */

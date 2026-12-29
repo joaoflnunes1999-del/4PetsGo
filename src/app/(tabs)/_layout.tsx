@@ -12,6 +12,7 @@ import { AnimatedIcon, Glass, TabBarSpaceContext, type IconName } from '@/compon
 import { useT } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { CharterGate } from '@/components/charter/CharterGate';
+import { BusinessVerifier } from '@/components/business/BusinessVerifier';
 import { colors, fontFamily, glass, layout, radius, shadow, spacing } from '@/theme';
 
 /** Filled symbol for the active tab, outline otherwise (HIG › Tab bars: prefer filled symbols). */
@@ -111,7 +112,14 @@ export default function TabsLayout() {
       </Tabs>
       </TabSwipe>
       <RequestNotifier />
-      {isOwner ? <ClubWatcher /> : <CharterGate />}
+      {isOwner ? (
+        <ClubWatcher />
+      ) : (
+        <>
+          <CharterGate />
+          <BusinessVerifier />
+        </>
+      )}
     </TabBarSpaceContext.Provider>
   );
 }

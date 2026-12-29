@@ -1265,7 +1265,7 @@ try {
     await id('role-sitter').click();
     // Seven slides with a progress bar, like the Owner (17/12/2026). 1 · Vous: username suggested from the
     // first name, editable when free (any case).
-    await id('onboarding-stage-label').last().getByText('Étape 2 sur 8 · Vous').waitFor();
+    await id('onboarding-stage-label').last().getByText('Étape 2 sur 9 · Vous').waitFor();
     if (!(await id('sitter-next').isDisabled())) throw new Error('the first slide needs a name');
     await id('sitter-civility-mr').click();
     await id('sitter-firstname').fill('Alex');
@@ -1278,7 +1278,7 @@ try {
     await page.getByText(/Ce nom d’utilisateur est disponible/).waitFor();
     await id('sitter-next').click();
     // 2 · Votre compte: e-mail and password (no confirmation field, the eye shows it).
-    await id('onboarding-stage-label').last().getByText('Étape 3 sur 8 · Votre compte').waitFor();
+    await id('onboarding-stage-label').last().getByText('Étape 3 sur 9 · Votre compte').waitFor();
     await id('sitter-email').fill('alex@exemple.ch');
     await id('sitter-password').fill('chien2026');
     await id('sitter-next').click();
@@ -1291,13 +1291,29 @@ try {
     await id('sitter-phone').fill('079 123 45 67');
     await shot('sitter-personal');
     await id('sitter-next').click();
-    // 4 · Votre adresse.
+    // 4 · Votre statut (29/12/2026): particulier (notice and box) or professionnel with a checked SIRET / IDE.
+    await id('onboarding-stage-label').last().getByText('Étape 5 sur 9 · Votre statut').waitFor();
+    if (!(await id('sitter-next').isDisabled())) throw new Error('the status must be chosen');
+    await id('sitter-status-individual').click();
+    await id('sitter-status-notice').getByText(/DAC7/).waitFor();
+    if (!(await id('sitter-next').isDisabled())) throw new Error('the particulier box must be ticked');
+    await id('sitter-status-professional').click();
+    await id('sitter-business-ch').click();
+    await id('sitter-business-number').fill('CHE-116.281.711');
+    await page.getByText('Numéro IDE invalide').waitFor();
+    await id('sitter-business-number').fill('116281710');
+    if ((await id('sitter-business-number').inputValue()) !== 'CHE-116.281.710') throw new Error('the IDE is formatted');
+    await id('business-later').waitFor(); // demo: no register, checked after the sign-up
+    await id('sitter-status-attest').click();
+    await shot('sitter-status');
+    await id('sitter-next').click();
+    // 5 · Votre adresse.
     await id('address-postal').fill('1204');
     await id('address-save').click();
     await id('address-chosen').getByText('Suisse ou Liechtenstein · paiements en CHF').waitFor();
     await id('sitter-next').click();
     // 5 · Vos services.
-    await id('onboarding-stage-label').last().getByText('Étape 6 sur 8 · Vos services').waitFor();
+    await id('onboarding-stage-label').last().getByText('Étape 7 sur 9 · Vos services').waitFor();
     await id('svc-boarding').click();
     await id('sitter-next').click();
     // 6 · Vos animaux: the daily rates, never below the 4PetsGo floor.
@@ -1719,7 +1735,7 @@ try {
     const download = page.waitForEvent('download');
     await id('revenues-export').click();
     const csv = await (await download).createReadStream().then(async (st) => { let t = ''; for await (const c of st) t += c; return t; });
-    if (!csv.includes('Date de début;Identifiant;Service') || !/4PG-(DONE01|AGENDA)/.test(csv)) throw new Error('CSV export: ' + csv.slice(0, 200));
+    if (!csv.includes('Date de début;Identifiant;Type;Service') || !/4PG-(DONE01|AGENDA)/.test(csv)) throw new Error('CSV export: ' + csv.slice(0, 200));
     await id('revenues-exported').waitFor();
     // Computer: the same tools, opened from the top of Demandes, Portefeuille and Profil.
     await page.setViewportSize({ width: 1280, height: 800 });

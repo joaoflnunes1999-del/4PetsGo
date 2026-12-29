@@ -49,6 +49,8 @@ export type SitterRow = {
   review_count?: number;
   identity_verified?: boolean;
   charter_version?: number | null;
+  sitter_status?: 'individual' | 'professional';
+  business_verified_at?: string | null;
   created_at?: string;
 };
 
@@ -161,6 +163,8 @@ export function sitterRow(uid: string, s: SitterProfile): SitterRow {
     town: s.town ?? null,
     // The charter version accepted (the server dates it and refuses any other than the current one).
     ...(s.charterVersion ? { charter_version: s.charterVersion } : {}),
+    // Particulier or professionnel (the badge is the server's, never sent).
+    sitter_status: s.sitterStatus ?? 'individual',
     // « Ma vitrine » extras (shown and requested only while Pro).
     ...(s.extras ? { extras: EXTRA_KEYS.filter((k) => s.extras!.includes(k)) } : {}),
     // Agenda Pro settings (applied by the server only while Pro).
@@ -359,6 +363,8 @@ export function sitterFromRows(profile: ProfileRow, s: SitterRow, services: Serv
     extras: (s.extras ?? []).filter(isExtraKey),
     ...(s.free_trials ? { freeTrials: s.free_trials } : {}),
     ...(s.charter_version ? { charterVersion: s.charter_version } : {}),
+    ...(s.sitter_status === 'professional' ? { sitterStatus: 'professional' as const } : {}),
+    ...(s.business_verified_at ? { businessVerifiedAt: s.business_verified_at } : {}),
     agendaRules:
       s.max_visits_per_day === undefined
         ? undefined

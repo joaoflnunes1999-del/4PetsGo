@@ -6,6 +6,8 @@
  */
 export const SIGNUP_STEPS = 8;
 export const OWNER_JOURNEY_STEPS = SIGNUP_STEPS;
+/** The Pet Sitter has one more step, « Votre statut » (29/12/2026): 9. */
+export const SITTER_SIGNUP_STEPS = SIGNUP_STEPS + 1;
 /** Step of the first slide after the choice (the member's name). */
 export const FIRST_MEMBER_STEP = 2;
 /** Step of the first pet slide. */

@@ -7,6 +7,7 @@
  * - registered Pet Sitters are loaded for the search.
  * Without a Supabase project (demo, E2E) nothing here runs.
  */
+import type { SitterProfile } from '@/domain/types';
 import { addressFromRow } from '@/features/address/memberAddress';
 import { ownerFromRow, savedOwnerLocation, petFromRows, photoFromRow, sitterFromRows } from '@/features/sync/rows';
 import { signupLanding } from '@/features/account/signupLanding';
@@ -108,6 +109,18 @@ async function push(uid: string): Promise<void> {
   }
 }
 
+/** The business number: the server's when it has checked one, else the one typed at sign-up on this device. */
+function withBusiness(sitter: SitterProfile, b: RemoteAccount['business'], local: SitterProfile | undefined): SitterProfile {
+  if (b) {
+    return {
+      ...sitter,
+      business: { country: b.country, number: b.number },
+      businessCheck: { number: b.number, verified: b.verified, failure: b.failure as NonNullable<SitterProfile['businessCheck']>['failure'], name: b.name },
+    };
+  }
+  return sitter.sitterStatus === 'professional' && local?.business ? { ...sitter, business: local.business } : sitter;
+}
+
 function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
   const role = a.profile.role;
   const pets = a.pets.map((p) => petFromRows(p, a.care.find((c) => c.pet_id === p.id), a.careFiles.filter((f) => f.pet_id === p.id)));
@@ -117,7 +130,7 @@ function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
   const account = {
     role,
     owner: role === 'owner' ? ownerFromRow(a.profile, sameOwner ? s.owner : undefined, a.avatarUrl, savedOwnerLocation(a.area, a.address)) : undefined,
-    mySitter: role === 'sitter' && a.sitter ? sitterFromRows(a.profile, a.sitter, a.services, a.avatarUrl) : undefined,
+    mySitter: role === 'sitter' && a.sitter ? withBusiness(sitterFromRows(a.profile, a.sitter, a.services, a.avatarUrl), a.business, s.mySitter) : undefined,
     personal: a.personal ? { lastName: a.personal.last_name, birthDate: a.personal.birth_date ?? '', phone: a.personal.phone ?? '', civility: a.personal.civility ?? undefined, email: email ?? '' } : undefined,
     myAddress: addressFromRow(a.address),
     // The account's day / night choice follows the member to every device (a never-chosen one keeps this device's).

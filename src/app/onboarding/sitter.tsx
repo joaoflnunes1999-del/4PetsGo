@@ -13,7 +13,7 @@ import { addressFromPlace } from '@/features/address/memberAddress';
 import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
 import { NameFields, useNameFields } from '@/components/onboarding/NameFields';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
-import { FIRST_MEMBER_STEP, SIGNUP_STEPS } from '@/components/onboarding/ownerJourney';
+import { FIRST_MEMBER_STEP, SITTER_SIGNUP_STEPS } from '@/components/onboarding/ownerJourney';
 import { ActionSheet, AnimatedIcon, Button, Card, Chip, Icon, Input, RequiredMark, RevealTarget, Stepper, Tappable, Text } from '@/components/ui';
 import {
   ageOn,
@@ -44,6 +44,8 @@ import { geoCountry } from '@/lib/geoCountry';
 import { useLanguage } from '@/i18n';
 import { Captcha } from '@/components/auth/Captcha';
 import { CharterAccept } from '@/components/charter/Charter';
+import { lookupBlocks, type StatusDraft, StatusStep, useBusinessLookup } from '@/components/business/StatusStep';
+import { businessCountryFor, businessNumber, isValidBusinessNumber } from '@/features/business/business';
 import { CHARTER_VERSION } from '@/features/charter/charter';
 import { MissingHint } from '@/components/onboarding/MissingHint';
 
@@ -64,13 +66,14 @@ const SLIDES = [
   { stage: 'Vous', title: 'Comment vous appelez-vous ?', subtitle: 'Votre nom d’utilisateur est ce que verront les propriétaires.', photo: require('@/assets/images/signup/sitter-woman.jpg') },
   { stage: 'Votre compte', title: 'Créez votre compte', subtitle: 'Votre e-mail et un mot de passe pour vous connecter.', photo: require('@/assets/images/signup/account.jpg') },
   { stage: 'Vos coordonnées', title: 'Vos coordonnées', subtitle: 'Il faut avoir au moins 18 ans pour être Pet Sitter.', photo: require('@/assets/images/signup/name-tag.jpg') },
+  { stage: 'Votre statut', title: 'Particulier ou professionnel ?', subtitle: 'La loi demande aux propriétaires de savoir avec qui ils traitent.', photo: require('@/assets/images/signup/account.jpg') },
   { stage: 'Votre adresse', title: 'Où habitez-vous ?', subtitle: 'Les propriétaires voient seulement votre ville et une distance approximative.', photo: require('@/assets/images/signup/home.jpg') },
   { stage: 'Vos services', title: 'Que proposez-vous ?', subtitle: 'Garde chez vous, visites à domicile ou promenades.', photo: require('@/assets/images/tips/answer.jpg') },
   { stage: 'Vos animaux', title: 'Quels animaux accueillez-vous ?', subtitle: 'Et votre tarif par jour pour chacun.', photo: require('@/assets/images/tips/pro-friends.jpg') },
   { stage: 'Votre profil', title: 'Présentez-vous', subtitle: 'Ce que les propriétaires liront sur votre profil.', photo: require('@/assets/images/tips/trust.jpg') },
 ] as const;
 /** The slide where each field of `missing` is asked. */
-const FIELD_SLIDE: Record<string, number> = { civility: 0, firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, address: 3, services: 4, walk: 4, animals: 5, rates: 5, charter: 6 };
+const FIELD_SLIDE: Record<string, number> = { civility: 0, firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, status: 3, business: 3, statusAttest: 3, address: 4, services: 5, walk: 5, animals: 6, rates: 6, charter: 7 };
 
 function ToggleRow({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -116,6 +119,12 @@ export default function SitterOnboarding() {
   const [bio, setBio] = useDraft('signup:sitter:bio', '');
   // Charte du Pet Sitter (29/12/2026): ticked on the last slide, sent as the version shown.
   const [charter, setCharter] = useDraft('signup:sitter:charter', false);
+  // Votre statut (29/12/2026): particulier or professionnel with a SIRET / IDE looked up in the register.
+  const [statusDraft, setStatusDraft] = useDraft<StatusDraft>('signup:sitter:status', { country: businessCountryFor(geo), number: '', attest: false });
+  const pro = statusDraft.status === 'professional';
+  const lookup = useBusinessLookup(statusDraft.country, statusDraft.number, pro);
+  const businessOk = !pro || (isValidBusinessNumber(statusDraft.country, statusDraft.number) && !lookupBlocks(lookup));
+  const statusValid = !!statusDraft.status && businessOk && statusDraft.attest;
   const [experience, setExperience] = useDraft('signup:sitter:experience', 1);
   const [services, setServices] = useDraft<ServiceType[]>('signup:sitter:services', []);
   const [species, setSpecies] = useDraft<Species[]>('signup:sitter:species', [...SPECIES]);
@@ -177,6 +186,7 @@ export default function SitterOnboarding() {
     names.ok && accountValid && !!birthIso && !birthError && !!phoneE164;
   const valid =
     personalValid &&
+    statusValid &&
     !!cityId &&
     services.length > 0 &&
     sizes.length > 0 &&
@@ -198,7 +208,13 @@ export default function SitterOnboarding() {
               ? ['Indiquez votre date de naissance (18 ans minimum).', 'birth']
               : !phoneE164
                 ? ['Indiquez votre téléphone principal.', 'phone']
-                : !cityId
+                : !statusDraft.status
+                  ? ['Choisissez votre statut : particulier ou professionnel.', 'status']
+                  : !businessOk
+                  ? [lookup === 'checking' ? 'Recherche de votre entreprise dans le registre officiel…' : 'Indiquez le numéro d’une entreprise active.', 'business']
+                  : !statusDraft.attest
+                  ? ['Cochez l’attestation de votre statut.', 'statusAttest']
+                  : !cityId
                   ? ['Indiquez votre adresse ou votre position.', 'address']
                   : !services.length
                     ? ['Choisissez au moins un service.', 'services']
@@ -269,6 +285,8 @@ export default function SitterOnboarding() {
       identityVerified: false,
       unavailableDates: [],
       charterVersion: CHARTER_VERSION,
+      sitterStatus: statusDraft.status,
+      business: pro ? { country: statusDraft.country, number: businessNumber(statusDraft.country, statusDraft.number) } : undefined,
       joinedAt: new Date().toISOString().slice(0, 10),
     };
     const personal = {
@@ -319,7 +337,7 @@ export default function SitterOnboarding() {
     <OnboardingShell
       key={slide}
       step={slide + FIRST_MEMBER_STEP}
-      steps={SIGNUP_STEPS}
+      steps={SITTER_SIGNUP_STEPS}
       stage={current.stage}
       title={current.title}
       subtitle={current.subtitle}
@@ -475,7 +493,8 @@ export default function SitterOnboarding() {
         </RevealTarget>
         </>
       ) : null}
-      {slide === 3 ? (
+      {slide === 3 ? <StatusStep draft={statusDraft} onChange={setStatusDraft} lookup={lookup} /> : null}
+      {slide === 4 ? (
         <>
           <RevealTarget id="address">
             <AddressPicker value={place} onChange={setPlace} />
@@ -483,7 +502,7 @@ export default function SitterOnboarding() {
           <AddressNotice role="sitter" testID="signup-address-notice" />
         </>
       ) : null}
-      {slide === 4 ? (
+      {slide === 5 ? (
         <>
         <View style={styles.titleRow}>
           <Text variant="title">Services proposés</Text>
@@ -533,7 +552,7 @@ export default function SitterOnboarding() {
 
         </>
       ) : null}
-      {slide === 5 ? (
+      {slide === 6 ? (
         <>
         <View style={styles.titleRow}>
           <Text variant="title">Animaux acceptés</Text>
@@ -587,7 +606,7 @@ export default function SitterOnboarding() {
 
         </>
       ) : null}
-      {slide === 6 ? (
+      {slide === 7 ? (
         <>
         <Input
           label="Présentation"
