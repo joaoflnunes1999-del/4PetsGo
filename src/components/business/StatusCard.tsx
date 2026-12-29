@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button, Card, Sheet, Text } from '@/components/ui';
-import { businessCountryFor, businessNumber, formatBusinessNumber, isValidBusinessNumber } from '@/features/business/business';
+import { businessCountryFor, businessNumber, formatBusinessNumber } from '@/features/business/business';
 import { getCity } from '@/features/sitters/cities';
 import { useAppStore } from '@/store/useAppStore';
 import { spacing, themedStyles } from '@/theme';
 
-import { lookupBlocks, type StatusDraft, StatusStep, useBusinessLookup } from './StatusStep';
+import { businessReady, type StatusDraft, StatusStep, useBusinessLookup } from './StatusStep';
 
 const FAILURES: Record<string, string> = {
   NOT_FOUND: 'Aucune entreprise avec ce numéro dans le registre officiel.',
@@ -33,8 +33,7 @@ export function StatusCard() {
       : check && check.number === sitter.business?.number && check.failure
         ? 'Professionnel · non vérifié'
         : 'Professionnel · vérification en cours';
-  const canSave =
-    !!draft?.status && draft.attest && (!pro || (isValidBusinessNumber(draft.country, draft.number) && !lookupBlocks(lookup)));
+  const canSave = !!draft?.status && draft.attest && (!pro || businessReady(draft, lookup));
   const open = () =>
     setDraft({
       status: sitter.sitterStatus ?? 'individual',

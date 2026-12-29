@@ -9,9 +9,10 @@ import { spacing } from '@/theme';
 /**
  * Pet Sitter's payouts on Stripe (founder's decision of 02/12/2026): one button to give Stripe their identity and
  * bank account (Stripe-hosted, never stored by 4PetsGo); then the state, and their Stripe space for payouts.
- * Shown only with a real account (the demo has no Stripe).
+ * Shown only with a real account (the demo has no Stripe). A Pet Sitter living in the EU gives their tax number first
+ * (`TaxCard`, DAC7, 29/12/2026): the button waits for it, and the server refuses (`TAX_INFO_REQUIRED`).
  */
-export function PayoutSetupCard() {
+export function PayoutSetupCard({ taxReady }: { taxReady: boolean }) {
   const { stripe } = useLocalSearchParams<{ stripe?: string }>();
   const [status, setStatus] = useState<StripeAccountStatus>();
   const [busy, setBusy] = useState(false);
@@ -75,6 +76,7 @@ export function PayoutSetupCard() {
           label={started ? 'Compléter mes informations' : 'Configurer mes paiements'}
           icon="arrow-right"
           loading={busy}
+          disabled={!taxReady}
           onPress={() => open('onboard')}
           testID="payout-onboard"
         />

@@ -1291,14 +1291,29 @@ try {
     await id('sitter-phone').fill('079 123 45 67');
     await shot('sitter-personal');
     await id('sitter-next').click();
-    // 4 · Votre statut (29/12/2026): particulier (notice and box) or professionnel with a checked SIRET / IDE.
+    // 4 · Votre statut (29/12/2026): particulier (notice and box) or professionnel with a checked SIRET / IDE / VAT number.
     await id('onboarding-stage-label').last().getByText('Étape 5 sur 9 · Votre statut').waitFor();
     if (!(await id('sitter-next').isDisabled())) throw new Error('the status must be chosen');
     await id('sitter-status-individual').click();
     await id('sitter-status-notice').getByText(/DAC7/).waitFor();
     if (!(await id('sitter-next').isDisabled())) throw new Error('the particulier box must be ticked');
     await id('sitter-status-professional').click();
-    await id('sitter-business-ch').click();
+    // Another EU country: the VAT number (VIES); without one, no professional status (founder's decision, 29/12/2026).
+    await id('sitter-business-country').click();
+    await id('business-country-PT').click();
+    await id('sitter-business-number').fill('PT 51612345');
+    await page.getByText('Numéro de TVA invalide').waitFor();
+    await id('sitter-business-number').fill('pt516123456');
+    if ((await id('sitter-business-number').inputValue()) !== 'PT 516123456') throw new Error('the VAT number keeps its prefix once');
+    await id('business-later').waitFor();
+    await id('sitter-business-novat').click();
+    await id('sitter-business-unavailable').getByText('Sans numéro de TVA, inscrivez-vous comme particulier.').waitFor();
+    if (await id('sitter-status-attest').count()) throw new Error('no professional status without a VAT number');
+    await id('sitter-business-as-individual').click();
+    await id('sitter-status-notice').waitFor();
+    await id('sitter-status-professional').click();
+    await id('sitter-business-country').click();
+    await id('business-country-CH').click();
     await id('sitter-business-number').fill('CHE-116.281.711');
     await page.getByText('Numéro IDE invalide').waitFor();
     await id('sitter-business-number').fill('116281710');
@@ -1657,6 +1672,35 @@ try {
     await page.getByText(/reste retenue par 4PetsGo jusqu’à la fin de la mission/).waitFor();
     await shot('wallet-why');
     await id('wallet-held-ok').click();
+    // Informations fiscales (DAC7, 29/12/2026): living in Switzerland, nothing to give; living in France, the tax number.
+    await id('tax-state').getByText('Rien à fournir').waitFor();
+    const city = await page.evaluate(() => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      const was = raw.state.mySitter.cityId;
+      raw.state.mySitter.cityId = 'paris';
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+      return was;
+    });
+    await page.reload();
+    await id('tax-state').getByText('À compléter').waitFor();
+    await id('tax-open').click();
+    await page.getByText('Numéro fiscal (France)').waitFor();
+    await id('tax-number').fill('1234567890123');
+    if (!(await id('tax-save').isDisabled())) throw new Error('the attestation comes first');
+    await id('tax-attest').click();
+    await shot('tax-sheet');
+    await id('tax-save').click();
+    await id('tax-state').getByText('Enregistré').waitFor();
+    await page.getByText('Numéro fiscal se terminant par ••• 123').waitFor();
+    await shot('tax-saved');
+    await page.evaluate((was) => {
+      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+      raw.state.mySitter.cityId = was;
+      delete raw.state.mySitter.taxInfo;
+      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+    }, city);
+    await page.reload();
+    await id('requests-wallet').waitFor();
   });
   await step('Pet Sitter home: Accueil tab first, member search moved there, empty feed in the demo', async () => {
     await page.getByRole('tab', { name: /Accueil/ }).click();

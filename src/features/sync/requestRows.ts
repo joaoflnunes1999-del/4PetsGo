@@ -204,6 +204,7 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   NOT_PAID: 'Cette mission n’a pas été payée.',
   SITTERS_ONLY: 'Réservé aux Pet Sitters.',
   COUNTRY_NOT_SERVED: 'Les paiements ne sont pas encore disponibles dans votre pays.',
+  TAX_INFO_REQUIRED: 'Indiquez d’abord votre numéro fiscal.',
   COUNTRY_NOT_OPEN: 'Pour l’instant, 4PetsGo est disponible partout en France et au Portugal et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).',
   OUTSIDE_LAUNCH_ZONE: 'Pour l’instant, 4PetsGo est disponible partout en France et au Portugal et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).',
   SITTER_MIN_NOTICE: 'Ce Pet Sitter demande un délai plus long avant le début de la mission. Choisissez des dates plus tardives.',

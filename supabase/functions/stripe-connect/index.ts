@@ -46,6 +46,10 @@ Deno.serve(async (req) => {
     }
 
     if (body.action !== 'onboard') return json(400, { code: 'UNKNOWN_ACTION' });
+    // DAC7 (29/12/2026): a Pet Sitter living in the EU gives their tax number (or has a verified business) first.
+    const { data: taxOk, error: taxError } = await admin.rpc('tax_info_ok', { p_profile: user.id });
+    if (taxError) throw taxError;
+    if (!taxOk) return json(409, { code: 'TAX_INFO_REQUIRED' });
     let accountId = existing?.account_id as string | undefined;
     if (!accountId) {
       // The Pet Sitter's own country (Europe, 04/12/2026); paid in euros, or in francs in Switzerland.

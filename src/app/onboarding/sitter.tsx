@@ -44,8 +44,8 @@ import { geoCountry } from '@/lib/geoCountry';
 import { useLanguage } from '@/i18n';
 import { Captcha } from '@/components/auth/Captcha';
 import { CharterAccept } from '@/components/charter/Charter';
-import { lookupBlocks, type StatusDraft, StatusStep, useBusinessLookup } from '@/components/business/StatusStep';
-import { businessCountryFor, businessNumber, isValidBusinessNumber } from '@/features/business/business';
+import { businessReady, type StatusDraft, StatusStep, useBusinessLookup } from '@/components/business/StatusStep';
+import { businessCountryFor, businessKind, businessNumber } from '@/features/business/business';
 import { CHARTER_VERSION } from '@/features/charter/charter';
 import { MissingHint } from '@/components/onboarding/MissingHint';
 
@@ -123,7 +123,7 @@ export default function SitterOnboarding() {
   const [statusDraft, setStatusDraft] = useDraft<StatusDraft>('signup:sitter:status', { country: businessCountryFor(geo), number: '', attest: false });
   const pro = statusDraft.status === 'professional';
   const lookup = useBusinessLookup(statusDraft.country, statusDraft.number, pro);
-  const businessOk = !pro || (isValidBusinessNumber(statusDraft.country, statusDraft.number) && !lookupBlocks(lookup));
+  const businessOk = !pro || businessReady(statusDraft, lookup);
   const statusValid = !!statusDraft.status && businessOk && statusDraft.attest;
   const [experience, setExperience] = useDraft('signup:sitter:experience', 1);
   const [services, setServices] = useDraft<ServiceType[]>('signup:sitter:services', []);
@@ -211,7 +211,14 @@ export default function SitterOnboarding() {
                 : !statusDraft.status
                   ? ['Choisissez votre statut : particulier ou professionnel.', 'status']
                   : !businessOk
-                  ? [lookup === 'checking' ? 'Recherche de votre entreprise dans le registre officiel…' : 'Indiquez le numéro d’une entreprise active.', 'business']
+                  ? [
+                      !businessKind(statusDraft.country) || statusDraft.noVat
+                        ? 'Sans numéro de TVA, inscrivez-vous comme particulier.'
+                        : lookup === 'checking'
+                          ? 'Recherche de votre entreprise dans le registre officiel…'
+                          : 'Indiquez le numéro d’une entreprise active.',
+                      'business',
+                    ]
                   : !statusDraft.attest
                   ? ['Cochez l’attestation de votre statut.', 'statusAttest']
                   : !cityId

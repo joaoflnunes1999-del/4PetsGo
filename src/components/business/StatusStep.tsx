@@ -1,18 +1,24 @@
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import { Icon, type IconName, Input, RevealTarget, Tappable, Text } from '@/components/ui';
+import { ActionSheet, Button, Icon, type IconName, Input, RevealTarget, Tappable, Text } from '@/components/ui';
+import type { Country } from '@/domain/types';
 import {
+  BUSINESS_COUNTRIES,
   type BusinessCountry,
+  businessKind,
   businessNumber,
+  businessNumberComplete,
   formatBusinessNumber,
   isValidBusinessNumber,
   type SitterStatus,
 } from '@/features/business/business';
+import { countryName } from '@/features/locale/countries';
 import { type Lookup, lookupBusiness } from '@/lib/business';
 import { colors, concentricRadius, radius, spacing, themedStyles } from '@/theme';
 
-export type StatusDraft = { status?: SitterStatus; country: BusinessCountry; number: string; attest: boolean };
+/** `noVat`: « Je n’ai pas de numéro de TVA » (no professional status then, founder's decision of 29/12/2026). */
+export type StatusDraft = { status?: SitterStatus; country: BusinessCountry; number: string; attest: boolean; noVat?: boolean };
 
 /** What the register said about the number typed (sign-up), refreshed when the number changes. */
 export function useBusinessLookup(country: BusinessCountry, number: string, enabled: boolean): Lookup | 'checking' | undefined {
@@ -36,23 +42,27 @@ export function useBusinessLookup(country: BusinessCountry, number: string, enab
 export const lookupBlocks = (l: ReturnType<typeof useBusinessLookup>) =>
   l === 'checking' || (typeof l === 'object' && (l.kind === 'notFound' || (l.kind === 'found' && !l.active)));
 
-function Choice({ on, icon, title, body, onPress, testID }: { on: boolean; icon: IconName; title: string; body: string; onPress: () => void; testID: string }) {
+/** A professional's business can go on: a register for the country, a number (with a VAT number outside FR and CH), not refused. */
+export const businessReady = (draft: StatusDraft, lookup: ReturnType<typeof useBusinessLookup>) =>
+  !!businessKind(draft.country) && !draft.noVat && isValidBusinessNumber(draft.country, draft.number) && !lookupBlocks(lookup);
+
+/** No professional status for this draft: a country without a register we can read, or no VAT number. */
+const noProStatus = (draft: StatusDraft) => !businessKind(draft.country) || (businessKind(draft.country) === 'vat' && !!draft.noVat);
+
+function Choice({ on, icon, title, onPress, testID }: { on: boolean; icon: IconName; title: string; onPress: () => void; testID: string }) {
   return (
     <Tappable accessibilityRole="radio" accessibilityState={{ selected: on }} onPress={onPress} style={[styles.choice, on ? styles.choiceOn : null]} testID={testID}>
       <View style={[styles.choiceIcon, on ? styles.choiceIconOn : null]}>
         <Icon name={icon} size={18} color={on ? 'textInverse' : 'primary'} />
       </View>
-      <View style={styles.flex}>
-        <Text variant="bodyStrong">{title}</Text>
-        <Text variant="caption" color="textMuted">
-          {body}
-        </Text>
-      </View>
+      <Text variant="bodyStrong" style={styles.flex}>
+        {title}
+      </Text>
     </Tappable>
   );
 }
 
-function Check({ on, label, onPress, testID }: { on: boolean; label: string; onPress: () => void; testID: string }) {
+export function Check({ on, label, onPress, testID }: { on: boolean; label: string; onPress: () => void; testID: string }) {
   return (
     <Tappable accessibilityRole="checkbox" accessibilityState={{ checked: on }} onPress={onPress} style={styles.row} testID={testID}>
       <View style={[styles.check, on ? styles.checkOn : null]}>{on ? <Icon name="check" size={14} color="textInverse" /> : null}</View>
@@ -63,8 +73,8 @@ function Check({ on, label, onPress, testID }: { on: boolean; label: string; onP
   );
 }
 
-/** What the register answered, under the number. */
-function LookupCard({ lookup }: { lookup: ReturnType<typeof useBusinessLookup> }) {
+/** What the register answered, one line under the number (simplified mock-up of 29/12/2026). */
+function LookupLine({ lookup }: { lookup: ReturnType<typeof useBusinessLookup> }) {
   if (!lookup) return null;
   if (lookup === 'checking')
     return (
@@ -77,14 +87,20 @@ function LookupCard({ lookup }: { lookup: ReturnType<typeof useBusinessLookup> }
     );
   if (lookup.kind === 'found' && lookup.active)
     return (
-      <View style={[styles.result, styles.resultOk]} testID="business-found">
+      <View style={styles.row} testID="business-found">
         <Icon name="check-circle" size={18} color="primary" />
-        <View style={styles.flex}>
-          <Text variant="bodyStrong">Entreprise trouvée · active</Text>
-          <Text variant="caption" color="textMuted">
-            {[lookup.name, lookup.city].filter(Boolean).join(' · ')}
-          </Text>
-        </View>
+        <Text variant="callout" color="primary" style={[styles.flex, styles.bold]}>
+          {lookup.name ? (
+            <>
+              <Text variant="callout" color="primary" style={styles.bold} raw>
+                {lookup.name}
+              </Text>
+              {' · active'}
+            </>
+          ) : (
+            'Numéro de TVA actif'
+          )}
+        </Text>
       </View>
     );
   const text =
@@ -97,7 +113,7 @@ function LookupCard({ lookup }: { lookup: ReturnType<typeof useBusinessLookup> }
           : 'Nous vérifierons ce numéro dans le registre officiel après votre inscription.';
   const bad = lookup.kind === 'found' || lookup.kind === 'notFound';
   return (
-    <View style={[styles.result, bad ? styles.resultBad : null]} testID={bad ? 'business-not-found' : 'business-later'}>
+    <View style={styles.row} testID={bad ? 'business-not-found' : 'business-later'}>
       <Icon name={bad ? 'alert-circle' : 'clock'} size={18} color={bad ? 'danger' : 'textMuted'} />
       <Text variant="caption" color={bad ? 'danger' : 'textMuted'} style={styles.flex}>
         {text}
@@ -106,6 +122,9 @@ function LookupCard({ lookup }: { lookup: ReturnType<typeof useBusinessLookup> }
   );
 }
 
+const NUMBER_LABEL = { siret: 'Numéro SIRET', ide: 'Numéro IDE', vat: 'Numéro de TVA' } as const;
+const INVALID = { siret: 'Numéro SIRET invalide', ide: 'Numéro IDE invalide', vat: 'Numéro de TVA invalide' } as const;
+
 /**
  * « Votre statut » (founder's decisions of 29/12/2026, approved mock-up): particulier or professionnel. A
  * professionnel gives a SIRET (France) or an IDE (Switzerland), looked up in the official register while typing;
@@ -113,31 +132,25 @@ function LookupCard({ lookup }: { lookup: ReturnType<typeof useBusinessLookup> }
  * ⚠️ à valider by a lawyer.
  */
 export function StatusStep({ draft, onChange, lookup }: { draft: StatusDraft; onChange: (d: StatusDraft) => void; lookup: ReturnType<typeof useBusinessLookup> }) {
+  const [countries, setCountries] = useState(false);
   const set = (patch: Partial<StatusDraft>) => onChange({ ...draft, ...patch });
   const pro = draft.status === 'professional';
-  const digits = businessNumber(draft.country, draft.number);
-  const complete = draft.country === 'FR' ? digits.length === 14 : digits.length === 9;
-  const formatError = complete && !isValidBusinessNumber(draft.country, digits) ? (draft.country === 'FR' ? 'Numéro SIRET invalide' : 'Numéro IDE invalide') : undefined;
+  const kind = businessKind(draft.country);
+  const formatError =
+    kind && businessNumberComplete(draft.country, draft.number) && !isValidBusinessNumber(draft.country, draft.number) ? INVALID[kind] : undefined;
+  const blocked = noProStatus(draft);
   return (
     <View style={styles.gap}>
       <RevealTarget id="status">
         <View style={styles.gap}>
           <Choice
             on={draft.status === 'individual'}
-            icon="home"
+            icon="user"
             title="Particulier"
-            body="Je garde des animaux de temps en temps"
             onPress={() => set({ status: 'individual', attest: false })}
             testID="sitter-status-individual"
           />
-          <Choice
-            on={pro}
-            icon="briefcase"
-            title="Professionnel"
-            body="J’ai une entreprise (SIRET ou IDE)"
-            onPress={() => set({ status: 'professional', attest: false })}
-            testID="sitter-status-professional"
-          />
+          <Choice on={pro} icon="award" title="Professionnel" onPress={() => set({ status: 'professional', attest: false })} testID="sitter-status-professional" />
         </View>
       </RevealTarget>
       {draft.status === 'individual' ? (
@@ -153,44 +166,66 @@ export function StatusStep({ draft, onChange, lookup }: { draft: StatusDraft; on
       {pro ? (
         <RevealTarget id="business">
           <View style={styles.gap}>
-            <View style={styles.countries}>
-              {(['FR', 'CH'] as const).map((c) => (
-                <Tappable
-                  key={c}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: draft.country === c }}
-                  onPress={() => set({ country: c, number: '' })}
-                  style={[styles.country, draft.country === c ? styles.countryOn : null]}
-                  testID={`sitter-business-${c.toLowerCase()}`}
-                >
-                  <Text variant="label" color={draft.country === c ? 'textInverse' : 'text'}>
-                    {c === 'FR' ? 'France · SIRET' : 'Suisse · IDE'}
-                  </Text>
-                </Tappable>
-              ))}
-            </View>
-            <Input
-              label={draft.country === 'FR' ? 'Numéro SIRET' : 'Numéro IDE'}
-              required
-              value={formatBusinessNumber(draft.country, draft.number)}
-              onChangeText={(v) => set({ number: businessNumber(draft.country, v).slice(0, draft.country === 'FR' ? 14 : 9) })}
-              placeholder={draft.country === 'FR' ? '123 456 789 00012' : 'CHE-123.456.789'}
-              keyboardType="number-pad"
-              autoComplete="off"
-              helper={draft.country === 'FR' ? 'Les 14 chiffres de votre établissement.' : 'Votre numéro d’identification des entreprises (CHE-…).'}
-              error={formatError}
-              testID="sitter-business-number"
-            />
-            <LookupCard lookup={formatError ? undefined : lookup} />
-            <View style={styles.note}>
-              <Text variant="callout">
-                Les propriétaires verront le badge <Text variant="callout" style={styles.bold}>« Professionnel vérifié »</Text> sur votre profil une fois votre entreprise vérifiée à votre nom. Vous restez responsable de vos obligations de professionnel (assurance, déclarations, facturation).
+            <View style={styles.field}>
+              <Text variant="label" color="textMuted">
+                Pays de l’entreprise
               </Text>
+              <Tappable accessibilityRole="button" onPress={() => setCountries(true)} style={styles.select} testID="sitter-business-country">
+                <Text variant="bodyStrong" style={styles.flex}>
+                  {countryName(draft.country as Country)}
+                </Text>
+                <Icon name="chevron-down" size={18} color="textMuted" />
+              </Tappable>
             </View>
+            {kind === 'vat' ? (
+              <Tappable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: !!draft.noVat }}
+                onPress={() => set({ noVat: !draft.noVat, attest: false })}
+                style={styles.row}
+                testID="sitter-business-novat"
+              >
+                <View style={[styles.check, draft.noVat ? styles.checkOn : null]}>{draft.noVat ? <Icon name="check" size={14} color="textInverse" /> : null}</View>
+                <Text variant="callout" style={[styles.flex, styles.bold]}>
+                  Je n’ai pas de numéro de TVA
+                </Text>
+              </Tappable>
+            ) : null}
+            {blocked ? (
+              <View style={styles.gap}>
+                <View style={styles.warn} testID="sitter-business-unavailable">
+                  <Text variant="callout" color="warning">
+                    {kind ? 'Sans numéro de TVA, inscrivez-vous comme particulier.' : 'Dans ce pays, inscrivez-vous comme particulier.'}
+                  </Text>
+                </View>
+                <Button
+                  label="Continuer comme particulier"
+                  variant="secondary"
+                  onPress={() => set({ status: 'individual', noVat: false, attest: false })}
+                  testID="sitter-business-as-individual"
+                />
+              </View>
+            ) : kind ? (
+              <>
+                <Input
+                  label={NUMBER_LABEL[kind]}
+                  required
+                  value={formatBusinessNumber(draft.country, draft.number)}
+                  onChangeText={(v) => set({ number: businessNumber(draft.country, v) })}
+                  placeholder={kind === 'siret' ? '123 456 789 00012' : kind === 'ide' ? 'CHE-123.456.789' : formatBusinessNumber(draft.country, '123456789')}
+                  keyboardType={kind === 'vat' ? 'default' : 'number-pad'}
+                  autoCapitalize="characters"
+                  autoComplete="off"
+                  error={formatError}
+                  testID="sitter-business-number"
+                />
+                <LookupLine lookup={formatError ? undefined : lookup} />
+              </>
+            ) : null}
           </View>
         </RevealTarget>
       ) : null}
-      {draft.status ? (
+      {draft.status && !(pro && blocked) ? (
         <RevealTarget id="statusAttest">
           <Check
             on={draft.attest}
@@ -200,6 +235,17 @@ export function StatusStep({ draft, onChange, lookup }: { draft: StatusDraft; on
           />
         </RevealTarget>
       ) : null}
+      <ActionSheet
+        visible={countries}
+        onClose={() => setCountries(false)}
+        title="Pays de l’entreprise"
+        actions={BUSINESS_COUNTRIES.map((c) => ({
+          label: countryName(c as Country),
+          icon: c === draft.country ? ('check' as const) : undefined,
+          onPress: () => set({ country: c, number: '', noVat: false, attest: false }),
+          testID: `business-country-${c}`,
+        }))}
+      />
     </View>
   );
 }
@@ -229,19 +275,18 @@ const styles = themedStyles(() => ({
     borderColor: colors.border,
     backgroundColor: colors.background,
   },
-  countries: { flexDirection: 'row', gap: spacing.sm },
-  check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
-  checkOn: { backgroundColor: colors.primary },
-  country: { paddingHorizontal: spacing.md, paddingVertical: spacing.xs + 3, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.fieldBorder, backgroundColor: colors.surface },
-  countryOn: { backgroundColor: colors.primary, borderColor: colors.primary },
-  result: {
+  field: { gap: spacing.xs + 2 },
+  select: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    padding: spacing.sm + 2,
+    padding: spacing.md,
     borderRadius: concentricRadius(radius.lg, spacing.md),
-    backgroundColor: colors.background,
+    borderWidth: 1,
+    borderColor: colors.fieldBorder,
+    backgroundColor: colors.surface,
   },
-  resultOk: { backgroundColor: colors.brandSurface, borderWidth: 1, borderColor: colors.selectedBorder },
-  resultBad: { borderWidth: 1, borderColor: colors.danger },
+  warn: { padding: spacing.sm + 4, borderRadius: concentricRadius(radius.lg, spacing.md), backgroundColor: colors.warningSoft },
+  check: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  checkOn: { backgroundColor: colors.primary },
 }));

@@ -1,5 +1,5 @@
 import { assertEquals } from 'jsr:@std/assert@1';
-import { belongsTo, parseCh, parseFr, validNumber } from './business.ts';
+import { belongsTo, businessKind, normalizeNumber, parseCh, parseFr, parseTin, parseVies, validNumber } from './business.ts';
 
 Deno.test('numbers', () => {
   assertEquals(validNumber('FR', '98277091900016'), true);
@@ -42,4 +42,36 @@ Deno.test('names: accents and case ignored, whole words only', () => {
   assertEquals(belongsTo({ name: 'GARDE ÉLODIE LEFÈVRE', city: '', active: true, people: [] }, 'Lefevre'), true);
   assertEquals(belongsTo({ name: 'LEFEVRES', city: '', active: true, people: [] }, 'Lefevre'), false);
   assertEquals(belongsTo({ name: 'X', city: '', active: true, people: [] }, ''), false);
+});
+
+Deno.test('VAT numbers of the other EU countries', () => {
+  assertEquals(businessKind('PT'), 'vat');
+  assertEquals(businessKind('GB'), null);
+  assertEquals(normalizeNumber('GR', 'el 123456789'), '123456789');
+  assertEquals(validNumber('DE', '811569869'), true);
+  assertEquals(validNumber('DE', '81156986'), false);
+  assertEquals(validNumber('NO', '123456789'), false);
+});
+
+Deno.test('VIES answers (real shapes of 29/12/2026)', () => {
+  const pt = parseVies({ isValid: true, name: 'EDP, S.A.', address: 'AV 24 DE JULHO N 12\nLISBOA\n1249-300 LISBOA' });
+  assertEquals(pt, { name: 'EDP, S.A.', city: 'LISBOA', active: true, people: [] });
+  assertEquals(parseVies({ valid: true, name: '---', address: '---' }), { name: '', city: '', active: true, people: [] });
+  assertEquals(parseVies({ valid: false }), null);
+  let threw = false;
+  try {
+    parseVies({ actionSucceed: false, errorWrappers: [{ error: 'MS_UNAVAILABLE' }] });
+  } catch {
+    threw = true;
+  }
+  assertEquals(threw, true);
+  // A country that gives no name: the number alone makes the badge (⚠️ à valider), never a name match.
+  assertEquals(belongsTo({ name: '', city: '', active: true, people: [] }, 'Schmidt'), false);
+});
+
+Deno.test('TIN on Europa answers', () => {
+  assertEquals(parseTin('<ns2:validStructure>true</ns2:validStructure><ns2:validSyntax>true</ns2:validSyntax>'), true);
+  assertEquals(parseTin('<ns2:validStructure>true</ns2:validStructure><ns2:validSyntax>false</ns2:validSyntax>'), false);
+  assertEquals(parseTin('<ns2:validStructure>false</ns2:validStructure>'), false);
+  assertEquals(parseTin('<html>down</html>'), null);
 });

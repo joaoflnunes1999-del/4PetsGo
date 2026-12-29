@@ -1,6 +1,6 @@
 -- Statut du Pet Sitter (founder's decisions of 29/12/2026): particulier or professionnel. The badge « Professionnel
--- vérifié » comes only from the official register (SIRET in France, IDE in Switzerland), checked by the Edge Function
--- verify-business, which records the result here. The member chooses their status; never the verification.
+-- vérifié » comes only from an official register (SIRET in France, IDE in Switzerland, the VAT number in VIES for the
+-- other EU countries), checked by the Edge Function verify-business, which records the result here. The member chooses their status; never the verification.
 
 alter table public.sitter_profiles
   add column sitter_status text not null default 'individual' check (sitter_status in ('individual', 'professional')),
@@ -9,8 +9,13 @@ alter table public.sitter_profiles
 -- The business behind a professional: read by its Pet Sitter only, written by the server only.
 create table public.sitter_business (
   profile_id uuid primary key references public.sitter_profiles (id) on delete cascade,
-  country text not null check (country in ('FR', 'CH')),
-  number text not null check ((country = 'FR' and number ~ '^[0-9]{14}$') or (country = 'CH' and number ~ '^[0-9]{9}$')),
+  -- FR: SIRET; CH: IDE (Liechtenstein too); another EU country: its VAT number without the prefix (VIES).
+  country text not null check (country ~ '^[A-Z]{2}$'),
+  number text not null check (
+    (country = 'FR' and number ~ '^[0-9]{14}$')
+    or (country = 'CH' and number ~ '^[0-9]{9}$')
+    or (country not in ('FR', 'CH') and number ~ '^[0-9A-Z+*]{2,12}$')
+  ),
   name text not null default '' check (char_length(name) <= 200),
   city text not null default '' check (char_length(city) <= 120),
   verified boolean not null default false,

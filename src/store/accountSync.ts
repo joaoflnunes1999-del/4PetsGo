@@ -110,7 +110,9 @@ async function push(uid: string): Promise<void> {
 }
 
 /** The business number: the server's when it has checked one, else the one typed at sign-up on this device. */
-function withBusiness(sitter: SitterProfile, b: RemoteAccount['business'], local: SitterProfile | undefined): SitterProfile {
+function withBusiness(base: SitterProfile, b: RemoteAccount['business'], local: SitterProfile | undefined, tax?: RemoteAccount['tax']): SitterProfile {
+  // DAC7 tax number: only its country and ending stay on the device.
+  const sitter = tax ? { ...base, taxInfo: { country: tax.country, ending: tax.tin.slice(-3) } } : base;
   if (b) {
     return {
       ...sitter,
@@ -130,7 +132,7 @@ function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
   const account = {
     role,
     owner: role === 'owner' ? ownerFromRow(a.profile, sameOwner ? s.owner : undefined, a.avatarUrl, savedOwnerLocation(a.area, a.address)) : undefined,
-    mySitter: role === 'sitter' && a.sitter ? withBusiness(sitterFromRows(a.profile, a.sitter, a.services, a.avatarUrl), a.business, s.mySitter) : undefined,
+    mySitter: role === 'sitter' && a.sitter ? withBusiness(sitterFromRows(a.profile, a.sitter, a.services, a.avatarUrl), a.business, s.mySitter, a.tax) : undefined,
     personal: a.personal ? { lastName: a.personal.last_name, birthDate: a.personal.birth_date ?? '', phone: a.personal.phone ?? '', civility: a.personal.civility ?? undefined, email: email ?? '' } : undefined,
     myAddress: addressFromRow(a.address),
     // The account's day / night choice follows the member to every device (a never-chosen one keeps this device's).

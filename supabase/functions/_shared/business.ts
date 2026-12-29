@@ -1,15 +1,51 @@
-// Statut du Pet Sitter (29/12/2026): the official registers behind the badge « Professionnel vérifié ».
-// France: INSEE / RNE through recherche-entreprises.api.gouv.fr (free, no key). Switzerland: the UID register
-// (www.uid-wse.admin.ch, public SOAP service, no key). Pure parsing and matching here, tested; the calls in verify-business.
+// Statut du Pet Sitter (29/12/2026): the official registers behind the badge « Professionnel vérifié », all free and
+// without a key. France: INSEE / RNE through recherche-entreprises.api.gouv.fr. Switzerland and Liechtenstein: the UID
+// register (www.uid-wse.admin.ch, SOAP). Other EU countries: the VAT number in VIES (European Commission); without one,
+// no professional status (founder's decision). Tax numbers (DAC7): TIN on Europa (European Commission, SOAP).
+// Pure parsing and matching here, tested; the calls in verify-business.
 
-export type Country = 'FR' | 'CH';
+export type Country = string;
 export type Found = { name: string; city: string; active: boolean; people: string[] };
 
 export const FR_SEARCH = 'https://recherche-entreprises.api.gouv.fr/search';
 export const CH_UID = 'https://www.uid-wse.admin.ch/V5.0/PublicServices.svc';
+export const VIES = 'https://ec.europa.eu/taxation_customs/vies/rest-api/check-vat-number';
+export const TIN_CHECK = 'https://ec.europa.eu/taxation_customs/tin/services/checkTinService';
 
-/** Same rules as the app (features/business/business.ts): SIRET Luhn (La Poste apart), IDE modulo 11. */
+/** Same patterns as the app (features/business/business.ts). */
+const VAT_FORMATS: Record<string, RegExp> = {
+  AT: /^U\d{8}$/, BE: /^[01]\d{9}$/, BG: /^\d{9,10}$/, CY: /^\d{8}[A-Z]$/, CZ: /^\d{8,10}$/, DE: /^\d{9}$/,
+  DK: /^\d{8}$/, EE: /^\d{9}$/, ES: /^[0-9A-Z]\d{7}[0-9A-Z]$/, FI: /^\d{8}$/, GR: /^\d{9}$/, HR: /^\d{11}$/,
+  HU: /^\d{8}$/, IE: /^(\d{7}[A-W][A-I]?|\d[A-Z+*]\d{5}[A-W])$/, IT: /^\d{11}$/, LT: /^(\d{9}|\d{12})$/,
+  LU: /^\d{8}$/, LV: /^\d{11}$/, MT: /^\d{8}$/, NL: /^\d{9}B\d{2}$/, PL: /^\d{10}$/, PT: /^\d{9}$/,
+  RO: /^\d{2,10}$/, SE: /^\d{12}$/, SI: /^\d{8}$/, SK: /^\d{10}$/,
+};
+
+export const EU_COUNTRIES = [...Object.keys(VAT_FORMATS), 'FR'];
+
+/** How a business of this country is checked, or null (no professional status there). */
+export function businessKind(country: string): 'siret' | 'ide' | 'vat' | null {
+  if (country === 'FR') return 'siret';
+  if (country === 'CH') return 'ide';
+  return VAT_FORMATS[country] ? 'vat' : null;
+}
+
+/** The European Commission writes Greece « EL ». */
+export const euCode = (country: string) => (country === 'GR' ? 'EL' : country);
+
+/** The number as stored: digits (FR, CH), the VAT number without its prefix (upper case). */
+export function normalizeNumber(country: string, raw: string): string {
+  if (businessKind(country) !== 'vat') return raw.replace(/\D/g, '');
+  const s = raw.toUpperCase().replace(/[^0-9A-Z+*]/g, '');
+  const p = euCode(country);
+  return s.startsWith(p) ? s.slice(p.length) : s;
+}
+
+/** Same rules as the app: SIRET Luhn (La Poste apart), IDE modulo 11, VAT format. */
 export function validNumber(country: Country, n: string): boolean {
+  const kind = businessKind(country);
+  if (!kind) return false;
+  if (kind === 'vat') return VAT_FORMATS[country].test(n);
   if (country === 'FR') {
     if (!/^\d{14}$/.test(n)) return false;
     if (n.startsWith('356000000')) return [...n].reduce((s, c) => s + Number(c), 0) % 5 === 0;
@@ -77,4 +113,31 @@ export function belongsTo(found: Found, lastName: string): boolean {
   if (!words.length) return false;
   const haystacks = [found.name, ...found.people].map((h) => ` ${fold(h)} `);
   return haystacks.some((h) => words.every((w) => h.includes(` ${w} `)));
+}
+
+type ViesAnswer = { valid?: boolean; isValid?: boolean; name?: string; address?: string; errorWrappers?: { error?: string }[] };
+
+/** A VIES answer: valid number found (name and town when the country gives them, « --- » otherwise), or null. */
+export function parseVies(body: unknown): Found | null {
+  const a = body as ViesAnswer;
+  if (a?.errorWrappers?.length) throw new Error(`VIES ${a.errorWrappers[0].error ?? 'error'}`);
+  if (!(a?.valid ?? a?.isValid)) return null;
+  const known = (s?: string) => (s && s.trim() !== '---' ? s.trim() : '');
+  const lines = known(a.address).split('\n').map((l) => l.trim()).filter(Boolean);
+  const town = (lines[lines.length - 1] ?? '').replace(/^[0-9A-Z-]*\d[0-9A-Z-]*\s+/, '');
+  return { name: known(a.name), city: town, active: true, people: [] };
+}
+
+export function tinRequest(country: string, tin: string): string {
+  return `<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/" xmlns:urn="urn:ec.europa.eu:taxud:tin:services:checkTin:types"><soapenv:Body><urn:checkTin><urn:countryCode>${euCode(country)}</urn:countryCode><urn:tinNumber>${tin}</urn:tinNumber></urn:checkTin></soapenv:Body></soapenv:Envelope>`;
+}
+
+/**
+ * TIN on Europa's answer: valid when the structure is right and the check digit is not refused (a country without a
+ * check digit gives no syntax answer). null: no answer to read (the service is down).
+ */
+export function parseTin(xml: string): boolean | null {
+  const structure = tag(xml, 'validStructure');
+  if (structure === undefined) return null;
+  return structure === 'true' && tag(xml, 'validSyntax') !== 'false';
 }

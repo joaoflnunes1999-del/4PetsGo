@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button, Card, Icon, Sheet, Tappable, Text } from '@/components/ui';
 import { PayoutSetupCard } from '@/components/wallet/PayoutSetupCard';
+import { TaxCard, taxReady } from '@/components/tax/TaxCard';
 import { SERVICE_LABELS, currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
@@ -78,8 +79,9 @@ export function WalletSection({ children }: { children?: ReactNode }) {
       {/* What the screen puts right under the card (Demandes: « Mes clients »). */}
       {children}
 
-      {/* Payouts through Stripe: real accounts only (the demo has no Stripe). */}
-      {signedIn ? <PayoutSetupCard /> : null}
+      {/* DAC7 tax number first (29/12/2026), then payouts through Stripe: real accounts only (the demo has no Stripe). */}
+      <TaxCard />
+      {signedIn ? <PayoutSetupCard taxReady={taxReady(mySitter)} /> : null}
 
       {/* No mission yet: nothing (founder's request, 08/12/2026); the list and its title come with the first mission. */}
       {lines.length === 0 ? null : (

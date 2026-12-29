@@ -61,6 +61,15 @@ begin
   reset role;
   assert not exists (select 1 from public.sitter_business where profile_id = a), 'business forgotten';
 
+  -- Another EU country: the VAT number from VIES, without its prefix.
+  v_res := public.business_check_record(b, 'PT', '516123456', 'EXEMPLO PET CARE LDA', 'BRAGA', null);
+  assert (v_res ->> 'verified')::boolean, 'a VAT number verified in VIES gives the badge';
+  begin
+    perform public.business_check_record(b, 'PT', 'PT-516', '', '', null); v_ok := false;
+  exception when check_violation then v_ok := true;
+  end;
+  assert v_ok, 'the number is stored without its prefix or punctuation';
+
   -- The sign-up lookup is limited per IP address.
   update private.rate_limit_rules set max_hits = 20 where bucket = 'registry_ip';
   for i in 1..20 loop perform public.registry_lookup_allowed('203.0.113.7'); end loop;
