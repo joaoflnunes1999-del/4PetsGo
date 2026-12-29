@@ -396,7 +396,7 @@ function Finances(p: Props & { dashboard: AdminDashboard; insights: AdminInsight
             <Grid cols={cols}>
               <Stat label="Payé par les Owners" value={formatMoney(m.paid, cur)} />
               <Stat label="Revenus 4PetsGo" value={formatMoney(platformRevenue(m), cur)} testID={cur === 'EUR' ? 'admin-revenue' : undefined} />
-              <Stat label="Frais de service" value={formatMoney(m.owner_fees, cur)} sub="5 % · 1 % Club" />
+              <Stat label="Frais de service" value={formatMoney(m.owner_fees, cur)} sub="10 % · 2 % Club" />
               <Stat label="Commissions" value={formatMoney(m.commissions, cur)} />
               <Stat label="Pour les Pet Sitters" value={formatMoney(m.to_sitters, cur)} sub={`${formatMoney(m.held, cur)} retenus`} />
               <Stat label="Part gardée par 4PetsGo" value={pctText(percent(platformRevenue(m), m.paid))} />

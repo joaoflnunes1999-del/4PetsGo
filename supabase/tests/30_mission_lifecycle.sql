@@ -27,7 +27,7 @@ begin
   v_code := public.get_dropoff_code(v_mission);
   assert v_code ~ '^\d{6}$', 'six-digit drop-off code';
   insert into public.messages (mission_id, sender_id, body) values (v_mission, auth.uid(), 'Bonjour Camille !');
-  assert (select owner_fee_cents from public.missions where id = v_mission) = 300, 'owner fee 5 %';
+  assert (select owner_fee_cents from public.missions where id = v_mission) = 600, 'owner fee 10 %';
   insert into public._m values ('mA', v_mission::text), ('codeA', v_code);
   raise notice 'confirm: only the owner confirms; chat opens after confirmation; 6-digit drop-off code for the owner';
 end $$;
@@ -114,8 +114,8 @@ begin
   assert (select refund_cents from public.missions where id = v_mission) = 6000, 'owner refunded 3 days';
   assert (select amount_cents from public.wallet_entries where mission_id = v_mission) = 2000 - 100;
   assert (select paw_points from public.sitter_profiles where id = '00000000-0000-0000-0000-0000000000c2') = 0, 'no points when the sitter withdraws';
-  assert (select owner_fee_refund_cents from public.missions where id = v_mission) = 400, 'owner 5 % fee refunded in full';
-  raise notice 'early end (sitter withdraws): owner pays only the days done, rest refunded, 5 %% fee refunded in full, no Paw Points';
+  assert (select owner_fee_refund_cents from public.missions where id = v_mission) = 800, 'owner 10 % fee refunded in full';
+  raise notice 'early end (sitter withdraws): owner pays only the days done, rest refunded, 10 %% fee refunded in full, no Paw Points';
 end $$;
 
 -- Cancellation before the drop-off.
@@ -150,7 +150,7 @@ begin
   perform public.cancel_mission(v_m, 'Changement de programme');
   reset role;
   assert (select refund_cents from public.missions where id = v_m) = 6000 and (select cancellation_fee_cents from public.missions where id = v_m) = 0;
-  assert (select owner_fee_refund_cents from public.missions where id = v_m) = 0, 'owner cancels: 5 % fee kept';
+  assert (select owner_fee_refund_cents from public.missions where id = v_m) = 0, 'owner cancels: 10 % fee kept';
 
   -- Owner cancels 5 days ahead → 75 % refunded, 25 % retained for the sitter (minus commission).
   v_m := pg_temp.new_confirmed_mission('00000000-0000-0000-0000-0000000000c1', current_date + 5, 8000);
@@ -170,9 +170,9 @@ begin
   perform public.waive_cancellation_fee(v_m);
   reset role;
   assert (select refund_cents from public.missions where id = v_m) = 8000 and (select cancellation_fee_waived from public.missions where id = v_m);
-  assert (select owner_fee_refund_cents from public.missions where id = v_m) = 0, '4PetsGo keeps its 5 % fee even with compassion';
+  assert (select owner_fee_refund_cents from public.missions where id = v_m) = 0, '4PetsGo keeps its 10 % fee even with compassion';
   assert (select status from public.wallet_entries where mission_id = v_m) = 'cancelled';
-  raise notice 'compassion: only the sitter can waive; service price refunded 100 %%, 4PetsGo 5 %% fee still charged';
+  raise notice 'compassion: only the sitter can waive; service price refunded 100 %%, 4PetsGo 10 %% fee still charged';
 
   -- Owner cancels on the start day (< 24 h) → nothing refunded.
   v_m := pg_temp.new_confirmed_mission('00000000-0000-0000-0000-0000000000c1', current_date, 5000);
@@ -186,8 +186,8 @@ begin
   perform pg_temp.act('00000000-0000-0000-0000-0000000000c2'); set local role authenticated;
   perform public.cancel_mission(v_m, 'Urgence familiale');
   reset role;
-  assert (select refund_cents from public.missions where id = v_m) = 5000 and (select owner_fee_refund_cents from public.missions where id = v_m) = 250;
-  raise notice 'sitter cancellation: owner refunded 100 %% including the 5 %% fee';
+  assert (select refund_cents from public.missions where id = v_m) = 5000 and (select owner_fee_refund_cents from public.missions where id = v_m) = 500;
+  raise notice 'sitter cancellation: owner refunded 100 %% including the 10 %% fee';
 end $$;
 
 drop table public._m;

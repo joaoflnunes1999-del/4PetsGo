@@ -12,7 +12,7 @@ begin
   assert (select currency from public.pricing_config where country = 'CH') = 'CHF';
   assert (select bool_and(currency = 'EUR') from public.pricing_config where country <> 'CH'), 'euros elsewhere';
   assert (select bool_and(km_rate_cents = 37) from public.pricing_config where country <> 'CH'), 'same km rate';
-  assert (select bool_and(owner_fee_rate = 0.05 and club_owner_fee_rate = 0.01 and pro_commission = 0)
+  assert (select bool_and(owner_fee_rate = 0.10 and club_owner_fee_rate = 0.02 and pro_commission = 0)
           from public.pricing_config), 'same fees and commissions';
   assert (select min_daily_cents from public.pricing_config where country = 'CH')
          = '{"cat":2020,"dogSmall":2140,"dogMedium":2610,"dogLarge":3080,"dogXL":4030}'::jsonb, 'Switzerland unchanged';

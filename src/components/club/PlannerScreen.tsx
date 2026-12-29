@@ -26,7 +26,7 @@ const PERKS = [
   'L’agenda de tous les Pet Sitters près de chez vous',
   'Vos meilleures périodes en un coup d’œil',
   'Les Pet Sitters libres sur toute votre période',
-  '5 fois moins de frais (1 % au lieu de 5 %)',
+  '5 fois moins de frais (2 % au lieu de 10 %)',
 ];
 const SERVICES: { id: ServiceType; label: string }[] = [
   { id: 'boarding', label: 'Garde' },

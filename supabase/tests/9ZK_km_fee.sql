@@ -64,7 +64,7 @@ begin
   assert (select q.price_cents from public.stripe_checkout_quote(v_m.id, '00000000-0000-0000-0000-00000000ee01') q) = 6000 + v_trip * 3,
     'checkout charges the fee';
   assert (select q.owner_fee_cents from public.stripe_checkout_quote(v_m.id, '00000000-0000-0000-0000-00000000ee01') q)
-    = round((6000 + v_trip * 3) * 0.05), 'owner fee on the fee too';
+    = round((6000 + v_trip * 3) * 0.10), 'owner fee on the fee too';
 
   -- An Owner without a zone: no fee.
   perform pg_temp.act('00000000-0000-0000-0000-00000000ee03'); set local role authenticated;

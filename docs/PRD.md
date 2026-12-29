@@ -123,7 +123,7 @@ Une seule application. L'utilisateur choisit son rôle à l'inscription.
 
 | | Taux |
 |---|---|
-| Frais Owner (ajoutés au prix) | **5 %**, fixe |
+| Frais Owner (ajoutés au prix) | **10 %**, fixe (décision du fondateur du 29/12/2026, 5 % auparavant) |
 | Commission Pet Sitter (déduite) | **Beginner 5 % · Explorer 4 % · Advanced 3 % · Expert 2 % · Master 1 %** |
 
 *Exemple pour une garde de 210 € réalisée par un Pet Sitter Master : l'Owner paie 220,50 €, le Pet Sitter reçoit 207,90 € et la plateforme encaisse 12,60 €.*
@@ -132,12 +132,12 @@ Une seule application. L'utilisateur choisit son rôle à l'inscription.
 
 Règles validées par le fondateur le 25/11/2026 :
 
-1. Dès que l'Owner et le Pet Sitter sont d'accord sur le prix, **l'Owner paie la totalité du séjour** : prix du service et frais de 5 %. Le paiement passe par **Stripe Connect** (service réel, donc **hors achats intégrés Apple**). En phase 2, ce paiement est remplacé par le bouton « Confirmer la mission ».
+1. Dès que l'Owner et le Pet Sitter sont d'accord sur le prix, **l'Owner paie la totalité du séjour** : prix du service et frais de 10 %. Le paiement passe par **Stripe Connect** (service réel, donc **hors achats intégrés Apple**). En phase 2, ce paiement est remplacé par le bouton « Confirmer la mission ».
 2. L'app génère un **code de remise à 6 chiffres**, visible seulement par l'Owner, avec l'avertissement : *« Ce code ne doit être donné qu'au moment de la remise de votre animal au Pet Sitter. »*
 3. **Le Pet Sitter saisit ce code à la remise de l'animal.** La mission démarre et sa part (prix moins sa commission) est créditée dans son **portefeuille, en statut « Retenu »** jusqu'à la fin de la mission.
 4. À tout moment, le Pet Sitter dispose dans le chat de l'onglet **« Générer le code de remise »** (fin de mission ou fin anticipée). **L'Owner saisit ce code dans le chat** pour valider la fin de la mission.
 5. **Fin anticipée** : avant le dernier jour, le Pet Sitter indique qui met fin à la garde. L'Owner voit ce motif avant de saisir le code.
-   - **Le Pet Sitter se désiste** : l'Owner ne paie que les jours effectués (au prorata) ; le reste lui est remboursé, ainsi que **la totalité des frais de 5 %** ; aucun Paw Point.
+   - **Le Pet Sitter se désiste** : l'Owner ne paie que les jours effectués (au prorata) ; le reste lui est remboursé, ainsi que **la totalité des frais de 10 %** ; aucun Paw Point.
    - **L'Owner reprend son animal plus tôt** : aucun remboursement.
 6. À la fin de la mission, la part du Pet Sitter passe en statut **« Disponible »**. Il peut alors la **transférer vers son compte bancaire** depuis l'app (versement Stripe Connect).
 
@@ -152,8 +152,8 @@ Règles validées par le fondateur le 25/11/2026 :
 
    - La part retenue revient au Pet Sitter, moins sa commission.
    - **Si le Pet Sitter annule, l'Owner est remboursé à 100 %**, frais compris.
-   - **Frais de service de 5 %** : ils ne sont **jamais remboursés quand l'Owner annule**, et sont remboursés en totalité quand le Pet Sitter annule ou se désiste.
-   - **Geste de compassion** : en cas d'urgence comprise par le Pet Sitter, celui-ci peut **renoncer aux frais d'annulation**. L'Owner récupère alors 100 % du prix du service, mais **4PetsGo conserve ses frais de 5 %**, qui restent facturés. Seul le Pet Sitter peut le faire, tant que la somme n'a pas été transférée.
+   - **Frais de service de 10 %** : ils ne sont **jamais remboursés quand l'Owner annule**, et sont remboursés en totalité quand le Pet Sitter annule ou se désiste.
+   - **Geste de compassion** : en cas d'urgence comprise par le Pet Sitter, celui-ci peut **renoncer aux frais d'annulation**. L'Owner récupère alors 100 % du prix du service, mais **4PetsGo conserve ses frais de 10 %**, qui restent facturés. Seul le Pet Sitter peut le faire, tant que la somme n'a pas été transférée.
 
 Sécurité : les codes ne figurent jamais dans les messages ni dans les notifications. Chaque code est limité à 5 essais.
 
@@ -166,7 +166,7 @@ Sécurité : les codes ne figurent jamais dans les messages ni dans les notifica
 - Abonnement annuel **49,90 €/an** (CHF 49.90 en Suisse ; décision du fondateur du 03/12/2026), vendu sur le web par Stripe (mode test), puis via **Superwall + StoreKit** (achat intégré Apple) sur l'iPhone.
 - **Moment d'affichage** : uniquement côté Owner, **après qu'un Pet Sitter a accepté la mission et avant le paiement**. Il prend la forme d'une **petite carte, non bloquante**, qui reprend le **prix réel de la mission**.
   - *Exemple : « Avec l'Owner Club, cette garde vous coûterait 214,20 € au lieu de 220,50 €. »*
-- Avantages (décision du fondateur du 03/12/2026, **remplace le −10 %** : risque n°1 de la section 8) : **frais de service de 1 % au lieu de 5 %** (décision du fondateur du 04/12/2026, 2 % auparavant ; avec un Pet Sitter Pro à 0 %, la carte coûte un peu plus que 1 % : l'abonnement couvre la différence), **frais remboursés si le membre annule**, **demandes prioritaires** (en tête de la liste du Pet Sitter, avec la couronne), **alertes de disponibilité** (favori qui libère des jours, nouveau Pet Sitter Pro près de chez soi). Plus rentable qu'un non-membre jusqu'à environ 1 200 € de gardes par an et par membre. Le bonus de Paw Points n'est pas mis en avant (demande du fondateur).
+- Avantages (décision du fondateur du 03/12/2026, **remplace le −10 %** : risque n°1 de la section 8) : **frais de service de 2 % au lieu de 10 %** (décision du fondateur du 29/12/2026 ; 1 % au lieu de 5 % du 04/12/2026, 2 % avant ; 2 % paient la carte dès environ 53 € même avec un Pet Sitter Pro à 0 %), **frais remboursés si le membre annule**, **demandes prioritaires** (en tête de la liste du Pet Sitter, avec la couronne), **alertes de disponibilité** (favori qui libère des jours, nouveau Pet Sitter Pro près de chez soi). Plus rentable qu'un non-membre jusqu'à environ 1 200 € de gardes par an et par membre. Le bonus de Paw Points n'est pas mis en avant (demande du fondateur).
 - **Skin Owner Club** : une couronne pleine en Muted Gold est affichée en permanence sur la photo de profil de l'Owner, posée sur le cercle à environ 20° dans le sens des aiguilles d'une montre (validé le 24/11/2026).
 - **Effet pour le Pet Sitter** : les missions d'un Owner Club rapportent **×1,5 Paw Points**. Ce bonus est visible avant l'acceptation et crédité à la fin de la mission. Il ne s'applique qu'aux points de la mission.
 - Bouton **« Restaurer mes achats »** dans les réglages.

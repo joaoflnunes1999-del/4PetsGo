@@ -1,9 +1,8 @@
 /**
  * Owner Club (founder's decisions of 03/12/2026 and 17/12/2026): a yearly or monthly subscription for Owners, the
  * Owners' half of what 4PetsGo Pro is for Pet Sitters. It gives:
- *  - 4PetsGo's service fee at 1 % instead of 5 % (founder's decision of 04/12/2026, 2 % before): five times less;
- *    with a Pro Pet Sitter at 0 % commission, a mission's card processing can cost a little more than 1 %, which the
- *    yearly subscription pays for;
+ *  - 4PetsGo's service fee at 2 % instead of 10 % (founder's decision of 29/12/2026; 1 % instead of 5 % before):
+ *    five times less; 2 % pays a standard European card's processing from about 53 € even with a Pro Pet Sitter;
  *  - that fee refunded too when the member cancels;
  *  - priority: their requests come first in the Pet Sitter's list, with the crown;
  *  - availability alerts: a favourite Pet Sitter frees days, a new Pro Pet Sitter opens near home;
@@ -31,7 +30,7 @@ export function isClubActive(owner: { clubUntil?: string } | undefined | null, n
 
 export const ownerFeeRate = (member: boolean) => (member ? OWNER_CLUB_FEE_RATE : OWNER_FEE_RATE);
 
-/** What the Club saves on a mission price (the 5 % fee minus the 1 % one, each rounded as the server does). */
+/** What the Club saves on a mission price (the 10 % fee minus the 2 % one, each rounded as the server does). */
 export const clubSavingCents = (priceCents: number) =>
   Math.round(priceCents * OWNER_FEE_RATE) - Math.round(priceCents * OWNER_CLUB_FEE_RATE);
 

@@ -103,7 +103,7 @@ export default function OwnerClubScreen() {
       id: 'fees',
       icon: 'percent',
       title: '5 fois moins de frais',
-      body: 'Sur chaque mission, vos frais de service passent de 5 % à seulement 1 % : vous payez 5 fois moins.',
+      body: 'Sur chaque mission, vos frais de service passent de 10 % à seulement 2 % : vous payez 5 fois moins.',
       action: { label: 'Voir mes économies', onPress: () => router.push(savingsHref) },
     },
     {
@@ -137,7 +137,7 @@ export default function OwnerClubScreen() {
   const money = (cents: number) => formatMoney(cents, currency);
   const paid: PlanFeature[] = [
     { ok: true, text: 'Réserver un Pet Sitter' },
-    { ok: true, text: 'Frais de service 1 % (5 fois moins)' },
+    { ok: true, text: 'Frais de service 2 % (5 fois moins)' },
     { ok: true, text: 'Annulation remboursée à 100 % jusqu’à 24 h' },
     { ok: true, text: 'L’agenda de tous les Pet Sitters' },
     { ok: true, text: 'Demandes prioritaires' },
@@ -146,8 +146,8 @@ export default function OwnerClubScreen() {
   ];
   const free: PlanFeature[] = [
     { ok: true, text: 'Réserver un Pet Sitter' },
-    { ok: true, text: 'Frais de service 5 %' },
-    { ok: false, text: 'Frais de service 1 %' },
+    { ok: true, text: 'Frais de service 10 %' },
+    { ok: false, text: 'Frais de service 2 %' },
     { ok: false, text: 'Annulation remboursée à 100 %' },
     ...paid.slice(3).map((f) => ({ ...f, ok: false })),
   ];
@@ -184,7 +184,7 @@ export default function OwnerClubScreen() {
         <Card tone="muted" style={styles.card} testID="club-welcome">
           <Text variant="title">{member ? 'Bienvenue dans l’Owner Club' : 'Paiement reçu, activation en cours…'}</Text>
           <Text variant="callout" color="textMuted">
-            Vos frais de service passent à 1 % pour les missions payées à partir de maintenant.
+            Vos frais de service passent à 2 % pour les missions payées à partir de maintenant.
           </Text>
         </Card>
       ) : back === 'cancel' ? (

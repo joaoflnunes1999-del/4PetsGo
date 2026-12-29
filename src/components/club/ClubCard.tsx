@@ -14,7 +14,7 @@ export function ClubCard({ onPress }: { onPress: () => void }) {
       </View>
       <View style={styles.body}>
         <Text variant="bodyStrong" color="onAccent">Rejoindre l’Owner Club</Text>
-        <Text variant="caption" color="onAccent">L’agenda de tous les Pet Sitters pour planifier vos vacances, 5 fois moins de frais (1 % au lieu de 5 %), demandes prioritaires et alertes.</Text>
+        <Text variant="caption" color="onAccent">L’agenda de tous les Pet Sitters pour planifier vos vacances, 5 fois moins de frais (2 % au lieu de 10 %), demandes prioritaires et alertes.</Text>
       </View>
       <Icon name="chevron-right" size={20} color="onAccent" />
     </Tappable>

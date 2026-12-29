@@ -53,7 +53,7 @@ export function CancellationTerms({ startDate, accepted, onToggle, trialDate, cl
       ))}
       <Text variant="caption" color="textMuted">
         {club
-          ? 'Remboursement du prix du service ; vos frais de service 4PetsGo (1 %) ne sont pas remboursés. Si le Pet Sitter annule, tout vous est remboursé.'
+          ? 'Remboursement du prix du service ; vos frais de service 4PetsGo (2 %) ne sont pas remboursés. Si le Pet Sitter annule, tout vous est remboursé.'
           : 'Les frais de service 4PetsGo ne sont pas remboursés. Si le Pet Sitter annule, tout vous est remboursé.'}
       </Text>
       <Tappable accessibilityRole="checkbox" accessibilityState={{ checked: accepted }} onPress={onToggle} style={styles.row} testID="cancel-terms-accept">

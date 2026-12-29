@@ -21,8 +21,8 @@ export const MIN_DAILY_PRICE: Record<Country, Record<SizeCategory, number>> = pe
  *  decision of 04/12/2026), 0,37 € or CHF 0.45. */
 export const KM_RATE: Record<Country, number> = perCountry((c) => (COUNTRIES[c].currency === 'CHF' ? 45 : 37));
 
-/** Fixed platform fee paid by the owner on top of the service price. */
-export const OWNER_FEE_RATE = 0.05;
+/** Fixed platform fee paid by the owner on top of the service price: 10 % (founder's decision of 29/12/2026, 5 % before). */
+export const OWNER_FEE_RATE = 0.1;
 
 /** Commission deducted from the sitter payout, by level. */
 export const SITTER_COMMISSION_RATE: Record<LevelId, number> = {
@@ -34,12 +34,12 @@ export const SITTER_COMMISSION_RATE: Record<LevelId, number> = {
 };
 
 /**
- * Owner Club (founder's decision of 03/12/2026, replaces the −10 % of the PRD): the service fee drops from 5 % to
- * 1 % for members (`pricing_config.club_owner_fee_rate` on the server; 2 % until 04/12/2026, lowered by the founder
- * to make the Club worth it). With a Pro Pet Sitter at 0 %, 1 % does not quite pay the card processing: the yearly
- * subscription covers that difference.
+ * Owner Club (founder's decision of 03/12/2026, replaces the −10 % of the PRD): the service fee is five times lower
+ * for members, 2 % instead of 10 % (founder's decision of 29/12/2026; 1 % instead of 5 % from 04/12/2026, 2 % before)
+ * (`pricing_config.club_owner_fee_rate` on the server). 2 % pays the card processing (1,5 % + 0,25 € on a standard
+ * European card) from about 53 € with a Pro Pet Sitter at 0 %; 1 % did not.
  */
-export const OWNER_CLUB_FEE_RATE = 0.01;
+export const OWNER_CLUB_FEE_RATE = 0.02;
 /** The same price everywhere (founder's decision of 04/12/2026: subscriptions do not change with the country). */
 export const OWNER_CLUB_YEARLY_PRICE: Record<Country, number> = perCountry(() => 4990);
 

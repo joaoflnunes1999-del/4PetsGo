@@ -32,8 +32,8 @@ export function PriceBreakdown({ q, club, trialCents }: { q: Quote; club?: boole
         <Line label="Prix du service" value={m(q.servicePriceCents)} />
       )}
       {q.kmFeeCents > 0 ? <Line label="Frais de déplacement (aller-retour)" value={m(q.kmFeeCents)} /> : null}
-      {/* Owner Club: 1 % instead of 5 % (founder's decision, 03/12/2026). */}
-      <Line label={club ? 'Frais de service 4PetsGo · Owner Club (1 %)' : 'Frais de service 4PetsGo (5 %)'} value={m(q.ownerFeeCents)} />
+      {/* Owner Club: 2 % instead of 10 % (founder's decisions of 03/12/2026 and 29/12/2026). */}
+      <Line label={club ? 'Frais de service 4PetsGo · Owner Club (2 %)' : 'Frais de service 4PetsGo (10 %)'} value={m(q.ownerFeeCents)} />
       <Divider />
       <Line label="Total" value={m(q.ownerTotalCents)} strong />
     </View>

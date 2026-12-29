@@ -77,17 +77,17 @@ describe('kmFeeCents', () => {
 describe('quote', () => {
   it('reproduces the PRD example (210 €, Master sitter)', () => {
     const q = quote({ servicePriceCents: 21000, level: 'master', country: 'FR' });
-    expect(q.ownerFeeCents).toBe(1050);
-    expect(q.ownerTotalCents).toBe(22050);
+    expect(q.ownerFeeCents).toBe(2100);
+    expect(q.ownerTotalCents).toBe(23100);
     expect(q.sitterCommissionCents).toBe(210);
     expect(q.sitterPayoutCents).toBe(20790);
-    expect(q.platformRevenueCents).toBe(1260);
-    // Owner Club: 1 % fee instead of 5 % (founder's decision of 04/12/2026).
-    expect(q.ownerClubTotalCents).toBe(21210);
-    expect(q.ownerClubSavingsCents).toBe(840);
+    expect(q.platformRevenueCents).toBe(2310);
+    // Owner Club: 2 % fee instead of 10 % (founder's decision of 29/12/2026).
+    expect(q.ownerClubTotalCents).toBe(21420);
+    expect(q.ownerClubSavingsCents).toBe(1680);
     const member = quote({ servicePriceCents: 21000, level: 'master', country: 'FR', ownerClub: true });
-    expect(member.ownerFeeCents).toBe(210);
-    expect(member.ownerTotalCents).toBe(21210);
+    expect(member.ownerFeeCents).toBe(420);
+    expect(member.ownerTotalCents).toBe(21420);
   });
 
   it('applies the commission rate of each level', () => {
@@ -100,7 +100,7 @@ describe('quote', () => {
   it('includes the km fee in the subtotal (⚠️ interpretation à valider)', () => {
     const q = quote({ servicePriceCents: 2000, kmFeeCents: 370, level: 'beginner', country: 'FR' });
     expect(q.subtotalCents).toBe(2370);
-    expect(q.ownerTotalCents).toBe(2370 + 119);
+    expect(q.ownerTotalCents).toBe(2370 + 237);
   });
 });
 

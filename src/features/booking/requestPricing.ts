@@ -33,7 +33,7 @@ export function quoteFor(args: {
   sitter: SitterProfile;
   priceCents: number;
   origin: GeoPoint;
-  /** Owner Club member: 1 % fee. */
+  /** Owner Club member: 2 % fee. */
   ownerClub?: boolean;
 }): Quote {
   return quote({

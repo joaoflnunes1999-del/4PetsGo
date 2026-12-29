@@ -44,7 +44,7 @@ describe('travel fee for visits and walks (10/12/2026)', () => {
     const q = quoteFor({ request: r, sitter, priceCents: 4000, origin: far });
     expect(q.kmFeeCents).toBe(520);
     expect(q.subtotalCents).toBe(4520);
-    expect(q.ownerFeeCents).toBe(Math.round(4520 * 0.05));
+    expect(q.ownerFeeCents).toBe(Math.round(4520 * 0.1));
   });
 
   it('no fee from the server: none, never an estimate', () => {

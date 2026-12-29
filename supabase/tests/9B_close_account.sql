@@ -57,9 +57,9 @@ begin
   assert (select status from public.missions where id = m1) = 'cancelled' and (select cancelled_by from public.missions where id = m1) = 'sitter';
   assert (select closed_by_account from public.missions where id = m1) = 'sitter', 'the owner is alerted';
   assert (select b.status from public.booking_requests b join public.missions m on m.request_id = b.id where m.id = m1) = 'cancelled';
-  assert (select amount_cents from private.stripe_jobs where mission_id = m1 and kind = 'refund') = 6300, 'refunded in full, fee included';
+  assert (select amount_cents from private.stripe_jobs where mission_id = m1 and kind = 'refund') = 6600, 'refunded in full, fee included';
   assert (select end_reason from public.missions where id = m2) = 'early_sitter';
-  assert (select amount_cents from private.stripe_jobs where mission_id = m2 and kind = 'refund') = 4000 + 300, 'unused days and fee back';
+  assert (select amount_cents from private.stripe_jobs where mission_id = m2 and kind = 'refund') = 4000 + 600, 'unused days and fee back';
   assert exists (select 1 from public.sitter_profiles where id = s::uuid), 'not closed while money is due';
 
   -- The transfer is made: now the account closes; the records stay, anonymous.

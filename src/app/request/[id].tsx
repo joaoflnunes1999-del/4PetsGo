@@ -83,7 +83,7 @@ export default function RequestDetail() {
   const origin = owner ? getCity(owner.cityId) : CITIES.find((c) => c.country === request.country)!;
   const lockedSitter = request.lockedSitterId ? findSitter(request.lockedSitterId, mySitter) : undefined;
   const agreed = agreedOffer(request);
-  // Owner Club member: 1 % fee instead of 5 % (founder's decision, 03/12/2026).
+  // Owner Club member: 2 % fee instead of 10 % (founder's decisions of 03/12/2026 and 29/12/2026).
   const member = viewer === 'owner' && isClubActive(owner);
   const q = lockedSitter && agreed ? quoteFor({ request, sitter: lockedSitter, priceCents: agreed.priceCents, origin, ownerClub: member }) : undefined;
   const threads =

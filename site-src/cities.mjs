@@ -25,7 +25,7 @@ export const CITIES = [
     local:
       "Genève est une ville de frontaliers : beaucoup de Pet Sitters vivent côté français, à Saint-Julien, Annemasse ou dans le Genevois, et gardent volontiers des animaux genevois. Avec 4PetsGo, chacun travaille dans sa monnaie et le paiement passe par la plateforme.",
     faq: [
-      ["Combien coûte un pet sitter à Genève ?", "Le prix se négocie entre vous et le Pet Sitter dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo (5 %) s'ajoutent au prix convenu, sans autre surprise."],
+      ["Combien coûte un pet sitter à Genève ?", "Le prix se négocie entre vous et le Pet Sitter dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo (10 %) s'ajoutent au prix convenu, sans autre surprise."],
       ["Un Pet Sitter français peut-il garder mon animal genevois ?", "Oui. 4PetsGo est ouvert dans toute la France et, en Suisse, dans la région de Genève. Un Pet Sitter de Saint-Julien ou d'Annemasse peut garder votre animal ; chacun est payé dans sa monnaie par la plateforme."],
     ],
     near: ['saint-julien-en-genevois', 'annemasse', 'annecy', 'thonon-les-bains'],
@@ -45,7 +45,7 @@ export const CITIES = [
     local:
       "L'été, Annecy accueille beaucoup de visiteurs et les pensions affichent vite complet : réservez votre Pet Sitter tôt pour les vacances scolaires. Avec un Pet Sitter, votre animal garde un cadre calme et une seule personne s'occupe de lui.",
     faq: [
-      ["Combien coûte un pet sitter à Annecy ?", "Vous proposez votre prix dans la demande et le Pet Sitter accepte ou fait une contre-proposition, à partir de {{minPrice}} par jour et par animal. S'ajoutent seulement les frais de service 4PetsGo de 5 %."],
+      ["Combien coûte un pet sitter à Annecy ?", "Vous proposez votre prix dans la demande et le Pet Sitter accepte ou fait une contre-proposition, à partir de {{minPrice}} par jour et par animal. S'ajoutent seulement les frais de service 4PetsGo de 10 %."],
       ["Puis-je trouver un Pet Sitter pour un week-end seulement ?", "Oui : une garde peut durer une seule nuit ou plusieurs semaines. Pour un chat, une visite à domicile par jour suffit souvent pendant un week-end."],
     ],
     near: ['geneve', 'saint-julien-en-genevois', 'annemasse', 'lyon'],
@@ -65,7 +65,7 @@ export const CITIES = [
     local:
       "Ici, la frontière se traverse tous les jours : vous pouvez faire garder votre animal par un Pet Sitter de Saint-Julien, de Viry ou même de Genève. La visite à domicile est pratique pour les chats qui préfèrent rester chez eux.",
     faq: [
-      ["Combien coûte un pet sitter à Saint-Julien-en-Genevois ?", "Le prix est libre et se fixe dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo sont de 5 % du prix convenu."],
+      ["Combien coûte un pet sitter à Saint-Julien-en-Genevois ?", "Le prix est libre et se fixe dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo sont de 10 % du prix convenu."],
       ["Le Pet Sitter peut-il passer chaque jour voir mon chat ?", "Oui, c'est la visite à domicile : le Pet Sitter vient chez vous nourrir votre chat, changer la litière et jouer avec lui. Il commence et termine la mission dans l'application et vous confirmez."],
     ],
     near: ['viry', 'valleiry', 'collonges-sous-saleve', 'neydens', 'vulbens', 'geneve', 'annemasse', 'annecy'],
@@ -85,7 +85,7 @@ export const CITIES = [
     local:
       "Dans une agglomération où l'on bouge beaucoup, la promenade quotidienne est un vrai service : le Pet Sitter sort votre chien une ou plusieurs fois par jour et vous envoie un Walk Update avec une photo pendant la balade.",
     faq: [
-      ["Combien coûte un pet sitter à Annemasse ?", "Vous proposez un prix et le Pet Sitter répond, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite ; pour une promenade, les frais de trajet sont calculés au kilomètre. S'ajoutent les frais de service 4PetsGo de 5 %."],
+      ["Combien coûte un pet sitter à Annemasse ?", "Vous proposez un prix et le Pet Sitter répond, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite ; pour une promenade, les frais de trajet sont calculés au kilomètre. S'ajoutent les frais de service 4PetsGo de 10 %."],
       ["Comment savoir comment se passe la promenade ?", "Pendant chaque promenade, le Pet Sitter envoie un Walk Update : une photo, la durée, l'humeur de votre chien et ses besoins. Vous le recevez tout de suite dans l'application."],
     ],
     near: ['gaillard', 'geneve', 'saint-julien-en-genevois', 'thonon-les-bains', 'annecy'],
@@ -105,7 +105,7 @@ export const CITIES = [
     local:
       "Entre l'été au bord du lac et l'hiver en montagne, les départs sont nombreux dans le Chablais. Un Pet Sitter local évite à votre animal le stress du transport et d'un lieu inconnu plein d'autres animaux.",
     faq: [
-      ["Combien coûte un pet sitter à Thonon-les-Bains ?", "Le prix se fixe dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo (5 %) s'ajoutent au prix convenu."],
+      ["Combien coûte un pet sitter à Thonon-les-Bains ?", "Le prix se fixe dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo (10 %) s'ajoutent au prix convenu."],
       ["Que se passe-t-il si le Pet Sitter annule ?", "Si le Pet Sitter annule, vous êtes remboursé intégralement, frais de service compris, et vous pouvez envoyer une nouvelle demande à d'autres Pet Sitters."],
     ],
     near: ['annemasse', 'geneve', 'saint-julien-en-genevois', 'annecy'],
@@ -125,7 +125,7 @@ export const CITIES = [
     local:
       "Dans un village, il n'y a souvent ni pension ni service de garde à côté. Un Pet Sitter de Viry ou des communes voisines évite les longs trajets à votre animal, et la visite à domicile permet à votre chat de rester dans sa maison.",
     faq: [
-      ["Combien coûte un pet sitter à Viry ?", "Le prix se fixe librement dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 5 % s'ajoutent au prix convenu."],
+      ["Combien coûte un pet sitter à Viry ?", "Le prix se fixe librement dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 10 % s'ajoutent au prix convenu."],
       ["Le Pet Sitter peut-il venir dans un hameau de Viry ?", "Oui : vous indiquez le service et vos dates, et les Pet Sitters des environs reçoivent la demande. Pour une promenade, les frais de trajet sont calculés au kilomètre et affichés avant d'accepter."],
     ],
     near: ['valleiry', 'vulbens', 'saint-julien-en-genevois', 'neydens', 'geneve'],
@@ -145,7 +145,7 @@ export const CITIES = [
     local:
       "Avec les enfants, l'école et le travail de l'autre côté de la frontière, les semaines sont chargées : un Pet Sitter qui sort votre chien en journée lui évite de rester seul trop longtemps, et vous recevez un Walk Update avec une photo pendant la balade.",
     faq: [
-      ["Combien coûte un pet sitter à Valleiry ?", "Vous proposez un prix, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite, et le Pet Sitter accepte ou fait une contre-proposition. Les frais de service 4PetsGo sont de 5 %."],
+      ["Combien coûte un pet sitter à Valleiry ?", "Vous proposez un prix, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite, et le Pet Sitter accepte ou fait une contre-proposition. Les frais de service 4PetsGo sont de 10 %."],
       ["Puis-je faire promener mon chien tous les jours ?", "Oui : une demande de promenade peut porter sur une ou plusieurs sorties par jour. Pendant chaque promenade, le Pet Sitter vous envoie un Walk Update avec une photo et la durée."],
     ],
     near: ['viry', 'vulbens', 'saint-julien-en-genevois', 'neydens', 'geneve'],
@@ -165,7 +165,7 @@ export const CITIES = [
     local:
       "Si votre chien est habitué aux grandes balades, un Pet Sitter du coin garde son rythme pendant votre absence. Pour un chat, la visite à domicile lui laisse son jardin et ses habitudes.",
     faq: [
-      ["Combien coûte un pet sitter à Collonges-sous-Salève ?", "Le prix est libre et se négocie dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 5 % s'ajoutent."],
+      ["Combien coûte un pet sitter à Collonges-sous-Salève ?", "Le prix est libre et se négocie dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 10 % s'ajoutent."],
       ["Un Pet Sitter de Genève peut-il garder mon animal ?", "Oui. 4PetsGo est ouvert dans toute la France et, en Suisse, dans la région de Genève. Chacun est payé dans sa monnaie par la plateforme."],
     ],
     near: ['saint-julien-en-genevois', 'neydens', 'geneve', 'annemasse', 'viry'],
@@ -185,7 +185,7 @@ export const CITIES = [
     local:
       "Proche de l'autoroute et de Genève, Neydens est pratique pour les Pet Sitters qui travaillent dans la région : une visite rapide en fin de journée pour nourrir votre chat ou sortir votre chien est souvent possible.",
     faq: [
-      ["Combien coûte un pet sitter à Neydens ?", "Vous proposez votre prix, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite, et vous trouvez un accord avec le Pet Sitter. Les frais de service 4PetsGo sont de 5 %."],
+      ["Combien coûte un pet sitter à Neydens ?", "Vous proposez votre prix, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite, et vous trouvez un accord avec le Pet Sitter. Les frais de service 4PetsGo sont de 10 %."],
       ["Comment se passe la remise des clés pour une visite ?", "Vous vous mettez d'accord avec le Pet Sitter dans le chat de la mission. Pour une visite, le Pet Sitter commence et termine la mission dans l'application, et vous confirmez que tout s'est bien passé."],
     ],
     near: ['saint-julien-en-genevois', 'collonges-sous-saleve', 'viry', 'valleiry', 'annecy'],
@@ -205,7 +205,7 @@ export const CITIES = [
     local:
       "Dans les petits villages, trouver quelqu'un de confiance pour garder son animal passe souvent par le bouche-à-oreille. 4PetsGo ajoute des profils vérifiables, des avis après chaque mission et un paiement sécurisé.",
     faq: [
-      ["Combien coûte un pet sitter à Vulbens ?", "Le prix se fixe dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo (5 %) s'ajoutent au prix convenu."],
+      ["Combien coûte un pet sitter à Vulbens ?", "Le prix se fixe dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo (10 %) s'ajoutent au prix convenu."],
       ["Mon chat peut-il rester à la maison ?", "Oui, c'est la visite à domicile : le Pet Sitter passe chez vous une ou plusieurs fois par jour pour les repas, la litière et un moment de jeu."],
     ],
     near: ['valleiry', 'viry', 'saint-julien-en-genevois', 'neydens', 'geneve'],
@@ -225,7 +225,7 @@ export const CITIES = [
     local:
       "En appartement et avec des horaires de frontalier, un chien a besoin de sortir pendant la journée : un Pet Sitter de Gaillard peut le promener une ou plusieurs fois par jour pendant que vous travaillez.",
     faq: [
-      ["Combien coûte un pet sitter à Gaillard ?", "Le prix est libre et se négocie avec le Pet Sitter, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 5 % s'ajoutent."],
+      ["Combien coûte un pet sitter à Gaillard ?", "Le prix est libre et se négocie avec le Pet Sitter, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 10 % s'ajoutent."],
       ["Puis-je choisir un Pet Sitter côté suisse ?", "Oui. 4PetsGo est ouvert dans toute la France et dans la région de Genève : un Pet Sitter de Thônex ou de Chêne-Bourg peut garder votre animal, chacun payé dans sa monnaie."],
     ],
     near: ['annemasse', 'geneve', 'thonon-les-bains', 'saint-julien-en-genevois', 'annecy'],
@@ -245,7 +245,7 @@ export const CITIES = [
     local:
       "Pour un chat parisien qui ne quitte jamais l'appartement, la visite à domicile est souvent la meilleure solution : il garde ses habitudes et le Pet Sitter passe une ou plusieurs fois par jour.",
     faq: [
-      ["Combien coûte un pet sitter à Paris ?", "Le prix est libre et se négocie avec le Pet Sitter, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 5 % s'ajoutent."],
+      ["Combien coûte un pet sitter à Paris ?", "Le prix est libre et se négocie avec le Pet Sitter, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 10 % s'ajoutent."],
       ["Pension ou pet sitter à Paris : que choisir ?", "En pension, votre animal partage l'espace avec beaucoup d'autres. Chez un Pet Sitter, il est seul ou presque, dans un logement que vous voyez sur son profil, et vous recevez des nouvelles pendant tout le séjour."],
     ],
     near: ['lyon', 'bordeaux', 'toulouse', 'marseille'],
@@ -265,7 +265,7 @@ export const CITIES = [
     local:
       "À Lyon comme ailleurs, les pensions sont vite pleines pendant les vacances scolaires. En réservant un Pet Sitter à l'avance, vous choisissez la personne et le logement, et votre animal reste dans un environnement calme.",
     faq: [
-      ["Combien coûte un pet sitter à Lyon ?", "Vous proposez votre prix, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite, et le Pet Sitter accepte ou fait une contre-proposition. Les frais de service 4PetsGo sont de 5 %."],
+      ["Combien coûte un pet sitter à Lyon ?", "Vous proposez votre prix, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite, et le Pet Sitter accepte ou fait une contre-proposition. Les frais de service 4PetsGo sont de 10 %."],
       ["Comment se passe la remise de mon chien ?", "Pour une garde, vous donnez au Pet Sitter un code de remise le jour où vous déposez votre chien ; à votre retour, il vous donne un code de fin. La mission et le paiement suivent ces deux étapes."],
     ],
     near: ['paris', 'annecy', 'marseille', 'toulouse'],
@@ -285,7 +285,7 @@ export const CITIES = [
     local:
       "Avec la chaleur de l'été, un chien âgé ou un chat supportent mal les déplacements. Un Pet Sitter proche de chez vous limite le trajet et peut garder votre animal au calme, à l'ombre.",
     faq: [
-      ["Combien coûte un pet sitter à Marseille ?", "Le prix est fixé ensemble dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo (5 %) s'ajoutent au prix convenu."],
+      ["Combien coûte un pet sitter à Marseille ?", "Le prix est fixé ensemble dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo (10 %) s'ajoutent au prix convenu."],
       ["Le Pet Sitter peut-il donner un médicament à mon animal ?", "Oui : indiquez le traitement dans la fiche de soins de votre animal. Le Pet Sitter de la mission y a accès pendant la garde, avec les allergies et les consignes de santé."],
     ],
     near: ['lyon', 'toulouse', 'paris', 'bordeaux'],
@@ -305,7 +305,7 @@ export const CITIES = [
     local:
       "Pendant les vacances et les ponts, la demande de garde augmente fortement à Toulouse. Les Pet Sitters fixent leur agenda dans l'application : vous ne voyez que ceux qui sont disponibles à vos dates.",
     faq: [
-      ["Combien coûte un pet sitter à Toulouse ?", "Le prix se négocie dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 5 % s'ajoutent."],
+      ["Combien coûte un pet sitter à Toulouse ?", "Le prix se négocie dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 10 % s'ajoutent."],
       ["Je suis étudiant : puis-je devenir Pet Sitter à Toulouse ?", "Oui, dès 18 ans. L'inscription est gratuite, sans abonnement ; une commission n'est prélevée que lorsque vous êtes payé, et elle baisse avec votre niveau."],
     ],
     near: ['bordeaux', 'marseille', 'lyon', 'paris'],
@@ -325,7 +325,7 @@ export const CITIES = [
     local:
       "L'été, beaucoup de Bordelais partent vers l'océan. Si votre animal ne vous suit pas, un Pet Sitter de votre quartier peut le garder ou passer chez vous pendant votre absence.",
     faq: [
-      ["Combien coûte un pet sitter à Bordeaux ?", "Vous proposez un prix, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite, et vous trouvez un accord avec le Pet Sitter. Les frais de service 4PetsGo sont de 5 %."],
+      ["Combien coûte un pet sitter à Bordeaux ?", "Vous proposez un prix, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite, et vous trouvez un accord avec le Pet Sitter. Les frais de service 4PetsGo sont de 10 %."],
       ["Puis-je annuler une garde ?", "Oui, avant la remise de votre animal. Le prix vous est remboursé selon le délai : 100 % plus de 7 jours avant, puis 75 %, 50 % ou rien à l'approche de la date ; les frais de service 4PetsGo restent dus. Si c'est le Pet Sitter qui annule, vous êtes remboursé intégralement."],
     ],
     near: ['toulouse', 'paris', 'lyon', 'marseille'],

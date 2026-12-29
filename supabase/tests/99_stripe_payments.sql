@@ -48,15 +48,15 @@ begin
   begin perform * from public.stripe_checkout_quote(v_m, '00000000-0000-0000-0000-0000000000c1'); assert false, 'not the owner';
   exception when raise_exception then assert sqlerrm = 'FORBIDDEN', sqlerrm; end;
   v_amount := pg_temp.open_checkout(v_m, 'cs_test_1');
-  assert v_amount = 6300, 'price + 5 % owner fee: ' || v_amount;
+  assert v_amount = 6600, 'price + 10 % owner fee: ' || v_amount;
   begin perform public.stripe_mark_paid(v_m, 'cs_test_1', 'pi_1', 6000, 'EUR'); assert false, 'expected AMOUNT_MISMATCH';
   exception when raise_exception then assert sqlerrm = 'AMOUNT_MISMATCH', sqlerrm; end;
-  begin perform public.stripe_mark_paid(v_m, 'cs_other', 'pi_1', 6300, 'EUR'); assert false, 'expected UNKNOWN_PAYMENT';
+  begin perform public.stripe_mark_paid(v_m, 'cs_other', 'pi_1', 6600, 'EUR'); assert false, 'expected UNKNOWN_PAYMENT';
   exception when raise_exception then assert sqlerrm = 'UNKNOWN_PAYMENT', sqlerrm; end;
-  assert public.stripe_mark_paid(v_m, 'cs_test_1', 'pi_1', 6300, 'eur') = 'confirmed';
-  assert public.stripe_mark_paid(v_m, 'cs_test_1', 'pi_1', 6300, 'EUR') = 'already', 'webhook replay';
+  assert public.stripe_mark_paid(v_m, 'cs_test_1', 'pi_1', 6600, 'eur') = 'confirmed';
+  assert public.stripe_mark_paid(v_m, 'cs_test_1', 'pi_1', 6600, 'EUR') = 'already', 'webhook replay';
   assert (select status from public.missions where id = v_m) = 'confirmed';
-  assert (select owner_fee_cents from public.missions where id = v_m) = 300;
+  assert (select owner_fee_cents from public.missions where id = v_m) = 600;
   assert exists (select 1 from public.mission_codes where mission_id = v_m), 'drop-off code created';
   begin perform * from public.stripe_checkout_quote(v_m, '00000000-0000-0000-0000-0000000000a1'); assert false, 'paid';
   exception when raise_exception then assert sqlerrm in ('INVALID_STATUS', 'ALREADY_PAID'), sqlerrm; end;
@@ -70,10 +70,10 @@ begin
   assert (select count(*) from public.mission_payments where mission_id = v_m) = 0, 'sitter does not see the card payment';
   reset role;
   insert into public._s values ('m1', v_m::text);
-  raise notice 'stripe: only a paid Checkout confirms, server amount (price + 5 %%), replay-safe, private to the owner';
+  raise notice 'stripe: only a paid Checkout confirms, server amount (price + 10 %%), replay-safe, private to the owner';
 end $$;
 
--- 2. The sitter withdraws on day 1 of 3: pro rata to the sitter, the rest and the 5 % fee back to the owner.
+-- 2. The sitter withdraws on day 1 of 3: pro rata to the sitter, the rest and the 10 % fee back to the owner.
 do $$
 declare v_m uuid := (select v::uuid from public._s where k = 'm1'); v_code text; v_pick text; v_n integer;
 begin
@@ -85,7 +85,7 @@ begin
   assert (select count(*) from public.mission_payments) >= 1;
   assert public.enter_pickup_code(v_m, v_pick) = 'completed';
   reset role;
-  assert (select amount_cents from private.stripe_jobs where mission_id = v_m and kind = 'refund') = 4000 + 300,
+  assert (select amount_cents from private.stripe_jobs where mission_id = v_m and kind = 'refund') = 4000 + 600,
     'two unused days and the owner fee refunded';
   assert (select amount_cents from private.stripe_jobs where mission_id = v_m and kind = 'transfer') = 2000 - 100,
     'one day minus the 5 %% commission to the sitter';
@@ -115,12 +115,12 @@ begin
   raise notice 'stripe: end code queues the transfer (price − commission, pro rata) and the refunds; transfer waits for the account; idempotent';
 end $$;
 
--- 3. Owner cancels 5 days before: 75 %% refunded, the 5 %% fee kept; the cancellation fee waits 48 h; waiving it refunds it.
+-- 3. Owner cancels 5 days before: 75 %% refunded, the 10 %% fee kept; the cancellation fee waits 48 h; waiving it refunds it.
 do $$
 declare v_m uuid := pg_temp.locked_mission(current_date + 5, 2);
 begin
   perform pg_temp.open_checkout(v_m, 'cs_test_3');
-  assert public.stripe_mark_paid(v_m, 'cs_test_3', 'pi_3', 6300, 'EUR') = 'confirmed';
+  assert public.stripe_mark_paid(v_m, 'cs_test_3', 'pi_3', 6600, 'EUR') = 'confirmed';
   perform pg_temp.act('00000000-0000-0000-0000-0000000000a1'); set local role authenticated;
   perform public.cancel_mission(v_m, 'plans changed');
   reset role;
@@ -141,11 +141,11 @@ do $$
 declare v_m uuid := pg_temp.locked_mission(current_date + 62, 2); v_m2 uuid; v_m3 uuid;
 begin
   perform pg_temp.open_checkout(v_m, 'cs_test_4');
-  perform public.stripe_mark_paid(v_m, 'cs_test_4', 'pi_4', 6300, 'EUR');
+  perform public.stripe_mark_paid(v_m, 'cs_test_4', 'pi_4', 6600, 'EUR');
   perform pg_temp.act('00000000-0000-0000-0000-0000000000c1'); set local role authenticated;
   perform public.cancel_mission(v_m, 'emergency');
   reset role;
-  assert (select amount_cents from private.stripe_jobs where mission_id = v_m and kind = 'refund') = 6300, 'all back incl. fee';
+  assert (select amount_cents from private.stripe_jobs where mission_id = v_m and kind = 'refund') = 6600, 'all back incl. fee';
   assert not exists (select 1 from private.stripe_jobs where mission_id = v_m and kind = 'transfer');
 
   v_m2 := pg_temp.locked_mission(current_date + 70, 2);
@@ -153,8 +153,8 @@ begin
   perform pg_temp.act('00000000-0000-0000-0000-0000000000a1'); set local role authenticated;
   perform public.cancel_mission(v_m2, 'changed my mind');
   reset role;
-  assert public.stripe_mark_paid(v_m2, 'cs_test_5', 'pi_5', 6300, 'EUR') = 'refund';
-  assert (select amount_cents from private.stripe_jobs where mission_id = v_m2 and reason = 'late_payment') = 6300;
+  assert public.stripe_mark_paid(v_m2, 'cs_test_5', 'pi_5', 6600, 'EUR') = 'refund';
+  assert (select amount_cents from private.stripe_jobs where mission_id = v_m2 and reason = 'late_payment') = 6600;
 
   v_m3 := pg_temp.locked_mission(current_date + 100, 2);
   begin perform pg_temp.open_checkout(v_m3, 'cs_test_6'); assert false, 'expected PAYMENT_TOO_EARLY';
