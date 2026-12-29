@@ -80,6 +80,30 @@ describe('fetch game', () => {
     expect((dropAt - sitAt) * DT).toBeCloseTo(1.5, 1);
   });
 
+  it('throws the first ball wherever the screen is touched, left, right, high or low', () => {
+    for (const [x, y] of [[10, 700], [380, 700], [10, 100], [380, 100], [200, 50]] as const) {
+      const g = new FetchGame(W, FLOOR);
+      const startX = g.state.bx;
+      g.throwAt(x, y);
+      expect(Math.sign(g.state.vx)).toBe(Math.sign(x - startX));
+      expect(g.state.vy).toBeLessThan(0);
+    }
+  });
+
+  it('keeps playing when the screen changes size mid-throw (Safari toolbars, iPad turned)', () => {
+    const g = new FetchGame(W, FLOOR);
+    g.throwAt(350, 300);
+    for (let i = 0; i < 10; i++) g.tick(DT);
+    const vx = g.state.vx;
+    g.resize(W, FLOOR + 60);
+    expect(g.state.mode).toBe('flying');
+    expect(g.state.vx).toBe(vx);
+    let frames = 0;
+    while (g.tick(DT) && frames < 60 * 18) frames++;
+    expect([g.state.mode, g.state.dog]).toEqual(['rest', 'sit']);
+    expect(g.state.by).toBeCloseTo(FLOOR + 60 - 4.5);
+  });
+
   it('with reduce motion, puts the ball down and sits beside it at once', () => {
     const g = new FetchGame(W, FLOOR, () => true);
     g.throwAt(250, 300);

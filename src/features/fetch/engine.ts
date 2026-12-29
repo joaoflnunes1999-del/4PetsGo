@@ -56,8 +56,8 @@ export type FetchView = {
 };
 
 export class FetchGame {
-  readonly width: number;
-  readonly floor: number;
+  width: number;
+  floor: number;
   private home = 8;
   private readonly reduced: () => boolean;
   private s = {
@@ -77,6 +77,21 @@ export class FetchGame {
     s.bx = this.home + 98;
     s.by = floor - R;
     s.peak = s.by;
+  }
+
+  /**
+   * The screen changed size (Safari's toolbars hide on the first touch, the iPad turns): the game keeps going, with
+   * the ground moved and everything kept inside the new width, instead of starting again and losing the throw.
+   */
+  resize(width: number, floor: number) {
+    const s = this.s, dy = floor - this.floor;
+    this.width = width;
+    this.floor = floor;
+    s.by = Math.min(floor - R, s.by + dy);
+    s.peak += dy;
+    s.bx = Math.max(R, Math.min(width - R, s.bx));
+    s.dogX = Math.max(-(BOX - 100), Math.min(width - 100, s.dogX));
+    this.home = Math.max(0, Math.min(width - BOX, this.home));
   }
 
   held() {

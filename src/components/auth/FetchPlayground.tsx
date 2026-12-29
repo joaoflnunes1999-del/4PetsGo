@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Image, StyleSheet, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 
@@ -23,6 +23,7 @@ export function FetchPlayground({ bottomInset }: { bottomInset: number }) {
   const reducedRef = useRef(reduced);
   const gameRef = useRef<FetchGame | null>(null);
   const raf = useRef(0);
+  const boxRef = useRef<ComponentRef<typeof View>>(null);
   const [view, setView] = useState<FetchView | null>(null);
 
   useEffect(() => {
@@ -33,12 +34,9 @@ export function FetchPlayground({ bottomInset }: { bottomInset: number }) {
   const onLayout = (e: LayoutChangeEvent) => {
     const { width, height } = e.nativeEvent.layout;
     const floor = Math.round(height - Math.max(bottomInset, 0) - FLOOR_GAP);
-    const old = gameRef.current;
-    if (old && old.width === Math.round(width) && old.floor === floor) return;
-    cancelAnimationFrame(raf.current);
-    raf.current = 0;
-    const game = new FetchGame(Math.round(width), floor, () => reducedRef.current);
+    const game = gameRef.current ?? new FetchGame(Math.round(width), floor, () => reducedRef.current);
     gameRef.current = game;
+    game.resize(Math.round(width), floor);
     setView(game.view());
   };
 
@@ -59,13 +57,21 @@ export function FetchPlayground({ bottomInset }: { bottomInset: number }) {
   const throwBall = (e: GestureResponderEvent) => {
     const game = gameRef.current;
     if (!game) return;
-    game.throwAt(e.nativeEvent.locationX, e.nativeEvent.locationY);
-    setView(game.view());
-    run();
+    // Where the finger is on the screen, minus where the game starts on it: never relative to whatever photo or line
+    // happens to be under the finger (founder's report of 29/12/2026: the first ball always went the same way).
+    const at = { x: e.nativeEvent.pageX, y: e.nativeEvent.pageY };
+    const box = boxRef.current;
+    if (!box) return;
+    box.measureInWindow((left, top) => {
+      game.throwAt(at.x - left, at.y - top);
+      setView(game.view());
+      run();
+    });
   };
 
   return (
     <View
+      ref={boxRef}
       style={StyleSheet.absoluteFill}
       onStartShouldSetResponder={() => true}
       onResponderGrant={throwBall}
