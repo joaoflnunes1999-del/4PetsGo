@@ -2657,4 +2657,5 @@ export const EN: Dictionary = {
   "Ragdoll": "Ragdoll",
   "Scottish fold": "Scottish Fold",
   "Sphynx": "Sphynx",
+  "Touchez un espace vide pour lancer la balle": "Tap an empty spot to throw the ball",
 };

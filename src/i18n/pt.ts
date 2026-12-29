@@ -2745,4 +2745,5 @@ export const PT: Dictionary = {
   "Ragdoll": "Ragdoll",
   "Scottish fold": "Scottish fold",
   "Sphynx": "Sphynx",
+  "Touchez un espace vide pour lancer la balle": "Toque num espaço vazio para lançar a bola",
 };

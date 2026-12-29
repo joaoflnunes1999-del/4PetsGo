@@ -92,7 +92,7 @@ export default function AuthCallback() {
 
   if (outcome === 'working') {
     return (
-      <AuthFrame icon="check-circle" title="Connexion en cours…">
+      <AuthFrame icon="check-circle" title="Connexion en cours…" game>
         <ActivityIndicator color={colors.primary} />
       </AuthFrame>
     );

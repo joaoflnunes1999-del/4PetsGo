@@ -180,6 +180,9 @@ const LIGHT_COLORS = {
    */
   homeCard: 'rgba(255, 251, 243, 0.85)',
   homeCardBorder: 'rgba(36, 87, 58, 0.12)',
+  /** Ball-and-dog game of the sign-in screen: the ground line, and the shadows under the dog and the ball. */
+  fetchFloor: 'rgba(31, 64, 41, 0.12)',
+  fetchShadow: '#000000',
   homeBanner: palette.green[500],
   homeBannerAccent: palette.green[200],
   /** Owner Club planner: a day with few, some, many Pet Sitters free. */
@@ -288,7 +291,7 @@ const NIGHT_COLORS: Widen<typeof LIGHT_COLORS> = {
   accentStrong: '#F8C46C', accentSoft: '#3A2C12', success: '#8DBF87', successSoft: '#1B3324', warning: '#F8C46C', warningSoft: '#3A2C12',
   danger: '#FF6B7A', dangerSoft: '#3A1D22', info: '#8DBF87', infoSoft: '#1B3324',
   skyLeaf: '#1F3A28', stageTrack: '#2A3D30', skyWaterMint: '#183630', skyHoney: '#3A3418', skyBlueSage: '#1E3230', skySage: '#253323',
-  homeCard: 'rgba(28, 44, 34, 0.86)', homeCardBorder: 'rgba(191, 224, 183, 0.12)',
+  homeCard: 'rgba(28, 44, 34, 0.86)', homeCardBorder: 'rgba(191, 224, 183, 0.12)', fetchFloor: 'rgba(255, 255, 255, 0.06)', fetchShadow: '#000000',
   plannerFree1: '#1B3324', plannerFree2: '#2E5A3A', plannerFree3: '#4C8A58',
   pricingGlass: 'rgba(28, 44, 34, 0.6)', pricingGlassBorder: 'rgba(191, 224, 183, 0.18)', pricingDeck: '#16231B', pricingWas: '#7D8C82',
   pricingLaunch: 'rgba(76, 138, 88, 0.35)', pricingLaunchBorder: 'rgba(191, 224, 183, 0.2)',
