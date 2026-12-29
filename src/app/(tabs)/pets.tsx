@@ -33,7 +33,7 @@ import { toggleFavorite } from '@/store/favorites';
 const SERVICES: { type: ServiceType; label: string; icon: IconName }[] = [
   { type: 'boarding', label: 'Garde à domicile', icon: 'home' },
   { type: 'homeVisits', label: 'Visite à domicile', icon: 'mci:paw-outline' },
-  { type: 'dogWalking', label: 'Promenade', icon: 'calendar' },
+  { type: 'dogWalking', label: 'Promenade', icon: 'mci:dog-side' },
 ];
 
 const NEARBY_COUNT = 3;
