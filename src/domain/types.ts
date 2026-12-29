@@ -210,6 +210,8 @@ export type SitterProfile = {
   proUntil?: string;
   /** « Ma vitrine » (Pro): paid extras this Pet Sitter offers (shown and requested only while Pro). */
   extras?: ExtraKey[];
+  /** Version of the Charte du Pet Sitter 4PetsGo this Pet Sitter accepted (dated by the server). */
+  charterVersion?: number;
   /** Trial nights this Pet Sitter offered (0 €): the badge « Nuit d'essai offerte ». */
   freeTrials?: number;
   joinedAt: string;

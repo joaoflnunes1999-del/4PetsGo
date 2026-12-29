@@ -11,6 +11,7 @@ import { RequestNotifier, usePending } from '@/components/notifications/RequestN
 import { AnimatedIcon, Glass, TabBarSpaceContext, type IconName } from '@/components/ui';
 import { useT } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
+import { CharterGate } from '@/components/charter/CharterGate';
 import { colors, fontFamily, glass, layout, radius, shadow, spacing } from '@/theme';
 
 /** Filled symbol for the active tab, outline otherwise (HIG › Tab bars: prefer filled symbols). */
@@ -110,7 +111,7 @@ export default function TabsLayout() {
       </Tabs>
       </TabSwipe>
       <RequestNotifier />
-      {isOwner ? <ClubWatcher /> : null}
+      {isOwner ? <ClubWatcher /> : <CharterGate />}
     </TabBarSpaceContext.Provider>
   );
 }

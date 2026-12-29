@@ -462,34 +462,36 @@ try {
     if (await id('sitter-card-sitter-camille').count()) throw new Error('Camille should be filtered out');
     await shot('search-results');
     // Nobody free on the chosen dates (founder's report, 09/12/2026, Viry): the search says who is here and offers the
-    // first free dates. Marc alone (favourites), over his holidays (24–26 Dec).
-    const favs = await page.evaluate(() => {
-      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
-      const before = raw.state.favoriteSitterIds;
-      raw.state.favoriteSitterIds = ['sitter-marc'];
-      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
-      return before;
-    });
-    await page.goto(`${BASE}/search`);
-    await id('search-filters').click();
-    await id('filters-more').click();
-    await id('filter-favorites').click();
-    await pickRange('search-date-field', '2026-12-24', '2026-12-26');
-    await page.keyboard.press('Escape');
-    await id('map-empty').getByText(/1 Pet Sitter près de Paris.*, mais pas libre à ces dates/).waitFor();
-    await shot('search-busy-dates');
-    await id('search-free-dates').click();
-    await id('pin-sitter-marc').waitFor();
-    if (await id('map-empty').count()) throw new Error('the free dates should show Marc');
-    await id('search-filters').click();
-    await id('search-date-field-value').getByText(/27 déc/).waitFor();
-    await id('filter-favorites').click();
-    await page.keyboard.press('Escape');
-    await page.evaluate((before) => {
-      const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
-      raw.state.favoriteSitterIds = before;
-      localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
-    }, favs);
+    // first free dates. Marc alone (favourites), over his holidays (24–26 Dec). Skipped once these demo holidays are past.
+    if ('2026-12-24' > inDays(0)) {
+      const favs = await page.evaluate(() => {
+        const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+        const before = raw.state.favoriteSitterIds;
+        raw.state.favoriteSitterIds = ['sitter-marc'];
+        localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+        return before;
+      });
+      await page.goto(`${BASE}/search`);
+      await id('search-filters').click();
+      await id('filters-more').click();
+      await id('filter-favorites').click();
+      await pickRange('search-date-field', '2026-12-24', '2026-12-26');
+      await page.keyboard.press('Escape');
+      await id('map-empty').getByText(/1 Pet Sitter près de Paris.*, mais pas libre à ces dates/).waitFor();
+      await shot('search-busy-dates');
+      await id('search-free-dates').click();
+      await id('pin-sitter-marc').waitFor();
+      if (await id('map-empty').count()) throw new Error('the free dates should show Marc');
+      await id('search-filters').click();
+      await id('search-date-field-value').getByText(/27 déc/).waitFor();
+      await id('filter-favorites').click();
+      await page.keyboard.press('Escape');
+      await page.evaluate((before) => {
+        const raw = JSON.parse(localStorage.getItem('4petsgo-local-v1'));
+        raw.state.favoriteSitterIds = before;
+        localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));
+      }, favs);
+    }
     await page.goto(`${BASE}/search`);
     await id('search-view-list').click();
     await pickRange('search-date-field', inDays(1), inDays(7)); // the 7-day stay the next steps use
@@ -569,7 +571,7 @@ try {
     await id('stage-note-confirmed').waitFor();
     if (await id('demo-accept-sitter-marc').count()) throw new Error('Marc can still accept');
     await page.getByText('Clôturée', { exact: true }).waitFor();
-    // Owner Club card (PRD §3.8): small, never blocking, with the real price of this mission at a 1 % fee.
+    // Owner Club card (PRD §3.8): small, never blocking, with the real price of this mission at a 2 % fee.
     await id('club-offer').getByText(/Avec l’Owner Club, cette mission vous coûterait .* jusqu’à 24 h avant, vous pourriez l’annuler et être remboursé à 100 %/).waitFor();
     await shot('mission-locked');
     // Before the hand-over, the mission can be cancelled: the sheet says what it means (not confirmed here).
@@ -803,7 +805,7 @@ try {
     if (await page.getByText('Mes animaux').count()) throw new Error('pets must not be listed on the home screen');
     // Home: greeting, then search Pet Sitters by username.
     await page.getByText('Bonjour Julie 👋').waitFor();
-    await page.getByText(/Prêt pour une nouvelle aventure/).waitFor();
+    await page.getByText('Qui gardons-nous cette semaine ?').waitFor();
     const nearby = page.locator('[data-testid^="home-sitter-"]');
     await nearby.first().waitFor(); // nearest sitters in the owner's country
     if ((await nearby.count()) !== 3) throw new Error('expected 3 nearby sitters');
@@ -933,7 +935,7 @@ try {
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await id('home-search').fill('');
   });
-  await step('Owner Club: home ad, join (demo), crown, 1 % fee, « Mes économies » and « Mes alertes » with the crown seal', async () => {
+  await step('Owner Club: home ad, join (demo), crown, 2 % fee, « Mes économies » and « Mes alertes » with the crown seal', async () => {
     await page.getByRole('tab', { name: /Profil/ }).click();
     // Pet sub-profiles are listed in the owner's profile (handle stays private until shared).
     await id('profile-pet-Pistache').waitFor();
@@ -979,9 +981,9 @@ try {
     await id('plan-yearly').getByText(/Prix de lancement · bientôt 79,90/).waitFor();
     if (await id('plan-monthly').getByText(/Prix de lancement/).count()) throw new Error('no launch price on the monthly plan');
     await id('club-join-monthly').getByText(/9,90.*\/ mois/).waitFor();
-    // 1 % instead of 5 % (founder's decision of 04/12/2026): five times less.
-    await id('plan-free').getByText('Frais de service 5 %').waitFor();
-    await id('plan-yearly').getByText('Frais de service 1 % (5 fois moins)').waitFor();
+    // 2 % instead of 10 % (founder's decision of 29/12/2026): five times less.
+    await id('plan-free').getByText('Frais de service 10 %').waitFor();
+    await id('plan-yearly').getByText('Frais de service 2 % (5 fois moins)').waitFor();
     await shot('owner-club-offer');
     await id('club-join').click();
     await id('club-active').waitFor();
@@ -1042,10 +1044,10 @@ try {
     await page.goBack();
     await id('planner').waitFor();
     await page.getByRole('button', { name: 'Retour' }).first().click();
-    // The locked request: fee at 1 %, no Club card any more.
+    // The locked request: fee at 2 %, no Club card any more.
     await page.getByRole('tab', { name: /Missions/ }).click();
     await page.getByText(missionId).click();
-    await page.getByText('Frais de service 4PetsGo · Owner Club (1 %)').waitFor();
+    await page.getByText('Frais de service 4PetsGo · Owner Club (2 %)').waitFor();
     if (await id('club-offer').count()) throw new Error('no Club card for a member');
     await page.getByRole('button', { name: 'Retour' }).first().click();
     // Computer: the same floating island as the phone (no side menu since 07/12/2026); the Club tools open from
@@ -1111,7 +1113,7 @@ try {
     await grab('settings');
     await page.getByRole('button', { name: 'Voltar' }).first().click();
     await page.getByRole('tab', { name: /Início/ }).click();
-    await page.getByText('Pronto para uma nova aventura?').waitFor();
+    await page.getByText('Quem cuidamos esta semana?').waitFor();
     await grab('home');
     await page.getByRole('tab', { name: /Pesquisa/ }).click();
     await id('search-view-list').click();
@@ -1307,6 +1309,12 @@ try {
     await id('sitter-next').click();
     // 7 · Votre profil: presentation and the home (boarding).
     await page.getByText('My Home & Environment').waitFor();
+    // Charte du Pet Sitter (29/12/2026): publishing waits for the box, the whole charter opens in a sheet.
+    if (!(await id('sitter-submit').isDisabled())) throw new Error('publishing needs the charter');
+    await id('sitter-missing').waitFor();
+    await id('sitter-charter-open').click();
+    await id('charter-read').click();
+    await id('sitter-charter-accept').click();
     if (await id('sitter-submit').isDisabled()) throw new Error('submit should be enabled');
     await shot('sitter-onboarding');
     await id('sitter-submit').click();

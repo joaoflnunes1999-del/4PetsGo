@@ -43,6 +43,8 @@ import { deviceCountry } from '@/lib/deviceRegion';
 import { geoCountry } from '@/lib/geoCountry';
 import { useLanguage } from '@/i18n';
 import { Captcha } from '@/components/auth/Captcha';
+import { CharterAccept } from '@/components/charter/Charter';
+import { CHARTER_VERSION } from '@/features/charter/charter';
 import { MissingHint } from '@/components/onboarding/MissingHint';
 
 const SERVICES: ServiceType[] = ['boarding', 'homeVisits', 'dogWalking'];
@@ -68,7 +70,7 @@ const SLIDES = [
   { stage: 'Votre profil', title: 'Présentez-vous', subtitle: 'Ce que les propriétaires liront sur votre profil.', photo: require('@/assets/images/tips/trust.jpg') },
 ] as const;
 /** The slide where each field of `missing` is asked. */
-const FIELD_SLIDE: Record<string, number> = { civility: 0, firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, address: 3, services: 4, walk: 4, animals: 5, rates: 5 };
+const FIELD_SLIDE: Record<string, number> = { civility: 0, firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, address: 3, services: 4, walk: 4, animals: 5, rates: 5, charter: 6 };
 
 function ToggleRow({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -112,6 +114,8 @@ export default function SitterOnboarding() {
   const [place, setPlace] = useDraft<PickedPlace | undefined>('signup:sitter:place', undefined);
   const cityId = place?.cityId;
   const [bio, setBio] = useDraft('signup:sitter:bio', '');
+  // Charte du Pet Sitter (29/12/2026): ticked on the last slide, sent as the version shown.
+  const [charter, setCharter] = useDraft('signup:sitter:charter', false);
   const [experience, setExperience] = useDraft('signup:sitter:experience', 1);
   const [services, setServices] = useDraft<ServiceType[]>('signup:sitter:services', []);
   const [species, setSpecies] = useDraft<Species[]>('signup:sitter:species', [...SPECIES]);
@@ -178,7 +182,8 @@ export default function SitterOnboarding() {
     sizes.length > 0 &&
     (!walking || species.includes('dog')) &&
     Object.keys(rateErrors).length === 0 &&
-    (!walking || (Number.isFinite(walkCents) && walkCents > 0));
+    (!walking || (Number.isFinite(walkCents) && walkCents > 0)) &&
+    charter;
 
   // What still blocks "Publier mon profil", in the order of the form: shown above the button (never a silent grey
   // button, founder's bug report of 01/12/2026 with the walk price).
@@ -203,7 +208,9 @@ export default function SitterOnboarding() {
                         ? ['La promenade concerne les chiens : acceptez les chiens ou retirez la promenade.', 'animals']
                         : Object.keys(rateErrors).length
                           ? ['Corrigez vos tarifs par jour (minimum 4PetsGo).', 'rates']
-                          : ['Indiquez le prix d’une promenade.', 'walk']
+                          : walking && !(Number.isFinite(walkCents) && walkCents > 0)
+                            ? ['Indiquez le prix d’une promenade.', 'walk']
+                            : ['Acceptez la Charte du Pet Sitter 4PetsGo.', 'charter']
     : undefined;
 
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
@@ -261,6 +268,7 @@ export default function SitterOnboarding() {
       reviewCount: 0,
       identityVerified: false,
       unavailableDates: [],
+      charterVersion: CHARTER_VERSION,
       joinedAt: new Date().toISOString().slice(0, 10),
     };
     const personal = {
@@ -614,6 +622,9 @@ export default function SitterOnboarding() {
             />
           </Card>
         ) : null}
+        <RevealTarget id="charter">
+          <CharterAccept accepted={charter} onToggle={() => setCharter(!charter)} />
+        </RevealTarget>
         </>
       ) : null}
       <ActionSheet
