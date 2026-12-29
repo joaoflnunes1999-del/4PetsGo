@@ -163,7 +163,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                 <View style={[styles.titleRow, s.kind === 'tip' && styles.tipLabel, premium && styles.clubLabel]}>
                   <Icon name={s.icon} size={18} color={premium ? 'goldLight' : 'textInverse'} />
                   <Text variant="label" color={premium ? 'goldLight' : 'textInverse'}>
-                    {s.kind === 'club' ? 'Owner Club' : s.kind === 'pro' ? '4PetsGo Pro' : 'Conseil'}
+                    {s.kind === 'club' ? 'Owner Club' : s.kind === 'pro' ? '4PetsGo Plus' : 'Conseil'}
                   </Text>
                 </View>
                 <Text variant={wide ? 'displayS' : 'title'} color={premium ? 'cream' : 'textInverse'} numberOfLines={2}>

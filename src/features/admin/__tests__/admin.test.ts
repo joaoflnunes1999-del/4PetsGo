@@ -58,7 +58,7 @@ describe('admin reorganized', () => {
 
   it('names what happened, an end marked as such', () => {
     expect(eventTitle({ kind: 'club_started', detail: 'yearly' })).toEqual({ title: 'Owner Club', detail: 'Annuel', ended: false });
-    expect(eventTitle({ kind: 'pro_ended', detail: 'monthly' })).toEqual({ title: '4PetsGo Pro', detail: 'Mensuel', ended: true });
+    expect(eventTitle({ kind: 'pro_ended', detail: 'monthly' })).toEqual({ title: '4PetsGo Plus', detail: 'Mensuel', ended: true });
     expect(eventTitle({ kind: 'pet_removed', detail: 'rodent' })).toEqual({ title: 'Animal retiré', detail: 'Lapin ou rongeur', ended: true });
     expect(cityLabel('lyon')).toBe('Lyon');
     expect(cityLabel('nowhere')).toBe('nowhere');

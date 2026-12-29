@@ -53,7 +53,7 @@ export default function ProfileTab() {
           <View style={styles.headerIcons}>
             {/* Pro subscribed: no Pro card, only a gold seal next to the settings (founder's request, 03/12/2026). */}
             {role === 'sitter' && isProActive(mySitter?.proUntil) ? (
-              <IconButton icon="mci:check-decagram" color="accent" accessibilityLabel="4PetsGo Pro" onPress={() => router.push('/pro')} testID="profile-pro-icon" />
+              <IconButton icon="mci:check-decagram" color="accent" accessibilityLabel="4PetsGo Plus" onPress={() => router.push('/pro')} testID="profile-pro-icon" />
             ) : null}
             {/* Owner Club member: the gold crown next to the settings, as the Pro seal for Pet Sitters. */}
             {role === 'owner' && isClubActive(owner) ? (

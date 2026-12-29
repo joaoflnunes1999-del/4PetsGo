@@ -11,18 +11,18 @@ import { colors, radius, themedStyles } from '@/theme';
 export function ProBadge({ testID, compact }: { testID?: string; compact?: boolean }) {
   if (compact) {
     return (
-      <View testID={testID} accessibilityLabel="4PetsGo Pro" style={styles.compact}>
+      <View testID={testID} accessibilityLabel="4PetsGo Plus" style={styles.compact}>
         <Icon name="mci:check-decagram" size={14} color="accentStrong" />
       </View>
     );
   }
   return (
-    <View testID={testID} accessibilityLabel="4PetsGo Pro" style={styles.row}>
+    <View testID={testID} accessibilityLabel="4PetsGo Plus" style={styles.row}>
       <View style={styles.compact}>
         <Icon name="mci:check-decagram" size={14} color="accentStrong" />
       </View>
       <Text variant="bodyStrong" color="textMuted">
-        Pro
+        Plus
       </Text>
     </View>
   );

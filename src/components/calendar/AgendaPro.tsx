@@ -27,7 +27,7 @@ export function AgendaProButton({ sitter: _sitter }: { sitter: SitterProfile }) 
   return (
     <>
       {/* Same look as the Profile's Pro card (founder's request, 03/12/2026): forest gradient, gold seal and pill. */}
-      <Tappable accessibilityRole="button" accessibilityLabel="Agenda Pro" onPress={() => setOpen(true)} style={styles.button} testID="agenda-pro-button">
+      <Tappable accessibilityRole="button" accessibilityLabel="Agenda Plus" onPress={() => setOpen(true)} style={styles.button} testID="agenda-pro-button">
         <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
         <View style={styles.seal}>
           <Icon name="mci:check-decagram" size={26} color="accent" />
@@ -39,7 +39,7 @@ export function AgendaProButton({ sitter: _sitter }: { sitter: SitterProfile }) 
             </Text>
             <View style={styles.pill}>
               <Text variant="badge" color="text">
-                Pro
+                Plus
               </Text>
             </View>
           </View>
@@ -50,7 +50,7 @@ export function AgendaProButton({ sitter: _sitter }: { sitter: SitterProfile }) 
         <Icon name="lock" size={16} color="cream" />
         <Icon name="chevron-right" size={20} color="cream" />
       </Tappable>
-      <Sheet visible={open} onClose={() => setOpen(false)} title="Agenda Pro">
+      <Sheet visible={open} onClose={() => setOpen(false)} title="Agenda Plus">
         <AgendaProLocked onDiscover={() => setOpen(false)} />
       </Sheet>
     </>
@@ -143,7 +143,7 @@ function AgendaRulesForm({ sitter }: { sitter: SitterProfile }) {
           ))}
         </View>
         <Text variant="caption" color="textMuted">
-          Les demandes déjà reçues ne changent pas. Ces réglages s’appliquent tant que vous êtes 4PetsGo Pro.
+          Les demandes déjà reçues ne changent pas. Ces réglages s’appliquent tant que vous êtes 4PetsGo Plus.
         </Text>
         <Button
           label="Enregistrer"
@@ -191,7 +191,7 @@ function AgendaProLocked({ onDiscover }: { onDiscover: () => void }) {
         </View>
       ))}
       <Button
-        label="Découvrir 4PetsGo Pro"
+        label="Découvrir 4PetsGo Plus"
         icon="mci:check-decagram"
         onPress={() => {
           onDiscover();

@@ -10,7 +10,7 @@ import { colors, gradients, radius, shadow, spacing, themedStyles } from '@/them
  */
 export function ProCard({ active, onPress }: { active: boolean; onPress: () => void }) {
   return (
-    <Tappable accessibilityRole="button" accessibilityLabel="4PetsGo Pro" onPress={onPress} style={styles.card} testID="profile-pro">
+    <Tappable accessibilityRole="button" accessibilityLabel="4PetsGo Plus" onPress={onPress} style={styles.card} testID="profile-pro">
       <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
       <View style={styles.seal}>
         <Icon name="mci:check-decagram" size={26} color="accent" />
@@ -18,16 +18,16 @@ export function ProCard({ active, onPress }: { active: boolean; onPress: () => v
       <View style={styles.body}>
         <View style={styles.titleRow}>
           <Text variant="bodyStrong" color="cream">
-            {active ? 'Vous êtes 4PetsGo Pro' : 'Passer à 4PetsGo Pro'}
+            {active ? 'Vous êtes 4PetsGo Plus' : 'Passer à 4PetsGo Plus'}
           </Text>
           <View style={styles.pill}>
             <Text variant="badge" color="text">
-              Pro
+              Plus
             </Text>
           </View>
         </View>
         <Text variant="caption" color="creamSoft">
-          {active ? 'Statistiques complètes, badge Pro et place en avant.' : 'Gagnez plus à chaque mission, avec les statistiques complètes et le badge Pro.'}
+          {active ? 'Statistiques complètes, badge Plus et place en avant.' : 'Gagnez plus à chaque mission, avec les statistiques complètes et le badge Plus.'}
         </Text>
       </View>
       <Icon name="chevron-right" size={20} color="cream" />

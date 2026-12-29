@@ -40,7 +40,7 @@ export function StoryRow({ posts, pets, onPublish, publishing }: { posts: FeedPo
         <Tappable
           key={pet.id}
           accessibilityRole="button"
-          accessibilityLabel={pet.sitter ? `${pet.name}, Pet Sitter Pro` : pet.name}
+          accessibilityLabel={pet.sitter ? `${pet.name}, Pet Sitter Plus` : pet.name}
           onPress={() => openStories(pet, posts)}
           style={styles.bubble}
           testID={`story-${pet.id}`}>

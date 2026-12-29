@@ -36,7 +36,7 @@ export function ShowcaseSection() {
   if (!isProActive(sitter.proUntil)) {
     return (
       <View testID="showcase-section">
-        <ProLocked title="Ma vitrine avec 4PetsGo Pro" perks={PERKS} testID="showcase-locked" />
+        <ProLocked title="Ma vitrine avec 4PetsGo Plus" perks={PERKS} testID="showcase-locked" />
       </View>
     );
   }

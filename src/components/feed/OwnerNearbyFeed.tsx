@@ -22,17 +22,17 @@ export function OwnerNearbyFeed({ feed }: { feed: NearbyFeed }) {
 
   return (
     <View style={styles.section} testID="owner-feed">
-      <Text variant="title">Les Pet Sitters Pro près de chez vous</Text>
+      <Text variant="title">Les Pet Sitters Plus près de chez vous</Text>
       {!located ? (
         <Card style={styles.ask} testID="owner-feed-locate">
           <View style={styles.askIcon}>
             <Icon name="map-pin" size={22} color="primary" />
           </View>
           <Text variant="bodyStrong" style={styles.center}>
-            Ajoutez votre position pour voir les Pet Sitters Pro près de chez vous
+            Ajoutez votre position pour voir les Pet Sitters Plus près de chez vous
           </Text>
           <Text variant="callout" color="textMuted" style={styles.center}>
-            Les stories et les nouvelles photos des Pet Sitters Pro à moins de 30 km apparaîtront ici. Votre adresse n’est jamais affichée.
+            Les stories et les nouvelles photos des Pet Sitters Plus à moins de 30 km apparaîtront ici. Votre adresse n’est jamais affichée.
           </Text>
           <Button label="Ajouter ma position" icon="map-pin" onPress={() => setLocate(true)} testID="owner-feed-locate-open" />
         </Card>
@@ -52,7 +52,7 @@ export function OwnerNearbyFeed({ feed }: { feed: NearbyFeed }) {
         <FeedPosts posts={feed.posts} pets={feed.pets} hasMore={feed.hasMore} loadingMore={feed.loadingMore} onMore={feed.more} />
       ) : located ? (
         <Text variant="callout" color="textMuted" testID="owner-feed-empty">
-          Aucune nouveauté des Pet Sitters Pro près de chez vous pour l’instant.
+          Aucune nouveauté des Pet Sitters Plus près de chez vous pour l’instant.
         </Text>
       ) : null}
       <LocationSheet

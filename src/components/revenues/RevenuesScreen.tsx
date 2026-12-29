@@ -59,7 +59,7 @@ export function RevenuesScreen({ asTab }: { asTab?: boolean }) {
   if (!isProActive(sitter.proUntil)) {
     return (
       <Screen {...frame}>
-        <ProLocked title="Mes revenus avec 4PetsGo Pro" perks={PERKS} testID="revenues-locked" />
+        <ProLocked title="Mes revenus avec 4PetsGo Plus" perks={PERKS} testID="revenues-locked" />
       </Screen>
     );
   }

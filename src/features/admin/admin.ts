@@ -398,7 +398,7 @@ export function eventTitle(e: Pick<AdminEvent, 'kind' | 'detail'>): { title: str
       return { title: 'Owner Club', detail: planLabel(d), ended: e.kind === 'club_ended' };
     case 'pro_started':
     case 'pro_ended':
-      return { title: '4PetsGo Pro', detail: planLabel(d), ended: e.kind === 'pro_ended' };
+      return { title: '4PetsGo Plus', detail: planLabel(d), ended: e.kind === 'pro_ended' };
     case 'tip_paid':
       return { title: 'Pourboire reçu', detail: d ?? '', ended: false };
     default:
@@ -483,7 +483,7 @@ export function accountingSheets(
     [t('Pet Sitters'), d.users.sitters],
     [t('Animaux'), g.pets],
     [t('Owner Club actifs'), g.club],
-    [t('4PetsGo Pro actifs'), g.pro],
+    [t('4PetsGo Plus actifs'), g.pro],
     [t('Abonnements, revenu mensuel estimé (€)'), amt(g.mrr_cents)],
   ];
   for (const cur of ['EUR', 'CHF'] as const) {
@@ -626,10 +626,10 @@ export function accountingSheets(
       t('Owner Club mensuels'),
       t('Owner Club offerts'),
       t('Résiliations Owner Club'),
-      t('4PetsGo Pro annuels'),
-      t('4PetsGo Pro mensuels'),
-      t('4PetsGo Pro offerts'),
-      t('Résiliations 4PetsGo Pro'),
+      t('4PetsGo Plus annuels'),
+      t('4PetsGo Plus mensuels'),
+      t('4PetsGo Plus offerts'),
+      t('Résiliations 4PetsGo Plus'),
     ],
     ...a.growth.points.map((p) => [p.at, p.club_yearly, p.club_monthly, p.club_gift, p.club_ended, p.pro_yearly, p.pro_monthly, p.pro_gift, p.pro_ended]),
   ];

@@ -19,7 +19,7 @@ export function ProLocked({ title, perks, testID }: { title: string; perks: stri
           </Text>
         </View>
       ))}
-      {Platform.OS === 'web' || !isSupabaseConfigured ? <Button label="Découvrir 4PetsGo Pro" icon="mci:check-decagram" onPress={() => router.push('/pro')} testID={testID ? `${testID}-cta` : undefined} /> : null}
+      {Platform.OS === 'web' || !isSupabaseConfigured ? <Button label="Découvrir 4PetsGo Plus" icon="mci:check-decagram" onPress={() => router.push('/pro')} testID={testID ? `${testID}-cta` : undefined} /> : null}
     </Card>
   );
 }

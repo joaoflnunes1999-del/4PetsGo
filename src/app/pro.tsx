@@ -62,8 +62,8 @@ export default function ProScreen() {
 
   if (role !== 'sitter' || !sitter) {
     return (
-      <Screen back title="4PetsGo Pro">
-        <EmptyState icon="award" title="4PetsGo Pro" body="4PetsGo Pro est réservé aux Pet Sitters." />
+      <Screen back title="4PetsGo Plus">
+        <EmptyState icon="award" title="4PetsGo Plus" body="4PetsGo Plus est réservé aux Pet Sitters." />
       </Screen>
     );
   }
@@ -105,8 +105,8 @@ export default function ProScreen() {
     { ok: true, text: 'Demandes, chat et paiements' },
     { ok: true, text: `Commission ${pct(PRO_COMMISSION_RATE)} à tous les niveaux` },
     { ok: true, text: 'Statistiques complètes' },
-    { ok: true, text: 'Agenda Pro' },
-    { ok: true, text: 'Badge Pro et « En avant »' },
+    { ok: true, text: 'Agenda Plus' },
+    { ok: true, text: 'Badge Plus et « En avant »' },
     { ok: true, text: 'Stories et vitrine' },
     { ok: true, text: 'Mes clients, revenus, extras' },
   ];
@@ -128,7 +128,7 @@ export default function ProScreen() {
       note: `soit ${money(yearlyPerMonthCents(PRO_PRICE_CENTS.yearly))} / mois · au lieu de 12 × ${money(PRO_PRICE_CENTS.monthly)}`,
       save: `−${yearlySavingPercent(PRO_PRICE_CENTS.yearly, PRO_PRICE_CENTS.monthly)} % par rapport au mensuel`,
       features: paid,
-      cta: canBuy ? { label: `Devenir Pro · ${money(PRO_PRICE_CENTS.yearly)} / an`, kind: 'gold', onPress: () => void subscribe('yearly'), busy: busy === 'yearly', testID: 'pro-subscribe-yearly' } : undefined,
+      cta: canBuy ? { label: `Passer à Plus · ${money(PRO_PRICE_CENTS.yearly)} / an`, kind: 'gold', onPress: () => void subscribe('yearly'), busy: busy === 'yearly', testID: 'pro-subscribe-yearly' } : undefined,
     },
     {
       id: 'monthly',
@@ -137,16 +137,16 @@ export default function ProScreen() {
       period: '/ mois',
       note: 'Résiliable à tout moment.',
       features: paid,
-      cta: canBuy ? { label: `Devenir Pro · ${money(PRO_PRICE_CENTS.monthly)} / mois`, kind: 'forest', onPress: () => void subscribe('monthly'), busy: busy === 'monthly', testID: 'pro-subscribe' } : undefined,
+      cta: canBuy ? { label: `Passer à Plus · ${money(PRO_PRICE_CENTS.monthly)} / mois`, kind: 'forest', onPress: () => void subscribe('monthly'), busy: busy === 'monthly', testID: 'pro-subscribe' } : undefined,
     },
   ];
 
   return (
     <PricingGround>
-    <Screen back title="4PetsGo Pro" background="transparent" wide={!pro}>
+    <Screen back title="4PetsGo Plus" background="transparent" wide={!pro}>
       {back === 'success' ? (
         <Card tone="muted" style={styles.card} testID="pro-welcome">
-          <Text variant="title">{pro ? 'Bienvenue dans 4PetsGo Pro' : 'Paiement reçu, activation en cours…'}</Text>
+          <Text variant="title">{pro ? 'Bienvenue dans 4PetsGo Plus' : 'Paiement reçu, activation en cours…'}</Text>
           <Text variant="callout" color="textMuted">
             Votre commission de 0 % s’applique aux missions confirmées à partir de maintenant.
           </Text>
@@ -168,7 +168,7 @@ export default function ProScreen() {
           example={example}
           currency={currency}
           statsHref={bp === 'phone' ? '/stats' : '/statistics'}
-          manage={canBuy || state?.pro ? { label: live ? 'Gérer mon abonnement' : 'Arrêter Pro (démo)', busy: busy === 'manage', onPress: manage } : undefined}
+          manage={canBuy || state?.pro ? { label: live ? 'Gérer mon abonnement' : 'Arrêter Plus (démo)', busy: busy === 'manage', onPress: manage } : undefined}
         />
       ) : (
         <>
@@ -183,11 +183,11 @@ export default function ProScreen() {
           </View>
           <PricingTable plans={plans} testID="pro-plans" />
           <Text variant="caption" color="textMuted" align="center">
-            Sans engagement : résiliable à tout moment, Pro reste actif jusqu’à la fin de la période payée. Paiement sécurisé par Stripe.
+            Sans engagement : résiliable à tout moment, Plus reste actif jusqu’à la fin de la période payée. Paiement sécurisé par Stripe.
           </Text>
           {!live ? (
             <Text variant="caption" color="textMuted" align="center">
-              Mode démo : Pro s’active sur cet appareil, sans paiement.
+              Mode démo : Plus s’active sur cet appareil, sans paiement.
             </Text>
           ) : null}
         </>
@@ -245,7 +245,7 @@ function ProDashboard(p: {
     {
       id: 'agenda',
       icon: 'calendar',
-      title: 'Agenda Pro',
+      title: 'Agenda Plus',
       body: 'Plusieurs visites et promenades par jour, jours de repos, pause entre deux gardes et préavis minimum.',
       action: { label: 'Régler mon agenda', onPress: () => router.push('/agenda') },
     },
@@ -260,12 +260,12 @@ function ProDashboard(p: {
       id: 'featured',
       icon: 'trending-up',
       title: 'En avant dans la recherche',
-      body: 'Jusqu’à deux places en tête de liste, partagées chaque jour entre les Pet Sitters Pro.',
+      body: 'Jusqu’à deux places en tête de liste, partagées chaque jour entre les Pet Sitters Plus.',
     },
     {
       id: 'badge',
       icon: 'mci:check-decagram',
-      title: 'Badge Pro',
+      title: 'Badge Plus',
       body: 'Visible par les propriétaires sur votre profil et dans la recherche.',
       action: { label: 'Voir mon profil public', onPress: () => router.push({ pathname: '/sitter/[id]', params: { id: p.sitter.id } }) },
     },
@@ -278,10 +278,10 @@ function ProDashboard(p: {
           <Icon name="mci:check-decagram" size={32} color="accent" />
         </View>
         <Text variant="displayS" color="cream">
-          Vous êtes 4PetsGo Pro
+          Vous êtes 4PetsGo Plus
         </Text>
         <Text variant="callout" color="creamSoft">
-          {p.cancelled ? `Abonnement résilié : Pro jusqu’au ${p.renewal}.` : `Prochain renouvellement le ${p.renewal}.`}
+          {p.cancelled ? `Abonnement résilié : Plus jusqu’au ${p.renewal}.` : `Prochain renouvellement le ${p.renewal}.`}
         </Text>
         <Text variant="callout" color="cream">
           {`Votre abonnement vous donne ${perks.length} avantages, tous actifs :`}
@@ -289,7 +289,7 @@ function ProDashboard(p: {
       </View>
       {p.demo ? (
         <Text variant="caption" color="textMuted">
-          Mode démo : Pro sur cet appareil seulement, sans paiement.
+          Mode démo : Plus sur cet appareil seulement, sans paiement.
         </Text>
       ) : null}
 
@@ -315,11 +315,11 @@ function ProDashboard(p: {
         <View style={styles.perkHead}>
           <Icon name="info" size={18} color="textMuted" />
           <Text variant="bodyStrong" style={styles.flex}>
-            Ce que Pro ne change pas
+            Ce que Plus ne change pas
           </Text>
         </View>
         <Text variant="callout" color="textMuted">
-          Vos Paw Points et votre niveau se gagnent uniquement par vos missions : Pro ne les achète pas et ne les augmente pas.
+          Vos Paw Points et votre niveau se gagnent uniquement par vos missions : Plus ne les achète pas et ne les augmente pas.
         </Text>
       </Card>
 

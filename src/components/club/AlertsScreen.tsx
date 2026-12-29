@@ -13,7 +13,7 @@ import { colors, radius, spacing, themedStyles } from '@/theme';
 
 const PERKS = [
   'Prévenu quand un Pet Sitter favori libère des jours',
-  'Prévenu quand un Pet Sitter Pro s’installe près de chez vous',
+  'Prévenu quand un Pet Sitter Plus s’installe près de chez vous',
   'Toutes vos alertes au même endroit',  'L’agenda de tous les Pet Sitters pour planifier vos vacances',
 ];
 
@@ -54,11 +54,11 @@ export function AlertsScreen({ asTab }: { asTab?: boolean }) {
     <Screen {...frame}>
       <Text variant="caption" color="textMuted">
         {favorites.length
-          ? `Vous suivez ${favorites.length} Pet Sitter${favorites.length > 1 ? 's' : ''} favori${favorites.length > 1 ? 's' : ''} et les nouveaux Pet Sitters Pro à moins de 15 km.`
+          ? `Vous suivez ${favorites.length} Pet Sitter${favorites.length > 1 ? 's' : ''} favori${favorites.length > 1 ? 's' : ''} et les nouveaux Pet Sitters Plus à moins de 15 km.`
           : 'Ajoutez des Pet Sitters à vos favoris (cœur) pour savoir quand ils libèrent des jours.'}
       </Text>
       {alerts.length === 0 ? (
-        <EmptyState icon="bell" title="Aucune alerte pour l’instant" body="Vous serez prévenu ici dès qu’un favori libère des jours ou qu’un Pet Sitter Pro s’installe près de chez vous." />
+        <EmptyState icon="bell" title="Aucune alerte pour l’instant" body="Vous serez prévenu ici dès qu’un favori libère des jours ou qu’un Pet Sitter Plus s’installe près de chez vous." />
       ) : (
         <View style={styles.list} testID="alerts-list">
           {alerts.map((a) => (
@@ -68,7 +68,7 @@ export function AlertsScreen({ asTab }: { asTab?: boolean }) {
               </View>
               <View style={styles.flex}>
                 <Text variant="bodyStrong">
-                  {a.kind === 'freed' ? `@${a.sitterName} est de nouveau disponible` : `Nouveau Pet Sitter Pro près de chez vous : @${a.sitterName}`}
+                  {a.kind === 'freed' ? `@${a.sitterName} est de nouveau disponible` : `Nouveau Pet Sitter Plus près de chez vous : @${a.sitterName}`}
                 </Text>
                 <Text variant="caption" color="textMuted">
                   {a.kind === 'freed' && a.day ? `À partir du ${formatDay(a.day)} · ${timeAgo(a.at)}` : timeAgo(a.at)}
@@ -87,9 +87,9 @@ export function AlertsScreen({ asTab }: { asTab?: boolean }) {
 function AlertsPreview() {
   const rows = [
     { icon: 'calendar' as const, title: 'Votre Pet Sitter favori est de nouveau disponible', sub: 'À partir du 15 févr. · il y a 2 h' },
-    { icon: 'mci:map-marker-star-outline' as const, title: 'Nouveau Pet Sitter Pro près de chez vous', sub: 'à 3 km · hier' },
+    { icon: 'mci:map-marker-star-outline' as const, title: 'Nouveau Pet Sitter Plus près de chez vous', sub: 'à 3 km · hier' },
     { icon: 'calendar' as const, title: 'Votre Pet Sitter favori a libéré une semaine', sub: 'Du 1 au 7 mars · il y a 3 j' },
-    { icon: 'mci:map-marker-star-outline' as const, title: 'Nouveau Pet Sitter Pro près de chez vous', sub: 'à 3 km · hier' },
+    { icon: 'mci:map-marker-star-outline' as const, title: 'Nouveau Pet Sitter Plus près de chez vous', sub: 'à 3 km · hier' },
     { icon: 'calendar' as const, title: 'Votre Pet Sitter favori est de nouveau disponible', sub: 'À partir du 15 févr. · il y a 2 h' },
     { icon: 'calendar' as const, title: 'Votre Pet Sitter favori a libéré une semaine', sub: 'Du 1 au 7 mars · il y a 3 j' },
   ];

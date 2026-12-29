@@ -180,18 +180,18 @@ function Growth({ growth: g, dashboard: d, sub, cols, unit, onUnit, data }: Prop
         <Section testID="admin-subscriptions">
           <Grid cols={cols}>
             <Stat label="Owner Club actifs" value={t.club} sub={`${t.club_yearly} annuels · ${t.club_monthly} mensuels`} testID="admin-club" />
-            <Stat label="4PetsGo Pro actifs" value={t.pro} sub={`${t.pro_yearly} annuels · ${t.pro_monthly} mensuels`} testID="admin-pro" />
+            <Stat label="4PetsGo Plus actifs" value={t.pro} sub={`${t.pro_yearly} annuels · ${t.pro_monthly} mensuels`} testID="admin-pro" />
             <Stat label="des Owners au Club" value={pctText(percent(t.club, t.owners))} />
-            <Stat label="des Pet Sitters Pro" value={pctText(percent(t.pro, t.sitters))} />
+            <Stat label="des Pet Sitters Plus" value={pctText(percent(t.pro, t.sitters))} />
             <Stat label="Résiliations (30 jours)" value={t.ended_30d} />
             <Stat label="Taux de résiliation" value={pctText(churnRate(t))} testID="admin-churn" />
             <Stat label="Abonnements, revenu mensuel estimé" value={formatMoney(t.mrr_cents, 'EUR')} testID="admin-mrr" />
             <Stat label="Résiliés en fin de période" value={t.club_ending + t.pro_ending} />
           </Grid>
           <UnitChips unit={unit} onUnit={onUnit} />
-          <Bars title="Nouveaux abonnements" labels={labels} a={g.points.map(clubStarted)} b={g.points.map(proStarted)} legend={['Club', 'Pro']} testID="admin-chart-subscriptions" />
+          <Bars title="Nouveaux abonnements" labels={labels} a={g.points.map(clubStarted)} b={g.points.map(proStarted)} legend={['Club', 'Plus']} testID="admin-chart-subscriptions" />
           <Text variant="caption" color="textMuted">
-            Sur le graphique : {club} Owner Club et {pro} 4PetsGo Pro payés, {gifts} offerts. Revenu estimé d’après les prix ; Stripe a les montants exacts.
+            Sur le graphique : {club} Owner Club et {pro} 4PetsGo Plus payés, {gifts} offerts. Revenu estimé d’après les prix ; Stripe a les montants exacts.
           </Text>
         </Section>
         <Section title="Derniers abonnements" testID="admin-last-subscriptions">
@@ -435,7 +435,7 @@ function Marketing({ dashboard: d, insights: i, marketing: m, sub, cols }: Props
           <Stat label="Missions Owner Club" value={i.loyalty.club_missions} />
           <Stat label="Actifs chaque jour / chaque mois" value={pctText(percent(m.stickiness.dau ?? 0, m.stickiness.mau))} sub={`${String(m.stickiness.dau ?? 0).replace('.', ',')} / ${m.stickiness.mau}`} />
           <Stat label="des Owners au Club" value={pctText(percent(m.club_share.club, m.club_share.owners))} />
-          <Stat label="des Pet Sitters Pro" value={pctText(percent(m.pro_share.pro, m.pro_share.sitters))} />
+          <Stat label="des Pet Sitters Plus" value={pctText(percent(m.pro_share.pro, m.pro_share.sitters))} />
           {CURRENCIES.map((cur) =>
             m.basket[cur] ? <Stat key={cur} label={`Panier moyen · ${cur}`} value={formatMoney(m.basket[cur]!.avg_cents, cur)} sub={`${m.basket[cur]!.missions} missions`} /> : null,
           )}

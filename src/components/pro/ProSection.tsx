@@ -10,7 +10,7 @@ import { ProBadge } from './ProBadge';
  * What 4PetsGo Pro unlocks on a screen, grouped together under one heading with a single « Pro » seal (founder's
  * request, 03/12/2026: one seal per screen, not one per item).
  */
-export function ProSection({ title = 'Inclus dans votre 4PetsGo Pro', subtitle, children, testID }: { title?: string; subtitle?: string; children: ReactNode; testID?: string }) {
+export function ProSection({ title = 'Inclus dans votre 4PetsGo Plus', subtitle, children, testID }: { title?: string; subtitle?: string; children: ReactNode; testID?: string }) {
   return (
     <View style={styles.section} testID={testID}>
       <View style={styles.head}>

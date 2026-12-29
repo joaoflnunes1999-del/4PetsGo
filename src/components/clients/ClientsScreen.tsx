@@ -48,7 +48,7 @@ export function ClientsScreen({ asTab }: { asTab?: boolean }) {
   if (!isProActive(sitter.proUntil)) {
     return (
       <Screen {...frame}>
-        <ProLocked title="Mes clients avec 4PetsGo Pro" perks={PERKS} testID="clients-locked" />
+        <ProLocked title="Mes clients avec 4PetsGo Plus" perks={PERKS} testID="clients-locked" />
       </Screen>
     );
   }

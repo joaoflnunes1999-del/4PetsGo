@@ -9,7 +9,7 @@ import { colors, radius, spacing, concentricRadius, themedStyles } from '@/theme
 const durationLabel = (n: number) => (n === 12 ? '1 an' : `${n} mois`);
 /** « lun. 7 juin 2027 »: an end date always with its year (a gift of 1 year ends on the same day). */
 const endDay = (iso: string) => `${formatDay(iso.slice(0, 10))} ${iso.slice(0, 4)}`;
-const kindLabel = (k: 'club' | 'pro') => (k === 'club' ? 'Owner Club' : '4PetsGo Pro');
+const kindLabel = (k: 'club' | 'pro') => (k === 'club' ? 'Owner Club' : '4PetsGo Plus');
 
 /**
  * « Offrir un abonnement » (founder's request, 06/12/2026): find a member by e-mail, give Owner Club (Owner) or
@@ -84,7 +84,7 @@ export function GiftsSection() {
     <Card style={styles.card} testID="admin-gifts">
       <Text variant="title">Offrir un abonnement</Text>
       <Text variant="callout" color="textMuted">
-        Owner Club pour un propriétaire, 4PetsGo Pro pour un Pet Sitter. La durée s’ajoute à la fin de l’abonnement actuel, et le membre reçoit un
+        Owner Club pour un propriétaire, 4PetsGo Plus pour un Pet Sitter. La durée s’ajoute à la fin de l’abonnement actuel, et le membre reçoit un
         e-mail de félicitations dans sa langue.
       </Text>
       <View style={styles.row}>

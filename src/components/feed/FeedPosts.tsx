@@ -210,7 +210,7 @@ export function FeedPosts({
                     </View>
                     <View style={styles.nameRow}>
                       <Text variant="caption" color="textMuted" raw>
-                        Pet Sitter Pro ·
+                        Pet Sitter Plus ·
                       </Text>
                       <Text variant="caption" color="textMuted">
                         {timeAgo(post.createdAt)}

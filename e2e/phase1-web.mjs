@@ -1423,7 +1423,7 @@ try {
     await page.getByRole('tab', { name: /Statistiques/ }).click();
     await id('stats-impressions').waitFor();
     await id('stats-impressions').getByText('50').waitFor(); // demo numbers without a Supabase project, 7 days
-    await id('stats-locked').getByText('Statistiques complètes avec 4PetsGo Pro').waitFor();
+    await id('stats-locked').getByText('Statistiques complètes avec 4PetsGo Plus').waitFor();
     if (await id('stats-tips').count()) throw new Error('tips are part of Pro');
     await shot('sitter-stats-free');
     await id('stats-period-30').click(); // locked: opens the Pro page
@@ -1443,7 +1443,7 @@ try {
       await page.waitForTimeout(800);
     }
     await id('pro-subscribe').click();
-    await id('pro-active').getByText('Vous êtes 4PetsGo Pro').waitFor();
+    await id('pro-active').getByText('Vous êtes 4PetsGo Plus').waitFor();
     // What was bought, in plain sight: every advantage « Actif » with a shortcut, and what Pro does not change.
     for (const perk of ['commission', 'stats', 'agenda', 'demand', 'featured', 'badge']) await id(`pro-perk-${perk}`).getByText('Actif').waitFor();
     await id('pro-not-included').getByText(/Paw Points/).waitFor();

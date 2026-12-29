@@ -34,9 +34,9 @@ export function SitterAdBanner({ onPublishStory }: { onPublishStory?: () => void
             kind: 'pro' as const,
             icon: 'mci:check-decagram' as IconName,
             title: 'Gagnez plus à chaque mission',
-            body: 'Tout ce que vous gagnez est à vous, avec plus de visibilité et l’Agenda Pro.',
-            chips: ['Tout est à vous', 'Plus de visibilité', 'Agenda Pro'],
-            cta: `Devenir Pro · ${formatMoney(PRO_PRICE_CENTS.monthly, currencyFor(getCity(sitter.cityId).country))} / mois`,
+            body: 'Tout ce que vous gagnez est à vous, avec plus de visibilité et l’Agenda Plus.',
+            chips: ['Tout est à vous', 'Plus de visibilité', 'Agenda Plus'],
+            cta: `Passer à Plus · ${formatMoney(PRO_PRICE_CENTS.monthly, currencyFor(getCity(sitter.cityId).country))} / mois`,
             onPress: () => router.push('/pro'),
             ...PRO_PHOTO,
           },
@@ -45,9 +45,9 @@ export function SitterAdBanner({ onPublishStory }: { onPublishStory?: () => void
     // Stories bring a Pet Sitter to more Owners (founder's request, 08/12/2026): publish one (Pro), or discover Pro.
     pro
       ? { id: 'stories', kind: 'pro' as const, icon: 'clock' as IconName, title: 'Publiez une story', body: 'Montrez votre travail : les propriétaires à moins de 30 km la voient pendant 24 h.', chips: STORY_CHIPS, cta: 'Publier une story', onPress: () => onPublishStory?.(), ...STORY_PHOTO }
-      : { id: 'stories', kind: 'pro' as const, icon: 'clock' as IconName, title: 'Faites-vous connaître avec les stories', body: 'Avec 4PetsGo Pro, vos stories arrivent aux propriétaires à moins de 30 km.', chips: STORY_CHIPS, cta: 'Découvrir 4PetsGo Pro', onPress: () => router.push('/pro'), ...STORY_PHOTO },
+      : { id: 'stories', kind: 'pro' as const, icon: 'clock' as IconName, title: 'Faites-vous connaître avec les stories', body: 'Avec 4PetsGo Plus, vos stories arrivent aux propriétaires à moins de 30 km.', chips: STORY_CHIPS, cta: 'Découvrir 4PetsGo Plus', onPress: () => router.push('/pro'), ...STORY_PHOTO },
     ...(pro
-      ? [{ id: 'pro-member', kind: 'pro' as const, icon: 'mci:check-decagram' as IconName, title: 'Merci d’être Pro', body: 'Tous vos avantages Pro sont actifs.', chips: ['Plus de visibilité', 'Agenda Pro', 'Statistiques complètes'], cta: 'Mes avantages', onPress: () => router.push('/pro'), ...PRO_PHOTO }]
+      ? [{ id: 'pro-member', kind: 'pro' as const, icon: 'mci:check-decagram' as IconName, title: 'Merci d’être membre Plus', body: 'Tous vos avantages Plus sont actifs.', chips: ['Plus de visibilité', 'Agenda Plus', 'Statistiques complètes'], cta: 'Mes avantages', onPress: () => router.push('/pro'), ...PRO_PHOTO }]
       : []),
     { id: 'answer', kind: 'tip', icon: 'zap', title: 'Répondez vite', body: 'Les propriétaires choisissent souvent le premier Pet Sitter qui répond.', cta: 'Mes demandes', onPress: () => router.push('/missions'), photo: require('@/assets/images/tips/answer.jpg'), photoAlt: 'Un Pet Sitter en promenade avec plusieurs chiens' },
     { id: 'agenda', kind: 'tip', icon: 'calendar', title: 'Un agenda à jour', body: 'Bloquez vos vacances : vous ne recevez que des demandes possibles.', cta: 'Bloquer mes vacances', onPress: () => router.push('/agenda'), photo: require('@/assets/images/tips/holidays.jpg'), photoAlt: 'Un chien heureux à la plage' },

@@ -182,7 +182,7 @@ function FreeStats({ stats, canBuy }: { stats: SitterStats; canBuy: boolean }) {
         <View style={styles.stepHead}>
           <Icon name="lock" size={18} color="primary" />
           <Text variant="title" style={styles.flex}>
-            Statistiques complètes avec 4PetsGo Pro
+            Statistiques complètes avec 4PetsGo Plus
           </Text>
         </View>
         {PRO_STATS.map((line) => (
@@ -193,7 +193,7 @@ function FreeStats({ stats, canBuy }: { stats: SitterStats; canBuy: boolean }) {
             </Text>
           </View>
         ))}
-        {canBuy ? <Button label="Découvrir 4PetsGo Pro" icon="mci:check-decagram" onPress={() => router.push('/pro')} testID="stats-pro-cta" /> : null}
+        {canBuy ? <Button label="Découvrir 4PetsGo Plus" icon="mci:check-decagram" onPress={() => router.push('/pro')} testID="stats-pro-cta" /> : null}
       </Card>
     </View>
   );

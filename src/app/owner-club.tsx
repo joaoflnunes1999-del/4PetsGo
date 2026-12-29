@@ -122,7 +122,7 @@ export default function OwnerClubScreen() {
       id: 'alerts',
       icon: 'bell',
       title: 'Alertes de disponibilité',
-      body: 'Prévenu quand un Pet Sitter favori libère des jours, ou quand un Pet Sitter Pro s’installe près de chez vous.',
+      body: 'Prévenu quand un Pet Sitter favori libère des jours, ou quand un Pet Sitter Plus s’installe près de chez vous.',
       action: { label: 'Ouvrir mes alertes', onPress: () => router.push(alertsHref) },
     },
     {

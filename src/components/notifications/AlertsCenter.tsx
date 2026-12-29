@@ -113,7 +113,7 @@ export function AlertsCenter() {
     for (const a of all) {
       if (clubKnown.current.has(a.id)) continue;
       clubKnown.current.add(a.id);
-      const body = a.kind === 'freed' ? `@${a.sitterName} est de nouveau disponible` : `Nouveau Pet Sitter Pro près de chez vous : @${a.sitterName}`;
+      const body = a.kind === 'freed' ? `@${a.sitterName} est de nouveau disponible` : `Nouveau Pet Sitter Plus près de chez vous : @${a.sitterName}`;
       browserNotify('Owner Club', tr(body, lang), `club:${a.id}`, false, () => router.push('/my-alerts'));
     }
   }, [clubAlerts, lang]);

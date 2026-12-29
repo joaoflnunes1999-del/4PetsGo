@@ -98,7 +98,7 @@ export function FeedScreen() {
       ) : null}
 
       {feed.loaded && !feed.failed && shown.posts.length === 0 ? (
-        <EmptyState icon="mci:paw" title="Votre fil est vide" body="Les stories et les nouvelles photos des Pet Sitters Pro à moins de 30 km arriveront ici." />
+        <EmptyState icon="mci:paw" title="Votre fil est vide" body="Les stories et les nouvelles photos des Pet Sitters Plus à moins de 30 km arriveront ici." />
       ) : null}
     </Screen>
   );
