@@ -1,4 +1,4 @@
-// The Owner pays a locked mission: price + 5 % 4PetsGo fee, amounts from the database only (stripe_checkout_quote).
+// The Owner pays a locked mission: price + 4PetsGo fee (pricing_config), amounts from the database only (stripe_checkout_quote).
 // Stripe Checkout (card, Apple Pay, Google Pay…) on 4PetsGo's own account: separate charges and transfers, the money
 // stays with 4PetsGo until the end-of-mission code. The paid webhook confirms the mission.
 // Body: { missionId, returnUrl } → { url }.

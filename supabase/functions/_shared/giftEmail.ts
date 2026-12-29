@@ -39,7 +39,7 @@ const COPY: Record<GiftLang, Copy> = {
     months: (n) => (n === 12 ? '1 an' : `${n} mois`),
     perksTitle: 'Ce qui vous attend',
     perks: {
-      club: ['L’agenda de tous les Pet Sitters pour planifier vos vacances', 'Des frais de service de 1 % au lieu de 5 %', 'Vos demandes en priorité, avec la couronne', 'Des alertes quand vos favoris se libèrent'],
+      club: ['L’agenda de tous les Pet Sitters pour planifier vos vacances', 'Des frais de service de 2 % au lieu de 10 %', 'Vos demandes en priorité, avec la couronne', 'Des alertes quand vos favoris se libèrent'],
       pro: ['0 % de commission sur toutes vos missions', 'Vos statistiques complètes et la demande dans votre zone', 'L’Agenda Plus : plusieurs visites et promenades par jour', 'Le badge Plus et plus de visibilité dans la recherche'],
     },
     cta: 'Ouvrir 4PetsGo',
@@ -55,7 +55,7 @@ const COPY: Record<GiftLang, Copy> = {
     months: (n) => (n === 12 ? '1 ano' : n === 1 ? '1 mês' : `${n} meses`),
     perksTitle: 'O que o espera',
     perks: {
-      club: ['A agenda de todos os Pet Sitters para planear as suas férias', 'Taxa de serviço de 1 % em vez de 5 %', 'Os seus pedidos com prioridade, com a coroa', 'Alertas quando os seus favoritos ficam livres'],
+      club: ['A agenda de todos os Pet Sitters para planear as suas férias', 'Taxa de serviço de 2 % em vez de 10 %', 'Os seus pedidos com prioridade, com a coroa', 'Alertas quando os seus favoritos ficam livres'],
       pro: ['0 % de comissão em todas as suas missões', 'Estatísticas completas e a procura na sua zona', 'A Agenda Plus: várias visitas e passeios por dia', 'O selo Plus e mais visibilidade na pesquisa'],
     },
     cta: 'Abrir a 4PetsGo',
@@ -71,7 +71,7 @@ const COPY: Record<GiftLang, Copy> = {
     months: (n) => (n === 12 ? '1 year' : n === 1 ? '1 month' : `${n} months`),
     perksTitle: 'What awaits you',
     perks: {
-      club: ['Every Pet Sitter’s agenda to plan your holidays', 'A 1 % service fee instead of 5 %', 'Your requests first, with the crown', 'Alerts when your favourites become free'],
+      club: ['Every Pet Sitter’s agenda to plan your holidays', 'A 2 % service fee instead of 10 %', 'Your requests first, with the crown', 'Alerts when your favourites become free'],
       pro: ['0 % commission on all your missions', 'Full statistics and the demand in your area', 'Agenda Plus: several visits and walks a day', 'The Plus badge and more visibility in search'],
     },
     cta: 'Open 4PetsGo',
@@ -87,7 +87,7 @@ const COPY: Record<GiftLang, Copy> = {
     months: (n) => (n === 12 ? '1 año' : n === 1 ? '1 mes' : `${n} meses`),
     perksTitle: 'Lo que le espera',
     perks: {
-      club: ['La agenda de todos los Pet Sitters para planificar sus vacaciones', 'Gastos de servicio del 1 % en lugar del 5 %', 'Sus solicitudes con prioridad, con la corona', 'Alertas cuando sus favoritos quedan libres'],
+      club: ['La agenda de todos los Pet Sitters para planificar sus vacaciones', 'Gastos de servicio del 2 % en lugar del 10 %', 'Sus solicitudes con prioridad, con la corona', 'Alertas cuando sus favoritos quedan libres'],
       pro: ['0 % de comisión en todas sus misiones', 'Estadísticas completas y la demanda en su zona', 'La Agenda Plus: varias visitas y paseos al día', 'La insignia Plus y más visibilidad en la búsqueda'],
     },
     cta: 'Abrir 4PetsGo',
@@ -103,7 +103,7 @@ const COPY: Record<GiftLang, Copy> = {
     months: (n) => (n === 12 ? '1 Jahr' : n === 1 ? '1 Monat' : `${n} Monate`),
     perksTitle: 'Was Sie erwartet',
     perks: {
-      club: ['Der Kalender aller Pet Sitter, um Ihren Urlaub zu planen', '1 % Servicegebühr statt 5 %', 'Ihre Anfragen zuerst, mit der Krone', 'Benachrichtigungen, wenn Ihre Favoriten frei werden'],
+      club: ['Der Kalender aller Pet Sitter, um Ihren Urlaub zu planen', '2 % Servicegebühr statt 10 %', 'Ihre Anfragen zuerst, mit der Krone', 'Benachrichtigungen, wenn Ihre Favoriten frei werden'],
       pro: ['0 % Provision auf alle Ihre Aufträge', 'Vollständige Statistiken und die Nachfrage in Ihrer Gegend', 'Agenda Plus: mehrere Besuche und Spaziergänge pro Tag', 'Das Plus-Abzeichen und mehr Sichtbarkeit in der Suche'],
     },
     cta: '4PetsGo öffnen',
@@ -119,7 +119,7 @@ const COPY: Record<GiftLang, Copy> = {
     months: (n) => (n === 12 ? '1 anno' : n === 1 ? '1 mese' : `${n} mesi`),
     perksTitle: 'Cosa La aspetta',
     perks: {
-      club: ['L’agenda di tutti i Pet Sitter per pianificare le vacanze', 'Commissione di servizio dell’1 % invece del 5 %', 'Le Sue richieste in priorità, con la corona', 'Avvisi quando i Suoi preferiti si liberano'],
+      club: ['L’agenda di tutti i Pet Sitter per pianificare le vacanze', 'Commissione di servizio del 2 % invece del 10 %', 'Le Sue richieste in priorità, con la corona', 'Avvisi quando i Suoi preferiti si liberano'],
       pro: ['0 % di commissione su tutte le Sue missioni', 'Statistiche complete e la domanda nella Sua zona', 'L’Agenda Plus: più visite e passeggiate al giorno', 'Il badge Plus e più visibilità nella ricerca'],
     },
     cta: 'Apri 4PetsGo',
@@ -135,7 +135,7 @@ const COPY: Record<GiftLang, Copy> = {
     months: (n) => (n === 12 ? '1 jaar' : n === 1 ? '1 maand' : `${n} maanden`),
     perksTitle: 'Wat u te wachten staat',
     perks: {
-      club: ['De agenda van alle oppassen om uw vakantie te plannen', '1 % servicekosten in plaats van 5 %', 'Voorrang voor uw aanvragen, met de kroon', 'Meldingen wanneer uw favorieten vrij worden'],
+      club: ['De agenda van alle oppassen om uw vakantie te plannen', '2 % servicekosten in plaats van 10 %', 'Voorrang voor uw aanvragen, met de kroon', 'Meldingen wanneer uw favorieten vrij worden'],
       pro: ['0 % commissie op al uw opdrachten', 'Volledige statistieken en de vraag in uw buurt', 'Agenda Plus: meerdere bezoeken en wandelingen per dag', 'De Plus-badge en meer zichtbaarheid in de zoekresultaten'],
     },
     cta: '4PetsGo openen',
