@@ -35,12 +35,12 @@ const pawSvg = (size, w, paw = BRAND.paw, strokes = BRAND.strokes) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
   `<g transform="translate(${(size - w) / 2} ${(size - (w * 32) / 46) / 2}) scale(${w / 46}) translate(0 -6)">${PAW(paw, strokes)}</g></svg>`;
 
-/** The cream square with the paw: corners 28 % of the side, paw 74 % of the side. */
-const tileHtml = (size, { shadow = false, square = false, paw = 0.74 } = {}) =>
-  `<div style="width:${size}px;height:${size}px;display:grid;place-items:center;background:${BRAND.tile};border-radius:${square ? 0 : size * 0.28}px;${shadow ? `box-shadow:0 ${size * 0.08}px ${size * 0.22}px rgba(62,36,24,.24);` : ''}">${pawSvg(size * paw, size * paw)}</div>`;
+/** The cream square with the paw: corners 28 % of the side, paw 74 % of the side; `ring`: a fine edge and a soft lift. */
+const tileHtml = (size, { shadow = false, square = false, paw = 0.74, ring = false } = {}) =>
+  `<div style="flex:none;width:${size}px;height:${size}px;display:grid;place-items:center;background:${BRAND.tile};border-radius:${square ? 0 : size * 0.28}px;${shadow ? `box-shadow:0 ${size * 0.08}px ${size * 0.22}px rgba(62,36,24,.24);` : ''}${ring ? `box-shadow:inset 0 0 0 ${size / 28}px rgba(62,36,24,.10),0 ${size / 56}px ${size * 0.04}px rgba(62,36,24,.14);` : ''}">${pawSvg(size * paw, size * paw)}</div>`;
 
-const wordmark = (px, night) =>
-  `<span style="font:950 ${px}px Inter,system-ui,sans-serif;letter-spacing:-.05em;color:${night ? BRAND.nameNight : BRAND.name};white-space:nowrap">4Pets<span style="color:${night ? BRAND.goNight : BRAND.go}">Go</span></span>`;
+const wordmark = (px, night, { weight = 950, tracking = -0.05 } = {}) =>
+  `<span style="font:${weight} ${px}px Inter,system-ui,sans-serif;letter-spacing:${tracking}em;color:${night ? BRAND.nameNight : BRAND.name};white-space:nowrap">4Pets<span style="color:${night ? BRAND.goNight : BRAND.go}">Go</span></span>`;
 
 /** Each image: path, size, transparent or not, and the HTML of its content. */
 const IMAGES = [];
@@ -60,10 +60,11 @@ add('site/img/favicon.png', 64, 64, tileHtml(64, { square: true }), { opaque: tr
 add('site/img/apple-touch-icon.png', 180, 180, tileHtml(180, { square: true, paw: 0.64 }), { opaque: true });
 // The square alone (Logo, site island, intro), transparent around its corners.
 add('assets/images/logo-mark.png', 240, 240, `<div style="width:240px;height:240px;display:grid;place-items:center">${tileHtml(240)}</div>`);
-// Header logo of the homes: square then name on one line (same 971 × 240 box as before).
+// Header logo of the homes, « compact » (founder's choice B of 30/12/2026): at 30 pt high, a 28 pt square with a fine
+// edge, a 7 pt gap, then the name at 21 pt, weight 850 (drawn 8 ×: 1000 × 240, room left for the lift and the « Go »).
 for (const night of [false, true]) {
-  add(`assets/images/logo-header${night ? '-night' : ''}.png`, 971, 240,
-    `<div style="width:971px;height:240px;display:flex;align-items:center;gap:44px;padding-left:12px;box-sizing:border-box">${tileHtml(216)}${wordmark(196, night)}</div>`);
+  add(`assets/images/logo-header${night ? '-night' : ''}.png`, 1000, 240,
+    `<div style="width:1000px;height:240px;display:flex;align-items:center;gap:56px;padding-left:8px;box-sizing:border-box">${tileHtml(224, { ring: true })}${wordmark(168, night, { weight: 850, tracking: -0.02 })}</div>`);
   // Entry screen logo: square above, name below (same 1548 × 1478 box as before).
   add(`assets/images/logo-welcome${night ? '-night' : ''}.png`, 1548, 1478,
     `<div style="width:1548px;height:1478px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:70px">${tileHtml(760, { shadow: true })}${wordmark(330, night)}</div>`);
