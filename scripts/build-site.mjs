@@ -34,7 +34,7 @@ const cityLinks = (lang) =>
   '</nav>';
 
 // Text values are HTML-escaped, except the few that carry inline markup (<em>) or attributes.
-const RAW = new Set(['heroTitle', 'langItems', 'hreflangs', 'seoHead', 'cityLinks']);
+const RAW = new Set(['langItems', 'hreflangs', 'seoHead', 'cityLinks']);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function render(dict, name) {

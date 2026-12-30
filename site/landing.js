@@ -1,81 +1,31 @@
 // 4PetsGo website: sticky header, scenes that play when they come into view (like the app's showcase pages).
 (function () {
   var nav = document.querySelector('.nav');
-  // The island gets small while the visitor scrolls down into the content, and opens again when they scroll up
-  // (founder's request, 03/12/2026). On phones (fix of 03/12/2026): the width animates between its two real sizes
-  // (never from the 1160 px limit, which looked like a pause then a jump), Safari's toolbar showing or hiding never
-  // re-measures it, and a direction only counts after a real move of the finger, so momentum and the iOS bounce
-  // never make it flicker.
-  var compact = false;
+  // The header is clear on the photo, and gets its ivory band once the page scrolls (founder's option 3, 30/12/2026).
   var ticking = false;
-  var anchorY = window.scrollY; // where the current direction started
-  var direction = 0;
-  var lastY = window.scrollY;
-  var lastWidth = 0;
-  var TOP = 96; // always full near the top
-  var MOVE = 28; // px of scrolling in one direction before the island changes
-  function measure() {
-    if (!nav) return;
-    var width = window.innerWidth;
-    if (width === lastWidth) return; // the toolbar only changes the height
-    lastWidth = width;
-    var container = nav.querySelector('.container');
-    var right = nav.querySelector('.nav-right');
-    if (!container || !right) return;
-    var style = getComputedStyle(nav);
-    var full = Math.min(1160, nav.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight));
-    nav.classList.add('measuring');
-    var wasCompact = nav.classList.contains('compact');
-    nav.classList.add('compact');
-    var small = Math.ceil(right.scrollWidth + 34 + 6 + 16 + 4);
-    if (!wasCompact) nav.classList.remove('compact');
-    void container.offsetWidth; // apply the sizes without animating them
-    nav.classList.remove('measuring');
-    nav.style.setProperty('--island-full', Math.round(full) + 'px');
-    nav.style.setProperty('--island-compact', Math.min(small, full) + 'px');
-  }
-  measure();
-  window.addEventListener('resize', measure);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { lastWidth = 0; measure(); });
-  function setCompact(on) {
-    if (on === compact || !nav) return;
-    compact = on;
-    nav.classList.toggle('compact', on);
-    if (on) {
-      var menu = nav.querySelector('.lang-menu[open]');
-      if (menu) menu.removeAttribute('open');
-    }
-  }
   function update() {
     ticking = false;
-    var y = window.scrollY;
-    var max = document.documentElement.scrollHeight - window.innerHeight;
-    if (nav) nav.classList.toggle('scrolled', y > 12);
-    if (y <= TOP) {
-      setCompact(false);
-      anchorY = lastY = y;
-      direction = 0;
-      return;
-    }
-    if (y < 0 || y > max) return; // the iOS bounce at either end
-    var d = y > lastY ? 1 : y < lastY ? -1 : 0;
-    if (d === 0) return;
-    // A turn: count from where the finger turned.
-    if (d !== direction) {
-      direction = d;
-      anchorY = lastY;
-    }
-    lastY = y;
-    if (Math.abs(y - anchorY) >= MOVE) setCompact(d > 0);
+    if (nav) nav.classList.toggle('scrolled', window.scrollY > 12 || document.body.classList.contains('city-page'));
   }
-  function onScroll() {
+  update();
+  window.addEventListener('scroll', function () {
     if (!ticking) {
       ticking = true;
       window.requestAnimationFrame(update);
     }
+  }, { passive: true });
+  // « Me connecter » hands the logo over to the app: the entry screen starts it on this square, glides it to the centre,
+  // then settles it in its place (welcome?from=site&tile=x,y,size, founder's request of 30/12/2026).
+  var handoff = document.querySelectorAll('a[data-handoff]');
+  for (var h = 0; h < handoff.length; h++) {
+    handoff[h].addEventListener('click', function (e) {
+      var tile = document.querySelector('.brand img');
+      if (!tile) return;
+      var r = tile.getBoundingClientRect();
+      var a = e.currentTarget;
+      a.href = a.href.replace(/&tile=[^&]*/, '') + '&tile=' + Math.round(r.left) + ',' + Math.round(r.top) + ',' + Math.round(r.width);
+    });
   }
-  update();
-  window.addEventListener('scroll', onScroll, { passive: true });
 
   var targets = document.querySelectorAll('.reveal, [data-scene]');
   if (!('IntersectionObserver' in window)) {
@@ -186,12 +136,15 @@
     };
     tick();
   }
-  // Language menu: closes on a click outside or on Escape.
-  var langMenu = document.querySelector('.lang-menu');
-  if (langMenu) {
-    document.addEventListener('click', function (e) { if (langMenu.open && !langMenu.contains(e.target)) langMenu.open = false; });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && langMenu.open) { langMenu.open = false; langMenu.querySelector('summary').focus(); } });
-  }
+  // Language and account menus: one open at a time, closed by a click outside or by Escape.
+  var menus = document.querySelectorAll('.lang-menu, .acct-menu');
+  Array.prototype.forEach.call(menus, function (menu) {
+    menu.addEventListener('toggle', function () {
+      if (menu.open) Array.prototype.forEach.call(menus, function (m) { if (m !== menu) m.open = false; });
+    });
+    document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+  });
   // A language picked in the menu is kept for a year: the site no longer chooses one from the visitor's place
   // (Cloudflare Worker, --geo=site), and the app links already carry it (?lang=).
   var items = document.querySelectorAll('.lang-menu a[lang]');
