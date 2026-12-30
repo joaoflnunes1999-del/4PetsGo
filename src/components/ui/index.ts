@@ -15,6 +15,7 @@ export { Text } from './Text';
 export { OneLineText } from './OneLineText';
 export { ActionSheet, Sheet, type SheetAction } from './Sheet';
 export { ConfirmSheet } from './ConfirmSheet';
+export { HoldToConfirm } from './HoldToConfirm';
 export { Tappable } from './Tappable';
 export { SearchField } from './SearchField';
 export { IconButton } from './IconButton';

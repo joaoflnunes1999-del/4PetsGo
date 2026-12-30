@@ -85,6 +85,7 @@ export function ShowcaseSection() {
       </View>
       <ConfirmSheet
         visible={!!toRemove}
+        hold
         title={toRemove?.kind === 'story' ? 'Supprimer cette story ?' : 'Retirer cette photo ?'}
         message={toRemove?.kind === 'story' ? 'Elle disparaît tout de suite du fil, avec ses j’aime et ses commentaires.' : 'Elle disparaît de votre vitrine et de votre profil public.'}
         confirmLabel={toRemove?.kind === 'story' ? 'Supprimer' : 'Retirer'}

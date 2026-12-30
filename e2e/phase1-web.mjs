@@ -32,6 +32,16 @@ await page.route('https://4petsgo.com/api/geo?**', async (route) => {
 page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
 
 const id = (t) => page.getByTestId(t);
+// « Supprimer » must be held 1.4 s (HoldToConfirm): press, wait, release.
+const hold = async (loc) => {
+  await loc.scrollIntoViewIfNeeded();
+  const b = await loc.boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(1700);
+  await page.mouse.up();
+  await page.waitForTimeout(600);
+};
 let n = 0;
 const shot = async (name) => page.screenshot({ path: path.join(shots, `${String(++n).padStart(2, '0')}-${name}.png`) });
 const step = async (name, fn) => {
@@ -312,7 +322,7 @@ try {
     await id('gallery-photo-0').click();
     await id('viewer-menu').click();
     await id('viewer-delete').click();
-    await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+    await hold(id('confirm-hold').last());
     await page.getByText('1 / 3').waitFor();
     await id('viewer-close').click();
     await id('gallery-photo-2').waitFor();
@@ -331,7 +341,7 @@ try {
       await id('gallery-photo-0').click();
       await id('viewer-menu').click();
       await id('viewer-delete').click();
-      await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+      await hold(id('confirm-hold').last());
       await page.waitForTimeout(400);
       await id('viewer-close').click();
     }
@@ -388,7 +398,7 @@ try {
     await page.getByText('Supprimer (1)').waitFor();
     await shot('gallery-select');
     await id('delete-selected').click();
-    await page.getByRole('button', { name: 'Supprimer', exact: true }).click();
+    await hold(id('confirm-hold').last());
     await id('gallery-photo-2').waitFor({ state: 'detached' });
     await id('gallery-photo-1').waitFor();
     if (await id('delete-selected').count()) throw new Error('selection mode must end after deleting');
@@ -1252,7 +1262,7 @@ try {
   });
   await step('reset local data', async () => {
     await id('reset').click();
-    await page.getByRole('button', { name: 'Tout effacer' }).click();
+    await hold(id('confirm-hold').last());
     // react-navigation on web keeps inactive screens hidden in the DOM: check the visible one only.
     await id('welcome-start').filter({ visible: true }).waitFor();
     if ((await page.getByRole('tablist').filter({ visible: true }).count()) !== 0) throw new Error('tabs must be gone after reset');
@@ -1839,7 +1849,7 @@ try {
     await id('story-comment-send').last().click();
     await id('story-comments').getByText('Merci à tous les propriétaires !').waitFor();
     await shot('desktop-story-comments');
-    await page.locator('[data-testid^="story-comment-delete-"]').first().click();
+    await hold(page.locator('[data-testid^="story-comment-delete-"]').first());
     await id('story-comments').getByText('Aucun commentaire pour l’instant.').waitFor();
     await page.keyboard.press('Escape');
     await id('story-delete').waitFor();
@@ -1847,9 +1857,9 @@ try {
     await id('story-close').click();
     await page.waitForURL(/\/feed/);
     await page.locator('[data-testid^="feed-ring-seen-"]').first().waitFor();
-    // Deleted from its feed post, after a red confirmation.
+    // Deleted from its feed post: « Supprimer » held in the confirmation.
     await page.locator('[data-testid^="feed-delete-"]').first().click();
-    await page.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
+    await hold(id('confirm-hold').last());
     await page.locator('[data-testid^="story-sitter:"]').first().waitFor({ state: 'detached' });
     // A new story, deleted from the viewer this time; the Profile lists the live ones.
     const [storyFile2] = await Promise.all([page.waitForEvent('filechooser'), id('my-story').click()]);
@@ -1860,8 +1870,7 @@ try {
     await id('my-stories').waitFor();
     await page.goto(`${BASE}/feed`);
     await page.locator('[data-testid^="story-sitter:"]').first().click();
-    await id('story-delete').click();
-    await page.getByRole('button', { name: 'Supprimer', exact: true }).last().click();
+    await hold(id('story-delete'));
     await page.waitForURL(/\/feed/);
     await page.locator('[data-testid^="story-sitter:"]').first().waitFor({ state: 'detached' });
     await page.goto(`${BASE}/profile`);

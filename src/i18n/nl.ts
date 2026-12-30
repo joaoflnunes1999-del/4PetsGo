@@ -2748,4 +2748,7 @@ export const NL: Dictionary = {
   "Exigé par la loi européenne (DAC7). Jamais montré aux propriétaires.": "Verplicht volgens de Europese wet (DAC7). Nooit zichtbaar voor eigenaren.",
   "Indiquez d’abord votre numéro fiscal.": "Vul eerst je fiscaal nummer in.",
   "Icônes": "Pictogrammen",
+  "Maintenez": "Blijf vasthouden",
+  "Supprimé": "Verwijderd",
+  "Maintenez pour confirmer": "Houd vast om te bevestigen",
 };

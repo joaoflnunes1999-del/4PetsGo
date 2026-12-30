@@ -212,6 +212,7 @@ export default function SettingsScreen() {
       <ConfirmSheet
         visible={confirmReset}
         onClose={() => setConfirmReset(false)}
+        hold
         title="Tout supprimer ?"
         message={
           !linked

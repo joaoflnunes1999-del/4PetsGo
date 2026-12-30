@@ -250,6 +250,7 @@ export default function EditPet() {
       <ConfirmSheet
         visible={confirmDelete}
         onClose={() => setConfirmDelete(false)}
+        hold
         title={`Supprimer ${pet.name} ?`}
         message="Son profil et toutes ses photos seront définitivement supprimés de cet appareil."
         confirmLabel="Supprimer définitivement"

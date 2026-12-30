@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProBadge } from '@/components/pro/ProBadge';
 import { useShowcaseEditor } from '@/components/showcase/useShowcase';
-import { Button, LikeHeart, ConfirmSheet, Icon, Input, Sheet, Tappable, Text } from '@/components/ui';
+import { Button, HoldToConfirm, LikeHeart, Icon, Input, Sheet, Tappable, Text } from '@/components/ui';
 import { isClubActive } from '@/features/club/club';
 import { likeSummary, timeAgo } from '@/features/likes/likes';
 import { CONTACT_MESSAGE, hasContact } from '@/features/moderation/contact';
@@ -69,9 +69,9 @@ export default function StoryViewer() {
   const [draft, setDraft] = useState('');
   const [error, setError] = useState<string>();
   const [sending, setSending] = useState(false);
-  const [confirmStory, setConfirmStory] = useState(false);
+  const [holding, setHolding] = useState(false);
   const [typing, setTyping] = useState(false);
-  const paused = commentsOpen || confirmStory || typing;
+  const paused = commentsOpen || holding || typing;
 
   // Likes and comment counts of all the stories, read once when the viewer opens.
   const ids = stories.map((s) => s.photoId).join(',');
@@ -314,12 +314,7 @@ export default function StoryViewer() {
                 {String(l.count)}
               </Text>
             </Tappable>
-            <Tappable accessibilityRole="button" onPress={() => setConfirmStory(true)} style={[styles.pill, styles.dangerPill]} testID="story-delete">
-              <Icon name="trash-2" size={16} color="textInverse" />
-              <Text variant="callout" color="textInverse">
-                Supprimer
-              </Text>
-            </Tappable>
+            <HoldToConfirm label="Supprimer" size="small" onDark onHoldChange={setHolding} onConfirm={() => void removeStory()} testID="story-delete" />
           </View>
         ) : (
           <>
@@ -381,11 +376,7 @@ export default function StoryViewer() {
                   </Text>
                 </View>
                 {mine || c.authorId === (live ? uid : me?.id) ? (
-                  <Tappable accessibilityRole="button" accessibilityLabel="Supprimer le commentaire" onPress={() => void removeComment(c)} testID={`story-comment-delete-${c.id}`}>
-                    <Text variant="caption" color="danger">
-                      Supprimer
-                    </Text>
-                  </Tappable>
+                  <HoldToConfirm label="Supprimer" size="small" onConfirm={() => void removeComment(c)} testID={`story-comment-delete-${c.id}`} />
                 ) : null}
               </View>
             ))
@@ -406,15 +397,6 @@ export default function StoryViewer() {
         ) : null}
       </Sheet>
 
-      <ConfirmSheet
-        visible={confirmStory}
-        title="Supprimer cette story ?"
-        message="Elle disparaît tout de suite du fil, avec ses j’aime et ses commentaires."
-        confirmLabel="Supprimer"
-        destructive
-        onConfirm={() => void removeStory()}
-        onClose={() => setConfirmStory(false)}
-      />
     </Animated.View>
   );
 }
@@ -440,7 +422,6 @@ const styles = themedStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   inputRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   pill: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, backgroundColor: colors.scrim, borderRadius: radius.pill, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
-  dangerPill: { backgroundColor: colors.danger },
   caption: { alignSelf: 'flex-start', backgroundColor: colors.scrim, borderRadius: radius.md, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   error: { backgroundColor: colors.surface, borderRadius: radius.md, padding: spacing.sm },
   list: { gap: spacing.md, paddingBottom: spacing.sm },

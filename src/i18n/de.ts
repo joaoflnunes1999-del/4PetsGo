@@ -2748,4 +2748,7 @@ export const DE: Dictionary = {
   "Exigé par la loi européenne (DAC7). Jamais montré aux propriétaires.": "Vom EU-Recht (DAC7) verlangt. Wird Haltern nie angezeigt.",
   "Indiquez d’abord votre numéro fiscal.": "Geben Sie zuerst Ihre Steuernummer an.",
   "Icônes": "Symbole",
+  "Maintenez": "Gedrückt halten",
+  "Supprimé": "Gelöscht",
+  "Maintenez pour confirmer": "Zum Bestätigen gedrückt halten",
 };

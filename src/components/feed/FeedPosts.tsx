@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { StyleSheet, View } from "react-native";
+import { View } from "react-native";
 
 import { ClubSkin } from "@/components/club/ClubSkin";
 import { ProBadge } from "@/components/pro/ProBadge";
@@ -38,8 +38,7 @@ import {
 import { useFeedStore } from "@/store/feed";
 import { toggleLike } from "@/store/likes";
 import { useAppStore } from "@/store/useAppStore";
-import { themedStyles } from '@/theme';
-import { colors, concentricRadius, radius, spacing } from "@/theme";
+import { colors, concentricRadius, radius, spacing, themedStyles } from "@/theme";
 
 type Likes = Record<string, { count: number; mine: boolean }>;
 
@@ -416,6 +415,7 @@ export function FeedPosts({
       ) : null}
       <ConfirmSheet
         visible={!!toRemove}
+        hold
         title={toRemove?.photoKind === "story" ? "Supprimer cette story ?" : "Retirer cette photo ?"}
         message={
           toRemove?.photoKind === "story"

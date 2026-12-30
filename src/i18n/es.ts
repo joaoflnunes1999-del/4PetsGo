@@ -2748,4 +2748,7 @@ export const ES: Dictionary = {
   "Exigé par la loi européenne (DAC7). Jamais montré aux propriétaires.": "Exigido por la ley europea (DAC7). Nunca se muestra a los dueños.",
   "Indiquez d’abord votre numéro fiscal.": "Indica primero tu número fiscal.",
   "Icônes": "Iconos",
+  "Maintenez": "Mantén pulsado",
+  "Supprimé": "Eliminado",
+  "Maintenez pour confirmer": "Mantén pulsado para confirmar",
 };

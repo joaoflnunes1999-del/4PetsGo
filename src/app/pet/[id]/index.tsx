@@ -387,6 +387,7 @@ export default function PetProfileScreen() {
       <ConfirmSheet
         visible={confirmDelete}
         onClose={() => setConfirmDelete(false)}
+        hold
         title={selectedIds.length > 1 ? `Supprimer ${selectedIds.length} photos ?` : 'Supprimer cette photo ?'}
         message={`${selectedIds.length > 1 ? 'Elles seront retirées' : 'Elle sera retirée'} du profil de ${pet.name}. Cette action est définitive.`}
         confirmLabel="Supprimer"

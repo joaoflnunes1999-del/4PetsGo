@@ -181,6 +181,7 @@ export default function PhotoViewer() {
       <ConfirmSheet
         visible={confirm}
         onClose={() => setConfirm(false)}
+        hold
         title="Supprimer cette photo ?"
         message="Elle sera retirée de la galerie. Cette action est définitive."
         confirmLabel="Supprimer"
