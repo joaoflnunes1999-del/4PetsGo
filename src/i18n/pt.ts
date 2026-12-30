@@ -2840,4 +2840,5 @@ export const PT: Dictionary = {
   "Supprimé": "Eliminado",
   "Maintenez pour confirmer": "Mantenha premido para confirmar",
   "Envoi de votre demande…": "A enviar o seu pedido…",
+  "Chercher un propriétaire": "Procurar um dono",
 };

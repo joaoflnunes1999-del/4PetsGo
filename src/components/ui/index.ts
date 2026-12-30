@@ -19,6 +19,7 @@ export { ConfirmSheet } from './ConfirmSheet';
 export { HoldToConfirm } from './HoldToConfirm';
 export { Tappable } from './Tappable';
 export { SearchField } from './SearchField';
+export { ExpandingSearch } from './ExpandingSearch';
 export { IconButton } from './IconButton';
 export { TabBarSpaceContext, useTabBarSpace } from './tabBarSpace';
 export { RevealProvider, RevealTarget, useReveal, useRevealRegistry } from './RevealTarget';

@@ -2752,4 +2752,5 @@ export const NL: Dictionary = {
   "Supprimé": "Verwijderd",
   "Maintenez pour confirmer": "Houd vast om te bevestigen",
   "Envoi de votre demande…": "Uw aanvraag wordt verzonden…",
+  "Chercher un propriétaire": "Eigenaar zoeken",
 };

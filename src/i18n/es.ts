@@ -2752,4 +2752,5 @@ export const ES: Dictionary = {
   "Supprimé": "Eliminado",
   "Maintenez pour confirmer": "Mantén pulsado para confirmar",
   "Envoi de votre demande…": "Enviando su solicitud…",
+  "Chercher un propriétaire": "Buscar un propietario",
 };
