@@ -109,6 +109,8 @@ for (const l of LANGS) {
     '@graph': [
       { '@type': 'Organization', '@id': 'https://4petsgo.com/#org', name: '4PetsGo', url: 'https://4petsgo.com/', logo: 'https://4petsgo.com/img/logo.webp', areaServed: [ 'France','Switzerland','Liechtenstein','Luxembourg','Ireland','Germany','Netherlands','Belgium','Spain','Slovenia','Lithuania','Poland','Cyprus','Portugal','Croatia','Greece','Malta','Czechia','Slovakia','Estonia','Hungary','Romania','Latvia','Bulgaria','Denmark','Sweden','Austria','Finland','Italy' ].map((name) => ({ '@type': 'Country', name })) },
       { '@type': 'WebSite', '@id': 'https://4petsgo.com/#site', name: '4PetsGo', url: 'https://4petsgo.com/', inLanguage: LANGS.map((x) => x.id), publisher: { '@id': 'https://4petsgo.com/#org' } },
+      // The questions of the page (customer-voice study, founder's approval of 30/12/2026), read by search engines and AI assistants.
+      { '@type': 'FAQPage', inLanguage: l.id, mainEntity: [1, 2, 3, 4, 7, 8, 5, 6, 9].map((n) => ({ '@type': 'Question', name: l.dict[`q${n}`], acceptedAnswer: { '@type': 'Answer', text: l.dict[`a${n}`] } })) },
     ],
   };
   const seoHead = [
