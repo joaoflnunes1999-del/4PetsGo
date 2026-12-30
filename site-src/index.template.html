@@ -16,7 +16,7 @@
   <meta property="og:url" content="https://4petsgo.com{{home}}">
   <link rel="stylesheet" href="/landing.css">
 </head>
-<body>
+<body class="home">
   <!-- Header (founder's option 3, 30/12/2026): the logo T3 at the top left, the sections, then the language and one account
        icon whose menu holds « Créer un compte » (light terracotta) and « Me connecter ». Clear on the photo, ivory glass
        once the page scrolls. « Me connecter » hands the logo over to the app (landing.js adds where the square was). -->
@@ -55,7 +55,7 @@
     <!-- Hero (approved mock-up of 30/12/2026): the street photo, « Pet Sitters » and the promise, one search bar (service and
          postcode, decision a), the trust chips and the Pet Sitter capsule. The form opens the app's search with these choices. -->
     <section class="hero hero-s">
-      <img class="hero-bg" src="/img/street-1600.webp" srcset="/img/street-960.webp 960w, /img/street-1600.webp 1600w" sizes="100vw" width="1600" height="900" alt="{{heroAlt}}" fetchpriority="high">
+      <img class="hero-bg" src="/img/street-1600.webp" srcset="/img/street-960.webp 960w, /img/street-1600.webp 1600w, /img/street-2400.webp 2400w, /img/street-3200.webp 3200w" sizes="(max-aspect-ratio: 16/9) calc(100vh * 1.78), 100vw" width="1600" height="900" alt="{{heroAlt}}" fetchpriority="high">
       <div class="container hero-inner">
         <h1 class="hero-h"><span class="hero-word">{{heroWord}}</span> <span class="hero-sub">{{heroSub}}</span></h1>
         <form class="hero-bar" action="/pet-sitters" method="get">
