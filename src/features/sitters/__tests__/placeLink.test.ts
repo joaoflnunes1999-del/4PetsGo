@@ -1,4 +1,4 @@
-import { nearParam, nearValue, placeName, placeParam, roundNear, searchQuery } from '@/features/sitters/placeLink';
+import { datesParam, linkDates, nearParam, nearValue, placeName, placeParam, roundNear, searchQuery } from '@/features/sitters/placeLink';
 
 describe('placeLink', () => {
   it('rounds a position to about 1 km', () => {
@@ -30,5 +30,30 @@ describe('placeLink', () => {
     expect(searchQuery({ service: 'boarding', near: { lat: 48.85661, lng: 2.31234 }, place: '75007 Paris' })).toBe('service=boarding&near=48.86,2.31&place=75007%20Paris');
     expect(searchQuery({ service: 'dogWalking', cp: '74580' })).toBe('service=dogWalking&cp=74580');
     expect(searchQuery({})).toBe('');
+  });
+
+  it('adds the dates of the stay to the link', () => {
+    expect(searchQuery({ service: 'boarding', cp: '74580', start: '2027-01-09', end: '2027-01-16' })).toBe('service=boarding&cp=74580&start=2027-01-09&end=2027-01-16');
+    expect(searchQuery({ cp: '74580', start: '2027-01-16', end: '2027-01-09' })).toBe('cp=74580');
+    expect(searchQuery({ cp: '74580', start: '2027-01-09' })).toBe('cp=74580');
+  });
+
+  it('reads the dates of a link within the calendar limits', () => {
+    const today = '2026-12-30';
+    expect(datesParam('2027-01-09', '2027-01-16', today)).toEqual({ startDate: '2027-01-09', days: 8 });
+    expect(datesParam(['2026-12-30'], ['2026-12-30'], today)).toEqual({ startDate: '2026-12-30', days: 1 });
+    expect(datesParam('2026-12-29', '2027-01-02', today)).toBeUndefined();
+    expect(datesParam('2027-01-16', '2027-01-09', today)).toBeUndefined();
+    expect(datesParam('2027-01-01', '2027-01-31', today)).toBeUndefined();
+    expect(datesParam('2027-01-01', '2027-01-30', today)).toEqual({ startDate: '2027-01-01', days: 30 });
+    expect(datesParam('2028-01-01', '2028-01-02', today)).toBeUndefined();
+    expect(datesParam('2027-02-30', '2027-03-02', today)).toBeUndefined();
+    expect(datesParam(undefined, '2027-01-02', today)).toBeUndefined();
+  });
+
+  it('turns a first day and a number of days back into the link dates', () => {
+    expect(linkDates({ startDate: '2027-01-09', days: 8 })).toEqual({ start: '2027-01-09', end: '2027-01-16' });
+    expect(linkDates({ startDate: '2027-02-28', days: 2 })).toEqual({ start: '2027-02-28', end: '2027-03-01' });
+    expect(linkDates(undefined)).toEqual({});
   });
 });

@@ -7,6 +7,7 @@ import { ProBadge } from '@/components/pro/ProBadge';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
+import { DateField } from '@/components/calendar/DateField';
 import { Button, Card, EmptyState, Icon, Screen, LoadingReveal, Sheet, SkeletonCard, Tappable, Text } from '@/components/ui';
 import type { GeoPoint, ServiceType } from '@/domain/types';
 import { CITIES, sitterPlaceName } from '@/features/sitters/cities';
@@ -14,10 +15,10 @@ import { nearestCity } from '@/features/location/map';
 import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
 import { SERVICE_NAMES } from '@/features/sitters/facts';
 import { formatDistance } from '@/features/sitters/geo';
-import { nearParam, placeName, placeParam, roundNear, type NearPoint } from '@/features/sitters/placeLink';
+import { datesParam, linkDates, nearParam, placeName, placeParam, roundNear, type NearPoint } from '@/features/sitters/placeLink';
 import { demoCards, memberSearchHref, postalParam, serviceParam, type PublicSitterCard } from '@/features/sitters/publicSearch';
 import { ISLAND_START, nextIslandScroll } from '@/features/site/islandCompact';
-import { formatDay } from '@/lib/dates';
+import { formatDay, toIsoDay } from '@/lib/dates';
 import { locateAddress } from '@/lib/ownerLocation';
 import { fetchPublicSitters } from '@/lib/remote';
 import { supabase } from '@/lib/supabase';
@@ -51,13 +52,15 @@ function foundOf(p: PickedPlace): Found {
  * `place`, or as a postal code alone (`cp`); here the same address field as the sign-up, with its suggestions.
  */
 export default function PublicSitters() {
-  const params = useLocalSearchParams<{ cp?: string; near?: string; place?: string; service?: string }>();
+  const params = useLocalSearchParams<{ cp?: string; near?: string; place?: string; service?: string; start?: string; end?: string }>();
   const role = useAppStore((s) => s.role);
   const [linkNear] = useState(() => nearParam(params.near));
   const [linkCp] = useState(() => (linkNear ? '' : postalParam(params.cp)));
   const [picked, setPicked] = useState<PickedPlace | undefined>(() => (linkNear ? linkPlace(linkNear, placeParam(params.place)) : undefined));
   const [linkError, setLinkError] = useState<string>();
   const [service, setService] = useState<ServiceType>(serviceParam(params.service) ?? 'boarding');
+  // The dates chosen on the site (first and last day): only the Pet Sitters free on those days are listed.
+  const [dates, setDates] = useState(() => datesParam(params.start, params.end, toIsoDay(new Date())));
   const [attempt, setAttempt] = useState(0);
   const [chosen, setChosen] = useState<PublicSitterCard>();
   const islandSpace = useIslandSpace();
@@ -73,8 +76,9 @@ export default function PublicSitters() {
 
   useEffect(() => {
     if (role !== 'owner') return;
-    router.replace(memberSearchHref(found ? { service, near: found.at, place: found.place } : { service, cp: linkCp }) as Href);
-  }, [role, found, service, linkCp]);
+    const when = linkDates(dates);
+    router.replace(memberSearchHref(found ? { service, near: found.at, place: found.place, ...when } : { service, cp: linkCp, ...when }) as Href);
+  }, [role, found, service, linkCp, dates]);
 
   // A postal code alone from the site → its town and position (official directories, through 4petsgo.com).
   useEffect(() => {
@@ -92,17 +96,20 @@ export default function PublicSitters() {
   }, [linkCp]);
   const waiting = !!linkCp && !picked && !linkError;
 
-  const key = found ? `${found.at.lat},${found.at.lng},${service},${attempt}` : '';
+  // A walk is one day, whatever the length of the stay chosen for another service.
+  const span = dates ? { startDate: dates.startDate, days: service === 'dogWalking' ? 1 : dates.days } : undefined;
+  const key = found ? `${found.at.lat},${found.at.lng},${service},${span?.startDate ?? ''},${span?.days ?? ''},${attempt}` : '';
   useEffect(() => {
     let alive = true;
     if (found) {
-      const load = supabase ? fetchPublicSitters(found.at, service) : Promise.resolve(demoCards(DEMO_SITTERS, found.at, service, new Date()));
+      const load = supabase ? fetchPublicSitters(found.at, service, span) : Promise.resolve(demoCards(DEMO_SITTERS, found.at, service, new Date()));
       load.then((c) => alive && setLoaded({ key, cards: c })).catch(() => alive && setLoaded({ key, failed: true }));
     }
     return () => {
       alive = false;
     };
-  }, [found, service, key]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `key` names the service, place and dates.
+  }, [key]);
   const cards = loaded?.key === key ? loaded.cards : undefined;
   const failed = loaded?.key === key && !!loaded.failed;
 
@@ -146,6 +153,22 @@ export default function PublicSitters() {
           })}
         </View>
         <AddressPicker value={picked} onChange={choose} />
+        {dates ? (
+          <View style={styles.dates}>
+            <DateField
+              startDate={dates.startDate}
+              days={dates.days}
+              single={service === 'dogWalking'}
+              onChange={(d, n) => setDates(service === 'dogWalking' ? { startDate: d, days: 1 } : { startDate: d, days: n })}
+              testID="public-dates"
+            />
+            <Tappable accessibilityRole="button" onPress={() => setDates(undefined)} style={styles.clearDates} testID="public-dates-clear">
+              <Text variant="label" color="primary">
+                Toutes les dates
+              </Text>
+            </Tappable>
+          </View>
+        ) : null}
         {linkError ? (
           <Text variant="caption" color="danger" testID="public-postal-error">
             {linkError}
@@ -277,4 +300,6 @@ const styles = themedStyles(() => ({
   placeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xxs },
   placeIcon: { marginTop: 3 },
   placeText: { flexShrink: 1 },
+  dates: { gap: spacing.xs },
+  clearDates: { alignSelf: 'flex-start', paddingVertical: spacing.xxs },
 }));

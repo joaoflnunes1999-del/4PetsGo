@@ -70,6 +70,12 @@
             <span class="hb-i"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
             <span class="hb-t"><small>{{heroWhere}}</small><input name="cp" autocomplete="street-address" maxlength="120" placeholder="{{heroPostal}}" aria-label="{{heroWhere}}"></span>
           </div>
+          <i class="hb-sep hb-when-sep" aria-hidden="true" hidden></i>
+          <div class="hb-f hb-when" hidden data-empty="{{heroAddDates}}" data-pick="{{heroDatesPick}}" data-walk="{{heroDatesWalk}}" data-day="{{heroDay}}" data-days="{{heroDays}}" data-clear="{{heroClear}}" data-apply="{{heroApply}}" data-prev="{{heroPrevMonth}}" data-next="{{heroNextMonth}}">
+            <span class="hb-i"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+            <span class="hb-t"><small>{{heroWhen}}</small><button type="button" class="hb-when-pick" aria-haspopup="dialog" aria-expanded="false" aria-label="{{heroWhen}}">{{heroAddDates}}</button></span>
+            <input type="hidden" name="start" disabled><input type="hidden" name="end" disabled>
+          </div>
           <button class="hb-go magnet" type="submit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>{{heroSearch}}</span></button>
         </form>
         <!-- From 8.50 € a day: the lowest daily price 4PetsGo allows (a cat, France), founder's request of 26/12/2026. -->

@@ -661,6 +661,9 @@ function stretchTabs(list, tabs) {
     });
   }
   function go(link) {
+    var start = form.querySelector('input[name="start"]');
+    var end = form.querySelector('input[name="end"]');
+    if (start && end && !start.disabled) { link.start = start.value; link.end = end.value; }
     var q = A.searchQuery(link);
     var lang = form.querySelector('input[name="lang"]');
     location.href = form.getAttribute('action') + '?' + (lang ? 'lang=' + encodeURIComponent(lang.value) + '&' : '') + q;
@@ -724,4 +727,196 @@ function stretchTabs(list, tabs) {
     var pick = function (l) { if (l.length) go({ service: svc, near: l[0].point, place: A.placeName(l[0]) }); else { note = field.dataset.noAddress; input.focus(); open(); } };
     if (found.length) pick(found); else search(q).then(pick);
   });
+})();
+
+// Dates of the hero search (founder's request of 30/12/2026, mock-up approved): « Quand ? » opens a calendar grown from
+// the bar (two months on a computer, one on a phone), the app's tested calendar code (site/address.js): first day,
+// then last (a walk: one day), from today to a year ahead, 30 days at most. The dates go into the link as `start` and
+// `end`; without them the search is as before.
+(function () {
+  var A = window.FPGAddress;
+  var field = document.querySelector('.hb-when');
+  var form = field && field.closest('form');
+  var pick = field && field.querySelector('.hb-when-pick');
+  if (!A || !A.monthGrid || !pick || !form) return;
+  var startIn = form.querySelector('input[name="start"]');
+  var endIn = form.querySelector('input[name="end"]');
+  var select = form.querySelector('select[name="service"]');
+  var bar = form;
+  var lang = document.documentElement.lang || 'fr';
+  var d = field.dataset;
+  field.hidden = false;
+  var sep = form.querySelector('.hb-when-sep');
+  if (sep) sep.hidden = false;
+  form.classList.add('has-when');
+
+  var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+  var now = new Date();
+  var today = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+  var last = A.addDays(today, 365);
+  var MAX_DAYS = 30;
+  var at = function (iso) { var p = iso.split('-'); return new Date(Date.UTC(+p[0], p[1] - 1, +p[2], 12)); };
+  var fmt = function (o) { try { return new Intl.DateTimeFormat(lang, Object.assign({ timeZone: 'UTC' }, o)); } catch (e) { return new Intl.DateTimeFormat('fr', Object.assign({ timeZone: 'UTC' }, o)); } };
+  var dayLong = fmt({ weekday: 'short', day: 'numeric', month: 'short' });
+  var dayShort = fmt({ day: 'numeric', month: 'short' });
+  var monthName = fmt({ month: 'long', year: 'numeric' });
+  var dayName = fmt({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  var weekdays = [0, 1, 2, 3, 4, 5, 6].map(function (i) { return fmt({ weekday: 'narrow' }).format(at(A.addDays('2024-01-01', i))); });
+  var cap = function (t) { return t.charAt(0).toUpperCase() + t.slice(1); };
+  var walking = function () { return !!select && select.value === 'dogWalking'; };
+  var daysText = function (n) { return n === 1 ? d.day : d.days.replace('{0}', String(n)); };
+
+  var chosen = null; // { start, end }
+  var draft = null;
+  var first = { year: now.getFullYear(), month: now.getMonth() + 1 };
+
+  var pop = document.createElement('div');
+  pop.className = 'hb-cal';
+  pop.id = 'hb-when-cal';
+  pop.setAttribute('role', 'dialog');
+  pop.setAttribute('aria-label', field.querySelector('small').textContent);
+  pop.innerHTML = '<div class="hb-cal-top"><button type="button" class="hb-cal-nav" data-by="-1"></button><p class="hb-cal-hint" aria-live="polite"></p><button type="button" class="hb-cal-nav" data-by="1"></button></div><div class="hb-cal-months"></div><div class="hb-cal-foot"><button type="button" class="hb-cal-clear"></button><button type="button" class="hb-cal-ok"></button></div>';
+  var prevB = pop.querySelector('[data-by="-1"]');
+  var nextB = pop.querySelector('[data-by="1"]');
+  prevB.setAttribute('aria-label', d.prev); prevB.textContent = '\u2039';
+  nextB.setAttribute('aria-label', d.next); nextB.textContent = '\u203A';
+  pop.querySelector('.hb-cal-clear').textContent = d.clear;
+  pop.querySelector('.hb-cal-ok').textContent = d.apply;
+  var hint = pop.querySelector('.hb-cal-hint');
+  var months = pop.querySelector('.hb-cal-months');
+  bar.appendChild(pop);
+  pick.setAttribute('aria-controls', pop.id);
+
+  function label() {
+    if (!chosen) { pick.textContent = d.empty; field.classList.add('empty'); return; }
+    field.classList.remove('empty');
+    var a = at(chosen.start), b = at(chosen.end);
+    if (chosen.start === chosen.end) pick.textContent = dayShort.format(a);
+    else pick.textContent = dayShort.formatRange ? dayShort.formatRange(a, b) : dayShort.format(a) + ' \u2013 ' + dayShort.format(b);
+  }
+  function sync() {
+    startIn.disabled = endIn.disabled = !chosen;
+    startIn.value = chosen ? chosen.start : '';
+    endIn.value = chosen ? chosen.end : '';
+    label();
+  }
+  function hintText() {
+    if (!draft) return walking() ? d.walk : d.pick;
+    var a = dayLong.format(at(draft.start));
+    if (!draft.end) return walking() ? a : a + ' \u2192 \u2026';
+    if (draft.end === draft.start) return a;
+    return a + ' \u2192 ' + dayLong.format(at(draft.end)) + ' \u00B7 ' + daysText(A.rangeLength(draft));
+  }
+  function render() {
+    months.textContent = '';
+    [0, 1].forEach(function (k) {
+      var m = A.shiftMonth(first.year, first.month, k);
+      var box = document.createElement('div');
+      box.className = 'hb-cal-m';
+      var h = document.createElement('div');
+      h.className = 'hb-cal-mh';
+      h.textContent = cap(monthName.format(at(m.year + '-' + pad(m.month) + '-01')));
+      box.appendChild(h);
+      var g = document.createElement('div');
+      g.className = 'hb-cal-g';
+      g.setAttribute('role', 'grid');
+      weekdays.forEach(function (w) { var s = document.createElement('span'); s.className = 'hb-cal-dw'; s.setAttribute('aria-hidden', 'true'); s.textContent = w; g.appendChild(s); });
+      var end = draft && (draft.end || draft.start);
+      A.monthGrid(m.year, m.month).forEach(function (week) {
+        week.forEach(function (day) {
+          if (!day) { g.appendChild(document.createElement('span')); return; }
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.day = day;
+          b.textContent = String(+day.slice(8));
+          b.setAttribute('aria-label', dayName.format(at(day)));
+          b.tabIndex = -1;
+          if (day < today || day > last) b.disabled = true;
+          var inRange = draft && day >= draft.start && end && day <= end;
+          if (inRange) b.classList.add('in');
+          if (draft && day === draft.start) b.classList.add('a');
+          if (draft && day === end) b.classList.add('b');
+          if (inRange) b.setAttribute('aria-pressed', 'true');
+          if (day === today) b.classList.add('today');
+          g.appendChild(b);
+        });
+      });
+      box.appendChild(g);
+      months.appendChild(box);
+    });
+    var minMonth = { year: now.getFullYear(), month: now.getMonth() + 1 };
+    prevB.disabled = first.year * 12 + first.month <= minMonth.year * 12 + minMonth.month;
+    var lp = last.split('-');
+    nextB.disabled = first.year * 12 + first.month >= +lp[0] * 12 + +lp[1];
+    hint.textContent = hintText();
+    var focusable = months.querySelector('button.a:not([disabled])') || months.querySelector('button:not([disabled])');
+    if (focusable) focusable.tabIndex = 0;
+  }
+  function focusDay(day) {
+    var b = months.querySelector('button[data-day="' + day + '"]');
+    if (b && !b.disabled) { months.querySelectorAll('button').forEach(function (x) { x.tabIndex = -1; }); b.tabIndex = 0; b.focus({ preventScroll: true }); }
+  }
+  function open() {
+    var menus = document.querySelectorAll('.lang-menu, .acct-menu');
+    for (var i = 0; i < menus.length; i++) if (menus[i].open && menus[i].hide) menus[i].hide(false);
+    draft = chosen ? { start: chosen.start, end: chosen.end } : null;
+    var p = (chosen ? chosen.start : today).split('-');
+    first = { year: +p[0], month: +p[1] };
+    render();
+    form.classList.add('when-open');
+    document.documentElement.classList.add('hb-cal-open');
+    field.classList.add('picking');
+    pick.setAttribute('aria-expanded', 'true');
+    var f = months.querySelector('button[tabindex="0"]');
+    if (f) f.focus({ preventScroll: true });
+  }
+  function close(focusPick) {
+    if (!field.classList.contains('picking')) return;
+    form.classList.remove('when-open');
+    document.documentElement.classList.remove('hb-cal-open');
+    field.classList.remove('picking');
+    pick.setAttribute('aria-expanded', 'false');
+    if (focusPick) pick.focus({ preventScroll: true });
+  }
+  function apply() {
+    if (draft) chosen = { start: draft.start, end: walking() ? draft.start : (draft.end || draft.start) };
+    sync();
+    close(true);
+  }
+
+  pick.addEventListener('click', function () { if (field.classList.contains('picking')) close(true); else open(); });
+  pick.addEventListener('keydown', function (e) { if (e.key === 'ArrowDown') { e.preventDefault(); open(); } });
+  pop.addEventListener('click', function (e) {
+    var nav = e.target.closest('.hb-cal-nav');
+    if (nav) { first = A.shiftMonth(first.year, first.month, +nav.dataset.by); render(); return; }
+    if (e.target.closest('.hb-cal-clear')) { draft = null; chosen = null; sync(); render(); return; }
+    if (e.target.closest('.hb-cal-ok')) { apply(); return; }
+    var b = e.target.closest('button[data-day]');
+    if (!b || b.disabled) return;
+    var day = b.dataset.day;
+    draft = A.selectDay(draft || undefined, day, { single: walking(), maxDays: MAX_DAYS });
+    render();
+    focusDay(day);
+  });
+  pop.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { e.preventDefault(); close(true); return; }
+    var b = e.target.closest && e.target.closest('button[data-day]');
+    if (!b) return;
+    var step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    var day = A.addDays(b.dataset.day, step);
+    if (day < today || day > last) return;
+    if (!months.querySelector('button[data-day="' + day + '"]')) {
+      first = A.shiftMonth(first.year, first.month, step > 0 ? 1 : -1);
+      render();
+    }
+    focusDay(day);
+  });
+  document.addEventListener('pointerdown', function (e) { if (!field.contains(e.target) && !pop.contains(e.target)) close(false); });
+  // A walk is one day: a stay chosen for another service keeps its first day.
+  if (select) select.addEventListener('change', function () {
+    if (chosen && walking() && chosen.end !== chosen.start) { chosen = { start: chosen.start, end: chosen.start }; sync(); }
+  });
+  sync();
 })();

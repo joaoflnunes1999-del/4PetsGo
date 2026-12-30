@@ -2752,4 +2752,5 @@ export const EN: Dictionary = {
   "Chercher un propriétaire": "Find an owner",
   "Indiquez votre adresse pour voir les Pet Sitters près de chez vous.": "Enter your address to see the Pet Sitters near you.",
   "Pour l’instant, 4PetsGo est disponible dans l’Union européenne, en Suisse et au Liechtenstein.": "For now, 4PetsGo is available in the European Union, Switzerland and Liechtenstein.",
+  "Toutes les dates": "Any dates",
 };

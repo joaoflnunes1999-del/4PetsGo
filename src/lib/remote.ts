@@ -304,8 +304,13 @@ export async function fetchSitters(uid: string): Promise<{ sitters: RemoteSitter
 }
 
 /** Visitors' search (no account): the cards near a place, from public.public_sitter_cards (no level, no price). */
-export async function fetchPublicSitters(at: GeoPoint, service: ServiceType | undefined): Promise<PublicSitterCard[]> {
-  const { data, error } = await supabase!.rpc('public_sitter_cards', { p_lat: at.lat, p_lng: at.lng, p_service: service ?? null });
+export async function fetchPublicSitters(at: GeoPoint, service: ServiceType | undefined, dates?: { startDate: string; days: number }): Promise<PublicSitterCard[]> {
+  const { data, error } = await supabase!.rpc('public_sitter_cards', {
+    p_lat: at.lat,
+    p_lng: at.lng,
+    p_service: service ?? null,
+    ...(dates ? { p_start: dates.startDate, p_days: dates.days } : {}),
+  });
   fail(error, 'public sitters');
   const rows = (data ?? []) as PublicSitterRow[];
   const avatars = await signedUrls('avatars', rows.map((r) => r.avatar_path).filter((x): x is string => !!x));

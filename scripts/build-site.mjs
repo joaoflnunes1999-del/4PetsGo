@@ -52,8 +52,8 @@ function render(dict, name) {
 }
 
 // Address suggestions of the hero search (founder's request of 30/12/2026): the app's tested code (official
-// directories through 4petsgo.com/api/geo, the launch zone, the rounded place of the link), compiled into one
-// script, site/address.js. The site is the production site: connected to the project (launch zone applies).
+// directories through 4petsgo.com/api/geo, the launch zone, the rounded place of the link, the calendar of the dates),
+// compiled into one script, site/address.js. The site is the production site: connected to the project (launch zone applies).
 const SHARED = [
   'src/features/sitters/geo.ts',
   'src/features/sitters/cities.ts',
@@ -61,8 +61,9 @@ const SHARED = [
   'src/features/location/geoProxy.ts',
   'src/features/location/addressSearch.ts',
   'src/features/sitters/placeLink.ts',
+  'src/features/calendar/calendar.ts',
 ];
-const EXPOSED = ['MIN_QUERY', 'searchUrls', 'fromGeopf', 'fromGeoAdmin', 'fromPhoton', 'mergeSuggestions', 'reverseUrls', 'reverseFromGeopf', 'reverseFromGeoAdmin', 'reverseFromPhoton', 'nearestReverse', 'geoProxied', 'geoBase', 'searchQuery', 'placeName'];
+const EXPOSED = ['MIN_QUERY', 'searchUrls', 'fromGeopf', 'fromGeoAdmin', 'fromPhoton', 'mergeSuggestions', 'reverseUrls', 'reverseFromGeopf', 'reverseFromGeoAdmin', 'reverseFromPhoton', 'nearestReverse', 'geoProxied', 'geoBase', 'searchQuery', 'placeName', 'monthGrid', 'shiftMonth', 'selectDay', 'rangeLength', 'addDays'];
 const shared = SHARED.map((file) =>
   ts
     .transpileModule(readFileSync(resolve(root, file), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2019, module: ts.ModuleKind.ESNext } })

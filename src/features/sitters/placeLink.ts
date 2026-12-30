@@ -1,7 +1,8 @@
 /**
  * The place of a search link from the site (founder's request of 30/12/2026: the site asks for the address). The
  * address never goes into the link: only a position rounded to 0.01° (about 1 km) and the place's name (« 75007
- * Paris »), so neither the browser history nor a server log keeps it. Used by the site's search (compiled into
+ * Paris »), so neither the browser history nor a server log keeps it. The dates of the stay go as `start` and `end`
+ * (first and last day, ISO). Used by the site's search (compiled into
  * site/address.js by scripts/build-site.mjs), the visitors' page and the member's search. Pure and tested.
  */
 
@@ -51,9 +52,42 @@ export function placeName(a: { postalCode?: string; city?: string }): string {
   return placeParam([a.postalCode, a.city].filter(Boolean).join(' '));
 }
 
-export type SearchLink = { service?: string; near?: NearPoint; place?: string; cp?: string };
+/** Dates of a link: the app's calendar limits (from today, at most a year ahead, 1 to 30 days). */
+export const LINK_MAX_DAYS = 30;
+export const LINK_AHEAD_DAYS = 365;
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+const dayMs = (iso: string) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  const ms = Date.UTC(y, m - 1, d);
+  return new Date(ms).toISOString().slice(0, 10) === iso ? ms : NaN;
+};
 
-/** The query of a search link: the place (near + place) when there is one, otherwise the postal code. */
+/** The first day and number of days of a link's `start` and `end`, or nothing when they are not a valid stay. */
+export function datesParam(rawStart: unknown, rawEnd: unknown, today: string): { startDate: string; days: number } | undefined {
+  const start = Array.isArray(rawStart) ? rawStart[0] : rawStart;
+  const end = Array.isArray(rawEnd) ? rawEnd[0] : rawEnd;
+  if (typeof start !== 'string' || typeof end !== 'string' || !ISO_DAY.test(start) || !ISO_DAY.test(end)) return undefined;
+  const a = dayMs(start);
+  const b = dayMs(end);
+  const t = dayMs(today);
+  if (Number.isNaN(a) || Number.isNaN(b) || Number.isNaN(t)) return undefined;
+  const days = Math.round((b - a) / 86400_000) + 1;
+  const ahead = Math.round((a - t) / 86400_000);
+  if (ahead < 0 || ahead > LINK_AHEAD_DAYS || days < 1 || days > LINK_MAX_DAYS) return undefined;
+  return { startDate: start, days };
+}
+
+/** The `start` and `end` of a link for a first day and a number of days (none without dates). */
+export function linkDates(dates: { startDate: string; days: number } | undefined): { start?: string; end?: string } {
+  if (!dates) return {};
+  const a = dayMs(dates.startDate);
+  if (Number.isNaN(a) || dates.days < 1) return {};
+  return { start: dates.startDate, end: new Date(a + (dates.days - 1) * 86400_000).toISOString().slice(0, 10) };
+}
+
+export type SearchLink = { service?: string; near?: NearPoint; place?: string; cp?: string; start?: string; end?: string };
+
+/** The query of a search link: the place (near + place) when there is one, otherwise the postal code; then the dates. */
 export function searchQuery(link: SearchLink): string {
   const parts: string[] = [];
   if (link.service) parts.push(`service=${encodeURIComponent(link.service)}`);
@@ -62,5 +96,8 @@ export function searchQuery(link: SearchLink): string {
     const place = placeParam(link.place);
     if (place) parts.push(`place=${encodeURIComponent(place)}`);
   } else if (link.cp) parts.push(`cp=${encodeURIComponent(link.cp)}`);
+  if (link.start && link.end && ISO_DAY.test(link.start) && ISO_DAY.test(link.end) && link.end >= link.start) {
+    parts.push(`start=${link.start}`, `end=${link.end}`);
+  }
   return parts.join('&');
 }

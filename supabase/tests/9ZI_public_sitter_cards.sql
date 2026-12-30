@@ -22,6 +22,32 @@ begin
     assert false, 'unknown service refused';
   exception when others then assert sqlerrm = 'INVALID_SERVICE', sqlerrm;
   end;
+  -- Dates (30/12/2026): only the Pet Sitters free on the chosen days.
+  reset role;
+  update public.sitter_profiles set unavailable_dates = array[current_date + 10] where id = '00000000-0000-0000-0000-0000000000c1';
+  set local role anon;
+  select count(*) into n from public.public_sitter_cards(48.85, 2.34, 'boarding', current_date + 8, 5)
+    where id = '00000000-0000-0000-0000-0000000000c1';
+  assert n = 0, 'a Pet Sitter on holiday one of the days is hidden';
+  select count(*) into n from public.public_sitter_cards(48.85, 2.34, 'boarding', current_date + 11, 3)
+    where id = '00000000-0000-0000-0000-0000000000c1';
+  assert n = 1, 'free on the other days: shown';
+  select count(*) into n from public.public_sitter_cards(48.85, 2.34, 'boarding')
+    where id = '00000000-0000-0000-0000-0000000000c1';
+  assert n = 1, 'without dates: shown';
+  begin
+    perform public.public_sitter_cards(48.85, 2.34, 'boarding', current_date - 1, 3);
+    assert false, 'a day in the past refused';
+  exception when others then assert sqlerrm = 'INVALID_DATES', sqlerrm;
+  end;
+  begin
+    perform public.public_sitter_cards(48.85, 2.34, 'boarding', current_date + 2, 31);
+    assert false, 'more than 30 days refused';
+  exception when others then assert sqlerrm = 'INVALID_DATES', sqlerrm;
+  end;
+  reset role;
+  update public.sitter_profiles set unavailable_dates = '{}' where id = '00000000-0000-0000-0000-0000000000c1';
+  set local role anon;
   -- The visitor still cannot read the tables themselves.
   begin
     perform 1 from public.sitter_profiles limit 1;
@@ -40,4 +66,4 @@ begin
     where p.proname = 'public_sitter_cards' and a in ('paw_points', 'level', 'lat', 'lng', 'handle', 'from_cents', 'daily_rates')
   ), 'no private columns returned';
 end $$;
-do $$ begin raise notice 'public sitter cards: visitors see name, photo, rating, reviews and Pro near a place; no level, Paw Points or exact position'; end $$;
+do $$ begin raise notice 'public sitter cards: visitors see name, photo, rating, reviews and Pro near a place, free on the chosen dates; no level, Paw Points or exact position'; end $$;

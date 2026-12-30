@@ -32,7 +32,7 @@ import { formatRange, toIsoDay } from '@/lib/dates';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateAddress, locateWithGps } from '@/lib/ownerLocation';
 import { postalParam, serviceParam } from '@/features/sitters/publicSearch';
-import { nearParam, placeParam } from '@/features/sitters/placeLink';
+import { datesParam, nearParam, placeParam } from '@/features/sitters/placeLink';
 import { prefetchImages } from '@/lib/prefetch';
 import { noteSitterViews } from '@/store/sitterViews';
 import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
@@ -122,16 +122,19 @@ export default function SearchTab() {
   const { list: shown, featured } = featureProSitters(filtered, toIsoDay(new Date()));
   useSittersOnOpen();
   // From the site's form (« Voir les Pet Sitters », through /pet-sitters for a signed-in Owner): the service and the
-  // place of the link (a position rounded to about 1 km and its name, or a postal code alone) become this search's,
+  // place of the link (a position rounded to about 1 km and its name, or a postal code alone) and its dates become this search's,
   // once; the position stays the Owner's search position.
-  const link = useLocalSearchParams<{ cp?: string; near?: string; place?: string; service?: string }>();
+  const link = useLocalSearchParams<{ cp?: string; near?: string; place?: string; service?: string; start?: string; end?: string }>();
   useEffect(() => {
     const linkService = serviceParam(link.service);
     const linkNear = nearParam(link.near);
     const linkCp = linkNear ? '' : postalParam(link.cp);
-    if (!linkService && !linkNear && !linkCp) return;
+    const linkDays = datesParam(link.start, link.end, toIsoDay(new Date()));
+    if (!linkService && !linkNear && !linkCp && !linkDays) return;
     if (linkService) set({ service: linkService });
-    router.setParams({ cp: undefined, near: undefined, place: undefined, service: undefined });
+    // The dates of the site's search: the first day, and the length of the stay (a walk keeps its number of walks).
+    if (linkDays) set((linkService ?? useSearchStore.getState().service) === 'dogWalking' ? { startDate: linkDays.startDate } : linkDays);
+    router.setParams({ cp: undefined, near: undefined, place: undefined, service: undefined, start: undefined, end: undefined });
     const adopt = (location: OwnerLocation, cityId: string) => {
       useAppStore.getState().setOwnerLocation(location, cityId);
       setArea(undefined);
@@ -147,7 +150,7 @@ export default function SearchTab() {
     locateAddress('', linkCp).then((r) => {
       if (r.ok) adopt(r.location, r.cityId);
     });
-  }, [link.cp, link.near, link.place, link.service, set]);
+  }, [link.cp, link.near, link.place, link.service, link.start, link.end, set]);
   // UX law 9: the photos of the Pet Sitters on the map are in the cache before their card or profile opens.
   const photoKey = shown.map((r) => r.sitter.photoUri ?? '').join('|');
   useEffect(() => prefetchImages(photoKey.split('|')), [photoKey]);
