@@ -1,14 +1,15 @@
 import { layout, themeMode } from '@/theme';
 
 /**
- * The founder's logo without its tile (03/12/2026): cream house and paw, "4Pets" in forest, "Go" in cream,
- * on a transparent ground. It lives on the showcase pages, then glides to the centre of the screen and
- * becomes the entry screen's logo. At night (18/12/2026), "4Pets" in mint so it reads on the dark ground.
+ * Logo T3 (founder's choice of 30/12/2026): the cream square with the paw above « 4PetsGo » (« 4Pets » deep brown,
+ * « Go » terracotta), on a transparent ground, drawn by `scripts/brand-assets.mjs`. It lives on the showcase pages,
+ * then glides to the centre of the screen and becomes the entry screen's logo. At night, « 4Pets » in cream and « Go »
+ * in a lighter terracotta, so they read on the dark ground.
  */
 const DAY_LOGO = require('@/assets/images/logo-welcome.png');
 const NIGHT_LOGO = require('@/assets/images/logo-welcome-night.png');
 export const brandLogo = () => (themeMode() === 'dark' ? NIGHT_LOGO : DAY_LOGO);
-export const BRAND_LOGO_RATIO = 739 / 774;
+export const BRAND_LOGO_RATIO = 1478 / 1548;
 
 /** Logo width on the showcase pages (top centre). */
 export const INTRO_LOGO_WIDTH = 92;

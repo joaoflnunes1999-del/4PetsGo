@@ -178,9 +178,7 @@ export default function IntroScreen() {
   // The logo is a button back to the sign-in screen, where the member was (founder's request of 23/12/2026).
   const brand = (
     <Tappable accessibilityRole="button" accessibilityLabel="Retour à la connexion" onPress={finish} style={styles.brand} testID="intro-home" glass>
-      <View style={styles.house}>
-        <Image source={require('@/assets/images/logo-house.png')} style={styles.houseImage} contentFit="contain" />
-      </View>
+      <Image source={require('@/assets/images/logo-mark.png')} style={styles.house} contentFit="contain" />
       <Text variant="title" style={styles.brandName} raw>
         4PetsGo
       </Text>
@@ -315,18 +313,7 @@ const styles = themedStyles(() => ({
   brand: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44, paddingRight: spacing.sm, borderRadius: radius.pill },
   brandName: { fontSize: 18, fontWeight: '800' },
   logo: { position: 'absolute' },
-  house: {
-    width: HOUSE_SIZE,
-    height: HOUSE_SIZE,
-    borderRadius: HOUSE_SIZE / 2,
-    backgroundColor: colors.introGlass,
-    borderColor: colors.introGlassBorder,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  /** The drawing's weight sits low and right in its box (chimney, ground arc): nudged to the circle's optical centre. */
-  houseImage: { width: 26, height: 23, transform: [{ translateX: -0.5 }, { translateY: -1.5 }] },
+  house: { width: HOUSE_SIZE, height: HOUSE_SIZE },
   skip: { minWidth: 60, minHeight: 40, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.lg, borderRadius: radius.pill },
   bottom: {
     position: 'absolute',

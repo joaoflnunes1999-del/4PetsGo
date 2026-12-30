@@ -232,9 +232,6 @@ const LIGHT_COLORS = {
   introChipText: '#24573A',
   introTrack: 'rgba(36, 87, 58, 0.15)',
   introVerified: '#1F8F55',
-  /** Dark glass circle of the house logo (same by day and by night). */
-  introGlass: 'rgba(18, 48, 31, 0.55)',
-  introGlassBorder: 'rgba(255, 255, 255, 0.2)',
   favorite: palette.gold[500],
   /** Chat (WhatsApp-like) */
   chatBackground: palette.chat.wallpaper,
