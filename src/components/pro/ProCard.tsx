@@ -13,7 +13,7 @@ export function ProCard({ active, onPress }: { active: boolean; onPress: () => v
     <Tappable accessibilityRole="button" accessibilityLabel="4PetsGo Plus" onPress={onPress} style={styles.card} testID="profile-pro">
       <LinearGradient colors={gradients.forest} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
       <View style={styles.seal}>
-        <Icon name="mci:check-decagram" size={26} color="accent" />
+        <Icon name="check-decagram" size={26} color="accent" />
       </View>
       <View style={styles.body}>
         <View style={styles.titleRow}>

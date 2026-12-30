@@ -5,7 +5,7 @@
  */
 export const CHARTER_VERSION = 1;
 
-export type CharterRule = { icon: 'calendar' | 'heart' | 'mci:dog-side' | 'file-text' | 'mci:scale-balance' | 'shield'; title: string; body: string };
+export type CharterRule = { icon: 'calendar' | 'heart' | 'dog' | 'file-text' | 'scale-balance' | 'shield'; title: string; body: string };
 
 export const CHARTER_RULES: CharterRule[] = [
   { icon: 'calendar', title: 'Agenda à jour', body: 'Je tiens mon agenda et mes vacances à jour.' },
@@ -14,13 +14,13 @@ export const CHARTER_RULES: CharterRule[] = [
     title: 'Bien-être',
     body: 'Je veille à la sécurité, au confort, à l’hygiène et au bon logement des animaux. Un chien ou un chat ne dort jamais dehors et n’est jamais enfermé en cage ou en box.',
   },
-  { icon: 'mci:dog-side', title: 'Sécurité', body: 'En promenade, le chien reste en laisse ; le chat ne sort pas de la maison, sauf demande du propriétaire.' },
+  { icon: 'dog', title: 'Sécurité', body: 'En promenade, le chien reste en laisse ; le chat ne sort pas de la maison, sauf demande du propriétaire.' },
   {
     icon: 'file-text',
     title: 'Déclarations',
     body: 'Je respecte mes obligations déclaratives et fiscales, en France ou en Suisse, selon mon statut de particulier ou de professionnel.',
   },
-  { icon: 'mci:scale-balance', title: 'Lois', body: 'Je respecte les règles françaises et suisses sur la garde et le bien-être des animaux.' },
+  { icon: 'scale-balance', title: 'Lois', body: 'Je respecte les règles françaises et suisses sur la garde et le bien-être des animaux.' },
   { icon: 'shield', title: 'Assurance', body: 'Je suis couvert par une assurance responsabilité civile qui couvre la garde d’animaux.' },
 ];
 

@@ -309,7 +309,7 @@ export default function StoryViewer() {
               <Text variant="callout" color="textInverse">
                 {count === 1 ? '1 commentaire' : `${count} commentaires`}
               </Text>
-              <Icon name="mci:heart" size={16} color="danger" />
+              <Icon name="heart-fill" size={16} color="danger" />
               <Text variant="callout" color="textInverse" raw>
                 {String(l.count)}
               </Text>
@@ -336,14 +336,14 @@ export default function StoryViewer() {
                 <View style={styles.flex}>{inputBar}</View>
               ) : (
                 <Tappable accessibilityRole="button" onPress={() => router.push('/owner-club')} style={[styles.pill, styles.flex]} testID="story-club">
-                  <Icon name="mci:crown" size={16} color="accent" />
+                  <Icon name="crown" size={16} color="accent" />
                   <Text variant="callout" color="textInverse">
                     Rejoignez l’Owner Club pour commenter
                   </Text>
                 </Tappable>
               )}
               <Tappable accessibilityRole="button" accessibilityLabel={l.mine ? 'Je n’aime plus' : 'J’aime'} onPress={() => void like(!l.mine)} testID="story-like">
-                <AnimatedIcon name={l.mine ? 'mci:heart' : 'mci:heart-outline'} size={30} color={l.mine ? 'danger' : 'textInverse'} />
+                <AnimatedIcon name={l.mine ? 'heart-fill' : 'heart'} size={30} color={l.mine ? 'danger' : 'textInverse'} />
               </Tappable>
             </View>
           </>
@@ -394,7 +394,7 @@ export default function StoryViewer() {
         {canComment ? (
           inputBar
         ) : (
-          <Button label="Rejoindre l’Owner Club pour commenter" variant="secondary" icon="mci:crown" onPress={() => {
+          <Button label="Rejoindre l’Owner Club pour commenter" variant="secondary" icon="crown" onPress={() => {
             setCommentsOpen(false);
             router.push('/owner-club');
           }} />

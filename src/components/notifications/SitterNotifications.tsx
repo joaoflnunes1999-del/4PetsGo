@@ -61,7 +61,7 @@ export function SitterNotifications() {
             }}
             style={styles.row}
             testID={`sitter-care-${id}`}>
-            <Icon name="mci:medical-bag" size={20} color="warning" />
+            <Icon name="medical-bag" size={20} color="warning" />
             <View style={styles.flex}>
               <Text variant="callout">Fiche de soins à lire</Text>
               <Text variant="caption" color="textMuted">
@@ -106,7 +106,7 @@ export function SitterNotifications() {
             }}
             style={styles.row}
             testID={`sitter-like-${likeKey(l)}`}>
-            <Icon name="mci:heart" size={20} color={likesSeenAt && l.createdAt <= likesSeenAt ? 'textSubtle' : 'danger'} />
+            <Icon name="heart-fill" size={20} color={likesSeenAt && l.createdAt <= likesSeenAt ? 'textSubtle' : 'danger'} />
             <View style={styles.flex}>
               <Text variant="callout">{l.story ? `${l.handle ? `@${l.handle}` : l.firstName} a aimé votre story` : `${l.handle ? `@${l.handle}` : l.firstName} a aimé votre photo`}</Text>
               <Text variant="caption" color="textMuted">

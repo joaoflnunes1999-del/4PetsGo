@@ -43,7 +43,7 @@ export function GoogleSignupButton({ form, testID }: { form: SignupForm; testID?
   };
   return (
     <View style={styles.wrap}>
-      <Button label="Continuer avec Google" icon="mci:google" variant="secondary" loading={busy} onPress={go} testID={testID} />
+      <Button label="Continuer avec Google" icon="google" variant="secondary" loading={busy} onPress={go} testID={testID} />
       {error ? (
         <Text variant="caption" color="danger">
           {error}

@@ -14,10 +14,10 @@ export type RequestExtra = { key: ExtraKey; qty: number };
 export type ExtraPrices = Partial<Record<ExtraKey, number>>;
 
 export const EXTRAS: { key: ExtraKey; label: string; kind: ExtraKind; icon: IconName }[] = [
-  { key: 'bath', label: 'Bain', kind: 'unit', icon: 'mci:shower-head' },
-  { key: 'vetTransport', label: 'Transport chez le vétérinaire', kind: 'unit', icon: 'mci:car' },
-  { key: 'medication', label: 'Administration de médicaments', kind: 'stay', icon: 'mci:pill' },
-  { key: 'injections', label: 'Injections / insuline', kind: 'stay', icon: 'mci:needle' },
+  { key: 'bath', label: 'Bain', kind: 'unit', icon: 'shower-head' },
+  { key: 'vetTransport', label: 'Transport chez le vétérinaire', kind: 'unit', icon: 'car' },
+  { key: 'medication', label: 'Administration de médicaments', kind: 'stay', icon: 'pill' },
+  { key: 'injections', label: 'Injections / insuline', kind: 'stay', icon: 'needle' },
 ];
 export const EXTRA_KEYS = EXTRAS.map((e) => e.key);
 export const EXTRA_MIN_CENTS = 100;

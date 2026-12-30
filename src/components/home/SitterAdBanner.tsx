@@ -32,7 +32,7 @@ export function SitterAdBanner({ onPublishStory }: { onPublishStory?: () => void
             // Same premium look as the Owner Club slide (founder's request, 16/12/2026).
             id: 'pro',
             kind: 'pro' as const,
-            icon: 'mci:check-decagram' as IconName,
+            icon: 'check-decagram' as IconName,
             title: 'Gagnez plus à chaque mission',
             body: 'Tout ce que vous gagnez est à vous, avec plus de visibilité et l’Agenda Plus.',
             chips: ['Tout est à vous', 'Plus de visibilité', 'Agenda Plus'],
@@ -47,7 +47,7 @@ export function SitterAdBanner({ onPublishStory }: { onPublishStory?: () => void
       ? { id: 'stories', kind: 'pro' as const, icon: 'clock' as IconName, title: 'Publiez une story', body: 'Montrez votre travail : les propriétaires à moins de 30 km la voient pendant 24 h.', chips: STORY_CHIPS, cta: 'Publier une story', onPress: () => onPublishStory?.(), ...STORY_PHOTO }
       : { id: 'stories', kind: 'pro' as const, icon: 'clock' as IconName, title: 'Faites-vous connaître avec les stories', body: 'Avec 4PetsGo Plus, vos stories arrivent aux propriétaires à moins de 30 km.', chips: STORY_CHIPS, cta: 'Découvrir 4PetsGo Plus', onPress: () => router.push('/pro'), ...STORY_PHOTO },
     ...(pro
-      ? [{ id: 'pro-member', kind: 'pro' as const, icon: 'mci:check-decagram' as IconName, title: 'Merci d’être membre Plus', body: 'Tous vos avantages Plus sont actifs.', chips: ['Plus de visibilité', 'Agenda Plus', 'Statistiques complètes'], cta: 'Mes avantages', onPress: () => router.push('/pro'), ...PRO_PHOTO }]
+      ? [{ id: 'pro-member', kind: 'pro' as const, icon: 'check-decagram' as IconName, title: 'Merci d’être membre Plus', body: 'Tous vos avantages Plus sont actifs.', chips: ['Plus de visibilité', 'Agenda Plus', 'Statistiques complètes'], cta: 'Mes avantages', onPress: () => router.push('/pro'), ...PRO_PHOTO }]
       : []),
     { id: 'answer', kind: 'tip', icon: 'zap', title: 'Répondez vite', body: 'Les propriétaires choisissent souvent le premier Pet Sitter qui répond.', cta: 'Mes demandes', onPress: () => router.push('/missions'), photo: require('@/assets/images/tips/answer.jpg'), photoAlt: 'Un Pet Sitter en promenade avec plusieurs chiens' },
     { id: 'agenda', kind: 'tip', icon: 'calendar', title: 'Un agenda à jour', body: 'Bloquez vos vacances : vous ne recevez que des demandes possibles.', cta: 'Bloquer mes vacances', onPress: () => router.push('/agenda'), photo: require('@/assets/images/tips/holidays.jpg'), photoAlt: 'Un chien heureux à la plage' },

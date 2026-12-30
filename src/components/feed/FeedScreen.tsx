@@ -55,7 +55,7 @@ export function FeedScreen() {
   return (
     <Screen
       onRefresh={load}
-      hero={{ top: <HomeLogo testID="sitter-home-logo" />, subtitle: 'Bonjour', title: `${firstName ?? ''} 👋`, right: (
+      hero={{ top: <HomeLogo testID="sitter-home-logo" />, subtitle: 'Bonjour', title: firstName ?? '', greeting: true, right: (
           // Messages, then the bell with the likes, as on the Owner's home (founder's request, 08/12/2026).
           <View style={styles.actions}>
             <IconButton icon="message-circle" accessibilityLabel="Messages" onPress={() => router.push('/messages')} testID="sitter-home-messages" />
@@ -98,7 +98,7 @@ export function FeedScreen() {
       ) : null}
 
       {feed.loaded && !feed.failed && shown.posts.length === 0 ? (
-        <EmptyState icon="mci:paw" title="Votre fil est vide" body="Les stories et les nouvelles photos des Pet Sitters Plus à moins de 30 km arriveront ici." />
+        <EmptyState icon="paw" title="Votre fil est vide" body="Les stories et les nouvelles photos des Pet Sitters Plus à moins de 30 km arriveront ici." />
       ) : null}
     </Screen>
   );

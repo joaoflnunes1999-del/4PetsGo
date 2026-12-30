@@ -28,7 +28,7 @@ export function MissionDayCard({ request, commissionRate, floating }: Props) {
   return (
     <View style={[styles.card, floating ? styles.floating : null]} testID={`mission-day-${request.id}`}>
       <View style={styles.row}>
-        <Icon name="mci:paw" size={16} color="primary" />
+        <Icon name="paw" size={16} color="primary" />
         <Text variant="bodyStrong" style={styles.flex}>
           {SERVICE_LABELS[request.service]}
         </Text>

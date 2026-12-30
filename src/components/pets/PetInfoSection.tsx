@@ -54,7 +54,7 @@ export function PetInfoSection({ pet, tab }: { pet: PetProfile; tab: PetSection 
           </View>
         ) : null}
         <InfoRow icon="zap" label="Énergie" value={p.energy ? ENERGY[p.energy] : undefined} />
-        <InfoRow icon="mci:dog-side" label="Avec les animaux" value={p.withAnimals} />
+        <InfoRow icon="dog" label="Avec les animaux" value={p.withAnimals} />
         <InfoRow icon="smile" label="Avec les enfants" value={p.withChildren} />
         <InfoRow icon="users" label="Socialisation" value={p.socialization} />
         <InfoRow icon="alert-circle" label="Peurs, anxiétés" value={p.fears} />
@@ -65,10 +65,10 @@ export function PetInfoSection({ pet, tab }: { pet: PetProfile; tab: PetSection 
     routine: (
       <>
         <InfoRow icon="coffee" label="Alimentation" value={r.feeding} />
-        <InfoRow icon="mci:walk" label="Promenades" value={r.walks} />
+        <InfoRow icon="walk" label="Promenades" value={r.walks} />
         <InfoRow icon="moon" label="Sommeil" value={r.sleep} />
         <InfoRow icon="sun" label="Activités" value={r.activities} />
-        <InfoRow icon="mci:toy-brick-outline" label="Jouets favoris" value={r.toys} />
+        <InfoRow icon="toy-brick-outline" label="Jouets favoris" value={r.toys} />
         <InfoRow icon="list" label="Autres habitudes" value={r.other} />
       </>
     ),

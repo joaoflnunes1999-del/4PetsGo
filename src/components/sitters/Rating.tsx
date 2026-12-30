@@ -14,7 +14,7 @@ export function Rating({ sitter }: { sitter: Pick<SitterProfile, 'rating' | 'rev
   }
   return (
     <View style={styles.row}>
-      <Icon name="mci:star" size={15} color="accent" />
+      <Icon name="star-fill" size={15} color="accent" />
       <Text variant="caption" color="text">
         {sitter.rating.toFixed(1).replace('.', ',')}
       </Text>

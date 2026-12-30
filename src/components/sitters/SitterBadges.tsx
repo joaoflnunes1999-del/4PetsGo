@@ -35,7 +35,7 @@ export function SitterBadges({ sitter, featured }: { sitter: Pick<SitterProfile,
       {top ? <Badge label="Top Pet Sitter" tone="accent" icon="award" /> : null}
       {trial ? (
         <View testID={`free-trial-badge-${sitter.id}`}>
-          <Badge label="Nuit d’essai offerte" tone="success" icon="mci:weather-night" />
+          <Badge label="Nuit d’essai offerte" tone="success" icon="weather-night" />
         </View>
       ) : null}
     </View>

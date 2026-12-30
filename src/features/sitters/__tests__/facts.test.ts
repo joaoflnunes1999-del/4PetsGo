@@ -15,8 +15,8 @@ describe('sitterKeyTiles', () => {
     const t = sitterKeyTiles(byId('sitter-ines'));
     expect(t).toHaveLength(4);
     expect(t.map((x) => x.value)).toEqual(['120 m²', 'Jardin', 'Enfants', 'Aucun']);
-    expect(t[0].icon).toBe('mci:home-variant-outline');
-    expect(sitterKeyTiles(byId('sitter-camille'))[0].icon).toBe('mci:office-building-outline');
+    expect(t[0].icon).toBe('home-variant-outline');
+    expect(sitterKeyTiles(byId('sitter-camille'))[0].icon).toBe('office-building-outline');
     expect(sitterKeyTiles(byId('sitter-camille'))[1].value).toBe('Balcon');
   });
   it('falls back to radius, experience, missions, dogs for sitters without boarding', () => {

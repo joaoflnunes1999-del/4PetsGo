@@ -23,7 +23,7 @@ import { SERVICE_ORDER, editedServices, servicesError } from '@/features/sitters
 import { SITTER_BIO_MAX, useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing, themedStyles } from '@/theme';
 
-const SERVICE_ICONS: Record<ServiceType, IconName> = { boarding: 'home', homeVisits: 'key', dogWalking: 'mci:walk' };
+const SERVICE_ICONS: Record<ServiceType, IconName> = { boarding: 'home', homeVisits: 'key', dogWalking: 'walk' };
 const SERVICE_HINTS: Record<ServiceType, string> = {
   boarding: 'Les animaux séjournent chez vous',
   homeVisits: 'Vous passez chez le propriétaire',

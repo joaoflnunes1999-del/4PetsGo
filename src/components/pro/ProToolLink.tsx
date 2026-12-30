@@ -7,8 +7,8 @@ import { spacing } from '@/theme';
 import { ProBadge } from './ProBadge';
 
 const TOOLS = {
-  clients: { icon: 'mci:account-group-outline', label: 'Mes clients', href: '/my-clients' },
-  revenues: { icon: 'mci:finance', label: 'Mes revenus', href: '/my-revenues' },
+  clients: { icon: 'account-group-outline', label: 'Mes clients', href: '/my-clients' },
+  revenues: { icon: 'finance', label: 'Mes revenus', href: '/my-revenues' },
 } as const satisfies Record<string, { icon: IconName; label: string; href: string }>;
 
 export type ProTool = keyof typeof TOOLS;

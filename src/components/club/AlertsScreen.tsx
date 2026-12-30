@@ -64,7 +64,7 @@ export function AlertsScreen({ asTab }: { asTab?: boolean }) {
           {alerts.map((a) => (
             <Card key={a.id} onPress={() => router.push({ pathname: '/sitter/[id]', params: { id: a.sitterId } })} style={styles.row} testID={`club-alert-${a.kind}`}>
               <View style={styles.icon}>
-                <Icon name={a.kind === 'freed' ? 'calendar' : 'mci:map-marker-star-outline'} size={18} color="accentStrong" />
+                <Icon name={a.kind === 'freed' ? 'calendar' : 'map-marker-star-outline'} size={18} color="accentStrong" />
               </View>
               <View style={styles.flex}>
                 <Text variant="bodyStrong">
@@ -87,9 +87,9 @@ export function AlertsScreen({ asTab }: { asTab?: boolean }) {
 function AlertsPreview() {
   const rows = [
     { icon: 'calendar' as const, title: 'Votre Pet Sitter favori est de nouveau disponible', sub: 'À partir du 15 févr. · il y a 2 h' },
-    { icon: 'mci:map-marker-star-outline' as const, title: 'Nouveau Pet Sitter Plus près de chez vous', sub: 'à 3 km · hier' },
+    { icon: 'map-marker-star-outline' as const, title: 'Nouveau Pet Sitter Plus près de chez vous', sub: 'à 3 km · hier' },
     { icon: 'calendar' as const, title: 'Votre Pet Sitter favori a libéré une semaine', sub: 'Du 1 au 7 mars · il y a 3 j' },
-    { icon: 'mci:map-marker-star-outline' as const, title: 'Nouveau Pet Sitter Plus près de chez vous', sub: 'à 3 km · hier' },
+    { icon: 'map-marker-star-outline' as const, title: 'Nouveau Pet Sitter Plus près de chez vous', sub: 'à 3 km · hier' },
     { icon: 'calendar' as const, title: 'Votre Pet Sitter favori est de nouveau disponible', sub: 'À partir du 15 févr. · il y a 2 h' },
     { icon: 'calendar' as const, title: 'Votre Pet Sitter favori a libéré une semaine', sub: 'Du 1 au 7 mars · il y a 3 j' },
   ];

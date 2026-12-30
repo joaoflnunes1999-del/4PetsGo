@@ -30,7 +30,7 @@ export function DropoffCodeEntry({ onSubmit, label = 'Valider la remise', testPr
   };
   return (
     <View style={styles.wrap}>
-      <Button label="Scanner le QR code" icon="mci:qrcode-scan" loading={busy && scanning} onPress={() => setScanning(true)} testID={`${testPrefix}-scan`} />
+      <Button label="Scanner le QR code" icon="qrcode-scan" loading={busy && scanning} onPress={() => setScanning(true)} testID={`${testPrefix}-scan`} />
       <Text variant="caption" color="textMuted" align="center">
         ou saisissez le code
       </Text>

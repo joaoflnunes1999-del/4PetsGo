@@ -169,7 +169,7 @@ export default function AgendaScreen() {
           }}
           options={[
             { value: 'calendar', label: 'Calendrier', icon: 'calendar', testID: 'agenda-tab-calendar' },
-            { value: 'holidays', label: 'Vacances', icon: 'mci:island', testID: 'agenda-tab-holidays' },
+            { value: 'holidays', label: 'Vacances', icon: 'island', testID: 'agenda-tab-holidays' },
             // The one Pro seal of the agenda: everything in « Réglages » comes with 4PetsGo Pro.
             ...(pro ? [{ value: 'settings' as const, label: 'Réglages', icon: 'sliders' as const, trailing: <ProBadge compact={phone} />, testID: 'agenda-tab-settings' }] : []),
           ]}
@@ -182,7 +182,7 @@ export default function AgendaScreen() {
         <Card style={styles.summary} testID="agenda-holidays">
           <View style={styles.legendRow}>
             <View style={[styles.swatch, styles.swatchHoliday]}>
-              <Icon name="mci:island" size={13} color="textMuted" />
+              <Icon name="island" size={13} color="textMuted" />
             </View>
             <Text variant="title" style={styles.flex}>
               Mes vacances
@@ -219,7 +219,7 @@ export default function AgendaScreen() {
           )}
           <Button
             label="Bloquer mes vacances"
-            icon="mci:island"
+            icon="island"
             onPress={() => {
               // The period is picked on the calendar, then the « Vacances » tab comes back.
               setView('calendar');
@@ -236,7 +236,7 @@ export default function AgendaScreen() {
         <View style={styles.legendRow}>
           <View style={styles.count} accessibilityLabel={`Missions : ${upcomingMissions}`}>
             <View style={[styles.swatch, styles.swatchMission]}>
-              <Icon name="mci:paw" size={12} color={colors.primary} />
+              <Icon name="paw" size={12} color={colors.primary} />
             </View>
             <Text variant="bodyStrong" testID="agenda-missions-count">
               {upcomingMissions}
@@ -244,7 +244,7 @@ export default function AgendaScreen() {
           </View>
           <View style={styles.count} accessibilityLabel={`Vacances : ${upcomingHolidays}`}>
             <View style={[styles.swatch, styles.swatchHoliday]}>
-              <Icon name="mci:island" size={13} color="textMuted" />
+              <Icon name="island" size={13} color="textMuted" />
             </View>
             <Text variant="bodyStrong" testID="agenda-holidays-count">
               {upcomingHolidays}
@@ -284,7 +284,7 @@ export default function AgendaScreen() {
         <View style={styles.infoSheet}>
           <View style={styles.legendRow}>
             <View style={[styles.swatch, styles.swatchMission]}>
-              <Icon name="mci:paw" size={12} color={colors.primary} />
+              <Icon name="paw" size={12} color={colors.primary} />
             </View>
             <Text variant="callout" style={styles.flex}>
               Missions à venir : ces jours sont bloqués automatiquement. Touchez-en un (ou survolez-le) pour voir la mission.
@@ -292,7 +292,7 @@ export default function AgendaScreen() {
           </View>
           <View style={styles.legendRow}>
             <View style={[styles.swatch, styles.swatchHoliday]}>
-              <Icon name="mci:island" size={13} color="textMuted" />
+              <Icon name="island" size={13} color="textMuted" />
             </View>
             <Text variant="callout" style={styles.flex}>
               Jours de vacances : touchez « Bloquer mes vacances », puis le premier et le dernier jour (ou un seul jour). Ces jours-là, vous n’apparaissez pas dans les recherches et aucun Owner ne peut les réserver. Touchez un jour de vacances pour le libérer.

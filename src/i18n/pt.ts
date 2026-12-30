@@ -290,7 +290,7 @@ export const PT: Dictionary = {
   'Publier mon profil': 'Publicar o meu perfil',
 
   // Home
-  'Bonjour {0} 👋': 'Olá {0} 👋',
+  'Bonjour {0}': 'Olá {0}',
   'Rechercher un pet sitter…': 'Pesquisar um pet sitter…',
   'Rechercher un Pet Sitter par nom d’utilisateur': 'Pesquisar um Pet Sitter pelo nome de utilizador',
   'Aucun Pet Sitter avec ce nom d’utilisateur.': 'Nenhum Pet Sitter com este nome de utilizador.',
@@ -2835,4 +2835,5 @@ export const PT: Dictionary = {
   "La vérification ne répond pas. Réessayez dans un instant.": "A verificação não responde. Tente novamente dentro de momentos.",
   "Exigé par la loi européenne (DAC7). Jamais montré aux propriétaires.": "Exigido pela lei europeia (DAC7). Nunca mostrado aos donos.",
   "Indiquez d’abord votre numéro fiscal.": "Indique primeiro o seu número fiscal.",
+  "Icônes": "Ícones",
 };

@@ -125,9 +125,9 @@ export function MonthCalendar({ year, month, range, onPressDay, min, max, blocke
                     {Number(day.slice(8))}
                   </Text>
                   {day === today && !ends ? <View style={styles.todayDot} /> : null}
-                  {mark === 'mission' ? <Icon name="mci:paw" size={10} color={colors.primary} /> : null}
-                  {holiday ? <Icon name="mci:island" size={11} color={colors.textMuted} /> : null}
-                  {mark === 'rest' ? <Icon name="mci:sleep" size={10} color={colors.textMuted} /> : null}
+                  {mark === 'mission' ? <Icon name="paw" size={10} color={colors.primary} /> : null}
+                  {holiday ? <Icon name="island" size={11} color={colors.textMuted} /> : null}
+                  {mark === 'rest' ? <Icon name="sleep" size={10} color={colors.textMuted} /> : null}
                 </Tappable>
                 {heat?.[day] ? (
                   <View

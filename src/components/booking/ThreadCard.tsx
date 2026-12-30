@@ -188,7 +188,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
               })}
               {trial ? (
                 <View style={styles.trialLine} testID={`thread-trial-${sitter.id}`}>
-                  <Icon name="mci:weather-night" size={14} color="primary" />
+                  <Icon name="weather-night" size={14} color="primary" />
                   <Text variant="caption" color="primary" raw style={styles.flex}>
                     {`${t('Nuit d’essai')} · ${t(formatDay(request.trialDate!))} · ${offer.trialCents === 0 ? t('Gratuite') : formatMoney(shown(offer.trialCents!), cur)}`}
                   </Text>

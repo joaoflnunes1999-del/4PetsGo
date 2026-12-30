@@ -24,7 +24,7 @@ function Bubble({ source, size, style }: { source: number; size: number; style?:
   return <Image source={source} style={[styles.bubble, { width: size, height: size, borderRadius: size / 2 }, style]} contentFit="cover" />;
 }
 
-function RoleCard({ photos, badge, title, body, onPress, testID, compact }: { photos: React.ReactNode; badge: 'mci:paw' | 'mci:hand-heart'; title: string; body: string; onPress: () => void; testID: string; compact?: boolean }) {
+function RoleCard({ photos, badge, title, body, onPress, testID, compact }: { photos: React.ReactNode; badge: 'paw' | 'hand-heart'; title: string; body: string; onPress: () => void; testID: string; compact?: boolean }) {
   return (
     <Tappable accessibilityRole="button" accessibilityLabel={title} onPress={onPress} style={[styles.card, compact ? styles.cardCompact : null]} testID={testID}>
       <View style={styles.photos}>
@@ -96,7 +96,7 @@ export default function RoleScreen() {
       <RoleCard
         testID="role-owner"
         compact={compact}
-        badge="mci:paw"
+        badge="paw"
         photos={
           <>
             <Bubble source={FRENCHIE} size={70} />
@@ -110,7 +110,7 @@ export default function RoleScreen() {
       <RoleCard
         testID="role-sitter"
         compact={compact}
-        badge="mci:hand-heart"
+        badge="hand-heart"
         photos={<Bubble source={SITTER} size={76} />}
         title="Je suis Pet Sitter"
         body="Proposez la garde, les visites ou la promenade, et progressez de Beginner à Master."

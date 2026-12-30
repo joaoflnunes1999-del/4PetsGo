@@ -16,7 +16,7 @@ function Stars({ rating }: { rating: number }) {
   return (
     <View style={styles.stars} accessibilityLabel={t('{0} sur 5').replace('{0}', String(rating))}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Icon key={i} name={i <= Math.round(rating) ? 'mci:star' : 'mci:star-outline'} size={14} color="accent" />
+        <Icon key={i} name={i <= Math.round(rating) ? 'star-fill' : 'star'} size={14} color="accent" />
       ))}
     </View>
   );

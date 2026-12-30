@@ -264,7 +264,7 @@ function ProDashboard(p: {
     },
     {
       id: 'badge',
-      icon: 'mci:check-decagram',
+      icon: 'check-decagram',
       title: 'Badge Plus',
       body: 'Visible par les propriétaires sur votre profil et dans la recherche.',
       action: { label: 'Voir mon profil public', onPress: () => router.push({ pathname: '/sitter/[id]', params: { id: p.sitter.id } }) },
@@ -275,7 +275,7 @@ function ProDashboard(p: {
       <View style={styles.heroCard}>
         <LinearGradient colors={gradients.forest} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.heroRound]} />
         <View style={styles.seal}>
-          <Icon name="mci:check-decagram" size={32} color="accent" />
+          <Icon name="check-decagram" size={32} color="accent" />
         </View>
         <Text variant="displayS" color="cream">
           Vous êtes 4PetsGo Plus

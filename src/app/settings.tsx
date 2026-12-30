@@ -192,7 +192,9 @@ export default function SettingsScreen() {
         {/* The legal pages of 4petsgo.com (in Portuguese for a Portuguese-speaking member, in French otherwise). */}
         <Row icon="file-text" label="Conditions d’utilisation" onPress={() => void openLegal('terms')} testID="settings-terms" />
         <Row icon="shield" label="Politique de confidentialité" onPress={() => void openLegal('privacy')} testID="settings-privacy" />
-        <Row icon="mci:cookie-outline" label="Politique de cookies" onPress={() => void openLegal('cookies')} testID="settings-cookies" />
+        <Row icon="cookie-outline" label="Politique de cookies" onPress={() => void openLegal('cookies')} testID="settings-cookies" />
+        {/* The licence of the Solar icons (CC BY 4.0) asks for this credit. */}
+        <Row icon="star" label="Icônes" value="Solar · 480 Design · CC BY 4.0" testID="settings-icons-credit" />
       </Section>
 
       {/* Founder's request of 08/12/2026: the account deletion sits alone at the bottom of the page. */}

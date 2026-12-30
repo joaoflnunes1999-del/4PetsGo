@@ -122,7 +122,7 @@ export default function RequestDetail() {
         </View>
         {request.trialDate ? (
           <View style={styles.row} testID="request-trial">
-            <Icon name="mci:weather-night" size={16} color="primary" />
+            <Icon name="weather-night" size={16} color="primary" />
             <Text variant="callout">{`Nuit d’essai · ${formatDay(request.trialDate)}`}</Text>
           </View>
         ) : null}
@@ -196,7 +196,7 @@ export default function RequestDetail() {
           {/* The Owner Club card (PRD §3.8): small, never blocking, with the real price of this mission. */}
           {viewer === 'owner' && !member && !hasChat && q.ownerClubSavingsCents > 0 && (Platform.OS === 'web' || !isSupabaseConfigured) ? (
             <Tappable accessibilityRole="button" onPress={() => router.push('/owner-club')} style={styles.clubOffer} testID="club-offer">
-              <Icon name="mci:crown" size={20} color="accent" />
+              <Icon name="crown" size={20} color="accent" />
               <Text variant="caption" style={styles.flex}>
                 {`Avec l’Owner Club, cette mission vous coûterait ${formatMoney(q.ownerClubTotalCents, q.currency)} au lieu de ${formatMoney(q.ownerTotalCents, q.currency)}, et jusqu’à 24 h avant, vous pourriez l’annuler et être remboursé à 100 %.`}
               </Text>

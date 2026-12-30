@@ -182,7 +182,7 @@ export default function PublicPetScreen() {
                 onPress={() => void like(ph.id, !l.mine)}
                 style={styles.heart}
                 testID={`like-${ph.id}`}>
-                <AnimatedIcon name={l.mine ? 'mci:heart' : 'mci:heart-outline'} size={26} color={l.mine ? 'danger' : 'text'} />
+                <AnimatedIcon name={l.mine ? 'heart-fill' : 'heart'} size={26} color={l.mine ? 'danger' : 'text'} />
               </Tappable>
               <Text variant="bodyStrong">{l.count === 0 ? 'Soyez le premier à aimer' : l.count === 1 ? '1 j’aime' : `${l.count} j’aime`}</Text>
             </View>

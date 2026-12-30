@@ -94,7 +94,7 @@ export default function OwnerClubScreen() {
   const perks: Perk[] = [
     {
       id: 'planner',
-      icon: 'mci:calendar-heart',
+      icon: 'calendar-heart',
       title: 'L’agenda de tous les Pet Sitters',
       body: 'Avant de réserver vos vacances, voyez quand les Pet Sitters près de chez vous sont libres et trouvez la période qui « matche ».',
       action: { label: 'Planifier mes vacances', onPress: () => router.push(plannerHref) },
@@ -127,7 +127,7 @@ export default function OwnerClubScreen() {
     },
     {
       id: 'crown',
-      icon: 'mci:crown',
+      icon: 'crown',
       title: 'La couronne sur votre profil',
       body: 'Visible par les Pet Sitters sur votre photo et vos demandes.',
       action: { label: 'Voir mon profil', onPress: () => router.push('/profile') },
@@ -198,7 +198,7 @@ export default function OwnerClubScreen() {
           <View style={styles.heroCard} testID="club-active">
             <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.heroRound]} />
             <View style={styles.seal}>
-              <Icon name="mci:crown" size={30} color="onGold" />
+              <Icon name="crown" size={30} color="onGold" />
             </View>
             <Text variant="displayS" color="onAccent">Vous êtes membre de l’Owner Club</Text>
             {owner.clubUntil ? (
@@ -241,7 +241,7 @@ export default function OwnerClubScreen() {
         <>
           <View style={styles.head} testID="club-offer-page">
             <View style={styles.seal}>
-              <Icon name="mci:crown" size={30} color="onGold" />
+              <Icon name="crown" size={30} color="onGold" />
             </View>
             <Text variant="displayM" align="center">
               Owner Club

@@ -264,7 +264,7 @@ export const NL: Dictionary = {
   "Espèce, race, âge, tempérament": "Soort, ras, leeftijd, karakter",
   "Possibilité de séparer les animaux": "Dieren kunnen gescheiden worden",
   "Publier mon profil": "Mijn profiel publiceren",
-  "Bonjour {0} 👋": "Hoi {0} 👋",
+  "Bonjour {0}": "Hoi {0}",
   "Rechercher un pet sitter…": "Zoek een pet sitter…",
   "Rechercher un Pet Sitter par nom d’utilisateur": "Zoek een Pet Sitter op gebruikersnaam",
   "Aucun Pet Sitter avec ce nom d’utilisateur.": "Geen Pet Sitter met deze gebruikersnaam.",
@@ -2747,4 +2747,5 @@ export const NL: Dictionary = {
   "La vérification ne répond pas. Réessayez dans un instant.": "De controle reageert niet. Probeer het zo opnieuw.",
   "Exigé par la loi européenne (DAC7). Jamais montré aux propriétaires.": "Verplicht volgens de Europese wet (DAC7). Nooit zichtbaar voor eigenaren.",
   "Indiquez d’abord votre numéro fiscal.": "Vul eerst je fiscaal nummer in.",
+  "Icônes": "Pictogrammen",
 };

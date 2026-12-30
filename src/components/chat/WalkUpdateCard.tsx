@@ -21,7 +21,7 @@ export function WalkUpdateCard({ update, total, sitterName }: { update: WalkUpda
       <ConcentricView style={[styles.card, styles.cardDone]} testID={`walk-update-${update.index}`}>
         <View style={styles.head}>
           <View style={[styles.round, styles.roundDone]}>
-            <Icon name="mci:dog-side" size={20} color="success" />
+            <Icon name="dog" size={20} color="success" />
           </View>
           <View style={styles.flex}>
             <Text variant="title">Walk Update</Text>
@@ -101,7 +101,7 @@ export function WalkUpdatePrompt({
       <ConcentricView style={styles.card} testID="walk-update-prompt">
         <View style={styles.head}>
           <View style={styles.round}>
-            <Icon name="mci:dog-side" size={20} color="primary" />
+            <Icon name="dog" size={20} color="primary" />
           </View>
           <View style={styles.flex}>
             <Text variant="title">Walk Update</Text>

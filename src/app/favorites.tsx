@@ -58,7 +58,7 @@ export default function FavoritesScreen() {
                 onPress={() => toggleFavorite(s.id)}
                 style={styles.heart}
                 testID={`favorites-remove-${s.id}`}>
-                <Icon name="mci:heart" size={24} color={colors.favorite} />
+                <Icon name="heart-fill" size={24} color={colors.favorite} />
               </Tappable>
             </Card>
           ))}

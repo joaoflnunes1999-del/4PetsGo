@@ -54,7 +54,7 @@ export function OwnerAvatar({ owner, size }: Props) {
             styles.medal,
             { left: b.medalLeft, top: b.medalTop, width: b.medal, height: b.medal, borderRadius: b.medal / 2, borderWidth: b.medalBorder },
           ]}>
-          <Icon name="mci:crown" size={b.crownSize} color="textInverse" />
+          <Icon name="crown" size={b.crownSize} color="textInverse" />
         </LinearGradient>
       ) : null}
     </View>

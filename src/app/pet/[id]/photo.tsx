@@ -120,7 +120,7 @@ export default function PhotoViewer() {
         ) : null}
         {likers.length ? (
           <Tappable accessibilityRole="button" onPress={() => setLikersOpen(true)} style={styles.likes} testID="viewer-likes">
-            <Icon name="mci:heart" size={18} color="danger" />
+            <Icon name="heart-fill" size={18} color="danger" />
             <Text variant="bodyStrong" color="textInverse">
               {likers.length === 1 ? '1 j’aime' : `${likers.length} j’aime`}
             </Text>
@@ -134,7 +134,7 @@ export default function PhotoViewer() {
       <Sheet visible={likersOpen} onClose={() => setLikersOpen(false)} title="J’aime">
         {likers.map((l) => (
           <View key={l.memberId} style={styles.liker}>
-            <Icon name="mci:heart" size={16} color="danger" />
+            <Icon name="heart-fill" size={16} color="danger" />
             <Text variant="body" style={styles.flex} raw>
               {l.name}
             </Text>

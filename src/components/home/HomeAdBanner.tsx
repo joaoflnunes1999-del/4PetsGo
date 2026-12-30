@@ -58,7 +58,7 @@ export function HomeAdBanner() {
             // ticks (no pills, founder's request), the price on a gold button.
             id: 'club',
             kind: 'club' as const,
-            icon: 'mci:crown' as IconName,
+            icon: 'crown' as IconName,
             title: 'Partez l’esprit léger',
             body: '2 % de frais au lieu de 10 %, annulation remboursée et vos demandes en priorité.',
             chips: ['2 % de frais', 'Annulation remboursée', 'Priorité'],

@@ -175,7 +175,7 @@ export function CareAlertCard({ petName, onOpen }: { petName: string; onOpen: ()
   return (
     <ConcentricView style={styles.alert} testID="care-alert">
       <View style={styles.row}>
-        <Icon name="mci:medical-bag" size={18} color="warning" />
+        <Icon name="medical-bag" size={18} color="warning" />
         <Text variant="bodyStrong" style={styles.flex}>
           {`${petName} a des soins à prendre en compte`}
         </Text>

@@ -1,6 +1,7 @@
 export { Button } from './Button';
 export { Card } from './Card';
 export { Glass } from './Glass';
+export { Greeting } from './Greeting';
 export { Chip } from './Chip';
 export { Icon, type IconName } from './Icon';
 export { Input, RequiredMark } from './Input';

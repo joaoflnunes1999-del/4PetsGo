@@ -10,7 +10,7 @@ export function ClubCard({ onPress }: { onPress: () => void }) {
     <Tappable accessibilityRole="button" accessibilityLabel="Owner Club" onPress={onPress} style={styles.card} testID="profile-club">
       <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
       <View style={styles.seal}>
-        <Icon name="mci:crown" size={26} color="onGold" />
+        <Icon name="crown" size={26} color="onGold" />
       </View>
       <View style={styles.body}>
         <Text variant="bodyStrong" color="onAccent">Rejoindre l’Owner Club</Text>

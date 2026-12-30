@@ -91,7 +91,7 @@ export default function SitterProfileScreen() {
               onPress={() => toggleFavorite(sitter.id)}
               style={styles.messageButton}
               testID="sitter-favorite">
-              <AnimatedIcon name={favorite ? 'mci:heart' : 'mci:heart-outline'} size={24} color={colors.favorite} />
+              <AnimatedIcon name={favorite ? 'heart-fill' : 'heart'} size={24} color={colors.favorite} />
             </Tappable>
             {/* Messages only inside a confirmed mission (founder's decision, 02/12/2026): the bubble opens its chat. */}
             {missionChat ? (
@@ -153,7 +153,7 @@ export default function SitterProfileScreen() {
       {/* Holidays in the Pet Sitter's agenda, for the Owners (island icon, founder's request 02/12/2026). */}
       {holidayPeriods(sitter.unavailableDates, toIsoDay(new Date())).length ? (
         <Card tone="muted" style={styles.holidays} testID="sitter-holidays">
-          <Icon name="mci:island" size={22} color="primary" />
+          <Icon name="island" size={22} color="primary" />
           <View style={styles.flexFill}>
             <Text variant="bodyStrong">En vacances</Text>
             {holidayPeriods(sitter.unavailableDates, toIsoDay(new Date()))
@@ -239,7 +239,7 @@ export default function SitterProfileScreen() {
         <View style={styles.chips}>
           {/* Dog sizes first (dogs alone have sizes), then every other animal by its name. */}
           {sitter.acceptedSpecies.includes('dog')
-            ? sitter.acceptedSizes.filter((size) => size !== 'cat').map((size) => <Chip key={size} label={SIZE_LABELS[size]} icon="mci:dog" />)
+            ? sitter.acceptedSizes.filter((size) => size !== 'cat').map((size) => <Chip key={size} label={SIZE_LABELS[size]} icon="dog" />)
             : null}
           {SPECIES.filter((sp) => sp !== 'dog' && sitter.acceptedSpecies.includes(sp)).map((sp) => (
             <Chip key={sp} label={SPECIES_INFO[sp].plural} icon={SPECIES_INFO[sp].icon} testID={`sitter-species-${sp}`} />

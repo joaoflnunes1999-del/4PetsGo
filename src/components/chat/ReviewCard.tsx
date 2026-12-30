@@ -21,7 +21,7 @@ export function Stars({ value, size = 16 }: { value: number; size?: number }) {
   return (
     <View style={styles.stars} accessibilityLabel={t('{0} sur 5').replace('{0}', String(value))}>
       {[1, 2, 3, 4, 5].map((i) => (
-        <Icon key={i} name={i <= Math.round(value) ? 'mci:star' : 'mci:star-outline'} size={size} color="accent" />
+        <Icon key={i} name={i <= Math.round(value) ? 'star-fill' : 'star'} size={size} color="accent" />
       ))}
     </View>
   );
@@ -38,7 +38,7 @@ export function ReviewCard({ chat, me, otherName, onReview, onTip }: CardProps) 
       <ConcentricView style={styles.card} testID={mine && theirs ? 'review-published' : mine ? 'review-waiting' : 'review-todo'}>
         <View style={styles.head}>
           <View style={styles.icon}>
-            <Icon name="mci:star-outline" size={20} color="accentStrong" />
+            <Icon name="star" size={20} color="accentStrong" />
           </View>
           <Text variant="title" style={styles.flex}>
             {mine && theirs ? 'Avis publiés' : `Votre avis sur ${otherName}`}
@@ -126,7 +126,7 @@ export function ReviewForm({
                 hitSlop={4}
                 onPress={() => setCriteria({ ...criteria, [c.key]: i })}
                 testID={`review-${c.key}-${i}`}>
-                <Icon name={i <= (criteria[c.key] ?? 0) ? 'mci:star' : 'mci:star-outline'} size={28} color="accent" />
+                <Icon name={i <= (criteria[c.key] ?? 0) ? 'star-fill' : 'star'} size={28} color="accent" />
               </Tappable>
             ))}
           </View>

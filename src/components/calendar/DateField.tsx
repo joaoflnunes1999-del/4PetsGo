@@ -108,7 +108,7 @@ export function DateField({ startDate, days, single, blocked, holidays, onChange
         ) : null}
         {holidays?.size ? (
           <View style={styles.legend} testID="calendar-holiday-legend">
-            <Icon name="mci:island" size={16} color="textMuted" />
+            <Icon name="island" size={16} color="textMuted" />
             <Text variant="caption" color="textMuted">
               Le Pet Sitter est en vacances
             </Text>

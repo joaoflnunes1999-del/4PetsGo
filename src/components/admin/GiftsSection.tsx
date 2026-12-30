@@ -96,7 +96,7 @@ export function GiftsSection() {
 
       {member?.profile ? (
         <View style={styles.member} testID="admin-gift-member">
-          <Icon name={member.kind === 'pro' ? 'mci:check-decagram' : 'mci:crown'} size={22} color="accent" />
+          <Icon name={member.kind === 'pro' ? 'check-decagram' : 'crown'} size={22} color="accent" />
           <View style={styles.flex}>
             <Text variant="bodyStrong" raw>
               {`@${member.handle} · ${member.role === 'sitter' ? 'Pet Sitter' : 'Propriétaire'}`}

@@ -219,7 +219,7 @@ export function AlertsCenter() {
           style={[styles.card, styles.row]}
           testID="care-notification">
           <View style={[styles.icon, styles.iconCare]}>
-            <Icon name="mci:medical-bag" size={18} color="textInverse" />
+            <Icon name="medical-bag" size={18} color="textInverse" />
           </View>
           <View style={styles.flex}>
             <Text variant="bodyStrong">Fiche de soins à lire</Text>
@@ -244,7 +244,7 @@ export function AlertsCenter() {
           style={[styles.card, styles.row]}
           testID="walk-notification">
           <View style={[styles.icon, styles.iconWalk]}>
-            <Icon name="mci:dog-side" size={18} color="textInverse" />
+            <Icon name="dog" size={18} color="textInverse" />
           </View>
           <View style={styles.flex}>
             <Text variant="bodyStrong">Walk Update</Text>
@@ -269,7 +269,7 @@ export function AlertsCenter() {
         style={[styles.card, styles.row]}
         testID="like-notification">
         <View style={[styles.icon, styles.iconLike]}>
-          <Icon name="mci:heart" size={18} color="textInverse" />
+          <Icon name="heart-fill" size={18} color="textInverse" />
         </View>
         <View style={styles.flex}>
           <Text variant="bodyStrong">Nouveau j’aime</Text>

@@ -30,7 +30,7 @@ export function AgendaProButton({ sitter: _sitter }: { sitter: SitterProfile }) 
       <Tappable accessibilityRole="button" accessibilityLabel="Agenda Plus" onPress={() => setOpen(true)} style={styles.button} testID="agenda-pro-button">
         <LinearGradient colors={gradients.forest} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
         <View style={styles.seal}>
-          <Icon name="mci:check-decagram" size={26} color="accent" />
+          <Icon name="check-decagram" size={26} color="accent" />
         </View>
         <View style={styles.body}>
           <View style={styles.titleRow}>
@@ -192,7 +192,7 @@ function AgendaProLocked({ onDiscover }: { onDiscover: () => void }) {
       ))}
       <Button
         label="Découvrir 4PetsGo Plus"
-        icon="mci:check-decagram"
+        icon="check-decagram"
         onPress={() => {
           onDiscover();
           router.push('/pro');

@@ -178,7 +178,7 @@ function Plan({ plan: p, phone, solid }: { plan: PlanCard; phone: boolean; solid
       {dark ? (
         <View style={styles.tagWrap} pointerEvents="none">
           <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.tag}>
-            <Icon name="mci:crown" size={14} color="onGoldDeep" />
+            <Icon name="crown" size={14} color="onGoldDeep" />
             <Text variant="label" color="onGoldDeep">
               Le plus choisi
             </Text>

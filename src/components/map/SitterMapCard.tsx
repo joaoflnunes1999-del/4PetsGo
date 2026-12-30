@@ -54,7 +54,7 @@ export function SitterMapCard({ sitter, distanceKm, service, averageCents, curre
           onPress={onToggleFavorite}
           style={styles.heart}
           testID="map-card-favorite">
-          <AnimatedIcon name={favorite ? 'mci:heart' : 'mci:heart-outline'} size={26} color={colors.favorite} />
+          <AnimatedIcon name={favorite ? 'heart-fill' : 'heart'} size={26} color={colors.favorite} />
         </Tappable>
       </View>
       {averageCents != null ? (

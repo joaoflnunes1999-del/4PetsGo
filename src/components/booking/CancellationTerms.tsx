@@ -27,7 +27,7 @@ export function CancellationTerms({ startDate, accepted, onToggle, trialDate, cl
       {/* Nuit d'essai: the conditions apply only once the Owner confirms the night went well (09/12/2026). */}
       {trialDate ? (
         <View style={styles.trial} testID="cancel-terms-trial">
-          <Icon name="mci:weather-night" size={16} color="primary" />
+          <Icon name="weather-night" size={16} color="primary" />
           <Text variant="caption" style={styles.flex}>
             {`Avec la nuit d’essai du ${formatDay(trialDate)} : tant que vous n’avez pas confirmé que la nuit s’est bien passée, annuler la garde vous rembourse 100 % du prix de la garde. La nuit d’essai reste due au Pet Sitter. Les conditions ci-dessous s’appliquent ensuite.`}
           </Text>

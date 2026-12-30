@@ -10,7 +10,7 @@ export function PawPin({ selected }: { selected?: boolean }) {
   return (
     <View style={styles.wrap}>
       <View style={[styles.head, { width: size, height: size, borderRadius: size / 2, backgroundColor: bg }]}>
-        <Icon name="mci:paw" size={size * 0.52} color={colors.textInverse} />
+        <Icon name="paw" size={size * 0.52} color={colors.textInverse} />
       </View>
       <View style={[styles.tip, { borderTopColor: bg }]} />
     </View>

@@ -13,7 +13,7 @@ import { ProBadge } from '@/components/pro/ProBadge';
 import { isProActive } from '@/features/pro/pro';
 import { likeKey, timeAgo, unseenLikes } from '@/features/likes/likes';
 import { localIdOf } from '@/store/likes';
-import { AnimatedIcon, Button, Card, Icon, IconButton, OneLineText, Screen, SearchField, Sheet, Tappable, Text, type IconName } from '@/components/ui';
+import { AnimatedIcon, Button, Card, Greeting, Icon, IconButton, OneLineText, Screen, SearchField, Sheet, Tappable, Text, type IconName } from '@/components/ui';
 import type { ServiceType } from '@/domain/types';
 import { turnOf } from '@/features/booking/negotiation';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
@@ -32,8 +32,8 @@ import { toggleFavorite } from '@/store/favorites';
 /** Shortcuts to the three services (founder's mock-up of 30/11/2026). */
 const SERVICES: { type: ServiceType; label: string; icon: IconName }[] = [
   { type: 'boarding', label: 'Garde à domicile', icon: 'home' },
-  { type: 'homeVisits', label: 'Visite à domicile', icon: 'mci:paw-outline' },
-  { type: 'dogWalking', label: 'Promenade', icon: 'mci:dog-side' },
+  { type: 'homeVisits', label: 'Visite à domicile', icon: 'paw' },
+  { type: 'dogWalking', label: 'Promenade', icon: 'dog' },
 ];
 
 const NEARBY_COUNT = 3;
@@ -124,12 +124,10 @@ export default function HomeTab() {
       <StoryRow posts={feed.posts} pets={feed.pets} />
 
       <View style={styles.titleRow}>
-        {/* Idea 1 of 16/12/2026: the greeting is the title, a short question under it (the big paw is gone). The waving
-            hand is the one emoji allowed in the interface. */}
+        {/* Idea 1 of 16/12/2026: the greeting is the title, a short question under it (the big paw is gone), then the
+            Solar hand (30/12/2026, replaces the 👋 emoji). */}
         <View style={styles.title}>
-          <Text variant="displayL" accessibilityRole="header">
-            Bonjour {owner?.firstName ?? ''} 👋
-          </Text>
+          <Greeting>Bonjour {owner?.firstName ?? ''}</Greeting>
           <Text variant="body" color="textMuted">
             Qui gardons-nous cette semaine{' '}?
           </Text>
@@ -257,7 +255,7 @@ export default function HomeTab() {
                 onPress={() => toggleFavorite(sitter.id)}
                 style={styles.heart}
                 testID={`favorite-${sitter.id}`}>
-                <AnimatedIcon name={fav ? 'mci:heart' : 'mci:heart-outline'} size={24} color={colors.favorite} />
+                <AnimatedIcon name={fav ? 'heart-fill' : 'heart'} size={24} color={colors.favorite} />
               </Tappable>
             </Card>
             </View>
@@ -332,7 +330,7 @@ export default function HomeTab() {
             }}
             style={styles.notif}
             testID={`like-activity-${likeKey(l)}`}>
-            <Icon name="mci:heart" size={20} color={likesSeenAt && l.createdAt <= likesSeenAt ? 'textSubtle' : 'danger'} />
+            <Icon name="heart-fill" size={20} color={likesSeenAt && l.createdAt <= likesSeenAt ? 'textSubtle' : 'danger'} />
             <View style={styles.flex}>
               <Text variant="callout">{`${l.handle ? `@${l.handle}` : l.firstName} a aimé une photo de ${l.petName}`}</Text>
               <Text variant="caption" color="textMuted">

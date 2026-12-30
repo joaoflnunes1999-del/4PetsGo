@@ -264,7 +264,7 @@ export const DE: Dictionary = {
   "Espèce, race, âge, tempérament": "Art, Rasse, Alter, Wesen",
   "Possibilité de séparer les animaux": "Tiere können getrennt werden",
   "Publier mon profil": "Mein Profil veröffentlichen",
-  "Bonjour {0} 👋": "Hallo {0} 👋",
+  "Bonjour {0}": "Hallo {0}",
   "Rechercher un pet sitter…": "Pet Sitter suchen…",
   "Rechercher un Pet Sitter par nom d’utilisateur": "Pet Sitter nach Benutzernamen suchen",
   "Aucun Pet Sitter avec ce nom d’utilisateur.": "Kein Pet Sitter mit diesem Benutzernamen.",
@@ -2747,4 +2747,5 @@ export const DE: Dictionary = {
   "La vérification ne répond pas. Réessayez dans un instant.": "Die Prüfung antwortet nicht. Versuchen Sie es gleich noch einmal.",
   "Exigé par la loi européenne (DAC7). Jamais montré aux propriétaires.": "Vom EU-Recht (DAC7) verlangt. Wird Haltern nie angezeigt.",
   "Indiquez d’abord votre numéro fiscal.": "Geben Sie zuerst Ihre Steuernummer an.",
+  "Icônes": "Symbole",
 };

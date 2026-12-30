@@ -72,7 +72,7 @@ export function TrialNightCard({ trial, me, today, currency, sitterNetCents, pet
     <ConcentricView style={styles.card} testID={`trial-card-${step}`}>
       <View style={styles.row}>
         <View style={styles.icon}>
-          <Icon name="mci:weather-night" size={18} color="primary" />
+          <Icon name="weather-night" size={18} color="primary" />
         </View>
         <View style={styles.flex}>
           <Text variant="bodyStrong">{step === 'before' ? 'Nuit d’essai' : 'Bilan de la nuit d’essai'}</Text>
@@ -142,8 +142,8 @@ export function TrialNightCard({ trial, me, today, currency, sitterNetCents, pet
 function ReportLines({ report }: { report: TrialReport }) {
   return (
     <View style={styles.report} testID="trial-report">
-      <Line icon="mci:sleep" label="Sommeil" value={TRIAL_SLEPT_LABELS[report.slept]} />
-      <Line icon="mci:food-drumstick" label="Repas" value={TRIAL_ATE_LABELS[report.ate]} />
+      <Line icon="sleep" label="Sommeil" value={TRIAL_SLEPT_LABELS[report.slept]} />
+      <Line icon="food-drumstick" label="Repas" value={TRIAL_ATE_LABELS[report.ate]} />
       <Line icon="smile" label="Comportement" value={TRIAL_MOOD_LABELS[report.mood]} />
       {report.comment ? (
         <Text variant="callout" raw>

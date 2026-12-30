@@ -248,7 +248,7 @@ export function RoleChoice({ t, onOwner, onSitter, onSignIn }: { t: SharedValue<
       <Rise t={t} index={0}>
         <Tappable accessibilityRole="button" onPress={onOwner} style={styles.role} testID="intro-role-owner">
           <View style={styles.roleIcon}>
-            <Icon name="mci:paw" size={20} color="action" />
+            <Icon name="paw" size={20} color="action" />
           </View>
           <View style={styles.flex}>
             <Text variant="title">J’ai un animal</Text>

@@ -93,10 +93,10 @@ export function AddToCalendar({ request, viewer, otherHandle, petNames, compact,
   };
 
   const choices: { key: string; icon: IconName; label: string; hint: string; onPress: () => void }[] = [
-    { key: 'apple', icon: 'mci:apple', label: 'Calendrier Apple', hint: 'Fichier .ics, s’ouvre dans Calendrier sur iPhone et Mac.', onPress: () => void downloadIcs() },
-    { key: 'google', icon: 'mci:google', label: 'Google Agenda', hint: 'Ouvre Google Agenda avec l’événement prêt.', onPress: () => openUrl(googleCalendarUrl(event())) },
-    { key: 'outlook', icon: 'mci:microsoft-outlook', label: 'Outlook', hint: 'Ouvre Outlook avec l’événement prêt.', onPress: () => openUrl(outlookCalendarUrl(event())) },
-    { key: 'familywall', icon: 'mci:home-heart', label: 'FamilyWall', hint: 'Fichier .ics, à ouvrir avec FamilyWall.', onPress: () => void downloadIcs() },
+    { key: 'apple', icon: 'apple', label: 'Calendrier Apple', hint: 'Fichier .ics, s’ouvre dans Calendrier sur iPhone et Mac.', onPress: () => void downloadIcs() },
+    { key: 'google', icon: 'google', label: 'Google Agenda', hint: 'Ouvre Google Agenda avec l’événement prêt.', onPress: () => openUrl(googleCalendarUrl(event())) },
+    { key: 'outlook', icon: 'microsoft-outlook', label: 'Outlook', hint: 'Ouvre Outlook avec l’événement prêt.', onPress: () => openUrl(outlookCalendarUrl(event())) },
+    { key: 'familywall', icon: 'home-heart', label: 'FamilyWall', hint: 'Fichier .ics, à ouvrir avec FamilyWall.', onPress: () => void downloadIcs() },
   ];
 
   return (
@@ -132,7 +132,7 @@ export function AddToCalendar({ request, viewer, otherHandle, petNames, compact,
           </View>
           {checklist ? (
             <View style={styles.row} testID="calendar-checklist">
-              <Icon name="mci:bag-personal-outline" size={16} color="primary" />
+              <Icon name="bag-personal-outline" size={16} color="primary" />
               <Text variant="caption" style={styles.flex}>
                 {BOARDING_CHECKLIST}
               </Text>

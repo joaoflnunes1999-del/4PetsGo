@@ -60,20 +60,20 @@ export default function TabsLayout() {
   const pending = usePending().length;
   const clubUnread = useAppStore((s) => unreadClubAlerts(s.clubWatch));
   const screens: Record<TabName, ReactNode> = {
-    feed: <Tabs.Screen key="feed" name="feed" options={{ title: t('Accueil'), tabBarIcon: icon('mci:home-outline', 'mci:home'), href: isOwner ? null : undefined }} />,
-    pets: <Tabs.Screen key="pets" name="pets" options={{ title: t('Accueil'), tabBarIcon: icon('mci:home-outline', 'mci:home'), href: isOwner ? undefined : null }} />,
-    search: <Tabs.Screen key="search" name="search" options={{ title: t('Recherche'), tabBarIcon: icon('mci:magnify', 'mci:text-search'), href: isOwner ? undefined : null }} />,
+    feed: <Tabs.Screen key="feed" name="feed" options={{ title: t('Accueil'), tabBarIcon: icon('home', 'home-fill'), href: isOwner ? null : undefined }} />,
+    pets: <Tabs.Screen key="pets" name="pets" options={{ title: t('Accueil'), tabBarIcon: icon('home', 'home-fill'), href: isOwner ? undefined : null }} />,
+    search: <Tabs.Screen key="search" name="search" options={{ title: t('Recherche'), tabBarIcon: icon('search', 'search-fill'), href: isOwner ? undefined : null }} />,
     missions: (
       <Tabs.Screen
         key="missions"
         name="missions"
-        options={{ title: t(isOwner ? 'Missions' : 'Demandes'), tabBarBadge: pending || undefined, tabBarBadgeStyle: { backgroundColor: colors.danger }, tabBarIcon: icon(isOwner ? 'mci:calendar-blank-outline' : 'mci:inbox-arrow-down-outline', isOwner ? 'mci:calendar-blank' : 'mci:inbox-arrow-down') }}
+        options={{ title: t(isOwner ? 'Missions' : 'Demandes'), tabBarBadge: pending || undefined, tabBarBadgeStyle: { backgroundColor: colors.danger }, tabBarIcon: icon(isOwner ? 'calendar' : 'inbox-arrow-down', isOwner ? 'calendar-fill' : 'inbox-arrow-down-fill') }}
       />
     ),
     // Pet Sitter: the agenda (missions and holidays) is its own tab, apart from the requests.
-    agenda: <Tabs.Screen key="agenda" name="agenda" options={{ title: t('Agenda'), tabBarIcon: icon('mci:calendar-month-outline', 'mci:calendar-month'), href: isOwner ? null : undefined }} />,
+    agenda: <Tabs.Screen key="agenda" name="agenda" options={{ title: t('Agenda'), tabBarIcon: icon('calendar-month', 'calendar-month-fill'), href: isOwner ? null : undefined }} />,
     // Pet Sitter: statistics, a tab everywhere (on the phone too since 05/12/2026, with the Pro tools inside).
-    statistics: <Tabs.Screen key="statistics" name="statistics" options={{ title: t('Statistiques'), tabBarIcon: icon('mci:chart-box-outline', 'mci:chart-box'), href: isOwner ? null : undefined }} />,
+    statistics: <Tabs.Screen key="statistics" name="statistics" options={{ title: t('Statistiques'), tabBarIcon: icon('chart-box', 'chart-box-fill'), href: isOwner ? null : undefined }} />,
     // Owner: unread Owner Club alerts (« Mes alertes » opens from the Profile).
     profile: <Tabs.Screen key="profile" name="profile" options={{ title: t('Profil'), tabBarBadge: (isOwner && clubUnread) || undefined, tabBarBadgeStyle: { backgroundColor: colors.danger }, tabBarIcon: ({ focused, color }) => <ProfileTabIcon focused={focused} color={String(color)} /> }} />,
   };

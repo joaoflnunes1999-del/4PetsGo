@@ -53,11 +53,11 @@ export default function ProfileTab() {
           <View style={styles.headerIcons}>
             {/* Pro subscribed: no Pro card, only a gold seal next to the settings (founder's request, 03/12/2026). */}
             {role === 'sitter' && isProActive(mySitter?.proUntil) ? (
-              <IconButton icon="mci:check-decagram" color="accent" accessibilityLabel="4PetsGo Plus" onPress={() => router.push('/pro')} testID="profile-pro-icon" />
+              <IconButton icon="check-decagram" color="accent" accessibilityLabel="4PetsGo Plus" onPress={() => router.push('/pro')} testID="profile-pro-icon" />
             ) : null}
             {/* Owner Club member: the gold crown next to the settings, as the Pro seal for Pet Sitters. */}
             {role === 'owner' && isClubActive(owner) ? (
-              <IconButton icon="mci:crown" color="accent" accessibilityLabel="Owner Club" onPress={() => router.push('/owner-club')} testID="profile-club-icon" />
+              <IconButton icon="crown" color="accent" accessibilityLabel="Owner Club" onPress={() => router.push('/owner-club')} testID="profile-club-icon" />
             ) : null}
             {/* The Pet Sitter's bell: new requests, counter-offers, cancellations (founder's request, 04/12/2026). */}
             {role === 'sitter' ? <SitterNotifications /> : null}
@@ -159,11 +159,11 @@ export default function ProfileTab() {
           {/* « Planifier mes vacances », « Mes alertes » and « Mes économies » (Owner Club, with its crown seal): on every screen size (the side menu is gone, 07/12/2026). */}
           {(
             <Card style={styles.proTools}>
-              <ClubToolRow icon="mci:calendar-heart" label="Planifier mes vacances" onPress={() => router.push('/my-planner')} testID="profile-planner" />
+              <ClubToolRow icon="calendar-heart" label="Planifier mes vacances" onPress={() => router.push('/my-planner')} testID="profile-planner" />
               <View style={styles.proToolsDivider} />
               <ClubToolRow icon="bell" label="Mes alertes" count={clubUnread} onPress={() => router.push('/my-alerts')} testID="profile-alerts" />
               <View style={styles.proToolsDivider} />
-              <ClubToolRow icon="mci:piggy-bank-outline" label="Mes économies" onPress={() => router.push('/my-savings')} testID="profile-savings" />
+              <ClubToolRow icon="piggy-bank-outline" label="Mes économies" onPress={() => router.push('/my-savings')} testID="profile-savings" />
             </Card>
           )}
         </View>

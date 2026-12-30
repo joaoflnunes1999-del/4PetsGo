@@ -21,7 +21,7 @@ export function ChatBubble({ message, mine, ticks = 'sent' }: { message: ChatMes
         ) : file ? (
           <View style={styles.file}>
             <View style={styles.fileIcon}>
-              <Icon name={file.mime === 'application/pdf' ? 'mci:file-pdf-box' : 'file-text'} size={22} color="primary" />
+              <Icon name={file.mime === 'application/pdf' ? 'file-pdf-box' : 'file-text'} size={22} color="primary" />
             </View>
             <View style={styles.flex}>
               <Text variant="callout" numberOfLines={1}>
@@ -40,7 +40,7 @@ export function ChatBubble({ message, mine, ticks = 'sent' }: { message: ChatMes
           </Text>
           {mine ? (
             <Icon
-              name="mci:check-all"
+              name="check-all"
               size={15}
               color={ticks === 'read' ? 'readTicks' : image ? 'textInverse' : 'sentTicks'}
               accessibilityLabel={ticks === 'read' ? 'Lu' : 'Envoyé'}

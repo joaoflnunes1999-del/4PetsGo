@@ -288,7 +288,7 @@ export default function Welcome() {
                   {/* Google only once it is switched on in the Supabase project (never a provider error page). */}
                   {showGoogle ? (
                     <Animated.View style={ios ? second : first}>
-                      <Button label="Continuer avec Google" icon="mci:google" variant="outline" loading={s.busy === 'google'} onPress={s.google} style={styles.pill} testID="welcome-google" />
+                      <Button label="Continuer avec Google" icon="google" variant="outline" loading={s.busy === 'google'} onPress={s.google} style={styles.pill} testID="welcome-google" />
                     </Animated.View>
                   ) : null}
                   <Animated.View style={ios ? third : second}>

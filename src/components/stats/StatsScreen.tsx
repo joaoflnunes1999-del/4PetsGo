@@ -193,7 +193,7 @@ function FreeStats({ stats, canBuy }: { stats: SitterStats; canBuy: boolean }) {
             </Text>
           </View>
         ))}
-        {canBuy ? <Button label="Découvrir 4PetsGo Plus" icon="mci:check-decagram" onPress={() => router.push('/pro')} testID="stats-pro-cta" /> : null}
+        {canBuy ? <Button label="Découvrir 4PetsGo Plus" icon="check-decagram" onPress={() => router.push('/pro')} testID="stats-pro-cta" /> : null}
       </Card>
     </View>
   );
@@ -351,7 +351,7 @@ function StatsBody({ stats, tips, pro, canBuy }: { stats: SitterStats; tips: Ret
                 <Text variant="callout" color="textMuted" style={styles.flex}>
                   {CRITERIA[k]}
                 </Text>
-                <Icon name="mci:star" size={16} color="accent" />
+                <Icon name="star-fill" size={16} color="accent" />
                 <Text variant="callout" style={styles.bold} raw>
                   {stats.ratings[k]!.toFixed(1).replace('.', ',')}
                 </Text>

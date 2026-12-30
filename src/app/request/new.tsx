@@ -78,7 +78,7 @@ export default function NewRequest() {
     return (
       <Screen back>
         <EmptyState
-          icon="mci:paw"
+          icon="paw"
           title={service === 'dogWalking' ? 'Aucun chien enregistré' : 'Aucun animal enregistré'}
           body="Créez d’abord le profil de votre animal pour envoyer une demande.">
           <Button label="Ajouter un animal" onPress={() => router.push('/pet/new')} />
@@ -212,7 +212,7 @@ export default function NewRequest() {
             <Text variant="bodyStrong">{s.firstName}</Text>
             {onHoliday(s) ? (
               <View style={styles.row}>
-                <Icon name="mci:island" size={16} color="danger" />
+                <Icon name="island" size={16} color="danger" />
                 <Text variant="caption" color="danger" style={styles.flex}>
                   En vacances à ces dates : ne recevra pas la demande.
                 </Text>

@@ -80,7 +80,7 @@ export default function OwnerPage() {
             <Text variant="callout" color="textMuted">
               Propriétaire
             </Text>
-            <Icon name="mci:paw" size={14} color="textMuted" />
+            <Icon name="paw" size={14} color="textMuted" />
             <Text variant="callout" color="textMuted" raw>
               {String(owner.pets.length)}
             </Text>

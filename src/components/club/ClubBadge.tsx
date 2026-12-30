@@ -11,13 +11,13 @@ export function ClubBadge({ testID, compact }: { testID?: string; compact?: bool
   if (compact) {
     return (
       <View testID={testID} accessibilityLabel="Owner Club" style={styles.compact}>
-        <Icon name="mci:crown" size={14} color="accentStrong" />
+        <Icon name="crown" size={14} color="accentStrong" />
       </View>
     );
   }
   return (
     <View testID={testID} accessibilityLabel="Owner Club">
-      <Badge label="Club" tone="accent" icon="mci:crown" />
+      <Badge label="Club" tone="accent" icon="crown" />
     </View>
   );
 }

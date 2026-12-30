@@ -12,14 +12,14 @@ export function ProBadge({ testID, compact }: { testID?: string; compact?: boole
   if (compact) {
     return (
       <View testID={testID} accessibilityLabel="4PetsGo Plus" style={styles.compact}>
-        <Icon name="mci:check-decagram" size={14} color="accentStrong" />
+        <Icon name="check-decagram" size={14} color="accentStrong" />
       </View>
     );
   }
   return (
     <View testID={testID} accessibilityLabel="4PetsGo Plus" style={styles.row}>
       <View style={styles.compact}>
-        <Icon name="mci:check-decagram" size={14} color="accentStrong" />
+        <Icon name="check-decagram" size={14} color="accentStrong" />
       </View>
       <Text variant="bodyStrong" color="textMuted">
         Plus

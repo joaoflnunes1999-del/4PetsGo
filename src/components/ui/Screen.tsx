@@ -8,6 +8,7 @@ import { contentMaxWidth } from '@/features/layout/breakpoints';
 import { useBreakpoint } from '@/lib/useBreakpoint';
 import { colors, layout, spacing, themedStyles } from '@/theme';
 
+import { Greeting } from './Greeting';
 import { Icon } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
@@ -31,7 +32,7 @@ type Props = {
    */
   /** Screen ground (defaults to the app background). Inside the tabs the screen is see-through: the tab sky shows. */
   background?: string;
-  hero?: { title: string; subtitle?: string; right?: ReactNode; /** Above the title, e.g. the home logo. */ top?: ReactNode; titleVariant?: 'displayL' | 'displayM' };
+  hero?: { title: string; /** A greeting: the title, then the Solar hand. */ greeting?: boolean; subtitle?: string; right?: ReactNode; /** Above the title, e.g. the home logo. */ top?: ReactNode; titleVariant?: 'displayL' | 'displayM' };
   /** Web app on a tablet or computer: a wider column for grids and lists (forms keep a reading width). */
   wide?: boolean;
   /**
@@ -44,7 +45,7 @@ type Props = {
   onScrollY?: (y: number, maxY: number) => void;
 };
 
-function Hero({ title, subtitle, right, top, titleVariant = 'displayL', topInset, maxWidth, onGradient }: NonNullable<Props['hero']> & { topInset: number; maxWidth: number; onGradient: boolean }) {
+function Hero({ title, greeting, subtitle, right, top, titleVariant = 'displayL', topInset, maxWidth, onGradient }: NonNullable<Props['hero']> & { topInset: number; maxWidth: number; onGradient: boolean }) {
   const heading = (
     <View style={styles.flex}>
       {subtitle ? (
@@ -52,9 +53,13 @@ function Hero({ title, subtitle, right, top, titleVariant = 'displayL', topInset
           {subtitle}
         </Text>
       ) : null}
-      <Text variant={titleVariant} accessibilityRole="header">
-        {title}
-      </Text>
+      {greeting ? (
+        <Greeting variant={titleVariant}>{title}</Greeting>
+      ) : (
+        <Text variant={titleVariant} accessibilityRole="header">
+          {title}
+        </Text>
+      )}
     </View>
   );
   return (

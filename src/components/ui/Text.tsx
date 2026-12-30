@@ -16,7 +16,7 @@ export type TextProps = RNTextProps & {
 
 /**
  * Interface strings are written in French and translated here, at display time: plain children are joined
- * into one sentence (so "Bonjour {name} 👋" is matched as a whole), mixed children are translated piece by piece.
+ * into one sentence (so "Bonjour {name}" is matched as a whole), mixed children are translated piece by piece.
  */
 function translateChildren(children: ReactNode, lang: Language): ReactNode {
   if (lang === 'fr') return children;

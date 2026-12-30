@@ -46,7 +46,7 @@ import { blockTabSwipe } from '@/components/navigation/TabSwipe';
 const SERVICE_TABS = [
   { value: 'boarding', label: 'Garde', icon: 'home' },
   { value: 'homeVisits', label: 'Visite', icon: 'key' },
-  { value: 'dogWalking', label: 'Promenade', icon: 'mci:walk' },
+  { value: 'dogWalking', label: 'Promenade', icon: 'walk' },
 ] as const;
 
 const SERVICE_HINT: Record<ServiceType, string> = {
@@ -152,7 +152,7 @@ export default function SearchTab() {
     return (
       <Screen hero={{ title: 'Rechercher' }}>
         <EmptyState
-          icon="mci:paw"
+          icon="paw"
           title="Commencez par votre animal"
           body="Le profil de votre animal permet de trouver des Pet Sitters compatibles et de calculer le bon tarif.">
           <Button label="Créer son profil" onPress={() => router.push('/pet/new')} />
@@ -283,7 +283,7 @@ export default function SearchTab() {
               <Chip
                 key={r}
                 label={`${String(r).replace('.', ',')} et +`}
-                icon="mci:star"
+                icon="star-fill"
                 selected={filters.minRating === r}
                 onPress={() => setFilters({ minRating: filters.minRating === r ? undefined : r })}
                 testID={`filter-rating-${r}`}
@@ -342,7 +342,7 @@ export default function SearchTab() {
                   <>
                     <Chip
                       label="Avec jardin"
-                      icon="mci:tree"
+                      icon="tree"
                       selected={!!filters.garden}
                       onPress={() => setFilters({ garden: !filters.garden })}
                       testID="filter-garden"

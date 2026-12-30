@@ -34,7 +34,7 @@ export function ClubLocked({ title, perks, note, preview, testID }: { title: str
         </View>
       ))}
       {Platform.OS === 'web' || !isSupabaseConfigured ? (
-        <Button label="Découvrir l’Owner Club" icon="mci:crown" variant="accent" onPress={() => router.push('/owner-club')} testID={testID ? `${testID}-cta` : undefined} />
+        <Button label="Découvrir l’Owner Club" icon="crown" variant="accent" onPress={() => router.push('/owner-club')} testID={testID ? `${testID}-cta` : undefined} />
       ) : null}
     </Card>
   );

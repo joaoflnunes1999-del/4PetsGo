@@ -127,7 +127,7 @@ export function FeedPosts({
         testID={`feed-like-${photoId}`}
       >
         <AnimatedIcon
-          name={l.mine ? "mci:heart" : "mci:heart-outline"}
+          name={l.mine ? "heart-fill" : "heart"}
           size={26}
           color={l.mine ? "danger" : "text"}
         />

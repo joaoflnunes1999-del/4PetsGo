@@ -196,7 +196,7 @@ export default function MissionChatScreen() {
         {/* The Pet Sitter reads the pets' care sheet while the mission runs (founder's request, 02/12/2026). */}
         {me === 'sitter' && chat.status !== 'completed' ? (
           <Tappable accessibilityRole="button" accessibilityLabel="Fiche de soins" onPress={() => setCareOpen(true)} style={styles.codesBtn} testID="chat-care">
-            <Icon name="mci:medical-bag" size={18} color="primary" />
+            <Icon name="medical-bag" size={18} color="primary" />
             <Text variant="badge" color="primary">
               Soins
             </Text>

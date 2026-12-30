@@ -33,7 +33,7 @@ export function TrialNightPicker({ draft, onChange, days, currency }: { draft: T
         style={styles.row}
         testID="trial-toggle">
         <View style={styles.icon}>
-          <Icon name="mci:weather-night" size={20} color="primary" />
+          <Icon name="weather-night" size={20} color="primary" />
         </View>
         <View style={styles.flex}>
           <Text variant="bodyStrong">Nuit d’essai</Text>

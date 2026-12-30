@@ -65,7 +65,7 @@ export function OwnerSearch() {
                     @{h.handle}
                   </Text>
                   <View style={styles.meta}>
-                    <Icon name="mci:paw" size={12} color="textMuted" />
+                    <Icon name="paw" size={12} color="textMuted" />
                     <Text variant="caption" color="textMuted" raw>
                       {String(h.pets)}
                     </Text>

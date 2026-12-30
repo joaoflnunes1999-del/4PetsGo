@@ -35,7 +35,7 @@ export function ProfileTabIcon({ focused, color }: { focused: boolean; color: st
       </View>
     );
   }
-  return <AnimatedIcon name={focused ? 'mci:account' : 'mci:account-outline'} size={26} color={color} />;
+  return <AnimatedIcon name={focused ? 'account' : 'account'} size={26} color={color} />;
 }
 
 const styles = themedStyles(() => ({
