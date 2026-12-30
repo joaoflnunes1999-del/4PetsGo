@@ -1,13 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { View, type LayoutChangeEvent } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { blockTabSwipe } from '@/components/navigation/TabSwipe';
-import { LENS_SPRING, lensStretch } from '@/features/motion/lens';
-import { glass, layout, radius, spacing, themedStyles } from '@/theme';
+import { edgeSprings, type Edges } from '@/features/motion/stretchTabs';
+import { colors, layout, radius, shadow, spacing, themedStyles } from '@/theme';
 
 import { ElasticRow } from './ElasticRow';
-import { Glass } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
@@ -24,105 +23,130 @@ type Props<T extends string> = {
   compact?: boolean;
 };
 
-type Frame = { x: number; w: number };
-
 /**
- * A glass bar of tabs (founder's request of 22/12/2026, plan approved the same day: glass only on bars and buttons,
- * like liquidglass.onemorethink.dev): the selection is a lens of clearer glass that travels to the tab touched with a
- * spring, stretching while it moves (motion rule 8), then settles. « Réduire les animations »: it jumps there.
+ * Tabs whose indicator stretches (founder's request of 30/12/2026, mock-up approved; replaces the glass lens of
+ * 22/12/2026): a light grey track and a white pill. Changing tab, the leading edge leaves first and the trailing edge
+ * catches up, stretching the pill on the way; it can be redirected in mid-flight. The pill is a copy of the row,
+ * clipped between its two edges, so a label darkens exactly under the edge passing over it. Clipping is done by two
+ * nested containers that only translate (motion rule 5). « Réduire les animations »: it jumps there.
  */
 export function SegmentedTabs<T extends string>({ options, value, onChange, scrollable, compact }: Props<T>) {
   const reduced = useReducedMotion();
-  const [frames, setFrames] = useState<Partial<Record<T, Frame>>>({});
-  const x = useSharedValue(0);
-  const w = useSharedValue(0);
-  const target = useSharedValue(0);
+  const [frames, setFrames] = useState<Partial<Record<T, { x: number; w: number }>>>({});
+  const [width, setWidth] = useState(0);
+  const left = useSharedValue(0);
+  const right = useSharedValue(0);
+  const placed = useRef<Edges | null>(null);
   const frame = frames[value];
 
   useEffect(() => {
-    if (!frame) return;
-    target.set(frame.x);
-    if (reduced || w.get() === 0) {
-      x.set(frame.x);
-      w.set(frame.w);
-    } else {
-      x.set(withSpring(frame.x, LENS_SPRING));
-      w.set(withSpring(frame.w, LENS_SPRING));
+    if (!frame || !width) return;
+    const to = { left: frame.x, right: frame.x + frame.w };
+    const from = placed.current;
+    placed.current = to;
+    if (reduced || !from) {
+      left.set(to.left);
+      right.set(to.right);
+      return;
     }
-  }, [frame, reduced, target, w, x]);
+    const springs = edgeSprings({ left: left.get(), right: right.get() }, to);
+    left.set(withSpring(to.left, springs.left));
+    right.set(withSpring(to.right, springs.right));
+  }, [frame, width, reduced, left, right]);
 
-  // Width is a layout fold of the lens (tabs of different widths), like the island: allowed by motion rule 5.
-  const lens = useAnimatedStyle(() => ({
-    width: w.value,
-    opacity: w.value > 0 ? 1 : 0,
-    transform: [{ translateX: x.value }, { scaleX: lensStretch(x.value, target.value, w.value) }],
-  }));
+  // Outer clip: its left edge follows `left`; inner clip: its right edge follows `right`. Each child moves back by
+  // the same amount, so the row copy stays exactly over the real row.
+  const clipL = useAnimatedStyle(() => ({ transform: [{ translateX: left.get() }] }));
+  const backL = useAnimatedStyle(() => ({ transform: [{ translateX: -left.get() }] }));
+  const clipR = useAnimatedStyle(() => ({ transform: [{ translateX: right.get() - width }] }));
+  const backR = useAnimatedStyle(() => ({ transform: [{ translateX: width - right.get() }] }));
 
   const measure = (v: T) => (e: LayoutChangeEvent) => {
-    const { x: fx, width } = e.nativeEvent.layout;
-    setFrames((f) => (f[v]?.x === fx && f[v]?.w === width ? f : { ...f, [v]: { x: fx, w: width } }));
+    const { x: fx, width: fw } = e.nativeEvent.layout;
+    setFrames((f) => (f[v]?.x === fx && f[v]?.w === fw ? f : { ...f, [v]: { x: fx, w: fw } }));
   };
 
-  const items = (
-    <>
-      <Animated.View style={[styles.lens, lens]} pointerEvents="none">
-        <Glass radius={radius.pill} fill={glass.lens} />
-      </Animated.View>
-      {options.map((o) => {
-        const active = o.value === value;
+  const row = (copy: boolean) =>
+    options.map((o) => {
+      const tint = copy ? 'text' : 'textMuted';
+      const content = (
+        <>
+          {o.icon && !compact ? <Icon name={o.icon} size={16} color={tint} /> : null}
+          <Text variant="callout" color={tint} numberOfLines={1} style={styles.label}>
+            {o.label}
+          </Text>
+          {o.trailing}
+        </>
+      );
+      const style = [styles.item, scrollable ? null : styles.itemFlex];
+      if (copy) {
         return (
-          <Tappable
-            key={o.value}
-            accessibilityRole="tab"
-            accessibilityState={{ selected: active }}
-            accessibilityLabel={o.label}
-            onPress={() => onChange(o.value)}
-            onLayout={measure(o.value)}
-            noSpring
-            style={[styles.item, scrollable ? null : styles.itemFlex]}
-            testID={o.testID}>
-            {o.icon && !compact ? <Icon name={o.icon} size={16} color={active ? 'primary' : 'textMuted'} /> : null}
-            <Text variant="callout" color={active ? 'primary' : 'textMuted'} numberOfLines={1} style={[styles.label, active ? styles.labelOn : null]}>
-              {o.label}
-            </Text>
-            {o.trailing}
-          </Tappable>
+          <View key={o.value} style={style}>
+            {content}
+          </View>
         );
-      })}
-    </>
+      }
+      const active = o.value === value;
+      return (
+        <Tappable
+          key={o.value}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: active }}
+          accessibilityLabel={o.label}
+          onPress={() => onChange(o.value)}
+          onLayout={measure(o.value)}
+          noSpring
+          style={style}
+          testID={o.testID}>
+          {content}
+        </Tappable>
+      );
+    });
+
+  const bar = (
+    <View style={[styles.bar, scrollable ? null : styles.full]} accessibilityRole="tablist" onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      {row(false)}
+      {width && frame ? (
+        <Animated.View style={[styles.clip, { width }, clipL]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Animated.View style={[styles.fill, { width }, backL]}>
+            <Animated.View style={[styles.clipInner, { width }, clipR]}>
+              <Animated.View style={[styles.fill, styles.pill, { width }, backR]}>
+                <View style={[styles.copy, { width }]}>{row(true)}</View>
+              </Animated.View>
+            </Animated.View>
+          </Animated.View>
+        </Animated.View>
+      ) : null}
+    </View>
   );
 
   if (scrollable) {
     return (
       <View style={styles.bleed}>
         <ElasticRow onTouchStart={blockTabSwipe} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scrollPad}>
-          <View style={styles.bar} accessibilityRole="tablist">
-            <Glass radius={radius.pill} />
-            {items}
-          </View>
+          {bar}
         </ElasticRow>
       </View>
     );
   }
-  return (
-    <View style={[styles.bar, styles.full]} accessibilityRole="tablist">
-      <Glass radius={radius.pill} />
-      {items}
-    </View>
-  );
+  return bar;
 }
 
 const PAD = 4;
 
 const styles = themedStyles(() => ({
-  bar: { flexDirection: 'row', alignItems: 'stretch', minHeight: 44, padding: PAD, borderRadius: radius.pill },
+  bar: { flexDirection: 'row', alignItems: 'stretch', minHeight: 44, padding: PAD, borderRadius: radius.pill, backgroundColor: colors.surfaceMuted },
   full: { alignSelf: 'stretch' },
   // Runs edge to edge inside a padded screen so the next tab visibly peeks out.
   bleed: { marginHorizontal: -layout.screenPadding },
   scrollPad: { paddingHorizontal: layout.screenPadding, paddingVertical: spacing.xxs },
-  lens: { position: 'absolute', top: PAD, bottom: PAD, left: 0, borderRadius: radius.pill },
+  clip: { position: 'absolute', top: PAD, bottom: PAD, left: 0, overflow: 'hidden', borderRadius: radius.pill },
+  clipInner: { position: 'absolute', top: 0, bottom: 0, left: 0, overflow: 'hidden', borderRadius: radius.pill },
+  fill: { position: 'absolute', top: 0, bottom: 0, left: 0 },
+  pill: { backgroundColor: colors.surface, ...shadow.card },
+  // The row again, at the bar's own position (the clips start PAD lower than the bar).
+  copy: { position: 'absolute', top: -PAD, bottom: -PAD, left: 0, flexDirection: 'row', alignItems: 'stretch', padding: PAD },
   item: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.md, minHeight: 36, minWidth: 0 },
   itemFlex: { flex: 1, flexBasis: 0, paddingHorizontal: spacing.xs },
-  label: { fontWeight: '600', flexShrink: 1 },
-  labelOn: { fontWeight: '700' },
+  label: { fontWeight: '700', flexShrink: 1 },
 }));
