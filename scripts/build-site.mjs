@@ -15,6 +15,7 @@ import ts from 'typescript';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { fr, pt } = await import(resolve(root, 'site-src/i18n.mjs'));
 const { en, es, de, nl, it } = await import(resolve(root, 'site-src/i18n-more.mjs'));
+const { GUIDES } = await import(resolve(root, 'site-src/guides.mjs'));
 // Order of the language menu; each language named in its own language.
 const LANGS = [
   { id: 'fr', dict: fr, label: 'Français', path: '/' },
@@ -35,7 +36,7 @@ const cityLinks = (lang) =>
   '</nav>';
 
 // Text values are HTML-escaped, except the few that carry inline markup (<em>) or attributes.
-const RAW = new Set(['langItems', 'hreflangs', 'seoHead', 'cityLinks']);
+const RAW = new Set(['langItems', 'hreflangs', 'seoHead', 'cityLinks', 'guidesLink']);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function render(dict, name) {
@@ -119,7 +120,7 @@ for (const l of LANGS) {
     `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
   ].join('\n  ');
   // Links to the app pages (same domain since 06/12/2026) carry the page's language.
-  const html = render({ ...l.dict, langItems, hreflangs, appImg, seoHead, cityLinks: cityLinks(l.id) }, l.id).replace(
+  const html = render({ ...l.dict, langItems, hreflangs, appImg, seoHead, cityLinks: cityLinks(l.id), guidesLink: l.id === 'fr' ? '<p class="faq-guides reveal"><a href="/guides/">Plus de réponses dans nos guides ›</a></p>' : '' }, l.id).replace(
     /href="(\/(?:welcome|onboarding|auth)[^"]*)"/g,
     (_, url) => `href="${url}${url.includes('?') ? '&' : '?'}lang=${l.id}"`,
   );
@@ -176,6 +177,73 @@ for (const c of CITIES) {
 }
 console.log(`city pages written: ${CITIES.map((c) => c.slug).join(', ')}`);
 
+// Guides (customer-voice study, plan and mock-up approved by the founder on 30/12/2026): /guides/ and one page per
+// question, French only; each page is an Article with its FAQ for search engines and AI assistants.
+const guideTemplate = readFileSync(resolve(root, 'site-src/guide.template.html'), 'utf8');
+const guideBySlug = Object.fromEntries(GUIDES.map((g) => [g.slug, g]));
+const guideNumber = (g) => String(GUIDES.indexOf(g) + 1).padStart(2, '0');
+const crumbLd = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
+function writeGuide(dirParts, values) {
+  const html = guideTemplate
+    .replace(/\{\{(\w+)\}\}/g, (_, k) => {
+      if (!(k in values)) throw new Error(`guide ${dirParts.join('/')}: missing ${k}`);
+      return ['main', 'ld', 'cityLinks', 'wide'].includes(k) ? values[k] : esc(values[k]);
+    })
+    .replace(/href="(\/(?:welcome|onboarding|auth)[^"]*)"/g, (_, u) => `href="${u}${u.includes('?') ? '&' : '?'}lang=fr"`);
+  const dir = resolve(root, 'site', ...dirParts);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(resolve(dir, 'index.html'), withVersions(html));
+}
+const guidesUrl = 'https://4petsgo.com/guides/';
+const guideLd = (graph) => JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c');
+writeGuide(['guides'], {
+  title: 'Guides 4PetsGo : prix, première garde, annulation',
+  description: 'Les vraies réponses avant de faire garder votre animal : combien ça coûte, la première fois, la nuit d’essai, l’annulation, devenir Pet Sitter.',
+  url: guidesUrl,
+  guidesCurrent: 'page',
+  wide: ' g-wide',
+  cityLinks: cityLinks('fr'),
+  ld: guideLd([
+    { '@type': 'CollectionPage', name: 'Guides 4PetsGo', url: guidesUrl, inLanguage: 'fr', publisher: { '@id': 'https://4petsgo.com/#org' }, mainEntity: { '@type': 'ItemList', itemListElement: GUIDES.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title, url: `${guidesUrl}${g.slug}/` })) } },
+    crumbLd([['4PetsGo', 'https://4petsgo.com/'], ['Guides', guidesUrl]]),
+  ]),
+  main: `    <div class="g-kicker">Guides</div>
+    <h1>Avant de partir, les vraies réponses</h1>
+    <p class="g-lead">Une question par page, la réponse dès la première ligne.</p>
+    <div class="g-grid">
+      ${GUIDES.map((g) => `<a class="g-card${g.sitter ? ' g-who' : ''}" href="/guides/${g.slug}/">${g.sitter ? '<span class="g-tag">Pet Sitters</span>' : ''}<span class="g-n">${guideNumber(g)}</span><h2>${esc(g.title)}</h2><p>${esc(g.short)}</p></a>`).join('\n      ')}
+    </div>`,
+});
+for (const g of GUIDES) {
+  const url = `${guidesUrl}${g.slug}/`;
+  const updated = '2026-12-30';
+  writeGuide(['guides', g.slug], {
+    title: `${g.title} | Guides 4PetsGo`,
+    description: g.description,
+    url,
+    guidesCurrent: 'false',
+    wide: '',
+    cityLinks: cityLinks('fr'),
+    ld: guideLd([
+      { '@type': 'Article', headline: g.title, description: g.description, abstract: g.answer.replace(/<[^>]+>/g, ''), inLanguage: 'fr', url, datePublished: updated, dateModified: updated, author: { '@id': 'https://4petsgo.com/#org' }, publisher: { '@id': 'https://4petsgo.com/#org' }, image: 'https://4petsgo.com/img/hug.webp' },
+      { '@type': 'FAQPage', mainEntity: g.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+      crumbLd([['4PetsGo', 'https://4petsgo.com/'], ['Guides', guidesUrl], [g.title, url]]),
+    ]),
+    main: `    <nav class="g-crumb" aria-label="Fil d'Ariane"><a href="/guides/">Guides</a> <span aria-hidden="true">›</span> ${esc(g.title)}</nav>
+    <div class="g-kicker">${esc(g.kicker)}</div>
+    <h1>${esc(g.title)}</h1>
+    <p class="g-answer">${g.answer}</p>
+    ${g.sections.map((s) => `<h2>${esc(s.h)}</h2>\n    ${s.html}`).join('\n    ')}
+    <h2>Questions liées</h2>
+    ${g.faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('\n    ')}
+    <div class="g-cta"><a class="g-btn magnet" href="${g.sitter ? '/onboarding/role' : '/'}">${g.sitter ? 'Devenir Pet Sitter gratuitement' : 'Trouver mon Pet Sitter'}</a><a class="g-more" href="/guides/">Tous les guides ›</a></div>
+    <h2>À lire aussi</h2>
+    <div class="g-next">${g.next.map((slug) => `<a href="/guides/${slug}/"><small>Guide ${guideNumber(guideBySlug[slug])}</small>${esc(guideBySlug[slug].title)}</a>`).join('')}</div>
+    <p class="g-meta">Mis à jour le 30 décembre 2026 · Montants des <a href="/conditions.html">Conditions d’utilisation</a></p>`,
+  });
+}
+console.log(`guides written: ${GUIDES.length}`);
+
 // robots.txt and sitemap.xml: every page, each home page with its language versions (hreflang).
 const today = new Date().toISOString().slice(0, 10);
 const alternates = LANGS.map((o) => `    <xhtml:link rel="alternate" hreflang="${o.id}" href="https://4petsgo.com${o.path}"/>`)
@@ -185,6 +253,7 @@ const LEGAL = ['/conditions.html', '/confidentialite.html', '/cookies.html', '/c
 const urls = [
   ...LANGS.map((l) => `  <url>\n    <loc>https://4petsgo.com${l.path}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${l.id === 'fr' ? '1.0' : '0.9'}</priority>\n${alternates}\n  </url>`),
   ...CITIES.map((c) => `  <url>\n    <loc>https://4petsgo.com/pet-sitter/${c.slug}/</loc>\n    <lastmod>${today}</lastmod>\n    <priority>0.8</priority>\n  </url>`),
+  ...['', ...GUIDES.map((g) => `${g.slug}/`)].map((p) => `  <url>\n    <loc>https://4petsgo.com/guides/${p}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>0.7</priority>\n  </url>`),
   ...LEGAL.map((p) => `  <url>\n    <loc>https://4petsgo.com${p}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>0.3</priority>\n  </url>`),
 ];
 writeFileSync(
