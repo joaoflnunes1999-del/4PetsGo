@@ -97,13 +97,14 @@ html, body { overflow-x: clip; }
 .lang-menu summary:focus-visible, .acct-menu summary:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 .acct-menu .chev { transition: transform 0.2s ease; }
 .acct-menu[open] .chev { transform: rotate(180deg); }
-/* Menus grown from their button (30/12/2026, mock-up approved): the panel starts as the round button itself, widens
-   into a header row, then drops to its full height while the choices cascade in. Clipped with clip-path, the one
+/* Menus grown from their button (30/12/2026, mock-up approved): the panel starts as a button-sized square right under
+   its button, widens into a header row, then drops to its full height while the choices cascade in. It opens below
+   the button, aligned on its right edge, never over the other round button (founder's report, 30/12/2026). Clipped with clip-path, the one
    exception to motion rule 5 on the site (it reveals without squeezing the text). The button stays on top. */
 .lang-menu summary, .acct-menu summary { position: relative; z-index: 2; }
-.lang-panel, .acct-panel { position: absolute; right: 0; top: 0; z-index: 1; padding: 0 8px 8px; border-radius: 23px; background: rgba(255, 250, 245, 0.97); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 18px 40px rgba(43, 33, 27, 0.18), 0 0 0 1px rgba(107, 58, 30, 0.06);
+.lang-panel, .acct-panel { position: absolute; right: 0; top: calc(100% + 8px); z-index: 1; padding: 0 8px 8px; border-radius: 23px; background: rgba(255, 250, 245, 0.97); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 18px 40px rgba(43, 33, 27, 0.18), 0 0 0 1px rgba(107, 58, 30, 0.06);
   clip-path: inset(0 0 calc(100% - 46px) calc(100% - 46px) round 23px); transition: clip-path 0.28s cubic-bezier(0.3, 1.1, 0.4, 1); }
-.menu-head { height: 46px; display: flex; align-items: center; padding: 0 96px 0 10px; font-weight: 800; font-size: 14px; color: var(--ink); opacity: 0; transform: translateX(10px); transition: opacity 0.15s, transform 0.2s; }
+.menu-head { height: 46px; display: flex; align-items: center; padding: 0 10px; font-weight: 800; font-size: 14px; color: var(--ink); opacity: 0; transform: translateX(10px); transition: opacity 0.15s, transform 0.2s; }
 .lang-panel > a, .acct-panel > a { opacity: 0; transform: translateY(-6px); transition: opacity 0.18s, transform 0.22s, background 0.2s; }
 .menu-w .lang-panel, .menu-w .acct-panel { clip-path: inset(0 0 calc(100% - 46px) 0 round 23px); }
 .menu-w .menu-head { opacity: 1; transform: none; transition-delay: 0.08s; }
