@@ -5,7 +5,7 @@ import { StatusCard } from '@/components/business/StatusCard';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { AddressNotice } from '@/components/address/AddressNotice';
@@ -15,7 +15,7 @@ import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { countryName } from '@/features/locale/countries';
 import { currentLanguage, tr } from '@/i18n';
 import { getCity, sitterPlaceName } from '@/features/sitters/cities';
-import { ActionSheet, Button, Card, Chip, EmptyState, Icon, Input, Screen, Tappable, Text, type IconName } from '@/components/ui';
+import { ActionSheet, Button, Card, Chip, EmptyState, Icon, Input, Screen, Switch, Tappable, Text, type IconName } from '@/components/ui';
 import type { ServiceType, Species } from '@/domain/types';
 import { SPECIES, SPECIES_INFO } from '@/features/pets/species';
 import { SERVICE_LABELS, currencyFor, parseMoneyInput } from '@/features/pricing/pricing';
@@ -202,9 +202,7 @@ export default function EditProfile() {
                     </Text>
                   </View>
                   {/* The whole row flips the service; the switch only shows its state (one toggle per tap). */}
-                  <View pointerEvents="none">
-                    <Switch value={on} thumbColor={colors.surface} trackColor={{ true: colors.primary, false: colors.border }} />
-                  </View>
+                  <Switch value={on} />
                 </Tappable>
                 {s === 'dogWalking' && on ? (
                   <Input

@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 
 import { dropDrafts, useDraft } from '@/store/drafts';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { AddressNotice } from '@/components/address/AddressNotice';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
@@ -14,7 +14,7 @@ import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
 import { NameFields, useNameFields } from '@/components/onboarding/NameFields';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { FIRST_MEMBER_STEP, SITTER_SIGNUP_STEPS } from '@/components/onboarding/ownerJourney';
-import { ActionSheet, AnimatedIcon, Button, Card, Chip, Icon, Input, RequiredMark, RevealTarget, Stepper, Tappable, Text } from '@/components/ui';
+import { ActionSheet, AnimatedIcon, Button, Card, Chip, Icon, Input, RequiredMark, RevealTarget, Stepper, Switch, Tappable, Text } from '@/components/ui';
 import {
   ageOn,
   birthDateError,
@@ -81,7 +81,7 @@ function ToggleRow({ label, value, onChange }: { label: string; value: boolean; 
       <Text variant="body" style={styles.flex}>
         {label}
       </Text>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.primary, false: colors.border }} accessibilityLabel={label} />
+      <Switch value={value} onValueChange={onChange} accessibilityLabel={label} />
     </View>
   );
 }

@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { Card, Chip, ElasticRow, Icon, Input, Tappable, Text } from '@/components/ui';
+import { Card, Chip, ElasticRow, Icon, Input, Switch, Tappable, Text } from '@/components/ui';
 import type { Currency } from '@/domain/types';
 import { TRIAL_MAX_CENTS } from '@/features/booking/trialNight';
 import { formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
@@ -41,9 +41,7 @@ export function TrialNightPicker({ draft, onChange, days, currency }: { draft: T
             Une nuit chez le Pet Sitter avant la garde, pour faire connaissance.
           </Text>
         </View>
-        <View style={[styles.switch, draft.on ? styles.switchOn : null]}>
-          <View style={[styles.knob, draft.on ? styles.knobOn : null]} />
-        </View>
+        <Switch value={draft.on} />
       </Tappable>
       {draft.on ? (
         <>
@@ -83,10 +81,6 @@ const styles = themedStyles(() => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   icon: { width: 40, height: 40, borderRadius: 20, backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
   flex: { flex: 1 },
-  switch: { width: 48, height: 28, borderRadius: 14, backgroundColor: colors.border, padding: 3, justifyContent: 'center' },
-  switchOn: { backgroundColor: colors.primary },
-  knob: { width: 22, height: 22, borderRadius: 11, backgroundColor: colors.surface },
-  knobOn: { alignSelf: 'flex-end' },
   days: { gap: spacing.xs, paddingVertical: 2 },
   note: { flexDirection: 'row', gap: spacing.sm, padding: spacing.sm, borderRadius: radius.md, backgroundColor: colors.brandSurface },
 }));

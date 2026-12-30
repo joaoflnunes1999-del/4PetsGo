@@ -311,6 +311,11 @@ const LIGHT_COLORS = {
   photoBackdrop: palette.white,
   /** Ground of the sign-up slides under the white form card (ivory by day). */
   onboardingGround: palette.ink[25],
+  /** Elastic switch (30/12/2026): white thumb, light track when off; on uses `primary`. */
+  switchThumb: palette.white,
+  switchTrackOff: palette.ink[200],
+  /** Text on a solid danger fill (« Supprimer » held to the end). */
+  onDanger: palette.white,
 } as const;
 
 /** The colours in use: day values, replaced in place by `applyThemeTokens` (theme/mode.ts) at night. */
@@ -345,6 +350,7 @@ const NIGHT_COLORS: Widen<typeof LIGHT_COLORS> = {
   pricingLaunch: 'rgba(138, 90, 58, 0.35)', pricingLaunchBorder: 'rgba(242, 201, 160, 0.2)',
   pricingGlassButton: 'rgba(34, 26, 20, 0.7)', pricingGlassButtonBorder: 'rgba(242, 201, 160, 0.2)',
   tabActive: palette.night.sand, mapAction: palette.cocoa[700],
+  switchTrackOff: '#3A2C21', onDanger: '#2A0D12',
   mapLand: '#1C1511', mapBlock: '#241B15', mapRoad: palette.night.line, mapPark: '#22211A', mapWater: '#152634',
   introGround: palette.night.card, introMark: '#5A3E2A', introCard: palette.night.soft, introChipText: palette.night.sandLight,
   introTrack: 'rgba(242, 201, 160, 0.18)', introVerified: palette.night.sand,
@@ -374,8 +380,6 @@ const NIGHT_MAP_TINT: Widen<typeof LIGHT_MAP_TINT> = { background: '#1A1410', re
 const LIGHT_GLASS = {
   fill: 'rgba(255, 255, 255, 0.55)',
   bar: 'rgba(255, 255, 255, 0.72)',
-  /** The travelling lens of a tab bar: clearer, brighter glass. */
-  lens: 'rgba(255, 255, 255, 0.78)',
   quiet: 'rgba(107, 58, 30, 0.08)',
   quietPressed: 'rgba(107, 58, 30, 0.16)',
   rim: 'inset 1px 1px 1px rgba(255, 255, 255, 0.95), inset -1px -1px 1px rgba(255, 255, 255, 0.5), inset 0px 0px 0px 0.5px rgba(107, 58, 30, 0.12)',
@@ -384,7 +388,6 @@ const LIGHT_GLASS = {
 const NIGHT_GLASS: typeof LIGHT_GLASS = {
   fill: 'rgba(46, 35, 26, 0.55)',
   bar: 'rgba(34, 26, 20, 0.74)',
-  lens: 'rgba(255, 255, 255, 0.14)',
   quiet: 'rgba(242, 201, 160, 0.1)',
   quietPressed: 'rgba(242, 201, 160, 0.18)',
   rim: 'inset 1px 1px 1px rgba(255, 255, 255, 0.22), inset -1px -1px 1px rgba(255, 255, 255, 0.08), inset 0px 0px 0px 0.5px rgba(242, 201, 160, 0.18)',

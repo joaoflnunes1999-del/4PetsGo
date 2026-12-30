@@ -9,6 +9,7 @@ export { Badge, Divider, EmptyState, InfoRow, SectionTitle } from './misc';
 export { Screen } from './Screen';
 export { SegmentedTabs } from './SegmentedTabs';
 export { Stepper } from './Stepper';
+export { Switch } from './Switch';
 export { Text } from './Text';
 export { OneLineText } from './OneLineText';
 export { ActionSheet, Sheet, type SheetAction } from './Sheet';
