@@ -1,5 +1,4 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { createContext, useContext } from 'react';
 import { ActivityIndicator, StyleSheet, View, type GestureResponderEvent, type ViewStyle } from 'react-native';
 
 import { useDelayedFlag } from '@/lib/useDelayedFlag';
@@ -12,12 +11,6 @@ import { Text } from './Text';
 import { Tappable } from './Tappable';
 
 type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger' | 'warm' | 'gold';
-
-/**
- * A frame can turn its primary buttons gold (sign-up slides, founder's choice D of 17/12/2026) without each screen
- * choosing the variant itself.
- */
-export const PrimaryVariantContext = createContext<'primary' | 'gold'>('primary');
 
 type Props = {
   label: string;
@@ -48,7 +41,7 @@ const variants = (): Record<Variant, { bg: string; bgPressed: string; fg: keyof 
 export function Button({
   label,
   onPress,
-  variant: asked = 'primary',
+  variant = 'primary',
   size = 'md',
   icon,
   disabled,
@@ -58,15 +51,13 @@ export function Button({
   testID,
   accessibilityHint,
 }: Props) {
-  const primaryAs = useContext(PrimaryVariantContext);
-  const variant: Variant = asked === 'primary' ? primaryAs : asked;
   const v = variants()[variant];
   // Concentric corners inside a Card or a Sheet (the capsule of the small size keeps its shape).
   const corner = { borderRadius: useConcentricRadius(radius.md) };
   // UX law 9: a quick answer (< 400 ms) never flashes a spinner; the label stays until the wait gets long.
   const slow = useDelayedFlag(!!loading);
   const inactive = disabled || loading;
-  // v6 premium: the primary action is a forest gradient with a soft glow.
+  // The primary action is the terracotta gradient with a soft glow.
   const gradient = variant === 'primary' || variant === 'warm' || variant === 'gold';
   const fillShape = [corner, size === 'sm' ? styles.pill : null, style?.borderRadius !== undefined ? { borderRadius: style.borderRadius } : null];
   return (

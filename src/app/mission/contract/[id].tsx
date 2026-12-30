@@ -158,7 +158,7 @@ export default function ContractScreen() {
       {/* « Imprimer tel quel » from the chat: the print dialog opens once the animals are loaded. */}
       <AutoPrint go={printNow === '1' && (!request.remote || !!remotePets)} onPrint={print} />
       <View style={styles.hero}>
-        <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={gradients.forest} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
         <View style={styles.heroIcon}>
           <Icon name="file-text" size={22} color="accentStrong" />
         </View>

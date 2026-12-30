@@ -28,7 +28,7 @@ export function AgendaProButton({ sitter: _sitter }: { sitter: SitterProfile }) 
     <>
       {/* Same look as the Profile's Pro card (founder's request, 03/12/2026): forest gradient, gold seal and pill. */}
       <Tappable accessibilityRole="button" accessibilityLabel="Agenda Plus" onPress={() => setOpen(true)} style={styles.button} testID="agenda-pro-button">
-        <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
+        <LinearGradient colors={gradients.forest} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
         <View style={styles.seal}>
           <Icon name="mci:check-decagram" size={26} color="accent" />
         </View>
@@ -211,7 +211,7 @@ const styles = themedStyles(() => ({
     padding: spacing.lg,
     borderRadius: radius.lg,
     overflow: 'hidden',
-    ...shadow.action,
+    ...shadow.forest,
   },
   round: { borderRadius: radius.lg },
   body: { flex: 1, gap: spacing.xxs },

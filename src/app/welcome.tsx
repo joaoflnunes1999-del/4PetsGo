@@ -484,8 +484,8 @@ function DiscoverHint({ top }: { top: number }) {
 const styles = themedStyles(() => ({
   root: { flex: 1, backgroundColor: gradients.logoGround[2] },
   language: { position: 'absolute', right: layout.screenPadding, zIndex: 3, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  hint: { position: 'absolute', right: layout.screenPadding + 40, zIndex: 3, backgroundColor: colors.action, borderRadius: radius.md, paddingHorizontal: spacing.sm + 2, paddingVertical: spacing.xs + 2 },
-  hintArrow: { position: 'absolute', top: -5, right: 14, width: 10, height: 10, backgroundColor: colors.action, transform: [{ rotate: '45deg' }] },
+  hint: { position: 'absolute', right: layout.screenPadding + 40, zIndex: 3, backgroundColor: colors.forest, borderRadius: radius.md, paddingHorizontal: spacing.sm + 2, paddingVertical: spacing.xs + 2 },
+  hintArrow: { position: 'absolute', top: -5, right: 14, width: 10, height: 10, backgroundColor: colors.forest, transform: [{ rotate: '45deg' }] },
   hintText: { fontWeight: '700' },
   info: {
     width: 38,

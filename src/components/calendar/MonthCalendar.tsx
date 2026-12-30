@@ -166,7 +166,7 @@ const styles = themedStyles(() => ({
   bandStart: { left: '50%' },
   bandEnd: { right: '50%' },
   day: { width: CELL - 6, height: CELL - 6, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
-  dayEnd: { backgroundColor: colors.action },
+  dayEnd: { backgroundColor: colors.selected },
   dayHover: { borderWidth: 1.5, borderColor: colors.text },
   dayMission: { backgroundColor: colors.brandSurface },
   dayRest: { backgroundColor: colors.surfaceMuted },

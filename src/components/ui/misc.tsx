@@ -72,7 +72,7 @@ const badgeTones = (): Record<BadgeTone, { bg: string; fg: keyof typeof colors }
   info: { bg: colors.infoSoft, fg: 'info' },
   muted: { bg: colors.surfaceMuted, fg: 'textMuted' },
   /** 4PetsGo Pro: forest pill, cream text. */
-  pro: { bg: colors.action, fg: 'textInverse' },
+  pro: { bg: colors.forest, fg: 'textInverse' },
 });
 
 /**

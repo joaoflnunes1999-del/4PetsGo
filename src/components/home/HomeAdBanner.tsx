@@ -150,7 +150,7 @@ export function AdCarousel({ slides, testID }: { slides: AdSlide[]; testID: stri
                   {premium && (
                     // Blends the left edge of the unedited photo into the forest background.
                     <LinearGradient
-                      colors={[colors.actionPressed, gradients.clubEdgeClear]}
+                      colors={[colors.forestDeep, gradients.clubEdgeClear]}
                       start={{ x: 0, y: 0.5 }}
                       end={{ x: 1, y: 0.5 }}
                       style={[styles.clubEdge, wide ? styles.clubEdgeWide : styles.clubEdgePhone]}
@@ -234,7 +234,7 @@ const styles = themedStyles(() => ({
   frameWide: { height: 224 },
   slideWide: { height: 224 },
   /** Owner Club: the photo (unedited) starts further right, so the two dogs sit beside the text; the veil hides its left edge. */
-  clubSlide: { backgroundColor: colors.actionPressed },
+  clubSlide: { backgroundColor: colors.forestDeep },
   clubPhoto: { left: '26%' },
   clubPhotoWide: { left: '48%' },
   clubEdge: { position: 'absolute', top: 0, bottom: 0 },
@@ -256,5 +256,5 @@ const styles = themedStyles(() => ({
   ctaClub: { alignSelf: 'stretch', paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.border },
-  dotOn: { width: 20, backgroundColor: colors.action },
+  dotOn: { width: 20, backgroundColor: colors.brand },
 }));

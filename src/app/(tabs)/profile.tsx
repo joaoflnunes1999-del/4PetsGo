@@ -188,7 +188,7 @@ export default function ProfileTab() {
           <Switch
             value={isClubActive(owner)}
             onValueChange={(v) => useAppStore.getState().setClubDemo(v)}
-            trackColor={{ true: colors.action, false: colors.border }}
+            trackColor={{ true: colors.brand, false: colors.border }}
             accessibilityLabel="Simuler l’abonnement Owner Club"
             testID="demo-owner-club"
           />

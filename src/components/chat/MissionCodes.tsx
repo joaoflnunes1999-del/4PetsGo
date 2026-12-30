@@ -185,5 +185,5 @@ const styles = themedStyles(() => ({
   code: { textAlign: 'center', fontSize: 40, lineHeight: 48, letterSpacing: 6, fontWeight: '700', fontVariant: ['tabular-nums'], color: colors.text },
   warning: { flexDirection: 'row', gap: spacing.sm, alignItems: 'flex-start', backgroundColor: colors.warningSoft, padding: spacing.md, borderRadius: radius.md },
   option: { padding: spacing.md, borderRadius: radius.md, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface, gap: 2 },
-  optionOn: { borderColor: colors.action, backgroundColor: colors.brandTint },
+  optionOn: { borderColor: colors.brand, backgroundColor: colors.brandTint },
 }));

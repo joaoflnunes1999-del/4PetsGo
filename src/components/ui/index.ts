@@ -1,4 +1,4 @@
-export { Button, PrimaryVariantContext } from './Button';
+export { Button } from './Button';
 export { Card } from './Card';
 export { Glass } from './Glass';
 export { Chip } from './Chip';

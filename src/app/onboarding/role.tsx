@@ -151,7 +151,7 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
   },
   text: { flex: 1, gap: spacing.xs },
-  heroBubble: { width: 84, height: 84, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
+  heroBubble: { width: 84, height: 84, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.onboardingAccent, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
   heroPhoto: { width: '100%', height: '100%' },
   signIn: { alignSelf: 'center', alignItems: 'center', paddingVertical: spacing.xs, gap: 2 },
 }));

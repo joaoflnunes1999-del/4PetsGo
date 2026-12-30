@@ -206,5 +206,5 @@ const styles = themedStyles(() => ({
     backgroundColor: colors.surface,
     gap: 2,
   },
-  optionOn: { borderColor: colors.action, backgroundColor: colors.brandTint },
+  optionOn: { borderColor: colors.brand, backgroundColor: colors.brandTint },
 }));

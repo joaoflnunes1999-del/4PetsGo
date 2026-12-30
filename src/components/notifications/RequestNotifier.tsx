@@ -112,5 +112,5 @@ const styles = themedStyles(() => ({
     backgroundColor: colors.surface,
     ...shadow.floating,
   },
-  icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.action },
+  icon: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.forest },
 }));

@@ -275,7 +275,7 @@ const styles = themedStyles(() => ({
   deckCard: { position: 'absolute', top: 0, left: '6%', right: '6%' },
   deckTabs: { flexDirection: 'row', alignSelf: 'center', gap: spacing.xs, padding: spacing.xs, borderRadius: radius.pill, backgroundColor: colors.pricingGlass, borderWidth: 1, borderColor: colors.pricingGlassBorder },
   deckTab: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm - 2, borderRadius: radius.pill },
-  deckTabOn: { backgroundColor: colors.actionPressed },
+  deckTabOn: { backgroundColor: colors.forestDeep },
   card: {
     borderRadius: CARD_RADIUS,
     padding: CARD_PADDING,
@@ -318,6 +318,6 @@ const styles = themedStyles(() => ({
   flex: { flex: 1 },
   button: { minHeight: 50, borderRadius: BUTTON_RADIUS, alignItems: 'center', justifyContent: 'center', paddingHorizontal: spacing.md, overflow: 'hidden' },
   buttonFill: { borderRadius: BUTTON_RADIUS },
-  forestButton: { backgroundColor: colors.actionPressed },
+  forestButton: { backgroundColor: colors.forestDeep },
   glassButton: { backgroundColor: colors.pricingGlassButton, borderWidth: 1, borderColor: colors.pricingGlassButtonBorder },
 }));

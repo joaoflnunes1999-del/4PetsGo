@@ -7,6 +7,7 @@
  * instructions, insurance). It prints in two copies, one for each member, to sign on paper. Pure and tested.
  */
 import type { ServiceType } from '@/domain/types';
+import { palette } from '@/theme/tokens';
 
 export type Equipment = { name: string; qty: number };
 export type Insurance = { insurer: string; policy?: string };
@@ -137,22 +138,22 @@ ${d.pets.map((p) => `<div class="box"><b>${esc(p.name)}</b><span>${esc(p.details
 </section>`;
   return `<!doctype html><html><head><meta charset="utf-8"><title>${x('Contrat de garde')} ${esc(d.missionId)}</title><style>
 @page{size:A4;margin:14mm}
-body{font:12px/1.45 -apple-system,'Inter',Helvetica,Arial,sans-serif;color:#14231A;margin:0;background:#fff}
+body{font:12px/1.45 -apple-system,'Inter',Helvetica,Arial,sans-serif;color:${palette.ink[900]};margin:0;background:#fff}
 .copy{page-break-after:always;break-after:page}.copy:last-child{page-break-after:auto;break-after:auto}
-.head{background:#24573A;color:#F6F1E4;border-radius:12px;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-end;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.head{background:${palette.green[700]};color:${palette.ink[25]};border-radius:12px;padding:14px 18px;display:flex;justify-content:space-between;align-items:flex-end;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .head h1{margin:2px 0;font-size:22px}.brand{font-weight:800;font-size:12px}.copyLabel{display:inline-block;background:#EFA43A;color:#3a2507;border-radius:999px;padding:2px 10px;font-weight:700;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .ref{text-align:right;font-size:11px;opacity:.9}
-h2{font-size:12.5px;color:#24573A;margin:12px 0 5px;break-after:avoid}
+h2{font-size:12.5px;color:${palette.green[700]};margin:12px 0 5px;break-after:avoid}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.four{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.box{border:1px solid #CFDCCB;border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:2px;margin-bottom:6px;break-inside:avoid}
-small{color:#5E6B62}ul{margin:0;padding-left:16px}li{margin-bottom:2px}
-.blank{display:inline-block;min-width:150px;border-bottom:1px solid #8A968D;height:12px;vertical-align:bottom}
+.box{border:1px solid ${palette.green[100]};border-radius:10px;padding:7px 10px;display:flex;flex-direction:column;gap:2px;margin-bottom:6px;break-inside:avoid}
+small{color:${palette.ink[500]}}ul{margin:0;padding-left:16px}li{margin-bottom:2px}
+.blank{display:inline-block;min-width:150px;border-bottom:1px solid ${palette.ink[400]};height:12px;vertical-align:bottom}
 .lines p{margin:2px 0}.lines .blank{width:100%}
 .hand{display:flex;gap:4px;align-items:flex-end;margin-top:5px;white-space:nowrap}.hand .blank{flex:1;min-width:0}
-table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid #CFDCCB;height:16px}th{color:#5E6B62;font-weight:600}
-.price{background:#FFF6E3;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.sign{border:1.5px dashed #24573A;border-radius:10px;padding:8px 10px;height:84px;display:flex;flex-direction:column;justify-content:space-between}
-.sign span{color:#5E6B62;font-size:11px}.note{margin:0 0 8px}
-.foot{font-size:10px;color:#5E6B62;border-top:1px solid #CFDCCB;padding-top:6px;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:5px 6px;border-bottom:1px solid ${palette.green[100]};height:16px}th{color:${palette.ink[500]};font-weight:600}
+.price{background:${palette.cream};-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sign{border:1.5px dashed ${palette.green[700]};border-radius:10px;padding:8px 10px;height:84px;display:flex;flex-direction:column;justify-content:space-between}
+.sign span{color:${palette.ink[500]};font-size:11px}.note{margin:0 0 8px}
+.foot{font-size:10px;color:${palette.ink[500]};border-top:1px solid ${palette.green[100]};padding-top:6px;margin-top:10px}
 </style></head><body>${copy('Exemplaire du propriétaire')}${copy('Exemplaire du Pet Sitter')}</body></html>`;
 }

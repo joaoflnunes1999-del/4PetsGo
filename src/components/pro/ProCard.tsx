@@ -11,7 +11,7 @@ import { colors, gradients, radius, shadow, spacing, themedStyles } from '@/them
 export function ProCard({ active, onPress }: { active: boolean; onPress: () => void }) {
   return (
     <Tappable accessibilityRole="button" accessibilityLabel="4PetsGo Plus" onPress={onPress} style={styles.card} testID="profile-pro">
-      <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
+      <LinearGradient colors={gradients.forest} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
       <View style={styles.seal}>
         <Icon name="mci:check-decagram" size={26} color="accent" />
       </View>
@@ -43,7 +43,7 @@ const styles = themedStyles(() => ({
     padding: spacing.lg,
     borderRadius: radius.lg,
     overflow: 'hidden',
-    ...shadow.action,
+    ...shadow.forest,
   },
   round: { borderRadius: radius.lg },
   seal: {

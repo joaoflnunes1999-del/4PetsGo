@@ -4,105 +4,116 @@
  */
 
 /**
- * Brand palette — v6 (02/12/2026): premium redesign around the new official logo (founder's request):
- * a mint-to-leaf gradient tile, a cream house and paw, "4Pets" in deep forest, "Go" in cream and a
- * small orange spark. The app follows it:
- * - Deep forest green replaces black for the ONE primary action, the selected filter and the active tab,
- *   drawn as a forest gradient (`gradients.action`).
- * - Mint gradients for brand grounds (entry screen, sign-up, banners), cream for warm surfaces.
- * - Warm gold from the logo's spark for rewards, stars and favourites.
+ * Brand palette — v7 (30/12/2026): the founder's own palette, with the logo T3 (brown paw in a cream square).
+ * - Forest `#193F35`: identity, titles, links, the selected filter and the active tab.
+ * - Sage `#A8BCAA`: secondary elements, soft grounds (never text on ivory: 1.8:1).
+ * - Ivory `#F7F4ED`: the app ground; cards stay white on it.
+ * - Charcoal `#26332E`: text.
+ * - Terracotta `#B94C2E`: the ONE main action of each screen, nothing else (white on it 5.08:1, the same at night).
+ * Gold stays for rewards only: stars, Paw Points, favourites, the Pro and Club seals.
  *
- * Contrast on white: ink 900 16.3:1 · ink 500 (secondary text) 5.6:1 · forest 700 8.4:1 · red 500 5.6:1.
- * Cream on forest 700 7.9:1. Ink 400 (3.3:1) is for placeholders and icons only.
+ * Contrast on ivory: charcoal 11.98:1 · text2 `#5E6E66` 4.9:1 · forest 10.6:1 · terracotta 4.62:1.
+ * Ink 400 is for placeholders and icons only.
  */
 export const palette = {
   ink: {
-    900: '#14231A', // text (green-tinted near black)
-    700: '#2A3A30',
-    500: '#5E6B62', // secondary text
-    400: '#8E978F', // placeholders, inactive icons
-    300: '#C5CCC4',
-    200: '#E3E8E1', // separators, borders
-    100: '#F1F4EF', // grouped background, fields, idle chips
-    50: '#F8FAF6',
-    25: '#F2F7EE', // app ground: a breath of sage instead of plain white (02/12/2026)
+    900: '#26332E', // charcoal: text
+    700: '#3A4842',
+    500: '#5E6E66', // secondary text
+    400: '#8A968F', // placeholders, inactive icons
+    300: '#C6CCC6',
+    200: '#E3E2DA', // separators, borders
+    100: '#EFEDE6', // grouped background, fields, idle chips
+    50: '#FAF8F3',
+    25: '#F7F4ED', // ivory: the app ground
   },
   white: '#FFFFFF',
+  /** Forest and sage (the founder's greens), from the softest surface to the deepest forest. */
   green: {
-    50: '#EAF4E6', // soft brand surfaces
-    100: '#D5EBCF',
-    200: '#BFE0B7', // mint, top of the logo tile
-    400: '#8DBF87', // leaf, bottom of the logo tile
-    500: '#3E7A50',
-    700: '#24573A', // forest: primary actions, links, verified, success, send
-    800: '#1A4029', // pressed / deepest stop of the action gradient
-    900: '#12301F',
+    50: '#E3EBE3', // soft brand surfaces
+    100: '#D3DFD5',
+    200: '#A8BCAA', // sage
+    400: '#7E978A', // deep sage (icons, « Go » on light photos)
+    500: '#4F6B5D', // sage text on ivory (5.4:1)
+    700: '#193F35', // forest: identity, titles, links, verified, success
+    800: '#12302A', // pressed / deepest stop
+    900: '#0C221D',
   },
-  cream: '#FEF7EA', // the house, paw and "Go" of the logo
+  /** The exclusive main action, and its light glass for secondary buttons (tone E, 30/12/2026). */
+  terracotta: {
+    50: '#F8DED2', // light terracotta glass
+    500: '#B94C2E', // main action
+    600: '#A2401F', // terracotta text on white (« Mot de passe oublié ? »)
+    700: '#8F3A22', // text on the light glass (6.1:1)
+  },
+  cream: '#F8EEDD', // the logo's warm cream square
   gold: {
     100: '#FFF1DA',
-    500: '#EFA43A', // stars, Paw Points, favourites (the logo's spark)
+    500: '#EFA43A', // stars, Paw Points, favourites
     700: '#8A5A00', // text on gold surfaces
   },
   red: { 50: '#FDECEC', 500: '#C8102E' },
   /** Showcase "pain" page: a quieter, slightly greyed warm ground before the brand colours arrive. */
   mist: '#E9E7E1',
   chat: {
-    wallpaper: '#EEEBE2', // warm chat background, WhatsApp-style
-    own: '#D9F0CF', // my bubbles
+    wallpaper: '#EFECE3', // warm chat background, WhatsApp-style
+    own: '#DCE7DC', // my bubbles: pale sage
     readBlue: '#34B7F1', // read receipts, like WhatsApp (founder's request, 02/12/2026)
-    sentGrey: '#8A9590', // sent, not read yet
+    sentGrey: '#8A968F', // sent, not read yet
   },
 } as const;
 
 /** Shared gradient stops. */
-const gradientStops = { leaf: '#4C8A58' } as const;
+const gradientStops = { leaf: palette.green[500] } as const;
 
 /** Gradients (expo-linear-gradient), top-left → bottom-right unless stated. Day values; night in `NIGHT_GRADIENTS`. */
 const LIGHT_GRADIENTS = {
-  /** The one primary action per screen: deep forest. */
-  action: ['#3A7A52', palette.green[700], palette.green[800]] as const,
-  /** Mint → leaf, as the logo tile: hero banners, brand badges. */
-  brand: ['#A9D7A1', '#6FAA6E', gradientStops.leaf] as const,
-  /** Entry screen and sign-up ground (top → bottom). */
-  welcome: ['#E4F3DE', '#CFE7C7', '#AFD6A7'] as const,
-  /** Progress bar of the Owner sign-up slides (left → right): the leaf of the sky into forest. */
-  stageBar: ['#9CC994', palette.green[700]] as const,
+  /** The one main action per screen: terracotta, barely shaded so the white label stays at 5:1 everywhere. */
+  action: ['#BE5131', palette.terracotta[500], '#AE4629'] as const,
+  /** Forest identity cards (Plus, Agenda Plus, contract): the same by day and at night. */
+  forest: ['#2A5547', palette.green[700], palette.green[800]] as const,
+  /** Sage → forest: hero banners, brand badges. */
+  brand: [palette.green[400], gradientStops.leaf, palette.green[700]] as const,
+  /** Entry screen and sign-up ground (top → bottom): ivory into a breath of sage. */
+  welcome: [palette.ink[25], '#EEF0E8', palette.green[50]] as const,
+  /** Progress bar of the sign-up slides (left → right): sage into forest. */
+  stageBar: [palette.green[200], palette.green[700]] as const,
+  /** Progress bar of the sign-up slides over their forest head (left → right): sage into ivory. */
+  onboardingProgress: [palette.green[200], palette.ink[25]] as const,
   /** Sign-up slides (founder's choice D of 17/12/2026): forest head behind the question, gold progress. */
   onboardingHead: [palette.green[500], palette.green[700], palette.green[900]] as const,
   /**
-   * Entry screen ground (top → bottom), the green of the logo's own ground so its cream house and "Go" read
-   * as on the founder's file (03/12/2026). The showcase pages hand over to it.
+   * Entry screen ground (top → bottom): ivory into a breath of sage, under the logo T3. The showcase pages hand
+   * over to it.
    */
-  logoGround: ['#CFE7C6', '#A9D2A1', '#8CBE86'] as const,
+  logoGround: [palette.ink[25], '#EEF0E8', palette.green[50]] as const,
   /**
    * Sky behind the tabs (founder's request of 16/12/2026): one wide sky runs behind every tab, each tab with its own
-   * colour at the top (`colors.sky*`), melting through mint into the logo's cream at the bottom, shared by all, so the
-   * floating tab bar always sits on the same colour. Leaf green at the top of the homes, so the logo's cream reads.
+   * colour at the top (`colors.sky*`), melting into the ivory ground at the bottom, shared by all, so the
+   * floating tab bar always sits on the same colour.
    * This is the vertical fade laid over the colours (top → bottom), with `tabSkyStops`.
    */
-  tabSkyFade: ['rgba(220,238,213,0)', 'rgba(220,238,213,0.82)', palette.cream] as const,
+  tabSkyFade: ['rgba(247,244,237,0)', 'rgba(247,244,237,0.82)', palette.ink[25]] as const,
   tabSkyStops: [0, 0.35, 1] as const,
   /**
    * Advice banners (founder's request, 05/12/2026): the photo fills the whole banner and a forest veil, solid under
    * the text, melts away towards the right (left → right), like a magazine cover.
    */
-  tipVeil: ['rgba(24,61,40,0.96)', 'rgba(31,74,49,0.84)', 'rgba(36,87,58,0.3)', 'rgba(36,87,58,0)'] as const,
+  tipVeil: ['rgba(18,48,42,0.96)', 'rgba(25,63,53,0.84)', 'rgba(25,63,53,0.3)', 'rgba(25,63,53,0)'] as const,
   tipVeilStops: [0, 0.34, 0.62, 1] as const,
   /** Soft shade at the bottom of the advice photo, so the dots and the edge stay calm. */
   tipShade: ['rgba(0,0,0,0)', 'rgba(0,0,0,0.18)'] as const,
   /** Transparent end of the fade over the left edge of the Owner Club photo (forest 800 at 0). */
-  clubEdgeClear: 'rgba(26,64,41,0)',
+  clubEdgeClear: 'rgba(18,48,42,0)',
   /** Rewards: Paw Points, levels. */
   gold: ['#F8C46C', palette.gold[500]] as const,
-  /** Pricing pages (Pro, Owner Club; founder's request of 17/12/2026): leaf → mint → cream ground behind the glass. */
-  pricingGround: ['#9CC994', '#C9E3C0', '#EEF3E4', '#F6F1E3'] as const,
+  /** Pricing pages (Pro, Owner Club): sage → ivory ground behind the glass. */
+  pricingGround: [palette.green[200], palette.green[100], '#EFEEE6', palette.ink[25]] as const,
   pricingGroundStops: [0, 0.3, 0.7, 1] as const,
   /**
-   * The highlighted plan (founder's requests of 17/12/2026): the brand's own greens, lighter (the leaf of the brand
-   * gradient `#4C8A58` → 500 → forest 700), as translucent glass over a blur (« plus vert transparent »).
+   * The highlighted plan: the brand's own greens (sage 500 → forest 700), as translucent glass over a blur.
    */
-  pricingHotGlass: ['rgba(76, 138, 88, 0.72)', 'rgba(62, 122, 80, 0.78)', 'rgba(36, 87, 58, 0.86)'] as const,
+  pricingHotGlass: ['rgba(79, 107, 93, 0.74)', 'rgba(41, 80, 68, 0.8)', 'rgba(25, 63, 53, 0.88)'] as const,
 } as const;
 
 /** The gradients in use: day values, replaced in place by `applyThemeTokens` (theme/mode.ts) at night. */
@@ -110,7 +121,7 @@ export const gradients: typeof LIGHT_GRADIENTS = { ...LIGHT_GRADIENTS };
 
 /** Day colours; night in `NIGHT_COLORS`. */
 const LIGHT_COLORS = {
-  /** App ground (founder's request, 02/12/2026): soft sage rather than white; cards stay white on it. */
+  /** App ground: ivory; cards stay white on it. */
   background: palette.ink[25],
   /** iOS grouped background: behind inset cards and lists. */
   groupedBackground: palette.ink[100],
@@ -124,9 +135,18 @@ const LIGHT_COLORS = {
   textMuted: palette.ink[500],
   textSubtle: palette.ink[400],
   textInverse: palette.white,
-  /** The one primary action per screen (solid fallback of `gradients.action`). */
-  action: palette.green[700],
-  actionPressed: palette.green[800],
+  /** The one main action per screen: terracotta (solid fallback of `gradients.action`). */
+  action: palette.terracotta[500],
+  actionPressed: palette.terracotta[600],
+  /** Forest surfaces that stay forest at night (identity cards, the Club slide, the monthly plan button). */
+  forest: palette.green[700],
+  forestDeep: palette.green[800],
+  /** Secondary buttons (tone E): light terracotta glass, dark terracotta label, a hairline. */
+  actionSoft: 'rgba(248, 222, 210, 0.9)',
+  actionSoftText: palette.terracotta[700],
+  actionSoftBorder: 'rgba(185, 76, 46, 0.18)',
+  /** Terracotta text links on white (« Mot de passe oublié ? »). */
+  actionText: palette.terracotta[600],
   /** Brand green: links, icons that carry meaning, positive states. */
   primary: palette.green[700],
   primaryPressed: palette.green[800],
@@ -138,9 +158,9 @@ const LIGHT_COLORS = {
   brandSurface: palette.green[50],
   cream: palette.cream,
   /** Soft cream text on the forest Pro card. */
-  creamSoft: 'rgba(254, 247, 234, 0.82)',
+  creamSoft: 'rgba(247, 244, 237, 0.82)',
   /** Glass ring of the gold seal on the forest Pro card. */
-  creamGlass: 'rgba(254, 247, 234, 0.14)',
+  creamGlass: 'rgba(247, 244, 237, 0.14)',
   /** Welcome / sign-in screen (solid fallback of `gradients.welcome`). */
   welcomeBackground: palette.green[100],
   wordmark: palette.green[700],
@@ -165,23 +185,25 @@ const LIGHT_COLORS = {
   dangerSoft: palette.red[50],
   info: palette.green[700],
   infoSoft: palette.green[50],
-  /** Home screen: mint-to-cream ground, white cards, leaf banner, forest active tab, gold favourites. */
   /** Top colours of the tab sky (see `gradients.tabSkyFade`): homes, search and agenda, missions and requests, statistics, profile. */
-  skyLeaf: '#9CC994',
+  skyLeaf: palette.green[200],
   /** Empty part of the sign-up progress bar. */
-  stageTrack: '#D6E2D1',
-  skyWaterMint: '#A6D4C6',
-  skyHoney: '#E2D59C',
-  skyBlueSage: '#AFC9BE',
-  skySage: '#B7CBA9',
+  stageTrack: '#DCE3DB',
+  skyWaterMint: '#B3C7C0',
+  skyHoney: '#E3D6B8',
+  skyBlueSage: '#B6C5C3',
+  skySage: '#C4CEBA',
+  /** Ring, step label and empty bar over the forest head of the sign-up slides. */
+  onboardingAccent: palette.green[200],
+  onboardingTrack: 'rgba(247, 244, 237, 0.22)',
   /**
-   * Owner home surfaces (founder's request of 16/12/2026: « too white »): a cream glass that takes the tone of the
-   * green-to-cream ground, with a faint forest edge. Search, service tiles, header buttons and Pet Sitter cards.
+   * Owner home surfaces (founder's request of 16/12/2026: « too white »): a warm white glass over the sky, with a
+   * faint forest edge. Search, service tiles, header buttons and Pet Sitter cards.
    */
-  homeCard: 'rgba(255, 251, 243, 0.85)',
-  homeCardBorder: 'rgba(36, 87, 58, 0.12)',
+  homeCard: 'rgba(255, 253, 248, 0.86)',
+  homeCardBorder: 'rgba(25, 63, 53, 0.12)',
   /** Ball-and-dog game of the sign-in screen: the ground line, and the shadows under the dog and the ball. */
-  fetchFloor: 'rgba(31, 64, 41, 0.12)',
+  fetchFloor: 'rgba(25, 63, 53, 0.12)',
   fetchShadow: '#000000',
   homeBanner: palette.green[500],
   homeBannerAccent: palette.green[200],
@@ -194,44 +216,44 @@ const LIGHT_COLORS = {
   pricingGlassBorder: 'rgba(255, 255, 255, 0.75)',
   pricingHotBorder: 'rgba(236, 176, 74, 0.85)',
   /** Phone deck: the cards stand on one another, so they are solid (the one behind never shows through). */
-  pricingDeck: '#FAFCF7',
+  pricingDeck: '#FBFAF6',
   /** Crossed reference price: grey text, red line. */
-  pricingWas: '#8B998F',
-  /** « Prix de lancement » pill: mint glass with a forest hairline. */
-  pricingLaunch: 'rgba(156, 201, 148, 0.45)',
-  pricingLaunchBorder: 'rgba(26, 64, 41, 0.18)',
+  pricingWas: palette.ink[400],
+  /** « Prix de lancement » pill: sage glass with a forest hairline. */
+  pricingLaunch: 'rgba(168, 188, 170, 0.45)',
+  pricingLaunchBorder: 'rgba(25, 63, 53, 0.18)',
   /** Current-plan button: light glass. */
   pricingGlassButton: 'rgba(255, 255, 255, 0.6)',
-  pricingGlassButtonBorder: 'rgba(23, 48, 31, 0.18)',
+  pricingGlassButtonBorder: 'rgba(25, 63, 53, 0.18)',
   /** Owner Club banner: gold label text and its glass pill on the forest veil. */
   goldLight: '#F8C46C',
   goldGlass: 'rgba(239, 164, 58, 0.24)',
   /** A light glass pill on a dark photo veil (advice banners). */
   glassOnDark: 'rgba(255,255,255,0.16)',
   tabActive: palette.green[700],
-  /** Search map: leaf pins, gold selected pin, forest "Voir le profil". */
+  /** Search map: sage pins, gold selected pin, forest "Voir le profil". */
   mapPin: palette.green[500],
   mapPinSelected: palette.gold[500],
   mapAction: palette.green[700],
   /** Schematic web map: land, blocks and roads. */
-  mapLand: '#EEF1E8',
-  mapBlock: '#E2E7DB',
+  mapLand: '#F0EEE7',
+  mapBlock: '#E4E3DA',
   mapRoad: '#FFFFFF',
-  mapPark: '#D3E8CB',
-  mapWater: '#BFD9EA',
+  mapPark: '#D7E1D4',
+  mapWater: '#C6D8DE',
   meDot: '#2F80ED',
   /** Halo of the selected pin (gold glow under the paw). */
   mapPinHalo: 'rgba(239, 164, 58, 0.35)',
   /**
-   * Showcase pages before sign-in, felt illustrations (mockups approved on 21/12/2026): pale green disc behind the
-   * header, mint highlighter under the end of the titles, cards, track of the chapter ring, « Identité vérifiée ».
+   * Showcase pages before sign-in: pale sage disc behind the header, sage highlighter under the end of the titles,
+   * cards, track of the chapter ring, « Identité vérifiée ».
    */
-  introGround: '#CDEBC4',
-  introMark: '#8FE0A6',
+  introGround: palette.green[50],
+  introMark: '#C9D8CB',
   introCard: '#FFFFFF',
-  introChipText: '#24573A',
-  introTrack: 'rgba(36, 87, 58, 0.15)',
-  introVerified: '#1F8F55',
+  introChipText: palette.green[700],
+  introTrack: 'rgba(25, 63, 53, 0.15)',
+  introVerified: palette.green[700],
   favorite: palette.gold[500],
   /** Chat (WhatsApp-like) */
   chatBackground: palette.chat.wallpaper,
@@ -239,28 +261,28 @@ const LIGHT_COLORS = {
   bubbleOther: palette.white,
   readTicks: palette.chat.readBlue,
   sentTicks: palette.chat.sentGrey,
-  sendButton: palette.green[700],
+  sendButton: palette.terracotta[500],
   overlay: 'rgba(0, 0, 0, 0.92)',
   /** The unfilled part of the progress bars of the story viewer (08/12/2026). */
   storyTrack: 'rgba(255, 255, 255, 0.35)',
-  scrim: 'rgba(10, 30, 18, 0.38)',
+  scrim: 'rgba(12, 34, 29, 0.38)',
   /** QR code scanner (09/12/2026): the frame's corners and the hint pill over the camera. */
   scanFrame: palette.white,
   scanPill: 'rgba(255, 255, 255, 0.18)',
   /** Dark modules of a mission QR code, on white. */
   qrInk: palette.ink[900],
   /** Veil over the blurred background behind sheets and dialogs (UX law 6): lighter, the blur does the rest. */
-  scrimBlur: 'rgba(16, 42, 26, 0.2)',
-  // Loading placeholders (UX law 9): soft green ground with a light sweep.
-  skeleton: 'rgba(36, 87, 58, 0.08)',
+  scrimBlur: 'rgba(12, 34, 29, 0.2)',
+  // Loading placeholders (UX law 9): soft forest ground with a light sweep.
+  skeleton: 'rgba(25, 63, 53, 0.08)',
   /** The site's floating header (island), also over the visitors' search: frosted white. */
   islandGlass: 'rgba(255, 255, 255, 0.86)',
-  islandOutline: 'rgba(36, 87, 58, 0.22)',
+  islandOutline: 'rgba(25, 63, 53, 0.22)',
   skeletonShine: 'rgba(255, 255, 255, 0.55)',
   skeletonClear: 'rgba(255, 255, 255, 0)',
   photoBackdrop: palette.white,
-  /** Ground of the sign-up slides under the white form card (cream by day). */
-  onboardingGround: palette.cream,
+  /** Ground of the sign-up slides under the white form card (ivory by day). */
+  onboardingGround: palette.ink[25],
   /** Ring around the happy pets' photos (entry screen): white by day, mid green at night (a mid brand green, between the dark ground and the day's white). */
   petRing: palette.white,
 } as const;
@@ -269,52 +291,54 @@ const LIGHT_COLORS = {
 export const colors: typeof LIGHT_COLORS = { ...LIGHT_COLORS };
 
 /** 4-pt spacing scale. */
-/** Web search map (MapLibre): the OpenFreeMap tiles tinted to the app's sage, not plain grey (02/12/2026). */
-const LIGHT_MAP_TINT = { background: '#EDF3E8', residential: '#E6EEE0', building: '#E1E9DB', park: '#D8E9CF', wood: '#D2E4C9', water: '#C6DDE6', road: '#FFFFFF', roadMinor: '#E0E0E0', roadCasing: '#D5D5D5', label: '#000000', labelHalo: '#FFFFFF' } as const;
+/** Web search map (MapLibre): the OpenFreeMap tiles tinted to the app's ivory and sage, not plain grey. */
+const LIGHT_MAP_TINT = { background: '#F0EEE7', residential: '#EAE8E0', building: '#E3E2D9', park: '#DCE4D6', wood: '#D3DDCE', water: '#C9D9DE', road: '#FFFFFF', roadMinor: '#E0E0E0', roadCasing: '#D5D5D5', label: '#000000', labelHalo: '#FFFFFF' } as const;
 export const mapTint: typeof LIGHT_MAP_TINT = { ...LIGHT_MAP_TINT };
 
 type Widen<T> = { -readonly [K in keyof T]?: T[K] extends readonly unknown[] ? readonly [string, string, ...string[]] : string };
 
 /**
- * Night mode (founder's request of 17/12/2026, plan approved on 18/12/2026): the same app after dark, as faithful as
- * possible. Forest grounds instead of sage and white, cream-green text, leaf green for links and the active tab, the
- * same gold. Only what differs from the day is listed; the forest actions, gold and photo veils stay as they are.
+ * Night mode: the same app after dark. Deep forest grounds instead of ivory and white, warm light text, sage for links,
+ * pale sage for titles and the active tab, a lighter terracotta for text on dark. The terracotta main action stays
+ * `#B94C2E` (white on a lighter one fell to 4.2:1). Only what differs from the day is listed.
  */
 const NIGHT_COLORS: Widen<typeof LIGHT_COLORS> = {
-  background: '#0E1712', groupedBackground: '#0A120D', surface: '#16231B', surfaceMuted: '#1D2C23', field: '#18261E', fieldBorder: '#2B3D31', border: '#26362C',
-  text: '#E9F1E6', textMuted: '#A5B4A8', textSubtle: '#728277',
-  primary: '#8DBF87', primaryPressed: '#A9D7A1', primarySoft: '#1B3324', secondary: '#8DBF87', brand: '#8DBF87', brandText: '#9FCF98', brandTint: '#1B3324', brandSurface: '#1B3324',
-  welcomeBackground: '#12301F', wordmark: '#BFE0B7', selected: '#2F6B45', selectedBorder: '#2F6B45',
-  accentStrong: '#F8C46C', accentSoft: '#3A2C12', success: '#8DBF87', successSoft: '#1B3324', warning: '#F8C46C', warningSoft: '#3A2C12',
-  danger: '#FF6B7A', dangerSoft: '#3A1D22', info: '#8DBF87', infoSoft: '#1B3324',
-  skyLeaf: '#1F3A28', stageTrack: '#2A3D30', skyWaterMint: '#183630', skyHoney: '#3A3418', skyBlueSage: '#1E3230', skySage: '#253323',
-  homeCard: 'rgba(28, 44, 34, 0.86)', homeCardBorder: 'rgba(191, 224, 183, 0.12)', fetchFloor: 'rgba(255, 255, 255, 0.06)', fetchShadow: '#000000',
-  plannerFree1: '#1B3324', plannerFree2: '#2E5A3A', plannerFree3: '#4C8A58',
-  pricingGlass: 'rgba(28, 44, 34, 0.6)', pricingGlassBorder: 'rgba(191, 224, 183, 0.18)', pricingDeck: '#16231B', pricingWas: '#7D8C82',
-  pricingLaunch: 'rgba(76, 138, 88, 0.35)', pricingLaunchBorder: 'rgba(191, 224, 183, 0.2)',
-  pricingGlassButton: 'rgba(28, 44, 34, 0.7)', pricingGlassButtonBorder: 'rgba(191, 224, 183, 0.2)',
-  tabActive: '#A9D7A1', mapAction: '#2F6B45',
-  mapLand: '#18241C', mapBlock: '#1E2C23', mapRoad: '#2A3A30', mapPark: '#1D3424', mapWater: '#173040',
-  introGround: '#12301F', introMark: '#2F6B45', introCard: '#21382A', introChipText: '#BFE0B7',
-  introTrack: 'rgba(191, 224, 183, 0.18)', introVerified: '#7BE0A6',
-  chatBackground: '#0F1813', bubbleOwn: '#1F4A30', bubbleOther: '#1D2C23', sentTicks: '#7D8C82',
-  scrim: 'rgba(0, 0, 0, 0.55)', scrimBlur: 'rgba(0, 0, 0, 0.45)', skeleton: 'rgba(191, 224, 183, 0.07)', skeletonShine: 'rgba(255, 255, 255, 0.08)',
-  islandGlass: 'rgba(22, 35, 27, 0.88)', islandOutline: 'rgba(191, 224, 183, 0.18)', photoBackdrop: '#16231B', onboardingGround: '#0E1712', petRing: palette.green[500],
+  background: '#111916', groupedBackground: '#0C1210', surface: '#1A2420', surfaceMuted: '#22302A', field: '#1C2722', fieldBorder: '#2E3D36', border: '#26332E',
+  text: '#EEEBE3', textMuted: '#A3B2A8', textSubtle: '#76857C',
+  primary: palette.green[200], primaryPressed: '#CFE0D3', primarySoft: '#22302A', secondary: palette.green[200], brand: palette.green[200], brandText: '#CFE0D3', brandTint: '#22302A', brandSurface: '#22302A',
+  actionSoft: 'rgba(232, 137, 106, 0.16)', actionSoftText: '#F2A88C', actionSoftBorder: 'rgba(232, 137, 106, 0.22)', actionText: '#F2A88C',
+  welcomeBackground: '#111916', wordmark: '#CFE0D3', selected: '#2D5446', selectedBorder: '#2D5446',
+  accentStrong: '#F8C46C', accentSoft: '#3A2C12', success: palette.green[200], successSoft: '#22302A', warning: '#F8C46C', warningSoft: '#3A2C12',
+  danger: '#FF6B7A', dangerSoft: '#3A1D22', info: palette.green[200], infoSoft: '#22302A',
+  skyLeaf: '#1F2E28', stageTrack: '#2B3833', skyWaterMint: '#1A2E2B', skyHoney: '#2F2A1C', skyBlueSage: '#1D2C2B', skySage: '#222D24',
+  onboardingAccent: palette.green[200], onboardingTrack: 'rgba(247, 244, 237, 0.18)',
+  homeCard: 'rgba(26, 36, 32, 0.86)', homeCardBorder: 'rgba(207, 224, 211, 0.12)', fetchFloor: 'rgba(255, 255, 255, 0.06)', fetchShadow: '#000000',
+  plannerFree1: '#22302A', plannerFree2: '#3A5A4C', plannerFree3: palette.green[400],
+  pricingGlass: 'rgba(26, 36, 32, 0.6)', pricingGlassBorder: 'rgba(207, 224, 211, 0.18)', pricingDeck: '#1A2420', pricingWas: '#7D8A83',
+  pricingLaunch: 'rgba(79, 107, 93, 0.35)', pricingLaunchBorder: 'rgba(207, 224, 211, 0.2)',
+  pricingGlassButton: 'rgba(26, 36, 32, 0.7)', pricingGlassButtonBorder: 'rgba(207, 224, 211, 0.2)',
+  tabActive: '#CFE0D3', mapAction: '#2D5446',
+  mapLand: '#17201C', mapBlock: '#1D2823', mapRoad: '#2B3833', mapPark: '#1B2A22', mapWater: '#152634',
+  introGround: '#1A2420', introMark: '#2D5446', introCard: '#22302A', introChipText: '#CFE0D3',
+  introTrack: 'rgba(207, 224, 211, 0.18)', introVerified: palette.green[200],
+  chatBackground: '#0F1613', bubbleOwn: '#24453A', bubbleOther: '#22302A', sentTicks: '#7D8A83',
+  scrim: 'rgba(0, 0, 0, 0.55)', scrimBlur: 'rgba(0, 0, 0, 0.45)', skeleton: 'rgba(207, 224, 211, 0.07)', skeletonShine: 'rgba(255, 255, 255, 0.08)',
+  islandGlass: 'rgba(26, 36, 32, 0.88)', islandOutline: 'rgba(207, 224, 211, 0.18)', photoBackdrop: '#1A2420', onboardingGround: '#111916', petRing: palette.green[500],
 };
 
 const NIGHT_GRADIENTS: Widen<typeof LIGHT_GRADIENTS> = {
-  welcome: ['#12301F', '#0F2519', '#0A1A11'],
-  logoGround: ['#1A4029', '#12301F', '#0B1D13'],
-  stageBar: ['#4C8A58', '#8DBF87'],
-  tabSkyFade: ['rgba(14,23,18,0)', 'rgba(14,23,18,0.82)', '#0E1712'],
-  pricingGround: ['#1A4029', '#12301F', '#0F1E15', '#0E1712'],
+  welcome: ['#16211D', '#131C18', '#0F1613'],
+  logoGround: ['#1A2621', '#151F1B', '#111916'],
+  stageBar: [palette.green[500], palette.green[200]],
+  tabSkyFade: ['rgba(17,25,22,0)', 'rgba(17,25,22,0.82)', '#111916'],
+  pricingGround: ['#1F332B', '#18251F', '#141D19', '#111916'],
 };
 
-const NIGHT_MAP_TINT: Widen<typeof LIGHT_MAP_TINT> = { background: '#16211A', residential: '#1A261E', building: '#1E2B22', park: '#1C3122', wood: '#1A2E20', water: '#15283A', road: '#3B4C40', roadMinor: '#2C3B31', roadCasing: '#243128', label: '#FFFFFF', labelHalo: '#0E1712' };
+const NIGHT_MAP_TINT: Widen<typeof LIGHT_MAP_TINT> = { background: '#151E1A', residential: '#19231F', building: '#1D2823', park: '#1B2A22', wood: '#192720', water: '#152634', road: '#3A4842', roadMinor: '#2B3833', roadCasing: '#222E29', label: '#FFFFFF', labelHalo: '#111916' };
 
 /**
  * Liquid glass of the controls (founder's request of 22/12/2026). `fill`: floating controls over content (with a blur,
- * `Glass`); `bar`: the tab bar, denser so its labels always read; `quiet`: controls on a flat ground (a green tint,
+ * `Glass`); `bar`: the tab bar, denser so its labels always read; `quiet`: controls on a flat ground (a forest tint,
  * clear glass would look grey there). Only bars and buttons are glass. Rims: light from the top left.
  */
 const LIGHT_GLASS = {
@@ -322,18 +346,18 @@ const LIGHT_GLASS = {
   bar: 'rgba(255, 255, 255, 0.72)',
   /** The travelling lens of a tab bar: clearer, brighter glass. */
   lens: 'rgba(255, 255, 255, 0.78)',
-  quiet: 'rgba(36, 87, 58, 0.08)',
-  quietPressed: 'rgba(36, 87, 58, 0.16)',
-  rim: 'inset 1px 1px 1px rgba(255, 255, 255, 0.95), inset -1px -1px 1px rgba(255, 255, 255, 0.5), inset 0px 0px 0px 0.5px rgba(23, 48, 31, 0.12)',
+  quiet: 'rgba(25, 63, 53, 0.08)',
+  quietPressed: 'rgba(25, 63, 53, 0.16)',
+  rim: 'inset 1px 1px 1px rgba(255, 255, 255, 0.95), inset -1px -1px 1px rgba(255, 255, 255, 0.5), inset 0px 0px 0px 0.5px rgba(25, 63, 53, 0.12)',
   tintedRim: 'inset 0px 1.5px 1px rgba(255, 255, 255, 0.42), inset 0px -1px 1px rgba(255, 255, 255, 0.16), inset 0px 0px 0px 0.5px rgba(0, 0, 0, 0.14)',
 };
 const NIGHT_GLASS: typeof LIGHT_GLASS = {
-  fill: 'rgba(38, 56, 45, 0.55)',
-  bar: 'rgba(22, 35, 27, 0.74)',
+  fill: 'rgba(34, 48, 42, 0.55)',
+  bar: 'rgba(26, 36, 32, 0.74)',
   lens: 'rgba(255, 255, 255, 0.14)',
-  quiet: 'rgba(191, 224, 183, 0.1)',
-  quietPressed: 'rgba(191, 224, 183, 0.18)',
-  rim: 'inset 1px 1px 1px rgba(255, 255, 255, 0.22), inset -1px -1px 1px rgba(255, 255, 255, 0.08), inset 0px 0px 0px 0.5px rgba(191, 224, 183, 0.18)',
+  quiet: 'rgba(207, 224, 211, 0.1)',
+  quietPressed: 'rgba(207, 224, 211, 0.18)',
+  rim: 'inset 1px 1px 1px rgba(255, 255, 255, 0.22), inset -1px -1px 1px rgba(255, 255, 255, 0.08), inset 0px 0px 0px 0.5px rgba(207, 224, 211, 0.18)',
   tintedRim: 'inset 0px 1.5px 1px rgba(255, 255, 255, 0.26), inset 0px -1px 1px rgba(255, 255, 255, 0.1), inset 0px 0px 0px 0.5px rgba(0, 0, 0, 0.3)',
 };
 export const glass = { ...LIGHT_GLASS };
@@ -413,25 +437,33 @@ export const typography = {
 
 export type TypographyVariant = keyof typeof typography;
 
-/** v6 premium: cards float on a soft forest-tinted shadow (plus their hairline); floating = sheets, menus, map card. */
+/** Cards float on a soft forest-tinted shadow (plus their hairline); floating = sheets, menus, map card. */
 export const shadow = {
   card: {
-    shadowColor: '#12301F',
+    shadowColor: '#0C221D',
     shadowOpacity: 0.07,
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 6 },
     elevation: 2,
   },
   floating: {
-    shadowColor: '#12301F',
+    shadowColor: '#0C221D',
     shadowOpacity: 0.14,
     shadowRadius: 22,
     shadowOffset: { width: 0, height: 10 },
     elevation: 8,
   },
-  /** Glow under the forest-gradient primary button. */
+  /** Soft forest glow under the identity cards. */
+  forest: {
+    shadowColor: '#0C221D',
+    shadowOpacity: 0.24,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
+  },
+  /** Glow under the terracotta main button. */
   action: {
-    shadowColor: '#1A4029',
+    shadowColor: '#8F3A22',
     shadowOpacity: 0.28,
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 6 },

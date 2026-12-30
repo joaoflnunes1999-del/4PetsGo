@@ -75,7 +75,7 @@ export function SitterCard({ sitter, distanceKm, boosted, featured, selected, on
 
 const styles = themedStyles(() => ({
   card: { gap: spacing.md, borderWidth: 1.5, borderColor: 'transparent' },
-  selected: { borderColor: colors.action },
+  selected: { borderColor: colors.brand },
   row: { flexDirection: 'row', gap: spacing.md, alignItems: 'center' },
   body: { flex: 1, gap: spacing.xxs },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
@@ -88,7 +88,7 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  checkOn: { backgroundColor: colors.action, borderColor: colors.action },
+  checkOn: { backgroundColor: colors.selected, borderColor: colors.selected },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   tag: { backgroundColor: colors.surfaceMuted, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, borderRadius: radius.pill },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },

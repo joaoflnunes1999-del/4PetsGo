@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { step as window } from '@/components/intro/timeline';
 import { islandOnScroll, islandStart } from '@/features/layout/islandHeader';
 import { slideDirection, type Journey } from '@/features/motion/slide';
-import { ConcentricScope, ElasticScrollView, Icon, PrimaryVariantContext, RevealProvider, Tappable, Text, useRevealRegistry } from '@/components/ui';
+import { ConcentricScope, ElasticScrollView, Icon, RevealProvider, Tappable, Text, useRevealRegistry } from '@/components/ui';
 import { colors, layout, radius, shadow, spacing, gradients, themedStyles } from '@/theme';
 
 import { LanguagePill } from './LanguagePill';
@@ -56,7 +56,7 @@ function StageBar({ step, steps }: { step: number; steps: number }) {
   return (
     <View style={styles.track} onLayout={(e) => track.set(e.nativeEvent.layout.width)}>
       <Animated.View style={[styles.trackFill, slide]}>
-        <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
+        <LinearGradient colors={gradients.onboardingProgress} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={StyleSheet.absoluteFill} />
       </Animated.View>
     </View>
   );
@@ -129,9 +129,9 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
   });
 
   const stepsLabel = t('Étape {0} sur {1}').replace('{0}', String(step)).replace('{1}', String(steps));
-  // Slides (founder's choice D of 17/12/2026, like the Pro and Club pages): a forest head with the picture in a
-  // gold ring, the gold progress and the question in cream; the form on a white card that overlaps the head, on a
-  // cream ground; the main action in gold below the card. The picture shrinks with the subtitle while the form
+  // Slides (founder's choice D of 17/12/2026, palette of 30/12/2026): a forest head with the picture in a sage ring,
+  // the sage-to-ivory progress and the question in cream; the form on a white card that overlaps the head, on the
+  // ivory ground; the terracotta main action below the card. The picture shrinks with the subtitle while the form
   // scrolls, to leave the room to the fields.
   const [headHeight, setHeadHeight] = useState(0);
   const bubbleBox = useAnimatedStyle(() => ({ width: BUBBLE_MIN + open.value * (BUBBLE - BUBBLE_MIN), height: BUBBLE_MIN + open.value * (BUBBLE - BUBBLE_MIN) }));
@@ -166,7 +166,7 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
                 </Animated.View>
               ) : null}
               <View style={styles.flex} testID="onboarding-island">
-                <Text variant="label" color="goldLight" testID="onboarding-stage-label">
+                <Text variant="label" color="onboardingAccent" testID="onboarding-stage-label">
                   {t('Étape {0} sur {1} · {2}').replace('{0}', String(step)).replace('{1}', String(steps)).replace('{2}', t(stage))}
                 </Text>
                 <Text variant={short ? 'displayS' : 'displayM'} color="cream" accessibilityRole="header">
@@ -203,7 +203,7 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
             </Animated.View>
             {footer ? (
               <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, spacing.lg) }]}>
-                <PrimaryVariantContext.Provider value="gold">{footer}</PrimaryVariantContext.Provider>
+                {footer}
               </View>
             ) : null}
           </RevealProvider>
@@ -330,11 +330,11 @@ const styles = themedStyles(() => ({
   },
   dots: { flexDirection: 'row', gap: spacing.xs },
   stage: { flex: 1, alignItems: 'center' },
-  track: { width: '100%', maxWidth: layout.maxContentWidth, height: 8, borderRadius: radius.pill, backgroundColor: colors.creamGlass, overflow: 'hidden' },
+  track: { width: '100%', maxWidth: layout.maxContentWidth, height: 8, borderRadius: radius.pill, backgroundColor: colors.onboardingTrack, overflow: 'hidden' },
   trackFill: { width: '100%', height: '100%', borderRadius: radius.pill, overflow: 'hidden' },
   dot: { width: 8, height: 8, borderRadius: radius.pill, backgroundColor: colors.surface, opacity: 0.7 },
-  dotActive: { width: 24, backgroundColor: colors.action, opacity: 1 },
-  dotDone: { backgroundColor: colors.action, opacity: 0.35 },
+  dotActive: { width: 24, backgroundColor: colors.brand, opacity: 1 },
+  dotDone: { backgroundColor: colors.brand, opacity: 0.35 },
   head: {
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing.md,

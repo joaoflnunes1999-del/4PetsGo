@@ -688,7 +688,7 @@ export default function SitterOnboarding() {
 
 const styles = themedStyles(() => ({
   titleRow: { flexDirection: 'row', alignItems: 'baseline', gap: spacing.xxs },
-  bubble: { width: 84, height: 84, borderRadius: radii.pill, borderWidth: 3, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
+  bubble: { width: 84, height: 84, borderRadius: radii.pill, borderWidth: 3, borderColor: colors.onboardingAccent, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
   bubbleImage: { width: '100%', height: '100%' },
   badge: {
     position: 'absolute',

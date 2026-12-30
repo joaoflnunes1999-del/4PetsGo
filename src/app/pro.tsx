@@ -273,7 +273,7 @@ function ProDashboard(p: {
   return (
     <View style={styles.dash} testID="pro-active">
       <View style={styles.heroCard}>
-        <LinearGradient colors={gradients.action} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.heroRound]} />
+        <LinearGradient colors={gradients.forest} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.heroRound]} />
         <View style={styles.seal}>
           <Icon name="mci:check-decagram" size={32} color="accent" />
         </View>
@@ -330,7 +330,7 @@ function ProDashboard(p: {
 
 const styles = themedStyles(() => ({
   dash: { gap: spacing.md },
-  heroCard: { padding: spacing.lg, borderRadius: radius.lg, overflow: 'hidden', gap: spacing.xs, ...shadow.action },
+  heroCard: { padding: spacing.lg, borderRadius: radius.lg, overflow: 'hidden', gap: spacing.xs, ...shadow.forest },
   heroRound: { borderRadius: radius.lg },
   seal: { width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.creamGlass, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
   perk: { gap: spacing.sm },
