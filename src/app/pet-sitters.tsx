@@ -6,7 +6,7 @@ import { SiteIsland, useIslandSpace } from '@/components/site/SiteIsland';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, Card, EmptyState, Icon, Input, Screen, Sheet, SkeletonLines, Tappable, Text } from '@/components/ui';
+import { Button, Card, EmptyState, Icon, Input, Screen, LoadingReveal, Sheet, SkeletonCard, Tappable, Text } from '@/components/ui';
 import type { GeoPoint, ServiceType } from '@/domain/types';
 import { sitterPlaceName } from '@/features/sitters/cities';
 import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
@@ -19,7 +19,7 @@ import { locateAddress } from '@/lib/ownerLocation';
 import { fetchPublicSitters } from '@/lib/remote';
 import { supabase } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, concentricRadius, radius, shadow, spacing, themedStyles } from '@/theme';
+import { colors, concentricRadius, layout, radius, shadow, spacing, themedStyles } from '@/theme';
 
 const SERVICES = [
   { value: 'boarding', label: 'Garde' },
@@ -152,9 +152,9 @@ export default function PublicSitters() {
         <EmptyState icon="wifi-off" title="Connexion impossible" body="Vérifiez votre connexion internet, puis réessayez.">
           <Button label="Réessayer" icon="refresh-cw" onPress={() => setAttempt((n) => n + 1)} testID="public-retry" />
         </EmptyState>
-      ) : !cards || !found ? (
-        <SkeletonLines lines={6} />
       ) : (
+        <LoadingReveal loading={!cards || !found} skeleton={SITTER_SKELETON} style={styles.list} testID="public-loading">
+          {cards && found ? (
         <>
           <View style={styles.heading}>
             <Text variant="displayS" testID="public-count">
@@ -182,6 +182,8 @@ export default function PublicSitters() {
             </Text>
           ) : null}
         </>
+          ) : null}
+        </LoadingReveal>
       )}
 
       <Sheet visible={!!chosen} onClose={() => setChosen(undefined)} title={chosen ? `Contacter ${chosen.firstName}` : ''}>
@@ -196,6 +198,15 @@ export default function PublicSitters() {
     </View>
   );
 }
+
+/** The shape of four Pet Sitter cards: photo, name, place, rating. */
+const SITTER_SKELETON = (
+  <>
+    {[0, 1, 2, 3].map((i) => (
+      <SkeletonCard key={i} avatar lines={['40%', '60%', '30%']} />
+    ))}
+  </>
+);
 
 function PublicCard({ card, onPress }: { card: PublicSitterCard; onPress: () => void }) {
   return (
@@ -255,6 +266,7 @@ const styles = themedStyles(() => ({
   review: { gap: spacing.xxs, borderLeftWidth: 3, borderLeftColor: colors.accent, paddingLeft: spacing.sm },
   note: { textAlign: 'center' },
   heading: { gap: spacing.xxs },
+  list: { gap: layout.sectionGap },
   placeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.xxs },
   placeIcon: { marginTop: 3 },
   placeText: { flexShrink: 1 },

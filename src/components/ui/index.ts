@@ -29,5 +29,5 @@ export { useRowStretch } from './useWheelStretch';
 export { PopIn } from './PopIn';
 export { RevealImage } from './RevealImage';
 export { ElasticScrollView } from './ElasticScrollView';
-export { Skeleton, SkeletonLines } from './Skeleton';
+export { LoadingReveal, Skeleton, SkeletonCard, SkeletonLines } from './Skeleton';
 export { ConcentricScope, ConcentricView, useConcentricRadius } from './Concentric';

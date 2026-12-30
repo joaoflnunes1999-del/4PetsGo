@@ -5,7 +5,8 @@ import { StyleSheet, View } from 'react-native';
 import { SitterAdBanner } from '@/components/home/SitterAdBanner';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
 import { OwnerSearch } from '@/components/profile/OwnerSearch';
-import { Button, EmptyState, IconButton, Screen, Skeleton, Text } from '@/components/ui';
+import { Button, EmptyState, IconButton, LoadingReveal, Screen, Text } from '@/components/ui';
+import { PostSkeleton } from '@/components/feed/PostSkeleton';
 import { FeedPosts } from '@/components/feed/FeedPosts';
 import { NewStorySheet } from '@/components/feed/NewStorySheet';
 import { StoryRow } from '@/components/feed/StoryRow';
@@ -73,12 +74,8 @@ export function FeedScreen() {
         </Text>
       ) : null}
 
-      {!feed.loaded ? (
-        <View style={styles.loading} testID="feed-loading">
-          <Skeleton width="100%" height={56} />
-          <Skeleton width="100%" height={300} />
-        </View>
-      ) : feed.failed ? (
+      <LoadingReveal loading={!feed.loaded} skeleton={<PostSkeleton />} style={styles.loading} testID="feed-loading">
+      {feed.failed ? (
         <EmptyState icon="wifi-off" title="Connexion impossible" body="Le fil n’a pas pu être chargé. Vérifiez votre connexion internet, puis réessayez.">
           <Button label="Réessayer" icon="refresh-cw" onPress={() => void load()} testID="feed-retry" />
         </EmptyState>
@@ -100,6 +97,7 @@ export function FeedScreen() {
       {feed.loaded && !feed.failed && shown.posts.length === 0 ? (
         <EmptyState icon="paw" title="Votre fil est vide" body="Les stories et les nouvelles photos des Pet Sitters Plus à moins de 30 km arriveront ici." />
       ) : null}
+      </LoadingReveal>
     </Screen>
   );
 }

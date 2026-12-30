@@ -8,7 +8,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { browserNotificationsState, enableBrowserNotifications } from '@/components/notifications/RequestNotifier';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Badge, Button, Card, EmptyState, Icon, Screen, SkeletonLines, Text } from '@/components/ui';
+import { Badge, Button, Card, EmptyState, Icon, LoadingReveal, Screen, SkeletonCard, Text } from '@/components/ui';
 import { useSyncStatus } from '@/store/syncStatus';
 import { STAGE_BADGE, stageOf } from '@/features/booking/labels';
 import { agreedOffer, agreedPriceCents, currentOffer, turnOf } from '@/features/booking/negotiation';
@@ -16,7 +16,7 @@ import { SERVICE_LABELS, formatMoney } from '@/features/pricing/pricing';
 import { commissionRateFor, sitterNetCents } from '@/features/pricing/sitterShare';
 import { formatRange } from '@/lib/dates';
 import { findSitter, useAppStore } from '@/store/useAppStore';
-import { colors, spacing, themedStyles } from '@/theme';
+import { colors, layout, spacing, themedStyles } from '@/theme';
 import { refreshAll } from '@/store/accountSync';
 
 export default function MissionsTab() {
@@ -58,9 +58,8 @@ export default function MissionsTab() {
           <Button label="Activer" size="sm" onPress={async () => setNotifState((await enableBrowserNotifications()) ? 'granted' : browserNotificationsState())} testID="notifications-enable" />
         </Card>
       ) : null}
-      {visible.length === 0 && load === 'loading' ? (
-        <SkeletonLines lines={6} testID="missions-loading" />
-      ) : visible.length === 0 && load === 'error' ? (
+      <LoadingReveal loading={visible.length === 0 && load === 'loading'} skeleton={MISSION_SKELETON} style={styles.list} testID="missions-loading">
+      {visible.length === 0 && load === 'error' ? (
         <EmptyState icon="wifi-off" title="Connexion impossible" body="Vos demandes n’ont pas pu être chargées. Vérifiez votre connexion internet, puis réessayez.">
           <Button label="Réessayer" icon="refresh-cw" onPress={refreshAll} testID="missions-retry" />
         </EmptyState>
@@ -130,13 +129,24 @@ export default function MissionsTab() {
           );
         })
       )}
+      </LoadingReveal>
     </Screen>
   );
 }
 
+/** The shape of three mission cards: names, service, dates, then the price line. */
+const MISSION_SKELETON = (
+  <>
+    {[0, 1, 2].map((i) => (
+      <SkeletonCard key={i} lines={['55%', '30%', '45%', '70%']} />
+    ))}
+  </>
+);
+
 const styles = themedStyles(() => ({
   notif: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   card: { gap: spacing.sm },
+  list: { gap: layout.sectionGap },
   top: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border, marginVertical: spacing.xs },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },

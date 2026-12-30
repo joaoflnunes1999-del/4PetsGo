@@ -4,7 +4,8 @@ import { View } from 'react-native';
 import { FeedPosts } from '@/components/feed/FeedPosts';
 import type { NearbyFeed } from '@/components/feed/useNearbyFeed';
 import { LocationSheet } from '@/components/map/LocationSheet';
-import { Button, Card, Icon, Skeleton, Text } from '@/components/ui';
+import { PostSkeleton } from '@/components/feed/PostSkeleton';
+import { Button, Card, Icon, LoadingReveal, Text } from '@/components/ui';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing, themedStyles } from '@/theme';
@@ -37,11 +38,8 @@ export function OwnerNearbyFeed({ feed }: { feed: NearbyFeed }) {
           <Button label="Ajouter ma position" icon="map-pin" onPress={() => setLocate(true)} testID="owner-feed-locate-open" />
         </Card>
       ) : null}
-      {!feed.loaded ? (
-        <View style={styles.loading}>
-          <Skeleton width="100%" height={300} />
-        </View>
-      ) : feed.failed ? (
+      <LoadingReveal loading={!feed.loaded} skeleton={<PostSkeleton />}>
+      {feed.failed ? (
         <Card style={styles.ask}>
           <Text variant="callout" color="textMuted" style={styles.center}>
             Les photos n’ont pas pu être chargées.
@@ -55,6 +53,7 @@ export function OwnerNearbyFeed({ feed }: { feed: NearbyFeed }) {
           Aucune nouveauté des Pet Sitters Plus près de chez vous pour l’instant.
         </Text>
       ) : null}
+      </LoadingReveal>
       <LocationSheet
         visible={locate}
         onClose={() => {
@@ -69,7 +68,6 @@ export function OwnerNearbyFeed({ feed }: { feed: NearbyFeed }) {
 
 const styles = themedStyles(() => ({
   section: { gap: spacing.md, width: '100%', maxWidth: 600, alignSelf: 'center' },
-  loading: { gap: spacing.md },
   ask: { alignItems: 'center', gap: spacing.sm },
   askIcon: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
   center: { textAlign: 'center' },
