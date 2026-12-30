@@ -9,7 +9,7 @@ import { Text } from './Text';
 const HAND: Record<'displayL' | 'displayM', number> = { displayL: 34, displayM: 30 };
 
 /**
- * A greeting title followed by the hand of Solar (`hand-heart`, bold duotone, in gold): it replaces the 👋 emoji
+ * A greeting title followed by our waving hand (`hand-wave`, filled, in gold, drawn like Solar Bold): it replaces the 👋 emoji
  * (founder's choice of 30/12/2026, no emoji left in the interface).
  */
 export function Greeting({ children, variant = 'displayL' }: { children: ReactNode; variant?: 'displayL' | 'displayM' }) {
@@ -18,7 +18,7 @@ export function Greeting({ children, variant = 'displayL' }: { children: ReactNo
       <Text variant={variant} accessibilityRole="header" style={styles.text}>
         {children}
       </Text>
-      <Icon name="hand-heart" size={HAND[variant]} color="accent" />
+      <Icon name="hand-wave" size={HAND[variant]} color="accent" />
     </View>
   );
 }
