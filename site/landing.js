@@ -136,14 +136,54 @@
     };
     tick();
   }
-  // Language and account menus: one open at a time, closed by a click outside or by Escape.
-  var menus = document.querySelectorAll('.lang-menu, .acct-menu');
-  Array.prototype.forEach.call(menus, function (menu) {
-    menu.addEventListener('toggle', function () {
-      if (menu.open) Array.prototype.forEach.call(menus, function (m) { if (m !== menu) m.open = false; });
+  // Language and account menus grown from their round button (30/12/2026, mock-up approved): open, the panel widens
+  // into a header row (menu-w), then drops to its full height (menu-h) and the focus goes to the first choice; one
+  // open at a time; closed by a click outside, Escape (focus back on the button) or a second click on the button;
+  // arrow keys move between the choices.
+  var menus = Array.prototype.slice.call(document.querySelectorAll('.lang-menu, .acct-menu'));
+  var reduceMenus = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  menus.forEach(function (menu) {
+    var summary = menu.querySelector('summary');
+    var panel = menu.querySelector('.lang-panel, .acct-panel');
+    var items = Array.prototype.slice.call(panel.querySelectorAll('a'));
+    var head = document.createElement('div');
+    head.className = 'menu-head';
+    head.setAttribute('aria-hidden', 'true');
+    head.textContent = summary.getAttribute('aria-label');
+    panel.insertBefore(head, panel.firstChild);
+    summary.setAttribute('aria-haspopup', 'menu');
+    summary.setAttribute('aria-expanded', 'false');
+    var timer = 0;
+    menu.show = function () {
+      menus.forEach(function (m) { if (m !== menu && m.open) m.hide(false); });
+      clearTimeout(timer);
+      menu.open = true;
+      summary.setAttribute('aria-expanded', 'true');
+      requestAnimationFrame(function () {
+        menu.classList.add('menu-w');
+        timer = setTimeout(function () { menu.classList.add('menu-h'); items[0].focus({ preventScroll: true }); }, reduceMenus ? 0 : 170);
+      });
+    };
+    menu.hide = function (focusButton) {
+      if (!menu.open) return;
+      clearTimeout(timer);
+      summary.setAttribute('aria-expanded', 'false');
+      menu.classList.remove('menu-h');
+      timer = setTimeout(function () { menu.classList.remove('menu-w'); timer = setTimeout(function () { menu.open = false; }, reduceMenus ? 0 : 280); }, reduceMenus ? 0 : 160);
+      if (focusButton) summary.focus();
+    };
+    summary.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (summary.getAttribute('aria-expanded') === 'true') menu.hide(false); else menu.show();
     });
-    document.addEventListener('click', function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+    document.addEventListener('pointerdown', function (e) { if (menu.open && !menu.contains(e.target)) menu.hide(false); });
+    menu.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && menu.open) { e.preventDefault(); menu.hide(true); return; }
+      var at = items.indexOf(document.activeElement);
+      if (at < 0 || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+      e.preventDefault();
+      items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+    });
   });
   // A language picked in the menu is kept for a year: the site no longer chooses one from the visitor's place
   // (Cloudflare Worker, --geo=site), and the app links already carry it (?lang=).
@@ -171,6 +211,30 @@
   Object.keys(byId).forEach(function (id) { var el = document.getElementById(id); if (el) io.observe(el); });
 })();
 
+// Tabs whose pill stretches (30/12/2026, mock-up approved): one pill under a tab list; place(i) sends it to tab i,
+// leading edge first (see .stretch-ind in landing.css). Placed again, without animation, when the window resizes.
+function stretchTabs(list, tabs) {
+  var ind = document.createElement('span');
+  ind.className = 'stretch-ind instant';
+  ind.setAttribute('aria-hidden', 'true');
+  list.insertBefore(ind, list.firstChild);
+  list.classList.add('stretch');
+  var current = -1;
+  function place(i, instant) {
+    var t = tabs[i];
+    ind.classList.toggle('instant', !!instant || current < 0);
+    ind.classList.toggle('to-right', i > current);
+    ind.classList.toggle('to-left', i < current);
+    ind.style.top = t.offsetTop + 'px';
+    ind.style.height = t.offsetHeight + 'px';
+    ind.style.setProperty('--l', t.offsetLeft + 'px');
+    ind.style.setProperty('--r', (list.clientWidth - t.offsetLeft - t.offsetWidth) + 'px');
+    current = i;
+  }
+  window.addEventListener('resize', function () { if (current >= 0) place(current, true); });
+  return place;
+}
+
 // Services deck (17/12/2026): one card in front, the two others behind it; pills, a touch on a card behind, a swipe
 // or the arrow keys turn another one to the front. The deck's height follows its tallest card.
 (function () {
@@ -183,6 +247,7 @@
   var tabs = pills[0].parentNode;
   tabs.setAttribute('role', 'tablist');
   tabs.classList.add('deck-tabs');
+  var pill = stretchTabs(tabs, pills);
   function show(i) {
     active = (i + 3) % 3;
     cards.forEach(function (c, k) {
@@ -192,6 +257,7 @@
       Array.prototype.forEach.call(c.querySelectorAll('a, button'), function (el) { el.tabIndex = pos === 0 ? 0 : -1; });
     });
     pills.forEach(function (p, k) { p.setAttribute('role', 'tab'); p.setAttribute('aria-selected', k === active ? 'true' : 'false'); p.tabIndex = k === active ? 0 : -1; });
+    pill(active);
   }
   function fit() {
     var h = 0;
@@ -227,10 +293,12 @@
   if (tabs.length !== 3 || panes.length !== 3 || visuals.length !== 3) return;
   tour.classList.add('js-tour');
   tabs[0].parentNode.setAttribute('role', 'tablist');
+  var pill = stretchTabs(tabs[0].parentNode, tabs);
   var active = 0;
   function show(i, replay) {
     active = (i + 3) % 3;
     tabs.forEach(function (t, k) { t.setAttribute('role', 'tab'); t.setAttribute('aria-selected', k === active ? 'true' : 'false'); t.tabIndex = k === active ? 0 : -1; });
+    pill(active);
     panes.forEach(function (p, k) { p.classList.toggle('on', k === active); p.setAttribute('role', 'tabpanel'); });
     visuals.forEach(function (v, k) {
       v.classList.toggle('on', k === active);
@@ -375,4 +443,39 @@
       if (!inView) walkedSinceFront = false; else maybeWalk();
     }, { threshold: 0.5 }).observe(deck);
   }
+})();
+
+// Magnetic buttons (30/12/2026, mock-up approved): within 150 px of its edge, a .magnet button leans towards the mouse
+// (26 px at most), its label a little less, and settles back when the mouse leaves; one rAF loop while something moves.
+// Mouse only: never on touch screens, never with « Réduire les animations ».
+(function () {
+  var magnets = Array.prototype.slice.call(document.querySelectorAll('.magnet'));
+  if (!magnets.length || !matchMedia('(hover: hover) and (pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var state = magnets.map(function (el) { return { el: el, label: el.querySelector('span'), tx: 0, ty: 0, x: 0, y: 0 }; });
+  var raf = 0;
+  function loop() {
+    var moving = false;
+    state.forEach(function (s) {
+      s.x += (s.tx - s.x) * 0.16; s.y += (s.ty - s.y) * 0.16;
+      if (Math.abs(s.tx - s.x) + Math.abs(s.ty - s.y) > 0.05) moving = true; else { s.x = s.tx; s.y = s.ty; }
+      s.el.style.translate = s.x.toFixed(2) + 'px ' + s.y.toFixed(2) + 'px';
+      if (s.label) s.label.style.translate = (s.x * 0.25).toFixed(2) + 'px ' + (s.y * 0.25).toFixed(2) + 'px';
+    });
+    raf = moving ? requestAnimationFrame(loop) : 0;
+  }
+  window.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    state.forEach(function (s) {
+      // The rectangle without the current lean, so the pull does not feed itself.
+      var r = s.el.getBoundingClientRect(), cx = r.left - s.x + r.width / 2, cy = r.top - s.y + r.height / 2;
+      var dx = e.clientX - cx, dy = e.clientY - cy;
+      var d = Math.hypot(Math.max(0, Math.abs(dx) - r.width / 2), Math.max(0, Math.abs(dy) - r.height / 2));
+      if (d < 150) {
+        var len = Math.hypot(dx, dy) || 1, m = Math.min(26, len) * (1 - d / 150) * (len > 26 ? 1 : len / 26);
+        s.tx = (dx / len) * m * 0.45; s.ty = (dy / len) * m * 0.45;
+      } else { s.tx = 0; s.ty = 0; }
+    });
+    if (!raf) raf = requestAnimationFrame(loop);
+  }, { passive: true });
+  document.addEventListener('mouseleave', function () { state.forEach(function (s) { s.tx = 0; s.ty = 0; }); if (!raf) raf = requestAnimationFrame(loop); });
 })();

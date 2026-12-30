@@ -97,7 +97,22 @@ html, body { overflow-x: clip; }
 .lang-menu summary:focus-visible, .acct-menu summary:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 .acct-menu .chev { transition: transform 0.2s ease; }
 .acct-menu[open] .chev { transform: rotate(180deg); }
-.lang-panel, .acct-panel { position: absolute; right: 0; top: calc(100% + 10px); padding: 8px; border-radius: 22px; background: rgba(255, 250, 245, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 18px 40px rgba(43, 33, 27, 0.18), 0 0 0 1px rgba(107, 58, 30, 0.06); animation: langIn 0.18s ease-out; transform-origin: top right; }
+/* Menus grown from their button (30/12/2026, mock-up approved): the panel starts as the round button itself, widens
+   into a header row, then drops to its full height while the choices cascade in. Clipped with clip-path, the one
+   exception to motion rule 5 on the site (it reveals without squeezing the text). The button stays on top. */
+.lang-menu summary, .acct-menu summary { position: relative; z-index: 2; }
+.lang-panel, .acct-panel { position: absolute; right: 0; top: 0; z-index: 1; padding: 0 8px 8px; border-radius: 23px; background: rgba(255, 250, 245, 0.97); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 18px 40px rgba(43, 33, 27, 0.18), 0 0 0 1px rgba(107, 58, 30, 0.06);
+  clip-path: inset(0 0 calc(100% - 46px) calc(100% - 46px) round 23px); transition: clip-path 0.28s cubic-bezier(0.3, 1.1, 0.4, 1); }
+.menu-head { height: 46px; display: flex; align-items: center; padding: 0 96px 0 10px; font-weight: 800; font-size: 14px; color: var(--ink); opacity: 0; transform: translateX(10px); transition: opacity 0.15s, transform 0.2s; }
+.lang-panel > a, .acct-panel > a { opacity: 0; transform: translateY(-6px); transition: opacity 0.18s, transform 0.22s, background 0.2s; }
+.menu-w .lang-panel, .menu-w .acct-panel { clip-path: inset(0 0 calc(100% - 46px) 0 round 23px); }
+.menu-w .menu-head { opacity: 1; transform: none; transition-delay: 0.08s; }
+.menu-h .lang-panel, .menu-h .acct-panel { clip-path: inset(0 0 0 0 round 22px); }
+.menu-h .lang-panel > a, .menu-h .acct-panel > a { opacity: 1; transform: none; }
+.menu-h .lang-panel > a:nth-of-type(2), .menu-h .acct-panel > a:nth-of-type(2) { transition-delay: 0.04s; }
+.menu-h .lang-panel > a:nth-of-type(3) { transition-delay: 0.08s; }
+.menu-h .lang-panel > a:nth-of-type(4) { transition-delay: 0.12s; }
+.menu-h .lang-panel > a:nth-of-type(n+5) { transition-delay: 0.16s; }
 .lang-panel { min-width: 176px; }
 .lang-panel a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 14px; text-decoration: none; font-weight: 600; font-size: 15px; color: var(--ink); }
 .lang-panel a:hover { background: var(--mint-1); }
@@ -109,8 +124,7 @@ html, body { overflow-x: clip; }
 .acct-panel .acct-new { color: var(--action-soft-text); background: var(--action-soft); border: 1px solid rgba(185, 76, 46, 0.18); }
 .acct-panel .acct-in:hover { background: var(--mint-1); }
 /* Motion rule 1: what appears starts from 0.96 and transparent. */
-@keyframes langIn { from { opacity: 0; transform: translateY(-4px) scale(0.96); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .lang-panel, .acct-panel { animation: none; } .nav, .nav::before, .acct-menu .chev { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lang-panel, .acct-panel, .menu-head, .lang-panel > a, .acct-panel > a { transition: opacity 0.12s; transform: none; } .nav, .nav::before, .acct-menu .chev { transition: none; } }
 @media (max-width: 1060px) { .nav-links { display: none; } }
 @media (max-width: 560px) {
   .nav { padding-top: max(10px, env(safe-area-inset-top)); }
@@ -831,3 +845,30 @@ footer.site .city-links strong { width: 100%; color: #fff; font-size: 14px; }
 }
 /* Reduced motion: the phone deck changes place without swinging round. */
 @media (prefers-reduced-motion: reduce) { .js-tour .tour-visuals > .visual { transition: none; } .js-tour .tour-visuals > .visual > .phone { transition: opacity 0.2s ease; } }
+
+/* Tabs whose pill stretches (30/12/2026, mock-up approved; replaces the pill that jumped from tab to tab): one pill
+   under the tabs, its two edges animated separately: the edge on the side it goes to leaves first and fast, the
+   other follows later, so it stretches then catches up. Edges are clip-path insets (registered properties), the
+   site's exception to motion rule 5. */
+@property --l { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --r { syntax: '<length>'; inherits: false; initial-value: 0px; }
+.stretch { position: relative; }
+.stretch > [role="tab"] { position: relative; z-index: 1; }
+.stretch > [role="tab"][aria-selected="true"] { background: transparent; box-shadow: none; border-color: transparent; }
+.stretch-ind { position: absolute; left: 0; right: 0; z-index: 0; pointer-events: none; background: var(--forest); border-radius: 999px;
+  clip-path: inset(0 var(--r) 0 var(--l) round 999px); filter: drop-shadow(0 6px 10px rgba(107, 58, 30, 0.22)); }
+.stretch-ind.to-right { transition: --r 0.22s cubic-bezier(0.3, 1.3, 0.5, 1), --l 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0.04s; }
+.stretch-ind.to-left { transition: --l 0.22s cubic-bezier(0.3, 1.3, 0.5, 1), --r 0.42s cubic-bezier(0.4, 0, 0.2, 1) 0.04s; }
+.stretch-ind.instant { transition: none; }
+/* The services pills become one track, as on the phone, for the pill to travel along it. */
+@media (min-width: 761px) {
+.svc-pills.stretch { display: flex; flex-wrap: nowrap; width: max-content; max-width: 100%; margin-left: auto; margin-right: auto; gap: 4px; padding: 4px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(107, 58, 30, 0.12); box-shadow: 0 6px 16px rgba(58, 31, 16, 0.08); }
+.svc-pills.stretch .svc-pill { background: transparent; border-color: transparent; box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { .stretch-ind.to-right, .stretch-ind.to-left { transition: none; } }
+
+/* Magnetic buttons (30/12/2026, mock-up approved): on a computer with a mouse, « Rechercher » and « Être prévenu du
+   lancement » lean towards the pointer within 150 px of their edge, the label a little less; never on touch screens
+   or with « Réduire les animations ». The individual translate property leaves transform to the pressed state. */
+.magnet, .magnet > span { will-change: translate; }
