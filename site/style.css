@@ -34,10 +34,10 @@ a { color: var(--leaf); }
 .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
 
 /* Header */
-.top { display: flex; align-items: center; justify-content: space-between; padding: 16px 0; }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 16px 0; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 18px; }
 .brand img { width: 36px; height: 36px; border-radius: 9px; }
-.lang { display: flex; gap: 6px; }
+.lang { display: flex; flex-wrap: wrap; gap: 6px; }
 .lang a { text-decoration: none; font-size: 14px; font-weight: 600; color: var(--muted); padding: 4px 10px; border-radius: 999px; }
 .lang a[aria-current="true"] { background: var(--forest); color: #fff; }
 

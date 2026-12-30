@@ -15,15 +15,24 @@ import { deviceCountry } from '@/lib/deviceRegion';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing, themedStyles } from '@/theme';
 
-const LEGAL = {
-  terms: { fr: '/conditions.html', pt: '/pt/termos.html' },
+/** Legal pages of the site by language; a language without its own page opens the French one (the reference). */
+const LEGAL: Record<'terms' | 'privacy' | 'cookies', Partial<Record<string, string>> & { fr: string }> = {
+  terms: {
+    fr: '/conditions.html',
+    pt: '/pt/termos.html',
+    en: '/en/terms.html',
+    es: '/es/condiciones.html',
+    de: '/de/nutzungsbedingungen.html',
+    nl: '/nl/voorwaarden.html',
+    it: '/it/condizioni.html',
+  },
   privacy: { fr: '/confidentialite.html', pt: '/pt/privacidade.html' },
   cookies: { fr: '/cookies.html', pt: '/pt/cookies.html' },
-} as const;
+};
 
-/** Opens a legal page of the site in the browser (a new tab on the web). */
+/** Opens a legal page of the site in the browser (a new tab on the web), in the member's language when it exists. */
 function openLegal(page: keyof typeof LEGAL) {
-  return WebBrowser.openBrowserAsync(`https://4petsgo.com${LEGAL[page][currentLanguage() === 'pt' ? 'pt' : 'fr']}`);
+  return WebBrowser.openBrowserAsync(`https://4petsgo.com${LEGAL[page][currentLanguage()] ?? LEGAL[page].fr}`);
 }
 
 function Row({ icon, label, value, onPress, children, testID }: { icon: IconName; label: string; value?: string; onPress?: () => void; children?: ReactNode; testID?: string }) {
