@@ -66,6 +66,8 @@ const styles = themedStyles(() => ({
   card: { borderWidth: StyleSheet.hairlineWidth, borderColor: colors.border, minHeight: 52, borderRadius: radius.lg },
   input: {
     flex: 1,
+    // Above the absolute glass layer: on the web an unpositioned <input> was painted under it (typed text invisible).
+    position: 'relative',
     ...typography.body,
     color: colors.text,
     paddingVertical: spacing.sm,

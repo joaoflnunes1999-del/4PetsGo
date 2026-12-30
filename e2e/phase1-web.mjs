@@ -832,6 +832,12 @@ try {
     await id('home-search').waitFor();
     await id('home-search').fill('@INÈS');
     await id('home-result-sitter-ines').getByText('@Ines41').waitFor();
+    // Founder's report of 30/12/2026: the typed text was hidden under the field's glass layer.
+    const typedVisible = await id('home-search').evaluate((el) => {
+      const r = el.getBoundingClientRect();
+      return document.elementFromPoint(r.left + 8, r.top + r.height / 2) === el;
+    });
+    if (!typedVisible) throw new Error('home search: the typed text is covered');
     await shot('home-search');
     await id('home-result-sitter-ines').click();
     await id('sitter-handle').getByText('@Ines41').waitFor();
