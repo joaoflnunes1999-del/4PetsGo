@@ -5,6 +5,7 @@ export { Greeting } from './Greeting';
 export { Chip } from './Chip';
 export { Icon, type IconName } from './Icon';
 export { Input, RequiredMark } from './Input';
+export { LikeHeart } from './LikeHeart';
 export { Badge, Divider, EmptyState, InfoRow, SectionTitle } from './misc';
 export { Screen } from './Screen';
 export { SegmentedTabs } from './SegmentedTabs';

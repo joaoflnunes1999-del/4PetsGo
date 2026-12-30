@@ -14,7 +14,7 @@ import { ClubSkin } from "@/components/club/ClubSkin";
 import { ProBadge } from "@/components/pro/ProBadge";
 import { useShowcaseEditor } from "@/components/showcase/useShowcase";
 import {
-  AnimatedIcon,
+  LikeHeart,
   Button,
   Card,
   ConfirmSheet,
@@ -123,14 +123,11 @@ export function FeedPosts({
       <Tappable
         accessibilityRole="button"
         accessibilityLabel={l.mine ? "Je n’aime plus" : "J’aime"}
+        aria-pressed={l.mine}
         onPress={() => void like(photoId, !l.mine)}
         testID={`feed-like-${photoId}`}
       >
-        <AnimatedIcon
-          name={l.mine ? "heart-fill" : "heart"}
-          size={26}
-          color={l.mine ? "danger" : "text"}
-        />
+        <LikeHeart liked={l.mine} />
       </Tappable>
       <Text variant="bodyStrong">
         {l.count === 0

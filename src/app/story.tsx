@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProBadge } from '@/components/pro/ProBadge';
 import { useShowcaseEditor } from '@/components/showcase/useShowcase';
-import { AnimatedIcon, Button, ConfirmSheet, Icon, Input, Sheet, Tappable, Text } from '@/components/ui';
+import { Button, LikeHeart, ConfirmSheet, Icon, Input, Sheet, Tappable, Text } from '@/components/ui';
 import { isClubActive } from '@/features/club/club';
 import { likeSummary, timeAgo } from '@/features/likes/likes';
 import { CONTACT_MESSAGE, hasContact } from '@/features/moderation/contact';
@@ -342,8 +342,8 @@ export default function StoryViewer() {
                   </Text>
                 </Tappable>
               )}
-              <Tappable accessibilityRole="button" accessibilityLabel={l.mine ? 'Je n’aime plus' : 'J’aime'} onPress={() => void like(!l.mine)} testID="story-like">
-                <AnimatedIcon name={l.mine ? 'heart-fill' : 'heart'} size={30} color={l.mine ? 'danger' : 'textInverse'} />
+              <Tappable accessibilityRole="button" accessibilityLabel={l.mine ? 'Je n’aime plus' : 'J’aime'} aria-pressed={l.mine} onPress={() => void like(!l.mine)} testID="story-like">
+                <LikeHeart liked={l.mine} size={30} outline="textInverse" />
               </Tappable>
             </View>
           </>

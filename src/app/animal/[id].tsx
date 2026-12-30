@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 
-import { AnimatedIcon, Button, Icon, EmptyState, RevealImage, Screen, Tappable, Text, Skeleton } from '@/components/ui';
+import { Button, LikeHeart, Icon, EmptyState, RevealImage, Screen, Tappable, Text, Skeleton } from '@/components/ui';
 import { likeSummary } from '@/features/likes/likes';
 import { getBreed } from '@/features/pets/breeds';
 import { fetchPetCounts, fetchPhotoLikes, fetchPublicPet, type PublicPet } from '@/lib/remote';
@@ -179,10 +179,11 @@ export default function PublicPetScreen() {
               <Tappable
                 accessibilityRole="button"
                 accessibilityLabel={l.mine ? 'Je n’aime plus' : 'J’aime'}
+                aria-pressed={l.mine}
                 onPress={() => void like(ph.id, !l.mine)}
                 style={styles.heart}
                 testID={`like-${ph.id}`}>
-                <AnimatedIcon name={l.mine ? 'heart-fill' : 'heart'} size={26} color={l.mine ? 'danger' : 'text'} />
+                <LikeHeart liked={l.mine} />
               </Tappable>
               <Text variant="bodyStrong">{l.count === 0 ? 'Soyez le premier à aimer' : l.count === 1 ? '1 j’aime' : `${l.count} j’aime`}</Text>
             </View>
