@@ -68,7 +68,6 @@ describe('postal codes in the chosen country', () => {
     ['1000', 'PT', '1000'],
     ['00950', 'PL', '00-950'],
     ['10557', 'GR', '105 57'],
-    ['sw1a1aa', 'GB', 'SW1A 1AA'],
     ['d02 x285', 'IE', 'D02 X285'],
     ['1050', 'LV', 'LV-1050'],
     ['LT-01100', 'LT', 'LT-01100'],
@@ -103,7 +102,7 @@ describe('postal codes in the chosen country', () => {
   it('gives an example and the keyboard of each country', () => {
     expect(postalExample('NL')).toBe('1012 AB');
     expect(postalHasLetters('NL')).toBe(true);
-    expect(postalHasLetters('GB')).toBe(true);
+    expect(postalHasLetters('MT')).toBe(true);
     expect(postalHasLetters('DE')).toBe(false);
     expect(postalExample('FR')).toBe('75011');
   });

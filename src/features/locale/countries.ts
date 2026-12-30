@@ -1,18 +1,17 @@
 import type { Country, Currency, SizeCategory } from '@/domain/types';
 
 /**
- * Countries served by 4PetsGo (founder's decisions of 04/12/2026: the European Union, plus Switzerland,
- * Liechtenstein (served as Switzerland, in francs), Norway and the United Kingdom; Iceland blocked on 04/12/2026:
- * Stripe does not serve it).
+ * Countries served by 4PetsGo (founder's decision of 30/12/2026: the European Union and Switzerland, with
+ * Liechtenstein served as Switzerland, in francs; Norway and the United Kingdom removed the same day; Iceland blocked
+ * on 04/12/2026: Stripe does not serve it).
  *  - Currency: the euro everywhere, except Switzerland and Liechtenstein (CHF).
  *  - Minimum daily price per pet (boarding and home visits): France's prices × the country's minimum wage ÷
  *    France's (rule of three, Eurostat gross monthly minimum wages of 1 January 2026, France = 1 823 €), rounded to
  *    10 cents. Switzerland keeps the prices the founder validated. The countries marked `reference` have no national
  *    minimum wage in euros (founder's approval of 30/12/2026): 64.86 % of the full-time median monthly earnings
  *    (Eurostat SES 2022, earn_ses22_mdeci), the average ratio of the 2026 minimum wage to that median in France,
- *    Germany, the Netherlands, Belgium, Ireland and Luxembourg; Norway and Sweden corrected from the 2022 exchange
- *    rate to November 2026's. The United Kingdom's is its legal minimum wage (GBP 12.71 an hour, April 2026) compared
- *    hour for hour with the SMIC.
+ *    Germany, the Netherlands, Belgium, Ireland and Luxembourg; Sweden corrected from the 2022 exchange rate to
+ *    November 2026's.
  *  - Subscriptions (Pro, Owner Club) and the walk's price per km do not change with the country.
  * The same values live in `public.pricing_config` on the server (migration `…_europe_countries.sql`).
  */
@@ -60,8 +59,6 @@ export const COUNTRIES: Record<Country, CountryInfo> = {
   LV: { name: 'Lettonie', currency: 'EUR', minWageEur: 780, minDaily: prices(360, 390, 470, 560, 730) },
   BG: { name: 'Bulgarie', currency: 'EUR', minWageEur: 620, minDaily: prices(290, 310, 370, 440, 580) },
   DK: { name: 'Danemark', currency: 'EUR', minWageEur: 3242, reference: true, minDaily: prices(1510, 1600, 1960, 2310, 3020) },
-  GB: { name: 'Royaume-Uni', currency: 'EUR', minWageEur: 2308, reference: true, minDaily: prices(1080, 1140, 1390, 1650, 2150) },
-  NO: { name: 'Norvège', currency: 'EUR', minWageEur: 3096, reference: true, minDaily: prices(1440, 1530, 1870, 2210, 2890) },
   SE: { name: 'Suède', currency: 'EUR', minWageEur: 2150, reference: true, minDaily: prices(1000, 1060, 1300, 1530, 2000) },
   AT: { name: 'Autriche', currency: 'EUR', minWageEur: 2018, reference: true, minDaily: prices(940, 1000, 1220, 1440, 1880) },
   FI: { name: 'Finlande', currency: 'EUR', minWageEur: 2201, reference: true, minDaily: prices(1030, 1090, 1330, 1570, 2050) },
@@ -78,7 +75,6 @@ export function servedCountry(code: string | null | undefined): Country | undefi
   const c = (code ?? '').trim().toUpperCase();
   if (c === 'LI') return 'CH';
   if (c === 'MC') return 'FR';
-  if (c === 'UK') return 'GB';
   return c in COUNTRIES ? (c as Country) : undefined;
 }
 

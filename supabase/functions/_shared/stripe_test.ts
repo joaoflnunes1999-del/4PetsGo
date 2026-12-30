@@ -52,7 +52,8 @@ Deno.test('payouts account in the Pet Sitter’s own country, euros except Switz
   assertEquals(payoutSetup('FR'), { country: 'FR', currency: 'EUR' });
   assertEquals(payoutSetup('CH'), { country: 'CH', currency: 'CHF' });
   assertEquals(payoutSetup('pl'), { country: 'PL', currency: 'EUR' });
-  assertEquals(payoutSetup('GB'), { country: 'GB', currency: 'EUR' });
+  assertEquals(payoutSetup('GB'), undefined);
+  assertEquals(payoutSetup('NO'), undefined);
   assertEquals(payoutSetup('IS'), undefined);
   assertEquals(payoutSetup(null), undefined);
 });

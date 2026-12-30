@@ -120,14 +120,6 @@ const CITIES = [
     { id: 'kobenhavn', name: 'København', region: 'Hovedstaden', country: 'DK', lat: 55.6761, lng: 12.5683 },
     { id: 'aarhus', name: 'Aarhus', region: 'Midtjylland', country: 'DK', lat: 56.1629, lng: 10.2039 },
     { id: 'odense', name: 'Odense', region: 'Syddanmark', country: 'DK', lat: 55.4038, lng: 10.4024 },
-    { id: 'london', name: 'London', region: 'England', country: 'GB', lat: 51.5072, lng: -0.1276 },
-    { id: 'manchester', name: 'Manchester', region: 'England', country: 'GB', lat: 53.4808, lng: -2.2426 },
-    { id: 'birmingham', name: 'Birmingham', region: 'England', country: 'GB', lat: 52.4862, lng: -1.8904 },
-    { id: 'edinburgh', name: 'Edinburgh', region: 'Scotland', country: 'GB', lat: 55.9533, lng: -3.1883 },
-    { id: 'bristol', name: 'Bristol', region: 'England', country: 'GB', lat: 51.4545, lng: -2.5879 },
-    { id: 'oslo', name: 'Oslo', region: 'Oslo', country: 'NO', lat: 59.9139, lng: 10.7522 },
-    { id: 'bergen', name: 'Bergen', region: 'Vestland', country: 'NO', lat: 60.3913, lng: 5.3221 },
-    { id: 'trondheim', name: 'Trondheim', region: 'Trøndelag', country: 'NO', lat: 63.4305, lng: 10.3951 },
     { id: 'stockholm', name: 'Stockholm', region: 'Stockholms län', country: 'SE', lat: 59.3293, lng: 18.0686 },
     { id: 'goteborg', name: 'Göteborg', region: 'Västra Götaland', country: 'SE', lat: 57.7089, lng: 11.9746 },
     { id: 'malmo', name: 'Malmö', region: 'Skåne', country: 'SE', lat: 55.605, lng: 13.0038 },
@@ -189,8 +181,6 @@ const COUNTRIES = {
     LV: { name: 'Lettonie', currency: 'EUR', minWageEur: 780, minDaily: prices(360, 390, 470, 560, 730) },
     BG: { name: 'Bulgarie', currency: 'EUR', minWageEur: 620, minDaily: prices(290, 310, 370, 440, 580) },
     DK: { name: 'Danemark', currency: 'EUR', minWageEur: 3242, reference: true, minDaily: prices(1510, 1600, 1960, 2310, 3020) },
-    GB: { name: 'Royaume-Uni', currency: 'EUR', minWageEur: 2308, reference: true, minDaily: prices(1080, 1140, 1390, 1650, 2150) },
-    NO: { name: 'Norvège', currency: 'EUR', minWageEur: 3096, reference: true, minDaily: prices(1440, 1530, 1870, 2210, 2890) },
     SE: { name: 'Suède', currency: 'EUR', minWageEur: 2150, reference: true, minDaily: prices(1000, 1060, 1300, 1530, 2000) },
     AT: { name: 'Autriche', currency: 'EUR', minWageEur: 2018, reference: true, minDaily: prices(940, 1000, 1220, 1440, 1880) },
     FI: { name: 'Finlande', currency: 'EUR', minWageEur: 2201, reference: true, minDaily: prices(1030, 1090, 1330, 1570, 2050) },
@@ -205,8 +195,6 @@ function servedCountry(code) {
         return 'CH';
     if (c === 'MC')
         return 'FR';
-    if (c === 'UK')
-        return 'GB';
     return c in COUNTRIES ? c : undefined;
 }
 const countryName = (c) => COUNTRIES[c].name;

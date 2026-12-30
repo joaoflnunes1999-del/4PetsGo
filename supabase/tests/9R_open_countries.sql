@@ -1,4 +1,4 @@
--- Every configured country is open (30/12/2026); pricing_config.open can still close one.
+-- The European Union and Switzerland are open (30/12/2026); Norway and the United Kingdom are closed.
 create or replace function pg_temp.act(p_uid text) returns void language plpgsql as $$
 begin
   perform set_config('request.jwt.claims', json_build_object('sub', p_uid, 'role', 'authenticated')::text, true);
@@ -11,7 +11,9 @@ declare
   v_ok boolean;
 begin
   assert (select count(*) from public.pricing_config) = 30, '30 countries configured';
-  assert (select count(*) from public.pricing_config where open) = 30, 'all open';
+  assert (select count(*) from public.pricing_config where open) = 28, 'the EU and Switzerland open';
+  assert not (select open from public.pricing_config where country = 'GB'), 'United Kingdom closed';
+  assert not (select open from public.pricing_config where country = 'NO'), 'Norway closed';
   assert not exists (select 1 from private.app_settings where key = 'launch_zone'), 'no launch zone';
   assert to_regprocedure('private.place_open(text, double precision, double precision)') is null, 'zone check removed';
   assert (select min_daily_cents ->> 'cat' from public.pricing_config where country = 'DK') = '1510', 'Denmark price';
@@ -42,5 +44,5 @@ begin
   perform pg_temp.act(v_de::text); set local role authenticated;
   insert into public.profiles (id, role, first_name, city_id, country) values (v_de, 'owner', 'Jonas', 'berlin', 'DE');
   reset role;
-  raise notice 'open countries: all 30, Zurich accepted, a closed country refused';
+  raise notice 'open countries: the EU and Switzerland, Zurich accepted, a closed country refused';
 end $$;

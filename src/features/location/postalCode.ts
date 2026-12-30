@@ -70,7 +70,7 @@ const prefixed = (prefix: string, n: number, example: string): Format => ({
 });
 export const POSTAL_FORMATS: Record<Exclude<Country, 'FR' | 'CH'>, Format> = {
   DE: d(5), AT: d(4), BE: d(4), ES: d(5), IT: d(5), CY: d(4), HU: d(4), RO: d(6), BG: d(4), HR: d(5), SI: d(4),
-  EE: d(5), DK: d(4), FI: d(5), NO: d(4),
+  EE: d(5), DK: d(4), FI: d(5),
   LU: { re: /^(?:L-?)?(\d{4})$/, write: (m) => `L-${m[1]}`, example: 'L-1009' },
   NL: split(/^(\d{4})([A-Z]{2})$/, ' ', '1012 AB'),
   IE: split(/^([A-Z]\d[\dW])([A-Z0-9]{4})$/, ' ', 'D02 X285'),
@@ -83,7 +83,6 @@ export const POSTAL_FORMATS: Record<Exclude<Country, 'FR' | 'CH'>, Format> = {
   SE: split(/^(\d{3})(\d{2})$/, ' ', '111 22'),
   LV: prefixed('LV', 4, 'LV-1050'),
   LT: prefixed('LT', 5, 'LT-01100'),
-  GB: split(/^([A-Z]{1,2}\d[A-Z\d]?)(\d[A-Z]{2})$/, ' ', 'SW1A 1AA'),
 };
 
 /** An example of the country's postal code, for the field's placeholder. */

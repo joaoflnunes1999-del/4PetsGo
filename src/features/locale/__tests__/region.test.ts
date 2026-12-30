@@ -1,14 +1,15 @@
 import { COUNTRIES, COUNTRY_CODES, servedCountry } from '../countries';
 import { countriesFor, countryFromRegion } from '../region';
 
-describe('served countries (all open since 30/12/2026)', () => {
-  it('30 countries, France first; Liechtenstein, Monaco and UK mapped', () => {
-    expect(COUNTRY_CODES).toHaveLength(30);
+describe('served countries: the European Union and Switzerland (30/12/2026)', () => {
+  it('28 countries, France first; Liechtenstein and Monaco mapped', () => {
+    expect(COUNTRY_CODES).toHaveLength(28);
     expect(COUNTRY_CODES[0]).toBe('FR');
     expect(servedCountry('de')).toBe('DE');
     expect(servedCountry('LI')).toBe('CH');
     expect(servedCountry('MC')).toBe('FR');
-    expect(servedCountry('UK')).toBe('GB');
+    expect(servedCountry('GB')).toBeUndefined();
+    expect(servedCountry('NO')).toBeUndefined();
     expect(servedCountry('US')).toBeUndefined();
   });
 
@@ -19,7 +20,7 @@ describe('served countries (all open since 30/12/2026)', () => {
     expect(countryFromRegion('JP')).toBe('FR');
     expect(countryFromRegion(undefined)).toBe('FR');
     expect(countriesFor('BE')[0]).toBe('BE');
-    expect(countriesFor('BE')).toHaveLength(30);
+    expect(countriesFor('BE')).toHaveLength(28);
   });
 
   it('minimum prices follow the reference wage (rule of three from France, rounded to 10 cents)', () => {

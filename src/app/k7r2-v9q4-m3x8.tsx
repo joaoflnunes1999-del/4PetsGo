@@ -31,7 +31,7 @@ import { useBreakpoint } from '@/lib/useBreakpoint';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing, concentricRadius, themedStyles } from '@/theme';
 
-const COUNTRY_FILTERS: (string | null)[] = [null, 'FR', 'CH', 'BE', 'PT', 'DE', 'ES', 'IT', 'NL', 'GB'];
+const COUNTRY_FILTERS: (string | null)[] = [null, 'FR', 'CH', 'BE', 'PT', 'DE', 'ES', 'IT', 'NL'];
 
 type Gate = { step: 'loading' } | { step: 'denied' } | { step: 'enroll'; id: string; qr: string; secret: string } | { step: 'code'; factorId: string } | { step: 'ready' };
 
