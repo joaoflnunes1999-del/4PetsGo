@@ -2839,4 +2839,5 @@ export const PT: Dictionary = {
   "Maintenez": "Mantenha premido",
   "Supprimé": "Eliminado",
   "Maintenez pour confirmer": "Mantenha premido para confirmar",
+  "Envoi de votre demande…": "A enviar o seu pedido…",
 };

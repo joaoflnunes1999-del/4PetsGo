@@ -2751,4 +2751,5 @@ export const ES: Dictionary = {
   "Maintenez": "Mantén pulsado",
   "Supprimé": "Eliminado",
   "Maintenez pour confirmer": "Mantén pulsado para confirmar",
+  "Envoi de votre demande…": "Enviando su solicitud…",
 };

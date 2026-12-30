@@ -2751,4 +2751,5 @@ export const DE: Dictionary = {
   "Maintenez": "Gedrückt halten",
   "Supprimé": "Gelöscht",
   "Maintenez pour confirmer": "Zum Bestätigen gedrückt halten",
+  "Envoi de votre demande…": "Ihre Anfrage wird gesendet…",
 };

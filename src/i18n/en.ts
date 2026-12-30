@@ -2751,4 +2751,5 @@ export const EN: Dictionary = {
   "Maintenez": "Keep holding",
   "Supprimé": "Deleted",
   "Maintenez pour confirmer": "Hold to confirm",
+  "Envoi de votre demande…": "Sending your request…",
 };

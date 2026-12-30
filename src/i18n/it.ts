@@ -2751,4 +2751,5 @@ export const IT: Dictionary = {
   "Maintenez": "Tieni premuto",
   "Supprimé": "Eliminato",
   "Maintenez pour confirmer": "Tieni premuto per confermare",
+  "Envoi de votre demande…": "Invio della richiesta…",
 };

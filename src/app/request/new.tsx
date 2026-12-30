@@ -1,12 +1,12 @@
 import { CareStatusCard } from '@/components/care/CareStatusCard';
 import { careSigned } from '@/features/care/careSheet';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PetAvatar } from '@/components/pets/PetAvatar';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, Card, Chip, EmptyState, Icon, Input, Screen, Stepper, Text } from '@/components/ui';
+import { Button, Card, Chip, EmptyState, Icon, Input, Screen, SendButton, Stepper, Text } from '@/components/ui';
 import { floorFor, sitterListedPrice, travelFee } from '@/features/booking/requestPricing';
 import { SERVICE_LABELS, currencyFor, formatMoney, parseMoneyInput } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
@@ -38,7 +38,7 @@ export default function NewRequest() {
   const [proposal, setProposal] = useDraft('request:new:proposal', '');
   const [note, setNote] = useDraft('request:new:note', '');
   const [error, setError] = useState<string>();
-  const [sending, setSending] = useState(false);
+  const sentId = useRef<string | undefined>(undefined);
   const [extrasDraft, setExtrasDraft] = useState<ExtrasDraft>({});
   const [trialDraft, setTrialDraft] = useState<TrialDraft>({ on: false, price: '' });
   const [today] = useState(() => toIsoDay(new Date()));
@@ -122,20 +122,24 @@ export default function NewRequest() {
     for (const s of sitters) {
       initialPrices[s.id] = proposalCents ?? sitterListedPrice({ sitter: s, service, country, pets, days }) ?? floor;
     }
-    setSending(true);
+    setError(undefined);
     // Signed in: the request goes to the server and reaches the Pet Sitters at once; demo: on this device.
     const res = await sendRequestAny({ petIds: pets.map((p) => p.id), service, startDate, days, initialPrices, floorCents: floor, proposedCents: proposalCents, note: note.trim() || undefined,
       ...(asked.length ? { extras: asked, extraPrices, extrasBySitter } : {}),
       ...(trialOn && trialDate ? { trialDate, trialCents: trialPrice.cents ?? 0 } : {}) });
-    setSending(false);
     if (!res.ok) {
       setError(res.error);
-      return;
+      return { ok: false };
     }
+    sentId.current = res.id;
+    return { ok: true };
+  };
+  const leave = () => {
+    if (!sentId.current) return;
     clearSelection();
     router.dismissAll();
     dropDrafts('request:new:');
-    router.replace({ pathname: '/request/[id]', params: { id: res.id } });
+    router.replace({ pathname: '/request/[id]', params: { id: sentId.current } });
   };
 
   return (
@@ -149,10 +153,10 @@ export default function NewRequest() {
               {error}
             </Text>
           ) : null}
-          <Button
+          <SendButton
             label={`Envoyer à ${sitters.length} Pet Sitter${sitters.length > 1 ? 's' : ''}`}
-            onPress={send}
-            loading={sending}
+            onSend={send}
+            onDone={leave}
             disabled={!!proposalError || extrasError || trialError || sitters.length === 0 || unsigned.length > 0}
             testID="request-send"
           />

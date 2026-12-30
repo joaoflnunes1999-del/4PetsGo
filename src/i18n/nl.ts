@@ -2751,4 +2751,5 @@ export const NL: Dictionary = {
   "Maintenez": "Blijf vasthouden",
   "Supprimé": "Verwijderd",
   "Maintenez pour confirmer": "Houd vast om te bevestigen",
+  "Envoi de votre demande…": "Uw aanvraag wordt verzonden…",
 };
