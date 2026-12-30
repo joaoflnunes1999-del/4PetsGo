@@ -10,7 +10,7 @@ import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'accent' | 'danger' | 'warm' | 'gold';
+type Variant = 'primary' | 'secondary' | 'outline' | 'soft' | 'ghost' | 'accent' | 'danger' | 'warm' | 'gold';
 
 type Props = {
   label: string;
@@ -30,6 +30,10 @@ const variants = (): Record<Variant, { bg: string; bgPressed: string; fg: keyof 
   primary: { bg: colors.action, bgPressed: colors.actionPressed, fg: 'textInverse' },
   accent: { bg: colors.accent, bgPressed: colors.accentStrong, fg: 'onAccent' },
   secondary: { bg: glass.quiet, bgPressed: glass.quietPressed, fg: 'text' },
+  /** White with a hairline (« Continuer avec Google »). */
+  outline: { bg: colors.surface, bgPressed: colors.surfaceMuted, fg: 'text', border: colors.border },
+  /** Light terracotta glass (tone E, 30/12/2026): the secondary actions next to a terracotta one (« Créer un compte »). */
+  soft: { bg: colors.actionSoft, bgPressed: colors.actionSoft, fg: 'actionSoftText', border: colors.actionSoftBorder },
   ghost: { bg: 'transparent', bgPressed: colors.surfaceMuted, fg: 'primary' },
   danger: { bg: colors.dangerSoft, bgPressed: colors.dangerSoft, fg: 'danger' },
   /** Map card action (v6: same forest gradient as primary). */
@@ -76,7 +80,7 @@ export function Button({
         corner,
         size === 'sm' ? styles.sm : styles.md,
         gradient ? [styles.gradientBase, inactive ? null : shadow.action] : variant === 'secondary' ? null : { backgroundColor: pressed ? v.bgPressed : v.bg },
-        gradient || variant === 'ghost' || variant === 'secondary' ? null : { boxShadow: variant === 'accent' ? glass.tintedRim : glass.rim },
+        gradient || variant === 'ghost' || variant === 'secondary' || variant === 'outline' || variant === 'soft' ? null : { boxShadow: variant === 'accent' ? glass.tintedRim : glass.rim },
         v.border ? { borderWidth: 1, borderColor: v.border } : null,
         fullWidth ? styles.full : styles.auto,
         inactive ? styles.disabled : null,

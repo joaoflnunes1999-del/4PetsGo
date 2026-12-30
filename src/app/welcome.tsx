@@ -3,17 +3,14 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useRef, useState } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import Animated, {
   Easing,
-  interpolate,
   useAnimatedStyle,
-  useDerivedValue,
   useReducedMotion,
   useSharedValue,
   withDelay,
-  withRepeat,
   withSequence,
   withTiming,
   type SharedValue,
@@ -22,10 +19,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { usePrefetchRoutes } from '@/lib/usePrefetchRoutes';
 import { useSignIn } from '@/components/auth/useSignIn';
-import { ARRIVE_MS, BRAND_LOGO_RATIO, brandLogo, welcomeLogoWidth } from '@/components/intro/brandLogo';
-import { HappyPets } from '@/components/intro/HappyPets';
-import { HEADROOM, ONE_LINE_TAGLINE, SHORT_HEADROOM, SHORT_SCREEN, happyPetsWidth } from '@/features/layout/welcomeFit';
-import { PawTrail } from '@/components/intro/PawTrail';
+import {
+  ARRIVE_MS,
+  BRAND_LOGO_RATIO,
+  LOGO_TILE,
+  SITE_HOLD_MS,
+  SITE_LOGO_TILE,
+  SITE_SETTLE_MS,
+  SITE_TO_CENTRE_MS,
+  brandLogo,
+  welcomeLogoWidth,
+} from '@/components/intro/brandLogo';
+import { centrePose, mixPose, parseSiteTile, REST, sitePose, type Box, type Pose } from '@/features/motion/logoHandoff';
+import { APPEAR_FROM_SCALE } from '@/features/motion/appear';
 import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
 import { ThemePill } from '@/components/system/ThemeChoice';
@@ -35,13 +41,14 @@ import { isAdminSession, landingWithoutProfile, syncAccount } from '@/store/acco
 import { takeReturnTo } from '@/components/navigation/DeepLinkGate';
 import { ADMIN_ROUTE } from '@/lib/admin';
 import { useAppStore } from '@/store/useAppStore';
-import { colors, fontFamily, gradients, layout, radius, spacing, themedStyles } from '@/theme';
+import { colors, fontFamily, gradients, layout, radius, spacing, themeMode, themedStyles } from '@/theme';
 import { Captcha } from '@/components/auth/Captcha';
 import { sessionEndNotice } from '@/features/account/accountGone';
 
-const ENTRANCE_MS = 1400;
-/** After the entrance, a loop: paw prints cross behind the logo, then the logo hops. */
-const CYCLE_MS = 7000;
+const ENTRANCE_MS = 1100;
+const STREET = require('@/assets/images/welcome/street.jpg');
+/** Rounded top of the sign-in sheet (approved mock-up of 30/12/2026). */
+const SHEET_RADIUS = 34;
 
 /** Fade and rise of one element during the entrance (0 → 1 between `from` and `to`). */
 function useRise(enter: SharedValue<number>, from: number, to: number, distance = 18) {
@@ -52,49 +59,25 @@ function useRise(enter: SharedValue<number>, from: number, to: number, distance 
 }
 
 /**
- * Entry screen (founder's mock-up of 27/11/2026, animated and with quick sign-in on 01/12/2026): the logo,
- * the tagline and the cream arc come in one after the other; on the arc, "Continuer avec Apple" (iPhone) and
- * "Continuer avec un e-mail", whose e-mail and 6-digit code are typed right here, then "Créer un compte".
+ * Entry screen (approved mock-up of 30/12/2026): the street photo with the logo T3 and the tagline on top, then the
+ * « Me connecter » sheet: Apple (iPhone), Google, e-mail, « Pas encore de compte ? » and « Créer un compte » (light
+ * terracotta glass); the e-mail step ends on the one terracotta « Se connecter ». Coming from 4petsgo.com
+ * (`from=site`), the logo starts where the site's header showed it, glides to the centre, then settles here; from the
+ * showcase pages (`from=intro`), it starts at the centre.
  */
 export default function Welcome() {
   usePrefetchRoutes(['role']);
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const [size, setSize] = useState({
-    width: Math.min(width, layout.maxContentWidth + 40),
-    height,
-  });
-  const w = Math.min(size.width, layout.maxContentWidth + 40);
+  const [size, setSize] = useState({ width, height });
+  // Computers and short landscape windows: the photo fills the screen and the sheet floats on the right.
+  const wide = size.width >= 900 || (size.width >= 700 && size.height < 640);
   const logoWidth = welcomeLogoWidth(size.width, size.height, insets.top);
   const logoHeight = logoWidth * BRAND_LOGO_RATIO;
-  // Coming from the showcase pages, the logo starts at the centre of the screen (where they left it) and glides
-  // to its place before the rest comes in (founder's request, 03/12/2026).
-  const params = useLocalSearchParams<{ from?: string; signin?: string; provider?: string; ended?: string }>();
+  const params = useLocalSearchParams<{ from?: string; tile?: string; signin?: string; provider?: string; ended?: string }>();
   // The account was deleted, or its session ended, on another device: said once here (accountSync.endSession).
   const endedNotice = sessionEndNotice(params.ended);
-  const fromIntro = params.from === 'intro';
-  const [topY, setTopY] = useState<number>();
-  const [logoY, setLogoY] = useState<number>();
-  const slotKnown = topY !== undefined && logoY !== undefined;
-  const centreOffset = slotKnown ? size.height / 2 - (topY + logoY + logoHeight / 2) : 0;
-  const arc = w * 1.9;
-  const [arcAreaHeight, setArcAreaHeight] = useState(0);
-  // The logo and its tagline always stay readable: the pets only take the height left above the arc.
-  // Short screens (founder's laptop at 150 % zoom: about 500 pt tall): one-line tagline, the pets sink deeper into
-  // the arc's empty top and the hearts rise less, so the bubbles stay big.
-  const short = size.height < SHORT_SCREEN;
-  const oneLine = size.height < ONE_LINE_TAGLINE;
-  const topPad = oneLine ? spacing.md : spacing.xl;
-  const petsOverlap = (spacing.xxxl + spacing.md) * (short ? 0.9 : 0.55);
-  const petsHeadroom = short ? SHORT_HEADROOM : HEADROOM;
-  const petsWidth = happyPetsWidth({
-    screenHeight: size.height,
-    arcHeight: arcAreaHeight,
-    topHeight: insets.top + topPad + logoHeight + spacing.sm + TAGLINE_LINE * (oneLine ? 1 : 2) + spacing.md,
-    overlap: petsOverlap,
-    maxWidth: Math.min(w * 0.92, 390),
-    headroom: petsHeadroom,
-  });
+  const from = params.from === 'site' || params.from === 'intro' ? params.from : undefined;
   const s = useSignIn('choices');
   // "Me connecter" from anywhere (website, role choice, callback) opens this page on its sign-in choices (Google,
   // e-mail), even when it was already open on another step (founder's request, 02/12/2026).
@@ -136,106 +119,106 @@ export default function Welcome() {
   }, [params.provider, providers.google, social, s]);
   const [showPassword, setShowPassword] = useState(false);
   const ios = Platform.OS === 'ios';
-  // On the web, focusing a field scrolls the clipped arc out of place: only open the keyboard by itself on phones.
+  const night = themeMode() === 'dark';
+  // On the web, focusing a field scrolls the page out of place: only open the keyboard by itself on phones.
   const autoFocus = Platform.OS !== 'web';
 
-  // Entrance: logo (with a small overshoot), tagline, arc rising from below, then the buttons one by one.
-  const enter = useSharedValue(0);
-  const cycle = useSharedValue(0);
+  // Where the logo rests, measured in the window: the hand-off starts from the site's corner or the screen's centre.
+  const slotRef = useRef<ComponentRef<typeof View>>(null);
+  const [slot, setSlot] = useState<Box>();
+  const measureSlot = () =>
+    slotRef.current?.measureInWindow((x, y, w, h) => {
+      if (w > 0) setSlot({ x, y, w, h });
+    });
   const reduced = useReducedMotion();
-  const handoff = fromIntro && !reduced;
-  const arrive = useSharedValue(handoff ? 0 : 1);
-  const ready = !handoff || slotKnown;
+  const handoff = !!from && !reduced;
+  const ready = !handoff || !!slot;
+  const screen = { w: size.width, h: size.height };
+  const start: Pose = !slot || !from ? REST : from === 'site' ? sitePose(slot, parseSiteTile(params.tile, SITE_LOGO_TILE), LOGO_TILE) : centrePose(slot, screen);
+  const middle: Pose = slot ? centrePose(slot, screen) : REST;
+  // 0 → 1: from the start to the centre (the site only); 1 → 2: from the centre to the logo's place.
+  const route = useSharedValue(handoff ? (from === 'site' ? 0 : 1) : 2);
+  // The poses go to the UI thread as shared values, set before the glide starts.
+  const startPose = useSharedValue<Pose>(REST);
+  const middlePose = useSharedValue<Pose>(REST);
+  const enter = useSharedValue(0);
   useEffect(() => {
     if (!ready) return;
+    startPose.value = start;
+    middlePose.value = middle;
     if (reduced) {
-      enter.value = 1;
-      arrive.value = 1;
+      // Reduced motion: no glide, a short fade (motion rule 10).
+      route.value = 2;
+      enter.value = withTiming(1, { duration: 200 });
       return;
     }
-    const lead = handoff ? ARRIVE_MS + 120 : 0;
-    if (handoff)
-      arrive.value = withDelay(
-        120,
-        withTiming(1, {
-          duration: ARRIVE_MS,
-          easing: Easing.inOut(Easing.cubic),
-        }),
+    const ease = Easing.inOut(Easing.cubic);
+    let lead = 0;
+    if (handoff && from === 'site') {
+      // The address can reach the page after its first render: the glide always starts from its own start.
+      route.value = withSequence(
+        withTiming(0, { duration: 0 }),
+        withDelay(120, withTiming(1, { duration: SITE_TO_CENTRE_MS, easing: ease })),
+        withDelay(SITE_HOLD_MS, withTiming(2, { duration: SITE_SETTLE_MS, easing: ease })),
       );
-    enter.value = withDelay(
-      lead,
-      withTiming(1, {
-        duration: ENTRANCE_MS,
-        easing: Easing.out(Easing.cubic),
-      }),
-    );
-    // Right after the logo is in place: paw prints cross behind it, then (later in the loop) it hops.
-    cycle.value = withDelay(
-      lead + (handoff ? 200 : ENTRANCE_MS * 0.5),
-      withRepeat(withTiming(1, { duration: CYCLE_MS, easing: Easing.linear }), -1, false),
-    );
-  }, [ready, reduced, handoff, enter, arrive, cycle]);
-  const paws = useDerivedValue(() => window(cycle.value, 0, 0.5));
-  const arrival = useAnimatedStyle(() => ({
-    opacity: ready ? 1 : 0,
-    transform: [{ translateY: (1 - arrive.value) * centreOffset }],
-  }));
+      lead = 120 + SITE_TO_CENTRE_MS + SITE_HOLD_MS + SITE_SETTLE_MS * 0.55;
+    } else if (handoff) {
+      route.value = withSequence(withTiming(1, { duration: 0 }), withDelay(120, withTiming(2, { duration: ARRIVE_MS, easing: ease })));
+      lead = 120 + ARRIVE_MS * 0.6;
+    }
+    enter.value = withDelay(lead, withTiming(1, { duration: ENTRANCE_MS, easing: Easing.out(Easing.cubic) }));
+    // Run when the logo's place is first known (or the motion setting changes), never on every layout.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, reduced, handoff, from]);
   const logo = useAnimatedStyle(() => {
-    const p = handoff ? 1 : window(enter.value, 0, 0.45);
-    // In the loop, after the paw prints: a happy hop (crouch, jump, land with a squash, then a little wag).
-    const h = window(cycle.value, 0.6, 0.95);
-    const jump = -16 * Math.sin(Math.PI * window(h, 0.1, 0.32));
-    const squash = interpolate(h, [0, 0.08, 0.12, 0.3, 0.36, 0.44, 1], [0, 1, 0, 0, 1, 0, 0], 'clamp');
-    const wag = Math.sin(window(h, 0.48, 0.72) * Math.PI * 4) * 3 * (1 - window(h, 0.6, 0.72));
+    const r = route.value;
+    const pose = r <= 1 ? mixPose(startPose.value, middlePose.value, r) : mixPose(middlePose.value, REST, r - 1);
+    // Without a hand-off the logo appears like everything else: from 0.96 and transparent (motion rule 1).
+    const p = handoff ? 1 : window(enter.value, 0, 0.4);
     return {
-      opacity: p,
-      transform: [
-        { translateY: (1 - p) * 14 + jump },
-        { scale: interpolate(p, [0, 0.7, 1], [0.86, 1.03, 1]) },
-        { scaleX: 1 + 0.05 * squash },
-        { scaleY: 1 - 0.07 * squash },
-        { rotate: `${wag}deg` },
-      ],
+      opacity: ready ? p : 0,
+      transform: [{ translateX: pose.x }, { translateY: pose.y }, { scale: pose.scale * (APPEAR_FROM_SCALE + (1 - APPEAR_FROM_SCALE) * p) }],
     };
   });
-  const tagline = useRise(enter, 0.25, 0.6);
-  const arcStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: (1 - window(enter.value, 0.3, 0.75)) * 160 }],
-  }));
-  const first = useRise(enter, 0.55, 0.85, 24);
-  const second = useRise(enter, 0.65, 0.95, 24);
-  const third = useRise(enter, 0.75, 1, 24);
+  const tagline = useRise(enter, 0.15, 0.55);
+  const sheet = useAnimatedStyle(() => {
+    const p = window(enter.value, 0.1, 0.6);
+    return { opacity: p, transform: [{ translateY: (1 - p) * 60 }] };
+  });
+  const first = useRise(enter, 0.35, 0.75, 16);
+  const second = useRise(enter, 0.45, 0.85, 16);
+  const third = useRise(enter, 0.55, 0.95, 16);
+  const fourth = useRise(enter, 0.65, 1, 16);
 
   // Each sign-in step fades in when it replaces the previous one.
   const swap = useSharedValue(1);
   useEffect(() => {
     if (reduced) return;
     swap.value = 0;
-    swap.value = withTiming(1, {
-      duration: 260,
-      easing: Easing.out(Easing.quad),
-    });
+    swap.value = withTiming(1, { duration: 260, easing: Easing.out(Easing.quad) });
   }, [s.step, reduced, swap]);
-  const swapStyle = useAnimatedStyle(() => ({
-    opacity: swap.value,
-    transform: [{ translateY: (1 - swap.value) * 12 }],
-  }));
+  const swapStyle = useAnimatedStyle(() => ({ opacity: swap.value, transform: [{ translateY: (1 - swap.value) * 12 }] }));
 
-  const actionsWidth = Math.min(w * 0.8, layout.maxContentWidth);
+  const [sheetHeight, setSheetHeight] = useState(0);
+  // The photo fills what the sheet leaves, and runs under its rounded top.
+  const photoHeight = wide ? size.height : Math.max(size.height - sheetHeight + SHEET_RADIUS, size.height * 0.4);
+  const showTagline = size.height >= 560;
 
   return (
     <KeyboardAvoidingView
       style={styles.root}
       behavior={ios ? 'padding' : undefined}
-      onLayout={(e) =>
-        setSize({
-          width: e.nativeEvent.layout.width,
-          height: e.nativeEvent.layout.height,
-        })
-      }>
-      <StatusBar style="dark" />
-      <LinearGradient colors={gradients.logoGround} style={StyleSheet.absoluteFill} pointerEvents="none" />
-      {/* Language right away, before any account (founder's request, 01/12/2026). */}
+      onLayout={(e) => {
+        setSize({ width: e.nativeEvent.layout.width, height: e.nativeEvent.layout.height });
+        measureSlot();
+      }}>
+      <StatusBar style={night ? 'light' : 'dark'} />
+      <View style={[styles.photo, { height: photoHeight }]} pointerEvents="none">
+        <Image source={STREET} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={wide ? 'center' : 'top center'} accessibilityIgnoresInvertColors />
+        <View style={[StyleSheet.absoluteFill, styles.shade]} />
+        <LinearGradient colors={gradients.welcomeVeil} locations={gradients.welcomeVeilStops} style={StyleSheet.absoluteFill} />
+      </View>
+      {/* Language and theme right away, before any account (founder's request, 01/12/2026). */}
       <View style={[styles.language, { top: insets.top + spacing.sm }]}>
         {/* The showcase pages again, any time (founder's request, 06/12/2026). */}
         <Tappable
@@ -244,122 +227,85 @@ export default function Welcome() {
           onPress={() => router.push('/intro?from=welcome' as Href)}
           style={styles.info}
           testID="welcome-discover">
-          <Icon name="info" size={20} color="action" />
+          <Icon name="info" size={20} color="brand" />
         </Tappable>
         <ThemePill />
         <LanguagePill />
       </View>
-      {fromIntro ? <DiscoverHint top={insets.top + spacing.sm + 46} /> : null}
-      <View style={[styles.top, { paddingTop: insets.top + topPad }]} onLayout={(e) => setTopY(e.nativeEvent.layout.y)}>
-        <Animated.View style={[styles.logoSlot, arrival]} onLayout={(e) => setLogoY(e.nativeEvent.layout.y)}>
-          <PawTrail progress={paws} size={logoWidth} />
-          <Animated.View style={logo}>
-            <Image
-              source={brandLogo()}
-              style={{ width: logoWidth, height: logoHeight }}
-              contentFit="contain"
-              accessibilityRole="header"
-              accessibilityLabel="4PetsGo"
-            />
-          </Animated.View>
-        </Animated.View>
-        <Animated.View style={tagline}>
-          <Text style={styles.tagline}>{oneLine ? 'Your Pet, their care, one place!' : 'Your Pet, their care,\none place!'}</Text>
-        </Animated.View>
-      </View>
-
-      {/* Happy pets peeking over the arc (hidden while typing an e-mail or a code, to keep room for the keyboard). */}
-      {s.step === 'choices' ? (
-        petsWidth > 0 ? (
-          <View style={[styles.pets, { marginBottom: -petsOverlap }]}>
-            <HappyPets width={petsWidth} enter={enter} headroom={petsHeadroom} />
+      {from === 'intro' ? <DiscoverHint top={insets.top + spacing.sm + 46} /> : null}
+      <View style={wide ? styles.wideRow : styles.column}>
+        <View style={[styles.top, { paddingTop: insets.top + spacing.xxl }, wide ? styles.topWide : null]}>
+          <View ref={slotRef} onLayout={measureSlot} collapsable={false}>
+            <Animated.View style={logo}>
+              <Image source={brandLogo()} style={{ width: logoWidth, height: logoHeight }} contentFit="contain" accessibilityRole="header" accessibilityLabel="4PetsGo" />
+            </Animated.View>
           </View>
-        ) : null
-      ) : null}
-
-      {/* Cream arc rising from below, carrying the sign-in, as in the mock-up. */}
-      <Animated.View
-        style={[styles.arcWrap, { paddingBottom: Math.max(insets.bottom, spacing.lg) }, arcStyle]}
-        onLayout={(e) => setArcAreaHeight(e.nativeEvent.layout.height)}>
-        <View
-          style={[
-            styles.arc,
-            {
-              width: arc,
-              height: arc,
-              borderRadius: arc / 2,
-              left: (size.width - arc) / 2,
-            },
-          ]}>
-          {/* Beige at the top of the arc, melting back into the sage background at the bottom of the screen. */}
-          <LinearGradient
-            colors={[colors.background, colors.background, gradients.logoGround[2]]}
-            locations={[0, 0.3, 1]}
-            style={{ width: arc, height: arcAreaHeight }}
-          />
+          {showTagline ? (
+            <Animated.View style={tagline}>
+              <Text style={styles.tagline} raw>
+                Your Pet, their care, one place!
+              </Text>
+            </Animated.View>
+          ) : null}
         </View>
 
-        <Animated.View style={[styles.actions, { width: actionsWidth }, swapStyle]}>
-          {s.step === 'choices' ? (
-            <>
-              {ios ? (
-                <Animated.View style={first}>
-                  <AppleAuthentication.AppleAuthenticationButton
-                    buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
-                    buttonStyle={AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
-                    cornerRadius={radius.md}
-                    style={styles.apple}
-                    onPress={s.apple}
-                  />
-                </Animated.View>
-              ) : null}
-              {/* Google only once it is switched on in the Supabase project (never a provider error page). */}
-              {showGoogle ? (
-              <Animated.View style={ios ? second : first}>
-                <Button
-                  label="Continuer avec Google"
-                  icon="mci:google"
-                  variant="secondary"
-                  loading={s.busy === 'google'}
-                  onPress={s.google}
-                  testID="welcome-google"
-                />
-              </Animated.View>
-              ) : null}
-              <Animated.View style={ios ? third : second}>
-                <Button
-                  label="Continuer avec un e-mail"
-                  icon="mail"
-                  variant={ios ? 'secondary' : 'primary'}
-                  onPress={() => s.go('email')}
-                  testID="welcome-email"
-                />
-              </Animated.View>
-              <Animated.View style={third}>
+        <Animated.View
+          style={[styles.sheet, wide ? styles.sheetWide : { paddingBottom: Math.max(insets.bottom, spacing.lg) }, sheet]}
+          onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}>
+          <ScrollView bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetContent} style={{ maxHeight: size.height - insets.top - (wide ? spacing.xxl * 2 : 140) }}>
+            <Animated.View style={[styles.actions, swapStyle]}>
+              {s.step !== 'choices' ? (
                 <Tappable
                   accessibilityRole="button"
-                  onPress={() => router.push('/onboarding/role')}
-                  style={[styles.link, oneLine ? styles.linkRow : null]}
-                  testID="welcome-start">
-                  <Text variant="callout" color="textMuted">
-                    Pas encore de compte ?
+                  accessibilityLabel="Retour"
+                  onPress={() => s.go(s.step === 'email' ? 'choices' : 'email')}
+                  style={styles.back}
+                  testID="welcome-back">
+                  <Icon name="chevron-left" size={18} color="textMuted" />
+                  <Text variant="label" color="textMuted">
+                    {s.step === 'email' ? 'Autres options' : 'Retour à la connexion'}
                   </Text>
-                  <Text variant="bodyStrong">Créer un compte</Text>
                 </Tappable>
-              </Animated.View>
-            </>
-          ) : (
-            <>
-              <Tappable
-                accessibilityRole="button"
-                accessibilityLabel="Retour"
-                onPress={() => s.go(s.step === 'email' ? 'choices' : 'email')}
-                style={styles.back}
-                testID="welcome-back">
-                <Icon name="chevron-left" size={20} />
-                <Text variant="callout">{s.step === 'email' ? 'Autres options' : 'Retour à la connexion'}</Text>
-              </Tappable>
-              {s.step === 'email' ? (
+              ) : null}
+              {s.step === 'choices' || s.step === 'email' ? (
+                <Text variant="displayM" color="brandText" accessibilityRole="header">
+                  Me connecter
+                </Text>
+              ) : null}
+              {s.step === 'choices' ? (
+                <>
+                  {ios ? (
+                    <Animated.View style={first}>
+                      <AppleAuthentication.AppleAuthenticationButton
+                        buttonType={AppleAuthentication.AppleAuthenticationButtonType.CONTINUE}
+                        buttonStyle={night ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK}
+                        cornerRadius={radius.pill}
+                        style={styles.apple}
+                        onPress={s.apple}
+                      />
+                    </Animated.View>
+                  ) : null}
+                  {/* Google only once it is switched on in the Supabase project (never a provider error page). */}
+                  {showGoogle ? (
+                    <Animated.View style={ios ? second : first}>
+                      <Button label="Continuer avec Google" icon="mci:google" variant="outline" loading={s.busy === 'google'} onPress={s.google} style={styles.pill} testID="welcome-google" />
+                    </Animated.View>
+                  ) : null}
+                  <Animated.View style={ios ? third : second}>
+                    <Button label="Continuer avec un e-mail" icon="mail" variant="secondary" onPress={() => s.go('email')} style={styles.pill} testID="welcome-email" />
+                  </Animated.View>
+                  <Animated.View style={[ios ? fourth : third, styles.or]}>
+                    <View style={styles.rule} />
+                    <Text variant="caption" color="textMuted">
+                      Pas encore de compte ?
+                    </Text>
+                    <View style={styles.rule} />
+                  </Animated.View>
+                  <Animated.View style={fourth}>
+                    <Button label="Créer un compte" variant="soft" onPress={() => router.push('/onboarding/role')} style={styles.pill} testID="welcome-start" />
+                  </Animated.View>
+                </>
+              ) : s.step === 'email' ? (
                 <>
                   <Input
                     label="Adresse e-mail"
@@ -394,20 +340,14 @@ export default function Welcome() {
                     testID="signin-password"
                   />
                   <Tappable accessibilityRole="button" onPress={() => s.go('forgot')} style={styles.forgot} testID="signin-forgot">
-                    <Text variant="callout" color="primary">
+                    <Text variant="label" color="actionText">
                       Mot de passe oublié ?
                     </Text>
                   </Tappable>
                   <Captcha />
-                  <Button label="Se connecter" disabled={!s.canSignIn} loading={s.busy === 'email'} onPress={s.signIn} testID="signin-submit" />
+                  <Button label="Se connecter" disabled={!s.canSignIn} loading={s.busy === 'email'} onPress={s.signIn} style={styles.pill} testID="signin-submit" />
                   {s.unconfirmed ? (
-                    <Button
-                      label="Renvoyer l’e-mail de confirmation"
-                      variant="ghost"
-                      loading={s.busy === 'resend'}
-                      onPress={s.resend}
-                      testID="signin-resend"
-                    />
+                    <Button label="Renvoyer l’e-mail de confirmation" variant="ghost" loading={s.busy === 'resend'} onPress={s.resend} testID="signin-resend" />
                   ) : null}
                 </>
               ) : s.step === 'forgot' ? (
@@ -424,7 +364,7 @@ export default function Welcome() {
                     testID="forgot-email"
                   />
                   <Captcha />
-                  <Button label="Recevoir le lien" disabled={!s.emailValid} loading={s.busy === 'forgot'} onPress={s.forgot} testID="forgot-send" />
+                  <Button label="Recevoir le lien" disabled={!s.emailValid} loading={s.busy === 'forgot'} onPress={s.forgot} style={styles.pill} testID="forgot-send" />
                 </>
               ) : (
                 <>
@@ -434,34 +374,31 @@ export default function Welcome() {
                   <Text variant="callout" align="center" testID="forgot-sent">
                     Si un compte existe pour <Text variant="bodyStrong" raw>{s.email.trim()}</Text>, un e-mail vient de lui être envoyé. Ouvrez le lien pour choisir un nouveau mot de passe.
                   </Text>
-                  <Button label="Retour à la connexion" variant="secondary" onPress={() => s.go('email')} />
+                  <Button label="Retour à la connexion" variant="secondary" onPress={() => s.go('email')} style={styles.pill} />
                 </>
               )}
-            </>
-          )}
-          {endedNotice && !s.error ? (
-            <Text variant="caption" color="danger" align="center" testID="session-ended">
-              {endedNotice}
-            </Text>
-          ) : null}
-          {s.info ? (
-            <Text variant="caption" color="success" align="center" testID="signin-info">
-              {s.info}
-            </Text>
-          ) : null}
-          {s.error ? (
-            <Text variant="caption" color="danger" align="center" testID="signin-error">
-              {s.error}
-            </Text>
-          ) : null}
+              {endedNotice && !s.error ? (
+                <Text variant="caption" color="danger" align="center" testID="session-ended">
+                  {endedNotice}
+                </Text>
+              ) : null}
+              {s.info ? (
+                <Text variant="caption" color="success" align="center" testID="signin-info">
+                  {s.info}
+                </Text>
+              ) : null}
+              {s.error ? (
+                <Text variant="caption" color="danger" align="center" testID="signin-error">
+                  {s.error}
+                </Text>
+              ) : null}
+            </Animated.View>
+          </ScrollView>
         </Animated.View>
-      </Animated.View>
+      </View>
     </KeyboardAvoidingView>
   );
 }
-
-// One line of tagline.
-const TAGLINE_LINE = 27;
 
 /** Right after the showcase pages: where to find them again (« Découvrir 4PetsGo » under the « i »), for 5 s. */
 function DiscoverHint({ top }: { top: number }) {
@@ -482,61 +419,36 @@ function DiscoverHint({ top }: { top: number }) {
 }
 
 const styles = themedStyles(() => ({
-  root: { flex: 1, backgroundColor: gradients.logoGround[2] },
+  root: { flex: 1, backgroundColor: colors.background },
+  photo: { position: 'absolute', top: 0, left: 0, right: 0, overflow: 'hidden' },
+  shade: { backgroundColor: colors.welcomeShade },
   language: { position: 'absolute', right: layout.screenPadding, zIndex: 3, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   hint: { position: 'absolute', right: layout.screenPadding + 40, zIndex: 3, backgroundColor: colors.forest, borderRadius: radius.md, paddingHorizontal: spacing.sm + 2, paddingVertical: spacing.xs + 2 },
   hintArrow: { position: 'absolute', top: -5, right: 14, width: 10, height: 10, backgroundColor: colors.forest, transform: [{ rotate: '45deg' }] },
   hintText: { fontWeight: '700' },
-  info: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
+  info: { width: 38, height: 38, borderRadius: 19, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  column: { flex: 1 },
+  wideRow: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.xxxl, gap: spacing.xxxl },
+  top: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md, paddingHorizontal: layout.screenPadding, paddingBottom: spacing.xl },
+  topWide: { paddingTop: 0, paddingBottom: 0 },
+  tagline: { fontFamily: fontFamily.system, fontSize: 18, lineHeight: 24, fontWeight: '700', color: colors.text, textAlign: 'center' },
+  sheet: {
     backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.accent,
-  },
-  top: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: layout.screenPadding,
-  },
-  logoSlot: { alignItems: 'center', justifyContent: 'center' },
-  tagline: {
-    fontFamily: fontFamily.system,
-    fontSize: 20,
-    lineHeight: TAGLINE_LINE,
-    color: colors.wordmark,
-    textAlign: 'center',
-  },
-  arcWrap: {
+    borderTopLeftRadius: SHEET_RADIUS,
+    borderTopRightRadius: SHEET_RADIUS,
     width: '100%',
-    paddingTop: spacing.xxxl + spacing.md,
-    overflow: 'hidden',
+    maxWidth: layout.maxContentWidth,
+    alignSelf: 'center',
     zIndex: 1,
   },
-  pets: { zIndex: 2 },
-  arc: { position: 'absolute', top: 0, overflow: 'hidden' },
-  actions: { alignSelf: 'center', gap: spacing.md },
+  sheetWide: { width: 440, borderRadius: SHEET_RADIUS, paddingBottom: spacing.sm, boxShadow: '0 18px 48px rgba(0, 0, 0, 0.18)' },
+  sheetContent: { paddingHorizontal: spacing.xl, paddingTop: spacing.xl, paddingBottom: spacing.sm },
+  actions: { gap: spacing.md },
+  pill: { borderRadius: radius.pill },
   apple: { height: 52, width: '100%' },
+  or: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  rule: { flex: 1, height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   forgot: { alignSelf: 'flex-end', paddingVertical: spacing.xxs },
   sent: { alignSelf: 'center', width: 56, height: 56, borderRadius: radius.pill, backgroundColor: colors.brandSurface, alignItems: 'center', justifyContent: 'center' },
-  // Short screens: "Pas encore de compte ? Créer un compte" on one line, the height goes to the pets.
-  linkRow: { flexDirection: 'row', justifyContent: 'center', gap: spacing.xs },
-  link: {
-    alignSelf: 'center',
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    gap: 2,
-  },
-  back: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xxs,
-    alignSelf: 'flex-start',
-    paddingVertical: spacing.xxs,
-  },
+  back: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs, alignSelf: 'flex-start', paddingVertical: spacing.xxs },
 }));

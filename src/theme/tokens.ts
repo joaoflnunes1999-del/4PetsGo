@@ -105,6 +105,9 @@ const LIGHT_GRADIENTS = {
   tipShade: ['rgba(0,0,0,0)', 'rgba(0,0,0,0.18)'] as const,
   /** Transparent end of the fade over the left edge of the Owner Club photo (forest 800 at 0). */
   clubEdgeClear: 'rgba(18,48,42,0)',
+  /** Entry screen: the veil over the top of the street photo, so the logo and the tagline read (top → bottom). */
+  welcomeVeil: ['rgba(247,244,237,0.86)', 'rgba(247,244,237,0.7)', 'rgba(247,244,237,0)'] as const,
+  welcomeVeilStops: [0, 0.55, 0.85] as const,
   /** Rewards: Paw Points, levels. */
   gold: ['#F8C46C', palette.gold[500]] as const,
   /** Pricing pages (Pro, Owner Club): sage → ivory ground behind the glass. */
@@ -138,6 +141,8 @@ const LIGHT_COLORS = {
   /** The one main action per screen: terracotta (solid fallback of `gradients.action`). */
   action: palette.terracotta[500],
   actionPressed: palette.terracotta[600],
+  /** Entry screen: a shade over the whole street photo (none by day). */
+  welcomeShade: 'rgba(17, 25, 22, 0)',
   /** Forest surfaces that stay forest at night (identity cards, the Club slide, the monthly plan button). */
   forest: palette.green[700],
   forestDeep: palette.green[800],
@@ -283,8 +288,6 @@ const LIGHT_COLORS = {
   photoBackdrop: palette.white,
   /** Ground of the sign-up slides under the white form card (ivory by day). */
   onboardingGround: palette.ink[25],
-  /** Ring around the happy pets' photos (entry screen): white by day, mid green at night (a mid brand green, between the dark ground and the day's white). */
-  petRing: palette.white,
 } as const;
 
 /** The colours in use: day values, replaced in place by `applyThemeTokens` (theme/mode.ts) at night. */
@@ -307,7 +310,7 @@ const NIGHT_COLORS: Widen<typeof LIGHT_COLORS> = {
   text: '#EEEBE3', textMuted: '#A3B2A8', textSubtle: '#76857C',
   primary: palette.green[200], primaryPressed: '#CFE0D3', primarySoft: '#22302A', secondary: palette.green[200], brand: palette.green[200], brandText: '#CFE0D3', brandTint: '#22302A', brandSurface: '#22302A',
   actionSoft: 'rgba(232, 137, 106, 0.16)', actionSoftText: '#F2A88C', actionSoftBorder: 'rgba(232, 137, 106, 0.22)', actionText: '#F2A88C',
-  welcomeBackground: '#111916', wordmark: '#CFE0D3', selected: '#2D5446', selectedBorder: '#2D5446',
+  welcomeBackground: '#111916', welcomeShade: 'rgba(17, 25, 22, 0.45)', wordmark: '#CFE0D3', selected: '#2D5446', selectedBorder: '#2D5446',
   accentStrong: '#F8C46C', accentSoft: '#3A2C12', success: palette.green[200], successSoft: '#22302A', warning: '#F8C46C', warningSoft: '#3A2C12',
   danger: '#FF6B7A', dangerSoft: '#3A1D22', info: palette.green[200], infoSoft: '#22302A',
   skyLeaf: '#1F2E28', stageTrack: '#2B3833', skyWaterMint: '#1A2E2B', skyHoney: '#2F2A1C', skyBlueSage: '#1D2C2B', skySage: '#222D24',
@@ -323,11 +326,12 @@ const NIGHT_COLORS: Widen<typeof LIGHT_COLORS> = {
   introTrack: 'rgba(207, 224, 211, 0.18)', introVerified: palette.green[200],
   chatBackground: '#0F1613', bubbleOwn: '#24453A', bubbleOther: '#22302A', sentTicks: '#7D8A83',
   scrim: 'rgba(0, 0, 0, 0.55)', scrimBlur: 'rgba(0, 0, 0, 0.45)', skeleton: 'rgba(207, 224, 211, 0.07)', skeletonShine: 'rgba(255, 255, 255, 0.08)',
-  islandGlass: 'rgba(26, 36, 32, 0.88)', islandOutline: 'rgba(207, 224, 211, 0.18)', photoBackdrop: '#1A2420', onboardingGround: '#111916', petRing: palette.green[500],
+  islandGlass: 'rgba(26, 36, 32, 0.88)', islandOutline: 'rgba(207, 224, 211, 0.18)', photoBackdrop: '#1A2420', onboardingGround: '#111916',
 };
 
 const NIGHT_GRADIENTS: Widen<typeof LIGHT_GRADIENTS> = {
   welcome: ['#16211D', '#131C18', '#0F1613'],
+  welcomeVeil: ['rgba(17,25,22,0.82)', 'rgba(17,25,22,0.6)', 'rgba(17,25,22,0)'],
   logoGround: ['#1A2621', '#151F1B', '#111916'],
   stageBar: [palette.green[500], palette.green[200]],
   tabSkyFade: ['rgba(17,25,22,0)', 'rgba(17,25,22,0.82)', '#111916'],

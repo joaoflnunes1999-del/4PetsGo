@@ -19,6 +19,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BRAND_LOGO_RATIO, brandLogo, HANDOFF_MS, INTRO_LOGO_WIDTH, welcomeLogoWidth } from '@/components/intro/brandLogo';
+import { CENTRE_SCALE } from '@/features/motion/logoHandoff';
 import { ChapterRing, FRAME, RoleChoice, SlideBody, SlideFrame, SLIDES, useSlideReveal, type Slide } from '@/components/intro/PhotoSlides';
 import { step as window } from '@/components/intro/timeline';
 import { Button, Glass, Tappable, Text, useRowStretch } from '@/components/ui';
@@ -115,7 +116,8 @@ export default function IntroScreen() {
   const reduced = useReducedMotion();
   const logoTop = insets.top + spacing.sm;
   const toCentre = screen.height / 2 - (logoTop + LOGO_HEIGHT / 2);
-  const toScale = screen.width ? welcomeLogoWidth(screen.width, screen.height, insets.top) / INTRO_LOGO_WIDTH : 1;
+  // The entry screen picks the logo up at the centre, at `CENTRE_SCALE` of its own size (features/motion/logoHandoff).
+  const toScale = screen.width ? (welcomeLogoWidth(screen.width, screen.height, insets.top) * CENTRE_SCALE) / INTRO_LOGO_WIDTH : 1;
   const logoStyle = useAnimatedStyle(() => {
     const p = exit.value;
     return {

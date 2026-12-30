@@ -1,4 +1,4 @@
-import { layout, themeMode } from '@/theme';
+import { themeMode } from '@/theme';
 
 /**
  * Logo T3 (founder's choice of 30/12/2026): the cream square with the paw above « 4PetsGo » (« 4Pets » deep brown,
@@ -14,17 +14,31 @@ export const BRAND_LOGO_RATIO = 1478 / 1548;
 /** Logo width on the showcase pages (top centre). */
 export const INTRO_LOGO_WIDTH = 92;
 
-/** Logo width on the entry screen (shared with the showcase hand-off so both ends match exactly). */
+/** Where the cream square sits in the stacked logo image (scripts/brand-assets.mjs): its centre and its width. */
+export const LOGO_TILE = { cx: 0.5, cy: 0.341, w: 760 / 1548 } as const;
+
+/**
+ * Logo width on the entry screen (shared with the showcase hand-off so both ends match exactly): the cream square
+ * about 64 pt on a phone (approved mock-up of 30/12/2026), up to 84 pt on tall screens, never more than a fifth of
+ * the height.
+ */
 export function welcomeLogoWidth(width: number, height: number, insetTop: number): number {
-  const w = Math.min(width, layout.maxContentWidth + 40);
-  // On short screens the logo shrinks, so the accent strokes never touch the top edge and the happy pets always
-  // keep room under the tagline (founder's requests of 02/12/2026: the bubbles must stay, and be big enough; the
-  // tagline must be readable): 26 % of the height from 820 pt, down to 17 % at 560 pt and below.
   const h = height - insetTop;
-  const share = 0.17 + 0.09 * Math.min(1, Math.max(0, (h - 560) / 260));
-  return Math.min(w * 0.5, h * share);
+  const tile = Math.max(52, Math.min(84, h * 0.08, width * 0.2));
+  return tile / LOGO_TILE.w;
 }
+
+/**
+ * The logo square of 4petsgo.com's header (`site/landing.css`, `.brand .tile`): its centre and size in CSS px from the
+ * top left of the window. « Me connecter » on the site opens the entry screen with `from=site`: the logo starts there,
+ * glides to the centre of the screen, then settles in its place (founder's request of 30/12/2026).
+ */
+export const SITE_LOGO_TILE = { x: 44, y: 36, size: 40 } as const;
 
 /** Duration of the showcase → entry hand-off (logo to the centre, then to its place). */
 export const HANDOFF_MS = 700;
 export const ARRIVE_MS = 650;
+/** From the site: the corner to the centre, a short pause, then the centre to its place. */
+export const SITE_TO_CENTRE_MS = 620;
+export const SITE_HOLD_MS = 180;
+export const SITE_SETTLE_MS = 640;
