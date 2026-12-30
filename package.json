@@ -53,6 +53,7 @@
   },
   "devDependencies": {
     "@iconify-json/mdi": "^1.2.3",
+    "@iconify-json/ph": "^1.2.2",
     "@iconify-json/solar": "^1.2.18",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
