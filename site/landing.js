@@ -154,22 +154,36 @@
     summary.setAttribute('aria-haspopup', 'menu');
     summary.setAttribute('aria-expanded', 'false');
     var timer = 0;
+    // Closed, the panel is fully hidden (no circle left under the button). One menu at a time, never both on
+    // screen: a menu opening while the other closes waits until that one has gone (founder's report, 30/12/2026).
+    menu.closedAt = 0;
     menu.show = function () {
-      menus.forEach(function (m) { if (m !== menu && m.open) m.hide(false); });
+      var wait = 0;
+      menus.forEach(function (m) {
+        if (m === menu) return;
+        if (m.open && m.getAttribute('data-closing') !== '1') m.hide(false);
+        wait = Math.max(wait, m.closedAt - Date.now());
+      });
       clearTimeout(timer);
+      menu.removeAttribute('data-closing');
       menu.open = true;
       summary.setAttribute('aria-expanded', 'true');
-      requestAnimationFrame(function () {
-        menu.classList.add('menu-w');
-        timer = setTimeout(function () { menu.classList.add('menu-h'); items[0].focus({ preventScroll: true }); }, reduceMenus ? 0 : 170);
-      });
+      timer = setTimeout(function () {
+        requestAnimationFrame(function () {
+          menu.classList.add('menu-w');
+          timer = setTimeout(function () { menu.classList.add('menu-h'); items[0].focus({ preventScroll: true }); }, reduceMenus ? 0 : 200);
+        });
+      }, Math.max(0, wait));
     };
     menu.hide = function (focusButton) {
       if (!menu.open) return;
       clearTimeout(timer);
+      var ms = reduceMenus ? 120 : 240;
+      menu.setAttribute('data-closing', '1');
+      menu.closedAt = Date.now() + ms;
       summary.setAttribute('aria-expanded', 'false');
-      menu.classList.remove('menu-h');
-      timer = setTimeout(function () { menu.classList.remove('menu-w'); timer = setTimeout(function () { menu.open = false; }, reduceMenus ? 0 : 280); }, reduceMenus ? 0 : 160);
+      menu.classList.remove('menu-h', 'menu-w');
+      timer = setTimeout(function () { menu.open = false; menu.removeAttribute('data-closing'); }, ms);
       if (focusButton) summary.focus();
     };
     summary.addEventListener('click', function (e) {
@@ -478,4 +492,78 @@ function stretchTabs(list, tabs) {
     if (!raf) raf = requestAnimationFrame(loop);
   }, { passive: true });
   document.addEventListener('mouseleave', function () { state.forEach(function (s) { s.tx = 0; s.ty = 0; }); if (!raf) raf = requestAnimationFrame(loop); });
+})();
+
+// Service choice of the hero search (founder's report, 30/12/2026: the browser's own blue list): our listbox, grown
+// from the field like the language and account menus; the native select stays, hidden, for the form and without JS.
+(function () {
+  var field = document.querySelector('.hb-svc');
+  var select = field && field.querySelector('select');
+  if (!select) return;
+  var pick = document.createElement('button');
+  pick.type = 'button';
+  pick.className = 'hb-pick';
+  pick.setAttribute('aria-haspopup', 'listbox');
+  pick.setAttribute('aria-expanded', 'false');
+  pick.setAttribute('aria-label', select.getAttribute('aria-label') || '');
+  var list = document.createElement('div');
+  list.className = 'hb-list';
+  list.id = 'hb-svc-list';
+  list.setAttribute('role', 'listbox');
+  pick.setAttribute('aria-controls', list.id);
+  var opts = Array.prototype.map.call(select.options, function (o) {
+    var el = document.createElement('div');
+    el.setAttribute('role', 'option');
+    el.tabIndex = -1;
+    el.dataset.value = o.value;
+    el.textContent = o.textContent;
+    el.appendChild(document.createElement('i'));
+    list.appendChild(el);
+    return el;
+  });
+  function sync() {
+    pick.textContent = select.options[select.selectedIndex].textContent;
+    opts.forEach(function (el) { el.setAttribute('aria-selected', el.dataset.value === select.value ? 'true' : 'false'); });
+  }
+  select.hidden = true;
+  select.parentNode.insertBefore(pick, select);
+  field.appendChild(list);
+  sync();
+  function open() {
+    var menus = document.querySelectorAll('.lang-menu, .acct-menu');
+    for (var i = 0; i < menus.length; i++) if (menus[i].open && menus[i].hide) menus[i].hide(false);
+    field.classList.add('picking');
+    pick.setAttribute('aria-expanded', 'true');
+    var at = opts.filter(function (el) { return el.getAttribute('aria-selected') === 'true'; })[0] || opts[0];
+    at.focus({ preventScroll: true });
+  }
+  function close(focusButton) {
+    if (!field.classList.contains('picking')) return;
+    field.classList.remove('picking');
+    pick.setAttribute('aria-expanded', 'false');
+    if (focusButton) pick.focus({ preventScroll: true });
+  }
+  function choose(el) {
+    select.value = el.dataset.value;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+    sync();
+    close(true);
+  }
+  field.addEventListener('click', function (e) {
+    var el = e.target.closest('[role="option"]');
+    if (el) { choose(el); return; }
+    if (field.classList.contains('picking')) close(true); else open();
+  });
+  pick.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); }
+  });
+  list.addEventListener('keydown', function (e) {
+    var at = opts.indexOf(document.activeElement);
+    if (e.key === 'Escape' || e.key === 'Tab') { if (e.key === 'Escape') e.preventDefault(); close(e.key === 'Escape'); return; }
+    if ((e.key === 'Enter' || e.key === ' ') && at >= 0) { e.preventDefault(); choose(opts[at]); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    opts[(at + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length].focus();
+  });
+  document.addEventListener('pointerdown', function (e) { if (!field.contains(e.target)) close(false); });
 })();
