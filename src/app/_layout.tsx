@@ -10,7 +10,7 @@ import { ExpandHost, setExpandReducedMotion } from '@/components/motion/ExpandHo
 import { AlertsCenter } from '@/components/notifications/AlertsCenter';
 import { ServiceNotice } from '@/components/system/ServiceNotice';
 import { UpdateBanner } from '@/components/system/UpdateBanner';
-import { useLanguage } from '@/i18n';
+import { retryLanguage, useLanguage, useLanguageReady } from '@/i18n';
 import { applyLanguageFromUrl } from '@/lib/urlLanguage';
 import { noteActivity, startAccountSync } from '@/store/accountSync';
 import '@/store/drafts';
@@ -31,8 +31,13 @@ export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<vo
 }
 
 export default function RootLayout() {
-  // System font (San Francisco): nothing to load, only the persisted store.
-  const ready = useHydrated();
+  // System font (San Francisco): nothing to load, only the persisted store and the dictionary of the member's language
+  // (downloaded alone, speed review of 30/12/2026). Waited for once: a later language change keeps the screens.
+  const hydrated = useHydrated();
+  const language = useLanguageReady();
+  const [started, setStarted] = useState(false);
+  const ready = started || (hydrated && language === 'ready');
+  if (ready && !started) setStarted(true);
   const reduced = useReducedMotion();
   useEffect(() => setExpandReducedMotion(reduced), [reduced]);
   // The page says which language it shows (it said « fr » in every language: Safari then « translated » a page
@@ -70,7 +75,7 @@ export default function RootLayout() {
     return () => clearTimeout(t);
   }, [switching]);
 
-  if (!ready) return null;
+  if (!ready) return hydrated && language === 'failed' ? <ServiceNotice onRetry={retryLanguage} /> : null;
 
   return (
     <GestureHandlerRootView key={mode} style={{ flex: 1, backgroundColor: colors.background }}>

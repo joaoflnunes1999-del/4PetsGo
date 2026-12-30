@@ -33,6 +33,9 @@ const MONTHS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'aoû
  * visits and requests followed, how fast they answer, their price against their area, their ratings, their
  * earnings, and what to do better. Counts only: who saw them is never shown.
  */
+/** The statistics last read in this session, by account and period (shown at once when the screen opens again). */
+const lastStats = new Map<string, SitterStats>();
+
 export function StatsScreen({ asTab }: { asTab?: boolean }) {
   // A tab of the floating island (`asTab`), or a pushed screen (/stats, from the Pro page on a phone).
   const frame = asTab ? { hero: { title: 'Statistiques' } } : { back: true, title: 'Mes statistiques' };
@@ -53,12 +56,15 @@ export function StatsScreen({ asTab }: { asTab?: boolean }) {
     if (!live) return;
     let alive = true;
     fetchSitterStats(days)
-      .then((stats) => alive && setResult({ days, stats }))
+      .then((stats) => {
+        lastStats.set(`${uid}:${days}`, stats);
+        if (alive) setResult({ days, stats });
+      })
       .catch((e: Error) => alive && setResult({ days, error: e.message }));
     return () => {
       alive = false;
     };
-  }, [live, days, attempt]);
+  }, [live, uid, days, attempt]);
 
   if (role !== 'sitter' || !sitter) {
     return (
@@ -68,14 +74,17 @@ export function StatsScreen({ asTab }: { asTab?: boolean }) {
     );
   }
 
-  const stats = live ? (result?.days === days ? result.stats : undefined) : demoSitterStats(days, currencyFor(getCity(sitter.cityId).country), new Date(), pro);
+  // The figures last shown for this period stay on screen while they are read again (no placeholder at each visit).
+  const stats = live ? ((result?.days === days ? result.stats : undefined) ?? lastStats.get(`${uid}:${days}`)) : demoSitterStats(days, currencyFor(getCity(sitter.cityId).country), new Date(), pro);
   const error = live && result?.days === days ? result.error : undefined;
 
   // Pull to refresh (founder's request of 08/12/2026): reads the statistics again.
   const reload = async () => {
     if (!live) return;
     try {
-      setResult({ days, stats: await fetchSitterStats(days) });
+      const fresh = await fetchSitterStats(days);
+      lastStats.set(`${uid}:${days}`, fresh);
+      setResult({ days, stats: fresh });
     } catch (e) {
       setResult({ days, error: (e as Error).message });
     }

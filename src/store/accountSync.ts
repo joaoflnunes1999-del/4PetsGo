@@ -16,7 +16,7 @@ import { planSync, settledHashes } from '@/features/sync/plan';
 import { currentLanguage } from '@/i18n';
 import { loadedDays } from '@/features/sitters/capacity';
 import { usesHandoverCodes } from '@/features/booking/missionFlow';
-import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchClubUntil, fetchDayLoads, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchShowcaseLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type RemoteAccount } from '@/lib/remote';
+import { clearPendingSignup, currentUser, fetchAccount, fetchClientNotes, fetchClubUntil, fetchMyInvites, fetchSentInvites, fetchLikeActivity, fetchShowcaseLikeActivity, fetchMissionChats, fetchRequests, fetchWallet, fetchSitters, refreshPhotoUrls, runOp, watchLikes, watchMissions, watchRequests, type MissionChatContext, type RemoteAccount } from '@/lib/remote';
 import { AppState, Platform } from 'react-native';
 import { adminStatus, touchActivity } from '@/lib/admin';
 import { isSupabaseConfigured, onAccountGone, savePendingSignup, signingOutHere, supabase } from '@/lib/supabase';
@@ -145,25 +145,18 @@ function loadRemote(uid: string, email: string | undefined, a: RemoteAccount) {
 }
 
 async function loadSitters(uid: string) {
-  const rows = await fetchSitters();
+  // The Owner Club of this member (written by the server only) is read alongside, not after.
+  const [{ sitters: rows, loads }, clubUntil] = await Promise.all([fetchSitters(uid), useAppStore.getState().owner ? fetchClubUntil(uid) : Promise.resolve(null)]);
   const others = rows.filter((r) => r.profile.id !== uid);
   // 4PetsGo Pro of this member (written by the server only): read with the others.
   const mine = rows.find((r) => r.profile.id === uid);
   const { mySitter } = useAppStore.getState();
   const proUntil = mine?.sitter.pro_until ?? undefined;
   if (mine && mySitter && mySitter.proUntil !== proUntil) useAppStore.setState({ mySitter: { ...mySitter, proUntil } });
-  // Owner Club of this member (written by the server only), read with the sitters.
   const { owner } = useAppStore.getState();
-  if (owner) {
-    const clubUntil = await fetchClubUntil(uid);
-    if (clubUntil !== null && (owner.clubUntil ?? '') !== clubUntil) {
-      const fresh = useAppStore.getState().owner;
-      if (fresh) useAppStore.setState({ owner: { ...fresh, clubUntil: clubUntil || undefined } });
-    }
-  }
-  // Mission days of every sitter (and of this member when they are a sitter: their agenda shows them).
-  // What each coming day holds (stays, visits, walks: agenda Pro capacity); the mission days follow from it.
-  const loads = await fetchDayLoads([...others.map((r) => r.profile.id), uid]);
+  if (owner && clubUntil !== null && (owner.clubUntil ?? '') !== clubUntil) useAppStore.setState({ owner: { ...owner, clubUntil: clubUntil || undefined } });
+  // What each coming day holds for every sitter and this member (stays, visits, walks: agenda Pro capacity); the
+  // mission days follow from it.
   const booked = Object.fromEntries(Object.entries(loads).map(([id, days]) => [id, loadedDays(days)]));
   useAppStore.getState().setRemoteSitters(others.map((r) => sitterFromRows(r.profile, r.sitter, r.services, r.avatarUrl)), booked, loads);
 }
@@ -175,16 +168,27 @@ export function refreshSitters(): Promise<void> {
   return enqueue(() => loadSitters(uid));
 }
 
-/** The account itself: who is signed in, their profile loaded or sent. Returns the account id (none: signed out). */
-async function settleAccount(): Promise<string | undefined> {
+/**
+ * The account itself: who is signed in, their profile loaded or sent. Returns the account id (none: signed out)
+ * and whether this device's changes still have to be sent (`pushLater`, with the lists).
+ */
+async function settleAccount(): Promise<{ uid: string; pushLater: boolean } | undefined> {
   const user = await currentUser();
   if (!user) return undefined;
   let restored = false;
   const s = useAppStore.getState();
   if (!profileOnServer(s, user.id)) {
     // The server decides first: an account that already has a profile is loaded from there.
-    const remote = await fetchAccount(user.id);
-    if (remote) loadRemote(user.id, user.email, remote);
+    const remote = await accountFor(user.id);
+    if (remote) {
+      loadRemote(user.id, user.email, remote);
+      // The profile is on the server: what this device still has to send (language, theme) goes with the lists,
+      // without holding the screen.
+      adoptAccountId(user.id);
+      // The sign-up copy kept in the account is no longer needed once the profile is on the server.
+      if (pendingFromMetadata(user.metadata)) void clearPendingSignup();
+      return { uid: user.id, pushLater: true };
+    }
     else if (localDataBelongsTo(s, user.id, user.email)) {
       // The profile made for this account (e-mail sign-up, or forms filled after Google / Apple) goes to it,
       // minus anything synced to another account.
@@ -221,13 +225,34 @@ async function settleAccount(): Promise<string | undefined> {
   await push(user.id);
   // The sign-up copy kept in the account is no longer needed once the profile is on the server.
   if ((restored || pendingFromMetadata(user.metadata)) && profileOnServer(useAppStore.getState(), user.id)) void clearPendingSignup();
-  return user.id;
+  return { uid: user.id, pushLater: false };
 }
 
-/** The lists around the account (Pet Sitters, requests, missions), then the live updates. */
+/**
+ * The account read from the server, once per sign-in: `isAdminSession` starts it while it asks for the admin status
+ * (both at the same time), and the account sync takes the same read.
+ */
+let accountRead: { uid: string; read: Promise<RemoteAccount | undefined> } | undefined;
+function accountFor(uid: string): Promise<RemoteAccount | undefined> {
+  const read = accountRead?.uid === uid ? accountRead.read : fetchAccount(uid);
+  accountRead = undefined;
+  return read;
+}
+async function startAccountRead(): Promise<void> {
+  const user = await currentUser();
+  if (!user || profileOnServer(useAppStore.getState(), user.id)) return;
+  const read = fetchAccount(user.id);
+  read.catch(() => undefined); // read (and its error shown) by the account sync
+  accountRead = { uid: user.id, read };
+}
+
+/**
+ * The lists around the account (Pet Sitters, requests, missions, wallet, likes), all read at the same time (speed
+ * review of 30/12/2026: one after the other, they took about 15 s after a sign-in), then the live updates.
+ */
 async function loadAccountData(uid: string): Promise<void> {
-  await loadSitters(uid);
-  await loadRequests();
+  const sitters = loadSitters(uid);
+  await Promise.all([sitters, loadRequests(sitters)]);
   goLive(uid);
 }
 
@@ -242,12 +267,19 @@ function adoptAccountId(uid: string) {
   if (mySitter && mySitter.id !== uid) useAppStore.setState({ mySitter: { ...mySitter, id: uid } });
 }
 
-async function loadRequests() {
+/**
+ * Requests, mission chats and the member's other lists, read at the same time. `sitters`: the Pet Sitters being
+ * read alongside (their usernames name the chats' « @… a lu la fiche de soins »).
+ */
+async function loadRequests(sitters: Promise<unknown> = Promise.resolve()) {
   const status = useSyncStatus.getState();
   if (status.requests !== 'loaded') status.set('loading');
   try {
-    useAppStore.getState().setRemoteRequests(await fetchRequests());
-    await loadMissions();
+    const uid = useAppStore.getState().sync?.uid;
+    const requests = fetchRequests().then((rows) => useAppStore.getState().setRemoteRequests(rows));
+    // A failed Pet Sitters read is reported by loadAccountData; the chats are still named from the requests.
+    const context = Promise.all([requests, sitters.catch(() => undefined)]).then(chatContext);
+    await Promise.all([requests, uid ? loadMissions(uid, context) : undefined, uid ? loadMemberLists(uid) : undefined]);
     useSyncStatus.getState().set('loaded');
   } catch (e) {
     // Keep what the screen shows; only a list never loaded turns into « Réessayer ».
@@ -256,10 +288,9 @@ async function loadRequests() {
   }
 }
 
-/** Mission chats (block 3): read after the requests, whose pets name the system messages. */
-async function loadMissions() {
-  const { sync, requests, pets } = useAppStore.getState();
-  if (!sync?.uid) return;
+/** What the mission chats take from the requests (pets, walks, codes) and the Pet Sitters (usernames). */
+function chatContext(): MissionChatContext {
+  const { requests, pets } = useAppStore.getState();
   const petNames = Object.fromEntries(
     requests.map((r) => [
       r.id,
@@ -272,20 +303,32 @@ async function loadMissions() {
   const sitterHandles = Object.fromEntries(
     [...st.remoteSitters, ...(st.mySitter ? [st.mySitter] : [])].map((s) => [s.id, s.handle] as const),
   );
-  useAppStore.getState().setRemoteChats(await fetchMissionChats(sync.uid, petNames, withoutCodes, walks, sitterHandles));
-  // Pet Sitter: the money of their missions (wallet tab).
-  if (useAppStore.getState().role === 'sitter') {
-    useAppStore.getState().setWallet(await fetchWallet(sync.uid));
-    // « Mes clients » (Pro): private notes and when each client was last invited.
-    const [notes, invitedAt] = await Promise.all([fetchClientNotes().catch(() => undefined), fetchSentInvites(sync.uid).catch(() => undefined)]);
-    useAppStore.getState().setClientData({ notes, invitedAt });
-    // Likes on their Pro photos and stories (the bell of their Accueil, 08/12/2026).
-    useAppStore.getState().setLikeActivity(await fetchShowcaseLikeActivity().catch(() => useAppStore.getState().likeActivity ?? []));
+  return { petNames, withoutCodes, walks, sitterHandles };
+}
+
+/** Mission chats (block 3): the missions are read at once, the requests name their pets when they arrive. */
+async function loadMissions(uid: string, context: Promise<MissionChatContext>) {
+  useAppStore.getState().setRemoteChats(await fetchMissionChats(uid, context));
+}
+
+/** The member's own lists, all at the same time: wallet, clients and likes (Pet Sitter), likes and invitations (Owner). */
+async function loadMemberLists(uid: string) {
+  const st = useAppStore.getState;
+  if (st().role === 'sitter') {
+    await Promise.all([
+      // The money of their missions (wallet).
+      fetchWallet(uid).then((w) => st().setWallet(w)),
+      // « Mes clients » (Plus): private notes and when each client was last invited.
+      Promise.all([fetchClientNotes().catch(() => undefined), fetchSentInvites(uid).catch(() => undefined)]).then(([notes, invitedAt]) => st().setClientData({ notes, invitedAt })),
+      // Likes on their Plus photos and stories (the bell of their Accueil, 08/12/2026).
+      fetchShowcaseLikeActivity().then((a) => st().setLikeActivity(a), () => undefined),
+    ]);
   } else {
-    // Owner: likes on their pets' photos (bell and banner), and invitations to book again.
-    useAppStore.getState().setLikeActivity(await fetchLikeActivity().catch(() => useAppStore.getState().likeActivity ?? []));
-    const invites = await fetchMyInvites().catch(() => undefined);
-    if (invites) useAppStore.getState().setOwnerInvites(invites);
+    await Promise.all([
+      // Likes on their pets' photos (bell and banner), and invitations to book again.
+      fetchLikeActivity().then((a) => st().setLikeActivity(a), () => undefined),
+      fetchMyInvites().then((invites) => st().setOwnerInvites(invites), () => undefined),
+    ]);
   }
 }
 
@@ -430,7 +473,10 @@ export function landingWithoutProfile(): string {
  */
 export async function isAdminSession(): Promise<boolean> {
   if (!isSupabaseConfigured) return false;
-  if (!(await adminStatus()).admin) return false;
+  // The account is read at the same time (taken by the account sync that follows for a member).
+  const [status] = await Promise.all([adminStatus(), startAccountRead().catch(() => undefined)]);
+  if (!status.admin) return false;
+  accountRead = undefined;
   useAppStore.getState().forgetAccount();
   return true;
 }
@@ -446,13 +492,13 @@ export function syncAccount(maxWaitMs = 8000): Promise<void> {
   // for the account (profile loaded or sent); the Pet Sitters, requests and missions follow in the background (each
   // screen shows them as they arrive). Calls made before the queued sync starts share it instead of syncing twice.
   if (!accountWaiting) {
-    let uid: string | undefined;
+    let settled: { uid: string; pushLater: boolean } | undefined;
     accountWaiting = enqueue(async () => {
       accountWaiting = undefined;
-      uid = await settleAccount();
+      settled = await settleAccount();
     });
     void enqueue(async () => {
-      if (uid) await loadAccountData(uid);
+      if (settled) await Promise.all([settled.pushLater ? push(settled.uid) : undefined, loadAccountData(settled.uid)]);
     });
   }
   return Promise.race([accountWaiting, new Promise<void>((resolve) => setTimeout(resolve, maxWaitMs))]);

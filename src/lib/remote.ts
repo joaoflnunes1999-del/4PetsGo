@@ -216,11 +216,9 @@ export type RemoteAccount = {
 /** The member's whole account, or undefined when the profile does not exist yet. */
 export async function fetchAccount(uid: string): Promise<RemoteAccount | undefined> {
   const db = supabase!;
-  const { data: profile, error } = await db.from('profiles').select('*').eq('id', uid).maybeSingle();
-  fail(error, 'profile');
-  if (!profile) return undefined;
-  const p = profile as ProfileRow;
-  const [sitter, services, personal, address, area, pets, photos, business, tax] = await Promise.all([
+  // All in one round trip (the profile with the rest: sign-in waits for this; speed review of 30/12/2026).
+  const [profileRes, sitter, services, personal, address, area, pets, photos, business, tax] = await Promise.all([
+    db.from('profiles').select('*').eq('id', uid).maybeSingle(),
     db.from('sitter_profiles').select('*').eq('id', uid).maybeSingle(),
     db.from('sitter_services').select('*').eq('sitter_id', uid),
     db.from('personal_details').select('id,last_name,birth_date,phone,civility').eq('id', uid).maybeSingle(),
@@ -231,6 +229,9 @@ export async function fetchAccount(uid: string): Promise<RemoteAccount | undefin
     db.from('sitter_business').select('country,number,name,verified,failure').eq('profile_id', uid).maybeSingle(),
     db.from('sitter_tax').select('country,tin').eq('profile_id', uid).maybeSingle(),
   ]);
+  fail(profileRes.error, 'profile');
+  if (!profileRes.data) return undefined;
+  const p = profileRes.data as ProfileRow;
   const petRows = (pets.data ?? []) as PetRow[];
   const petIds = petRows.map((x) => x.id);
   const [careRes, filesRes] = petIds.length
@@ -273,27 +274,33 @@ export const refreshPhotoUrls = (paths: string[]) => signedUrls('pet-photos', pa
 
 export type RemoteSitter = { profile: ProfileRow; sitter: SitterRow; services: ServiceRow[]; avatarUrl?: string };
 
-/** Pet Sitters shown in search (public profiles of signed-in members, RLS). */
-export async function fetchSitters(): Promise<RemoteSitter[]> {
+/**
+ * Pet Sitters shown in search (public profiles of signed-in members, RLS), with what each coming day holds for
+ * them and for `uid` (their agenda when they are a Pet Sitter), read in the same round trip as their profiles.
+ */
+export async function fetchSitters(uid: string): Promise<{ sitters: RemoteSitter[]; loads: Record<string, Record<string, DayLoad>> }> {
   const db = supabase!;
   const { data: sitters, error } = await db.from('sitter_profiles').select('*').limit(500);
   fail(error, 'sitters');
   const rows = (sitters ?? []) as SitterRow[];
-  if (!rows.length) return [];
   const ids = rows.map((s) => s.id);
-  const [profiles, services] = await Promise.all([
+  const [profiles, services, loads] = await Promise.all([
     // Only what a sitter card needs (no other member data is downloaded).
-    db.from('profiles').select('id,role,first_name,handle,city_id,country,avatar_path,created_at').in('id', ids).is('deleted_at', null),
-    db.from('sitter_services').select('*').in('sitter_id', ids),
+    ids.length ? db.from('profiles').select('id,role,first_name,handle,city_id,country,avatar_path,created_at').in('id', ids).is('deleted_at', null) : Promise.resolve({ data: [] }),
+    ids.length ? db.from('sitter_services').select('*').in('sitter_id', ids) : Promise.resolve({ data: [] }),
+    fetchDayLoads([...new Set([...ids, uid])]),
   ]);
   const byId = new Map(((profiles.data ?? []) as ProfileRow[]).map((p) => [p.id, p]));
   const avatars = await signedUrls('avatars', [...byId.values()].map((p) => p.avatar_path).filter((x): x is string => !!x));
-  return rows
-    .filter((s) => byId.has(s.id))
-    .map((s) => {
-      const profile = byId.get(s.id)!;
-      return { profile, sitter: s, services: (services.data ?? []) as ServiceRow[], avatarUrl: profile.avatar_path ? avatars[profile.avatar_path] : undefined };
-    });
+  return {
+    loads,
+    sitters: rows
+      .filter((s) => byId.has(s.id))
+      .map((s) => {
+        const profile = byId.get(s.id)!;
+        return { profile, sitter: s, services: (services.data ?? []) as ServiceRow[], avatarUrl: profile.avatar_path ? avatars[profile.avatar_path] : undefined };
+      }),
+  };
 }
 
 /** Visitors' search (no account): the cards near a place, from public.public_sitter_cards (no level, no price). */
@@ -306,7 +313,7 @@ export async function fetchPublicSitters(at: GeoPoint, service: ServiceType | un
 }
 
 /** What each coming day holds, per Pet Sitter (stays, visits, walks: public.sitter_day_loads; no request). */
-export async function fetchDayLoads(sitterIds: string[]): Promise<Record<string, Record<string, DayLoad>>> {
+async function fetchDayLoads(sitterIds: string[]): Promise<Record<string, Record<string, DayLoad>>> {
   if (!sitterIds.length) return {};
   const { data, error } = await supabase!.rpc('sitter_day_loads', { p_sitter_ids: sitterIds });
   fail(error, 'day loads');
@@ -520,19 +527,23 @@ export function watchRequests(uid: string, onChange: () => void): () => void {
 /** Codes read once per mission and kept for the session (the drop-off code never changes; the pick-up code once made). */
 const codeCache = new Map<string, string>();
 
-/**
- * Every confirmed mission of the member (RLS: the Owner's and the Pet Sitter's), as chats. `petNames` names the
- * pets of each request (system messages "Teddy a été remis…").
- */
-export async function fetchMissionChats(
-  uid: string,
-  petNames: Record<string, string>,
-  withoutCodes: Set<string> = new Set(),
+/** What the chats need from the requests and the Pet Sitters, which are read at the same time as the missions. */
+export type MissionChatContext = {
+  /** Names the pets of each request (system messages "Teddy a été remis…"). */
+  petNames: Record<string, string>;
+  withoutCodes: Set<string>;
   /** Dog walks: request id → number of walks (Walk Updates). */
-  walks: Map<string, number> = new Map(),
+  walks: Map<string, number>;
   /** Pet Sitters' usernames by id (« @Ines41 a lu la fiche de soins »). */
-  sitterHandles: Record<string, string> = {},
-): Promise<MissionChat[]> {
+  sitterHandles: Record<string, string>;
+};
+
+/**
+ * Every confirmed mission of the member (RLS: the Owner's and the Pet Sitter's), as chats. The missions and their
+ * messages are read without waiting for the requests (speed review of 30/12/2026); `context`, built from the
+ * requests and the Pet Sitters, is awaited only to name and finish the chats.
+ */
+export async function fetchMissionChats(uid: string, context: Promise<MissionChatContext>): Promise<MissionChat[]> {
   const db = supabase!;
   const { data, error } = await db
     .from('missions')
@@ -544,7 +555,6 @@ export async function fetchMissionChats(
   const missions = (data ?? []) as MissionRow[];
   if (!missions.length) return [];
   const ids = missions.map((m) => m.id);
-  const walkIds = missions.filter((m) => walks.has(m.request_id)).map((m) => m.id);
   const trialIds = missions.filter((m) => m.trial_date).map((m) => m.id);
   // Pet Sitter: the care sheets to read (alert only when there is something to see).
   const toRead = missions.some((m) => m.sitter_id === uid && !m.care_read_at && (m.status === 'confirmed' || m.status === 'in_progress'));
@@ -554,9 +564,8 @@ export async function fetchMissionChats(
     db.from('first_night_reports').select('mission_id,night,morning,comment,photo_path,created_at').in('mission_id', ids),
     db.from('reviews').select('mission_id,author_role,criteria,rating,comment,created_at').in('mission_id', ids),
     db.from('mission_reads').select('mission_id,member_id,read_at').in('mission_id', ids),
-    walkIds.length
-      ? db.from('walk_updates').select('mission_id,walk_index,pee,poo,mood,dogs,comment,photo_path,duration_min,reward,created_at').in('mission_id', walkIds)
-      : Promise.resolve({ data: [] as WalkUpdateRow[], error: null }),
+    // Every mission (only walks have some): no wait for the requests to know which ones are walks.
+    db.from('walk_updates').select('mission_id,walk_index,pee,poo,mood,dogs,comment,photo_path,duration_min,reward,created_at').in('mission_id', ids),
     trialIds.length
       ? db.from('trial_night_reports').select('mission_id,slept,ate,mood,comment,created_at').in('mission_id', trialIds)
       : Promise.resolve({ data: [] as TrialReportRow[], error: null }),
@@ -571,7 +580,10 @@ export async function fetchMissionChats(
   const paths = [...msgRows.map((m) => m.attachment_path), ...nightRows.map((n) => n.photo_path), ...walkRows.map((w) => w.photo_path)].filter(
     (p): p is string => !!p,
   );
-  const fileUrls = paths.length ? await signedUrls('mission-files', paths) : {};
+  const [fileUrls, { petNames, withoutCodes, walks, sitterHandles }] = await Promise.all([
+    paths.length ? signedUrls('mission-files', paths) : Promise.resolve({} as Record<string, string>),
+    context,
+  ]);
 
   // Codes through their RPCs only: the Owner's drop-off code before the hand-over, the sitter's pick-up code during.
   await Promise.all(
