@@ -73,8 +73,8 @@ async function pickRange(fieldId, start, end) {
 }
 
 try {
-  await step('visitor search from the site form: cards near the postal code, no account, no level', async () => {
-    await page.goto(`${BASE}/pet-sitters?lang=fr&service=dogWalking&cp=75011`);
+  await step('visitor search from the site form: cards near the place, no account, no level', async () => {
+    await page.goto(`${BASE}/pet-sitters?lang=fr&service=boarding&cp=75011`);
     await page.getByText(/^près de 75011 Paris/).waitFor({ timeout: 30000 });
     const cards = page.locator('[data-testid^=public-card-]');
     if (!(await cards.count())) throw new Error('no visitor card near Paris');
@@ -111,8 +111,17 @@ try {
     await id('public-sheet-signin').waitFor({ state: 'detached' });
     await page.goBack();
     await page.getByText(/^près de 75011 Paris/).waitFor();
-    await id('public-postal').fill('1');
-    await id('public-search').click();
+    // From the site's address (30/12/2026): a rounded position and the place's name, never the street.
+    await page.goto(`${BASE}/pet-sitters?lang=fr&service=boarding&near=48.86,2.31&place=75007%20Paris`);
+    await page.getByText(/^près de 75007 Paris/).waitFor({ timeout: 30000 });
+    await id('address-chosen').waitFor();
+    // The page's own address field (the sign-up's): a postal code alone searches again.
+    await id('address-change').click();
+    await id('address-postal').fill('74580');
+    await id('address-save').click();
+    await page.getByText(/^près de 74580/).waitFor({ timeout: 30000 });
+    // A wrong postal code from a link is told.
+    await page.goto(`${BASE}/pet-sitters?lang=fr&cp=1`);
     await id('public-postal-error').waitFor();
   });
   await page.goto(BASE);

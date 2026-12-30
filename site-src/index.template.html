@@ -66,10 +66,10 @@
             <svg class="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
           <i class="hb-sep" aria-hidden="true"></i>
-          <label class="hb-f hb-where">
+          <div class="hb-f hb-where" data-use-location="{{heroUseLocation}}" data-location-off="{{heroLocationOff}}" data-no-address="{{heroNoAddress}}">
             <span class="hb-i"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-            <span class="hb-t"><small>{{heroWhere}}</small><input name="cp" inputmode="numeric" autocomplete="postal-code" maxlength="10" placeholder="{{heroPostal}}"></span>
-          </label>
+            <span class="hb-t"><small>{{heroWhere}}</small><input name="cp" autocomplete="street-address" maxlength="120" placeholder="{{heroPostal}}" aria-label="{{heroWhere}}"></span>
+          </div>
           <button class="hb-go magnet" type="submit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>{{heroSearch}}</span></button>
         </form>
         <!-- From 8.50 € a day: the lowest daily price 4PetsGo allows (a cat, France), founder's request of 26/12/2026. -->
@@ -412,6 +412,7 @@
       <div class="legal">© <span id="year">2026</span> 4PetsGo · {{editor}} João Frederico Lourenço Nunes, 30 avenue Maréchal Foch, 69006 Lyon, France · 4petsgo@gmail.com<br>{{hosting}} Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA.</div>
     </div>
   </footer>
+  <script src="/address.js" defer></script>
   <script src="/landing.js" defer></script>
 </body>
 </html>

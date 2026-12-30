@@ -1,17 +1,20 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { SiteIsland, useIslandSpace } from '@/components/site/SiteIsland';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { Rating } from '@/components/sitters/Rating';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
-import { Button, Card, EmptyState, Icon, Input, Screen, LoadingReveal, Sheet, SkeletonCard, Tappable, Text } from '@/components/ui';
+import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
+import { Button, Card, EmptyState, Icon, Screen, LoadingReveal, Sheet, SkeletonCard, Tappable, Text } from '@/components/ui';
 import type { GeoPoint, ServiceType } from '@/domain/types';
-import { sitterPlaceName } from '@/features/sitters/cities';
+import { CITIES, sitterPlaceName } from '@/features/sitters/cities';
+import { nearestCity } from '@/features/location/map';
 import { DEMO_SITTERS } from '@/features/sitters/demoSitters';
 import { SERVICE_NAMES } from '@/features/sitters/facts';
 import { formatDistance } from '@/features/sitters/geo';
+import { nearParam, placeName, placeParam, roundNear, type NearPoint } from '@/features/sitters/placeLink';
 import { demoCards, memberSearchHref, postalParam, serviceParam, type PublicSitterCard } from '@/features/sitters/publicSearch';
 import { ISLAND_START, nextIslandScroll } from '@/features/site/islandCompact';
 import { formatDay } from '@/lib/dates';
@@ -29,18 +32,32 @@ const SERVICES = [
 
 type Found = { at: GeoPoint; place: string };
 
+/** The place of a link from the site (rounded position and its name) as the address field's chosen place. */
+function linkPlace(at: NearPoint, place: string): PickedPlace {
+  return { ok: true, location: { ...at, source: place ? 'address' : 'gps', label: place || 'Ma position', town: place || undefined }, cityId: nearestCity(at, CITIES).id };
+}
+
+/** What the visitors' page searches with: a position rounded to about 1 km and the place's name, never the street. */
+function foundOf(p: PickedPlace): Found {
+  const name = p.address ? placeName(p.address) : '';
+  return { at: roundNear(p.location), place: name || p.location.town || (p.location.source === 'gps' ? '' : p.location.label) };
+}
+
 /**
- * Visitors' search (founder's decision of 10/12/2026): the site's form (service + postal code) opens this page
+ * Visitors' search (founder's decision of 10/12/2026): the site's form (service + address, 30/12/2026) opens this page
  * without an account. Cards: photo, first name, Pro badge, town, approximate distance, rating, reviews and the latest
  * review; never the level, Paw Points or prices. Opening a Pet Sitter asks to create an account or sign in. A signed-in
- * Owner goes straight to their own search with the same place and service.
+ * Owner goes straight to their own search with the same place and service. The place comes as `near` (rounded) and
+ * `place`, or as a postal code alone (`cp`); here the same address field as the sign-up, with its suggestions.
  */
 export default function PublicSitters() {
-  const params = useLocalSearchParams<{ cp?: string; service?: string }>();
+  const params = useLocalSearchParams<{ cp?: string; near?: string; place?: string; service?: string }>();
   const role = useAppStore((s) => s.role);
-  const [cp, setCp] = useState(postalParam(params.cp));
+  const [linkNear] = useState(() => nearParam(params.near));
+  const [linkCp] = useState(() => (linkNear ? '' : postalParam(params.cp)));
+  const [picked, setPicked] = useState<PickedPlace | undefined>(() => (linkNear ? linkPlace(linkNear, placeParam(params.place)) : undefined));
+  const [linkError, setLinkError] = useState<string>();
   const [service, setService] = useState<ServiceType>(serviceParam(params.service) ?? 'boarding');
-  const [query, setQuery] = useState(cp);
   const [attempt, setAttempt] = useState(0);
   const [chosen, setChosen] = useState<PublicSitterCard>();
   const islandSpace = useIslandSpace();
@@ -51,30 +68,29 @@ export default function PublicSitters() {
     islandScroll.current = nextIslandScroll(islandScroll.current, y, maxY);
     if (islandScroll.current.compact !== compact) setCompact(islandScroll.current.compact);
   };
-  // Each answer remembers what it was for: a new postal code or service shows the skeleton until its own answer.
-  const [located, setLocated] = useState<{ query: string; found?: Found; error?: string }>();
   const [loaded, setLoaded] = useState<{ key: string; cards?: PublicSitterCard[]; failed?: boolean }>();
+  const found = useMemo(() => (picked ? foundOf(picked) : undefined), [picked]);
 
   useEffect(() => {
-    if (role === 'owner') router.replace(memberSearchHref(query, service) as Href);
-  }, [role, query, service]);
+    if (role !== 'owner') return;
+    router.replace(memberSearchHref(found ? { service, near: found.at, place: found.place } : { service, cp: linkCp }) as Href);
+  }, [role, found, service, linkCp]);
 
-  // The postal code → its town and position (official directories, through 4petsgo.com).
+  // A postal code alone from the site → its town and position (official directories, through 4petsgo.com).
   useEffect(() => {
     let alive = true;
-    if (query) {
-      locateAddress('', query).then((r) => {
+    if (linkCp) {
+      locateAddress('', linkCp).then((r) => {
         if (!alive) return;
-        setLocated(r.ok ? { query, found: { at: { lat: r.location.lat, lng: r.location.lng }, place: r.location.label ?? query } } : { query, error: r.error });
+        if (r.ok) setPicked(r);
+        else setLinkError(r.error);
       });
     }
     return () => {
       alive = false;
     };
-  }, [query]);
-  const here = located?.query === query ? located : undefined;
-  const found = here?.found;
-  const error = here?.error;
+  }, [linkCp]);
+  const waiting = !!linkCp && !picked && !linkError;
 
   const key = found ? `${found.at.lat},${found.at.lng},${service},${attempt}` : '';
   useEffect(() => {
@@ -90,7 +106,10 @@ export default function PublicSitters() {
   const cards = loaded?.key === key ? loaded.cards : undefined;
   const failed = loaded?.key === key && !!loaded.failed;
 
-  const search = () => setQuery(postalParam(cp));
+  const choose = (p: PickedPlace | undefined) => {
+    setPicked(p);
+    setLinkError(undefined);
+  };
   // The sheet closes first: it must never stay over the next screen.
   const go = (href: string) => {
     setChosen(undefined);
@@ -126,29 +145,17 @@ export default function PublicSitters() {
             );
           })}
         </View>
-        <Input
-          label="Code postal"
-          value={cp}
-          onChangeText={setCp}
-          placeholder="74580"
-          inputMode="numeric"
-          autoComplete="postal-code"
-          maxLength={10}
-          onSubmitEditing={search}
-          leading={<Icon name="map-pin" size={18} color="primary" />}
-          testID="public-postal"
-        />
-        {error ? (
+        <AddressPicker value={picked} onChange={choose} />
+        {linkError ? (
           <Text variant="caption" color="danger" testID="public-postal-error">
-            {error}
+            {linkError}
           </Text>
         ) : null}
-        <Button label="Voir les Pet Sitters" icon="search" fullWidth onPress={search} disabled={!postalParam(cp)} testID="public-search" />
       </Card>
 
-      {!query ? (
-        <EmptyState icon="map-pin" title="Où cherchez-vous ?" body="Indiquez votre code postal pour voir les Pet Sitters près de chez vous." />
-      ) : error ? null : failed ? (
+      {!found && !waiting ? (
+        <EmptyState icon="map-pin" title="Où cherchez-vous ?" body="Indiquez votre adresse pour voir les Pet Sitters près de chez vous." />
+      ) : failed ? (
         <EmptyState icon="wifi-off" title="Connexion impossible" body="Vérifiez votre connexion internet, puis réessayez.">
           <Button label="Réessayer" icon="refresh-cw" onPress={() => setAttempt((n) => n + 1)} testID="public-retry" />
         </EmptyState>
@@ -165,7 +172,7 @@ export default function PublicSitters() {
                 <Icon name="map-pin" size={14} color="textMuted" />
               </View>
               <Text variant="callout" color="textMuted" style={styles.placeText} testID="public-place">
-                {`près de ${found.place}`}
+                {found.place ? `près de ${found.place}` : 'près de chez vous'}
               </Text>
             </View>
           </View>

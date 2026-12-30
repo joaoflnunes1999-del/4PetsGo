@@ -2110,7 +2110,6 @@ export const NL: Dictionary = {
   "{0} Pet Sitter{1} près de {2}, mais pas libre{3} à ces dates ({4}).": "{0} Pet Sitter{1?s:} in de buurt van {2}, maar niet vrij op deze data ({4}).",
   "Voir les dates libres : {0}": "Vrije data bekijken: {0}",
   "Pet Sitters": "Petsitters",
-  "Indiquez votre code postal pour voir les Pet Sitters près de chez vous.": "Vul je postcode in om de petsitters bij jou in de buurt te zien.",
   "Pas encore de Pet Sitter ici": "Hier zijn nog geen petsitters",
   "Créez votre compte : vous serez parmi les premiers à trouver un Pet Sitter près de chez vous.": "Maak je account aan: je hoort bij de eersten die een petsitter bij jou in de buurt vinden.",
   "Distances approximatives : la position exacte d’un Pet Sitter n’est jamais affichée.": "Afstanden bij benadering: de exacte locatie van een petsitter wordt nooit getoond.",
@@ -2753,4 +2752,5 @@ export const NL: Dictionary = {
   "Maintenez pour confirmer": "Houd vast om te bevestigen",
   "Envoi de votre demande…": "Uw aanvraag wordt verzonden…",
   "Chercher un propriétaire": "Eigenaar zoeken",
+  "Indiquez votre adresse pour voir les Pet Sitters près de chez vous.": "Vul je adres in om de Pet Sitters bij jou in de buurt te zien.",
 };

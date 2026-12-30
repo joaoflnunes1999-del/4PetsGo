@@ -23,7 +23,7 @@
   <meta property="og:description" content="Ga je op reis? 4PetsGo vindt een betrouwbare Pet Sitter bij jou in de buurt, in heel Frankrijk: opvang, bezoeken aan huis en wandelingen. De juiste prijs, samen bepaald, en nieuws bij elke stap.">
   <meta property="og:image" content="https://4petsgo.com/img/apple-touch-icon.png?v=5b761e6317">
   <meta property="og:url" content="https://4petsgo.com/nl/">
-  <link rel="stylesheet" href="/landing.css?v=05e5a25998">
+  <link rel="stylesheet" href="/landing.css?v=a81d658172">
 </head>
 <body class="home">
   <!-- Header (founder's option 3, 30/12/2026): the logo T3 at the top left, the sections, then the language and one account
@@ -81,10 +81,10 @@
             <svg class="chev" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </div>
           <i class="hb-sep" aria-hidden="true"></i>
-          <label class="hb-f hb-where">
+          <div class="hb-f hb-where" data-use-location="Mijn locatie gebruiken" data-location-off="Locatie niet beschikbaar: vul je adres in." data-no-address="Adres niet gevonden: kies er een uit de lijst of vul je postcode in.">
             <span class="hb-i"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-            <span class="hb-t"><small>Waar?</small><input name="cp" inputmode="numeric" autocomplete="postal-code" maxlength="10" placeholder="Je postcode"></span>
-          </label>
+            <span class="hb-t"><small>Waar?</small><input name="cp" autocomplete="street-address" maxlength="120" placeholder="Je adres of postcode" aria-label="Waar?"></span>
+          </div>
           <button class="hb-go magnet" type="submit"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/></svg><span>Zoeken</span></button>
         </form>
         <!-- From 8.50 € a day: the lowest daily price 4PetsGo allows (a cat, France), founder's request of 26/12/2026. -->
@@ -427,6 +427,7 @@
       <div class="legal">© <span id="year">2026</span> 4PetsGo · Uitgever: João Frederico Lourenço Nunes, 30 avenue Maréchal Foch, 69006 Lyon, France · 4petsgo@gmail.com<br>Hosting: Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, USA.</div>
     </div>
   </footer>
-  <script src="/landing.js?v=79a9f4eafb" defer></script>
+  <script src="/address.js?v=6d599e1704" defer></script>
+  <script src="/landing.js?v=c872736312" defer></script>
 </body>
 </html>

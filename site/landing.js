@@ -567,3 +567,163 @@ function stretchTabs(list, tabs) {
   });
   document.addEventListener('pointerdown', function (e) { if (!field.contains(e.target)) close(false); });
 })();
+
+// Address of the hero search (founder's request of 30/12/2026): suggestions from the official directories while
+// typing (the app's tested code, site/address.js, through 4petsgo.com/api/geo), « Utiliser ma position », or a postal
+// code alone. The address never goes into the link: only a position rounded to about 1 km and the place's name.
+(function () {
+  var A = window.FPGAddress;
+  var field = document.querySelector('.hb-where');
+  var form = field && field.closest('form');
+  var input = field && field.querySelector('input');
+  if (!A || !input || !form) return;
+  var base = A.geoBase(location.hostname);
+  var cc = (/(?:^|;\s*)geo_cc=([A-Z]{2})/.exec(document.cookie) || [])[1] || 'FR';
+  var list = document.createElement('div');
+  list.className = 'hb-list';
+  list.id = 'hb-where-list';
+  list.setAttribute('role', 'listbox');
+  field.appendChild(list);
+  input.setAttribute('role', 'combobox');
+  input.setAttribute('aria-autocomplete', 'list');
+  input.setAttribute('aria-expanded', 'false');
+  input.setAttribute('aria-controls', list.id);
+  var found = [];
+  var chosen = null;
+  var ctrl = null;
+  var timer = 0;
+  var note = '';
+  var PIN = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2"/></svg>';
+
+  function getJson(url, signal) {
+    var own = new AbortController();
+    var stop = function () { own.abort(); };
+    if (signal) signal.addEventListener('abort', stop);
+    var t = setTimeout(stop, 5000);
+    return fetch(A.geoProxied(url, base), { signal: own.signal })
+      .then(function (r) { return r.ok ? r.json() : undefined; })
+      .catch(function () { return undefined; })
+      .finally(function () { clearTimeout(t); if (signal) signal.removeEventListener('abort', stop); });
+  }
+  function options() { return Array.prototype.slice.call(list.querySelectorAll('[role="option"]')); }
+  function render() {
+    list.textContent = '';
+    found.forEach(function (s, i) {
+      var o = document.createElement('div');
+      o.setAttribute('role', 'option');
+      o.tabIndex = -1;
+      o.dataset.i = String(i);
+      var b = document.createElement('b');
+      b.textContent = s.street || s.label;
+      var small = document.createElement('small');
+      small.textContent = [s.postalCode, s.city].filter(Boolean).join(' ');
+      o.appendChild(b);
+      o.appendChild(small);
+      list.appendChild(o);
+    });
+    var loc = document.createElement('div');
+    loc.setAttribute('role', 'option');
+    loc.tabIndex = -1;
+    loc.className = 'hb-loc';
+    loc.dataset.loc = '1';
+    loc.innerHTML = PIN;
+    loc.appendChild(document.createTextNode(field.dataset.useLocation));
+    list.appendChild(loc);
+    if (note) {
+      var n = document.createElement('div');
+      n.className = 'hb-note';
+      n.setAttribute('role', 'status');
+      n.textContent = note;
+      list.appendChild(n);
+    }
+  }
+  function open() {
+    var menus = document.querySelectorAll('.lang-menu, .acct-menu');
+    for (var i = 0; i < menus.length; i++) if (menus[i].open && menus[i].hide) menus[i].hide(false);
+    render();
+    field.classList.add('picking');
+    input.setAttribute('aria-expanded', 'true');
+  }
+  function close() {
+    field.classList.remove('picking');
+    input.setAttribute('aria-expanded', 'false');
+  }
+  function search(q) {
+    if (ctrl) ctrl.abort();
+    ctrl = new AbortController();
+    var signal = ctrl.signal;
+    var urls = A.searchUrls(q, cc);
+    if (!urls) { found = []; return Promise.resolve(found); }
+    return Promise.all([getJson(urls.fr, signal), getJson(urls.ch, signal), getJson(urls.eu, signal)]).then(function (r) {
+      if (signal.aborted) return found;
+      found = A.mergeSuggestions(q, A.fromGeopf(r[0]), A.fromGeoAdmin(r[1]), cc, A.fromPhoton(r[2]))
+        .filter(function (s) { return A.isOpenPlace(s.country, s.point); })
+        .slice(0, 5);
+      return found;
+    });
+  }
+  function go(link) {
+    var q = A.searchQuery(link);
+    var lang = form.querySelector('input[name="lang"]');
+    location.href = form.getAttribute('action') + '?' + (lang ? 'lang=' + encodeURIComponent(lang.value) + '&' : '') + q;
+  }
+  function service() { var s = form.querySelector('select[name="service"]'); return s ? s.value : undefined; }
+  function choose(s) {
+    chosen = s;
+    input.value = s.label;
+    found = [];
+    close();
+  }
+  function useLocation() {
+    note = '';
+    if (!navigator.geolocation) { note = field.dataset.locationOff; render(); return; }
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      var p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+      var urls = A.reverseUrls(p);
+      Promise.all([getJson(urls.fr), getJson(urls.ch), getJson(urls.eu)]).then(function (r) {
+        var hit = A.nearestReverse(A.reverseFromGeopf(r[0]), A.reverseFromGeoAdmin(r[1], p), A.reverseFromPhoton(r[2], p));
+        go({ service: service(), near: p, place: hit ? A.placeName(hit) : '' });
+      });
+    }, function () { note = field.dataset.locationOff; render(); }, { timeout: 10000, maximumAge: 600000 });
+  }
+
+  input.addEventListener('focus', function () { if (!chosen) open(); });
+  input.addEventListener('input', function () {
+    chosen = null;
+    note = '';
+    clearTimeout(timer);
+    var q = input.value.trim();
+    if (q.length < A.MIN_QUERY) { found = []; if (ctrl) ctrl.abort(); open(); return; }
+    timer = setTimeout(function () { search(q).then(function () { if (input.value.trim() === q) open(); }); }, 300);
+  });
+  input.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' && field.classList.contains('picking')) { e.preventDefault(); var o = options(); if (o[0]) o[0].focus(); }
+    if (e.key === 'Escape') close();
+  });
+  list.addEventListener('click', function (e) {
+    var o = e.target.closest('[role="option"]');
+    if (!o) return;
+    if (o.dataset.loc) useLocation(); else choose(found[Number(o.dataset.i)]);
+  });
+  list.addEventListener('keydown', function (e) {
+    var o = options();
+    var at = o.indexOf(document.activeElement);
+    if (e.key === 'Escape') { e.preventDefault(); close(); input.focus(); return; }
+    if (e.key === 'Enter' && at >= 0) { e.preventDefault(); o[at].click(); if (!o[at].dataset.loc) input.focus(); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    if (e.key === 'ArrowUp' && at === 0) { input.focus(); return; }
+    o[(at + (e.key === 'ArrowDown' ? 1 : o.length - 1)) % o.length].focus();
+  });
+  document.addEventListener('pointerdown', function (e) { if (!field.contains(e.target)) close(); });
+  // Search: the chosen address, else a postal code alone, else the first suggestion for what was typed.
+  form.addEventListener('submit', function (e) {
+    var q = input.value.trim();
+    var svc = service();
+    if (chosen) { e.preventDefault(); go({ service: svc, near: chosen.point, place: A.placeName(chosen) }); return; }
+    if (!q || /^[0-9A-Za-z-]{4,10}$/.test(q.replace(/\s/g, ''))) return;
+    e.preventDefault();
+    var pick = function (l) { if (l.length) go({ service: svc, near: l[0].point, place: A.placeName(l[0]) }); else { note = field.dataset.noAddress; input.focus(); open(); } };
+    if (found.length) pick(found); else search(q).then(pick);
+  });
+})();

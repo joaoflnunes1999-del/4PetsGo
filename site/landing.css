@@ -807,11 +807,19 @@ footer.site .city-links strong { width: 100%; color: #fff; font-size: 14px; }
 /* Service choice (founder's report, 30/12/2026: the browser's own blue list): our list, grown from the field like the
    language and account menus, the native select kept hidden for the form. */
 .hero-bar { position: relative; z-index: 5; }
-.hb-svc { position: relative; }
-.hb-svc.picking { z-index: 3; }
+.hb-svc, .hb-where { position: relative; }
+.hb-svc.picking, .hb-where.picking { z-index: 3; }
+/* Address suggestions (30/12/2026): the street, then the postal code and town in grey; « Utiliser ma position » last. */
+.hb-where .hb-list [role="option"] { display: block; }
+.hb-where .hb-list b { display: block; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-where .hb-list small { display: block; margin-top: 2px; font-weight: 500; font-size: 13px; color: #8C7B6E; }
+.hb-where .hb-list .hb-loc { display: flex; justify-content: flex-start; align-items: center; gap: 10px; color: var(--forest); font-weight: 700; }
+.hb-where .hb-list .hb-loc svg { flex: none; }
+.hb-where .hb-list .hb-loc + .hb-note, .hb-where .hb-list [role="option"] + .hb-loc { margin-top: 4px; }
+.hb-where .hb-list .hb-note { padding: 6px 14px 8px; font-size: 13px; font-weight: 500; color: #9B3B22; }
 .hb-pick { margin: 0; padding: 0 4px 0 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink); text-align: left; cursor: pointer; }
 .hb-svc.picking > .chev { transform: rotate(180deg); }
-.hb-list { position: absolute; left: 0; top: calc(100% + 8px); min-width: 100%; box-sizing: border-box; padding: 8px; border-radius: 24px; background: rgba(255, 250, 245, 0.97); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 18px 40px rgba(43, 33, 27, 0.18), 0 0 0 1px rgba(107, 58, 30, 0.06);
+.hb-list { position: absolute; left: 0; top: calc(100% + 8px); min-width: 100%; box-sizing: border-box; padding: 8px; border-radius: 24px; background: #FFFAF5; box-shadow: 0 18px 40px rgba(43, 33, 27, 0.18), 0 0 0 1px rgba(107, 58, 30, 0.06);
   opacity: 0; visibility: hidden; clip-path: inset(0 100% 100% 0 round 24px); transition: clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out, visibility 0s 0.42s; }
 .picking .hb-list { opacity: 1; visibility: visible; clip-path: inset(0 0 0 0 round 24px); transition: clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease-out, visibility 0s; }
 .hb-list [role="option"] { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 11px 14px; border-radius: 16px; font-weight: 600; font-size: 15px; color: var(--ink); cursor: pointer; outline: 0;

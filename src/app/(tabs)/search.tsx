@@ -11,11 +11,11 @@ import { SitterMapCard } from '@/components/map/SitterMapCard';
 import { SitterCard } from '@/components/sitters/SitterCard';
 import { openFromPress } from '@/components/motion/ExpandHost';
 import { Button, Chip, ElasticScrollView, EmptyState, Icon, Screen, Sheet, Stepper, Tappable, Text, useTabBarSpace, ConcentricView } from '@/components/ui';
-import type { GeoPoint, ServiceType } from '@/domain/types';
+import type { GeoPoint, OwnerLocation, ServiceType } from '@/domain/types';
 import { petSizes } from '@/features/booking/requestPricing';
 import { currencyFor } from '@/features/pricing/pricing';
 import { averageRecentPrice } from '@/features/sitters/averagePrice';
-import { getCity } from '@/features/sitters/cities';
+import { CITIES, getCity } from '@/features/sitters/cities';
 import { distanceKm, formatDistance } from '@/features/sitters/geo';
 import {
   DISTANCE_CHOICES,
@@ -25,13 +25,14 @@ import {
   applyMapFilters,
   type MapFilters,
 } from '@/features/sitters/mapFilters';
-import { areaChanged } from '@/features/location/map';
+import { areaChanged, nearestCity } from '@/features/location/map';
 import { datesCovered, firstStartWith, rankSitters } from '@/features/sitters/ranking';
 import { featureProSitters } from '@/features/pro/pro';
 import { formatRange, toIsoDay } from '@/lib/dates';
 import { deviceCountry } from '@/lib/deviceRegion';
 import { locateAddress, locateWithGps } from '@/lib/ownerLocation';
 import { postalParam, serviceParam } from '@/features/sitters/publicSearch';
+import { nearParam, placeParam } from '@/features/sitters/placeLink';
 import { prefetchImages } from '@/lib/prefetch';
 import { noteSitterViews } from '@/store/sitterViews';
 import { useSittersOnOpen } from '@/lib/useSittersOnOpen';
@@ -121,23 +122,32 @@ export default function SearchTab() {
   const { list: shown, featured } = featureProSitters(filtered, toIsoDay(new Date()));
   useSittersOnOpen();
   // From the site's form (« Voir les Pet Sitters », through /pet-sitters for a signed-in Owner): the service and the
-  // postal code of the link become this search's, once; the position stays the Owner's search position.
-  const link = useLocalSearchParams<{ cp?: string; service?: string }>();
+  // place of the link (a position rounded to about 1 km and its name, or a postal code alone) become this search's,
+  // once; the position stays the Owner's search position.
+  const link = useLocalSearchParams<{ cp?: string; near?: string; place?: string; service?: string }>();
   useEffect(() => {
     const linkService = serviceParam(link.service);
-    const linkCp = postalParam(link.cp);
-    if (!linkService && !linkCp) return;
+    const linkNear = nearParam(link.near);
+    const linkCp = linkNear ? '' : postalParam(link.cp);
+    if (!linkService && !linkNear && !linkCp) return;
     if (linkService) set({ service: linkService });
-    router.setParams({ cp: undefined, service: undefined });
-    if (!linkCp) return;
-    locateAddress('', linkCp).then((r) => {
-      if (!r.ok) return;
-      useAppStore.getState().setOwnerLocation(r.location, r.cityId);
+    router.setParams({ cp: undefined, near: undefined, place: undefined, service: undefined });
+    const adopt = (location: OwnerLocation, cityId: string) => {
+      useAppStore.getState().setOwnerLocation(location, cityId);
       setArea(undefined);
       setVisible(undefined);
       setMapEpoch((n) => n + 1);
+    };
+    if (linkNear) {
+      const place = placeParam(link.place);
+      adopt({ ...linkNear, source: 'address', label: place || 'Ma position', town: place || undefined }, nearestCity(linkNear, CITIES).id);
+      return;
+    }
+    if (!linkCp) return;
+    locateAddress('', linkCp).then((r) => {
+      if (r.ok) adopt(r.location, r.cityId);
     });
-  }, [link.cp, link.service, set]);
+  }, [link.cp, link.near, link.place, link.service, set]);
   // UX law 9: the photos of the Pet Sitters on the map are in the cache before their card or profile opens.
   const photoKey = shown.map((r) => r.sitter.photoUri ?? '').join('|');
   useEffect(() => prefetchImages(photoKey.split('|')), [photoKey]);

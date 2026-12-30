@@ -1,5 +1,6 @@
 import type { GeoPoint, ServiceType, SitterProfile } from '@/domain/types';
 import { distanceKm } from '@/features/sitters/geo';
+import { searchQuery, type SearchLink } from '@/features/sitters/placeLink';
 
 /**
  * Visitors' search (founder's decision of 10/12/2026): the site's form (service + postal code) opens the Pet Sitters
@@ -100,7 +101,7 @@ export function demoCards(sitters: SitterProfile[], at: GeoPoint, service: Servi
 }
 
 /** Where a signed-in member goes from the visitors' page: their own search, with the same place and service. */
-export function memberSearchHref(cp: string, service: ServiceType | undefined): string {
-  const q = [cp ? `cp=${encodeURIComponent(cp)}` : '', service ? `service=${service}` : ''].filter(Boolean).join('&');
+export function memberSearchHref(link: SearchLink): string {
+  const q = searchQuery(link);
   return q ? `/search?${q}` : '/search';
 }

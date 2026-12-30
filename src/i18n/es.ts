@@ -2110,7 +2110,6 @@ export const ES: Dictionary = {
   "{0} Pet Sitter{1} près de {2}, mais pas libre{3} à ces dates ({4}).": "{0} Pet Sitter{1?s:} cerca de {2}, pero sin disponibilidad en estas fechas ({4}).",
   "Voir les dates libres : {0}": "Ver las fechas libres: {0}",
   "Pet Sitters": "Pet Sitters",
-  "Indiquez votre code postal pour voir les Pet Sitters près de chez vous.": "Indica tu código postal para ver los Pet Sitters cerca de ti.",
   "Pas encore de Pet Sitter ici": "Todavía no hay Pet Sitters aquí",
   "Créez votre compte : vous serez parmi les premiers à trouver un Pet Sitter près de chez vous.": "Crea tu cuenta: serás de los primeros en encontrar un Pet Sitter cerca de ti.",
   "Distances approximatives : la position exacte d’un Pet Sitter n’est jamais affichée.": "Distancias aproximadas: nunca se muestra la ubicación exacta de un Pet Sitter.",
@@ -2753,4 +2752,5 @@ export const ES: Dictionary = {
   "Maintenez pour confirmer": "Mantén pulsado para confirmar",
   "Envoi de votre demande…": "Enviando su solicitud…",
   "Chercher un propriétaire": "Buscar un propietario",
+  "Indiquez votre adresse pour voir les Pet Sitters près de chez vous.": "Indica tu dirección para ver los Pet Sitters cerca de ti.",
 };

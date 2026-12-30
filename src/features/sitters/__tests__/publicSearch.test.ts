@@ -49,7 +49,8 @@ describe('visitors search', () => {
   });
 
   it('sends a member to their own search with the same place', () => {
-    expect(memberSearchHref('74580', 'boarding')).toBe('/search?cp=74580&service=boarding');
-    expect(memberSearchHref('', undefined)).toBe('/search');
+    expect(memberSearchHref({ cp: '74580', service: 'boarding' })).toBe('/search?service=boarding&cp=74580');
+    expect(memberSearchHref({ near: { lat: 48.856, lng: 2.312 }, place: '75007 Paris', service: 'homeVisits' })).toBe('/search?service=homeVisits&near=48.86,2.31&place=75007%20Paris');
+    expect(memberSearchHref({})).toBe('/search');
   });
 });
