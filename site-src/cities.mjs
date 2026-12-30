@@ -1,6 +1,6 @@
 /**
  * City pages of 4petsgo.com (founder's request, 06/12/2026: rank on « pet sitter <ville> » searches). French only:
- * the launch market is France and the Geneva area. Each page has its own text (no copy-paste between cities, which
+ * the first markets are France and the Geneva area (every country is open since 30/12/2026). Each page has its own text (no copy-paste between cities, which
  * search engines punish). Facts kept general and true; no claim about how many Pet Sitters are already there, no
  * dog rules of a given park. Prices: the lowest minimum per day of the country (cat), never by size or weight
  * (CLAUDE.md: never tell the Owner that weight changes the price).
@@ -26,7 +26,7 @@ export const CITIES = [
       "Genève est une ville de frontaliers : beaucoup de Pet Sitters vivent côté français, à Saint-Julien, Annemasse ou dans le Genevois, et gardent volontiers des animaux genevois. Avec 4PetsGo, chacun travaille dans sa monnaie et le paiement passe par la plateforme.",
     faq: [
       ["Combien coûte un pet sitter à Genève ?", "Le prix se négocie entre vous et le Pet Sitter dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Les frais de service 4PetsGo (10 %) s'ajoutent au prix convenu, sans autre surprise."],
-      ["Un Pet Sitter français peut-il garder mon animal genevois ?", "Oui. 4PetsGo est ouvert dans toute la France et, en Suisse, dans la région de Genève. Un Pet Sitter de Saint-Julien ou d'Annemasse peut garder votre animal ; chacun est payé dans sa monnaie par la plateforme."],
+      ["Un Pet Sitter français peut-il garder mon animal genevois ?", "Oui. 4PetsGo est ouvert dans toute l'Europe, de part et d'autre de la frontière. Un Pet Sitter de Saint-Julien ou d'Annemasse peut garder votre animal ; chacun est payé dans sa monnaie par la plateforme."],
     ],
     near: ['saint-julien-en-genevois', 'annemasse', 'annecy', 'thonon-les-bains'],
   },
@@ -166,7 +166,7 @@ export const CITIES = [
       "Si votre chien est habitué aux grandes balades, un Pet Sitter du coin garde son rythme pendant votre absence. Pour un chat, la visite à domicile lui laisse son jardin et ses habitudes.",
     faq: [
       ["Combien coûte un pet sitter à Collonges-sous-Salève ?", "Le prix est libre et se négocie dans la demande, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 10 % s'ajoutent."],
-      ["Un Pet Sitter de Genève peut-il garder mon animal ?", "Oui. 4PetsGo est ouvert dans toute la France et, en Suisse, dans la région de Genève. Chacun est payé dans sa monnaie par la plateforme."],
+      ["Un Pet Sitter de Genève peut-il garder mon animal ?", "Oui. 4PetsGo est ouvert dans toute l'Europe, en France comme en Suisse. Chacun est payé dans sa monnaie par la plateforme."],
     ],
     near: ['saint-julien-en-genevois', 'neydens', 'geneve', 'annemasse', 'viry'],
   },
@@ -226,7 +226,7 @@ export const CITIES = [
       "En appartement et avec des horaires de frontalier, un chien a besoin de sortir pendant la journée : un Pet Sitter de Gaillard peut le promener une ou plusieurs fois par jour pendant que vous travaillez.",
     faq: [
       ["Combien coûte un pet sitter à Gaillard ?", "Le prix est libre et se négocie avec le Pet Sitter, à partir de {{minPrice}} par jour et par animal pour une garde ou une visite. Seuls les frais de service 4PetsGo de 10 % s'ajoutent."],
-      ["Puis-je choisir un Pet Sitter côté suisse ?", "Oui. 4PetsGo est ouvert dans toute la France et dans la région de Genève : un Pet Sitter de Thônex ou de Chêne-Bourg peut garder votre animal, chacun payé dans sa monnaie."],
+      ["Puis-je choisir un Pet Sitter côté suisse ?", "Oui. 4PetsGo est ouvert dans toute l'Europe, en France comme en Suisse : un Pet Sitter de Thônex ou de Chêne-Bourg peut garder votre animal, chacun payé dans sa monnaie."],
     ],
     near: ['annemasse', 'geneve', 'thonon-les-bains', 'saint-julien-en-genevois', 'annecy'],
   },

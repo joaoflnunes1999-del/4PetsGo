@@ -157,7 +157,6 @@ const getCity = (id) => { var _a; return (_a = byId.get(id)) !== null && _a !== 
 /** Where a Pet Sitter is, as shown to members: the town of their address, else the nearest listed city. */
 const sitterPlaceName = (s) => { var _a; return ((_a = s.town) === null || _a === void 0 ? void 0 : _a.trim()) || getCity(s.cityId).name; };
 
-
 const prices = (cat, dogSmall, dogMedium, dogLarge, dogXL) => ({
     cat,
     dogSmall,
@@ -189,13 +188,13 @@ const COUNTRIES = {
     RO: { name: 'Roumanie', currency: 'EUR', minWageEur: 795, minDaily: prices(370, 390, 480, 570, 740) },
     LV: { name: 'Lettonie', currency: 'EUR', minWageEur: 780, minDaily: prices(360, 390, 470, 560, 730) },
     BG: { name: 'Bulgarie', currency: 'EUR', minWageEur: 620, minDaily: prices(290, 310, 370, 440, 580) },
-    DK: { name: 'Danemark', currency: 'EUR', minWageEur: 2680, estimate: true, minDaily: prices(1250, 1320, 1620, 1910, 2500) },
-    GB: { name: 'Royaume-Uni', currency: 'EUR', minWageEur: 2550, estimate: true, minDaily: prices(1190, 1260, 1540, 1820, 2380) },
-    NO: { name: 'Norvège', currency: 'EUR', minWageEur: 2150, estimate: true, minDaily: prices(1000, 1060, 1300, 1530, 2000) },
-    SE: { name: 'Suède', currency: 'EUR', minWageEur: 2100, estimate: true, minDaily: prices(980, 1040, 1270, 1500, 1960) },
-    AT: { name: 'Autriche', currency: 'EUR', minWageEur: 2000, estimate: true, minDaily: prices(930, 990, 1210, 1430, 1870) },
-    FI: { name: 'Finlande', currency: 'EUR', minWageEur: 1900, estimate: true, minDaily: prices(890, 940, 1150, 1350, 1770) },
-    IT: { name: 'Italie', currency: 'EUR', minWageEur: 1560, estimate: true, minDaily: prices(730, 770, 940, 1110, 1450) },
+    DK: { name: 'Danemark', currency: 'EUR', minWageEur: 3242, reference: true, minDaily: prices(1510, 1600, 1960, 2310, 3020) },
+    GB: { name: 'Royaume-Uni', currency: 'EUR', minWageEur: 2308, reference: true, minDaily: prices(1080, 1140, 1390, 1650, 2150) },
+    NO: { name: 'Norvège', currency: 'EUR', minWageEur: 3096, reference: true, minDaily: prices(1440, 1530, 1870, 2210, 2890) },
+    SE: { name: 'Suède', currency: 'EUR', minWageEur: 2150, reference: true, minDaily: prices(1000, 1060, 1300, 1530, 2000) },
+    AT: { name: 'Autriche', currency: 'EUR', minWageEur: 2018, reference: true, minDaily: prices(940, 1000, 1220, 1440, 1880) },
+    FI: { name: 'Finlande', currency: 'EUR', minWageEur: 2201, reference: true, minDaily: prices(1030, 1090, 1330, 1570, 2050) },
+    IT: { name: 'Italie', currency: 'EUR', minWageEur: 1465, reference: true, minDaily: prices(680, 720, 880, 1040, 1370) },
 };
 /** Every served country, France first, then by name. */
 const COUNTRY_CODES = Object.keys(COUNTRIES).sort((a, b) => a === 'FR' ? -1 : b === 'FR' ? 1 : COUNTRIES[a].name.localeCompare(COUNTRIES[b].name, 'fr'));
@@ -211,42 +210,6 @@ function servedCountry(code) {
     return c in COUNTRIES ? c : undefined;
 }
 const countryName = (c) => COUNTRIES[c].name;
-/**
- * Where 4PetsGo opens first (founder's decisions of 05/12/2026): the trade mark is filed in France, and the launch
- * covers all of France and, since 12/12/2026, all of Portugal, plus the Swiss side of the Geneva area: in Switzerland, only within LAUNCH_ZONE (50 km around
- * Viry, 74580, where the founder lives; correction of the same day: France is open everywhere). The other countries stay configured above (prices, Stripe, addresses): reopening one is adding it
- * here and `update public.pricing_config set open = true where country = …` on the server
- * (migrations `…_open_countries.sql`, `…_launch_zone.sql`), which refuses any other country or place.
- */
-const LAUNCH_COUNTRIES = ['FR', 'PT', 'CH'];
-/** 50 km around Viry (74580, Haute-Savoie): Geneva, Annecy, Annemasse, Thonon, Nyon, Gland… */
-const LAUNCH_ZONE = { center: { lat: 46.123037, lng: 6.033171 }, radiusKm: 50, countries: ['CH'] };
-/**
- * Connected to the real project, the launch countries only; without a project (local demo, E2E) every configured
- * country stays open, so that the demo and the tests keep their Swiss and European members.
- */
-const openCountries = (connected) => (connected ? LAUNCH_COUNTRIES : COUNTRY_CODES);
-const CONNECTED = !!process.env.EXPO_PUBLIC_SUPABASE_URL;
-const OPEN_COUNTRIES = openCountries(CONNECTED);
-/** Inside the launch zone (always true without a project: demo, E2E). */
-function inLaunchZone(p, connected = CONNECTED) {
-    if (!connected)
-        return true;
-    return distanceKm(p, LAUNCH_ZONE.center) <= LAUNCH_ZONE.radiusKm;
-}
-const isOpenCountry = (c) => !!c && OPEN_COUNTRIES.includes(c);
-/** The open countries, France first, then by name. */
-const OPEN_COUNTRY_CODES = COUNTRY_CODES.filter(isOpenCountry);
-/** Countries open only inside the launch zone (Switzerland); the other open countries are open everywhere. */
-const zoneOnly = (c) => LAUNCH_ZONE.countries.includes(c);
-/** A place where a member can join: an open country and, in Switzerland with the real project, inside the launch zone. */
-function isOpenPlace(country, p, connected = CONNECTED) {
-    if (!country || !openCountries(connected).includes(country))
-        return false;
-    return !zoneOnly(country) || inLaunchZone(p, connected);
-}
-/** What the app says outside the launch zone (French key, translated on display). */
-const CLOSED_PLACE_MESSAGE = 'Pour l’instant, 4PetsGo est disponible partout en France et au Portugal et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).';
 
 /**
  * Address directories through our own domain (founder's report, 09/12/2026: on a friend's internet, no address was
@@ -561,5 +524,5 @@ function searchQuery(link) {
     return parts.join('&');
 }
 
-return { MIN_QUERY, searchUrls, fromGeopf, fromGeoAdmin, fromPhoton, mergeSuggestions, reverseUrls, reverseFromGeopf, reverseFromGeoAdmin, reverseFromPhoton, nearestReverse, isOpenPlace, geoProxied, geoBase, searchQuery, placeName, CLOSED_PLACE_MESSAGE };
+return { MIN_QUERY, searchUrls, fromGeopf, fromGeoAdmin, fromPhoton, mergeSuggestions, reverseUrls, reverseFromGeopf, reverseFromGeoAdmin, reverseFromPhoton, nearestReverse, geoProxied, geoBase, searchQuery, placeName };
 })();

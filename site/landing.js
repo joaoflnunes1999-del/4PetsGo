@@ -656,9 +656,7 @@ function stretchTabs(list, tabs) {
     if (!urls) { found = []; return Promise.resolve(found); }
     return Promise.all([getJson(urls.fr, signal), getJson(urls.ch, signal), getJson(urls.eu, signal)]).then(function (r) {
       if (signal.aborted) return found;
-      found = A.mergeSuggestions(q, A.fromGeopf(r[0]), A.fromGeoAdmin(r[1]), cc, A.fromPhoton(r[2]))
-        .filter(function (s) { return A.isOpenPlace(s.country, s.point); })
-        .slice(0, 5);
+      found = A.mergeSuggestions(q, A.fromGeopf(r[0]), A.fromGeoAdmin(r[1]), cc, A.fromPhoton(r[2])).slice(0, 5);
       return found;
     });
   }

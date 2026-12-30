@@ -62,7 +62,7 @@ const SHARED = [
   'src/features/location/addressSearch.ts',
   'src/features/sitters/placeLink.ts',
 ];
-const EXPOSED = ['MIN_QUERY', 'searchUrls', 'fromGeopf', 'fromGeoAdmin', 'fromPhoton', 'mergeSuggestions', 'reverseUrls', 'reverseFromGeopf', 'reverseFromGeoAdmin', 'reverseFromPhoton', 'nearestReverse', 'isOpenPlace', 'geoProxied', 'geoBase', 'searchQuery', 'placeName', 'CLOSED_PLACE_MESSAGE'];
+const EXPOSED = ['MIN_QUERY', 'searchUrls', 'fromGeopf', 'fromGeoAdmin', 'fromPhoton', 'mergeSuggestions', 'reverseUrls', 'reverseFromGeopf', 'reverseFromGeoAdmin', 'reverseFromPhoton', 'nearestReverse', 'geoProxied', 'geoBase', 'searchQuery', 'placeName'];
 const shared = SHARED.map((file) =>
   ts
     .transpileModule(readFileSync(resolve(root, file), 'utf8'), { compilerOptions: { target: ts.ScriptTarget.ES2019, module: ts.ModuleKind.ESNext } })
@@ -106,7 +106,7 @@ for (const l of LANGS) {
   const ld = {
     '@context': 'https://schema.org',
     '@graph': [
-      { '@type': 'Organization', '@id': 'https://4petsgo.com/#org', name: '4PetsGo', url: 'https://4petsgo.com/', logo: 'https://4petsgo.com/img/logo.webp', areaServed: { '@type': 'Country', name: 'France' } },
+      { '@type': 'Organization', '@id': 'https://4petsgo.com/#org', name: '4PetsGo', url: 'https://4petsgo.com/', logo: 'https://4petsgo.com/img/logo.webp', areaServed: [ 'France','Switzerland','Liechtenstein','Luxembourg','Ireland','Germany','Netherlands','Belgium','Spain','Slovenia','Lithuania','Poland','Cyprus','Portugal','Croatia','Greece','Malta','Czechia','Slovakia','Estonia','Hungary','Romania','Latvia','Bulgaria','Denmark','United Kingdom','Norway','Sweden','Austria','Finland','Italy' ].map((name) => ({ '@type': 'Country', name })) },
       { '@type': 'WebSite', '@id': 'https://4petsgo.com/#site', name: '4PetsGo', url: 'https://4petsgo.com/', inLanguage: LANGS.map((x) => x.id), publisher: { '@id': 'https://4petsgo.com/#org' } },
     ],
   };

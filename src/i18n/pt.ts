@@ -1843,7 +1843,6 @@ export const PT: Dictionary = {
   "Pet Sitter ?": "Pet Sitter?",
   "Gagnez plus": "Ganhe mais",
   "Inscription gratuite. Plus en option, quand vous voulez aller plus loin.": "Inscrição gratuita. Plus opcional, quando quiser ir mais longe.",
-  "Partout en France · région de Genève": "Em toda a França · região de Genebra",
   "Pensions souvent surbookées": "Hotéis para animais muitas vezes lotados",
   "Le vôtre attend son tour.": "O seu espera pela vez dele.",
   "Et vous n’osez plus demander.": "E já não se atreve a pedir.",
@@ -2318,7 +2317,6 @@ export const PT: Dictionary = {
   "Grenouille": "Rã",
   "Phasme": "Bicho-pau",
   "Mygale": "Tarântula",
-  "Pour l’instant, 4PetsGo est disponible partout en France et au Portugal et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).": "Por agora, a 4PetsGo está disponível em todo o território de França e de Portugal e, na Suíça, na região de Genebra (a menos de 50 km de Viry).",
   "ou remplissez le formulaire avec votre e-mail": "ou preencha o formulário com o seu e-mail",
   "Qui gardons-nous cette semaine ?": "Quem cuidamos esta semana?",
   "Partez l’esprit léger": "Parta de espírito leve",
@@ -2841,4 +2839,5 @@ export const PT: Dictionary = {
   "Envoi de votre demande…": "A enviar o seu pedido…",
   "Chercher un propriétaire": "Procurar um dono",
   "Indiquez votre adresse pour voir les Pet Sitters près de chez vous.": "Indique a sua morada para ver os Pet Sitters perto de si.",
+  "Pour l’instant, 4PetsGo est disponible dans l’Union européenne, en Suisse, au Liechtenstein, en Norvège et au Royaume-Uni.": "Por agora, a 4PetsGo está disponível na União Europeia, na Suíça, no Liechtenstein, na Noruega e no Reino Unido.",
 };

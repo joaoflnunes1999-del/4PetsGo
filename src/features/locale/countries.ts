@@ -1,5 +1,4 @@
 import type { Country, Currency, SizeCategory } from '@/domain/types';
-import { distanceKm } from '@/features/sitters/geo';
 
 /**
  * Countries served by 4PetsGo (founder's decisions of 04/12/2026: the European Union, plus Switzerland,
@@ -8,8 +7,12 @@ import { distanceKm } from '@/features/sitters/geo';
  *  - Currency: the euro everywhere, except Switzerland and Liechtenstein (CHF).
  *  - Minimum daily price per pet (boarding and home visits): France's prices × the country's minimum wage ÷
  *    France's (rule of three, Eurostat gross monthly minimum wages of 1 January 2026, France = 1 823 €), rounded to
- *    10 cents. Switzerland keeps the prices the founder validated. ⚠️ À valider : the countries marked `estimate`
- *    have no national minimum wage (or not in euros) and use a reference wage estimated by Claude.
+ *    10 cents. Switzerland keeps the prices the founder validated. The countries marked `reference` have no national
+ *    minimum wage in euros (founder's approval of 30/12/2026): 64.86 % of the full-time median monthly earnings
+ *    (Eurostat SES 2022, earn_ses22_mdeci), the average ratio of the 2026 minimum wage to that median in France,
+ *    Germany, the Netherlands, Belgium, Ireland and Luxembourg; Norway and Sweden corrected from the 2022 exchange
+ *    rate to November 2026's. The United Kingdom's is its legal minimum wage (GBP 12.71 an hour, April 2026) compared
+ *    hour for hour with the SMIC.
  *  - Subscriptions (Pro, Owner Club) and the walk's price per km do not change with the country.
  * The same values live in `public.pricing_config` on the server (migration `…_europe_countries.sql`).
  */
@@ -19,8 +22,8 @@ export type CountryInfo = {
   currency: Currency;
   /** Gross monthly minimum wage in euros used for the rule of three (none for Switzerland). */
   minWageEur?: number;
-  /** ⚠️ À valider : no national minimum wage in euros, reference wage estimated. */
-  estimate?: boolean;
+  /** No national minimum wage in euros: reference wage from the median earnings (or, for the UK, the hourly wage). */
+  reference?: boolean;
   minDaily: Record<SizeCategory, number>;
 };
 
@@ -56,13 +59,13 @@ export const COUNTRIES: Record<Country, CountryInfo> = {
   RO: { name: 'Roumanie', currency: 'EUR', minWageEur: 795, minDaily: prices(370, 390, 480, 570, 740) },
   LV: { name: 'Lettonie', currency: 'EUR', minWageEur: 780, minDaily: prices(360, 390, 470, 560, 730) },
   BG: { name: 'Bulgarie', currency: 'EUR', minWageEur: 620, minDaily: prices(290, 310, 370, 440, 580) },
-  DK: { name: 'Danemark', currency: 'EUR', minWageEur: 2680, estimate: true, minDaily: prices(1250, 1320, 1620, 1910, 2500) },
-  GB: { name: 'Royaume-Uni', currency: 'EUR', minWageEur: 2550, estimate: true, minDaily: prices(1190, 1260, 1540, 1820, 2380) },
-  NO: { name: 'Norvège', currency: 'EUR', minWageEur: 2150, estimate: true, minDaily: prices(1000, 1060, 1300, 1530, 2000) },
-  SE: { name: 'Suède', currency: 'EUR', minWageEur: 2100, estimate: true, minDaily: prices(980, 1040, 1270, 1500, 1960) },
-  AT: { name: 'Autriche', currency: 'EUR', minWageEur: 2000, estimate: true, minDaily: prices(930, 990, 1210, 1430, 1870) },
-  FI: { name: 'Finlande', currency: 'EUR', minWageEur: 1900, estimate: true, minDaily: prices(890, 940, 1150, 1350, 1770) },
-  IT: { name: 'Italie', currency: 'EUR', minWageEur: 1560, estimate: true, minDaily: prices(730, 770, 940, 1110, 1450) },
+  DK: { name: 'Danemark', currency: 'EUR', minWageEur: 3242, reference: true, minDaily: prices(1510, 1600, 1960, 2310, 3020) },
+  GB: { name: 'Royaume-Uni', currency: 'EUR', minWageEur: 2308, reference: true, minDaily: prices(1080, 1140, 1390, 1650, 2150) },
+  NO: { name: 'Norvège', currency: 'EUR', minWageEur: 3096, reference: true, minDaily: prices(1440, 1530, 1870, 2210, 2890) },
+  SE: { name: 'Suède', currency: 'EUR', minWageEur: 2150, reference: true, minDaily: prices(1000, 1060, 1300, 1530, 2000) },
+  AT: { name: 'Autriche', currency: 'EUR', minWageEur: 2018, reference: true, minDaily: prices(940, 1000, 1220, 1440, 1880) },
+  FI: { name: 'Finlande', currency: 'EUR', minWageEur: 2201, reference: true, minDaily: prices(1030, 1090, 1330, 1570, 2050) },
+  IT: { name: 'Italie', currency: 'EUR', minWageEur: 1465, reference: true, minDaily: prices(680, 720, 880, 1040, 1370) },
 };
 
 /** Every served country, France first, then by name. */
@@ -80,48 +83,3 @@ export function servedCountry(code: string | null | undefined): Country | undefi
 }
 
 export const countryName = (c: Country): string => COUNTRIES[c].name;
-
-/**
- * Where 4PetsGo opens first (founder's decisions of 05/12/2026): the trade mark is filed in France, and the launch
- * covers all of France and, since 12/12/2026, all of Portugal, plus the Swiss side of the Geneva area: in Switzerland, only within LAUNCH_ZONE (50 km around
- * Viry, 74580, where the founder lives; correction of the same day: France is open everywhere). The other countries stay configured above (prices, Stripe, addresses): reopening one is adding it
- * here and `update public.pricing_config set open = true where country = …` on the server
- * (migrations `…_open_countries.sql`, `…_launch_zone.sql`), which refuses any other country or place.
- */
-export const LAUNCH_COUNTRIES: readonly Country[] = ['FR', 'PT', 'CH'];
-
-/** 50 km around Viry (74580, Haute-Savoie): Geneva, Annecy, Annemasse, Thonon, Nyon, Gland… */
-export const LAUNCH_ZONE = { center: { lat: 46.123037, lng: 6.033171 }, radiusKm: 50, countries: ['CH'] as readonly Country[] } as const;
-
-/**
- * Connected to the real project, the launch countries only; without a project (local demo, E2E) every configured
- * country stays open, so that the demo and the tests keep their Swiss and European members.
- */
-export const openCountries = (connected: boolean): readonly Country[] => (connected ? LAUNCH_COUNTRIES : COUNTRY_CODES);
-
-const CONNECTED = !!process.env.EXPO_PUBLIC_SUPABASE_URL;
-
-export const OPEN_COUNTRIES = openCountries(CONNECTED);
-
-/** Inside the launch zone (always true without a project: demo, E2E). */
-export function inLaunchZone(p: { lat: number; lng: number }, connected: boolean = CONNECTED): boolean {
-  if (!connected) return true;
-  return distanceKm(p, LAUNCH_ZONE.center) <= LAUNCH_ZONE.radiusKm;
-}
-
-export const isOpenCountry = (c: Country | undefined): c is Country => !!c && OPEN_COUNTRIES.includes(c);
-
-/** The open countries, France first, then by name. */
-export const OPEN_COUNTRY_CODES: Country[] = COUNTRY_CODES.filter(isOpenCountry);
-
-/** Countries open only inside the launch zone (Switzerland); the other open countries are open everywhere. */
-export const zoneOnly = (c: Country): boolean => LAUNCH_ZONE.countries.includes(c);
-
-/** A place where a member can join: an open country and, in Switzerland with the real project, inside the launch zone. */
-export function isOpenPlace(country: Country | undefined, p: { lat: number; lng: number }, connected: boolean = CONNECTED): boolean {
-  if (!country || !openCountries(connected).includes(country)) return false;
-  return !zoneOnly(country) || inLaunchZone(p, connected);
-}
-
-/** What the app says outside the launch zone (French key, translated on display). */
-export const CLOSED_PLACE_MESSAGE = 'Pour l’instant, 4PetsGo est disponible partout en France et au Portugal et, en Suisse, dans la région de Genève (à moins de 50 km de Viry).';

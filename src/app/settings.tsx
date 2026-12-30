@@ -7,7 +7,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { ThemeChips } from '@/components/system/ThemeChoice';
 import { Button, Card, Chip, ConfirmSheet, Icon, type IconName, Screen, Sheet, Tappable, Text } from '@/components/ui';
-import { isOpenCountry } from '@/features/locale/countries';
 import { formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { LANGUAGES, currentLanguage, useLanguage } from '@/i18n';
@@ -111,8 +110,7 @@ export default function SettingsScreen() {
           </Text>
         </Row>
         <Row icon="credit-card" label="Monnaie" testID="settings-country">
-          {/* The choice exists only when Switzerland is open (France first, 05/12/2026: euros only). */}
-          {role === 'owner' && isOpenCountry('CH') ? (
+          {role === 'owner' ? (
             <>
               <View style={styles.chips}>
                 {/* Euro: every served country but Switzerland; switching from CHF goes to the device's euro country, else France. */}
