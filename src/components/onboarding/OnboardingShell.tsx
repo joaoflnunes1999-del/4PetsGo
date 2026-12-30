@@ -129,9 +129,10 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
   });
 
   const stepsLabel = t('Étape {0} sur {1}').replace('{0}', String(step)).replace('{1}', String(steps));
-  // Slides (founder's choice D of 17/12/2026, palette of 30/12/2026): a forest head with the picture in a sage ring,
-  // the sage-to-ivory progress and the question in cream; the form on a white card that overlaps the head, on the
-  // ivory ground; the terracotta main action below the card. The picture shrinks with the subtitle while the form
+  // Slides (founder's choice D of 17/12/2026, palette « Heure dorée » of 30/12/2026): a golden sand head by day, the
+  // brown gradient at night, with the picture in a sand ring, the apricot-to-terracotta progress and the question in
+  // cocoa (cream at night); the form on a white card that overlaps the head, on the ivory ground; the terracotta main
+  // action below the card. The picture shrinks with the subtitle while the form
   // scrolls, to leave the room to the fields.
   const [headHeight, setHeadHeight] = useState(0);
   const bubbleBox = useAnimatedStyle(() => ({ width: BUBBLE_MIN + open.value * (BUBBLE - BUBBLE_MIN), height: BUBBLE_MIN + open.value * (BUBBLE - BUBBLE_MIN) }));
@@ -141,7 +142,6 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
     return (
       <KeyboardAvoidingView style={[styles.root, styles.rootGround]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <Animated.View style={[styles.page, page]}>
-          <StatusBar style="light" />
           <LinearGradient
             colors={gradients.onboardingHead}
             start={{ x: 0, y: 0 }}
@@ -151,13 +151,13 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
           />
           <View onLayout={(e) => setHeadHeight(e.nativeEvent.layout.height)}>
             <View style={[styles.bar, { paddingTop: insets.top + spacing.sm }]}>
-              <Tappable accessibilityRole="button" accessibilityLabel="Retour" onPress={back} style={[styles.back, styles.backDark]} testID="onboarding-back">
-                <Icon name="chevron-left" size={22} color="cream" />
+              <Tappable accessibilityRole="button" accessibilityLabel="Retour" onPress={back} style={[styles.back, styles.backGlass]} testID="onboarding-back">
+                <Icon name="chevron-left" size={22} color="onboardingTitle" />
               </Tappable>
               <View style={styles.stage} accessibilityLabel={stepsLabel} testID="onboarding-stage">
                 <StageBar step={step} steps={steps} />
               </View>
-              <LanguagePill onDark />
+              <LanguagePill />
             </View>
             <Animated.View style={[styles.intro, head, direction ? slideIn : null]}>
               {hero ? (
@@ -166,16 +166,16 @@ export function OnboardingShell({ step, steps, title, subtitle, hero, children, 
                 </Animated.View>
               ) : null}
               <View style={styles.flex} testID="onboarding-island">
-                <Text variant="label" color="onboardingAccent" testID="onboarding-stage-label">
+                <Text variant="label" color="onboardingKicker" testID="onboarding-stage-label">
                   {t('Étape {0} sur {1} · {2}').replace('{0}', String(step)).replace('{1}', String(steps)).replace('{2}', t(stage))}
                 </Text>
-                <Text variant={short ? 'displayS' : 'displayM'} color="cream" accessibilityRole="header">
+                <Text variant={short ? 'displayS' : 'displayM'} color="onboardingTitle" accessibilityRole="header">
                   {title}
                 </Text>
                 {subtitle ? (
                   <Animated.View style={fold}>
                     <View onLayout={(e) => setSubHeight(e.nativeEvent.layout.height)} style={styles.subWrap} testID="onboarding-subtitle">
-                      <Text variant="callout" color="creamSoft">
+                      <Text variant="callout" color="onboardingSubtitle">
                         {subtitle}
                       </Text>
                     </View>
@@ -287,7 +287,7 @@ const styles = themedStyles(() => ({
     borderBottomLeftRadius: radius.xl,
     borderBottomRightRadius: radius.xl,
   },
-  backDark: { backgroundColor: colors.creamGlass },
+  backGlass: { backgroundColor: colors.onboardingGlass },
   intro: {
     flexDirection: 'row',
     alignItems: 'center',

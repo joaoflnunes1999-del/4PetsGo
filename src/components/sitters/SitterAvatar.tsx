@@ -8,7 +8,7 @@ import { useT } from '@/i18n';
 
 /** Initials avatars (when there is no photo) stay within the brand palette. */
 const TONES = [
-  [palette.green[50], palette.green[700]],
+  [palette.cocoa[50], palette.cocoa[700]],
   [palette.ink[100], palette.ink[900]],
   [palette.gold[100], palette.gold[700]],
 ] as const;
