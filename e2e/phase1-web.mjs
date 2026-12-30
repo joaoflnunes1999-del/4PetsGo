@@ -814,7 +814,7 @@ try {
     await id('home-messages').waitFor();
     if (await page.getByText('Mes animaux').count()) throw new Error('pets must not be listed on the home screen');
     // Home: greeting, then search Pet Sitters by username.
-    await page.getByText('Bonjour Julie 👋').waitFor();
+    await page.getByText('Bonjour Julie', { exact: true }).waitFor();
     await page.getByText('Qui gardons-nous cette semaine ?').waitFor();
     const nearby = page.locator('[data-testid^="home-sitter-"]');
     await nearby.first().waitFor(); // nearest sitters in the owner's country
