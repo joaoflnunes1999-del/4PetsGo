@@ -178,7 +178,7 @@ Textes déjà publiés sur 4petsgo.com et dans l'application. Le français est l
 
 ## Les légendes de l'application (français)
 - Owner Club : « Partez l'esprit léger »
-- 4PetsGo Plus (Pet Sitters) : « Gagnez plus à chaque mission »
+- Pet Sitters : « Vous décidez de vos prix » (dans les posts et les publicités, jamais de promesse de gain : les régies peuvent refuser l'annonce)
 - « Votre animal entre de bonnes pattes »
 
 ${LANGS.map(([name, t]) => `## ${name}\n${KEYS.map(([label, key]) => `- **${label}** : ${t[key]}`).join('\n')}`).join('\n\n')}

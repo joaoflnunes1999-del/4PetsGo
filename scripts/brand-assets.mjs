@@ -23,7 +23,8 @@ export const BRAND = {
   ivory: '#F7F4ED', // app ground by day (splash)
 };
 
-/** The paw and its strokes, in a 46 × 32 box (viewBox 0 6 46 32). */
+/** The paw and its strokes, in a 46 × 32 box (viewBox 0 6 46 32). The middle stroke starts at x = 1 and its round cap
+ * reaches x = −0.75: the drawing is moved 2 to the right inside the box, so no edge cuts it (drawing spans 1.25 → 44.31). */
 const PAW = (paw, strokes) =>
   `<path d="M18.55 32.75C18.55 24.65 23.95 21.95 28 21.95C32.05 21.95 37.45 24.65 37.45 32.75C37.45 38.15 32.05 38.15 28 36.8C23.95 38.15 18.55 38.15 18.55 32.75Z" fill="${paw}"/>` +
   `<ellipse cx="16.93" cy="19.25" rx="3.24" ry="3.8232" fill="${paw}"/><ellipse cx="23.68" cy="12.5" rx="3.51" ry="4.1418" fill="${paw}"/>` +
@@ -33,7 +34,7 @@ const PAW = (paw, strokes) =>
 /** The mark alone (paw and strokes), `w` wide, centred in a `size` square. */
 const pawSvg = (size, w, paw = BRAND.paw, strokes = BRAND.strokes) =>
   `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">` +
-  `<g transform="translate(${(size - w) / 2} ${(size - (w * 32) / 46) / 2}) scale(${w / 46}) translate(0 -6)">${PAW(paw, strokes)}</g></svg>`;
+  `<g transform="translate(${(size - w) / 2} ${(size - (w * 32) / 46) / 2}) scale(${w / 46}) translate(2 -6)">${PAW(paw, strokes)}</g></svg>`;
 
 /** The cream square with the paw: corners 28 % of the side, paw 74 % of the side; `ring`: a fine edge and a soft lift. */
 const tileHtml = (size, { shadow = false, square = false, paw = 0.74, ring = false } = {}) =>
