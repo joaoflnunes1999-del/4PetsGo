@@ -1633,7 +1633,7 @@ try {
         {
           id: '4PG-NET001', ownerId: 'owner-x', petIds: ['pet-x'], service: 'boarding', startDate: start, days: 3, country: 'CH', currency: 'CHF',
           createdAt: now.toISOString(), status: 'open', remote: true, floorCents: 6060, ownerName: 'Julie41',
-          petSummaries: [{ id: 'pet-x', name: 'Teddy', species: 'dog', breedId: 'labrador', weightKg: 28 }],
+          petSummaries: [{ id: 'pet-x', name: 'Teddy', species: 'dog', breedId: 'dog-labrador', weightKg: 28 }],
           threads: [{ sitterId: me, status: 'negotiating', offers: [{ id: 'o1', by: 'owner', priceCents: 12000, createdAt: now.toISOString(), expiresAt: later, status: 'pending' }] }],
         },
       ];
@@ -1641,6 +1641,7 @@ try {
     }, { start: inDays(20) });
     await page.goto(`${BASE}/request/4PG-NET001`);
     const me = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter.id);
+    await id('request-pet-name-pet-x').getByText('Teddy (Labrador retriever, 28 kg)').waitFor(); // breed and weight after the name
     await id(`thread-price-${me}`).getByText('CHF 114.00').waitFor();
     await id(`thread-net-${me}`).waitFor();
     if (await page.getByText('CHF 120.00').count()) throw new Error('the sitter must not see the price paid by the Owner');
@@ -1665,7 +1666,7 @@ try {
       raw.state.requests.push({
         id: '4PG-AGENDA', ownerId: 'owner-x', petIds: ['pet-x'], service: 'boarding', startDate: start, days: 2, country: 'CH', currency: 'CHF',
         createdAt: now, status: 'locked', lockedSitterId: me, lockedOfferId: 'a1', lockedAt: now, remote: true, floorCents: 4040, ownerName: 'Julie41',
-        petSummaries: [{ id: 'pet-x', name: 'Teddy', species: 'dog', breedId: 'labrador', weightKg: 28 }],
+        petSummaries: [{ id: 'pet-x', name: 'Teddy', species: 'dog', breedId: 'dog-labrador', weightKg: 28 }],
         threads: [{ sitterId: me, status: 'agreed', offers: [{ id: 'a1', by: 'owner', priceCents: 12000, createdAt: now, expiresAt: now, status: 'accepted' }] }],
       });
       localStorage.setItem('4petsgo-local-v1', JSON.stringify(raw));

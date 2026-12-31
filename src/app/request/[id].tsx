@@ -31,9 +31,13 @@ import { cancelMissionAny, confirmMissionAny, payMissionAny } from '@/store/miss
 import { CancellationTerms } from '@/components/booking/CancellationTerms';
 import { cancelAny, respondAny } from '@/store/requests';
 import { speciesIcon } from '@/features/pets/species';
+import { getBreed } from '@/features/pets/breeds';
+import { petDetails } from '@/features/pets/labels';
+import { useT } from '@/i18n';
 
 
 export default function RequestDetail() {
+  const t = useT();
   const { id, paid } = useLocalSearchParams<{ id: string; paid?: string }>();
   const request = useAppStore((s) => s.requests.find((r) => r.id === id));
   const allPets = useAppStore((s) => s.pets);
@@ -130,7 +134,9 @@ export default function RequestDetail() {
           {pets.map((p) => (
             <View key={p.id} style={styles.row}>
               <PetAvatar pet={p} size={30} />
-              <Text variant="callout">{p.name}</Text>
+              <Text variant="callout" raw testID={`request-pet-name-${p.id}`}>
+                {`${p.name} (${petDetails(t(getBreed(p.breedId).name), p.weightKg)})`}
+              </Text>
             </View>
           ))}
           {/* Pet Sitter: the Owner's pets come with the request from the server. */}
@@ -144,8 +150,8 @@ export default function RequestDetail() {
                   style={styles.row}
                   testID={`request-pet-${p.id}`}>
                   <Icon name={speciesIcon(p.species)} size={18} color="primary" />
-                  <Text variant="callout" color="primary" raw>
-                    {p.name}
+                  <Text variant="callout" color="primary" raw testID={`request-pet-name-${p.id}`}>
+                    {`${p.name} (${petDetails(t(getBreed(p.breedId).name), p.weightKg)})`}
                   </Text>
                   <Icon name="chevron-right" size={14} color="primary" />
                 </Tappable>

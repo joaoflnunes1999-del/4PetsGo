@@ -20,3 +20,9 @@ export const PERSONALITY_TRAITS = [
   'Têtu',
   'Sensible au bruit',
 ] as const;
+
+/** "Labrador, 28 kg": the breed (already translated) and the weight, shown in brackets after a pet's name. */
+export function petDetails(breedName: string, weightKg?: number): string {
+  const weight = weightKg ? `${String(weightKg).replace('.', ',')} kg` : '';
+  return [breedName, weight].filter(Boolean).join(', ');
+}
