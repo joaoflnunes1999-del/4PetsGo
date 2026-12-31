@@ -35,6 +35,11 @@ html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(
    the photo's colour above the home page, the footer's cocoa below every page (classes set by landing.js). */
 html.home-top { background: var(--hero-top); }
 html.past-top { background: var(--forest-ink); }
+/* iPhone Safari and in-app browsers fill the pulled gap with their own colour, not html's (founder's report, 31/12/2026):
+   a fixed layer behind the page stays in the viewport while the page bounces, so the gap shows it instead. */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--cream); }
+html.home-top body::before { background: var(--hero-top); }
+html.past-top body::before { background: var(--forest-ink); }
 body {
   margin: 0;
   background: var(--cream);
