@@ -162,6 +162,14 @@ export function StatusStep({ draft, onChange, lookup }: { draft: StatusDraft; on
           </Text>
         </View>
       ) : null}
+      {draft.status ? (
+        // Every Pet Sitter, whatever the status (legal review of 31/12/2026). Never say the certificate is not needed.
+        <View style={styles.note} testID="sitter-obligations-notice">
+          <Text variant="callout">
+            La garde d’animaux contre rémunération peut être soumise à des obligations (qualification, déclaration à la DDPP). Vérifiez votre situation avant votre première mission.
+          </Text>
+        </View>
+      ) : null}
       {pro ? (
         <RevealTarget id="business">
           <View style={styles.gap}>
