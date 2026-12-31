@@ -5,11 +5,19 @@
   var ticking = false;
   var root = document.documentElement;
   var home = !!document.querySelector('.hero-s');
+  var theme = document.querySelector('meta[name="theme-color"]');
+  var tokens = getComputedStyle(root);
+  var heroTop = tokens.getPropertyValue('--hero-top').trim();
+  var cream = tokens.getPropertyValue('--cream').trim();
   function update() {
     ticking = false;
     var half = window.scrollY >= window.innerHeight / 2;
     root.classList.toggle('home-top', home && !half);
     root.classList.toggle('past-top', half);
+    // iPhone Safari paints the space above the page (and its bar) with theme-color, not the page: on the home photo it
+    // takes the photo's colour, elsewhere the ivory of the header band (founder's report, 31/12/2026: white band).
+    var tint = home && window.scrollY <= 12 ? heroTop : cream;
+    if (theme && tint && theme.getAttribute('content') !== tint) theme.setAttribute('content', tint);
     if (nav) nav.classList.toggle('scrolled', window.scrollY > 12 || document.body.classList.contains('city-page'));
   }
   update();
