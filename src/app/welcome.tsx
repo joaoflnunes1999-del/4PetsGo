@@ -45,7 +45,7 @@ import { sessionEndNotice } from '@/features/account/accountGone';
 
 const ENTRANCE_MS = 1100;
 /** After a hand-off the sheet and its buttons are all in place in 0.6 s (sheet complete at 0.36 s). */
-const HANDOFF_ENTRANCE_MS = 600;
+const HANDOFF_ENTRANCE_MS = 700;
 const STREET = require('@/assets/images/welcome/street.jpg');
 /** Rounded top of the sign-in sheet (approved mock-up of 30/12/2026). */
 const SHEET_RADIUS = 34;
@@ -157,7 +157,7 @@ export default function Welcome() {
     // The sign-in sheet rises with the logo, never after it: no empty space where it opens (founder's report, 31/12/2026).
     if (handoff && from === 'site') {
       // The address can reach the page after its first render: the glide always starts from its own start.
-      route.value = withSequence(withTiming(0, { duration: 0 }), withTiming(2, { duration: SITE_GLIDE_MS, easing: ease }));
+      route.value = withSequence(withTiming(0, { duration: 0 }), withTiming(2, { duration: SITE_GLIDE_MS, easing: Easing.bezier(0.45, 0, 0.15, 1) }));
     } else if (handoff) {
       route.value = withSequence(withTiming(1, { duration: 0 }), withTiming(2, { duration: ARRIVE_MS, easing: ease }));
     }

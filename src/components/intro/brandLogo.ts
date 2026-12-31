@@ -38,5 +38,8 @@ export const SITE_LOGO_TILE = { x: 44, y: 36, size: 40 } as const;
 /** Duration of the showcase → entry hand-off (logo to the centre, then to its place). */
 export const HANDOFF_MS = 700;
 export const ARRIVE_MS = 650;
-/** From the site: one curved glide, corner → centre → its place, with no pause (founder's request, 31/12/2026: fast). */
-export const SITE_GLIDE_MS = 550;
+/**
+ * From the site: one curved glide, corner → centre → its place, with no pause. 0.55 s felt too fast, then 0.95 s with a
+ * soft start and a long settle (founder's requests of 31/12/2026: fast, then « more natural »).
+ */
+export const SITE_GLIDE_MS = 950;
