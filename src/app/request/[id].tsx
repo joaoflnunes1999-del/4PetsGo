@@ -235,6 +235,13 @@ export default function RequestDetail() {
                 <>
                 {/* The Pet Sitter receives the Owner's address once confirmed: none yet, no payment (09/12/2026). */}
                 {myAddress ? <AddressNotice role="owner" testID="pay-address-notice" /> : <AddressMissing role="owner" testID="pay-address-missing" />}
+                {/* Said before paying (legal review of 31/12/2026): 4PetsGo provides no insurance. */}
+                <View style={styles.row} testID="pay-insurance-note">
+                  <Icon name="shield" size={16} color="textMuted" />
+                  <Text variant="caption" color="textMuted" style={styles.flex}>
+                    4PetsGo ne fournit pas d’assurance. Le Pet Sitter doit être couvert par sa propre assurance responsabilité civile pendant la mission.
+                  </Text>
+                </View>
                 <CancellationTerms
                   startDate={request.startDate}
                   trialDate={request.trialDate && agreed?.trialCents !== undefined ? request.trialDate : undefined}
@@ -270,9 +277,7 @@ export default function RequestDetail() {
                 <View style={styles.row} testID="payment-held-note">
                   <Icon name="shield" size={16} color="textMuted" />
                   <Text variant="caption" color="textMuted" style={styles.flex}>
-                    {request.service === 'boarding'
-                      ? 'Paiement sécurisé par Stripe. 4PetsGo conserve le montant jusqu’à la fin de la mission : le Pet Sitter n’est payé qu’après le code de fin.'
-                      : 'Paiement sécurisé par Stripe. 4PetsGo conserve le montant jusqu’à la fin de la mission : le Pet Sitter n’est payé qu’une fois la mission terminée.'}
+                    Votre paiement est conservé par notre prestataire de paiement, Stripe, puis versé au Pet Sitter à la fin de la mission.
                   </Text>
                 </View>
               ) : null}

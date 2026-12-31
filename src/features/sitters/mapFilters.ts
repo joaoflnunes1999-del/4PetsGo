@@ -10,7 +10,6 @@ export type MapFilters = {
   minRating?: number;
   /** Max average price of recent stays, cents (per night / visit / walk). */
   maxAvgCents?: number;
-  verifiedOnly?: boolean;
   /** Boarding: the sitter has a garden. */
   garden?: boolean;
   /** Boarding: no animal living at the sitter's home. */
@@ -32,7 +31,6 @@ export function applyMapFilters<T extends { sitter: SitterProfile; distanceKm: n
   return items.filter(({ sitter: s, distanceKm }) => {
     if (f.maxKm != null && distanceKm > f.maxKm) return false;
     if (f.minRating != null && (s.rating ?? 0) < f.minRating) return false;
-    if (f.verifiedOnly && !s.identityVerified) return false;
     if (f.favoritesOnly && !ctx.favorites.includes(s.id)) return false;
     if (ctx.service === 'boarding') {
       if (f.garden && (!s.home || s.home.garden === 'none')) return false;
@@ -48,6 +46,6 @@ export function applyMapFilters<T extends { sitter: SitterProfile; distanceKm: n
 
 /** Number of active filters (badge on the filter button). */
 export function activeFilterCount(f: MapFilters): number {
-  return [f.maxKm != null, f.minRating != null, f.maxAvgCents != null, f.verifiedOnly, f.garden, f.noResidentPets, f.favoritesOnly].filter(Boolean)
+  return [f.maxKm != null, f.minRating != null, f.maxAvgCents != null, f.garden, f.noResidentPets, f.favoritesOnly].filter(Boolean)
     .length;
 }

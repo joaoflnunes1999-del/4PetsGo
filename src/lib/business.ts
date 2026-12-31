@@ -1,5 +1,5 @@
 /**
- * The official registers behind the badge « Professionnel vérifié » (29/12/2026), through the Edge Function
+ * The official registers behind the badge « Entreprise vérifiée » (29/12/2026), through the Edge Function
  * verify-business: `lookupBusiness` during the sign-up (no account yet), `verifyBusiness` once signed in.
  */
 import type { BusinessCountry } from '@/features/business/business';

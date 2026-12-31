@@ -175,7 +175,7 @@ export default function ProScreen() {
           <View style={styles.head} testID="pro-offer-page">
             <ProBadge />
             <Text variant="displayM" align="center">
-              Gagnez plus à chaque mission
+              Recevez 100 % de chaque mission
             </Text>
             <Text variant="callout" color="textMuted" align="center">
               Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais.

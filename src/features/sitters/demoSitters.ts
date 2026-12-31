@@ -90,7 +90,6 @@ const seeds: Seed[] = [
     completedMissions: 96,
     rating: 4.9,
     reviewCount: 71,
-    identityVerified: true,
     joinedAt: '2024-02-11',
   },
   {
@@ -112,7 +111,6 @@ const seeds: Seed[] = [
     completedMissions: 24,
     rating: 4.7,
     reviewCount: 19,
-    identityVerified: true,
     joinedAt: '2025-05-02',
   },
   {
@@ -135,7 +133,6 @@ const seeds: Seed[] = [
     completedMissions: 52,
     rating: 4.8,
     reviewCount: 40,
-    identityVerified: true,
     joinedAt: '2024-09-19',
   },
   {
@@ -157,7 +154,6 @@ const seeds: Seed[] = [
     pawPoints: 20,
     completedMissions: 0,
     reviewCount: 0,
-    identityVerified: true,
     joinedAt: '2026-11-10',
   },
   {
@@ -181,7 +177,6 @@ const seeds: Seed[] = [
     completedMissions: 70,
     rating: 4.6,
     reviewCount: 55,
-    identityVerified: true,
     unavailableDates: ['2026-12-24', '2026-12-25', '2026-12-26'],
     joinedAt: '2023-12-01',
   },
@@ -205,7 +200,6 @@ const seeds: Seed[] = [
     completedMissions: 21,
     rating: 4.9,
     reviewCount: 17,
-    identityVerified: true,
     joinedAt: '2025-03-14',
   },
   {
@@ -228,7 +222,6 @@ const seeds: Seed[] = [
     completedMissions: 33,
     rating: 4.7,
     reviewCount: 28,
-    identityVerified: true,
     joinedAt: '2024-11-23',
   },
   {
@@ -252,7 +245,6 @@ const seeds: Seed[] = [
     completedMissions: 61,
     rating: 4.9,
     reviewCount: 49,
-    identityVerified: true,
     joinedAt: '2024-04-08',
   },
   {
@@ -274,7 +266,6 @@ const seeds: Seed[] = [
     completedMissions: 9,
     rating: 4.5,
     reviewCount: 7,
-    identityVerified: true,
     joinedAt: '2026-01-20',
   },
   {
@@ -294,7 +285,6 @@ const seeds: Seed[] = [
     completedMissions: 1,
     reviewCount: 1,
     rating: 5,
-    identityVerified: true,
     joinedAt: '2026-10-29',
   },
   {
@@ -313,7 +303,6 @@ const seeds: Seed[] = [
     completedMissions: 30,
     rating: 4.8,
     reviewCount: 22,
-    identityVerified: true,
     joinedAt: '2025-02-02',
   },
   {
@@ -333,7 +322,6 @@ const seeds: Seed[] = [
     completedMissions: 14,
     rating: 4.6,
     reviewCount: 11,
-    identityVerified: true,
     joinedAt: '2025-07-07',
   },
 ];

@@ -47,7 +47,6 @@ export type SitterRow = {
   completed_missions?: number;
   rating?: number | string | null;
   review_count?: number;
-  identity_verified?: boolean;
   charter_version?: number | null;
   sitter_status?: 'individual' | 'professional';
   business_verified_at?: string | null;
@@ -357,7 +356,6 @@ export function sitterFromRows(profile: ProfileRow, s: SitterRow, services: Serv
     completedMissions: s.completed_missions ?? 0,
     rating: s.rating === null || s.rating === undefined ? undefined : Number(s.rating),
     reviewCount: s.review_count ?? 0,
-    identityVerified: !!s.identity_verified,
     unavailableDates: s.unavailable_dates ?? [],
     proUntil: und(s.pro_until),
     extras: (s.extras ?? []).filter(isExtraKey),

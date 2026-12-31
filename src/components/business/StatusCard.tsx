@@ -29,7 +29,7 @@ export function StatusCard() {
   const state = !isPro
     ? 'Particulier'
     : sitter.businessVerifiedAt
-      ? 'Professionnel vérifié'
+      ? 'Entreprise vérifiée'
       : check && check.number === sitter.business?.number && check.failure
         ? 'Professionnel · non vérifié'
         : 'Professionnel · vérification en cours';

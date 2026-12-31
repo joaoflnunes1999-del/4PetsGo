@@ -9,6 +9,7 @@ import { ThemeChips } from '@/components/system/ThemeChoice';
 import { Button, Card, Chip, ConfirmSheet, Icon, type IconName, Screen, Sheet, Tappable, Text } from '@/components/ui';
 import { formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
+import { LEGAL_NOTICE_PUBLISHED } from '@/features/legal/legalNotice';
 import { LANGUAGES, currentLanguage, useLanguage } from '@/i18n';
 import { closeRemoteAccount, signOutRemote } from '@/lib/remote';
 import { deviceCountry } from '@/lib/deviceRegion';
@@ -16,7 +17,7 @@ import { useAppStore } from '@/store/useAppStore';
 import { colors, spacing, themedStyles } from '@/theme';
 
 /** Legal pages of the site by language; a language without its own page opens the French one (the reference). */
-const LEGAL: Record<'terms' | 'privacy' | 'cookies', Partial<Record<string, string>> & { fr: string }> = {
+const LEGAL: Record<'terms' | 'privacy' | 'cookies' | 'notice', Partial<Record<string, string>> & { fr: string }> = {
   terms: {
     fr: '/conditions.html',
     pt: '/pt/termos.html',
@@ -28,6 +29,7 @@ const LEGAL: Record<'terms' | 'privacy' | 'cookies', Partial<Record<string, stri
   },
   privacy: { fr: '/confidentialite.html', pt: '/pt/privacidade.html' },
   cookies: { fr: '/cookies.html', pt: '/pt/cookies.html' },
+  notice: { fr: '/mentions-legales.html' },
 };
 
 /** Opens a legal page of the site in the browser (a new tab on the web), in the member's language when it exists. */
@@ -200,6 +202,7 @@ export default function SettingsScreen() {
         <Row icon="file-text" label="Conditions d’utilisation" onPress={() => void openLegal('terms')} testID="settings-terms" />
         <Row icon="shield" label="Politique de confidentialité" onPress={() => void openLegal('privacy')} testID="settings-privacy" />
         <Row icon="cookie-outline" label="Politique de cookies" onPress={() => void openLegal('cookies')} testID="settings-cookies" />
+        {LEGAL_NOTICE_PUBLISHED ? <Row icon="info" label="Mentions légales" onPress={() => void openLegal('notice')} testID="settings-notice" /> : null}
       </Section>
 
       {/* Founder's request of 08/12/2026: the account deletion sits alone at the bottom of the page. */}

@@ -428,9 +428,9 @@ try {
     // Filters: badge with the number of active filters, then reset.
     await id('search-filters').click();
     // Hick: the less used filters wait behind « Plus de filtres ».
-    if (await id('filter-verified').count()) throw new Error('secondary filters must start folded');
+    if (await id('filter-favorites').count()) throw new Error('secondary filters must start folded');
     await id('filters-more').click();
-    await id('filter-verified').click();
+    await id('filter-favorites').click();
     await id('filter-km-5').click();
     await shot('map-filters');
     await id('filters-apply').click();
@@ -1192,7 +1192,7 @@ try {
           radiusKm: 10, bio: 'Garde au calme.', experienceYears: 4, acceptedSpecies: ['dog', 'cat'],
           acceptedSizes: ['cat', 'dogSmall', 'dogMedium', 'dogLarge', 'dogXL'],
           services: [{ type: 'boarding', dailyRates: { cat: 2500, dogSmall: 3000, dogMedium: 3500, dogLarge: 4000, dogXL: 4500 } }],
-          certifications: [], pawPoints: 120, completedMissions: 3, reviewCount: 0, identityVerified: true, unavailableDates: [],
+          certifications: [], pawPoints: 120, completedMissions: 3, reviewCount: 0, unavailableDates: [],
           proUntil: new Date(Date.now() + 30 * 86400_000).toISOString(), extras: ['bath', 'medication'],
         },
       ];

@@ -20,7 +20,7 @@ begin
   end;
   assert v_ok, 'only the current version';
 
-  update public.sitter_profiles set charter_version = 1 where id = s;
+  update public.sitter_profiles set charter_version = private.current_charter_version() where id = s;
   select charter_accepted_at into v_at from public.sitter_profiles where id = s;
   assert v_at > now() - interval '1 minute', 'dated by the server';
 
@@ -39,7 +39,7 @@ begin
   perform pg_temp.act('00000000-0000-0000-0000-00000000c4a2'); set local role authenticated;
   insert into public.profiles (id, role, first_name, city_id, country, handle) values ('00000000-0000-0000-0000-00000000c4a2', 'sitter', 'Max', 'paris', 'FR', 'Maxcharte2');
   insert into public.sitter_profiles (id, age, lat, lng, accepted_species, accepted_sizes, charter_version)
-    values ('00000000-0000-0000-0000-00000000c4a2', 30, 48.86, 2.35, array['cat'], array['cat'], 1);
+    values ('00000000-0000-0000-0000-00000000c4a2', 30, 48.86, 2.35, array['cat'], array['cat'], private.current_charter_version());
   assert (select charter_accepted_at is not null from public.sitter_profiles where id = '00000000-0000-0000-0000-00000000c4a2'), 'accepted at sign-up';
   reset role;
   raise notice 'sitter charter: current version only, dated by the server, never withdrawn';

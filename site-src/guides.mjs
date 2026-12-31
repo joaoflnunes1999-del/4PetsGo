@@ -13,7 +13,7 @@ export const GUIDES = [
     answer: 'Vous fixez le prix avec le Pet Sitter et <strong>vous ne payez qu’une fois qu’il a accepté</strong>. 4PetsGo ajoute <strong>10 % de frais de service</strong>. En France, une garde se trouve dès 8,50 € par jour.',
     sections: [
       { h: 'Exemple pour une garde à 100 €', html: '<div class="g-bill"><div class="g-row"><span>Prix fixé avec le Pet Sitter</span><span>100,00 €</span></div><div class="g-row"><span>Frais de service 4PetsGo (10 %)</span><span>+ 10,00 €</span></div><div class="g-row g-total"><span>Vous payez</span><span>110,00 €</span></div><div class="g-row"><span>Commission 4PetsGo (5 %, premier niveau)</span><span>− 5,00 €</span></div><div class="g-row g-sitter"><span>Le Pet Sitter reçoit</span><span>95,00 €</span></div></div><p class="g-note">4PetsGo garde 15 €, avant les frais bancaires. La commission baisse avec le niveau du Pet Sitter (1 % au niveau Master, 0 % avec 4PetsGo Plus). Avec l’Owner Club, vos frais de service passent à 2 %.</p>' },
-      { h: 'Quand je paie', html: '<ol class="g-steps"><li><b>Vous envoyez votre demande</b>C’est gratuit, à un ou plusieurs Pet Sitters.</li><li><b>Le Pet Sitter accepte ou propose un prix</b>Rien n’est payé tant que vous n’êtes pas d’accord tous les deux.</li><li><b>Vous payez</b>L’argent reste chez 4PetsGo pendant la garde.</li><li><b>Fin de la garde</b>Avec le code de fin, le Pet Sitter est payé.</li></ol>' },
+      { h: 'Quand je paie', html: '<ol class="g-steps"><li><b>Vous envoyez votre demande</b>C’est gratuit, à un ou plusieurs Pet Sitters.</li><li><b>Le Pet Sitter accepte ou propose un prix</b>Rien n’est payé tant que vous n’êtes pas d’accord tous les deux.</li><li><b>Vous payez</b>Votre paiement est conservé par notre prestataire de paiement, Stripe, puis versé au Pet Sitter à la fin de la mission.</li><li><b>Fin de la garde</b>Avec le code de fin, le Pet Sitter est payé.</li></ol>' },
       { h: 'Si j’annule', html: '<table class="g-table"><tr><th>Vous annulez</th><th>Remboursé</th></tr><tr><td>Plus de 7 jours avant</td><td>100 %</td></tr><tr><td>De 7 à 3 jours avant</td><td>75 %</td></tr><tr><td>De 72 à 24 heures avant</td><td>50 %</td></tr><tr><td>Moins de 24 heures avant</td><td>0 %</td></tr><tr><td>Le Pet Sitter annule</td><td>100 %, frais compris</td></tr></table><p class="g-note">Quand c’est vous qui annulez, les frais de service ne sont pas remboursés.</p>' },
     ],
     faq: [
@@ -46,7 +46,7 @@ export const GUIDES = [
     slug: 'devenir-pet-sitter-combien-je-gagne',
     kicker: 'Pet Sitters',
     sitter: true,
-    title: 'Devenir Pet Sitter : ce que vous gagnez vraiment',
+    title: 'Devenir Pet Sitter : ce que vous recevez sur chaque mission',
     short: 'Vous fixez votre prix. Sur une garde à 100 €, vous recevez de 95 € à 99 €, et 100 € avec 4PetsGo Plus.',
     description: 'Devenir Pet Sitter avec 4PetsGo : inscription gratuite, vous fixez votre prix, commission de 5 % à 1 % selon votre niveau, 0 % avec 4PetsGo Plus. Ce que vous recevez sur une garde à 100 €.',
     answer: 'Vous fixez votre prix. <strong>Sur une garde à 100 €, vous recevez 95 €</strong> au premier niveau, jusqu’à 99 € au niveau Master, et 100 € avec 4PetsGo Plus. Les frais de service du propriétaire ne sont jamais pris sur votre part.',

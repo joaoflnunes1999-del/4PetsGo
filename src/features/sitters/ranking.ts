@@ -56,7 +56,7 @@ export function rankSitters(sitters: SitterProfile[], c: SearchCriteria): Ranked
   const maxD = Math.max(1, ...withD.map((x) => x.d));
   return withD
     .map(({ s, d }) => {
-      const boosted = s.identityVerified && s.completedMissions < NEW_SITTER_BOOST_MISSIONS;
+      const boosted = s.completedMissions < NEW_SITTER_BOOST_MISSIONS;
       const proximity = 1 - d / Math.max(maxD, 10);
       const rating = s.reviewCount > 0 && s.rating != null ? s.rating / 5 : 0.7;
       const paw = Math.min(s.pawPoints / 3000, 1);

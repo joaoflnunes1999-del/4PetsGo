@@ -16,7 +16,7 @@ export function SitterBadges({ sitter, featured }: { sitter: Pick<SitterProfile,
   const top = levelFor(sitter.pawPoints).id === 'master';
   // Earned too: the Pet Sitter has offered a trial night (« Nuit d'essai », founder's decision of 06/12/2026).
   const trial = (sitter.freeTrials ?? 0) > 0;
-  // « Professionnel vérifié » (29/12/2026): a SIRET or IDE found active in the register under this Pet Sitter's name.
+  // « Entreprise vérifiée » (29/12/2026, renamed 31/12/2026): a SIRET or IDE found active in the register under this Pet Sitter's name.
   const verified = !!sitter.businessVerifiedAt;
   if (!pro && !top && !featured && !trial && !verified) return null;
   return (
@@ -29,7 +29,7 @@ export function SitterBadges({ sitter, featured }: { sitter: Pick<SitterProfile,
       ) : null}
       {verified ? (
         <View testID={`business-badge-${sitter.id}`}>
-          <Badge label="Professionnel vérifié" tone="success" icon="briefcase" />
+          <Badge label="Entreprise vérifiée" tone="success" icon="briefcase" />
         </View>
       ) : null}
       {top ? <Badge label="Top Pet Sitter" tone="accent" icon="award" /> : null}

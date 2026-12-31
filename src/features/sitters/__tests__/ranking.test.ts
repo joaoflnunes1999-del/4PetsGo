@@ -1,6 +1,6 @@
 import type { SitterProfile } from '@/domain/types';
 
-import { datesCovered, firstStartWith, isAvailableOn, rankSitters } from '../ranking';
+import { NEW_SITTER_BOOST_MISSIONS, datesCovered, firstStartWith, isAvailableOn, rankSitters } from '../ranking';
 
 const PARIS = { lat: 48.8566, lng: 2.3522 };
 // ~1 km of latitude ≈ 0.009°
@@ -26,7 +26,6 @@ function sitter(id: string, over: Partial<SitterProfile>): SitterProfile {
     completedMissions: 10,
     rating: 4.8,
     reviewCount: 10,
-    identityVerified: true,
     unavailableDates: [],
     joinedAt: '2025-01-01',
     ...over,
@@ -72,8 +71,8 @@ describe('rankSitters', () => {
     expect(far[0].sitter.id).toBe('close');
   });
 
-  it('does not boost unverified identities', () => {
-    const res = rankSitters([sitter('anon', { completedMissions: 0, identityVerified: false })], base);
+  it('stops the boost once the sitter has enough missions', () => {
+    const res = rankSitters([sitter('anon', { completedMissions: NEW_SITTER_BOOST_MISSIONS })], base);
     expect(res[0].boosted).toBe(false);
   });
 });

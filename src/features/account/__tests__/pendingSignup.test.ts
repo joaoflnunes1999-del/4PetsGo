@@ -6,7 +6,7 @@ const sitter = {
   id: 'sitter-me', firstName: 'Liliana', handle: 'Liliana27', age: 29, photoUri: 'file:///local.jpg', avatarSeed: 1, cityId: 'geneve',
   location: { lat: 46.2, lng: 6.14 }, radiusKm: 10, bio: '', experienceYears: 2, acceptedSpecies: ['dog'], acceptedSizes: ['dogSmall'],
   services: [{ type: 'boarding', dailyRates: { dogSmall: 3000 } }], certifications: [], pawPoints: 0, completedMissions: 0, reviewCount: 0,
-  identityVerified: false, unavailableDates: [],
+  unavailableDates: [],
 } as unknown as SitterProfile;
 
 describe('sign-up carried by the account', () => {

@@ -254,7 +254,7 @@ export default function SearchTab() {
     </>
   );
 
-  const moreCount = [filters.maxAvgCents, filters.verifiedOnly, filters.garden, filters.noResidentPets, filters.favoritesOnly].filter(Boolean).length;
+  const moreCount = [filters.maxAvgCents, filters.garden, filters.noResidentPets, filters.favoritesOnly].filter(Boolean).length;
   const showMore = moreFilters || moreCount > 0;
 
   const sheets = (
@@ -344,13 +344,6 @@ export default function SearchTab() {
                 Pet Sitter
               </Text>
               <View style={styles.chips}>
-                <Chip
-                  label="Identité vérifiée"
-                  icon="check"
-                  selected={!!filters.verifiedOnly}
-                  onPress={() => setFilters({ verifiedOnly: !filters.verifiedOnly })}
-                  testID="filter-verified"
-                />
                 {service === 'boarding' ? (
                   <>
                     <Chip

@@ -15,7 +15,7 @@ const pct = (id: LevelId) => `${Math.round(SITTER_COMMISSION_RATE[id] * 100)} %
 function advantages(id: LevelId): string[] {
   switch (id) {
     case 'beginner':
-      return [`Commission 4PetsGo : ${pct(id)}`, 'Mise en avant « Nouveau » sur vos 2 premières missions (identité vérifiée)'];
+      return [`Commission 4PetsGo : ${pct(id)}`, 'Mise en avant « Nouveau » sur vos 2 premières missions'];
     case 'master':
       return [`Commission la plus basse : ${pct(id)}`, 'Le niveau le plus valorisé de la communauté 4PetsGo'];
     default:

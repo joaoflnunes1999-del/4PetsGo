@@ -68,7 +68,7 @@ export default function SitterProfileScreen() {
   const ownerCity = owner ? getCity(owner.cityId) : undefined;
   const dist = ownerCity ? distanceKm(ownerCity, sitter.location) : undefined;
   const { level, next, remaining } = levelProgress(sitter.pawPoints);
-  const boosted = sitter.identityVerified && sitter.completedMissions < NEW_SITTER_BOOST_MISSIONS;
+  const boosted = sitter.completedMissions < NEW_SITTER_BOOST_MISSIONS;
   const offersService = sitter.services.some((s) => s.type === service);
   const selected = selectedSitterIds.includes(sitter.id);
   const isOwner = role === 'owner';
@@ -126,11 +126,6 @@ export default function SitterProfileScreen() {
         </View>
         <View style={styles.nameRow}>
           <Text variant="displayM">{sitter.firstName}</Text>
-          {sitter.identityVerified ? (
-            <View style={styles.verified} accessibilityLabel={t('Identité vérifiée')}>
-              <Icon name="check" size={12} color="textInverse" />
-            </View>
-          ) : null}
         </View>
         <Text variant="callout" color="primary" selectable testID="sitter-handle">
           @{sitter.handle}
@@ -142,7 +137,6 @@ export default function SitterProfileScreen() {
         <View style={styles.badges}>
           <LevelBadge pawPoints={sitter.pawPoints} />
           {boosted ? <Badge label="Nouveau" tone="accent" icon="zap" /> : null}
-          {sitter.identityVerified ? <Badge label="Identité vérifiée" tone="success" icon="check" textColor="text" /> : null}
         </View>
         <SitterBadges sitter={sitter} />
         <Rating sitter={sitter} />
@@ -303,7 +297,6 @@ const styles = themedStyles(() => ({
   },
   avatarRing: { padding: 4, borderRadius: radius.pill, backgroundColor: colors.background },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  verified: { width: 20, height: 20, borderRadius: radius.pill, backgroundColor: colors.success, alignItems: 'center', justifyContent: 'center' },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, justifyContent: 'center' },
   section: { gap: spacing.sm },
   service: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },

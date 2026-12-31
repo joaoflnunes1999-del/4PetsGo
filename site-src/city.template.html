@@ -54,7 +54,7 @@
             <a class="btn btn-ghost" href="/onboarding/sitter">Devenir Pet Sitter à {{name}}</a>
           </div>
           <div class="hero-trust">
-            <span>✓ Paiement bloqué jusqu'à la fin</span><span>★ Avis après chaque mission</span><span>🔒 Numéro jamais partagé</span>
+            <span>✓ Paiement conservé par Stripe jusqu'à la fin</span><span>★ Avis après chaque mission</span><span>🔒 Numéro jamais partagé</span>
           </div>
         </div>
         <figure class="city-photo"><img src="/img/hug.webp" alt="Un homme et son chien, front contre front" width="1200" height="900" fetchpriority="high"></figure>
@@ -98,7 +98,7 @@
           <ol class="city-steps">
             <li><strong>Créez le profil de votre animal</strong> : race, âge, habitudes et fiche de soins privée.</li>
             <li><strong>Envoyez votre demande</strong> à un ou plusieurs Pet Sitters près de {{name}}, avec vos dates et votre prix.</li>
-            <li><strong>Fixez le prix ensemble</strong> et payez en ligne : l'argent reste bloqué jusqu'à la fin.</li>
+            <li><strong>Fixez le prix ensemble</strong> et payez en ligne : votre paiement est conservé par notre prestataire de paiement, Stripe, puis versé au Pet Sitter à la fin de la mission.</li>
             <li><strong>Suivez le séjour</strong> dans le chat : First Night Update, photos et codes de remise.</li>
           </ol>
         </div>
@@ -115,7 +115,7 @@
     <section class="section city-more">
       <div class="container narrow reveal">
         <h2>Vous êtes Pet Sitter à {{name}} ?</h2>
-        <p class="lead">Gagnez de l'argent en gardant des animaux près de chez vous. Inscription gratuite, sans abonnement ni frais d'entrée : une commission n'est prélevée que quand vous êtes payé.</p>
+        <p class="lead">Gardez des animaux près de chez vous, quand vous le souhaitez, et recevez un complément pour le temps que vous leur consacrez. Inscription gratuite, sans abonnement ni frais d'entrée : une commission n'est prélevée que quand vous êtes payé.</p>
         <a class="btn btn-primary" href="/onboarding/sitter">Devenir Pet Sitter gratuitement</a>
         <h3>Pet sitting dans les villes voisines</h3>
         <div class="near-list">{{near}}</div>
@@ -134,6 +134,7 @@
           <a href="/confidentialite.html">Confidentialité</a>
           <a href="/conditions.html">Conditions d'utilisation</a>
           <a href="/cookies.html">Cookies</a>
+          {{legalNoticeLink}}
           <a href="mailto:4petsgo@gmail.com">Contact</a>
         </nav>
       </div>

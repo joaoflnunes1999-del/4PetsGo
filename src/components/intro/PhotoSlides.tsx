@@ -44,7 +44,7 @@ export const SLIDES: Slide[] = [
     alt: `${ALT}Thomas et Camille, la Pet Sitter en gilet 4PetsGo, font connaissance, le golden retriever entre eux`,
     title: 'Quelqu’un de confiance',
     mark: 'pour votre animal',
-    lead: 'Identité vérifiée et avis des propriétaires.',
+    lead: 'Profil détaillé et avis des propriétaires.',
   },
   {
     key: 'leaving',
@@ -165,7 +165,7 @@ function FindCard() {
             Camille
           </Text>
           <Text variant="caption" style={styles.verified}>
-            Identité vérifiée
+            Pet Sitter près de chez vous
           </Text>
         </View>
       </View>

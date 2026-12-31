@@ -27,7 +27,6 @@ function sitter(id: string, over: Partial<SitterProfile> = {}): SitterProfile {
     completedMissions: 0,
     rating: null,
     reviewCount: 0,
-    identityVerified: false,
     unavailableDates: [],
     joinedAt: '2026-01-01',
     ...over,

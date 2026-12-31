@@ -10,10 +10,9 @@ describe('map filters', () => {
     expect(applyMapFilters(items, {}, ctx)).toHaveLength(items.length);
     expect(activeFilterCount({})).toBe(0);
   });
-  it('filters by distance, rating, verification and favourites', () => {
+  it('filters by distance, rating and favourites', () => {
     expect(applyMapFilters(items, { maxKm: 3 }, ctx).every((x) => x.distanceKm <= 3)).toBe(true);
     expect(applyMapFilters(items, { minRating: 4.5 }, ctx).every((x) => (x.sitter.rating ?? 0) >= 4.5)).toBe(true);
-    expect(applyMapFilters(items, { verifiedOnly: true }, ctx).every((x) => x.sitter.identityVerified)).toBe(true);
     expect(ids(applyMapFilters(items, { favoritesOnly: true }, ctx))).toEqual(['sitter-ines']);
   });
   it('applies garden and no-pets only to boarding', () => {
@@ -25,6 +24,6 @@ describe('map filters', () => {
     const cheap = applyMapFilters(items, { maxAvgCents: 1 }, ctx);
     // only sitters without any history for this animal type remain
     expect(cheap.length).toBeLessThan(items.length);
-    expect(activeFilterCount({ maxKm: 5, verifiedOnly: true, garden: false })).toBe(2);
+    expect(activeFilterCount({ maxKm: 5, favoritesOnly: true, garden: false })).toBe(2);
   });
 });

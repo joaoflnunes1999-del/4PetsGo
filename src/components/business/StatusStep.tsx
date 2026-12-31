@@ -127,7 +127,7 @@ const INVALID = { siret: 'Numéro SIRET invalide', ide: 'Numéro IDE invalide', 
 /**
  * « Votre statut » (founder's decisions of 29/12/2026, approved mock-up): particulier or professionnel. A
  * professionnel gives a SIRET (France) or an IDE (Switzerland), looked up in the official register while typing;
- * the badge « Professionnel vérifié » comes once the server has checked it under the Pet Sitter's name. Texts
+ * the badge « Entreprise vérifiée » comes once the server has checked it under the Pet Sitter's name. Texts
  * ⚠️ à valider by a lawyer.
  */
 export function StatusStep({ draft, onChange, lookup }: { draft: StatusDraft; onChange: (d: StatusDraft) => void; lookup: ReturnType<typeof useBusinessLookup> }) {

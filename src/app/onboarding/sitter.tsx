@@ -289,7 +289,6 @@ export default function SitterOnboarding() {
       pawPoints: 0,
       completedMissions: 0,
       reviewCount: 0,
-      identityVerified: false,
       unavailableDates: [],
       charterVersion: CHARTER_VERSION,
       sitterStatus: statusDraft.status,

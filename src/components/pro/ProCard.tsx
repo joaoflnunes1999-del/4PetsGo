@@ -27,7 +27,7 @@ export function ProCard({ active, onPress }: { active: boolean; onPress: () => v
           </View>
         </View>
         <Text variant="caption" color="creamSoft">
-          {active ? 'Statistiques complètes, badge Plus et place en avant.' : 'Gagnez plus à chaque mission, avec les statistiques complètes et le badge Plus.'}
+          {active ? 'Statistiques complètes, badge Plus et place en avant.' : 'Recevez 100 % de chaque mission, avec les statistiques complètes et le badge Plus.'}
         </Text>
       </View>
       <Icon name="chevron-right" size={20} color="cream" />

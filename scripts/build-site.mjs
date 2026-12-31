@@ -7,7 +7,7 @@
  */
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
@@ -16,6 +16,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const { fr, pt } = await import(resolve(root, 'site-src/i18n.mjs'));
 const { en, es, de, nl, it } = await import(resolve(root, 'site-src/i18n-more.mjs'));
 const { GUIDES } = await import(resolve(root, 'site-src/guides.mjs'));
+const { LEGAL_NOTICE, legalNoticeReady } = await import(resolve(root, 'site-src/legal-notice.mjs'));
 // Order of the language menu; each language named in its own language.
 const LANGS = [
   { id: 'fr', dict: fr, label: 'Français', path: '/' },
@@ -27,6 +28,28 @@ const LANGS = [
   { id: 'pt', dict: pt, label: 'Português', path: '/pt/' },
 ];
 const template = readFileSync(resolve(root, 'site-src/index.template.html'), 'utf8');
+
+// Mentions légales (legal review of 31/12/2026): written, linked from every footer and listed in the sitemap only
+// once the founder has given every field (site-src/legal-notice.mjs); until then the page does not exist.
+const NOTICE_READY = legalNoticeReady();
+const NOTICE_LABEL = { fr: 'Mentions légales', pt: 'Aviso legal', en: 'Legal notice', es: 'Aviso legal', de: 'Impressum', nl: 'Juridische informatie', it: 'Note legali' };
+const noticeLink = (lang) => (NOTICE_READY ? `<a href="/mentions-legales.html">${NOTICE_LABEL[lang]}${lang === 'fr' ? '' : ' (in French)'}</a>` : '');
+{
+  const page = resolve(root, 'site', 'mentions-legales.html');
+  if (NOTICE_READY) {
+    const values = { ...LEGAL_NOTICE, updated: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) };
+    const esc0 = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const html = readFileSync(resolve(root, 'site-src/legal-notice.template.html'), 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => {
+      if (!(k in values)) throw new Error(`mentions-legales: missing ${k}`);
+      return esc0(values[k]);
+    });
+    writeFileSync(page, html);
+    console.log('mentions-legales.html written');
+  } else {
+    rmSync(page, { force: true });
+    console.log('mentions-legales.html not written: fields missing in site-src/legal-notice.mjs');
+  }
+}
 const { CITIES, MIN_PRICE } = await import(resolve(root, 'site-src/cities.mjs'));
 // Footer of every home page: links to the city pages (French), so search engines find them from the home page.
 const CITY_TITLE = { fr: 'Pet sitter par ville', en: 'Pet sitters by city', de: 'Pet Sitter nach Stadt', it: 'Pet sitter per città', es: 'Pet sitter por ciudad', nl: 'Oppas per stad', pt: 'Pet sitter por cidade' };
@@ -36,7 +59,7 @@ const cityLinks = (lang) =>
   '</nav>';
 
 // Text values are HTML-escaped, except the few that carry inline markup (<em>) or attributes.
-const RAW = new Set(['langItems', 'hreflangs', 'seoHead', 'cityLinks', 'guidesLink']);
+const RAW = new Set(['langItems', 'hreflangs', 'seoHead', 'cityLinks', 'guidesLink', 'legalNoticeLink']);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function render(dict, name) {
@@ -120,7 +143,7 @@ for (const l of LANGS) {
     `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
   ].join('\n  ');
   // Links to the app pages (same domain since 06/12/2026) carry the page's language.
-  const html = render({ ...l.dict, langItems, hreflangs, appImg, seoHead, cityLinks: cityLinks(l.id), guidesLink: l.id === 'fr' ? '<p class="faq-guides reveal"><a href="/guides/">Plus de réponses dans nos guides ›</a></p>' : '' }, l.id).replace(
+  const html = render({ ...l.dict, langItems, hreflangs, appImg, seoHead, cityLinks: cityLinks(l.id), legalNoticeLink: noticeLink(l.id), guidesLink: l.id === 'fr' ? '<p class="faq-guides reveal"><a href="/guides/">Plus de réponses dans nos guides ›</a></p>' : '' }, l.id).replace(
     /href="(\/(?:welcome|onboarding|auth)[^"]*)"/g,
     (_, url) => `href="${url}${url.includes('?') ? '&' : '?'}lang=${l.id}"`,
   );
@@ -137,7 +160,7 @@ for (const c of CITIES) {
   const fill = (t) => t.replaceAll('{{minPrice}}', price);
   const generic = [
     ['Comment trouver un pet sitter à ' + c.name + ' avec 4PetsGo ?', "Créez votre compte et le profil de votre animal, indiquez vos dates et le service (garde, visite ou promenade), puis envoyez votre demande aux Pet Sitters disponibles près de chez vous. Vous comparez leurs réponses et confirmez celle qui vous convient."],
-    ['Comment être sûr du Pet Sitter ?', "Chaque Pet Sitter a un profil avec son logement, son expérience et les avis laissés après chaque mission. Le paiement reste bloqué par 4PetsGo jusqu'à la fin de la mission, et vous échangez dans un chat dédié, sans donner votre numéro."],
+    ['Comment être sûr du Pet Sitter ?', "Chaque Pet Sitter a un profil avec son logement, son expérience et les avis laissés après chaque mission. Votre paiement est conservé par notre prestataire de paiement, Stripe, puis versé au Pet Sitter à la fin de la mission, et vous échangez dans un chat dédié, sans donner votre numéro."],
     ['Devenir pet sitter à ' + c.name + ' : est-ce gratuit ?', "Oui. L'inscription est gratuite, sans abonnement ni frais d'entrée ; une petite commission n'est prélevée que lorsque vous êtes payé, et elle baisse à mesure que vous gagnez des Paw Points."],
   ];
   const faq = [...c.faq.map(([q, a]) => [q, fill(a)]), ...generic];
@@ -164,11 +187,12 @@ for (const c of CITIES) {
     near: c.near.map((slug) => `<a class="near" href="/pet-sitter/${slug}/">Pet sitter à ${esc(byslug[slug].name)}</a>`).join(''),
     ld: JSON.stringify(ld).replace(/</g, '\\u003c'),
     cityLinks: cityLinks('fr'),
+    legalNoticeLink: noticeLink('fr'),
   };
   const html = cityTemplate
     .replace(/\{\{(\w+)\}\}/g, (_, k) => {
       if (!(k in values)) throw new Error(`city ${c.slug}: missing ${k}`);
-      return ['intro', 'places', 'faq', 'near', 'ld', 'cityLinks'].includes(k) ? values[k] : esc(values[k]);
+      return ['intro', 'places', 'faq', 'near', 'ld', 'cityLinks', 'legalNoticeLink'].includes(k) ? values[k] : esc(values[k]);
     })
     .replace(/href="(\/(?:welcome|onboarding|auth)[^"]*)"/g, (_, u) => `href="${u}${u.includes('?') ? '&' : '?'}lang=fr"`);
   const dir = resolve(root, 'site', 'pet-sitter', c.slug);
@@ -183,11 +207,12 @@ const guideTemplate = readFileSync(resolve(root, 'site-src/guide.template.html')
 const guideBySlug = Object.fromEntries(GUIDES.map((g) => [g.slug, g]));
 const guideNumber = (g) => String(GUIDES.indexOf(g) + 1).padStart(2, '0');
 const crumbLd = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
-function writeGuide(dirParts, values) {
+function writeGuide(dirParts, page) {
+  const values = { ...page, legalNoticeLink: noticeLink('fr') };
   const html = guideTemplate
     .replace(/\{\{(\w+)\}\}/g, (_, k) => {
       if (!(k in values)) throw new Error(`guide ${dirParts.join('/')}: missing ${k}`);
-      return ['main', 'ld', 'cityLinks', 'wide'].includes(k) ? values[k] : esc(values[k]);
+      return ['main', 'ld', 'cityLinks', 'wide', 'legalNoticeLink'].includes(k) ? values[k] : esc(values[k]);
     })
     .replace(/href="(\/(?:welcome|onboarding|auth)[^"]*)"/g, (_, u) => `href="${u}${u.includes('?') ? '&' : '?'}lang=fr"`);
   const dir = resolve(root, 'site', ...dirParts);
@@ -249,7 +274,7 @@ const today = new Date().toISOString().slice(0, 10);
 const alternates = LANGS.map((o) => `    <xhtml:link rel="alternate" hreflang="${o.id}" href="https://4petsgo.com${o.path}"/>`)
   .concat('    <xhtml:link rel="alternate" hreflang="x-default" href="https://4petsgo.com/"/>')
   .join('\n');
-const LEGAL = ['/conditions.html', '/confidentialite.html', '/cookies.html', '/charte.html', '/pt/termos.html', '/en/terms.html', '/es/condiciones.html', '/de/nutzungsbedingungen.html', '/nl/voorwaarden.html', '/it/condizioni.html', '/pt/privacidade.html', '/pt/cookies.html', '/pt/carta.html'];
+const LEGAL = [...(NOTICE_READY ? ['/mentions-legales.html'] : []), '/conditions.html', '/confidentialite.html', '/cookies.html', '/charte.html', '/pt/termos.html', '/en/terms.html', '/es/condiciones.html', '/de/nutzungsbedingungen.html', '/nl/voorwaarden.html', '/it/condizioni.html', '/pt/privacidade.html', '/pt/cookies.html', '/pt/carta.html'];
 const urls = [
   ...LANGS.map((l) => `  <url>\n    <loc>https://4petsgo.com${l.path}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${l.id === 'fr' ? '1.0' : '0.9'}</priority>\n${alternates}\n  </url>`),
   ...CITIES.map((c) => `  <url>\n    <loc>https://4petsgo.com/pet-sitter/${c.slug}/</loc>\n    <lastmod>${today}</lastmod>\n    <priority>0.8</priority>\n  </url>`),

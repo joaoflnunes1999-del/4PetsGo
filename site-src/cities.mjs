@@ -17,7 +17,7 @@ export const CITIES = [
     area: 'Genève',
     intro: [
       "À Genève, beaucoup de propriétaires d'animaux travaillent tard, voyagent souvent et n'ont pas de famille à côté pour garder le chien ou nourrir le chat. 4PetsGo met en relation les Genevois avec des Pet Sitters de la région, qui gardent votre animal chez eux, passent le voir chez vous ou le promènent.",
-      "Le prix se fixe ensemble dans l'application, en francs suisses, et le paiement reste bloqué jusqu'à la fin de la mission. Vous recevez des nouvelles dès la première nuit, puis des photos régulières pendant tout le séjour.",
+      "Le prix se fixe ensemble dans l'application, en francs suisses, et votre paiement est conservé par notre prestataire de paiement, Stripe, puis versé au Pet Sitter à la fin de la mission. Vous recevez des nouvelles dès la première nuit, puis des photos régulières pendant tout le séjour.",
     ],
     places: ['Plainpalais', 'Eaux-Vives', 'Champel', 'Pâquis', 'Carouge', 'Lancy', 'Meyrin', 'Vernier', 'Onex', 'Thônex', 'Chêne-Bourg', 'Versoix'],
     walks:
@@ -157,7 +157,7 @@ export const CITIES = [
     area: 'Haute-Savoie, 74160',
     intro: [
       "Au pied du Salève, à la frontière de Genève, Collonges-sous-Salève est un village où l'on vit volontiers avec un chien. 4PetsGo vous aide à trouver un Pet Sitter à Collonges, à Bossey, à Archamps ou dans les communes autour pour garder, visiter ou promener votre animal.",
-      "Le prix est fixé ensemble, le paiement reste bloqué par 4PetsGo jusqu'à la fin de la mission, et vous suivez le séjour avec le First Night Update puis des photos régulières.",
+      "Le prix est fixé ensemble, votre paiement est conservé par notre prestataire de paiement, Stripe, puis versé au Pet Sitter à la fin de la mission, et vous suivez le séjour avec le First Night Update puis des photos régulières.",
     ],
     places: ['Bossey', 'Archamps', 'Saint-Julien-en-Genevois', 'Beaumont', 'Présilly', 'Neydens', 'Troinex', 'Veyrier'],
     walks:
@@ -197,7 +197,7 @@ export const CITIES = [
     area: 'Haute-Savoie, 74520',
     intro: [
       "Au pied du Vuache, Vulbens est un village tranquille où chiens et chats ont de l'espace. Quand vous vous absentez, 4PetsGo vous aide à trouver un Pet Sitter à Vulbens ou dans les communes voisines, sans devoir conduire votre animal loin de chez lui.",
-      "Garde, visite à domicile ou promenade : vous choisissez le service, proposez votre prix et échangez avec le Pet Sitter dans l'application. Le paiement reste bloqué jusqu'à la fin.",
+      "Garde, visite à domicile ou promenade : vous choisissez le service, proposez votre prix et échangez avec le Pet Sitter dans l'application. Votre paiement est conservé par notre prestataire de paiement, Stripe, puis versé au Pet Sitter à la fin de la mission.",
     ],
     places: ['Valleiry', 'Viry', 'Chênex', 'Dingy-en-Vuache', 'Savigny', 'Chevrier', 'Jonzier-Épagny', 'Vers'],
     walks:

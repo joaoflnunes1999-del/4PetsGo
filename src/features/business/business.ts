@@ -4,7 +4,7 @@
  * (INSEE, recherche-entreprises.api.gouv.fr), IDE in Switzerland and Liechtenstein (UID register), and in the other
  * countries of the European Union the VAT number (VIES, European Commission). Outside the EU, France and Switzerland
  * (United Kingdom, Norway, Monaco), and without a VAT number, there is no professional status: « Professionnel
- * seulement avec TVA » (founder's decision of 29/12/2026). The badge « Professionnel vérifié » comes only from that
+ * seulement avec TVA » (founder's decision of 29/12/2026). The badge « Entreprise vérifiée » comes only from that
  * check. Here: the format and check digit, to help while typing.
  */
 export type SitterStatus = 'individual' | 'professional';
