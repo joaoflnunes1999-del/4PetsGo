@@ -89,6 +89,9 @@ export type PetCareRow = {
   allergies?: string | null;
   health_conditions?: string | null;
   special_care?: string | null;
+  emergency_name?: string | null;
+  emergency_phone?: string | null;
+  emergency_care_limit_cents?: number | null;
   /** Read only: the server signs (`sign_pet_care`) and undoes the signature on any change. */
   signed_at?: string | null;
 };
@@ -225,6 +228,9 @@ export function petCareRow(remoteId: string, pet: PetProfile): PetCareRow {
     allergies: nul(c.allergies),
     health_conditions: nul(c.healthConditions),
     special_care: nul(c.specialCare),
+    emergency_name: nul(c.emergencyName),
+    emergency_phone: nul(c.emergencyPhone),
+    emergency_care_limit_cents: c.emergencyCareLimitCents ?? null,
   };
 }
 
@@ -271,6 +277,9 @@ export function petFromRows(row: PetRow, care?: PetCareRow | null, files: CareFi
       allergies: und(care?.allergies),
       healthConditions: und(care?.health_conditions),
       specialCare: und(care?.special_care),
+      emergencyName: und(care?.emergency_name),
+      emergencyPhone: und(care?.emergency_phone),
+      emergencyCareLimitCents: care?.emergency_care_limit_cents ?? undefined,
       medications: care?.medications ?? [],
       files: files.map((f) => ({ id: f.id, name: f.file_name, mime: f.mime, size: f.size_bytes, path: f.storage_path })),
       signedAt: und(care?.signed_at),

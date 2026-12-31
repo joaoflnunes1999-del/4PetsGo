@@ -68,9 +68,13 @@ begin
   update public.pet_care set medications = jsonb_set(medications, '{0,quantity}', '9') where pet_id = v_moka;
   assert (select signed_at from public.pet_care where pet_id = v_moka) is null, 'change → unsigned';
   perform public.sign_pet_care(v_moka, 'care-2026-12-09');
-  -- A vet name change keeps it.
+  -- The vet is part of the signed sheet since the emergency part (B7, 31/12/2026): changing it asks for a new signature.
   update public.pet_care set vet_name = 'Dr Martin' where pet_id = v_moka;
-  assert (select signed_at from public.pet_care where pet_id = v_moka) is not null, 'vet change keeps the signature';
+  assert (select signed_at from public.pet_care where pet_id = v_moka) is null, 'vet change → unsigned';
+  perform public.sign_pet_care(v_moka, 'care-2026-12-09');
+  -- The microchip is not part of it.
+  update public.pet_care set microchip = '250269000000001' where pet_id = v_moka;
+  assert (select signed_at from public.pet_care where pet_id = v_moka) is not null, 'microchip change keeps the signature';
   -- A prescription added undoes it.
   insert into public.pet_care_files (pet_id, owner_id, storage_path, file_name, mime, size_bytes)
     values (v_moka, auth.uid(), auth.uid() || '/' || v_moka || '/f1.pdf', 'Ordonnance.pdf', 'application/pdf', 1000);

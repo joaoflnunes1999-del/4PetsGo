@@ -72,7 +72,7 @@ export default function EditPet() {
       estimatedAgeYears: birth ? undefined : draft.estimatedAgeYears,
       weightKg,
       // The signed part of the care sheet is only changed through `pet/[id]/care` (new signature).
-      care: { ...pet.care, vetName: draft.care.vetName, vetPhone: draft.care.vetPhone, vetAddress: draft.care.vetAddress, microchip: draft.care.microchip },
+      care: { ...pet.care, microchip: draft.care.microchip },
     });
     router.back();
   };
@@ -226,18 +226,6 @@ export default function EditPet() {
               Ces informations ne sont jamais publiques. Seul le Pet Sitter d’une mission confirmée y a accès, pendant la mission.
             </Text>
           </Card>
-          <Input label="Nom du vétérinaire" value={draft.care.vetName ?? ''} onChangeText={(t) => setC({ vetName: t })} />
-          <Input
-            label="Téléphone du vétérinaire"
-            value={draft.care.vetPhone ?? ''}
-            onChangeText={(t) => setC({ vetPhone: t })}
-            keyboardType="phone-pad"
-          />
-          <Input
-            label="Adresse du vétérinaire (facultatif)"
-            value={draft.care.vetAddress ?? ''}
-            onChangeText={(t) => setC({ vetAddress: t })}
-          />
           <Input
             label="Numéro de puce électronique"
             value={draft.care.microchip ?? ''}

@@ -1295,3 +1295,14 @@ export async function likeMissionReport(missionId: string, walkIndex?: number): 
   const { error } = await supabase!.rpc('like_mission_report', { p_mission_id: missionId, ...(walkIndex ? { p_walk_index: walkIndex } : {}) });
   fail(error, 'like report');
 }
+
+/** During a confirmed or running mission: the other party's phone (personal details) and the mission's currency (B7). */
+export async function fetchMissionEmergencyInfo(missionId: string): Promise<{ otherPhone?: string; currency?: string }> {
+  const { data, error } = await supabase!.rpc('mission_emergency_info', { p_mission_id: missionId });
+  fail(error, 'emergency info');
+  const d = (data ?? {}) as { other_phone?: string | null; currency?: string | null };
+  return { otherPhone: d.other_phone ?? undefined, currency: d.currency ?? undefined };
+}
+
+/** Writes an emergency action in the mission chat, for both parties (B7). */
+export const logEmergencyRemote = (missionId: string, action: string) => rpc<null>('log_emergency', { p_mission_id: missionId, p_action: action });

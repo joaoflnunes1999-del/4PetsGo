@@ -4,6 +4,7 @@
  * already draws, for the Owner and the Pet Sitter (pure, tested). Codes never come from rows: the Owner's drop-off
  * code and the Pet Sitter's pick-up code are read through their RPCs and passed in.
  */
+import { emergencyText } from '@/features/emergency/emergency';
 import { firstNightReward } from '@/features/levels/levels';
 import { careReadText } from '@/features/care/careSheet';
 import { paidTipFrom, type PaidTip } from '@/features/tips/tips';
@@ -119,6 +120,11 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
     }
     if (e.kind === 'pickup_code_generated') pickupReason = (e.payload?.reason as PickupReason) ?? 'completed';
     if (e.kind === 'first_night_update' && typeof e.payload?.reward === 'number') reward = e.payload.reward;
+    if (e.kind === 'emergency') {
+      const body = emergencyText(e.payload?.action);
+      if (body) messages.push({ id: `ev-${e.id}`, from: 'system', kind: 'event', body, createdAt: e.created_at });
+      continue;
+    }
     const text = EVENT_TEXT[e.kind];
     if (!text) continue;
     messages.push({ id: `ev-${e.id}`, from: 'system', kind: 'event', body: text(e, i.petName, !!i.withoutCodes, i.sitterHandle), createdAt: e.created_at });

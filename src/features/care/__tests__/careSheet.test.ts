@@ -2,6 +2,7 @@ import {
   careFileError,
   careToRead,
   careFormFor,
+  parseLimit,
   careFormMissing,
   careFromForm,
   careHasContent,
@@ -51,9 +52,24 @@ describe('care sheet', () => {
   });
 
   it('saves « Non » as empty and drops the signature', () => {
-    const form = { answers: { meds: false, allergies: true, special: false }, medications: [insulin], allergies: ' Poulet ', healthConditions: 'x', specialCare: 'y' };
+    const empty = { vetName: ' Dr Martin ', vetPhone: '', vetAddress: '', emergencyName: '', emergencyPhone: '', emergencyLimit: '' };
+    const form = { answers: { meds: false, allergies: true, special: false }, medications: [insulin], allergies: ' Poulet ', healthConditions: 'x', specialCare: 'y', ...empty };
     const care = careFromForm(form, { medications: [insulin], signedAt: '2026-12-09T10:00:00Z', vetName: 'Dr Martin' });
-    expect(care).toEqual({ medications: [], allergies: 'Poulet', healthConditions: undefined, specialCare: undefined, signedAt: undefined, vetName: 'Dr Martin' });
+    expect(care).toMatchObject({ medications: [], allergies: 'Poulet', healthConditions: undefined, specialCare: undefined, signedAt: undefined, vetName: 'Dr Martin' });
+    expect(care.emergencyCareLimitCents).toBeUndefined();
+  });
+
+  it('emergency part: contact complete, limit in whole units', () => {
+    expect(parseLimit('300')).toBe(30000);
+    expect(parseLimit('0')).toBe(0);
+    expect(parseLimit('')).toBeUndefined();
+    expect(parseLimit('12,5')).toBeUndefined();
+    expect(parseLimit('20000')).toBeUndefined();
+    const f = { ...careFormFor(undefined), answers: { meds: false, allergies: false, special: false } };
+    expect(careFormMissing({ ...f, emergencyName: 'Marie' })).toEqual(['Complétez le contact d’urgence : nom et téléphone.']);
+    expect(careFormMissing({ ...f, emergencyName: 'Marie', emergencyPhone: '0611223344', emergencyLimit: '300' })).toEqual([]);
+    const back = careFormFor(careFromForm({ ...f, emergencyName: 'Marie', emergencyPhone: '0611223344', emergencyLimit: '300' }, { medications: [] }));
+    expect(back.emergencyLimit).toBe('300');
   });
 
   it('deduces the answers of a signed sheet only', () => {

@@ -100,6 +100,10 @@ export type PetProfile = {
     vetPhone?: string;
     vetAddress?: string;
     microchip?: string;
+    /** Emergency part of the signed sheet (B7, 31/12/2026): someone to call, and urgent care allowed up to this amount (0 = always reach the Owner first). */
+    emergencyName?: string;
+    emergencyPhone?: string;
+    emergencyCareLimitCents?: number;
     /** Health (founder's request, 02/12/2026): what the Pet Sitter must know to care for the pet. */
     allergies?: string;
     healthConditions?: string;

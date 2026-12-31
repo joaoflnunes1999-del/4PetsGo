@@ -6,7 +6,8 @@ import type { CareFile, PetProfile } from '@/domain/types';
 import type { ChatMessage } from '@/features/chat/types';
 import { ATTESTATION_VERSION, careReadText } from '@/features/care/careSheet';
 import { isUuid } from '@/features/sync/rows';
-import { deleteCareFile, fetchCareFiles, markCareReadRemote, signPetCareRemote, uploadCareFile } from '@/lib/remote';
+import { emergencyText, type EmergencyAction } from '@/features/emergency/emergency';
+import { deleteCareFile, fetchCareFiles, logEmergencyRemote, markCareReadRemote, signPetCareRemote, uploadCareFile } from '@/lib/remote';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
 import { pushNow, refreshRequests, syncAccount } from './accountSync';
@@ -80,6 +81,21 @@ export async function markCareReadAny(requestId: string): Promise<Done> {
     return { ok: true };
   }
   const r = await markCareReadRemote(chat.remote.missionId);
+  if (!r.ok) return r;
+  await refreshRequests();
+  return { ok: true };
+}
+
+/** Writes an emergency action (call, vet search) in the mission chat for both parties (B7). Never blocks the call itself. */
+export async function logEmergencyAny(requestId: string, action: EmergencyAction): Promise<Done> {
+  const chat = useAppStore.getState().chats[requestId];
+  if (!chat) return { ok: false, error: 'Chat indisponible' };
+  if (!chat.remote) {
+    const msg: ChatMessage = { id: `em-${Date.now()}`, from: 'system', kind: 'event', body: emergencyText(action), createdAt: new Date().toISOString() };
+    useAppStore.setState((s) => ({ chats: { ...s.chats, [requestId]: { ...chat, messages: [...chat.messages, msg] } } }));
+    return { ok: true };
+  }
+  const r = await logEmergencyRemote(chat.remote.missionId, action);
   if (!r.ok) return r;
   await refreshRequests();
   return { ok: true };

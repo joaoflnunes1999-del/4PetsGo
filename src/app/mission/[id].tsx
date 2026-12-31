@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ChatBubble, SystemChip } from '@/components/chat/ChatBubble';
 import { ChatInputBar } from '@/components/chat/ChatInputBar';
 import { CareAlertCard, CareSheet } from '@/components/chat/CareSheet';
+import { EmergencySheet } from '@/components/chat/EmergencySheet';
 import { AddToCalendar } from '@/components/calendar/AddToCalendar';
 import { ContractCard } from '@/components/chat/ContractCard';
 import { MissionCodes } from '@/components/chat/MissionCodes';
@@ -71,6 +72,7 @@ export default function MissionChatScreen() {
   const mySitter = useAppStore((s) => s.mySitter);
   const [codesOpen, setCodesOpen] = useState(false);
   const [careOpen, setCareOpen] = useState(false);
+  const [emergencyOpen, setEmergencyOpen] = useState(false);
   const [fnuOpen, setFnuOpen] = useState(false);
   const [walkOpen, setWalkOpen] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
@@ -200,6 +202,14 @@ export default function MissionChatScreen() {
             <Icon name="medical-bag" size={18} color="primary" />
             <Text variant="badge" color="primary">
               Soins
+            </Text>
+          </Tappable>
+        ) : null}
+        {chat.status === 'confirmed' || chat.status === 'in_progress' ? (
+          <Tappable accessibilityRole="button" accessibilityLabel="Urgence" onPress={() => setEmergencyOpen(true)} style={styles.codesBtn} testID="chat-emergency">
+            <Icon name="alert-triangle" size={18} color="danger" />
+            <Text variant="badge" color="danger">
+              Urgence
             </Text>
           </Tappable>
         ) : null}
@@ -355,6 +365,7 @@ export default function MissionChatScreen() {
       )}
 
       <CareSheet visible={careOpen} onClose={() => setCareOpen(false)} request={request} chat={chat} me={me} />
+      <EmergencySheet visible={emergencyOpen} onClose={() => setEmergencyOpen(false)} request={request} chat={chat} me={me} />
       <Sheet visible={codesOpen} onClose={() => setCodesOpen(false)} title="Codes de la mission">
         <MissionCodes
           chat={chat}

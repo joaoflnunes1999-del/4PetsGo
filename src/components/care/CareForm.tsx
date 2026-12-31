@@ -199,6 +199,48 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
         </>
       ) : null}
 
+      <View style={styles.question} testID="care-emergency">
+        <Text variant="title">En cas d’urgence</Text>
+        <Input label="Vétérinaire habituel" value={form.vetName} onChangeText={(t) => set({ vetName: t })} maxLength={100} testID="care-vet-name" />
+        <Input
+          label="Téléphone du vétérinaire"
+          value={form.vetPhone}
+          onChangeText={(t) => set({ vetPhone: t })}
+          keyboardType="phone-pad"
+          maxLength={30}
+          testID="care-vet-phone"
+        />
+        <Input label="Adresse du vétérinaire (facultatif)" value={form.vetAddress} onChangeText={(t) => set({ vetAddress: t })} maxLength={300} testID="care-vet-address" />
+        <Input
+          label="Contact d’urgence (nom)"
+          value={form.emergencyName}
+          onChangeText={(t) => set({ emergencyName: t })}
+          placeholder="Ex. Marie, ma sœur"
+          maxLength={100}
+          testID="care-emergency-name"
+        />
+        <Input
+          label="Téléphone du contact d’urgence"
+          value={form.emergencyPhone}
+          onChangeText={(t) => set({ emergencyPhone: t })}
+          keyboardType="phone-pad"
+          maxLength={30}
+          testID="care-emergency-phone"
+        />
+        <Input
+          label="Soins urgents si je ne réponds pas : jusqu’à (montant)"
+          value={form.emergencyLimit}
+          onChangeText={(t) => set({ emergencyLimit: t.replace(/\D/g, '') })}
+          keyboardType="number-pad"
+          placeholder="0 = toujours me joindre d’abord"
+          maxLength={5}
+          testID="care-emergency-limit"
+        />
+        <Text variant="caption" color="textMuted">
+          Les frais vétérinaires restent à votre charge. 4PetsGo ne fournit pas d’assurance.
+        </Text>
+      </View>
+
       <View style={styles.question}>
         <Text variant="title">Ordonnance du vétérinaire</Text>
         <Text variant="callout" color="textMuted">

@@ -4,7 +4,8 @@
  * unit, route, when) and checked again by the server (`private.valid_medications`). The signature itself is the
  * server's (`sign_pet_care`): any later change of the sheet or of its prescriptions asks for a new one.
  */
-import type { CareFile, Medication, MedRoute, MedUnit, PetProfile } from '@/domain/types';
+import type { CareFile, Currency, Medication, MedRoute, MedUnit, PetProfile } from '@/domain/types';
+import { formatMoney } from '@/features/pricing/pricing';
 
 /** Version of the attestation text the Owner reads before signing (kept with each proof on the server). */
 export const ATTESTATION_VERSION = 'care-2026-12-09';
@@ -72,7 +73,22 @@ export type CareForm = {
   allergies: string;
   healthConditions: string;
   specialCare: string;
+  /** Emergency part (B7): usual vet, someone to call, urgent care allowed up to this amount (whole units, as typed). */
+  vetName: string;
+  vetPhone: string;
+  vetAddress: string;
+  emergencyName: string;
+  emergencyPhone: string;
+  emergencyLimit: string;
 };
+
+/** « 300 » → 30 000 cents; « 0 » → 0 (always reach me first); anything else → undefined. At most 10 000. */
+export function parseLimit(text: string): number | undefined {
+  const t = text.trim();
+  if (!/^\d{1,5}$/.test(t)) return undefined;
+  const n = Number(t);
+  return n <= 10000 ? n * 100 : undefined;
+}
 
 /** The form for a pet: answers deduced from a sheet already signed, unanswered otherwise. */
 export function careFormFor(care: PetProfile['care'] | undefined): CareForm {
@@ -86,6 +102,12 @@ export function careFormFor(care: PetProfile['care'] | undefined): CareForm {
     allergies: c.allergies ?? '',
     healthConditions: c.healthConditions ?? '',
     specialCare: c.specialCare ?? '',
+    vetName: c.vetName ?? '',
+    vetPhone: c.vetPhone ?? '',
+    vetAddress: c.vetAddress ?? '',
+    emergencyName: c.emergencyName ?? '',
+    emergencyPhone: c.emergencyPhone ?? '',
+    emergencyLimit: c.emergencyCareLimitCents === undefined ? '' : String(Math.round(c.emergencyCareLimitCents / 100)),
   };
 }
 
@@ -101,6 +123,8 @@ export function careFormMissing(f: CareForm): string[] {
   }
   if (f.answers.allergies && !f.allergies.trim()) out.push('Indiquez ses allergies.');
   if (f.answers.special && !f.specialCare.trim() && !f.healthConditions.trim()) out.push('Décrivez ses soins particuliers.');
+  if (!!f.emergencyName.trim() !== !!f.emergencyPhone.trim()) out.push('Complétez le contact d’urgence : nom et téléphone.');
+  if (f.emergencyLimit.trim() && parseLimit(f.emergencyLimit) === undefined) out.push('Montant des soins urgents : un nombre entier, 10 000 au plus.');
   return out;
 }
 
@@ -112,6 +136,12 @@ export function careFromForm(f: CareForm, care: PetProfile['care']): PetProfile[
     allergies: f.answers.allergies ? f.allergies.trim() || undefined : undefined,
     healthConditions: f.answers.special ? f.healthConditions.trim() || undefined : undefined,
     specialCare: f.answers.special ? f.specialCare.trim() || undefined : undefined,
+    vetName: f.vetName.trim() || undefined,
+    vetPhone: f.vetPhone.trim() || undefined,
+    vetAddress: f.vetAddress.trim() || undefined,
+    emergencyName: f.emergencyName.trim() || undefined,
+    emergencyPhone: f.emergencyPhone.trim() || undefined,
+    emergencyCareLimitCents: parseLimit(f.emergencyLimit),
     signedAt: undefined,
   };
 }
@@ -151,6 +181,10 @@ export type MissionCareSheet = {
   specialCare?: string;
   vetName?: string;
   vetPhone?: string;
+  vetAddress?: string;
+  emergencyName?: string;
+  emergencyPhone?: string;
+  emergencyCareLimitCents?: number;
   files: (CareFile & { url?: string })[];
   signedAt?: string;
 };
@@ -163,6 +197,10 @@ type SheetJson = {
   special_care?: string | null;
   vet_name?: string | null;
   vet_phone?: string | null;
+  vet_address?: string | null;
+  emergency_name?: string | null;
+  emergency_phone?: string | null;
+  emergency_care_limit_cents?: number | null;
   files?: { id: string; path: string; name: string; mime: string; size: number }[];
   signed_at?: string | null;
 };
@@ -178,6 +216,10 @@ export function sheetsFromJson(json: unknown, urls: Record<string, string> = {})
     specialCare: s.special_care ?? undefined,
     vetName: s.vet_name ?? undefined,
     vetPhone: s.vet_phone ?? undefined,
+    vetAddress: s.vet_address ?? undefined,
+    emergencyName: s.emergency_name ?? undefined,
+    emergencyPhone: s.emergency_phone ?? undefined,
+    emergencyCareLimitCents: s.emergency_care_limit_cents ?? undefined,
     files: (s.files ?? []).map((f) => ({ id: f.id, path: f.path, name: f.name, mime: f.mime, size: f.size, url: urls[f.path] })),
     signedAt: s.signed_at ?? undefined,
   }));
@@ -203,4 +245,11 @@ export function careToRead(chats: Record<string, { careToSee?: boolean; careRead
   return Object.entries(chats)
     .filter(([, c]) => c.careToSee && !c.careReadAt && c.status !== 'completed')
     .map(([id]) => id);
+}
+
+/** What the Owner allowed for urgent care when unreachable (signed sheet). `t` is the translator; undefined = not given. */
+export function emergencyLimitText(cents: number | undefined, currency: Currency, t: (s: string) => string): string | undefined {
+  if (cents === undefined) return undefined;
+  if (cents === 0) return t('Toujours joindre le propriétaire d’abord');
+  return t('Autorisés jusqu’à {0} si le propriétaire ne répond pas').replace('{0}', formatMoney(cents, currency));
 }

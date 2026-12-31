@@ -5,7 +5,8 @@ import { View } from 'react-native';
 
 import { Button, Card, Icon, InfoRow, Sheet, Skeleton, SkeletonLines, Tappable, Text, ConcentricView } from '@/components/ui';
 import type { BookingRequest } from '@/domain/types';
-import { doseText, routeText, type MissionCareSheet } from '@/features/care/careSheet';
+import { doseText, emergencyLimitText, routeText, type MissionCareSheet } from '@/features/care/careSheet';
+import { useT } from '@/i18n';
 import type { ChatParty, MissionChat } from '@/features/chat/types';
 import { formatDateTime } from '@/lib/dates';
 import { fetchMissionCareSheets } from '@/lib/remote';
@@ -35,6 +36,7 @@ export function CareSheet({
   const [items, setItems] = useState<MissionCareSheet[]>();
   const [failed, setFailed] = useState(false);
   const [busy, setBusy] = useState(false);
+  const t = useT();
   const [error, setError] = useState<string>();
 
   useEffect(() => {
@@ -54,6 +56,10 @@ export function CareSheet({
               specialCare: p.care.specialCare,
               vetName: p.care.vetName,
               vetPhone: p.care.vetPhone,
+              vetAddress: p.care.vetAddress,
+              emergencyName: p.care.emergencyName,
+              emergencyPhone: p.care.emergencyPhone,
+              emergencyCareLimitCents: p.care.emergencyCareLimitCents,
               files: (p.care.files ?? []).map((f) => ({ ...f, url: f.uri })),
               signedAt: p.care.signedAt,
             })),
@@ -144,7 +150,9 @@ export function CareSheet({
             <InfoRow icon="alert-triangle" label="Allergies" value={it.allergies || 'Aucune'} />
             <InfoRow icon="heart" label="Soins particuliers" value={it.specialCare || (it.healthConditions ? undefined : 'Aucun')} />
             <InfoRow icon="activity" label="Maladies ou problèmes de santé" value={it.healthConditions} />
-            <InfoRow icon="user" label="Vétérinaire" value={[it.vetName, it.vetPhone].filter(Boolean).join(' · ') || undefined} />
+            <InfoRow icon="user" label="Vétérinaire" value={[it.vetName, it.vetPhone, it.vetAddress].filter(Boolean).join(' · ') || undefined} />
+            <InfoRow icon="phone" label="Contact d’urgence" value={[it.emergencyName, it.emergencyPhone].filter(Boolean).join(' · ') || undefined} />
+            <InfoRow icon="shield" label="Soins urgents" value={emergencyLimitText(it.emergencyCareLimitCents, request.currency, t)} />
           </Card>
         ))
       )}

@@ -265,6 +265,15 @@ try {
     await id('care-med-0-when').fill('Matin et soir, après le repas');
     await id('care-allergies-no').click();
     await id('care-special-no').click();
+    // B7: usual vet, emergency contact and urgent care allowed when the Owner cannot be reached.
+    await id('care-vet-name').fill('Clinique des Tilleuls');
+    await id('care-vet-phone').fill('04 50 00 00 00');
+    await id('care-emergency-name').fill('Marie');
+    await id('care-review').waitFor();
+    if (!(await id('care-review').isDisabled())) throw new Error('an emergency contact needs a phone');
+    await id('care-emergency-phone').fill('06 11 22 33 44');
+    await id('care-emergency-limit').fill('300');
+    await page.getByText('Les frais vétérinaires restent à votre charge. 4PetsGo ne fournit pas d’assurance.').waitFor();
     // The vet's prescription, as a photo.
     const [rx] = await Promise.all([page.waitForEvent('filechooser'), id('care-file-photo').click()]);
     await rx.setFiles(path.join(fixtures, 'pet1.jpg'));
@@ -705,6 +714,23 @@ try {
     if (await id('calendar-checklist').count()) throw new Error('the packing list is for the Owner');
     await page.getByLabel('Fermer').last().click({ position: { x: 10, y: 10 } });
     await id('calendar-outlook').waitFor({ state: 'detached' });
+    // B7: « Urgence » gives the emergency contact, the usual vet and the signed limit; each tap goes in the chat.
+    await id('chat-emergency').click();
+    await id('emergency-call-contact').getByText('Appeler le contact d’urgence · Marie').waitFor();
+    await id('emergency-call-vet').getByText('Vétérinaire habituel · Clinique des Tilleuls').waitFor();
+    await id('emergency-limit').getByText(/Soins urgents autorisés jusqu’à 300,00\s€\. Chaque appel est noté dans le chat\./).waitFor();
+    await page.getByText(/^Fuite : prévenez tout de suite le propriétaire/).waitFor();
+    await page.waitForTimeout(600);
+    await shot('sitter-emergency');
+    await page.evaluate(() => {
+      window.__opened = [];
+      window.open = (u) => (window.__opened.push(String(u)), null);
+    });
+    await id('emergency-find-vet').click();
+    await page.waitForFunction(() => window.__opened.some((u) => u.includes('google.com/maps/search')));
+    await page.getByLabel('Fermer').last().click({ position: { x: 10, y: 10 } });
+    await id('emergency-sheet').waitFor({ state: 'detached' });
+    await page.getByText('Urgence · recherche d’un vétérinaire de garde').waitFor();
     await id('chat-codes').click();
     await id('dropoff-input').waitFor();
     await page.waitForTimeout(600);
