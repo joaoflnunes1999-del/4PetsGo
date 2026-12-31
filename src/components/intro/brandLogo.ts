@@ -38,7 +38,5 @@ export const SITE_LOGO_TILE = { x: 44, y: 36, size: 40 } as const;
 /** Duration of the showcase → entry hand-off (logo to the centre, then to its place). */
 export const HANDOFF_MS = 700;
 export const ARRIVE_MS = 650;
-/** From the site: the corner to the centre, a short pause, then the centre to its place. */
-export const SITE_TO_CENTRE_MS = 620;
-export const SITE_HOLD_MS = 180;
-export const SITE_SETTLE_MS = 640;
+/** From the site: one curved glide, corner → centre → its place, with no pause (founder's request, 31/12/2026: fast). */
+export const SITE_GLIDE_MS = 550;

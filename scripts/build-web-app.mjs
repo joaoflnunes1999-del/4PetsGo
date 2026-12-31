@@ -59,6 +59,19 @@ if (leftover(out)) throw new Error('a node_modules folder is still in the build'
 if (withSite) {
   // One domain for both: the site keeps /, /<lang>/, its pages and files; the app's page is app.html.
   renameSync(resolve(out, 'index.html'), resolve(out, 'app.html'));
+  // What the entry screen needs first, warmed by the site in the background (landing.js): the app's scripts, the entry
+  // screen's code, its logo and its photo, so « Me connecter » opens with no empty page (founder's report, 31/12/2026).
+  const appHtml = readFileSync(resolve(out, 'app.html'), 'utf8');
+  const scripts = [...appHtml.matchAll(/<script[^>]*src="(\/_expo\/[^"]+\.js)"/g)].map((m) => m[1]);
+  const js = resolve(out, '_expo/static/js/web');
+  const welcome = readdirSync(js).filter((f) => /^welcome-[0-9a-f]+\.js$/.test(f)).map((f) => `/_expo/static/js/web/${f}`);
+  const photoDir = resolve(out, 'assets/assets/images/welcome');
+  const photo = existsSync(photoDir) ? readdirSync(photoDir).filter((f) => /^street\.[0-9a-f]+\.jpg$/.test(f)).map((f) => `/assets/assets/images/welcome/${f}`) : [];
+  // The logo that glides from the site's corner (day and night), so it is drawn from the first frame.
+  const images = resolve(out, 'assets/assets/images');
+  const logos = readdirSync(images).filter((f) => /^logo-welcome(-night)?\.[0-9a-f]+\.png$/.test(f)).map((f) => `/assets/assets/images/${f}`);
+  if (!scripts.length || welcome.length !== 1 || photo.length !== 1 || logos.length !== 2) throw new Error('app-warm.json: entry files not found');
+  writeFileSync(resolve(out, 'app-warm.json'), JSON.stringify([...scripts, ...welcome, ...logos, ...photo]));
   execFileSync('node', ['scripts/build-site.mjs'], { cwd: root, stdio: 'inherit' });
   const site = resolve(root, 'site');
   const siteFiles = (dir) =>

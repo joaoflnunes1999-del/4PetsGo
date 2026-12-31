@@ -256,16 +256,42 @@ export async function verifyEmailLink(tokenHash: string, type: string): Promise<
   return error ? 'Lien expiré ou déjà utilisé.' : undefined;
 }
 
-let providers: Promise<{ google: boolean; apple: boolean }> | undefined;
+type Providers = { google: boolean; apple: boolean };
+let providers: Promise<Providers> | undefined;
+const PROVIDERS_KEY = '4petsgo-auth-providers';
+/** The last answer of the project, kept by the browser: the entry screen draws the right buttons from its first frame. */
+function storedProviders(): Providers | undefined {
+  if (Platform.OS !== 'web' || typeof localStorage === 'undefined') return undefined;
+  try {
+    const s = JSON.parse(localStorage.getItem(PROVIDERS_KEY) ?? 'null') as Providers | null;
+    return s && typeof s.google === 'boolean' && typeof s.apple === 'boolean' ? s : undefined;
+  } catch {
+    return undefined;
+  }
+}
+let lastProviders: Providers | undefined = isSupabaseConfigured ? storedProviders() : { google: false, apple: false };
+let providersConfirmed = !isSupabaseConfigured;
 /**
  * Sign-in methods switched on in the Supabase project (public settings). A method that is off is not offered,
  * so nobody lands on a provider's error page.
  */
-export function authProviders(): Promise<{ google: boolean; apple: boolean }> {
+export function authProviders(): Promise<Providers> {
   if (!isSupabaseConfigured) return Promise.resolve({ google: false, apple: false });
   providers ??= fetch(`${url}/auth/v1/settings`, { headers: { apikey: anonKey! } })
     .then((r) => r.json())
-    .then((s: { external?: Record<string, boolean> }) => ({ google: !!s.external?.google, apple: !!s.external?.apple }))
+    .then((s: { external?: Record<string, boolean> }) => {
+      const p = { google: !!s.external?.google, apple: !!s.external?.apple };
+      lastProviders = p;
+      providersConfirmed = true;
+      if (Platform.OS === 'web' && typeof localStorage !== 'undefined') {
+        try {
+          localStorage.setItem(PROVIDERS_KEY, JSON.stringify(p));
+        } catch {
+          // Storage full or refused: the next visit asks again.
+        }
+      }
+      return p;
+    })
     .catch(() => {
       providers = undefined;
       return { google: false, apple: false };
@@ -273,11 +299,16 @@ export function authProviders(): Promise<{ google: boolean; apple: boolean }> {
   return providers;
 }
 
-export function useAuthProviders(): { google: boolean; apple: boolean } {
-  const [state, setState] = useState({ google: false, apple: false });
+/**
+ * The sign-in methods, with `known` once the project has answered. Until then, the last answer kept by the browser,
+ * or Google on (it is on in the project): the sign-in sheet keeps its height from its first frame instead of growing
+ * when the answer arrives (founder's request of 31/12/2026: no jump in the site → sign-in hand-off).
+ */
+export function useAuthProviders(): Providers & { known: boolean } {
+  const [state, setState] = useState(() => ({ ...(lastProviders ?? { google: true, apple: false }), known: providersConfirmed }));
   useEffect(() => {
     let alive = true;
-    authProviders().then((p) => alive && setState(p));
+    authProviders().then((p) => alive && setState({ ...p, known: true }));
     return () => {
       alive = false;
     };

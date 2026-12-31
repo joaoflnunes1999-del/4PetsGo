@@ -23,14 +23,12 @@ import {
   ARRIVE_MS,
   BRAND_LOGO_RATIO,
   LOGO_TILE,
-  SITE_HOLD_MS,
   SITE_LOGO_TILE,
-  SITE_SETTLE_MS,
-  SITE_TO_CENTRE_MS,
+  SITE_GLIDE_MS,
   brandLogo,
   welcomeLogoWidth,
 } from '@/components/intro/brandLogo';
-import { centrePose, mixPose, parseSiteTile, REST, sitePose, type Box, type Pose } from '@/features/motion/logoHandoff';
+import { centrePose, curvePose, mixPose, parseSiteTile, REST, sitePose, type Box, type Pose } from '@/features/motion/logoHandoff';
 import { APPEAR_FROM_SCALE } from '@/features/motion/appear';
 import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
@@ -46,6 +44,8 @@ import { Captcha } from '@/components/auth/Captcha';
 import { sessionEndNotice } from '@/features/account/accountGone';
 
 const ENTRANCE_MS = 1100;
+/** After a hand-off the sheet and its buttons are all in place in 0.6 s (sheet complete at 0.36 s). */
+const HANDOFF_ENTRANCE_MS = 600;
 const STREET = require('@/assets/images/welcome/street.jpg');
 /** Rounded top of the sign-in sheet (approved mock-up of 30/12/2026). */
 const SHEET_RADIUS = 34;
@@ -113,10 +113,10 @@ export default function Welcome() {
   // "Continuer avec Google" from the 4petsgo.com website (welcome?provider=google): Google opens right away.
   const autoGoogle = useRef(false);
   useEffect(() => {
-    if (params.provider !== 'google' || !providers.google || social || autoGoogle.current) return;
+    if (params.provider !== 'google' || !providers.known || !providers.google || social || autoGoogle.current) return;
     autoGoogle.current = true;
     void s.google();
-  }, [params.provider, providers.google, social, s]);
+  }, [params.provider, providers.known, providers.google, social, s]);
   const [showPassword, setShowPassword] = useState(false);
   const ios = Platform.OS === 'ios';
   const night = themeMode() === 'dark';
@@ -142,6 +142,7 @@ export default function Welcome() {
   const startPose = useSharedValue<Pose>(REST);
   const middlePose = useSharedValue<Pose>(REST);
   const enter = useSharedValue(0);
+  const startFromSite = handoff && from === 'site';
   useEffect(() => {
     if (!ready) return;
     startPose.value = start;
@@ -152,27 +153,22 @@ export default function Welcome() {
       enter.value = withTiming(1, { duration: 200 });
       return;
     }
-    const ease = Easing.inOut(Easing.cubic);
-    let lead = 0;
+    const ease = Easing.bezier(0.4, 0, 0.2, 1);
+    // The sign-in sheet rises with the logo, never after it: no empty space where it opens (founder's report, 31/12/2026).
     if (handoff && from === 'site') {
       // The address can reach the page after its first render: the glide always starts from its own start.
-      route.value = withSequence(
-        withTiming(0, { duration: 0 }),
-        withDelay(120, withTiming(1, { duration: SITE_TO_CENTRE_MS, easing: ease })),
-        withDelay(SITE_HOLD_MS, withTiming(2, { duration: SITE_SETTLE_MS, easing: ease })),
-      );
-      lead = 120 + SITE_TO_CENTRE_MS + SITE_HOLD_MS + SITE_SETTLE_MS * 0.55;
+      route.value = withSequence(withTiming(0, { duration: 0 }), withTiming(2, { duration: SITE_GLIDE_MS, easing: ease }));
     } else if (handoff) {
-      route.value = withSequence(withTiming(1, { duration: 0 }), withDelay(120, withTiming(2, { duration: ARRIVE_MS, easing: ease })));
-      lead = 120 + ARRIVE_MS * 0.6;
+      route.value = withSequence(withTiming(1, { duration: 0 }), withTiming(2, { duration: ARRIVE_MS, easing: ease }));
     }
-    enter.value = withDelay(lead, withTiming(1, { duration: ENTRANCE_MS, easing: Easing.out(Easing.cubic) }));
+    enter.value = withTiming(1, { duration: handoff ? HANDOFF_ENTRANCE_MS : ENTRANCE_MS, easing: Easing.out(Easing.cubic) });
     // Run when the logo's place is first known (or the motion setting changes), never on every layout.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, reduced, handoff, from]);
   const logo = useAnimatedStyle(() => {
     const r = route.value;
-    const pose = r <= 1 ? mixPose(startPose.value, middlePose.value, r) : mixPose(middlePose.value, REST, r - 1);
+    // From the site, one curve through the centre (route 0 → 2); from the showcase, the centre to its place (1 → 2).
+    const pose = startFromSite ? curvePose(startPose.value, middlePose.value, REST, r / 2) : mixPose(middlePose.value, REST, Math.max(0, r - 1));
     // Without a hand-off the logo appears like everything else: from 0.96 and transparent (motion rule 1).
     const p = handoff ? 1 : window(enter.value, 0, 0.4);
     return {
@@ -182,8 +178,10 @@ export default function Welcome() {
   });
   const tagline = useRise(enter, 0.15, 0.55);
   const sheet = useAnimatedStyle(() => {
-    const p = window(enter.value, 0.1, 0.6);
-    return { opacity: p, transform: [{ translateY: (1 - p) * 60 }] };
+    // From the site or the showcase the sheet is there from the first frame and only rises: the place where it opens is
+    // never empty (founder's report, 31/12/2026). Otherwise it fades in and rises like everything else.
+    const p = handoff ? window(enter.value, 0, 0.5) : window(enter.value, 0.1, 0.6);
+    return { opacity: handoff ? 1 : p, transform: [{ translateY: (1 - p) * 60 }] };
   });
   const first = useRise(enter, 0.35, 0.75, 16);
   const second = useRise(enter, 0.45, 0.85, 16);
@@ -199,7 +197,8 @@ export default function Welcome() {
   }, [s.step, reduced, swap]);
   const swapStyle = useAnimatedStyle(() => ({ opacity: swap.value, transform: [{ translateY: (1 - swap.value) * 12 }] }));
 
-  const [sheetHeight, setSheetHeight] = useState(0);
+  const [sheet0, setSheetHeight] = useState({ width: 0, height: 0 });
+  const sheetHeight = sheet0.width === size.width ? sheet0.height : 0;
   // The photo fills what the sheet leaves, and runs under its rounded top.
   const photoHeight = wide ? size.height : Math.max(size.height - sheetHeight + SHEET_RADIUS, size.height * 0.4);
   const showTagline = size.height >= 560;
@@ -213,7 +212,8 @@ export default function Welcome() {
         measureSlot();
       }}>
       <StatusBar style={night ? 'light' : 'dark'} />
-      <View style={[styles.photo, { height: photoHeight }]} pointerEvents="none">
+      {/* Shown once the sheet is measured (the first layout pass): never drawn at a wrong height, then resized. */}
+      <View style={[styles.photo, { height: photoHeight, opacity: wide || sheetHeight > 0 ? 1 : 0 }]} pointerEvents="none">
         <Image source={STREET} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={wide ? 'center' : 'top center'} accessibilityIgnoresInvertColors />
         <View style={[StyleSheet.absoluteFill, styles.shade]} />
         <LinearGradient colors={gradients.welcomeVeil} locations={gradients.welcomeVeilStops} style={StyleSheet.absoluteFill} />
@@ -251,7 +251,11 @@ export default function Welcome() {
 
         <Animated.View
           style={[styles.sheet, wide ? styles.sheetWide : { paddingBottom: Math.max(insets.bottom, spacing.lg) }, sheet]}
-          onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}>
+          // The first height is kept: the photo never jumps when the sheet changes afterwards (founder's report, 31/12/2026).
+          onLayout={(e) => {
+            const h = e.nativeEvent.layout.height;
+            setSheetHeight((kept) => (kept.width === size.width && kept.height > 0 ? kept : { width: size.width, height: h }));
+          }}>
           <ScrollView bounces={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sheetContent} style={{ maxHeight: size.height - insets.top - (wide ? spacing.xxl * 2 : 140) }}>
             <Animated.View style={[styles.actions, swapStyle]}>
               {s.step !== 'choices' ? (

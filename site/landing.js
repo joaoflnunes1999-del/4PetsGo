@@ -27,6 +27,20 @@
       window.requestAnimationFrame(update);
     }
   }, { passive: true });
+  // The app's first files are fetched in the background once the page has settled (immutable files: the browser keeps
+  // them), so « Me connecter » opens the entry screen at once, with no empty page (founder's request, 31/12/2026).
+  // Skipped with the data saver on.
+  function warmApp() {
+    var c = navigator.connection;
+    if (c && (c.saveData || /2g/.test(c.effectiveType || ''))) return;
+    fetch('/app-warm.json').then(function (r) { return r.ok ? r.json() : []; }).then(function (files) {
+      files.forEach(function (f) { fetch(f, { priority: 'low' }).catch(function () {}); });
+    }).catch(function () {});
+  }
+  if (document.querySelector('a[data-handoff]')) {
+    var warm = function () { (window.requestIdleCallback || function (f) { setTimeout(f, 1200); })(warmApp); };
+    if (document.readyState === 'complete') warm(); else window.addEventListener('load', warm, { once: true });
+  }
   // « Me connecter » hands the logo over to the app: the entry screen starts it on this square, glides it to the centre,
   // then settles it in its place (welcome?from=site&tile=x,y,size, founder's request of 30/12/2026).
   var handoff = document.querySelectorAll('a[data-handoff]');
