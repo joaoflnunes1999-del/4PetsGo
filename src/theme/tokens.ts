@@ -132,6 +132,8 @@ const LIGHT_GRADIENTS = {
   pricingGround: [palette.cocoa[200], palette.cocoa[100], '#F4ECE1', palette.ink[25]] as const,
   /** Offer at the end of sign-up: the photo darkens under its white title, then melts into the ground. */
   offerShade: ['rgba(43, 33, 27, 0)', 'rgba(43, 33, 27, 0.55)', palette.ink[25]] as const,
+  /** Owner Club card of the Profile (version A, 31/12/2026): a charcoal veil under « Partez l'esprit léger », the same by day and at night. */
+  clubCardShade: ['rgba(43, 33, 27, 0)', 'rgba(43, 33, 27, 0.78)'] as const,
   pricingGroundStops: [0, 0.3, 0.7, 1] as const,
   /**
    * The highlighted plan: the brand's own cocoa (sand 500 → cocoa 700), as translucent glass over a blur.
@@ -260,6 +262,8 @@ const LIGHT_COLORS = {
   goldGlass: 'rgba(239, 164, 58, 0.24)',
   /** A light glass pill on a dark photo veil (advice banners). */
   glassOnDark: 'rgba(255,255,255,0.16)',
+  /** The « Owner Club » label on the Profile card's photo: a dark glass pill under the gold text. */
+  clubTagGlass: 'rgba(43, 33, 27, 0.45)',
   tabActive: palette.cocoa[700],
   /** Search map: sand pins, gold selected pin, cocoa "Voir le profil". */
   mapPin: palette.cocoa[500],

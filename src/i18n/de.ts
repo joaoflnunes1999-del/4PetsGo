@@ -1697,7 +1697,6 @@ export const DE: Dictionary = {
   "Visites, 5 jours": "Besuche, 5 Tage",
   "L’agenda de tous les Pet Sitters": "Der Kalender aller Pet Sitter",
   "L’agenda de tous les Pet Sitters pour planifier vos vacances": "Der Kalender aller Pet Sitter, um Ihren Urlaub zu planen",
-  "L’agenda de tous les Pet Sitters pour planifier vos vacances, 5 fois moins de frais (2 % au lieu de 10 %), demandes prioritaires et alertes.": "Der Kalender aller Pet Sitter für Ihre Urlaubsplanung, 5-mal weniger Gebühren (2 % statt 10 %), bevorzugte Anfragen und Benachrichtigungen.",
   "L’agenda de tous les Pet Sitters près de chez vous": "Der Kalender aller Pet Sitter in Ihrer Nähe",
   "Les Pet Sitters libres sur toute votre période": "Die Pet Sitter, die im ganzen Zeitraum frei sind",
   "Libres tous les jours de votre période :": "An jedem Tag Ihres Zeitraums frei:",
@@ -2774,4 +2773,7 @@ export const DE: Dictionary = {
   "Continuer sans le Club": "Ohne den Club weiter",
   "Continuer sans Plus": "Ohne Plus weiter",
   "Stats": "Stats",
+  "de frais": "Gebühren",
+  "remboursé": "erstattet",
+  "des Pet Sitters": "der Pet Sitter",
 };

@@ -1697,7 +1697,6 @@ export const NL: Dictionary = {
   "Visites, 5 jours": "Bezoeken, 5 dagen",
   "L’agenda de tous les Pet Sitters": "De agenda van alle oppassen",
   "L’agenda de tous les Pet Sitters pour planifier vos vacances": "De agenda van alle oppassen om uw vakantie te plannen",
-  "L’agenda de tous les Pet Sitters pour planifier vos vacances, 5 fois moins de frais (2 % au lieu de 10 %), demandes prioritaires et alertes.": "De agenda van alle oppassen om uw vakantie te plannen, 5 keer minder kosten (2 % in plaats van 10 %), voorrang voor aanvragen en meldingen.",
   "L’agenda de tous les Pet Sitters près de chez vous": "De agenda van alle oppassen bij u in de buurt",
   "Les Pet Sitters libres sur toute votre période": "De oppassen die uw hele periode vrij zijn",
   "Libres tous les jours de votre période :": "Elke dag van uw periode vrij:",
@@ -2774,4 +2773,7 @@ export const NL: Dictionary = {
   "Continuer sans le Club": "Doorgaan zonder de Club",
   "Continuer sans Plus": "Doorgaan zonder Plus",
   "Stats": "Stats",
+  "de frais": "kosten",
+  "remboursé": "terugbetaald",
+  "des Pet Sitters": "van de Pet Sitters",
 };

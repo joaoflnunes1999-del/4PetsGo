@@ -1,29 +1,71 @@
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
-import { Icon, Tappable, Text } from '@/components/ui';
-import { colors, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
+import { Icon, type IconName, Tappable, Text } from '@/components/ui';
+import { colors, concentricRadius, gradients, radius, shadow, spacing, themedStyles } from '@/theme';
 
-/** Entry to the Owner Club on the Owner's Profile: a gold card with the crown (the Owners' twin of the Pro card). */
+const PHOTO = require('@/assets/images/signup/paywall-club.jpg');
+const PAD = spacing.md;
+
+/** The three figures of the Club, the same as the end-of-signup offer. */
+const FIGURES: { icon: IconName; value: string; raw?: boolean; label: string }[] = [
+  { icon: 'percent', value: '2 %', raw: true, label: 'de frais' },
+  { icon: 'shield', value: '100 %', raw: true, label: 'remboursé' },
+  { icon: 'calendar-heart', value: 'Agenda', label: 'des Pet Sitters' },
+];
+
+/**
+ * Entry to the Owner Club on the Owner's Profile (version A chosen by the founder on 31/12/2026): the Club photo with the
+ * gold « Owner Club » label and « Partez l'esprit léger », the three figures, then the gold « Découvrir l'Owner Club ».
+ */
 export function ClubCard({ onPress }: { onPress: () => void }) {
   return (
-    <Tappable accessibilityRole="button" accessibilityLabel="Owner Club" onPress={onPress} style={styles.card} testID="profile-club">
-      <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, styles.round]} />
-      <View style={styles.seal}>
-        <Icon name="crown" size={26} color="onGold" />
+    <Tappable accessibilityRole="button" accessibilityLabel="Découvrir l’Owner Club" onPress={onPress} style={styles.card} testID="profile-club">
+      <View style={styles.hero}>
+        <Image source={PHOTO} style={StyleSheet.absoluteFill} contentFit="cover" contentPosition={{ top: '40%', left: '50%' }} accessibilityIgnoresInvertColors />
+        <LinearGradient colors={gradients.clubCardShade} locations={[0.35, 1]} style={StyleSheet.absoluteFill} />
+        <View style={styles.tag}>
+          <Icon name="crown" size={14} color="goldLight" />
+          <Text variant="label" color="goldLight" raw>
+            Owner Club
+          </Text>
+        </View>
+        <Text variant="title" color="textInverse" style={styles.title}>
+          Partez l’esprit léger
+        </Text>
       </View>
       <View style={styles.body}>
-        <Text variant="bodyStrong" color="onAccent">Rejoindre l’Owner Club</Text>
-        <Text variant="caption" color="onAccent">L’agenda de tous les Pet Sitters pour planifier vos vacances, 5 fois moins de frais (2 % au lieu de 10 %), demandes prioritaires et alertes.</Text>
+        <View style={styles.figures}>
+          {FIGURES.map((f) => (
+            <View key={f.label} style={styles.figure}>
+              <Icon name={f.icon} size={16} color={colors.actionText} />
+              <Text variant="bodyStrong" color="primary" raw={f.raw} numberOfLines={1} adjustsFontSizeToFit>
+                {f.value}
+              </Text>
+              <Text variant="caption" color="textMuted" align="center" numberOfLines={1} adjustsFontSizeToFit>
+                {f.label}
+              </Text>
+            </View>
+          ))}
+        </View>
+        <LinearGradient colors={gradients.gold} start={{ x: 0, y: 0.5 }} end={{ x: 1, y: 0.5 }} style={styles.cta}>
+          <Text variant="bodyStrong" color="onGold">
+            Découvrir l’Owner Club
+          </Text>
+        </LinearGradient>
       </View>
-      <Icon name="chevron-right" size={20} color="onAccent" />
     </Tappable>
   );
 }
 
 const styles = themedStyles(() => ({
-  card: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, padding: spacing.lg, borderRadius: radius.lg, overflow: 'hidden', ...shadow.card },
-  round: { borderRadius: radius.lg },
-  seal: { width: 48, height: 48, borderRadius: radius.pill, backgroundColor: colors.goldSeal, alignItems: 'center', justifyContent: 'center' },
-  body: { flex: 1, gap: spacing.xxs },
+  card: { borderRadius: radius.xl, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
+  hero: { height: 150, justifyContent: 'flex-end', padding: PAD },
+  tag: { position: 'absolute', top: PAD, left: PAD, flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 5, paddingHorizontal: spacing.sm, borderRadius: radius.pill, backgroundColor: colors.clubTagGlass },
+  title: { fontSize: 22 },
+  body: { padding: PAD, gap: spacing.md },
+  figures: { flexDirection: 'row', gap: spacing.sm },
+  figure: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: spacing.sm, paddingHorizontal: spacing.xs, borderRadius: concentricRadius(radius.xl, PAD), backgroundColor: colors.surfaceMuted },
+  cta: { height: 50, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
 }));
