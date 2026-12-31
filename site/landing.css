@@ -55,15 +55,45 @@ p { margin: 0; }
 .container { width: 100%; max-width: 1160px; margin: 0 auto; padding: 0 var(--gutter); }
 .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0.02em; color: var(--forest); background: rgba(255, 255, 255, 0.7); padding: 6px 12px; border-radius: 999px; }
 .section { padding: var(--seam) 0; position: relative; overflow-x: clip; }
-/* Seamless page (founder's request of 17/12/2026: no white lines, no jumps of colour between sections): every section
-   starts with the exact colour the one above ends with, and the dark Pet Sitters band and the footer are reached
-   through a green ramp as tall as the section padding (--seam), never a hard edge.
-   hero leaf → cream · pain honey · services water mint · tour blue sage (each cream → tint → cream) · how sage → leaf
-   · sitters leaf ⇢ forest ⇢ leaf · safety leaf → cream · faq water mint · final cream → leaf ⇢ forest-ink · footer. */
+/* Seamless page (founder's requests of 17/12/2026 and 31/12/2026: no lines, no jumps of colour, "perfect" gradients):
+   every light section starts and ends on the same cream and keeps its sand tint in a soft glow inside, so no band shows.
+   The dark Pet Sitters band and the footer are reached at dusk: cream → sand → honey → caramel → cocoa, mixed in OKLab
+   (never grey) along a gentle S-curve of 25 stops over --dark-ramp, tall enough that no step can be seen. */
 :root { interpolate-size: allow-keywords; /* motion rule 4: heights can animate to auto (FAQ) */ --seam: clamp(64px, 9vw, 120px);
   /* The app's sky (src/theme/tokens.ts, colors.sky…, founder's request of 17/12/2026: "inspire yourself from the app's
      colours"): each section gets one of these tints at its top, melting into the logo's cream, like the app's tabs. */
-  --sky-leaf: #F0C89A; --sky-water: #F0C89A; --sky-honey: #F1CFA4; --sky-bluesage: #F0C89A; --sky-sage: #F0C89A; }
+  --sky-leaf: #F0C89A; --sky-honey: #F1CFA4;
+  /* dusk ramp: the warm path from the cream to the cocoa, then the 25 stops (same curve for every dark seam) */
+  --dusk-0: var(--cream); --dusk-1: #F3E4CF; --dusk-2: #E4BF93; --dusk-3: #B07A4E; --dusk-4: #73401F; --dusk-5: var(--forest-ink);
+  --dark-ramp: clamp(420px, 38vw, 540px);
+  --route: #C98A2A; --route-on-dark: #E7B877; /* the dotted flight line between sections */
+  --glow: color-mix(in srgb, var(--mint-3) 40%, transparent); --glow-soft: color-mix(in srgb, var(--mint-2) 78%, transparent);
+  --dusk-stops:
+    var(--dusk-0) 0.00%,
+    color-mix(in oklab, var(--dusk-0), var(--dusk-1) 2.1%) 4.17%,
+    color-mix(in oklab, var(--dusk-0), var(--dusk-1) 8.5%) 8.33%,
+    color-mix(in oklab, var(--dusk-0), var(--dusk-1) 19.0%) 12.50%,
+    color-mix(in oklab, var(--dusk-0), var(--dusk-1) 33.5%) 16.67%,
+    color-mix(in oklab, var(--dusk-0), var(--dusk-1) 51.7%) 20.83%,
+    color-mix(in oklab, var(--dusk-0), var(--dusk-1) 73.2%) 25.00%,
+    color-mix(in oklab, var(--dusk-0), var(--dusk-1) 97.8%) 29.17%,
+    color-mix(in oklab, var(--dusk-1), var(--dusk-2) 22.7%) 33.33%,
+    color-mix(in oklab, var(--dusk-1), var(--dusk-2) 49.4%) 37.50%,
+    color-mix(in oklab, var(--dusk-1), var(--dusk-2) 77.5%) 41.67%,
+    color-mix(in oklab, var(--dusk-2), var(--dusk-3) 6.1%) 45.83%,
+    color-mix(in oklab, var(--dusk-2), var(--dusk-3) 33.3%) 50.00%,
+    color-mix(in oklab, var(--dusk-2), var(--dusk-3) 60.5%) 54.17%,
+    color-mix(in oklab, var(--dusk-2), var(--dusk-3) 87.3%) 58.33%,
+    color-mix(in oklab, var(--dusk-3), var(--dusk-4) 16.5%) 62.50%,
+    color-mix(in oklab, var(--dusk-3), var(--dusk-4) 47.4%) 66.67%,
+    color-mix(in oklab, var(--dusk-3), var(--dusk-4) 76.0%) 70.83%,
+    color-mix(in oklab, var(--dusk-4), var(--dusk-5) 2.4%) 75.00%,
+    color-mix(in oklab, var(--dusk-4), var(--dusk-5) 31.1%) 79.17%,
+    color-mix(in oklab, var(--dusk-4), var(--dusk-5) 55.3%) 83.33%,
+    color-mix(in oklab, var(--dusk-4), var(--dusk-5) 74.6%) 87.50%,
+    color-mix(in oklab, var(--dusk-4), var(--dusk-5) 88.6%) 91.67%,
+    color-mix(in oklab, var(--dusk-4), var(--dusk-5) 97.1%) 95.83%,
+    var(--dusk-5) 100.00%; }
 html, body { overflow-x: clip; }
 .section h2 { font-size: clamp(30px, 4.6vw, 48px); line-height: 1.08; }
 .lead { font-size: clamp(17px, 1.6vw, 20px); color: var(--muted); max-width: 560px; }
@@ -329,7 +359,7 @@ html, body { overflow-x: clip; }
    sections one under the other): tabs « 01 Confiance · 02 Prix · 03 Nouvelles », one text and one phone at a time.
    The tabs turn by themselves (the active one fills, 7 s, only while the section is on screen) until the visitor
    touches one; « Réduire les animations »: no turning. Without a script, the three texts and phones follow each other. */
-.tour { background: linear-gradient(180deg, var(--cream) 0%, var(--sky-bluesage) 24%, #F1DFC7 58%, var(--cream) 100%); }
+.tour { background: radial-gradient(70% 50% at 72% 50%, var(--glow), transparent 72%), var(--cream); }
 .tour-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.75);
   border: 1px solid rgba(107, 58, 30, 0.12); box-shadow: 0 6px 16px rgba(58, 31, 16, 0.08); max-width: 100%; }
 .tour-tab { position: relative; overflow: hidden; -webkit-user-select: none; user-select: none; display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border: 0; border-radius: 999px;
@@ -473,7 +503,7 @@ html, body { overflow-x: clip; }
 .points-chip { position: absolute; left: -2%; top: 18%; z-index: 4; }
 
 /* ---------- How it works ---------- */
-.how { background: linear-gradient(180deg, var(--cream) 0%, #F1DFC7 26%, #F6EBDB 60%, var(--sky-leaf) 100%); }
+.how { background: radial-gradient(80% 50% at 50% 46%, var(--glow-soft), transparent 75%), var(--cream); }
 .how .head { text-align: center; max-width: 720px; margin: 0 auto 56px; }
 .how .head .lead { margin: 14px auto 0; }
 .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; counter-reset: step; }
@@ -488,7 +518,7 @@ html, body { overflow-x: clip; }
 .service svg { width: 20px; height: 20px; }
 
 /* ---------- Sitters ---------- */
-.sitters { background: linear-gradient(180deg, var(--sky-leaf) 0, #A86F45 calc(var(--seam) * 0.3), rgba(107, 58, 30, 0.9) calc(var(--seam) * 0.65), rgba(107, 58, 30, 0) var(--seam)), linear-gradient(0deg, var(--sky-leaf) 0, #A86F45 calc(var(--seam) * 0.3), rgba(107, 58, 30, 0.9) calc(var(--seam) * 0.65), rgba(58, 31, 16, 0) var(--seam)), radial-gradient(120% 80% at 80% 0%, #7A4526 0%, var(--forest-deep) 45%, var(--forest-ink) 100%); color: #FBF8F3; overflow: hidden; }
+.sitters { padding-top: calc(var(--dark-ramp) * 0.74); padding-bottom: calc(var(--dark-ramp) * 0.74); background: linear-gradient(180deg, var(--dusk-stops)) top / 100% var(--dark-ramp) no-repeat, linear-gradient(0deg, var(--dusk-stops)) bottom / 100% var(--dark-ramp) no-repeat, var(--forest-deep); color: #FBF8F3; overflow: hidden; }
 .sitters .container { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "head deck" "more deck"; column-gap: 56px; align-items: center; }
 .sit-copy { grid-area: head; align-self: end; }
 .sit-more { grid-area: more; align-self: start; }
@@ -565,7 +595,7 @@ html, body { overflow-x: clip; }
 }
 
 /* ---------- Safety ---------- */
-.safety { background: linear-gradient(180deg, var(--sky-leaf) 0%, #F1DFC7 18%, var(--cream) 50%, var(--cream) 100%); }
+.safety { background: radial-gradient(70% 50% at 30% 55%, var(--glow), transparent 72%), var(--cream); }
 .safety .head { text-align: center; max-width: 720px; margin: 0 auto 48px; }
 .safety .head .lead { margin: 14px auto 0; }
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
@@ -578,7 +608,7 @@ html, body { overflow-x: clip; }
 @media (max-width: 560px) { .tiles { grid-template-columns: 1fr; } }
 
 /* ---------- FAQ ---------- */
-.faq { background: linear-gradient(180deg, var(--cream) 0%, var(--sky-water) 24%, #F1DFC7 58%, var(--cream) 100%); }
+.faq { background: radial-gradient(75% 45% at 70% 45%, var(--glow), transparent 72%), var(--cream); }
 .faq .container { max-width: 820px; }
 .faq h2 { text-align: center; margin-bottom: 36px; }
 .faq details { border: 1px solid var(--line); border-radius: 18px; padding: 4px 20px; margin-bottom: 12px; background: var(--bg); }
@@ -592,7 +622,7 @@ html, body { overflow-x: clip; }
 .faq details p { color: var(--muted); padding: 0 0 18px; }
 
 /* ---------- Final CTA ---------- */
-.final { background: linear-gradient(180deg, var(--cream) 0%, #F1DFC7 30%, var(--sky-leaf) calc(100% - var(--seam)), #8A5A3A calc(100% - var(--seam) * 0.45), var(--forest-ink) 100%); text-align: center; overflow: hidden; }
+.final { padding-bottom: calc(var(--dark-ramp) + 24px); background: linear-gradient(180deg, var(--dusk-stops)) bottom / 100% var(--dark-ramp) no-repeat, radial-gradient(70% 40% at 50% 28%, var(--glow-soft), transparent 75%), var(--cream); text-align: center; overflow: hidden; }
 .final img.logo { width: 150px; margin: 0 auto 20px; }
 .final h2 { color: var(--forest-ink); }
 .final .lead { margin: 14px auto 28px; }
@@ -637,7 +667,7 @@ footer.site .legal { margin-top: 24px; border-top: 1px solid rgba(255, 255, 255,
 .phone .screen > img.sb-icons { position: absolute; z-index: 4; right: 6.4cqw; top: 6.4cqw; transform: translateY(-50%); width: 23.7cqw; height: auto; object-fit: contain; pointer-events: none; }
 
 /* Services (founder's request, 05/12/2026): boarding, home visits and walks, each with what the app really does. */
-.services { background: linear-gradient(180deg, var(--cream) 0%, var(--sky-water) 24%, #F1DFC7 58%, var(--cream) 100%); }
+.services { background: radial-gradient(75% 50% at 28% 52%, var(--glow), transparent 72%), var(--cream); }
 .services .head { position: relative; text-align: center; max-width: 780px; margin: 0 auto; }
 /* Header of the services (founder's request, 05/12/2026): like « Vous partez… et lui ? »: no label above, a mint
    highlighter painted behind the end of the title, a soft mint glow, and the three services as small pills. */
@@ -779,7 +809,7 @@ footer.site .city-links strong { width: 100%; color: #fff; font-size: 14px; }
 .places { display: flex; flex-wrap: wrap; gap: 8px; }
 .places span { padding: 8px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--line); font-weight: 600; font-size: 14px; color: var(--forest-ink); }
 .city-steps { margin: 0; padding-left: 22px; display: grid; gap: 10px; color: #7A4526; font-size: 17px; line-height: 1.55; }
-.city-more { background: linear-gradient(180deg, var(--cream) 0%, #F1DFC7 30%, var(--sky-leaf) calc(100% - var(--seam)), #8A5A3A calc(100% - var(--seam) * 0.45), var(--forest-ink) 100%); }
+.city-more { padding-bottom: calc(var(--dark-ramp) + 24px); background: linear-gradient(180deg, var(--dusk-stops)) bottom / 100% var(--dark-ramp) no-repeat, radial-gradient(70% 40% at 50% 28%, var(--glow-soft), transparent 75%), var(--cream); }
 .city-more .lead { margin: 14px 0 22px; }
 .city-more h3 { margin: 40px 0 12px; font-size: 18px; }
 .near-list { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -1027,3 +1057,11 @@ footer.site .city-links strong { width: 100%; color: #fff; font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { .g-btn, .g-card { transition: none; } }
 .nav-links a[aria-current="page"] { background: rgba(255, 250, 245, 0.7); }
+/* Dotted flight line between sections (landing.js): drawn only in the empty gaps, under the header. */
+.seam-lines { position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; z-index: 1; }
+.seam-lines svg { position: absolute; left: 0; width: 100%; overflow: visible; }
+.seam-lines path { fill: none; }
+.seam-lines .track, .seam-lines .live { stroke: var(--route); stroke-width: 2.6; stroke-dasharray: 2 10; stroke-linecap: round; }
+.seam-lines .track { stroke-opacity: 0.2; stroke-width: 2.2; }
+.seam-lines .dark .track, .seam-lines .dark .live { stroke: var(--route-on-dark); }
+.seam-lines mask path { stroke: #fff; stroke-width: 10; }

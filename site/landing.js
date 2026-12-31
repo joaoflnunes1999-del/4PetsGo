@@ -954,3 +954,67 @@ function stretchTabs(list, tabs) {
   });
   sync();
 })();
+
+// Sections linked by a short dotted flight line (founder's choice of 31/12/2026, like the boarding pass route): one curve
+// in each empty gap between the end of a section's content and the start of the next, drawn as the gap scrolls into view.
+// It never crosses text or cards; with reduced motion it is shown whole.
+(function () {
+  if (!document.querySelector('.hero-s') || !('ResizeObserver' in window)) return;
+  var NS = 'http://www.w3.org/2000/svg';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var layer = document.createElement('div');
+  layer.className = 'seam-lines';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(layer);
+  var lines = [];
+  var queued = false;
+  // Layout position, without transforms: content still waiting to slide in must not move the line.
+  function edge(el, end) { var y = end ? el.offsetHeight : 0; for (var n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+  function content(section) {
+    return Array.prototype.filter.call(section.querySelectorAll(':scope > *, :scope > .container > *'), function (el) {
+      return el.offsetHeight > 0 && !el.classList.contains('container') && getComputedStyle(el).position !== 'absolute';
+    });
+  }
+  function build() {
+    layer.textContent = '';
+    lines = [];
+    var sections = document.querySelectorAll('main > section, body > section');
+    var w = document.documentElement.clientWidth;
+    for (var k = 1; k < sections.length; k++) {
+      var above = content(sections[k - 1]), below = content(sections[k]);
+      if (!above.length || !below.length) continue;
+      var from = Math.max.apply(null, above.map(function (el) { return edge(el, true); })) + 24;
+      var to = Math.min.apply(null, below.map(function (el) { return edge(el, false); })) - 28;
+      var h = to - from;
+      if (h < 70) continue;
+      var x1 = w * (k % 2 ? 0.62 : 0.38), x2 = w * (k % 2 ? 0.38 : 0.62);
+      var d = 'M' + x1 + ' 0C' + x1 + ' ' + h * 0.55 + ' ' + x2 + ' ' + h * 0.45 + ' ' + x2 + ' ' + h;
+      var dark = sections[k].classList.contains('sitters') || sections[k - 1].classList.contains('sitters');
+      var svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+      svg.setAttribute('class', dark ? 'dark' : '');
+      svg.style.top = from + 'px';
+      svg.style.height = h + 'px';
+      svg.innerHTML = '<defs><mask id="seam-' + k + '" maskUnits="userSpaceOnUse"><path d="' + d + '"/></mask></defs>' +
+        '<path class="track" d="' + d + '"/><path class="live" d="' + d + '" mask="url(#seam-' + k + ')"/>';
+      layer.appendChild(svg);
+      var reveal = svg.querySelector('mask path');
+      var len = reveal.getTotalLength();
+      reveal.style.strokeDasharray = len;
+      lines.push({ reveal: reveal, len: len, top: from, h: h });
+    }
+    draw();
+  }
+  function draw() {
+    queued = false;
+    var y = window.scrollY + window.innerHeight * 0.8;
+    lines.forEach(function (l) {
+      var t = reduce ? 1 : Math.min(1, Math.max(0, (y - l.top) / (l.h + window.innerHeight * 0.25)));
+      l.reveal.style.strokeDashoffset = l.len * (1 - t);
+    });
+  }
+  window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(draw); } }, { passive: true });
+  // Rebuilt when the page's height or width changes (fonts, images, rotation), never on a timer.
+  var pending = false;
+  new ResizeObserver(function () { if (!pending) { pending = true; requestAnimationFrame(function () { pending = false; build(); }); } }).observe(document.body);
+})();
