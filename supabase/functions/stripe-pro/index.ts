@@ -10,7 +10,7 @@ import { ensurePrice } from '../_shared/prices.ts';
 import { PRO_APP, PRO_PRICE_CENTS, proLookupKey, subscriptionState, type ProPlan } from '../_shared/pro.ts';
 import { safeReturnUrl, StripeError, v1, withQuery } from '../_shared/stripe.ts';
 
-type Body = { action?: string; plan?: string; returnUrl?: string };
+type Body = { action?: string; plan?: string; returnUrl?: string; flow?: string; withdrawalWaiver?: boolean };
 
 Deno.serve(async (req) => {
   const g = await guard(req, 'stripe');
@@ -46,11 +46,23 @@ Deno.serve(async (req) => {
 
     if (body.action === 'portal') {
       if (!known) return json(409, { code: 'NO_SUBSCRIPTION' });
-      const session = await v1<{ url: string }>('POST', '/v1/billing_portal/sessions', { customer: known.customer_id, return_url: back });
+      // « Résilier votre contrat » (legal review, 31/12/2026): straight to Stripe's cancel page, ending at the period end.
+      const live = body.flow === 'cancel' ? await sync(known.customer_id) : null;
+      const cancel = live && ['active', 'trialing', 'past_due'].includes(live.status) && !live.cancelAtPeriodEnd;
+      const session = await v1<{ url: string }>('POST', '/v1/billing_portal/sessions', {
+        customer: known.customer_id,
+        return_url: back,
+        ...(cancel && live
+          ? { flow_data: { type: 'subscription_cancel', subscription_cancel: { subscription: live.subscriptionId }, after_completion: { type: 'redirect', redirect: { return_url: back } } } }
+          : {}),
+      });
       return json(200, { url: session.url });
     }
 
     if (body.action !== 'checkout') return json(400, { code: 'UNKNOWN_ACTION' });
+    // Legal right of withdrawal (Code de la consommation, L221-25): the member asks for an immediate start, kept as proof.
+    if (body.withdrawalWaiver !== true) return json(400, { code: 'WAIVER_REQUIRED' });
+    const waiverAt = new Date().toISOString();
     const plan: ProPlan = body.plan === 'yearly' ? 'yearly' : 'monthly';
     const { data: current } = await admin.from('sitter_profiles').select('pro_until').eq('id', user.id).maybeSingle();
     if (current?.pro_until && new Date(current.pro_until) > new Date()) return json(409, { code: 'ALREADY_PRO' });
@@ -74,7 +86,7 @@ Deno.serve(async (req) => {
       customer: customerId,
       client_reference_id: user.id,
       line_items: [{ price: price.id, quantity: 1 }],
-      subscription_data: { metadata: { app: PRO_APP, profile_id: user.id } },
+      subscription_data: { metadata: { app: PRO_APP, profile_id: user.id, withdrawal_waiver_at: waiverAt } },
       metadata: { app: PRO_APP, profile_id: user.id },
       success_url: withQuery(back, { pro: 'success' }),
       cancel_url: withQuery(back, { pro: 'cancel' }),

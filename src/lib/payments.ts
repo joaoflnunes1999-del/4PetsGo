@@ -129,10 +129,10 @@ export function settleMissionSoon(missionId: string): void {
 // ---------------------------------------------------------------------------
 export type ProState = { pro: boolean; plan?: 'monthly' | 'yearly'; periodEnd?: string; cancelAtPeriodEnd?: boolean };
 
-/** Pet Sitter: subscribes on Stripe Checkout; back on `pro?pro=success` (or `cancel`). */
+/** Pet Sitter: subscribes on Stripe Checkout, once they asked for an immediate start (`WithdrawalConsent`); back on `pro?pro=success` (or `cancel`). */
 export async function subscribePro(plan: 'monthly' | 'yearly'): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
   const back = returnUrlFor('pro');
-  const res = await invoke<{ url: string }>('stripe-pro', { action: 'checkout', plan, returnUrl: back, locale: currentLanguage() });
+  const res = await invoke<{ url: string }>('stripe-pro', { action: 'checkout', plan, returnUrl: back, locale: currentLanguage(), withdrawalWaiver: true });
   if (!res.ok) return res;
   return { ok: true, value: await openStripe(res.value.url, back) };
 }
@@ -148,10 +148,10 @@ export async function refreshPro(): Promise<Result<ProState>> {
   return { ok: true, value: { pro: res.value.pro, plan: st?.plan, periodEnd: st?.periodEnd ?? undefined, cancelAtPeriodEnd: st?.cancelAtPeriodEnd } };
 }
 
-/** Pet Sitter: Stripe's portal (cancel, card, invoices). */
-export async function openProPortal(): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
+/** Pet Sitter: Stripe's portal (cancel, card, invoices); `cancel` opens its cancel page straight away (« Résilier votre contrat »). */
+export async function openProPortal(flow?: 'cancel'): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
   const back = returnUrlFor('pro');
-  const res = await invoke<{ url: string }>('stripe-pro', { action: 'portal', returnUrl: back });
+  const res = await invoke<{ url: string }>('stripe-pro', { action: 'portal', returnUrl: back, ...(flow ? { flow } : {}) });
   if (!res.ok) return res;
   return { ok: true, value: await openStripe(res.value.url, back) };
 }
@@ -161,10 +161,10 @@ export async function openProPortal(): Promise<Result<'redirecting' | 'returned'
 // ---------------------------------------------------------------------------
 export type ClubState = { club: boolean; periodEnd?: string; cancelAtPeriodEnd?: boolean };
 
-/** Owner: subscribes on Stripe Checkout; back on `owner-club?club=success` (or `cancel`). */
+/** Owner: subscribes on Stripe Checkout, once they asked for an immediate start (`WithdrawalConsent`); back on `owner-club?club=success` (or `cancel`). */
 export async function subscribeClub(plan: 'monthly' | 'yearly'): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
   const back = returnUrlFor('owner-club');
-  const res = await invoke<{ url: string }>('stripe-club', { action: 'checkout', plan, returnUrl: back, locale: currentLanguage() });
+  const res = await invoke<{ url: string }>('stripe-club', { action: 'checkout', plan, returnUrl: back, locale: currentLanguage(), withdrawalWaiver: true });
   if (!res.ok) return res;
   return { ok: true, value: await openStripe(res.value.url, back) };
 }
@@ -177,10 +177,10 @@ export async function refreshClub(): Promise<Result<ClubState>> {
   return { ok: true, value: { club: res.value.club, periodEnd: st?.periodEnd ?? undefined, cancelAtPeriodEnd: st?.cancelAtPeriodEnd } };
 }
 
-/** Owner: Stripe's portal (cancel, card, invoices). */
-export async function openClubPortal(): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
+/** Owner: Stripe's portal (cancel, card, invoices); `cancel` opens its cancel page straight away (« Résilier votre contrat »). */
+export async function openClubPortal(flow?: 'cancel'): Promise<Result<'redirecting' | 'returned' | 'cancelled'>> {
   const back = returnUrlFor('owner-club');
-  const res = await invoke<{ url: string }>('stripe-club', { action: 'portal', returnUrl: back });
+  const res = await invoke<{ url: string }>('stripe-club', { action: 'portal', returnUrl: back, ...(flow ? { flow } : {}) });
   if (!res.ok) return res;
   return { ok: true, value: await openStripe(res.value.url, back) };
 }

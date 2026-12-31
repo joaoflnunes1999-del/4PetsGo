@@ -33,7 +33,13 @@ const template = readFileSync(resolve(root, 'site-src/index.template.html'), 'ut
 // once the founder has given every field (site-src/legal-notice.mjs); until then the page does not exist.
 const NOTICE_READY = legalNoticeReady();
 const NOTICE_LABEL = { fr: 'Mentions légales', pt: 'Aviso legal', en: 'Legal notice', es: 'Aviso legal', de: 'Impressum', nl: 'Juridische informatie', it: 'Note legali' };
-const noticeLink = (lang) => (NOTICE_READY ? `<a href="/mentions-legales.html">${NOTICE_LABEL[lang]}${lang === 'fr' ? '' : ' (in French)'}</a>` : '');
+// « Comment fonctionne 4PetsGo » (legal review of 31/12/2026): our role, statuses, fees, payment, insurance, search order; French only.
+const HOW_LABEL = { fr: 'Comment fonctionne 4PetsGo', pt: 'Como funciona a 4PetsGo', en: 'How 4PetsGo works', es: 'Cómo funciona 4PetsGo', de: 'So funktioniert 4PetsGo', nl: 'Hoe 4PetsGo werkt', it: 'Come funziona 4PetsGo' };
+const inFrench = (lang) => (lang === 'fr' ? '' : ' (in French)');
+/** Footer links of the home, city and guide pages: how it works, then the legal notice once every field is given. */
+const legalLinks = (lang) =>
+  `<a href="/comment-ca-marche.html">${HOW_LABEL[lang]}${inFrench(lang)}</a>` +
+  (NOTICE_READY ? `<a href="/mentions-legales.html">${NOTICE_LABEL[lang]}${inFrench(lang)}</a>` : '');
 {
   const page = resolve(root, 'site', 'mentions-legales.html');
   if (NOTICE_READY) {
@@ -59,7 +65,7 @@ const cityLinks = (lang) =>
   '</nav>';
 
 // Text values are HTML-escaped, except the few that carry inline markup (<em>) or attributes.
-const RAW = new Set(['langItems', 'hreflangs', 'seoHead', 'cityLinks', 'guidesLink', 'legalNoticeLink']);
+const RAW = new Set(['langItems', 'hreflangs', 'seoHead', 'cityLinks', 'guidesLink', 'legalLinks']);
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 function render(dict, name) {
@@ -143,7 +149,7 @@ for (const l of LANGS) {
     `<script type="application/ld+json">${JSON.stringify(ld)}</script>`,
   ].join('\n  ');
   // Links to the app pages (same domain since 06/12/2026) carry the page's language.
-  const html = render({ ...l.dict, langItems, hreflangs, appImg, seoHead, cityLinks: cityLinks(l.id), legalNoticeLink: noticeLink(l.id), guidesLink: l.id === 'fr' ? '<p class="faq-guides reveal"><a href="/guides/">Plus de réponses dans nos guides ›</a></p>' : '' }, l.id).replace(
+  const html = render({ ...l.dict, langItems, hreflangs, appImg, seoHead, cityLinks: cityLinks(l.id), legalLinks: legalLinks(l.id), guidesLink: l.id === 'fr' ? '<p class="faq-guides reveal"><a href="/guides/">Plus de réponses dans nos guides ›</a></p>' : '' }, l.id).replace(
     /href="(\/(?:welcome|onboarding|auth)[^"]*)"/g,
     (_, url) => `href="${url}${url.includes('?') ? '&' : '?'}lang=${l.id}"`,
   );
@@ -187,12 +193,12 @@ for (const c of CITIES) {
     near: c.near.map((slug) => `<a class="near" href="/pet-sitter/${slug}/">Pet sitter à ${esc(byslug[slug].name)}</a>`).join(''),
     ld: JSON.stringify(ld).replace(/</g, '\\u003c'),
     cityLinks: cityLinks('fr'),
-    legalNoticeLink: noticeLink('fr'),
+    legalLinks: legalLinks('fr'),
   };
   const html = cityTemplate
     .replace(/\{\{(\w+)\}\}/g, (_, k) => {
       if (!(k in values)) throw new Error(`city ${c.slug}: missing ${k}`);
-      return ['intro', 'places', 'faq', 'near', 'ld', 'cityLinks', 'legalNoticeLink'].includes(k) ? values[k] : esc(values[k]);
+      return ['intro', 'places', 'faq', 'near', 'ld', 'cityLinks', 'legalLinks'].includes(k) ? values[k] : esc(values[k]);
     })
     .replace(/href="(\/(?:welcome|onboarding|auth)[^"]*)"/g, (_, u) => `href="${u}${u.includes('?') ? '&' : '?'}lang=fr"`);
   const dir = resolve(root, 'site', 'pet-sitter', c.slug);
@@ -208,11 +214,11 @@ const guideBySlug = Object.fromEntries(GUIDES.map((g) => [g.slug, g]));
 const guideNumber = (g) => String(GUIDES.indexOf(g) + 1).padStart(2, '0');
 const crumbLd = (items) => ({ '@type': 'BreadcrumbList', itemListElement: items.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
 function writeGuide(dirParts, page) {
-  const values = { ...page, legalNoticeLink: noticeLink('fr') };
+  const values = { ...page, legalLinks: legalLinks('fr') };
   const html = guideTemplate
     .replace(/\{\{(\w+)\}\}/g, (_, k) => {
       if (!(k in values)) throw new Error(`guide ${dirParts.join('/')}: missing ${k}`);
-      return ['main', 'ld', 'cityLinks', 'wide', 'legalNoticeLink'].includes(k) ? values[k] : esc(values[k]);
+      return ['main', 'ld', 'cityLinks', 'wide', 'legalLinks'].includes(k) ? values[k] : esc(values[k]);
     })
     .replace(/href="(\/(?:welcome|onboarding|auth)[^"]*)"/g, (_, u) => `href="${u}${u.includes('?') ? '&' : '?'}lang=fr"`);
   const dir = resolve(root, 'site', ...dirParts);
@@ -274,7 +280,7 @@ const today = new Date().toISOString().slice(0, 10);
 const alternates = LANGS.map((o) => `    <xhtml:link rel="alternate" hreflang="${o.id}" href="https://4petsgo.com${o.path}"/>`)
   .concat('    <xhtml:link rel="alternate" hreflang="x-default" href="https://4petsgo.com/"/>')
   .join('\n');
-const LEGAL = [...(NOTICE_READY ? ['/mentions-legales.html'] : []), '/conditions.html', '/confidentialite.html', '/cookies.html', '/charte.html', '/pt/termos.html', '/en/terms.html', '/es/condiciones.html', '/de/nutzungsbedingungen.html', '/nl/voorwaarden.html', '/it/condizioni.html', '/pt/privacidade.html', '/pt/cookies.html', '/pt/carta.html'];
+const LEGAL = ['/comment-ca-marche.html', ...(NOTICE_READY ? ['/mentions-legales.html'] : []), '/conditions.html', '/confidentialite.html', '/cookies.html', '/charte.html', '/pt/termos.html', '/en/terms.html', '/es/condiciones.html', '/de/nutzungsbedingungen.html', '/nl/voorwaarden.html', '/it/condizioni.html', '/pt/privacidade.html', '/pt/cookies.html', '/pt/carta.html'];
 const urls = [
   ...LANGS.map((l) => `  <url>\n    <loc>https://4petsgo.com${l.path}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${l.id === 'fr' ? '1.0' : '0.9'}</priority>\n${alternates}\n  </url>`),
   ...CITIES.map((c) => `  <url>\n    <loc>https://4petsgo.com/pet-sitter/${c.slug}/</loc>\n    <lastmod>${today}</lastmod>\n    <priority>0.8</priority>\n  </url>`),

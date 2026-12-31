@@ -13,6 +13,7 @@ import { currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { isProActive } from '@/features/pro/pro';
 import { getCity } from '@/features/sitters/cities';
 import { useT } from '@/i18n';
+import { WithdrawalConsent } from '@/components/subscription/Withdrawal';
 import { subscribeClub, subscribePro } from '@/lib/payments';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAppStore } from '@/store/useAppStore';
@@ -58,6 +59,8 @@ export default function OfferScreen() {
   const [plan, setPlan] = useState<OfferPlan>('yearly');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
+  const [consent, setConsent] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
 
   const who: OfferRole | undefined = role === 'owner' && owner ? 'owner' : role === 'sitter' && sitter ? 'sitter' : undefined;
   if (!who) return <Redirect href="/" />;
@@ -89,6 +92,10 @@ export default function OfferScreen() {
 
   const subscribe = async () => {
     setError(undefined);
+    if (!consent) {
+      setConsentMissing(true);
+      return;
+    }
     if (!live) {
       // Demo and E2E (no Supabase project): a member on this device only, then home.
       if (who === 'owner') useAppStore.getState().setClubDemo(true);
@@ -178,6 +185,7 @@ export default function OfferScreen() {
               );
             })}
           </View>
+          <WithdrawalConsent accepted={consent} onToggle={() => setConsent((v) => !v)} missing={consentMissing} testID="offer-withdrawal" />
           <Button
             label={who === 'owner' ? 'Rejoindre l’Owner Club' : 'Passer à 4PetsGo Plus'}
             onPress={subscribe}

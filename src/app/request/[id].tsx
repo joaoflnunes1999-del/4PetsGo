@@ -29,6 +29,7 @@ import { cancellationRefundRate } from '@/features/booking/cancellation';
 import { trialCancellation } from '@/features/booking/trialNight';
 import { cancelMissionAny, confirmMissionAny, payMissionAny } from '@/store/missions';
 import { CancellationTerms } from '@/components/booking/CancellationTerms';
+import { StatusNotice } from '@/components/sitters/SitterBadges';
 import { cancelAny, respondAny } from '@/store/requests';
 import { speciesIcon } from '@/features/pets/species';
 import { getBreed } from '@/features/pets/breeds';
@@ -235,6 +236,8 @@ export default function RequestDetail() {
                 <>
                 {/* The Pet Sitter receives the Owner's address once confirmed: none yet, no payment (09/12/2026). */}
                 {myAddress ? <AddressNotice role="owner" testID="pay-address-notice" /> : <AddressMissing role="owner" testID="pay-address-missing" />}
+                {/* Who the Owner contracts with, said before paying (legal review of 31/12/2026). */}
+                <StatusNotice sitter={lockedSitter} />
                 {/* Said before paying (legal review of 31/12/2026): 4PetsGo provides no insurance. */}
                 <View style={styles.row} testID="pay-insurance-note">
                   <Icon name="shield" size={16} color="textMuted" />

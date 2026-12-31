@@ -539,6 +539,8 @@ try {
     // Reviews window right on the profile, the heart instead of "Ajouter à ma sélection".
     if (await id('sitter-toggle').count()) throw new Error('"Ajouter à ma sélection" must be gone');
     await id('sitter-reviews').locator('[data-testid^="review-"]').first().waitFor();
+    // The status, everywhere the Owner decides (legal review of 31/12/2026).
+    await page.locator('[data-testid^="status-chip-"]').filter({ hasText: 'Particulier' }).first().waitFor();
     await shot('sitter-profile');
     await id('sitter-reviews-all').click();
     await page.getByText('Les 10 avis les plus récents').waitFor();
@@ -600,6 +602,7 @@ try {
     await page.getByText('Clôturée', { exact: true }).waitFor();
     // Owner Club card (PRD §3.8): small, never blocking, with the real price of this mission at a 2 % fee.
     await id('club-offer').getByText(/Avec l’Owner Club, cette mission vous coûterait .* jusqu’à 24 h avant, vous pourriez l’annuler et être remboursé à 100 %/).waitFor();
+    await id('pay-status-notice').getByText(/agit comme particulier/).waitFor();
     await shot('mission-locked');
     // Before the hand-over, the mission can be cancelled: the sheet says what it means (not confirmed here).
     await id('mission-cancel').click();
@@ -1018,9 +1021,20 @@ try {
     await id('plan-free').getByText('Frais de service 10 %').waitFor();
     await id('plan-yearly').getByText('Frais de service 2 % (5 fois moins)').waitFor();
     await shot('owner-club-offer');
+    // Right of withdrawal (legal review of 31/12/2026): nothing starts before the immediate-start request is ticked.
+    await id('club-join').click();
+    await id('club-withdrawal-missing').waitFor();
+    await id('club-withdrawal').click();
     await id('club-join').click();
     await id('club-active').waitFor();
     await id('club-perk-fees').getByText('Actif').waitFor();
+    // « Résilier votre contrat »: a sheet that says until when, and keeps the subscription on « Garder mon abonnement ».
+    await id('club-cancel').click();
+    await page.getByText('Résilier l’Owner Club ?').filter({ visible: true }).first().waitFor();
+    await page.getByText(/reste actif jusqu’au/).filter({ visible: true }).first().waitFor();
+    await shot('club-cancel-sheet');
+    await page.getByRole('button', { name: 'Garder mon abonnement' }).filter({ visible: true }).first().click();
+    await id('club-active').waitFor();
     await shot('owner-club-member');
     await page.getByRole('button', { name: 'Retour' }).first().click();
     await page.getByRole('tab', { name: /Profil/ }).click();
@@ -1520,12 +1534,16 @@ try {
       await page.waitForTimeout(800);
     }
     await id('pro-subscribe').click();
+    await id('pro-withdrawal-missing').waitFor();
+    await id('pro-withdrawal').click();
+    await id('pro-subscribe').click();
     await id('pro-active').getByText('Vous êtes 4PetsGo Plus').waitFor();
     // What was bought, in plain sight: every advantage « Actif » with a shortcut, and what Pro does not change.
     for (const perk of ['commission', 'stats', 'agenda', 'demand', 'featured', 'badge']) await id(`pro-perk-${perk}`).getByText('Actif').waitFor();
     await id('pro-not-included').getByText(/Paw Points/).waitFor();
     const s = await page.evaluate(() => JSON.parse(localStorage.getItem('4petsgo-local-v1')).state.mySitter);
     if (!s.proUntil || Date.parse(s.proUntil) < Date.now() + 20 * 86400_000) throw new Error('Pro not active: ' + s.proUntil);
+    await id('pro-cancel').getByText('Résilier votre contrat').waitFor();
     await shot('pro-active');
     await page.goBack();
     await id('stats-period-30').click();

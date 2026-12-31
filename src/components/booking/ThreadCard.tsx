@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AddressMissing, AddressNotice } from '@/components/address/AddressNotice';
+import { StatusChip } from '@/components/sitters/SitterBadges';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { useAppStore } from '@/store/useAppStore';
 import { Badge, Button, Card, Icon, Text, Tappable, ConcentricView } from '@/components/ui';
@@ -161,6 +162,7 @@ export function ThreadCard({ request, thread, sitter, viewer, floorCents, onActi
           <Text variant="caption" color="textMuted">
             {thread.offers.length} proposition{thread.offers.length > 1 ? 's' : ''}
           </Text>
+          {viewer === 'owner' ? <StatusChip sitter={sitter} /> : null}
         </View>
         <Badge label={THREAD_BADGE[thread.status].label} tone={THREAD_BADGE[thread.status].tone} />
       </View>

@@ -9,6 +9,7 @@ import { CLUB_NEXT_YEARLY_CENTS, CLUB_PRICE_CENTS, isClubActive } from '@/featur
 import { twelveMonthsCents, yearlyPerMonthCents, yearlySavingPercent } from '@/features/pricing/plans';
 import { currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
+import { CancelSubscription, WithdrawalConsent } from '@/components/subscription/Withdrawal';
 import { formatDay, toIsoDay } from '@/lib/dates';
 import { openClubPortal, refreshClub, subscribeClub, type ClubState } from '@/lib/payments';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -31,7 +32,9 @@ export default function OwnerClubScreen() {
   const uid = useAppStore((s) => s.sync?.uid);
   const live = isSupabaseConfigured && !!uid;
   const canBuy = Platform.OS === 'web' || !live;
-  const [busy, setBusy] = useState<'monthly' | 'yearly' | 'manage'>();
+  const [busy, setBusy] = useState<'monthly' | 'yearly' | 'manage' | 'cancel'>();
+  const [consent, setConsent] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
   const [error, setError] = useState<string>();
   const [state, setState] = useState<ClubState>();
   const member = isClubActive(owner);
@@ -67,6 +70,10 @@ export default function OwnerClubScreen() {
 
   const join = async (plan: 'monthly' | 'yearly') => {
     setError(undefined);
+    if (!consent) {
+      setConsentMissing(true);
+      return;
+    }
     if (!live) {
       // Demo and E2E (no Supabase project): a member for a year on this device only.
       useAppStore.getState().setClubDemo(true);
@@ -79,14 +86,14 @@ export default function OwnerClubScreen() {
     else if (res.value === 'returned') void refreshSitters();
   };
 
-  const manage = async () => {
+  const manage = async (flow?: 'cancel') => {
     setError(undefined);
     if (!live) {
       useAppStore.getState().setClubDemo(false);
       return;
     }
-    setBusy('manage');
-    const res = await openClubPortal();
+    setBusy(flow ?? 'manage');
+    const res = await openClubPortal(flow);
     setBusy(undefined);
     if (!res.ok) setError(res.error);
   };
@@ -234,7 +241,16 @@ export default function OwnerClubScreen() {
           ))}
 
           {canBuy || state?.club ? (
-            <Button label={live ? 'Gérer mon abonnement' : 'Quitter l’Owner Club (démo)'} variant="secondary" icon="settings" loading={busy === 'manage'} onPress={manage} testID="club-manage" />
+            <Button label={live ? 'Gérer mon abonnement' : 'Quitter l’Owner Club (démo)'} variant="secondary" icon="settings" loading={busy === 'manage'} onPress={() => void manage()} testID="club-manage" />
+          ) : null}
+          {(canBuy || state?.club) && !state?.cancelAtPeriodEnd ? (
+            <CancelSubscription
+              product="club"
+              until={owner.clubUntil ? formatDay(toIsoDay(new Date(owner.clubUntil))) : undefined}
+              busy={busy === 'cancel'}
+              onConfirm={() => void manage('cancel')}
+              testID="club-cancel"
+            />
           ) : null}
         </>
       ) : (
@@ -250,6 +266,7 @@ export default function OwnerClubScreen() {
               Vos gardes à moindres frais, et en priorité.
             </Text>
           </View>
+          <WithdrawalConsent accepted={consent} onToggle={() => setConsent((v) => !v)} missing={consentMissing} testID="club-withdrawal" />
           <PricingTable plans={plans} testID="club-plan" />
           <Text variant="caption" color="textMuted" align="center">
             Sans engagement : résiliable à tout moment, le Club reste actif jusqu’à la fin de la période payée. Paiement sécurisé par Stripe.

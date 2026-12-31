@@ -14,6 +14,7 @@ import { getCity } from '@/features/sitters/cities';
 import { twelveMonthsCents, yearlyPerMonthCents, yearlySavingPercent } from '@/features/pricing/plans';
 import { isProActive, PRO_COMMISSION_RATE, PRO_PRICE_CENTS, type ProPlan } from '@/features/pro/pro';
 import { formatDay, toIsoDay } from '@/lib/dates';
+import { CancelSubscription, WithdrawalConsent } from '@/components/subscription/Withdrawal';
 import { openProPortal, refreshPro, subscribePro, type ProState } from '@/lib/payments';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { refreshSitters } from '@/store/accountSync';
@@ -39,7 +40,9 @@ export default function ProScreen() {
   const uid = useAppStore((s) => s.sync?.uid);
   const live = isSupabaseConfigured && !!uid;
   const canBuy = Platform.OS === 'web' || !live;
-  const [busy, setBusy] = useState<ProPlan | 'manage'>();
+  const [busy, setBusy] = useState<ProPlan | 'manage' | 'cancel'>();
+  const [consent, setConsent] = useState(false);
+  const [consentMissing, setConsentMissing] = useState(false);
   const [error, setError] = useState<string>();
   const [state, setState] = useState<ProState>();
   const pro = isProActive(sitter?.proUntil);
@@ -76,6 +79,10 @@ export default function ProScreen() {
 
   const subscribe = async (plan: ProPlan) => {
     setError(undefined);
+    if (!consent) {
+      setConsentMissing(true);
+      return;
+    }
     if (!live) {
       // Demo and E2E (no Supabase project): Pro for a month on this device only.
       useAppStore.setState({ mySitter: { ...sitter, proUntil: demoUntil(plan === 'yearly' ? 365 : 30) } });
@@ -88,14 +95,14 @@ export default function ProScreen() {
     else if (res.value === 'returned') void refreshSitters();
   };
 
-  const manage = async () => {
+  const manage = async (flow?: 'cancel') => {
     setError(undefined);
     if (!live) {
       useAppStore.setState({ mySitter: { ...sitter, proUntil: undefined } });
       return;
     }
-    setBusy('manage');
-    const res = await openProPortal();
+    setBusy(flow ?? 'manage');
+    const res = await openProPortal(flow);
     setBusy(undefined);
     if (!res.ok) setError(res.error);
   };
@@ -158,6 +165,7 @@ export default function ProScreen() {
       ) : null}
 
       {pro ? (
+        <>
         <ProDashboard
           sitter={sitter}
           renewal={formatDay(toIsoDay(new Date(sitter.proUntil!)))}
@@ -168,8 +176,18 @@ export default function ProScreen() {
           example={example}
           currency={currency}
           statsHref={bp === 'phone' ? '/stats' : '/statistics'}
-          manage={canBuy || state?.pro ? { label: live ? 'Gérer mon abonnement' : 'Arrêter Plus (démo)', busy: busy === 'manage', onPress: manage } : undefined}
+          manage={canBuy || state?.pro ? { label: live ? 'Gérer mon abonnement' : 'Arrêter Plus (démo)', busy: busy === 'manage', onPress: () => void manage() } : undefined}
         />
+        {(canBuy || state?.pro) && !state?.cancelAtPeriodEnd ? (
+          <CancelSubscription
+            product="plus"
+            until={formatDay(toIsoDay(new Date(sitter.proUntil!)))}
+            busy={busy === 'cancel'}
+            onConfirm={() => void manage('cancel')}
+            testID="pro-cancel"
+          />
+        ) : null}
+        </>
       ) : (
         <>
           <View style={styles.head} testID="pro-offer-page">
@@ -181,6 +199,7 @@ export default function ProScreen() {
               Votre niveau reste la réputation gagnée par vos missions : les Paw Points ne s’achètent jamais.
             </Text>
           </View>
+          <WithdrawalConsent accepted={consent} onToggle={() => setConsent((v) => !v)} missing={consentMissing} testID="pro-withdrawal" />
           <PricingTable plans={plans} testID="pro-plans" />
           <Text variant="caption" color="textMuted" align="center">
             Sans engagement : résiliable à tout moment, Plus reste actif jusqu’à la fin de la période payée. Paiement sécurisé par Stripe.

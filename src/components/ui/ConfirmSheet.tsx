@@ -15,11 +15,13 @@ type Props = {
   destructive?: boolean;
   /** Deletions: the confirm button must be held (`HoldToConfirm`, founder's request of 30/12/2026). */
   hold?: boolean;
+  /** The button that keeps things as they are (« Annuler » by default). */
+  cancelLabel?: string;
   onConfirm: () => void;
   onClose: () => void;
 };
 
-export function ConfirmSheet({ visible, title, message, confirmLabel, destructive, hold, onConfirm, onClose }: Props) {
+export function ConfirmSheet({ visible, title, message, confirmLabel, destructive, hold, cancelLabel = 'Annuler', onConfirm, onClose }: Props) {
   return (
     <Sheet visible={visible} onClose={onClose} title={title}>
       <Text variant="body" color="textMuted" align="center">
@@ -45,7 +47,7 @@ export function ConfirmSheet({ visible, title, message, confirmLabel, destructiv
             }}
           />
         )}
-        <Button label="Annuler" variant="ghost" onPress={onClose} />
+        <Button label={cancelLabel} variant="ghost" onPress={onClose} />
       </View>
     </Sheet>
   );
