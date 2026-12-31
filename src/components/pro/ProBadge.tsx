@@ -21,7 +21,8 @@ export function ProBadge({ testID, compact }: { testID?: string; compact?: boole
       <View style={styles.compact}>
         <Icon name="check-decagram" size={14} color="accentStrong" />
       </View>
-      <Text variant="bodyStrong" color="textMuted">
+      {/* A brand name, never translated (founder's request of 31/12/2026: « Plus » in every language). */}
+      <Text variant="bodyStrong" color="textMuted" raw>
         Plus
       </Text>
     </View>

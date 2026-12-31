@@ -18,6 +18,12 @@ describe('every language has every interface sentence', () => {
     const bad = Object.entries(dict).filter(([k, v]) => [...v.matchAll(/\{(\d+)/g)].some((m) => !k.includes(`{${m[1]}}`)));
     expect(bad).toEqual([]);
   });
+  // « Plus » is the name of the subscription: never translated (founder's request of 31/12/2026).
+  it.each(Object.entries(ALL))('%s keeps the name « 4PetsGo Plus » and « Pet Sitter Plus »', (_, dict) => {
+    const named = (t: string) => (t.match(/(4PetsGo|Pet Sitters?|à|avec|d’être) Plus\b/g) ?? []).length;
+    const bad = Object.entries(dict).filter(([k, v]) => named(k) > (v.match(/\bPlus\b/g) ?? []).length);
+    expect(bad).toEqual([]);
+  });
 });
 
 describe('translations with values and plurals', () => {
