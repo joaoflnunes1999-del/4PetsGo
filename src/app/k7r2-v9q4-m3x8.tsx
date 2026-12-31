@@ -19,6 +19,7 @@ import {
   fetchAdminRecent,
   fetchAdminSeries,
   fetchAdminTips,
+  fetchIndividualWatch,
   fetchMissionLines,
   fetchTipLines,
   verifiedTotp,
@@ -174,11 +175,12 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         fetchAdminRecent(SUBSCRIPTION_KINDS, 8),
         fetchAdminMarketing(days, country),
         fetchAdminTips(days, country),
+        fetchIndividualWatch(),
       ]),
     [days, country, unit],
   );
   const apply = useCallback((res: Awaited<ReturnType<typeof fetchAll>>) => {
-    const [dashboard, series, insights, growth, recent, subscriptions, marketing, tips] = res;
+    const [dashboard, series, insights, growth, recent, subscriptions, marketing, tips, individuals] = res;
     setData((prev) => ({
       dashboard: dashboard.ok ? dashboard.value : prev.dashboard,
       series: series.ok ? series.value : prev.series,
@@ -188,6 +190,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
       subscriptions: subscriptions.ok ? subscriptions.value : prev.subscriptions,
       marketing: marketing.ok ? marketing.value : prev.marketing,
       tips: tips.ok ? tips.value : prev.tips,
+      individuals: individuals.ok ? individuals.value : prev.individuals,
     }));
     const failed = res.find((r) => !r.ok);
     setError(failed && !failed.ok ? failed.error : undefined);

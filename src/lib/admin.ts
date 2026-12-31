@@ -147,3 +147,18 @@ export const adminGiveMembership = (email: string, months: number) =>
 /** Sends a sample of the e-mail to the admin's own address (gives nothing). */
 export const adminTestGiftEmail = (kind: GiftKind, months: number, lang: string) =>
   giftFunction<{ sent: boolean; to: string }>({ action: 'test', kind, months, lang });
+
+/** Individuals over the limits of the last 12 months (legal review, block B4). */
+export type IndividualWatchRow = {
+  sitter_id: string;
+  handle: string | null;
+  missions: number;
+  amounts: Record<string, number>;
+  crossed_at: string;
+  contacted_at: string | null;
+};
+export type IndividualWatch = { missions_limit: number; cents_limit: number; rows: IndividualWatchRow[] };
+export const fetchIndividualWatch = () => adminRpc<IndividualWatch>('admin_individual_watch', {});
+export const adminMarkContacted = (sitterId: string, note?: string) =>
+  adminRpc<string>('admin_mark_contacted', { p_sitter_id: sitterId, p_note: note ?? null });
+

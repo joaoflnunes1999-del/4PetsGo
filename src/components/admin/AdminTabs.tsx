@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { Button, Chip, SegmentedTabs, Text } from '@/components/ui';
 import { GiftsSection } from '@/components/admin/GiftsSection';
+import { IndividualsSection } from '@/components/admin/IndividualsSection';
 import { Bars, EventRow, Funnel, Grid, MissionTable, Row, Section, Stat, Table } from '@/components/admin/AdminParts';
 import {
   churnRate,
@@ -32,6 +33,7 @@ import {
   type ServiceKey,
 } from '@/features/admin/admin';
 import { formatMoney } from '@/features/pricing/pricing';
+import type { IndividualWatch } from '@/lib/admin';
 import { spacing, themedStyles } from '@/theme';
 
 export type AdminData = {
@@ -43,6 +45,7 @@ export type AdminData = {
   subscriptions?: AdminEvent[];
   marketing?: AdminMarketing;
   tips?: AdminTips;
+  individuals?: IndividualWatch;
 };
 
 type Props = {
@@ -78,6 +81,8 @@ export function AdminTabContent(p: Props) {
     case 'tools':
       return p.sub === 'gifts' ? (
         <GiftsSection />
+      ) : p.sub === 'individuals' ? (
+        <IndividualsSection />
       ) : (
         <Section title="Compte" testID="admin-account">
           <Text variant="callout" color="textMuted">
@@ -108,6 +113,7 @@ function Home({ dashboard: d, insights: i, data, cols }: Props & { dashboard: Ad
           <Stat label="Paiements commencés, non terminés" value={i.payments_health.checkout_open} />
           <Stat label="Pet Sitters sans compte de versement" value={i.payments_health.sitters_without_payout} />
           <Stat label="Pourboires à virer" value={waiting} />
+          <Stat label="Particuliers au-delà des seuils" value={data.individuals?.rows.length ?? '–'} testID="admin-individuals-count" />
         </Grid>
       </Section>
       <Section title="Activité récente" testID="admin-recent">
