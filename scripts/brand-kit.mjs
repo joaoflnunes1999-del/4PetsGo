@@ -147,7 +147,7 @@ const PHOTO_DIRS = [
 for (const [from, to] of PHOTO_DIRS) {
   for (const f of fs.readdirSync(r(from))) copy(path.join(from, f), path.join(to, f === 'CREDITS.md' ? 'LICENCES-ET-SOURCES.md' : f));
 }
-for (const f of ['hug.webp', 'leaving-dog-1920.webp', 'sitter-prices.webp', 'sitter-paid.webp', 'golden.webp', 'street-4800.webp', 'svc-boarding.webp', 'svc-home.webp', 'svc-visit.webp', 'svc-walk.webp']) {
+for (const f of ['hug.webp', 'suitcase-dog-2400.webp', 'sitter-prices.webp', 'sitter-paid.webp', 'golden.webp', 'street-4800.webp', 'svc-boarding.webp', 'svc-home.webp', 'svc-visit.webp', 'svc-walk.webp']) {
   copy(path.join('site/img', f), path.join('04-photos/site', f));
 }
 copy('site/img/CREDITS.md', '04-photos/site/LICENCES-ET-SOURCES.md');

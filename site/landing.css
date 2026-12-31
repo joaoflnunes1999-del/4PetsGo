@@ -204,8 +204,15 @@ html, body { overflow-x: clip; }
 @media (max-width: 900px) { .chip-a { left: 0; } .bubble.b1 { left: 0; } }
 
 /* ---------- Pain ---------- */
-.pain { background: linear-gradient(180deg, var(--cream) 0%, var(--sky-honey) 24%, #F6E4CB 58%, var(--cream) 100%); }
-.pain .container { text-align: center; position: relative; z-index: 2; }
+.pain { padding: 0; background: var(--cream); }
+/* Three planes (founder's choice of 31/12/2026, mock-up B1): the photo of the dog in the open suitcase fills the scene, never
+   retouched; a glow of window light behind the title, the cream rising at the bottom; the boarding pass lies on the suitcase. */
+.pain-scene { position: relative; height: min(860px, 92vh); min-height: 640px; }
+.pain-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+.pain-scene::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(60% 40% at 58% 12%, rgba(255, 244, 222, 0.75), rgba(255, 244, 222, 0) 70%); }
+.pain-scene::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; z-index: 1; background: linear-gradient(180deg, rgba(247, 244, 237, 0), var(--cream)); }
+.pain-scene .pain-title { position: absolute; z-index: 3; top: 13%; left: 0; right: 0; margin: 0; padding: 0 20px; text-align: center; }
+.pain-cta { position: relative; z-index: 2; text-align: center; padding: 34px 20px 72px; }
 .pain h2 { color: var(--forest-ink); }
 .pain .lead { margin: 14px auto 0; }
 /* Opening of the pain (founder's choices, 05/12/2026): « et lui ? » stays forest green and catches the eye with a mint
@@ -221,47 +228,44 @@ html, body { overflow-x: clip; }
    landing.js arms it (.armed), then .go when it comes into view: it is printed (rises and tilts flat), its fields flip like
    a departure board, « Sans lui » is stamped on, the stub with the four worries is torn off and its barcode scanned.
    The photo is never retouched: only a slow zoom of its frame. Without script or with reduced motion: shown as it ends. */
-.pass { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 260px; max-width: 1000px; margin: 56px auto 0; text-align: left; perspective: 1600px;
-  --rx: 0deg; --ry: 0deg; }
-.pass-card, .pass-stub { box-shadow: 0 30px 60px rgba(58, 31, 16, 0.16); }
-.pass-card { display: grid; grid-template-columns: 1.1fr 1fr; background: #fff; border-radius: 28px 0 0 28px; overflow: hidden;
+.pass { position: absolute; z-index: 3; right: 3.5%; top: 44%; display: grid; grid-template-columns: 1fr 232px; width: min(640px, 52vw); text-align: left; perspective: 1600px;
+  transform: rotate(-5deg); transform-origin: 70% 50%; --rx: 0deg; --ry: 0deg; }
+.pass-card, .pass-stub { box-shadow: 0 40px 60px -10px rgba(43, 25, 12, 0.45), 0 8px 18px rgba(43, 25, 12, 0.2); }
+.pass-card { display: grid; grid-template-columns: 1fr; background: #fff; border-radius: 24px 0 0 24px; overflow: hidden;
   -webkit-mask: radial-gradient(circle 13px at 100% 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle 13px at 100% 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) bottom / 100% 51% no-repeat; }
-/* The photo runs 2 px under the ticket's half, which paints over it: no hairline of the card's white can show at the seam (founder's report of 26/12/2026). */
-.pass-photo { position: relative; overflow: hidden; min-height: 340px; margin-right: -2px; }
-.pass-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 62%; }
-.pass-main { position: relative; padding: 22px 28px 26px; display: flex; flex-direction: column; gap: 18px; background: #fff; }
+.pass-main { position: relative; padding: 20px 24px 22px; display: flex; flex-direction: column; gap: 14px; background: #fff; }
 /* A real boarding pass: airline strip, route in big letters with the plane between, then the six usual boxes. */
-.pass-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -22px -28px 0; padding: 12px 28px; background: var(--forest); color: var(--cream); }
+.pass-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: -20px -24px 0; padding: 11px 24px; background: var(--forest); color: var(--cream); }
 .pass-head .pl { color: rgba(254, 247, 234, 0.75); }
 .pass-air { display: inline-flex; align-items: center; gap: 6px; font-weight: 900; letter-spacing: 0.02em; }
 .pass-air svg { transform: rotate(90deg); color: #efa43a; }
 .pass-route { display: grid; grid-template-columns: auto 1fr auto; align-items: end; gap: 12px; }
 .pass-to { text-align: right; }
-.pass .pv.big { font-size: 27px; letter-spacing: -0.01em; }
+.pass .pv.big { font-size: 24px; letter-spacing: -0.01em; }
 .pass-path { position: relative; height: 30px; color: #c98a2a; display: grid; place-items: center; }
 .pass-path::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dotted #d9cdb4; }
 .pass-path svg { position: relative; transform: rotate(90deg); background: #fff; padding: 0 4px; box-sizing: content-box; }
 .pass-grid { display: grid; grid-template-columns: 1.25fr 1fr 1fr; gap: 14px 12px; padding-top: 16px; border-top: 1px solid #eee6d6; }
 .pass-field { position: relative; display: flex; flex-direction: column; gap: 3px; }
 .pass .pl { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #A39385; }
-.pass .pv { display: inline-block; font-size: 20px; font-weight: 800; color: var(--forest-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pass .pv { display: inline-block; font-size: 18px; font-weight: 800; color: var(--forest-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* The stamp: gold ink, never red (founder, 17/12/2026). */
 .pass-stamp { position: relative; align-self: flex-end; margin: 2px 4px 0 0; padding: 6px 15px; border: 3.5px solid #c98a2a; border-radius: 11px; color: #b06d10; font-weight: 900;
   font-size: 19px; letter-spacing: 0.12em; text-transform: uppercase; transform: rotate(-9deg); opacity: 0.9; background: rgba(255, 241, 218, 0.55); white-space: nowrap; }
-.pass-stub { position: relative; background: var(--cream); border-left: 2px dashed #e7dcc6; border-radius: 0 28px 28px 0; padding: 26px 22px 20px; display: flex; flex-direction: column;
+.pass-stub { position: relative; background: var(--cream); border-left: 2px dashed #e7dcc6; border-radius: 0 24px 24px 0; padding: 22px 18px 16px; display: flex; flex-direction: column;
   -webkit-mask: radial-gradient(circle 13px at 0 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 0 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle 13px at 0 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 0 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
   transform-origin: 0 50%; }
 .pass-worries { list-style: none; margin: 10px 0 0; padding: 0; }
-.pass-worry { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid #efe5d2; font-size: 14.5px; font-weight: 700; line-height: 1.3; color: var(--forest); }
+.pass-worry { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #efe5d2; font-size: 13.5px; font-weight: 700; line-height: 1.3; color: var(--forest); }
 .pass-worry:last-child { border-bottom: 0; }
 .pass-worry .ic { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--mint-1); color: var(--forest); display: grid; place-items: center; }
 .pass-worry .ic svg { width: 16px; height: 16px; }
 .pass-code { position: relative; margin-top: auto; padding-top: 14px; height: 52px; display: flex; gap: 2px; overflow: hidden; }
 .pass-code i { display: block; height: 38px; background: var(--forest-ink); opacity: 0.85; }
 .pass-code::after { content: ""; position: absolute; left: 0; transform: translateX(-115%); top: 10px; bottom: 0; width: 26%; background: linear-gradient(90deg, transparent, rgba(239, 164, 58, 0.55), transparent); opacity: 0; }
-.pass-cta { margin-top: 34px; border-radius: 999px; }
+.pass-cta { border-radius: 999px; }
 .pass-cta span { display: inline-block; }
 
 /* Motion, only once armed by landing.js. */
@@ -269,8 +273,6 @@ html, body { overflow-x: clip; }
 .pass.armed:not(.go) .pass-card, .pass.armed:not(.go) .pass-stub { opacity: 0; transform: translate3d(0, 70px, 0) rotateX(20deg) scale(0.96); }
 .pass.armed .pass-stub { transition-delay: 0.08s; }
 .pass.go .pass-card { transform: rotateX(var(--rx)) rotateY(var(--ry)); }
-.pass.armed .pass-photo img { transform: scale(1.14); transition: transform 7s cubic-bezier(0.16, 1, 0.3, 1); }
-.pass.go .pass-photo img { transform: scale(1); }
 .pass.armed .pass-stamp { opacity: 0; transform: scale(2.6) rotate(-16deg); }
 .pass.go .pass-stamp { animation: stampIn 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) 2.25s forwards; }
 @keyframes stampIn { 70% { opacity: 0.95; transform: scale(0.92) rotate(-8deg); } to { opacity: 0.9; transform: scale(1) rotate(-9deg); } }
@@ -289,12 +291,21 @@ html, body { overflow-x: clip; }
 .pain.in .pass-cta span { animation: ctaBob 1.8s ease-in-out infinite; }
 @keyframes ctaBob { 50% { transform: translateY(4px); } }
 
+/* Tablet and phone: the photo on top with the title, the boarding pass below it, rising over the photo's bottom. */
+@media (max-width: 960px) {
+  .pain-scene { height: auto; min-height: 0; display: flex; flex-direction: column; }
+  .pain-bg { position: relative; height: 64svh; min-height: 430px; }
+  .pain-scene::after { height: 18%; top: calc(max(64svh, 430px) - 18%); bottom: auto; }
+  .pain-scene .pain-title { top: 9%; }
+  .pass { position: relative; inset: auto; transform: none; width: auto; max-width: 640px; margin: -120px auto 0; left: 0; right: 0; padding: 0 16px; }
+  .pain-cta { padding-top: 28px; }
+}
 @media (max-width: 760px) {
-  .pass { grid-template-columns: 1fr; margin-top: 36px; }
+  .pain-scene .pain-title { font-size: 40px; }
+  .pass { grid-template-columns: 1fr; }
   .pass-card { grid-template-columns: 1fr; border-radius: 26px 26px 0 0;
     -webkit-mask: radial-gradient(circle 13px at 0 100%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) right / 51% 100% no-repeat;
     mask: radial-gradient(circle 13px at 0 100%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) right / 51% 100% no-repeat; }
-  .pass-photo { min-height: 0; aspect-ratio: 16 / 10; margin: 0 0 -2px; }
   .pass-main { padding: 20px 20px 22px; gap: 12px; }
   .pass .pv { font-size: 16px; }
   .pass .pv.big { font-size: 22px; }
