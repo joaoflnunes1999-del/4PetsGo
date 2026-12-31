@@ -2,6 +2,7 @@ import { SitterLevelCard } from '@/components/levels/SitterLevelCard';
 import { isProActive } from '@/features/pro/pro';
 import { ExtrasCard } from '@/components/showcase/ExtrasCard';
 import { StatusCard } from '@/components/business/StatusCard';
+import { DocumentsCard } from '@/components/documents/DocumentsCard';
 import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { useState } from 'react';
@@ -245,6 +246,7 @@ export default function EditProfile() {
         </Card>
       ) : null}
       {role === 'sitter' && sitter ? <StatusCard /> : null}
+      {role === 'sitter' && sitter ? <DocumentsCard /> : null}
       {/* « Mes extras » (Pro), after the presentation (founder's request, 08/12/2026). */}
       {role === 'sitter' && sitter && isProActive(sitter.proUntil) ? <ExtrasCard /> : null}
       <ActionSheet

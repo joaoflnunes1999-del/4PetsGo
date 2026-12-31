@@ -31,6 +31,19 @@ validité ; il disparaît seul à la date de fin. Le badge « Entreprise vérifi
 **Données.** Nouvelle table et nouveau bucket (migration), politique de confidentialité à compléter (catégorie
 « justificatifs professionnels »).
 
+**Construit le 31/12/2026 (écarts à valider).** Un fichier par document (au lieu de 3) ; la purge passe chaque heure
+avec celle des stories (au lieu d'une fois par jour) ; un document refusé reste 30 jours, le temps que le Pet Sitter lise le
+motif ; un renouvellement en attente ne retire pas le badge : l'ancien document n'est remplacé qu'une fois le nouveau
+validé ; revenir à « Particulier » efface aussi les documents.
+
+**Brouillon pour la politique de confidentialité (§2, à faire relire, rien n'est en ligne).**
+> *Justificatifs professionnels.* Si vous êtes Pet Sitter professionnel, vous pouvez nous transmettre votre attestation
+> d'assurance responsabilité civile et votre justificatif de qualification, avec leur date de fin de validité. Ils servent
+> uniquement à vérifier votre statut et à afficher le badge « Professionnel vérifié ». Ils sont conservés dans un espace
+> privé : seuls vous et 4PetsGo y avez accès, jamais les propriétaires ni les autres membres. Ils sont effacés 3 mois
+> après leur fin de validité, dès qu'un nouveau document les remplace, 30 jours après un refus, si vous redevenez
+> particulier, et à la fermeture de votre compte. ⚠️ Durée à confirmer (voir « Effacer »).
+
 ## B4. Alerte interne : particulier qui dépasse un seuil
 
 **Quoi.** Dans l'admin du fondateur seulement, une liste « Particuliers à surveiller » : Pet Sitters au statut

@@ -191,6 +191,8 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   PAYMENT_REQUIRED: 'La mission est confirmée par le paiement.',
   ADDRESS_REQUIRED: 'Ajoutez votre adresse dans votre profil : l’autre partie la reçoit quand la mission est confirmée.',
   SITTER_ADDRESS_MISSING: 'Le Pet Sitter n’a pas encore indiqué son adresse. Réessayez plus tard ou choisissez un autre Pet Sitter.',
+  PROFESSIONAL_ONLY: 'Réservé aux Pet Sitters professionnels.',
+  DOCUMENT_EXPIRED: 'Ce justificatif n’est plus valable.',
   CARE_SHEET_UNSIGNED: 'Signez d’abord la fiche de soins de votre animal (son profil › Soins).',
   CARE_SHEET_MISSING: 'Remplissez d’abord la fiche de soins.',
   CARE_FILES_FULL: '5 documents au plus.',

@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { Button, Card, Icon, Sheet, Tappable, Text } from '@/components/ui';
 import { PayoutSetupCard } from '@/components/wallet/PayoutSetupCard';
 import { TaxCard, taxReady } from '@/components/tax/TaxCard';
+import { DocumentsReminder } from '@/components/documents/DocumentsCard';
 import { SERVICE_LABELS, currencyFor, formatMoney } from '@/features/pricing/pricing';
 import { getCity } from '@/features/sitters/cities';
 import { commissionRateFor } from '@/features/pricing/sitterShare';
@@ -80,6 +81,7 @@ export function WalletSection({ children }: { children?: ReactNode }) {
       {children}
 
       {/* DAC7 tax number first (29/12/2026), then payouts through Stripe: real accounts only (the demo has no Stripe). */}
+      <DocumentsReminder />
       <TaxCard />
       {signedIn ? <PayoutSetupCard taxReady={taxReady(mySitter)} /> : null}
 

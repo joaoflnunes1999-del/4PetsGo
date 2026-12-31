@@ -1,7 +1,9 @@
 // Erases the stories older than 24 h (founder's decision of 07/12/2026; Pet Sitters Pro only since 08/12/2026): their
 // photo and thumbnail files in their bucket (`showcase`, or `pet-photos` for the Owners' older stories), then their
-// rows (likes go with them). Called every hour by pg_cron (header x-cron-secret, checked
-// against Vault inside the database); nothing else can call it.
+// rows (likes go with them). Also the professional documents to erase (legal review, block B2: 3 months after their
+// end of validity, replaced by a validated one, 30 days after a refusal, back to « particulier » or account closed):
+// files in `pro-documents`, then rows. Called every hour by pg_cron (header x-cron-secret, checked against Vault inside
+// the database); nothing else can call it.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -37,5 +39,17 @@ Deno.serve(async (req) => {
     if (delError) return json(500, { code: 'PURGE_FAILED', purged });
     purged += (n as number) ?? 0;
   }
-  return json(200, { purged });
+  let documents = 0;
+  for (let round = 0; round < 5; round++) {
+    const { data, error } = await admin.rpc('documents_to_purge', { p_limit: 200 });
+    if (error) return json(500, { code: 'PURGE_FAILED', purged, documents });
+    const rows = (data ?? []) as { id: string; storage_path: string }[];
+    if (!rows.length) break;
+    const removed = await admin.storage.from('pro-documents').remove(rows.map((r) => r.storage_path));
+    if (removed.error) return json(500, { code: 'PURGE_FAILED', purged, documents });
+    const { data: n, error: delError } = await admin.rpc('documents_purged', { p_ids: rows.map((r) => r.id) });
+    if (delError) return json(500, { code: 'PURGE_FAILED', purged, documents });
+    documents += (n as number) ?? 0;
+  }
+  return json(200, { purged, documents });
 });

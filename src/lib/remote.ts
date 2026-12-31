@@ -363,6 +363,7 @@ async function closeAccountNow(photoPaths: string[], uid: string): Promise<Close
   // The showcase rows go with the account: their files are listed first, removed once the account is closed.
   const showcase = await db.from('sitter_showcase_photos').select('storage_path').eq('sitter_id', uid);
   const careFiles = await db.from('pet_care_files').select('storage_path').eq('owner_id', uid);
+  const proDocuments = await db.from('sitter_documents').select('storage_path').eq('sitter_id', uid);
   const { data, error } = await db.rpc('close_my_account');
   fail(error, 'close account');
   const r = data as { status: string; pending_cents?: number; currency?: string; missions_closed?: number };
@@ -376,6 +377,9 @@ async function closeAccountNow(photoPaths: string[], uid: string): Promise<Close
   if (showcasePaths.length) await db.storage.from('showcase').remove(showcasePaths).catch(() => undefined);
   const carePaths = ((careFiles.data ?? []) as { storage_path: string }[]).map((x) => x.storage_path);
   if (carePaths.length) await db.storage.from('care-files').remove(carePaths).catch(() => undefined);
+  // Professional documents (B2): gone at once; their rows go with the hourly purge.
+  const documentPaths = ((proDocuments.data ?? []) as { storage_path: string }[]).map((x) => x.storage_path);
+  if (documentPaths.length) await db.storage.from('pro-documents').remove(documentPaths).catch(() => undefined);
   await db.functions.invoke('delete-account', { body: {} }).catch(() => undefined);
   return { status: 'closed', missionsClosed: r.missions_closed ?? 0 };
 }
@@ -1306,3 +1310,63 @@ export async function fetchMissionEmergencyInfo(missionId: string): Promise<{ ot
 
 /** Writes an emergency action in the mission chat, for both parties (B7). */
 export const logEmergencyRemote = (missionId: string, action: string) => rpc<null>('log_emergency', { p_mission_id: missionId, p_action: action });
+
+// Professional documents (legal review, block B2, 31/12/2026): `pro-documents/{uid}/{id}.{ext}`, then the row; the
+// server keeps them private (the Pet Sitter and the admin only) and decides validation, replacement and purge.
+type ProDocumentRow = { id: string; kind: 'insurance' | 'qualification'; file_name: string; expires_on: string; status: 'pending' | 'validated' | 'refused'; refusal_reason: string | null; replaced_at: string | null; created_at: string };
+
+/** My documents still shown (not replaced, not dropped). */
+export async function fetchMyDocuments(): Promise<RpcResult<import('@/features/documents/documents').ProDocument[]>> {
+  const { data, error } = await supabase!
+    .from('sitter_documents')
+    .select('id,kind,file_name,expires_on,status,refusal_reason,replaced_at,created_at')
+    .eq('purge_now', false)
+    .order('created_at', { ascending: false });
+  if (error) return { ok: false, error: serverErrorMessage(error) };
+  return {
+    ok: true,
+    value: ((data ?? []) as ProDocumentRow[]).map((r) => ({
+      id: r.id,
+      kind: r.kind,
+      fileName: r.file_name,
+      expiresOn: r.expires_on,
+      status: r.status,
+      ...(r.refusal_reason ? { refusalReason: r.refusal_reason } : {}),
+      replaced: !!r.replaced_at,
+      createdAt: r.created_at,
+    })),
+  };
+}
+
+/** Sends a document picked on this device, then its row (waiting for review). */
+export async function uploadProDocument(
+  uid: string,
+  kind: 'insurance' | 'qualification',
+  file: CareFile,
+  expiresOn: string,
+): Promise<RpcResult<null>> {
+  const id = globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(16)}-0000-4000-8000-000000000000`;
+  const ext = file.mime === 'application/pdf' ? 'pdf' : file.mime.split('/')[1] === 'jpeg' ? 'jpg' : file.mime.split('/')[1];
+  const path = `${uid}/${id}.${ext}`;
+  try {
+    const { error } = await supabase!.storage.from('pro-documents').upload(path, await bytesOf(file.uri!), { contentType: file.mime, upsert: false });
+    if (error) return { ok: false, error: 'Le justificatif n’a pas pu être envoyé. Réessayez.' };
+    const { error: rowError } = await supabase!.from('sitter_documents').insert({
+      id,
+      sitter_id: uid,
+      kind,
+      storage_path: path,
+      file_name: file.name.slice(0, 200),
+      mime: file.mime,
+      size_bytes: file.size,
+      expires_on: expiresOn,
+    });
+    if (rowError) {
+      await supabase!.storage.from('pro-documents').remove([path]);
+      return { ok: false, error: serverErrorMessage(rowError) };
+    }
+    return { ok: true, value: null };
+  } catch {
+    return { ok: false, error: 'Le justificatif n’a pas pu être envoyé. Réessayez.' };
+  }
+}

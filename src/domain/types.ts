@@ -205,6 +205,8 @@ export type SitterProfile = {
   business?: { country: string; number: string };
   /** Set by the server once the register confirmed the business: the badge « Entreprise vérifiée ». */
   businessVerifiedAt?: string;
+  /** Set by the server: until when both professional documents are validated and valid (B2, « Professionnel vérifié »). */
+  documentsVerifiedUntil?: string;
   /** Own profile: the last answer of the register for `business` (`checked` = that number). */
   businessCheck?: { number: string; verified: boolean; failure: 'NOT_FOUND' | 'INACTIVE' | 'NAME_MISMATCH' | 'BUSINESS_TAKEN' | null; name?: string };
   /** Own profile: the tax number recorded by the server (DAC7, 29/12/2026); only its country and last 3 characters. */

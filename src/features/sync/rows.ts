@@ -50,6 +50,7 @@ export type SitterRow = {
   charter_version?: number | null;
   sitter_status?: 'individual' | 'professional';
   business_verified_at?: string | null;
+  documents_verified_until?: string | null;
   created_at?: string;
 };
 
@@ -372,6 +373,7 @@ export function sitterFromRows(profile: ProfileRow, s: SitterRow, services: Serv
     ...(s.charter_version ? { charterVersion: s.charter_version } : {}),
     ...(s.sitter_status === 'professional' ? { sitterStatus: 'professional' as const } : {}),
     ...(s.business_verified_at ? { businessVerifiedAt: s.business_verified_at } : {}),
+    ...(s.documents_verified_until ? { documentsVerifiedUntil: s.documents_verified_until } : {}),
     agendaRules:
       s.max_visits_per_day === undefined
         ? undefined

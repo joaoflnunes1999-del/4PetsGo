@@ -4,21 +4,30 @@ import { Badge, Text } from '@/components/ui';
 import { ProBadge } from '@/components/pro/ProBadge';
 import type { SitterProfile } from '@/domain/types';
 import { useT } from '@/i18n';
+import { verifiedLevel } from '@/features/documents/documents';
 import { levelFor } from '@/features/levels/levels';
 import { isProActive } from '@/features/pro/pro';
+import { toIsoDay } from '@/lib/dates';
 import { colors, concentricRadius, radius, spacing, themedStyles } from '@/theme';
 
 /**
  * Earned and paid signs, kept apart (founder's decision of 03/12/2026): « Top Pet Sitter » is earned (Master
  * level), « Pro » is the subscription, « En avant » marks the limited Pro places at the top of a search list.
  */
-export function SitterBadges({ sitter, featured }: { sitter: Pick<SitterProfile, 'id' | 'pawPoints' | 'proUntil' | 'freeTrials' | 'businessVerifiedAt'>; featured?: boolean }) {
+export function SitterBadges({
+  sitter,
+  featured,
+}: {
+  sitter: Pick<SitterProfile, 'id' | 'pawPoints' | 'proUntil' | 'freeTrials' | 'businessVerifiedAt' | 'documentsVerifiedUntil'>;
+  featured?: boolean;
+}) {
   const pro = isProActive(sitter.proUntil);
   const top = levelFor(sitter.pawPoints).id === 'master';
   // Earned too: the Pet Sitter has offered a trial night (« Nuit d'essai », founder's decision of 06/12/2026).
   const trial = (sitter.freeTrials ?? 0) > 0;
   // « Entreprise vérifiée » (29/12/2026, renamed 31/12/2026): a SIRET or IDE found active in the register under this Pet Sitter's name.
-  const verified = !!sitter.businessVerifiedAt;
+  // « Professionnel vérifié » (B2, 31/12/2026) once the insurance and the qualification are validated and valid too.
+  const verified = verifiedLevel(sitter, toIsoDay(new Date()));
   if (!pro && !top && !featured && !trial && !verified) return null;
   return (
     <View style={styles.row}>
@@ -30,7 +39,7 @@ export function SitterBadges({ sitter, featured }: { sitter: Pick<SitterProfile,
       ) : null}
       {verified ? (
         <View testID={`business-badge-${sitter.id}`}>
-          <Badge label="Entreprise vérifiée" tone="success" icon="briefcase" />
+          <Badge label={verified === 'professional' ? 'Professionnel vérifié' : 'Entreprise vérifiée'} tone="success" icon={verified === 'professional' ? 'shield' : 'briefcase'} />
         </View>
       ) : null}
       {top ? <Badge label="Top Pet Sitter" tone="accent" icon="award" /> : null}

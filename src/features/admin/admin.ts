@@ -243,6 +243,7 @@ export const ADMIN_TABS: AdminTab[] = [
     icon: 'tool',
     subs: [
       { key: 'gifts', label: 'Cadeaux' },
+      { key: 'documents', label: 'Justificatifs' },
       { key: 'individuals', label: 'Particuliers' },
       { key: 'account', label: 'Compte' },
     ],

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { Button, Chip, SegmentedTabs, Text } from '@/components/ui';
+import { DocumentsSection } from '@/components/admin/DocumentsSection';
 import { GiftsSection } from '@/components/admin/GiftsSection';
 import { IndividualsSection } from '@/components/admin/IndividualsSection';
 import { Bars, EventRow, Funnel, Grid, MissionTable, Row, Section, Stat, Table } from '@/components/admin/AdminParts';
@@ -46,6 +47,7 @@ export type AdminData = {
   marketing?: AdminMarketing;
   tips?: AdminTips;
   individuals?: IndividualWatch;
+  pendingDocuments?: number;
 };
 
 type Props = {
@@ -81,6 +83,8 @@ export function AdminTabContent(p: Props) {
     case 'tools':
       return p.sub === 'gifts' ? (
         <GiftsSection />
+      ) : p.sub === 'documents' ? (
+        <DocumentsSection />
       ) : p.sub === 'individuals' ? (
         <IndividualsSection />
       ) : (
@@ -113,6 +117,7 @@ function Home({ dashboard: d, insights: i, data, cols }: Props & { dashboard: Ad
           <Stat label="Paiements commencés, non terminés" value={i.payments_health.checkout_open} />
           <Stat label="Pet Sitters sans compte de versement" value={i.payments_health.sitters_without_payout} />
           <Stat label="Pourboires à virer" value={waiting} />
+          <Stat label="Justificatifs à valider" value={data.pendingDocuments ?? '–'} testID="admin-documents-count" />
           <Stat label="Particuliers au-delà des seuils" value={data.individuals?.rows.length ?? '–'} testID="admin-individuals-count" />
         </Grid>
       </Section>

@@ -162,3 +162,27 @@ export const fetchIndividualWatch = () => adminRpc<IndividualWatch>('admin_indiv
 export const adminMarkContacted = (sitterId: string, note?: string) =>
   adminRpc<string>('admin_mark_contacted', { p_sitter_id: sitterId, p_note: note ?? null });
 
+/** Professional documents to review (legal review, block B2). */
+export type AdminDocument = {
+  id: string;
+  sitter_id: string;
+  handle: string | null;
+  kind: 'insurance' | 'qualification';
+  path: string;
+  file_name: string;
+  mime: string;
+  expires_on: string;
+  status: 'pending' | 'validated' | 'refused';
+  refusal_reason: string | null;
+  created_at: string;
+  business_verified: boolean;
+};
+export const fetchAdminDocuments = (status: 'pending' | null = 'pending') => adminRpc<AdminDocument[]>('admin_documents', { p_status: status });
+export const adminReviewDocument = (id: string, validate: boolean, reason?: string) =>
+  adminRpc<null>('admin_review_document', { p_id: id, p_validate: validate, p_reason: reason ?? null });
+/** A link of 10 minutes to the file (the storage policy lets the admin read, with the second factor). */
+export async function adminDocumentUrl(path: string): Promise<string | undefined> {
+  if (!supabase) return undefined;
+  const { data } = await supabase.storage.from('pro-documents').createSignedUrl(path, 600);
+  return data?.signedUrl;
+}
