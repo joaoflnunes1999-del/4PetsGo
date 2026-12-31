@@ -16,8 +16,8 @@ import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 const FRENCHIE = require('@/assets/images/signup/frenchie.jpg');
 const WHITE_CAT = require('@/assets/images/signup/white-cat.jpg');
 const SITTER = require('@/assets/images/signup/sitter-woman.jpg');
-// The app's own icon in the header bubble (founder's request of 31/12/2026).
-const APP_ICON = require('@/assets/images/icon.png');
+// Only the app's logo above the question, without a bubble (founder's request of 31/12/2026).
+const LOGO = require('@/assets/images/logo-mark.png');
 
 
 function Bubble({ source, size, style }: { source: number; size: number; style?: object }) {
@@ -75,9 +75,7 @@ export default function RoleScreen() {
       title="Comment allez-vous utiliser 4PetsGo ?"
       subtitle="Vous pourrez proposer vos services plus tard depuis le même compte."
       hero={() => (
-        <View style={styles.heroBubble}>
-          <Image source={APP_ICON} style={styles.heroPhoto} contentFit="cover" accessibilityLabel="4PetsGo" />
-        </View>
+        <Image source={LOGO} style={styles.heroLogo} contentFit="contain" accessibilityLabel="4PetsGo" />
       )}
       footer={
         <Tappable accessibilityRole="button" onPress={() => router.replace('/welcome?signin=1')} style={styles.signIn} testID="role-sign-in">
@@ -151,7 +149,6 @@ const styles = themedStyles(() => ({
     justifyContent: 'center',
   },
   text: { flex: 1, gap: spacing.xs },
-  heroBubble: { width: 84, height: 84, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.onboardingAccent, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
-  heroPhoto: { width: '100%', height: '100%' },
+  heroLogo: { width: 84, height: 84 },
   signIn: { alignSelf: 'center', alignItems: 'center', paddingVertical: spacing.xs, gap: 2 },
 }));
