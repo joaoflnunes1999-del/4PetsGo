@@ -57,3 +57,22 @@ export function missionPawPoints(args: { ownerClub: boolean; firstMission: boole
   const base = PAW_REWARDS.missionCompleted + (args.firstMission ? PAW_REWARDS.firstMissionBonus : 0);
   return Math.round(base * (args.ownerClub ? OWNER_CLUB_PAW_MULTIPLIER : 1));
 }
+
+/**
+ * Quality in the levels (legal review B9, mock-up approved by the founder on 31/12/2026; ⚠️ indicative values,
+ * decided by the server: `private.add_quality_points`). Commissions and level thresholds do not change.
+ */
+export const QUALITY_POINTS = { review5: 10, review4: 5, reviewLow: -10, reportLiked: 2, cancel: -30, cancelLate: -50, perMissionCap: 60 } as const;
+
+export type PawLedgerLine = { reason: string; points: number };
+
+/** Where the Paw Points come from: quality (reviews, liked reports), cancellations, and the rest (missions). */
+export function pawBreakdown(total: number, ledger: PawLedgerLine[]): { missions: number; quality: number; cancellations: number } {
+  let quality = 0;
+  let cancellations = 0;
+  for (const l of ledger) {
+    if (l.reason === 'review' || l.reason.startsWith('report_liked:')) quality += l.points;
+    else if (l.reason === 'sitter_cancel') cancellations += l.points;
+  }
+  return { missions: Math.max(0, total - quality - cancellations), quality, cancellations };
+}

@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
 import { View } from 'react-native';
 
+import { ReportLike } from '@/components/chat/ReportLike';
 import { PawCoin } from '@/components/levels/PawCoin';
 import { Button, Chip, Icon, Input, Text, ConcentricView } from '@/components/ui';
 import { formatTime } from '@/features/chat/format';
@@ -17,6 +18,8 @@ type Props = {
   viewer: 'owner' | 'sitter';
   /** Sitter action (or demo action for the owner in dev builds). */
   onAnswer?: () => void;
+  /** The Owner likes the answered report (+2 Paw Points for the Pet Sitter, B9). */
+  onLike?: () => void;
 };
 
 /**
@@ -24,7 +27,7 @@ type Props = {
  * Pending: neutral card with an "En attente" tag. Answered: answers + a green check and the Paw Points reward
  * in the top-right corner.
  */
-export function FirstNightCard({ update, petName, sitterName, viewer, onAnswer }: Props) {
+export function FirstNightCard({ update, petName, sitterName, viewer, onAnswer, onLike }: Props) {
   const answered = update.status === 'answered';
   return (
     <View style={styles.wrap}>
@@ -74,6 +77,7 @@ export function FirstNightCard({ update, petName, sitterName, viewer, onAnswer }
             <Text variant="caption" color="textMuted" align="right">
               Envoyé par {sitterName} à {formatTime(update.answeredAt!)}
             </Text>
+            <ReportLike likedAt={update.likedAt} viewer={viewer} onLike={onLike} testID="fnu-like" />
           </View>
         ) : (
           <View style={styles.answers}>

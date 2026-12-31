@@ -736,6 +736,13 @@ try {
     await id('fnu-reward').getByText('+10').waitFor();
     await page.waitForTimeout(400);
     await shot('sitter-fnu-answered');
+    // B9: the Owner likes the report (+2 Paw Points), the Pet Sitter sees it.
+    await id('view-owner').click();
+    await id('fnu-like').click();
+    await id('fnu-like-liked').getByText('Vous avez aimé ce bilan').waitFor();
+    await shot('owner-fnu-liked');
+    await id('view-sitter').click();
+    await id('fnu-like-liked').getByText(/Le propriétaire a aimé ce bilan · \+2 Paw Points/).waitFor();
   });
   await step('48 h photo reminders: upcoming → due → photo sent → next slot', async () => {
     await id('photo-banner-calm').waitFor();
@@ -924,6 +931,7 @@ try {
     await id('walk-submit').click();
     await id('walk-update-1').waitFor();
     await id('walk-update-reward-1').getByText('+7').waitFor();
+    if (await id('walk-like-1').count()) throw new Error('only the Owner likes a report');
     if (await id('walk-update-prompt').count()) throw new Error('only one walk: no more prompt');
     // The Owner hears of it right away.
     await id('walk-notification').waitFor();
@@ -934,6 +942,8 @@ try {
     await shot('walk-sitter-waiting-owner');
     await id('view-owner').click();
     await id('mission-step-owner-confirm').waitFor();
+    await id('walk-like-1').click();
+    await id('walk-like-1-liked').waitFor();
     await shot('walk-owner-confirm');
     await id('mission-confirm-end').click();
     await page.getByText('Mission terminée', { exact: true }).waitFor();
@@ -1414,6 +1424,10 @@ try {
     await id('sitter-level').getByText('Niveau 1 · Beginner').waitFor();
     await id('levels-info').click();
     await id('level-info-master').waitFor();
+    // B9: where the Paw Points come from, and the quality rules.
+    await id('paw-breakdown').waitFor();
+    await id('paw-quality').getByText('Qualité · avis et bilans').waitFor();
+    await id('paw-breakdown').getByText(/Avis 5★ \+10 · 4★ \+5 · 1–2★ −10/).waitFor();
     await page.getByText(/Commission la plus basse : 1\s%/).waitFor();
     await page.waitForTimeout(700); // let the sheet finish sliding in
     await shot('levels-info');

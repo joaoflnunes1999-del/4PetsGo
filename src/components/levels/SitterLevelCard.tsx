@@ -45,7 +45,7 @@ export function SitterLevelCard({ pawPoints }: { pawPoints: number }) {
           Avantages de chaque niveau
         </Text>
       </Tappable>
-      <LevelsInfoSheet visible={info} onClose={() => setInfo(false)} current={level.id} />
+      <LevelsInfoSheet visible={info} onClose={() => setInfo(false)} current={level.id} pawPoints={pawPoints} />
     </Card>
   );
 }

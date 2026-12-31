@@ -49,6 +49,7 @@ import {
   sendMessageAny,
   startMissionAny,
   submitReviewAny,
+  likeReportAny,
 } from '@/store/missions';
 
 const ALLOWED_FILES = [
@@ -292,11 +293,21 @@ export default function MissionChatScreen() {
                 sitterName={sitter.firstName}
                 viewer={me}
                 onAnswer={me === 'sitter' ? () => setFnuOpen(true) : undefined}
+                onLike={me === 'owner' ? () => void likeReportAny(id) : undefined}
               />
             );
           else if (m.kind === 'walkUpdate') {
             const w = chat.walkUpdates?.find((x) => x.index === m.walkIndex);
-            content = w ? <WalkUpdateCard key={m.id} update={w} total={chat.walksTotal ?? 1} sitterName={sitter.firstName} /> : null;
+            content = w ? (
+              <WalkUpdateCard
+                key={m.id}
+                update={w}
+                total={chat.walksTotal ?? 1}
+                sitterName={sitter.firstName}
+                viewer={me}
+                onLike={me === 'owner' ? () => void likeReportAny(id, w.index) : undefined}
+              />
+            ) : null;
           } else content = <ChatBubble key={m.id} message={m} mine={m.from === me} ticks={tickState(chat, me, m.createdAt)} />;
           return (
             <View key={`w-${m.id}`}>

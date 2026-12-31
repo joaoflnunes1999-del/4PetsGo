@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import { ReportLike } from '@/components/chat/ReportLike';
 import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
@@ -14,7 +15,19 @@ import { colors, motion, radius, shadow, spacing, concentricRadius, themedStyles
 import { RewardHint } from './FirstNightCard';
 
 /** A Walk Update in the chat (plan approved by the founder on 05/12/2026): green edge, reward in the corner. */
-export function WalkUpdateCard({ update, total, sitterName }: { update: WalkUpdate; total: number; sitterName: string }) {
+export function WalkUpdateCard({
+  update,
+  total,
+  sitterName,
+  viewer,
+  onLike,
+}: {
+  update: WalkUpdate;
+  total: number;
+  sitterName: string;
+  viewer: 'owner' | 'sitter';
+  onLike?: () => void;
+}) {
   const needs = [update.pee ? 'Pipi' : null, update.poo ? 'Caca' : null].filter(Boolean) as string[];
   return (
     <View style={styles.wrap}>
@@ -56,6 +69,7 @@ export function WalkUpdateCard({ update, total, sitterName }: { update: WalkUpda
         <Text variant="caption" color="textMuted" align="right">
           Envoyé par {sitterName} à {formatTime(update.sentAt)}
         </Text>
+        <ReportLike likedAt={update.likedAt} viewer={viewer} onLike={onLike} testID={`walk-like-${update.index}`} />
       </ConcentricView>
     </View>
   );

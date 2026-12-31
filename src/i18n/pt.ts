@@ -438,8 +438,6 @@ export const PT: Dictionary = {
   'Encore {0} Paw Points pour atteindre {1}.': 'Faltam {0} Paw Points para chegar a {1}.',
   'Avantages de chaque niveau': 'Vantagens de cada nível',
   'Les niveaux 4PetsGo': 'Os níveis 4PetsGo',
-  'Gagnez des Paw Points à chaque mission terminée. Plus votre niveau monte, plus vos avantages augmentent.':
-    'Ganhe Paw Points em cada missão concluída. Quanto mais alto o seu nível, maiores as suas vantagens.',
   'Dès l’inscription': 'Desde a inscrição',
   'Dès {0} Paw Points': 'A partir de {0} Paw Points',
   'Commission 4PetsGo : {0}': 'Comissão 4PetsGo: {0}',
@@ -2880,4 +2878,11 @@ export const PT: Dictionary = {
   "{0} agit comme professionnel (entreprise vérifiée).": "{0} atua como profissional (empresa verificada).",
   "La garde est une prestation de son entreprise.": "O serviço é uma prestação da sua empresa.",
   "La garde est un contrat entre particuliers, occasionnel, en dehors de toute activité professionnelle.": "O serviço é um contrato entre particulares, ocasional, fora de qualquer atividade profissional.",
+  "Gagnez des Paw Points à chaque mission terminée, et grâce à la qualité de vos gardes. Plus votre niveau monte, plus vos avantages augmentent.": "Ganhe Paw Points a cada missão terminada e graças à qualidade dos seus serviços. Quanto mais o seu nível sobe, mais vantagens tem.",
+  "{0} Paw Points": "{0} Paw Points",
+  "Qualité · avis et bilans": "Qualidade · avaliações e relatórios",
+  "Avis 5★ +{0} · 4★ +{1} · 1–2★ −{2} · bilan aimé par le propriétaire +{3} · annulation −{4} (−{5} à moins de 48 h) · {6} points de qualité au plus par mission.": "Avaliação 5★ +{0} · 4★ +{1} · 1–2★ −{2} · relatório de que o dono gostou +{3} · cancelamento −{4} (−{5} a menos de 48 h) · no máximo {6} pontos de qualidade por missão.",
+  "Le propriétaire a aimé ce bilan · +{0} Paw Points": "O dono gostou deste relatório · +{0} Paw Points",
+  "Vous avez aimé ce bilan": "Gostou deste relatório",
+  "J'aime ce bilan": "Gosto deste relatório",
 };

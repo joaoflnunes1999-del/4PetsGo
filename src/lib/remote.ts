@@ -566,11 +566,11 @@ export async function fetchMissionChats(uid: string, context: Promise<MissionCha
   const [messages, events, nights, reviews, reads, walkRes, trialRes, unreadCare] = await Promise.all([
     db.from('messages').select('*').in('mission_id', ids).order('created_at').limit(5000),
     db.from('mission_events').select('id,mission_id,kind,payload,created_at').in('mission_id', ids).order('id').limit(2000),
-    db.from('first_night_reports').select('mission_id,night,morning,comment,photo_path,created_at').in('mission_id', ids),
+    db.from('first_night_reports').select('mission_id,night,morning,comment,photo_path,created_at,liked_at').in('mission_id', ids),
     db.from('reviews').select('mission_id,author_role,criteria,rating,comment,created_at').in('mission_id', ids),
     db.from('mission_reads').select('mission_id,member_id,read_at').in('mission_id', ids),
     // Every mission (only walks have some): no wait for the requests to know which ones are walks.
-    db.from('walk_updates').select('mission_id,walk_index,pee,poo,mood,dogs,comment,photo_path,duration_min,reward,created_at').in('mission_id', ids),
+    db.from('walk_updates').select('mission_id,walk_index,pee,poo,mood,dogs,comment,photo_path,duration_min,reward,created_at,liked_at').in('mission_id', ids),
     trialIds.length
       ? db.from('trial_night_reports').select('mission_id,slept,ate,mood,comment,created_at').in('mission_id', trialIds)
       : Promise.resolve({ data: [] as TrialReportRow[], error: null }),
@@ -1281,4 +1281,17 @@ export async function fetchMissionAddress(missionId: string): Promise<MemberAddr
   const { data, error } = await supabase!.rpc('mission_address', { p_mission_id: missionId });
   fail(error, 'mission address');
   return addressFromRow(((data ?? []) as AddressRow[])[0]);
+}
+
+/** The Pet Sitter's Paw Points history (RLS: their own lines), for « Avantages de chaque niveau » (B9). */
+export async function fetchPawLedger(uid: string): Promise<{ reason: string; points: number }[]> {
+  const { data, error } = await supabase!.from('paw_points_ledger').select('reason,points').eq('sitter_id', uid).limit(5000);
+  fail(error, 'paw ledger');
+  return (data ?? []) as { reason: string; points: number }[];
+}
+
+/** The Owner likes a First Night Update (no walk) or a Walk Update: +2 Paw Points for the Pet Sitter, once (B9). */
+export async function likeMissionReport(missionId: string, walkIndex?: number): Promise<void> {
+  const { error } = await supabase!.rpc('like_mission_report', { p_mission_id: missionId, ...(walkIndex ? { p_walk_index: walkIndex } : {}) });
+  fail(error, 'like report');
 }

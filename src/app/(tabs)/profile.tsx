@@ -110,7 +110,7 @@ export default function ProfileTab() {
             </Text>
           </View>
         ) : null}
-        {level ? <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={level.id} /> : null}
+        {level ? <LevelsInfoSheet visible={levelsInfo} onClose={() => setLevelsInfo(false)} current={level.id} pawPoints={mySitter?.pawPoints} /> : null}
         {/* Pro: the showcase photos in the same card (founder's request, 10/12/2026). */}
         {role === 'sitter' && mySitter && isProActive(mySitter.proUntil) ? <ShowcaseSection /> : null}
       </Card>

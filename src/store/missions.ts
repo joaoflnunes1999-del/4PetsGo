@@ -14,6 +14,7 @@ import {
   enterDropoffRemote,
   enterPickupRemote,
   generatePickupRemote,
+  likeMissionReport,
   markMissionReadRemote,
   missionIdOf,
   requestMissionEndRemote,
@@ -283,4 +284,32 @@ export async function continueAfterTrialAny(requestId: string): Promise<Result> 
   const res = await continueAfterTrialRemote(chat.remote.missionId);
   await refreshRequests();
   return res.ok ? { ok: true } : res;
+}
+
+/**
+ * The Owner likes a report (B9): +2 Paw Points for the Pet Sitter, decided by the server, once per report. No walk
+ * index = the First Night Update. Demo chats: on this device.
+ */
+export async function likeReportAny(requestId: string, walkIndex?: number): Promise<Result> {
+  const chat = chatOf(requestId);
+  if (!chat) return { ok: false, error: 'Mission introuvable.' };
+  const now = new Date().toISOString();
+  if (!chat.remote) {
+    useAppStore.setState((s) => {
+      const c = s.chats[requestId];
+      if (!c) return {};
+      const next = walkIndex
+        ? { ...c, walkUpdates: c.walkUpdates?.map((w) => (w.index === walkIndex ? { ...w, likedAt: w.likedAt ?? now } : w)) }
+        : { ...c, firstNight: { ...c.firstNight, likedAt: c.firstNight.likedAt ?? now } };
+      return { chats: { ...s.chats, [requestId]: next } };
+    });
+    return { ok: true };
+  }
+  try {
+    await likeMissionReport(chat.remote.missionId, walkIndex);
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : 'Une erreur est survenue.' };
+  }
+  await refreshRequests();
+  return { ok: true };
 }

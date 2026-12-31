@@ -36,6 +36,8 @@ export type FirstNightUpdate = {
   photo?: ChatFile;
   answeredAt?: string;
   rewardPoints: number;
+  /** When the Owner liked it (+2 Paw Points for the Pet Sitter, B9). */
+  likedAt?: string;
 };
 
 export type TrialReport = {
@@ -65,6 +67,8 @@ export type WalkUpdate = {
   durationMin?: number;
   sentAt: string;
   rewardPoints: number;
+  /** When the Owner liked it (+2 Paw Points for the Pet Sitter, B9). */
+  likedAt?: string;
 };
 
 export const WALK_MOOD_LABELS: Record<WalkMood, string> = {

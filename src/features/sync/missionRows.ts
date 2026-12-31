@@ -41,7 +41,7 @@ export type MessageRow = {
   created_at: string;
 };
 export type EventRow = { id: number; mission_id: string; kind: string; payload: Record<string, unknown> | null; created_at: string };
-export type FirstNightRow = { mission_id: string; night: NightAnswer; morning: MorningAnswer; comment: string | null; photo_path: string | null; created_at: string };
+export type FirstNightRow = { mission_id: string; night: NightAnswer; morning: MorningAnswer; comment: string | null; photo_path: string | null; created_at: string; liked_at?: string | null };
 export type WalkUpdateRow = {
   mission_id: string;
   walk_index: number;
@@ -54,6 +54,7 @@ export type WalkUpdateRow = {
   duration_min: number | null;
   reward: number;
   created_at: string;
+  liked_at?: string | null;
 };
 export type TrialReportRow = { mission_id: string; slept: TrialReport['slept']; ate: TrialReport['ate']; mood: TrialReport['mood']; comment: string | null; created_at: string };
 export type ReviewRow = { mission_id: string; author_role: ChatParty; criteria: Record<string, number>; rating: number | string; comment: string | null; created_at: string };
@@ -138,6 +139,7 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
       durationMin: w.duration_min ?? undefined,
       sentAt: w.created_at,
       rewardPoints: w.reward,
+      likedAt: w.liked_at ?? undefined,
     }));
   for (const w of walkUpdates) messages.push({ id: `wu-${w.index}`, from: 'sitter', kind: 'walkUpdate', walkIndex: w.index, createdAt: w.sentAt });
   messages.sort((a, b) => (a.createdAt < b.createdAt ? -1 : a.createdAt > b.createdAt ? 1 : 0));
@@ -170,6 +172,7 @@ export function chatFromRows(i: MissionRowsInput): MissionChat | undefined {
           photo: fn.photo_path && i.fileUrls[fn.photo_path] ? { name: 'photo.jpg', mime: 'image/jpeg', uri: i.fileUrls[fn.photo_path] } : undefined,
           answeredAt: fn.created_at,
           rewardPoints: reward ?? firstNightReward({ answers: 2, comment: fn.comment ?? undefined }),
+          likedAt: fn.liked_at ?? undefined,
         }
       : { status: 'pending', rewardPoints: firstNightReward({ answers: 2 }) },
     ...(i.walk ? { walkUpdates, walksTotal: Math.max(1, i.walk.total) } : {}),
