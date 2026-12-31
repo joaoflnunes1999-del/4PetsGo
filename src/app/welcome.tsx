@@ -24,11 +24,13 @@ import {
   BRAND_LOGO_RATIO,
   LOGO_TILE,
   SITE_LOGO_TILE,
-  SITE_GLIDE_MS,
+  SITE_HOLD_MS,
+  SITE_SETTLE_MS,
+  SITE_TO_CENTRE_MS,
   brandLogo,
   welcomeLogoWidth,
 } from '@/components/intro/brandLogo';
-import { centrePose, curvePose, mixPose, parseSiteTile, REST, sitePose, type Box, type Pose } from '@/features/motion/logoHandoff';
+import { centrePose, mixPose, parseSiteTile, REST, sitePose, type Box, type Pose } from '@/features/motion/logoHandoff';
 import { APPEAR_FROM_SCALE } from '@/features/motion/appear';
 import { step as window } from '@/components/intro/timeline';
 import { LanguagePill } from '@/components/onboarding/LanguagePill';
@@ -142,7 +144,6 @@ export default function Welcome() {
   const startPose = useSharedValue<Pose>(REST);
   const middlePose = useSharedValue<Pose>(REST);
   const enter = useSharedValue(0);
-  const startFromSite = handoff && from === 'site';
   useEffect(() => {
     if (!ready) return;
     startPose.value = start;
@@ -153,13 +154,18 @@ export default function Welcome() {
       enter.value = withTiming(1, { duration: 200 });
       return;
     }
-    const ease = Easing.bezier(0.4, 0, 0.2, 1);
+    const ease = Easing.inOut(Easing.cubic);
     // The sign-in sheet rises with the logo, never after it: no empty space where it opens (founder's report, 31/12/2026).
     if (handoff && from === 'site') {
       // The address can reach the page after its first render: the glide always starts from its own start.
-      route.value = withSequence(withTiming(0, { duration: 0 }), withTiming(2, { duration: SITE_GLIDE_MS, easing: Easing.bezier(0.45, 0, 0.15, 1) }));
+      // The logo glides to the centre, rests a moment, then settles in its place (founder's choice, 31/12/2026: as before).
+      route.value = withSequence(
+        withTiming(0, { duration: 0 }),
+        withDelay(120, withTiming(1, { duration: SITE_TO_CENTRE_MS, easing: ease })),
+        withDelay(SITE_HOLD_MS, withTiming(2, { duration: SITE_SETTLE_MS, easing: ease })),
+      );
     } else if (handoff) {
-      route.value = withSequence(withTiming(1, { duration: 0 }), withTiming(2, { duration: ARRIVE_MS, easing: ease }));
+      route.value = withSequence(withTiming(1, { duration: 0 }), withDelay(120, withTiming(2, { duration: ARRIVE_MS, easing: ease })));
     }
     enter.value = withTiming(1, { duration: handoff ? HANDOFF_ENTRANCE_MS : ENTRANCE_MS, easing: Easing.out(Easing.cubic) });
     // Run when the logo's place is first known (or the motion setting changes), never on every layout.
@@ -167,8 +173,8 @@ export default function Welcome() {
   }, [ready, reduced, handoff, from]);
   const logo = useAnimatedStyle(() => {
     const r = route.value;
-    // From the site, one curve through the centre (route 0 → 2); from the showcase, the centre to its place (1 → 2).
-    const pose = startFromSite ? curvePose(startPose.value, middlePose.value, REST, r / 2) : mixPose(middlePose.value, REST, Math.max(0, r - 1));
+    // From the site: its corner to the centre (route 0 → 1), then the centre to its place (1 → 2); from the showcase, 1 → 2.
+    const pose = r <= 1 ? mixPose(startPose.value, middlePose.value, r) : mixPose(middlePose.value, REST, r - 1);
     // Without a hand-off the logo appears like everything else: from 0.96 and transparent (motion rule 1).
     const p = handoff ? 1 : window(enter.value, 0, 0.4);
     return {

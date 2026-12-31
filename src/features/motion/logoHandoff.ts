@@ -41,15 +41,3 @@ export function mixPose(a: Pose, b: Pose, t: number): Pose {
   'worklet';
   return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, scale: a.scale + (b.scale - a.scale) * t };
 }
-
-/**
- * One curved glide from `a` to `b` that passes through `mid` halfway (t = 0.5), with no stop there (founder's request,
- * 31/12/2026: from the site's corner to the centre and to its place, fluid and fast). A quadratic Bézier whose control
- * point is chosen so the curve goes through `mid`.
- */
-export function curvePose(a: Pose, mid: Pose, b: Pose, t: number): Pose {
-  'worklet';
-  const u = 1 - t;
-  const at = (s: number, m: number, e: number) => u * u * s + 2 * t * u * (2 * m - (s + e) / 2) + t * t * e;
-  return { x: at(a.x, mid.x, b.x), y: at(a.y, mid.y, b.y), scale: at(a.scale, mid.scale, b.scale) };
-}

@@ -1,4 +1,4 @@
-import { centrePose, curvePose, mixPose, parseSiteTile, REST, sitePose } from '../logoHandoff';
+import { centrePose, mixPose, parseSiteTile, REST, sitePose } from '../logoHandoff';
 
 const slot = { x: 120, y: 200, w: 150, h: 140 };
 const shape = { cx: 0.5, cy: 0.3, w: 0.5 };
@@ -35,18 +35,5 @@ describe('logo hand-off', () => {
     expect(mixPose(a, REST, 0)).toEqual(a);
     expect(mixPose(a, REST, 1)).toEqual(REST);
     expect(mixPose(a, REST, 0.5)).toEqual({ x: 5, y: -10, scale: 0.75 });
-  });
-});
-
-describe('curvePose', () => {
-  const a = { x: -150, y: -300, scale: 0.4 };
-  const mid = { x: 0, y: 200, scale: 1.25 };
-  it('starts at the site pose, passes through the centre halfway, ends at rest', () => {
-    expect(curvePose(a, mid, REST, 0)).toEqual(a);
-    const half = curvePose(a, mid, REST, 0.5);
-    expect(half.x).toBeCloseTo(0);
-    expect(half.y).toBeCloseTo(200);
-    expect(half.scale).toBeCloseTo(1.25);
-    expect(curvePose(a, mid, REST, 1)).toEqual(REST);
   });
 });
