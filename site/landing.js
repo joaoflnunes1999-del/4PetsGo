@@ -970,10 +970,17 @@ function stretchTabs(list, tabs) {
   var queued = false;
   // Layout position, without transforms: content still waiting to slide in must not move the line.
   function edge(el, end) { var y = end ? el.offsetHeight : 0; for (var n = el; n; n = n.offsetParent) y += n.offsetTop; return y; }
+  // The section's blocks: its children and its container's children, looking through boxes shown as `display: contents`.
   function content(section) {
-    return Array.prototype.filter.call(section.querySelectorAll(':scope > *, :scope > .container > *'), function (el) {
-      return el.offsetHeight > 0 && !el.classList.contains('container') && getComputedStyle(el).position !== 'absolute';
-    });
+    var out = [];
+    (function walk(list) {
+      Array.prototype.forEach.call(list, function (el) {
+        var style = getComputedStyle(el);
+        if (style.display === 'contents' || el.classList.contains('container')) walk(el.children);
+        else if (el.offsetHeight > 0 && style.position !== 'absolute') out.push(el);
+      });
+    })(section.children);
+    return out;
   }
   function build() {
     layer.textContent = '';

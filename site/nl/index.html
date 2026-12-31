@@ -23,7 +23,7 @@
   <meta property="og:description" content="Ga je op reis? 4PetsGo vindt een betrouwbare Pet Sitter bij jou in de buurt, in heel Europa: opvang bij de Pet Sitter, bezoeken aan huis en wandelingen. De juiste prijs, samen bepaald, en nieuws bij elke stap.">
   <meta property="og:image" content="https://4petsgo.com/img/apple-touch-icon.png?v=40f2931bbc">
   <meta property="og:url" content="https://4petsgo.com/nl/">
-  <link rel="stylesheet" href="/landing.css?v=4582157d04">
+  <link rel="stylesheet" href="/landing.css?v=6c9bf37b32">
 </head>
 <body class="home">
   <!-- Header (founder's option 3, 30/12/2026): the logo T3 at the top left, the sections, then the language and one account
@@ -112,12 +112,13 @@
     </a>
 
     <!-- Pain: "Vous partez… et lui ?" -->
-    <!-- Three planes (founder's choice of 31/12/2026, mock-up B1): the dog in the open suitcase fills the scene, the title sits
-         in the window light and the boarding pass lies on the suitcase. -->
+    <!-- The hanging frame (founder's choice of 31/12/2026, mock-up F4): the title, a short line and the boarding pass on one side;
+         on the other, the dog in the suitcase in an oak frame (Canva AI) hung on the wall by a wire and a nail, swinging slowly. -->
     <section class="section pain" id="douleur" data-scene>
-      <div class="pain-scene">
-        <img class="pain-bg" src="/img/suitcase-dog-1600.webp?v=67fba6fc2b" srcset="/img/suitcase-dog-960.webp?v=19db841f24 960w, /img/suitcase-dog-1600.webp?v=67fba6fc2b 1600w, /img/suitcase-dog-2400.webp?v=2486d2e8ca 2400w" sizes="100vw" width="2400" height="1349" alt="Een golden retriever ligt in een open koffer" decoding="async">
+      <div class="container pain-grid">
+        <div class="pain-copy">
         <h2 class="pain-title">Jij gaat weg… <span class="pain-him">en hij?</span></h2>
+        <p class="pain-kick">Jouw vlucht is geboekt. En die van hem?</p>
         <!-- A boarding pass (founder's choice of 17/12/2026, mock-up K): a real boarding pass with one seat, stamped « Sans lui » (17/12/2026). landing.js prints it,
              flips its fields like a departure board, stamps « Sans lui » and tears off the stub with the four worries. -->
         <div class="pass" data-pass>
@@ -151,6 +152,18 @@
             <div class="pass-code" aria-hidden="true"><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:4px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:2px"></i><i style="width:3px"></i><i style="width:1px"></i><i style="width:4px"></i><i style="width:2px"></i><i style="width:1px"></i><i style="width:1px"></i><i style="width:3px"></i><i style="width:2px"></i><i style="width:1px"></i></div>
           </div>
         </div>
+        </div>
+        <figure class="pain-frame">
+          <span class="nail" aria-hidden="true"></span>
+          <div class="frame-drift"><div class="frame-swing">
+            <svg class="frame-wire" viewBox="0 0 100 150" preserveAspectRatio="none" aria-hidden="true"><path class="sh" d="M50 0L18 128M50 0L82 128"/><path class="c" d="M50 0L18 128M50 0L82 128"/><path class="hl" d="M50 1L18.4 128M50 1L81.6 128"/></svg>
+            <div class="frame-box">
+              <div class="frame-photo"><img src="/img/suitcase-dog-960.webp?v=19db841f24" srcset="/img/suitcase-dog-960.webp?v=19db841f24 960w, /img/suitcase-dog-1600.webp?v=67fba6fc2b 1600w" sizes="(max-width: 960px) 240px, 380px" width="960" height="539" alt="Een golden retriever ligt in een open koffer" loading="lazy" decoding="async"></div>
+              <img class="frame-oak" src="/img/frame-oak-1400.webp?v=94eb61f830" srcset="/img/frame-oak-800.webp?v=2acc8b6541 800w, /img/frame-oak-1400.webp?v=94eb61f830 1400w" sizes="(max-width: 960px) 330px, 560px" width="1400" height="994" alt="" loading="lazy" decoding="async">
+            </div>
+          </div></div>
+          <span class="frame-shadow" aria-hidden="true"></span>
+        </figure>
       </div>
       <div class="container pain-cta"><a class="btn btn-primary pass-cta" href="#services">Een plek voor hem vinden <span aria-hidden="true">↓</span></a></div>
     </section>
@@ -440,6 +453,6 @@
     </div>
   </footer>
   <script src="/address.js?v=f656d43c18" defer></script>
-  <script src="/landing.js?v=fe7e0919cc" defer></script>
+  <script src="/landing.js?v=e65297575f" defer></script>
 </body>
 </html>

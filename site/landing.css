@@ -67,6 +67,9 @@ p { margin: 0; }
   --dusk-0: var(--cream); --dusk-1: #F3E4CF; --dusk-2: #E4BF93; --dusk-3: #B07A4E; --dusk-4: #73401F; --dusk-5: var(--forest-ink);
   --dark-ramp: clamp(420px, 38vw, 540px);
   --route: #C98A2A; --route-on-dark: #E7B877; /* the dotted flight line between sections */
+  /* the hanging frame of the « Vous partez… et lui ? » section: nail, wire, mat, shadows on the wall */
+  --nail-hi: #F4EEE6; --nail-mid: #B8AFA4; --nail-lo: #6F665D; --nail-edge: #4A433C; --wire: #6B5640; --wire-light: rgba(255, 240, 215, 0.55);
+  --frame-mat: #EFE6D8; --wall-shade: rgba(40, 25, 12, 0.3); --wall-shade-soft: rgba(40, 25, 12, 0.14);
   --glow: color-mix(in srgb, var(--mint-3) 40%, transparent); --glow-soft: color-mix(in srgb, var(--mint-2) 78%, transparent);
   --dusk-stops:
     var(--dusk-0) 0.00%,
@@ -234,21 +237,42 @@ html, body { overflow-x: clip; }
 @media (max-width: 900px) { .chip-a { left: 0; } .bubble.b1 { left: 0; } }
 
 /* ---------- Pain ---------- */
-.pain { padding: 0; background: var(--cream); }
-/* Three planes (founder's choice of 31/12/2026, mock-up B1): the photo of the dog in the open suitcase fills the scene, never
-   retouched; a glow of window light behind the title, the cream rising at the bottom; the boarding pass lies on the suitcase. */
-.pain-scene { position: relative; height: min(860px, 92vh); min-height: 640px; }
-.pain-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
-.pain-scene::before { content: ""; position: absolute; inset: 0; z-index: 1; background: radial-gradient(60% 40% at 58% 12%, rgba(255, 244, 222, 0.75), rgba(255, 244, 222, 0) 70%); }
-.pain-scene::after { content: ""; position: absolute; inset: auto 0 0 0; height: 22%; z-index: 1; background: linear-gradient(180deg, rgba(247, 244, 237, 0), var(--cream)); }
-.pain-scene .pain-title { position: absolute; z-index: 3; top: 13%; left: 0; right: 0; margin: 0; padding: 0 20px; text-align: center; }
+.pain { padding: calc(var(--seam) * 0.6) 0 0; background: radial-gradient(60% 50% at 70% 45%, var(--glow-soft), transparent 75%), var(--cream); }
+/* The hanging frame (founder's choice of 31/12/2026, mock-up F4): copy and boarding pass on the left, the dog in the suitcase
+   in an oak frame on the right, hung from a nail by a wire. The frame was generated with Canva AI (its window made clear),
+   the photo is never retouched. It swings like a pendulum: sine easing (slow at the ends, quick through the middle), 1.6°
+   each way, with a slower second motion so it never looks mechanical; its shadow on the wall follows. */
+.pain-grid { max-width: 1340px; display: grid; grid-template-columns: minmax(0, 600px) minmax(0, 1fr); gap: 40px; align-items: center; }
+.pain-kick { font-size: 18px; line-height: 1.45; color: var(--forest); margin: 14px 0 0; max-width: 30em; font-weight: 600; }
+.pain-frame { position: relative; justify-self: center; width: min(560px, 100%); margin: 0; padding-top: 100px; --hang: -94px; }
+.pain-frame .nail { position: absolute; top: 0; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; z-index: 4;
+  background: radial-gradient(circle at 38% 32%, var(--nail-hi) 0, var(--nail-mid) 28%, var(--nail-lo) 70%, var(--nail-edge)); box-shadow: 3px 4px 4px var(--wall-shade), inset 0 -1px 1px rgba(0, 0, 0, 0.3); }
+.frame-drift { transform-origin: 50% var(--hang); animation: frameDrift 13s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+.frame-swing { position: relative; transform-origin: 50% var(--hang); animation: frameSway 5.2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+@keyframes frameSway { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+@keyframes frameDrift { from { transform: rotate(-0.5deg); } to { transform: rotate(0.6deg); } }
+.frame-wire { position: absolute; left: 0; top: var(--hang); width: 100%; height: 150px; overflow: visible; pointer-events: none; z-index: 0; }
+.frame-wire path { fill: none; vector-effect: non-scaling-stroke; }
+.frame-wire .c { stroke: var(--wire); stroke-width: 1.6; stroke-linecap: round; }
+.frame-wire .hl { stroke: var(--wire-light); stroke-width: 0.6; }
+.frame-wire .sh { stroke: var(--wall-shade-soft); stroke-width: 2; transform: translate(3px, 6px); }
+.frame-box { position: relative; z-index: 1; aspect-ratio: 1400 / 994; filter: drop-shadow(10px 18px 14px var(--wall-shade)) drop-shadow(2px 3px 2px var(--wall-shade)); }
+.frame-photo { position: absolute; inset: 22.1% 16.4%; overflow: hidden; background: var(--frame-mat); }
+.frame-photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 42% 60%; }
+.frame-photo::after { content: ""; position: absolute; inset: 0; box-shadow: inset 2px 3px 6px var(--wall-shade);
+  background: linear-gradient(115deg, rgba(255, 255, 255, 0) 30%, rgba(255, 255, 255, 0.2) 38%, rgba(255, 255, 255, 0.05) 46%, rgba(255, 255, 255, 0) 52%); }
+.frame-oak { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.frame-shadow { position: absolute; left: 12%; right: 4%; bottom: -22px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, var(--wall-shade-soft), transparent);
+  animation: frameShadow 5.2s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate; }
+@keyframes frameShadow { from { transform: translateX(-8px); } to { transform: translateX(12px); } }
+@media (prefers-reduced-motion: reduce) { .frame-drift, .frame-swing, .frame-shadow { animation: none; } }
 .pain-cta { position: relative; z-index: 2; text-align: center; padding: 34px 20px 72px; }
 .pain h2 { color: var(--forest-ink); }
 .pain .lead { margin: 14px auto 0; }
 /* Opening of the pain (founder's choices, 05/12/2026): « et lui ? » stays forest green and catches the eye with a mint
    highlighter that paints itself in behind it. The dog asks the question itself, in a bubble like the hero's « Coucou ! »
    (a little bigger), popping up 0.3 s after the section comes into view, while its photo sways gently. */
-.pain-title { margin-top: 14px; font-size: clamp(40px, 5.4vw, 64px); letter-spacing: -0.02em; }
+.pain-title { margin: 0; font-size: clamp(40px, 4.6vw, 60px); letter-spacing: -0.02em; }
 .pain-him { position: relative; display: inline-block; white-space: nowrap; font-weight: 900; z-index: 0; }
 .pain-him::before { content: ""; position: absolute; z-index: -1; left: -0.12em; right: -0.12em; bottom: 0.04em; height: 0.48em; border-radius: 0.3em 0.5em 0.35em 0.6em;
   background: linear-gradient(100deg, rgba(240, 200, 154, 0.85), rgba(241, 223, 199, 0.75)); transform: scaleX(0) rotate(-1.5deg); transform-origin: left center;
@@ -258,8 +282,7 @@ html, body { overflow-x: clip; }
    landing.js arms it (.armed), then .go when it comes into view: it is printed (rises and tilts flat), its fields flip like
    a departure board, « Sans lui » is stamped on, the stub with the four worries is torn off and its barcode scanned.
    The photo is never retouched: only a slow zoom of its frame. Without script or with reduced motion: shown as it ends. */
-.pass { position: absolute; z-index: 3; right: 3.5%; top: 44%; display: grid; grid-template-columns: 1fr 232px; width: min(640px, 52vw); text-align: left; perspective: 1600px;
-  transform: rotate(-5deg); transform-origin: 70% 50%; --rx: 0deg; --ry: 0deg; }
+.pass { position: relative; z-index: 3; display: grid; grid-template-columns: 1fr 210px; margin-top: 34px; text-align: left; perspective: 1600px; --rx: 0deg; --ry: 0deg; }
 .pass-card, .pass-stub { box-shadow: 0 40px 60px -10px rgba(43, 25, 12, 0.45), 0 8px 18px rgba(43, 25, 12, 0.2); }
 .pass-card { display: grid; grid-template-columns: 1fr; background: #fff; border-radius: 24px 0 0 24px; overflow: hidden;
   -webkit-mask: radial-gradient(circle 13px at 100% 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
@@ -283,12 +306,12 @@ html, body { overflow-x: clip; }
 /* The stamp: gold ink, never red (founder, 17/12/2026). */
 .pass-stamp { position: relative; align-self: flex-end; margin: 2px 4px 0 0; padding: 6px 15px; border: 3.5px solid #c98a2a; border-radius: 11px; color: #b06d10; font-weight: 900;
   font-size: 19px; letter-spacing: 0.12em; text-transform: uppercase; transform: rotate(-9deg); opacity: 0.9; background: rgba(255, 241, 218, 0.55); white-space: nowrap; }
-.pass-stub { position: relative; background: var(--cream); border-left: 2px dashed #e7dcc6; border-radius: 0 24px 24px 0; padding: 22px 18px 16px; display: flex; flex-direction: column;
+.pass-stub { position: relative; background: var(--cream); border-left: 2px dashed #e7dcc6; border-radius: 0 24px 24px 0; padding: 20px 16px 14px; display: flex; flex-direction: column;
   -webkit-mask: radial-gradient(circle 13px at 0 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 0 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
   mask: radial-gradient(circle 13px at 0 0, transparent 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 13px at 0 100%, transparent 97%, #000) bottom / 100% 51% no-repeat;
   transform-origin: 0 50%; }
 .pass-worries { list-style: none; margin: 10px 0 0; padding: 0; }
-.pass-worry { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #efe5d2; font-size: 13.5px; font-weight: 700; line-height: 1.3; color: var(--forest); }
+.pass-worry { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid #efe5d2; font-size: 13px; font-weight: 700; line-height: 1.3; color: var(--forest); }
 .pass-worry:last-child { border-bottom: 0; }
 .pass-worry .ic { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--mint-1); color: var(--forest); display: grid; place-items: center; }
 .pass-worry .ic svg { width: 16px; height: 16px; }
@@ -321,17 +344,20 @@ html, body { overflow-x: clip; }
 .pain.in .pass-cta span { animation: ctaBob 1.8s ease-in-out infinite; }
 @keyframes ctaBob { 50% { transform: translateY(4px); } }
 
-/* Tablet and phone: the photo on top with the title, the boarding pass below it, rising over the photo's bottom. */
+/* Narrower screens: one column. Tablet and phone: title, line, the frame, then the boarding pass. */
+@media (max-width: 1180px) { .pain-grid { grid-template-columns: 1fr; } .pain-copy .pass { max-width: 680px; } }
 @media (max-width: 960px) {
-  .pain-scene { height: auto; min-height: 0; display: flex; flex-direction: column; }
-  .pain-bg { position: relative; height: 64svh; min-height: 430px; }
-  .pain-scene::after { height: 18%; top: calc(max(64svh, 430px) - 18%); bottom: auto; }
-  .pain-scene .pain-title { top: 9%; }
-  .pass { position: relative; inset: auto; transform: none; width: auto; max-width: 640px; margin: -120px auto 0; left: 0; right: 0; padding: 0 16px; }
+  .pain-grid { gap: 0; }
+  .pain-copy { display: contents; }
+  .pain-title { order: 1; } .pain-kick { order: 2; }
+  .pain-frame { order: 3; width: min(330px, 90%); padding-top: 74px; margin: 30px auto 0; --hang: -68px; }
+  .frame-wire { height: 110px; }
+  .pass { order: 4; width: 100%; max-width: 640px; margin: 44px auto 0; }
   .pain-cta { padding-top: 28px; }
 }
 @media (max-width: 760px) {
-  .pain-scene .pain-title { font-size: 40px; }
+  .pain-title { font-size: 38px; text-align: center; }
+  .pain-kick { text-align: center; margin-left: auto; margin-right: auto; }
   .pass { grid-template-columns: 1fr; }
   .pass-card { grid-template-columns: 1fr; border-radius: 26px 26px 0 0;
     -webkit-mask: radial-gradient(circle 13px at 0 100%, transparent 97%, #000) left / 51% 100% no-repeat, radial-gradient(circle 13px at 100% 100%, transparent 97%, #000) right / 51% 100% no-repeat;
@@ -828,7 +854,8 @@ footer.site .city-links strong { width: 100%; color: #fff; font-size: 14px; }
 /* ---------- Hero (approved mock-up of 30/12/2026) ---------- */
 /* The street photo fills the first screen; « Pet Sitters » in forest green, the promise in cocoa, one glass search bar with
    the terracotta « Rechercher », the trust chips, then the Pet Sitter capsule. No blend mode on the title. */
-.hero-s { position: relative; min-height: max(720px, 100svh); padding: 150px 0 48px; overflow: hidden; background: var(--cream); }
+.hero-s { position: relative; z-index: 2; min-height: max(720px, 100svh); padding: 150px 0 48px; overflow-x: clip; background: var(--cream); }
+/* Clipped only on the sides and above the next section: the shadow of the cards at the bottom fades out over it, never cut. */
 .hero-s .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
 /* The name on the photo (choice N3 of 30/12/2026): a cocoa veil darkens the top of the photo, the name and the links are
    ivory on it (no glow behind the letters); once the page scrolls, the bar turns ivory and they go back to cocoa. */
@@ -838,7 +865,9 @@ footer.site .city-links strong { width: 100%; color: #fff; font-size: 14px; }
 .home .nav:not(.scrolled) .nav-links a { color: #F8EEDD; }
 .home .nav:not(.scrolled) .nav-links a + a::before { background: rgba(248, 238, 221, 0.4); }
 .home .nav:not(.scrolled) .nav-links a:hover, .home .nav:not(.scrolled) .nav-links a.active { background: rgba(248, 238, 221, 0.16); }
-.hero-s::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 22%; background: linear-gradient(180deg, rgba(247, 244, 237, 0), var(--cream)); pointer-events: none; }
+/* The photo melts into the cream on an eased curve that lands flat (a straight ramp leaves a visible edge where it stops). */
+.hero-s::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 30%; pointer-events: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--cream) 0%, transparent) 0%, color-mix(in srgb, var(--cream) 6%, transparent) 18%, color-mix(in srgb, var(--cream) 20%, transparent) 34%, color-mix(in srgb, var(--cream) 40%, transparent) 50%, color-mix(in srgb, var(--cream) 62%, transparent) 64%, color-mix(in srgb, var(--cream) 81%, transparent) 77%, color-mix(in srgb, var(--cream) 93%, transparent) 88%, color-mix(in srgb, var(--cream) 99%, transparent) 96%, var(--cream) 100%); }
 .hero-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; min-height: calc(max(720px, 100svh) - 198px); }
 .hero-h { margin: 0; text-align: center; animation: heroIn 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .hero-word { display: block; font-size: clamp(64px, 12vw, 176px); font-weight: 900; letter-spacing: -0.055em; line-height: 0.88; color: #193F35; /* forest green (founder's choice V1, 30/12/2026): the one green of the site */  }
