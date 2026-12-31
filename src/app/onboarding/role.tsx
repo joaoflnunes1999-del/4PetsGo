@@ -16,8 +16,8 @@ import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 const FRENCHIE = require('@/assets/images/signup/frenchie.jpg');
 const WHITE_CAT = require('@/assets/images/signup/white-cat.jpg');
 const SITTER = require('@/assets/images/signup/sitter-woman.jpg');
-// An owner handing the leash to a Pet Sitter (Canva AI, assets/images/signup/CREDITS.md).
-const FRIENDS = require('@/assets/images/signup/role.jpg');
+// The app's own icon in the header bubble (founder's request of 31/12/2026).
+const APP_ICON = require('@/assets/images/icon.png');
 
 
 function Bubble({ source, size, style }: { source: number; size: number; style?: object }) {
@@ -76,7 +76,7 @@ export default function RoleScreen() {
       subtitle="Vous pourrez proposer vos services plus tard depuis le même compte."
       hero={() => (
         <View style={styles.heroBubble}>
-          <Image source={FRIENDS} style={styles.heroPhoto} contentFit="cover" accessibilityIgnoresInvertColors />
+          <Image source={APP_ICON} style={styles.heroPhoto} contentFit="cover" accessibilityLabel="4PetsGo" />
         </View>
       )}
       footer={

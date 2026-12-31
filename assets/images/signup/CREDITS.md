@@ -3,7 +3,6 @@
 All generated with Canva AI ("generate image") for 4PetsGo on 31/12/2026, on the founder's account, in the app's « Heure dorée » palette (ivory, sand, apricot, terracotta, cocoa; no green, no blue), then exported in JPEG and resized (720 px square, paywall photos 1200 × 900), never retouched. No real person or identifiable animal, no image bank. Used under Canva's terms for AI-generated content.
 
 Role choice:
-- `role.jpg` (an owner handing her beagle's leash to a Pet Sitter, « Comment allez-vous utiliser 4PetsGo ? »): Canva media MAHfSwG_R44
 - `frenchie.jpg` (French bulldog, « J'ai un animal »): MAHfSzNhRhI
 - `white-cat.jpg` (white cat with amber eyes, « J'ai un animal »): MAHfS0M4yCE
 - `sitter-woman.jpg` (a fictional woman hugging a golden dog, « Je suis Pet Sitter » and « Vous »): MAHfS22NVnI
