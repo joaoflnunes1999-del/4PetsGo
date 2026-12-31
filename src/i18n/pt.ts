@@ -2864,4 +2864,5 @@ export const PT: Dictionary = {
   "de frais": "de taxas",
   "remboursé": "reembolsado",
   "des Pet Sitters": "dos Pet Sitters",
+  "Outils du Club": "Ferramentas do Club",
 };

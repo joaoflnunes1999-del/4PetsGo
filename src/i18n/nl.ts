@@ -2776,4 +2776,5 @@ export const NL: Dictionary = {
   "de frais": "kosten",
   "remboursé": "terugbetaald",
   "des Pet Sitters": "van de Pet Sitters",
+  "Outils du Club": "Club-tools",
 };

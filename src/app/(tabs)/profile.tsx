@@ -4,8 +4,8 @@ import { Platform, StyleSheet, View } from 'react-native';
 
 import { OwnerAvatar } from '@/components/owners/OwnerAvatar';
 import { PetAvatar } from '@/components/pets/PetAvatar';
-import { ClubBadge } from '@/components/club/ClubBadge';
 import { ClubCard } from '@/components/club/ClubCard';
+import { ClubTools } from '@/components/club/ClubTools';
 import { SitterNotifications } from '@/components/notifications/SitterNotifications';
 import { SitterAvatar } from '@/components/sitters/SitterAvatar';
 import { LevelIcon } from '@/components/levels/LevelIcon';
@@ -13,7 +13,7 @@ import { LevelsInfoSheet } from '@/components/levels/LevelsInfoSheet';
 import { ProBadge } from '@/components/pro/ProBadge';
 import { ShowcaseSection } from '@/components/showcase/ShowcaseSection';
 import { AddAddressCard } from '@/components/address/AddAddressCard';
-import { Button, Card, ConfirmSheet, Icon, IconButton, Screen, Switch, Text, Tappable, type IconName } from '@/components/ui';
+import { Button, Card, ConfirmSheet, Icon, IconButton, Screen, Switch, Text, Tappable } from '@/components/ui';
 import { signOutRemote } from '@/lib/remote';
 import { getBreed } from '@/features/pets/breeds';
 import { isClubActive, unreadClubAlerts } from '@/features/club/club';
@@ -156,16 +156,8 @@ export default function ProfileTab() {
           </Card>
           {/* Owner Club (founder's decision, 03/12/2026): web only until the iPhone purchase. */}
           {(Platform.OS === 'web' || DEMO_MODE) && !isClubActive(owner) ? <ClubCard onPress={() => router.push('/owner-club')} /> : null}
-          {/* « Planifier mes vacances », « Mes alertes » and « Mes économies » (Owner Club, with its crown seal): on every screen size (the side menu is gone, 07/12/2026). */}
-          {(
-            <Card style={styles.proTools}>
-              <ClubToolRow icon="calendar-heart" label="Planifier mes vacances" onPress={() => router.push('/my-planner')} testID="profile-planner" />
-              <View style={styles.proToolsDivider} />
-              <ClubToolRow icon="bell" label="Mes alertes" count={clubUnread} onPress={() => router.push('/my-alerts')} testID="profile-alerts" />
-              <View style={styles.proToolsDivider} />
-              <ClubToolRow icon="piggy-bank-outline" label="Mes économies" onPress={() => router.push('/my-savings')} testID="profile-savings" />
-            </Card>
-          )}
+          {/* « Outils du Club » (version 3a, 31/12/2026): on every screen size (the side menu is gone, 07/12/2026). */}
+          <ClubTools member={isClubActive(owner)} unread={clubUnread} />
         </View>
       ) : null}
 
@@ -218,33 +210,7 @@ export default function ProfileTab() {
 }
 
 
-/** `count`: unread alerts, a red bubble before the Club seal (founder's request, 09/12/2026). */
-function ClubToolRow({ icon, label, count, onPress, testID }: { icon: IconName; label: string; count?: number; onPress: () => void; testID: string }) {
-  return (
-    <Tappable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={styles.proToolRow} testID={testID}>
-      <Icon name={icon} size={22} color="accentStrong" />
-      <Text variant="bodyStrong" style={styles.flex}>
-        {label}
-      </Text>
-      {count ? (
-        <View style={styles.unread} testID={`${testID}-count`}>
-          <Text variant="caption" color="textInverse" raw style={styles.unreadText}>
-            {count > 99 ? '99+' : String(count)}
-          </Text>
-        </View>
-      ) : null}
-      <ClubBadge />
-      <Icon name="chevron-right" size={20} color="textSubtle" />
-    </Tappable>
-  );
-}
-
 const styles = themedStyles(() => ({
-  proTools: { paddingVertical: spacing.xs, gap: 0 },
-  proToolRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingVertical: spacing.sm, minHeight: 44 },
-  unread: { minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 6, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
-  unreadText: { fontWeight: '800' },
-  proToolsDivider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.border },
   petList: { overflow: 'hidden' },
   petRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.lg, paddingVertical: spacing.md },
   petDivider: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },

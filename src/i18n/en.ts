@@ -2776,4 +2776,5 @@ export const EN: Dictionary = {
   "de frais": "in fees",
   "remboursé": "refunded",
   "des Pet Sitters": "of Pet Sitters",
+  "Outils du Club": "Club tools",
 };
