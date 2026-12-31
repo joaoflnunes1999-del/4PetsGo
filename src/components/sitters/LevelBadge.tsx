@@ -11,14 +11,16 @@ export function LevelBadge({ pawPoints, compact }: { pawPoints: number; compact?
   const level = levelFor(pawPoints);
   return (
     <View style={styles.badge} accessibilityLabel={`Niveau ${level.name}, ${pawPoints} Paw Points`}>
-      <LevelIcon level={level.id} size={24} />
+      <View style={styles.bubble}>
+        <LevelIcon level={level.id} size={14} />
+      </View>
       <Text variant="badge" color="text">
         {level.name}
       </Text>
       {!compact ? (
         <>
           <View style={styles.dot} />
-          <PawCoin size={18} />
+          <PawCoin size={20} />
           <Text variant="badgeValue" color="text">
             {pawPoints.toLocaleString('fr-FR')}
           </Text>
@@ -34,10 +36,23 @@ const styles = themedStyles(() => ({
     alignItems: 'center',
     gap: spacing.xs,
     backgroundColor: colors.primarySoft,
-    paddingHorizontal: spacing.sm,
+    // A capsule like the other pills next to it (« Particulier », « Top Pet Sitter »).
+    paddingLeft: spacing.xxs + 2,
+    paddingRight: spacing.sm + 2,
     paddingVertical: spacing.xxs,
-    borderRadius: radius.xs,
+    borderRadius: radius.pill,
     alignSelf: 'flex-start',
+  },
+  // The level paw sits in a round bubble the size of the coin, so both read the same, by day and at night.
+  bubble: {
+    width: 20,
+    height: 20,
+    borderRadius: 10,
+    backgroundColor: colors.levelBubble,
+    borderWidth: 1.5,
+    borderColor: colors.levelBubbleRim,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   dot: { width: 3, height: 3, borderRadius: 2, backgroundColor: colors.text, opacity: 0.35 },
 }));

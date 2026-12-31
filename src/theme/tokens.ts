@@ -204,6 +204,9 @@ const LIGHT_COLORS = {
   /** Forest text and the white seal on gold surfaces (pills, buttons, Club cards): the same by day and at night. */
   onGoldDeep: palette.cocoa[800],
   goldSeal: palette.white,
+  /** Round bubble of the level paw, like the Paw Points coin beside it: cream face, terracotta rim, by day and at night. */
+  levelBubble: palette.cream,
+  levelBubbleRim: palette.terracotta[500],
   success: palette.cocoa[700],
   successSoft: palette.cocoa[50],
   warning: palette.gold[700],
