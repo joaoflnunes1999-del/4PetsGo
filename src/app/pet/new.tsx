@@ -16,9 +16,10 @@ import { useT } from '@/i18n';
 import { useAppStore } from '@/store/useAppStore';
 import { colors, motion, radius, shadow, spacing, themedStyles } from '@/theme';
 
+// One photo per kind, all in the app's palette (Canva AI, 31/12/2026, assets/images/species/CREDITS.md).
 const SPECIES_PHOTO: Record<Species, number> = {
-  dog: require('@/assets/images/welcome/beagle.jpg'),
-  cat: require('@/assets/images/welcome/cat.jpg'),
+  dog: require('@/assets/images/species/dog.jpg'),
+  cat: require('@/assets/images/species/cat.jpg'),
   rodent: require('@/assets/images/species/rodent.jpg'),
   bird: require('@/assets/images/species/bird.jpg'),
   fish: require('@/assets/images/species/fish.jpg'),
@@ -351,7 +352,7 @@ const styles = themedStyles(() => ({
   bubble: { width: 84, height: 84, borderRadius: radius.pill, borderWidth: 3, borderColor: colors.goldLight, overflow: 'hidden', backgroundColor: colors.surface, ...shadow.card },
   bubblePhoto: { width: '100%', height: '100%' },
   labelRow: { flexDirection: 'row', alignItems: 'center', marginLeft: spacing.xxs },
-  speciesThumb: { width: 88, height: 88, borderRadius: 44, borderWidth: 3, borderColor: colors.surface },
+  speciesThumb: { width: 88, height: 88, borderRadius: 44, borderWidth: 2, borderColor: colors.onboardingAccent },
   // Six animals: two per row, three rows (founder's decision of 11/12/2026).
   speciesRow: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.lg },
   speciesCard: {

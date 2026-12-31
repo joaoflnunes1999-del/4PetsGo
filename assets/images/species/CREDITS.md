@@ -1,8 +1,10 @@
 # Species photos (pet creation, « Votre compagnon est… »)
 
-Photos from Unsplash, under the Unsplash License (free for commercial use, no attribution required), resized to 480 px.
+Generated with Canva AI for 4PetsGo on 31/12/2026, on the founder's account, in the app's « Heure dorée » palette (plain sand and apricot background, warm light, no green, no blue; version B chosen by the founder), then exported in JPEG and resized to 480 px, never retouched. No real or identifiable animal, no image bank. Used under Canva's terms for AI-generated content.
 
-- `rodent.jpg` (« Un lapin ou rongeur »): a Dutch rabbit, https://images.unsplash.com/photo-1518796745738-41048802f99a
-- `bird.jpg` (« Un oiseau »): a cockatiel, https://images.unsplash.com/photo-1517101724602-c257fe568157
-- `fish.jpg` (« Des poissons »): a goldfish, https://images.unsplash.com/photo-1522069169874-c58ec4b76be5
-- `reptile.jpg` (« Un reptile »): a tortoise (cropped on it), https://images.unsplash.com/photo-1508455858334-95337ba25607
+- `dog.jpg` (« Un chien »): a beagle, Canva media MAHfTOGF7FU
+- `cat.jpg` (« Un chat »): a ginger tabby cat, MAHfTGdu6GU
+- `rodent.jpg` (« Un lapin ou rongeur »): a brown and white rabbit, MAHfTMiZnbM
+- `bird.jpg` (« Un oiseau »): a cockatiel, MAHfTPbHNGA
+- `fish.jpg` (« Des poissons »): a goldfish, MAHfTMHtfmc
+- `reptile.jpg` (« Un reptile »): a tortoise, MAHfTKN11_I
