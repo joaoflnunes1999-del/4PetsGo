@@ -14,11 +14,12 @@ export const LEGAL_NOTICE = {
   vat: null,
   phone: null,
   email: '4petsgo@gmail.com',
-  publicationManager: null,
-  /** Hosting provider: name, address and phone (the founder confirms which ones). */
-  hostName: null,
-  hostAddress: null,
-  hostPhone: null,
+  publicationManager: 'João Frederico Lourenço Nunes',
+  /** Hosting providers, confirmed by the founder on 31/12/2026: Cloudflare (address on cloudflare.com, phone of its SEC
+   * filings) and Supabase (contracting entity and address of its Terms of Service; no public phone: ⚠️ ask the lawyer). */
+  hostName: 'Cloudflare, Inc. (site et application) · Supabase Pte. Ltd. (base de données et fichiers, serveurs dans l’Union européenne)',
+  hostAddress: 'Cloudflare : 101 Townsend Street, San Francisco, CA 94107, États-Unis · Supabase : 65 Chulia Street #38-02/03, OCBC Centre, Singapour 049513',
+  hostPhone: 'Cloudflare : +1 888 993 5273 · Supabase : pas de numéro public, legal@supabase.io',
   /** Consumer mediator (art. L612-1 Code de la consommation). */
   mediatorName: null,
   mediatorAddress: null,
