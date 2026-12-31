@@ -3,8 +3,13 @@
   var nav = document.querySelector('.nav');
   // The header is clear on the photo, and gets its ivory band once the page scrolls (founder's option 3, 30/12/2026).
   var ticking = false;
+  var root = document.documentElement;
+  var home = !!document.querySelector('.hero-s');
   function update() {
     ticking = false;
+    var half = window.scrollY >= window.innerHeight / 2;
+    root.classList.toggle('home-top', home && !half);
+    root.classList.toggle('past-top', half);
     if (nav) nav.classList.toggle('scrolled', window.scrollY > 12 || document.body.classList.contains('city-page'));
   }
   update();

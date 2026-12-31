@@ -4,6 +4,7 @@
   --forest: #6B3A1E;
   --forest-deep: #55301A;
   --forest-ink: #55301A;
+  --hero-top: #726A61; /* top colour of the home photo, shown when the page is pulled down on a phone */
   --leaf: #8A5A3A;
   --mint-1: #F2EBE1;
   --mint-2: #F1DFC7;
@@ -29,7 +30,11 @@
   --gutter: clamp(16px, 4vw, 32px);
 }
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; background: var(--cream); }
+/* Pulling past the top or the end on a phone shows the page's own colours, never a white band (founder's request, 31/12/2026):
+   the photo's colour above the home page, the footer's cocoa below every page (classes set by landing.js). */
+html.home-top { background: var(--hero-top); }
+html.past-top { background: var(--forest-ink); }
 body {
   margin: 0;
   background: var(--cream);
