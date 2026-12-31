@@ -730,7 +730,7 @@ function stretchTabs(list, tabs) {
 })();
 
 // Dates of the hero search (founder's request of 30/12/2026, mock-up approved): « Quand ? » opens a calendar grown from
-// the bar (two months on a computer, one on a phone), the app's tested calendar code (site/address.js): first day,
+// the bar (two months side by side on a computer, one under the other on a phone), the app's tested calendar code (site/address.js): first day,
 // then last (a walk: one day), from today to a year ahead, 30 days at most. The dates go into the link as `start` and
 // `end`; without them the search is as before.
 (function () {
@@ -869,6 +869,13 @@ function stretchTabs(list, tabs) {
     pick.setAttribute('aria-expanded', 'true');
     var f = months.querySelector('button[tabindex="0"]');
     if (f) f.focus({ preventScroll: true });
+    // On a phone the calendar opens under the bar, below the fold: bring all of it into view (founder's report of 31/12/2026).
+    var r = pop.getBoundingClientRect();
+    var bottom = r.top + pop.offsetHeight; // its full height: it is still growing from 0.96
+    if (bottom > window.innerHeight) {
+      var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollBy({ top: Math.min(bottom - window.innerHeight + 16, r.top - 16), behavior: reduce ? 'auto' : 'smooth' });
+    }
   }
   function close(focusPick) {
     if (!field.classList.contains('picking')) return;

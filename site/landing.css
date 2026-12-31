@@ -935,8 +935,11 @@ footer.site .city-links strong { width: 100%; color: #fff; font-size: 14px; }
 .hb-cal-clear:active, .hb-cal-ok:active, .hb-cal-nav:active:not(:disabled) { transform: scale(0.97); }
 @media (max-width: 760px) {
   .hb-cal { left: 8px; right: 8px; width: auto; max-width: none; padding: 14px; transform-origin: 50% 0; }
-  .hb-cal-months { grid-template-columns: 1fr; }
-  .hb-cal-m + .hb-cal-m { display: none; }
+  .hb-cal-months { grid-template-columns: 1fr; gap: 10px; }
+  .hb-cal-g button { height: 34px; }
+  .hb-cal-mh { margin-bottom: 4px; }
+  .hb-cal-top { margin-bottom: 6px; }
+  .hb-cal-foot { margin-top: 8px; padding-top: 8px; }
 }
 /* While the calendar is open it may reach past the photo of the hero (a low window, a phone): the hero stops clipping
    and stays above the next section; the scroll cue steps aside. */
