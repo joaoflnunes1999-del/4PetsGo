@@ -66,11 +66,11 @@ const SLIDES = [
   { stage: 'Vous', title: 'Comment vous appelez-vous ?', subtitle: 'Votre nom d’utilisateur est ce que verront les propriétaires.', photo: require('@/assets/images/signup/sitter-woman.jpg') },
   { stage: 'Votre compte', title: 'Créez votre compte', subtitle: 'Votre e-mail et un mot de passe pour vous connecter.', photo: require('@/assets/images/signup/account.jpg') },
   { stage: 'Vos coordonnées', title: 'Vos coordonnées', subtitle: 'Il faut avoir au moins 18 ans pour être Pet Sitter.', photo: require('@/assets/images/signup/name-tag.jpg') },
-  { stage: 'Votre statut', title: 'Particulier ou professionnel ?', subtitle: 'La loi demande aux propriétaires de savoir avec qui ils traitent.', photo: require('@/assets/images/signup/account.jpg') },
+  { stage: 'Votre statut', title: 'Particulier ou professionnel ?', subtitle: 'La loi demande aux propriétaires de savoir avec qui ils traitent.', photo: require('@/assets/images/signup/status.jpg') },
   { stage: 'Votre adresse', title: 'Où habitez-vous ?', subtitle: 'Les propriétaires voient seulement votre ville et une distance approximative.', photo: require('@/assets/images/signup/home.jpg') },
-  { stage: 'Vos services', title: 'Que proposez-vous ?', subtitle: 'Garde chez vous, visites à domicile ou promenades.', photo: require('@/assets/images/tips/answer.jpg') },
-  { stage: 'Vos animaux', title: 'Quels animaux accueillez-vous ?', subtitle: 'Et votre tarif par jour pour chacun.', photo: require('@/assets/images/tips/pro-friends.jpg') },
-  { stage: 'Votre profil', title: 'Présentez-vous', subtitle: 'Ce que les propriétaires liront sur votre profil.', photo: require('@/assets/images/tips/trust.jpg') },
+  { stage: 'Vos services', title: 'Que proposez-vous ?', subtitle: 'Garde chez vous, visites à domicile ou promenades.', photo: require('@/assets/images/signup/services.jpg') },
+  { stage: 'Vos animaux', title: 'Quels animaux accueillez-vous ?', subtitle: 'Et votre tarif par jour pour chacun.', photo: require('@/assets/images/signup/animals.jpg') },
+  { stage: 'Votre profil', title: 'Présentez-vous', subtitle: 'Ce que les propriétaires liront sur votre profil.', photo: require('@/assets/images/signup/charter.jpg') },
 ] as const;
 /** The slide where each field of `missing` is asked. */
 const FIELD_SLIDE: Record<string, number> = { civility: 0, firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, status: 3, business: 3, statusAttest: 3, address: 4, services: 5, walk: 5, animals: 6, rates: 6, charter: 7 };
@@ -328,10 +328,10 @@ export default function SitterOnboarding() {
       // The account stays locked until the address is confirmed (founder's decision, 01/12/2026).
       useAppStore.getState().setAuthPending({
         email: email.trim().toLowerCase(),
-        next: '/feed',
+        next: '/onboarding/offer',
       });
       router.replace('/auth/check-email');
-    } else router.replace('/feed');
+    } else router.replace('/onboarding/offer');
   };
 
   // The slide of each field (same keys as `missing`): « Continuer » waits for the slide's own fields.

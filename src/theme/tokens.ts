@@ -130,6 +130,8 @@ const LIGHT_GRADIENTS = {
   gold: ['#F8C46C', palette.gold[500]] as const,
   /** Pricing pages (Pro, Owner Club): sage → ivory ground behind the glass. */
   pricingGround: [palette.cocoa[200], palette.cocoa[100], '#F4ECE1', palette.ink[25]] as const,
+  /** Offer at the end of sign-up: the photo darkens under its white title, then melts into the ground. */
+  offerShade: ['rgba(43, 33, 27, 0)', 'rgba(43, 33, 27, 0.55)', palette.ink[25]] as const,
   pricingGroundStops: [0, 0.3, 0.7, 1] as const,
   /**
    * The highlighted plan: the brand's own cocoa (sand 500 → cocoa 700), as translucent glass over a blur.
@@ -368,6 +370,7 @@ const NIGHT_GRADIENTS: Widen<typeof LIGHT_GRADIENTS> = {
   onboardingHead: [palette.night.head, palette.night.mid, palette.night.ground],
   tabSkyFade: ['rgba(23,17,13,0)', 'rgba(23,17,13,0.82)', palette.night.ground],
   pricingGround: ['#3A2618', palette.night.mid, '#1D1510', palette.night.ground],
+  offerShade: ['rgba(23, 17, 13, 0)', 'rgba(23, 17, 13, 0.6)', palette.night.ground],
 };
 
 const NIGHT_MAP_TINT: Widen<typeof LIGHT_MAP_TINT> = { background: '#1A1410', residential: '#201813', building: '#261D17', park: '#22211A', wood: '#1F1F18', water: '#152634', road: palette.night.line, roadMinor: palette.night.soft, roadCasing: '#241B15', label: '#FFFFFF', labelHalo: palette.night.ground };

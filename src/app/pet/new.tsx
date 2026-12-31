@@ -24,8 +24,8 @@ const SPECIES_PHOTO: Record<Species, number> = {
   fish: require('@/assets/images/species/fish.jpg'),
   reptile: require('@/assets/images/species/reptile.jpg'),
 };
-// Before the kind is chosen: a cat and a puppy together (every slide has its bubble, like the Pet Sitter's).
-const ALL_PETS_PHOTO = require('@/assets/images/tips/pro-friends.jpg');
+// Before the kind is chosen: a dog, a cat and a rabbit on a sofa (every slide has its bubble, like the Pet Sitter's).
+const ALL_PETS_PHOTO = require('@/assets/images/signup/animals.jpg');
 
 /**
  * One question per slide, like the Owner's sign-up (founder's request of 17/12/2026, replaces « Parlez-nous de
@@ -143,10 +143,10 @@ export default function NewPet() {
   const done = () => {
     const id = created.current;
     if (onboarding) {
-      // Sign-up done: straight to the home screen (founder's request, 03/12/2026). The stack still holds the
-      // welcome and role screens: they are cleared so « Retour » never leads back to the role picker.
+      // Sign-up done: the Owner Club offer, then the home screen (founder's request of 31/12/2026). The stack still
+      // holds the welcome and role screens: they are cleared so « Retour » never leads back to the role picker.
       if (router.canDismiss()) router.dismissAll();
-      router.replace('/pets');
+      router.replace('/onboarding/offer');
     } else if (id) router.replace({ pathname: '/pet/[id]', params: { id, created: '1' } });
   };
   const care = useCareSigning(name.trim() || 'votre animal', undefined, ensurePet, done);

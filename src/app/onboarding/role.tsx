@@ -12,12 +12,12 @@ import { useAppStore } from '@/store/useAppStore';
 import { Icon, Tappable, Text } from '@/components/ui';
 import { colors, radius, shadow, spacing, themedStyles } from '@/theme';
 
-// People and their pets (founder's request, 01/12/2026). Unsplash photos, see assets/images/signup/CREDITS.md.
+// The pets and the Pet Sitter of the two cards (founder's request of 31/12/2026): Canva AI, see assets/images/signup/CREDITS.md.
 const FRENCHIE = require('@/assets/images/signup/frenchie.jpg');
 const WHITE_CAT = require('@/assets/images/signup/white-cat.jpg');
 const SITTER = require('@/assets/images/signup/sitter-woman.jpg');
-// A cat and a puppy together, as on « Son espèce » (Unsplash, assets/images/tips/CREDITS.md).
-const FRIENDS = require('@/assets/images/tips/pro-friends.jpg');
+// An owner handing the leash to a Pet Sitter (Canva AI, assets/images/signup/CREDITS.md).
+const FRIENDS = require('@/assets/images/signup/role.jpg');
 
 
 function Bubble({ source, size, style }: { source: number; size: number; style?: object }) {

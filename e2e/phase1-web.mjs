@@ -287,7 +287,15 @@ try {
     await page.getByText('8 UI').first().waitFor();
     await shot('care-confirm');
     await id('care-sign-confirm').click();
-    // End of the sign-up: straight to the home screen (founder's request, 03/12/2026).
+    // End of the sign-up: the Owner Club offer (founder's request of 31/12/2026), then the home screen.
+    await page.waitForURL(/\/onboarding\/offer/);
+    await id('offer-title').getByText('Pistache est inscrit', { exact: false }).waitFor();
+    await page.getByText('soit 4,16 € / mois').waitFor();
+    await page.getByText('49,90 € pour un an · résiliable à tout moment').waitFor();
+    await shot('offer-owner');
+    await id('offer-plan-monthly').click();
+    await page.getByText('9,90 € par mois · résiliable à tout moment').waitFor();
+    await id('offer-skip').click();
     await id('home-notifications').waitFor();
     await shot('home-after-signup');
     await page.getByRole('tab', { name: /Profil/ }).click();
@@ -1375,7 +1383,11 @@ try {
     if (await id('sitter-submit').isDisabled()) throw new Error('submit should be enabled');
     await shot('sitter-onboarding');
     await id('sitter-submit').click();
-    // A new Pet Sitter lands on their Accueil (founder's request of 08/12/2026).
+    // The 4PetsGo Plus offer (founder's request of 31/12/2026), closed with the cross, then their Accueil.
+    await page.waitForURL(/\/onboarding\/offer/);
+    await id('offer-title').getByText('Votre profil est prêt', { exact: false }).waitFor();
+    await shot('offer-sitter');
+    await id('offer-close').click();
     await page.waitForURL(/\/feed/);
     await page.getByRole('tab', { name: /Profil/ }).click();
     await id('profile-name').getByText('Alex2026').waitFor(); // the username chosen at sign-up
