@@ -2890,4 +2890,5 @@ export const IT: Dictionary = {
   "Vous avez déjà envoyé 2 signalements aujourd’hui": "Hai già inviato 2 segnalazioni oggi",
   "Vous pourrez en envoyer un autre demain. Pour compléter un signalement, répondez dans « Mes signalements ».": "Potrai inviarne un’altra domani. Per completare una segnalazione, rispondi in «Le mie segnalazioni».",
   "Paiement": "Pagamento",
+  "Suggestions indisponibles pour le moment.": "Suggerimenti non disponibili al momento.",
 };

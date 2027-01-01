@@ -268,6 +268,13 @@ try {
     // B7: usual vet, emergency contact and urgent care allowed when the Owner cannot be reached.
     await id('care-vet-name').fill('Clinique des Tilleuls');
     await id('care-vet-phone').fill('04 50 00 00 00');
+    // The vet's address suggests full addresses too (founder's request of 01/01/2027); choosing one writes the whole line.
+    await id('care-vet-address').pressSequentially('5 Avenue Anatole France Paris', { delay: 30 });
+    await id('care-vet-address-suggestion-0').getByText('75007 Paris', { exact: false }).waitFor({ timeout: 15000 });
+    await shot('care-vet-address-suggestions');
+    await id('care-vet-address-suggestion-0').click();
+    if (!/75007 Paris/.test(await id('care-vet-address').inputValue())) throw new Error('vet address not filled from the suggestion');
+    await id('care-vet-address-suggestion-0').waitFor({ state: 'detached' });
     await id('care-emergency-name').fill('Marie');
     await id('care-review').waitFor();
     if (!(await id('care-review').isDisabled())) throw new Error('an emergency contact needs a phone');

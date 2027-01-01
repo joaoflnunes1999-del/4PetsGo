@@ -3,6 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { AddressInput } from '@/components/onboarding/AddressSuggestions';
 import { Button, Card, Chip, Icon, Input, Text, Tappable } from '@/components/ui';
 import type { CareFile, Medication } from '@/domain/types';
 import {
@@ -210,7 +211,7 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
           maxLength={30}
           testID="care-vet-phone"
         />
-        <Input label="Adresse du vétérinaire (facultatif)" value={form.vetAddress} onChangeText={(t) => set({ vetAddress: t })} maxLength={300} testID="care-vet-address" />
+        <AddressInput label="Adresse du vétérinaire (facultatif)" value={form.vetAddress} onChangeText={(t) => set({ vetAddress: t })} maxLength={300} testID="care-vet-address" />
         <Input
           label="Contact d’urgence (nom)"
           value={form.emergencyName}

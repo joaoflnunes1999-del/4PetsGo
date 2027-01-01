@@ -2890,4 +2890,5 @@ export const NL: Dictionary = {
   "Vous avez déjà envoyé 2 signalements aujourd’hui": "Je hebt vandaag al 2 meldingen verzonden",
   "Vous pourrez en envoyer un autre demain. Pour compléter un signalement, répondez dans « Mes signalements ».": "Morgen kun je er nog een sturen. Om een melding aan te vullen, antwoord je in ‘Mijn meldingen’.",
   "Paiement": "Betaling",
+  "Suggestions indisponibles pour le moment.": "Suggesties momenteel niet beschikbaar.",
 };
