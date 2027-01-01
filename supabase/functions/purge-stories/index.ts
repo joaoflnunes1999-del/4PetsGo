@@ -2,7 +2,8 @@
 // photo and thumbnail files in their bucket (`showcase`, or `pet-photos` for the Owners' older stories), then their
 // rows (likes go with them). Also the professional documents to erase (legal review, block B2: 3 months after their
 // end of validity, replaced by a validated one, 30 days after a refusal, back to « particulier » or account closed):
-// files in `pro-documents`, then rows. Called every hour by pg_cron (header x-cron-secret, checked against Vault inside
+// files in `pro-documents`, then rows. And the support tickets' screenshots (90 days, or the account closed): files in
+// `support-files`, then the ticket forgets the path (the ticket stays). Called every hour by pg_cron (header x-cron-secret, checked against Vault inside
 // the database); nothing else can call it.
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 
@@ -51,5 +52,17 @@ Deno.serve(async (req) => {
     if (delError) return json(500, { code: 'PURGE_FAILED', purged, documents });
     documents += (n as number) ?? 0;
   }
-  return json(200, { purged, documents });
+  let screenshots = 0;
+  for (let round = 0; round < 5; round++) {
+    const { data, error } = await admin.rpc('support_files_to_purge', { p_limit: 200 });
+    if (error) return json(500, { code: 'PURGE_FAILED', purged, documents, screenshots });
+    const rows = (data ?? []) as { id: string; storage_path: string }[];
+    if (!rows.length) break;
+    const removed = await admin.storage.from('support-files').remove(rows.map((r) => r.storage_path));
+    if (removed.error) return json(500, { code: 'PURGE_FAILED', purged, documents, screenshots });
+    const { data: n, error: doneError } = await admin.rpc('support_files_purged', { p_ids: rows.map((r) => r.id) });
+    if (doneError) return json(500, { code: 'PURGE_FAILED', purged, documents, screenshots });
+    screenshots += (n as number) ?? 0;
+  }
+  return json(200, { purged, documents, screenshots });
 });
