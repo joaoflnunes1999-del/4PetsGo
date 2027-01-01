@@ -2893,4 +2893,6 @@ export const NL: Dictionary = {
   "Suggestions indisponibles pour le moment.": "Suggesties momenteel niet beschikbaar.",
   "Vérifiez le téléphone du vétérinaire.": "Controleer het telefoonnummer van de dierenarts.",
   "Vérifiez le téléphone du contact d’urgence.": "Controleer het telefoonnummer van de noodcontactpersoon.",
+  "Décrivez votre logement : type, surface et jardin.": "Beschrijf uw woning: type, oppervlakte en tuin.",
+  "Ex. 50": "Bijv. 50",
 };

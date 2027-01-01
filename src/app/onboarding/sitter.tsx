@@ -50,6 +50,9 @@ import { MissingHint } from '@/components/onboarding/MissingHint';
 
 const SERVICES: ServiceType[] = ['boarding', 'homeVisits', 'dogWalking'];
 const RADII = [5, 10, 15, 20, 30];
+/** The home while it is being described: housing and garden stay unchosen until the Pet Sitter picks them. */
+type HomeDraft = Omit<HomeDetails, 'housing' | 'garden' | 'surfaceM2'> & Partial<Pick<HomeDetails, 'housing' | 'garden'>>;
+
 const GARDEN: { value: HomeDetails['garden']; label: string }[] = [
   { value: 'none', label: 'Pas de jardin' },
   { value: 'fenced', label: 'Jardin clôturé' },
@@ -72,7 +75,7 @@ const SLIDES = [
   { stage: 'Votre profil', title: 'Présentez-vous', subtitle: 'Ce que les propriétaires liront sur votre profil.', photo: require('@/assets/images/signup/charter.jpg') },
 ] as const;
 /** The slide where each field of `missing` is asked. */
-const FIELD_SLIDE: Record<string, number> = { civility: 0, firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, status: 3, business: 3, statusAttest: 3, address: 4, services: 5, walk: 5, animals: 6, rates: 6, charter: 7 };
+const FIELD_SLIDE: Record<string, number> = { civility: 0, firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, status: 3, business: 3, statusAttest: 3, address: 4, services: 5, walk: 5, animals: 6, rates: 6, home: 7, charter: 7 };
 
 function ToggleRow({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -130,15 +133,11 @@ export default function SitterOnboarding() {
   const [rates, setRates] = useDraft<Partial<Record<SizeCategory, string>>>('signup:sitter:rates', {});
   const [walkPrice, setWalkPrice] = useDraft('signup:sitter:walkPrice', '');
   const [radius, setRadius] = useDraft('signup:sitter:radius', 10);
-  const [home, setHome] = useDraft<HomeDetails>('signup:sitter:home', {
-    housing: 'apartment',
-    surfaceM2: 50,
-    balcony: false,
-    garden: 'none',
-    children: false,
-    canSeparate: true,
-  });
-  const [surface, setSurface] = useDraft('signup:sitter:surface', '50');
+  // Nothing is chosen for the member (founder's request of 01/01/2027): the home is described by the Pet Sitter only.
+  const [home, setHome] = useDraft<HomeDraft>('signup:sitter:homeDetails', { balcony: false, children: false, canSeparate: false });
+  const [surface, setSurface] = useDraft('signup:sitter:surfaceM2', '');
+  const surfaceM2 = Number(surface);
+  const homeReady = !!home.housing && !!home.garden && Number.isInteger(surfaceM2) && surfaceM2 > 0;
 
   // Before a city is picked, the device's region (system settings) decides the country and currency.
   const country = cityId ? getCity(cityId).country : deviceCountry();
@@ -189,6 +188,7 @@ export default function SitterOnboarding() {
     (!walking || species.includes('dog')) &&
     Object.keys(rateErrors).length === 0 &&
     (!walking || (Number.isFinite(walkCents) && walkCents > 0)) &&
+    (!services.includes('boarding') || homeReady) &&
     charter;
 
   // What still blocks "Publier mon profil", in the order of the form: shown above the button (never a silent grey
@@ -229,6 +229,8 @@ export default function SitterOnboarding() {
                           ? ['Corrigez vos tarifs par jour (minimum 4PetsGo).', 'rates']
                           : walking && !(Number.isFinite(walkCents) && walkCents > 0)
                             ? ['Indiquez le prix d’une promenade.', 'walk']
+                            : services.includes('boarding') && !homeReady
+                              ? ['Décrivez votre logement : type, surface et jardin.', 'home']
                             : ['Acceptez la Charte du Pet Sitter 4PetsGo.', 'charter']
     : undefined;
 
@@ -280,7 +282,7 @@ export default function SitterOnboarding() {
       acceptedSpecies: species,
       acceptedSizes: sizes,
       services: svc,
-      home: services.includes('boarding') ? { ...home, surfaceM2: Number(surface) || 0 } : undefined,
+      home: services.includes('boarding') && home.housing && home.garden ? { ...home, housing: home.housing, garden: home.garden, surfaceM2 } : undefined,
       certifications: [],
       pawPoints: 0,
       completedMissions: 0,
@@ -608,16 +610,27 @@ export default function SitterOnboarding() {
         <Stepper label="Années d’expérience" value={experience} onChange={setExperience} min={0} max={40} />
 
         {services.includes('boarding') ? (
+          <RevealTarget id="home">
           <Card style={styles.gap}>
             <Text variant="title">My Home & Environment</Text>
             <View style={styles.chips}>
-              <Chip label="Appartement" selected={home.housing === 'apartment'} onPress={() => setHome({ ...home, housing: 'apartment' })} />
-              <Chip label="Maison" selected={home.housing === 'house'} onPress={() => setHome({ ...home, housing: 'house' })} />
+              <Chip label="Appartement" selected={home.housing === 'apartment'} onPress={() => setHome({ ...home, housing: 'apartment' })} testID="home-apartment" />
+              <Chip label="Maison" selected={home.housing === 'house'} onPress={() => setHome({ ...home, housing: 'house' })} testID="home-house" />
             </View>
-            <Input label="Surface" value={surface} onChangeText={setSurface} keyboardType="number-pad" suffix="m²" />
+            <Input
+              label="Surface"
+              required
+              value={surface}
+              onChangeText={(t) => setSurface(t.replace(/\D/g, ''))}
+              keyboardType="number-pad"
+              placeholder="Ex. 50"
+              maxLength={5}
+              suffix="m²"
+              testID="home-surface"
+            />
             <View style={styles.chips}>
               {GARDEN.map((g) => (
-                <Chip key={g.value} label={g.label} selected={home.garden === g.value} onPress={() => setHome({ ...home, garden: g.value })} />
+                <Chip key={g.value} label={g.label} selected={home.garden === g.value} onPress={() => setHome({ ...home, garden: g.value })} testID={`garden-${g.value}`} />
               ))}
             </View>
             <ToggleRow label="Balcon" value={home.balcony} onChange={(v) => setHome({ ...home, balcony: v })} />
@@ -630,6 +643,7 @@ export default function SitterOnboarding() {
               placeholder="Espèce, race, âge, tempérament"
             />
           </Card>
+          </RevealTarget>
         ) : null}
         <RevealTarget id="charter">
           <CharterAccept accepted={charter} onToggle={() => setCharter(!charter)} />

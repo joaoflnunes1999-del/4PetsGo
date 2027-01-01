@@ -1493,6 +1493,16 @@ try {
     await id('sitter-next').click();
     // 7 · Votre profil: presentation and the home (boarding).
     await page.getByText('My Home & Environment').waitFor();
+    // Nothing is chosen for the Pet Sitter (founder's request of 01/01/2027): housing, surface and garden start empty.
+    if ((await id('home-surface').inputValue()) !== '') throw new Error('the surface must start empty');
+    if ((await id('home-surface').getAttribute('placeholder')) !== 'Ex. 50') throw new Error('the surface shows Ex. 50');
+    if (await page.locator('[data-testid="home-apartment"][aria-selected="true"], [data-testid="home-house"][aria-selected="true"], [data-testid^="garden-"][aria-selected="true"]').count()) throw new Error('no housing or garden chosen by default');
+    await id('sitter-charter-open').waitFor();
+    await shot('sitter-home-empty');
+    await id('home-house').click();
+    await id('home-surface').fill('80');
+    if (!(await id('sitter-missing').getByText('Décrivez votre logement', { exact: false }).count())) throw new Error('the garden is still missing');
+    await id('garden-fenced').click();
     // Charte du Pet Sitter (29/12/2026): publishing waits for the box, the whole charter opens in a sheet.
     if (!(await id('sitter-submit').isDisabled())) throw new Error('publishing needs the charter');
     await id('sitter-missing').waitFor();

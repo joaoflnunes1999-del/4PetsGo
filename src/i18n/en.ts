@@ -2893,4 +2893,6 @@ export const EN: Dictionary = {
   "Suggestions indisponibles pour le moment.": "Suggestions unavailable right now.",
   "Vérifiez le téléphone du vétérinaire.": "Check the vet's phone number.",
   "Vérifiez le téléphone du contact d’urgence.": "Check the emergency contact's phone number.",
+  "Décrivez votre logement : type, surface et jardin.": "Describe your home: type, floor area and garden.",
+  "Ex. 50": "E.g. 50",
 };
