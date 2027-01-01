@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { AddressInput } from '@/components/onboarding/AddressSuggestions';
+import { PhoneInput } from '@/components/onboarding/PhoneInput';
 import { Button, Card, Chip, Icon, Input, Text, Tappable } from '@/components/ui';
 import type { CareFile, Medication } from '@/domain/types';
 import {
@@ -17,7 +18,10 @@ import {
   sizeText,
   type CareForm as Form,
 } from '@/features/care/careSheet';
+import { defaultDialIso, dialFor, phoneValue, splitPhone } from '@/features/account/signup';
+import { useLanguage } from '@/i18n';
 import { newId } from '@/store/ids';
+import { useAppStore } from '@/store/useAppStore';
 import { colors, radius, spacing, themedStyles } from '@/theme';
 
 type Props = {
@@ -27,6 +31,32 @@ type Props = {
   files: CareFile[];
   onFilesChange: (files: CareFile[]) => void;
 };
+
+/** A care sheet phone with the country's dialling code; stored in E.164 (founder's request of 01/01/2027). */
+function CarePhone({ label, value, onChange, testID }: { label: string; value: string; onChange: (v: string) => void; testID: string }) {
+  const language = useLanguage();
+  const addressCountry = useAppStore((s) => s.myAddress?.country);
+  const [initial] = useState(() => splitPhone(value, defaultDialIso({ addressCountry, language })));
+  const [iso, setIso] = useState(initial.iso);
+  const [typed, setTyped] = useState(initial.national);
+  const write = (nextIso: string, nextTyped: string) => onChange(phoneValue(dialFor(nextIso), nextTyped));
+  return (
+    <PhoneInput
+      label={label}
+      dialIso={iso}
+      onDialChange={(next) => {
+        setIso(next);
+        write(next, typed);
+      }}
+      value={typed}
+      onChangeText={(t) => {
+        setTyped(t);
+        write(iso, t);
+      }}
+      testID={testID}
+    />
+  );
+}
 
 /** One yes / no question of the care sheet. */
 function Question({ title, no, value, onChange, testID }: { title: string; no: string; value?: boolean; onChange: (v: boolean) => void; testID: string }) {
@@ -203,14 +233,7 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
       <View style={styles.question} testID="care-emergency">
         <Text variant="title">En cas d’urgence</Text>
         <Input label="Vétérinaire habituel" value={form.vetName} onChangeText={(t) => set({ vetName: t })} maxLength={100} testID="care-vet-name" />
-        <Input
-          label="Téléphone du vétérinaire"
-          value={form.vetPhone}
-          onChangeText={(t) => set({ vetPhone: t })}
-          keyboardType="phone-pad"
-          maxLength={30}
-          testID="care-vet-phone"
-        />
+        <CarePhone label="Téléphone du vétérinaire" value={form.vetPhone} onChange={(v) => set({ vetPhone: v })} testID="care-vet-phone" />
         <AddressInput label="Adresse du vétérinaire (facultatif)" value={form.vetAddress} onChangeText={(t) => set({ vetAddress: t })} maxLength={300} testID="care-vet-address" />
         <Input
           label="Contact d’urgence (nom)"
@@ -220,14 +243,7 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
           maxLength={100}
           testID="care-emergency-name"
         />
-        <Input
-          label="Téléphone du contact d’urgence"
-          value={form.emergencyPhone}
-          onChangeText={(t) => set({ emergencyPhone: t })}
-          keyboardType="phone-pad"
-          maxLength={30}
-          testID="care-emergency-phone"
-        />
+        <CarePhone label="Téléphone du contact d’urgence" value={form.emergencyPhone} onChange={(v) => set({ emergencyPhone: v })} testID="care-emergency-phone" />
         <Input
           label="Soins urgents si je ne réponds pas : jusqu’à (montant)"
           value={form.emergencyLimit}

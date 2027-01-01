@@ -267,7 +267,17 @@ try {
     await id('care-special-no').click();
     // B7: usual vet, emergency contact and urgent care allowed when the Owner cannot be reached.
     await id('care-vet-name').fill('Clinique des Tilleuls');
+    // Care sheet phones carry the country's dialling code (founder's request of 01/01/2027): a Swiss vet, then back to France.
+    await id('care-vet-phone-dial').click();
+    await id('dial-CH').click();
+    await id('dial-CH').waitFor({ state: 'detached' });
+    await id('care-vet-phone-dial').getByText('+41').waitFor();
     await id('care-vet-phone').fill('04 50 00 00 00');
+    await shot('care-vet-phone-dial');
+    await id('care-vet-phone-dial').click();
+    await id('dial-FR').click();
+    await id('dial-FR').waitFor({ state: 'detached' });
+    await id('care-vet-phone-dial').getByText('+33').waitFor();
     // The vet's address suggests full addresses too (founder's request of 01/01/2027); choosing one writes the whole line.
     await id('care-vet-address').pressSequentially('5 Avenue Anatole France Paris', { delay: 30 });
     await id('care-vet-address-suggestion-0').getByText('75007 Paris', { exact: false }).waitFor({ timeout: 15000 });
@@ -278,6 +288,10 @@ try {
     await id('care-emergency-name').fill('Marie');
     await id('care-review').waitFor();
     if (!(await id('care-review').isDisabled())) throw new Error('an emergency contact needs a phone');
+    if (!/\+33/.test(await id('care-emergency-phone-dial').innerText())) {
+      await id('care-emergency-phone-dial').click();
+      await id('dial-FR').click();
+    }
     await id('care-emergency-phone').fill('06 11 22 33 44');
     await id('care-emergency-limit').fill('300');
     await page.getByText('Les frais vétérinaires restent à votre charge. 4PetsGo ne fournit pas d’assurance.').waitFor();

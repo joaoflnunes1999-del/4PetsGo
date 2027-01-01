@@ -121,6 +121,25 @@ export function toE164(code: DialCode, typed: string): string | undefined {
   return code.lengths.includes(digits.length) ? `${code.dial}${digits}` : undefined;
 }
 
+/** A number in E.164 ("+33612345678"). */
+export const isE164 = (v: string): boolean => /^\+[1-9]\d{6,14}$/.test(v);
+
+/**
+ * A stored number back into the field (care sheet, founder's request of 01/01/2027): the longest dialling code it
+ * starts with and the rest; a number typed before the dialling code existed stays as typed, with the default code.
+ */
+export function splitPhone(stored: string, fallbackIso: string): { iso: string; national: string } {
+  const v = stored.replace(/[^\d+]/g, '');
+  const code = v.startsWith('+') ? [...DIAL_CODES].sort((a, b) => b.dial.length - a.dial.length).find((c) => v.startsWith(c.dial)) : undefined;
+  return code ? { iso: code.iso, national: v.slice(code.dial.length) } : { iso: fallbackIso, national: stored.trim() };
+}
+
+/** What a phone field stores: E.164 when the number fits its country, otherwise the code and what was typed (refused by the form). */
+export function phoneValue(code: DialCode, typed: string): string {
+  if (!typed.trim()) return '';
+  return toE164(code, typed) ?? `${code.dial} ${typed.trim()}`;
+}
+
 // ---------------------------------------------------------------------------
 // Password: at least 8 characters, a letter and a digit; the confirmation must match.
 // ---------------------------------------------------------------------------

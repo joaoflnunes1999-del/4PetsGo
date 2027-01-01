@@ -2891,4 +2891,6 @@ export const IT: Dictionary = {
   "Vous pourrez en envoyer un autre demain. Pour compléter un signalement, répondez dans « Mes signalements ».": "Potrai inviarne un’altra domani. Per completare una segnalazione, rispondi in «Le mie segnalazioni».",
   "Paiement": "Pagamento",
   "Suggestions indisponibles pour le moment.": "Suggerimenti non disponibili al momento.",
+  "Vérifiez le téléphone du vétérinaire.": "Controlli il telefono del veterinario.",
+  "Vérifiez le téléphone du contact d’urgence.": "Controlli il telefono del contatto di emergenza.",
 };

@@ -67,8 +67,10 @@ describe('care sheet', () => {
     expect(parseLimit('20000')).toBeUndefined();
     const f = { ...careFormFor(undefined), answers: { meds: false, allergies: false, special: false } };
     expect(careFormMissing({ ...f, emergencyName: 'Marie' })).toEqual(['Complétez le contact d’urgence : nom et téléphone.']);
-    expect(careFormMissing({ ...f, emergencyName: 'Marie', emergencyPhone: '0611223344', emergencyLimit: '300' })).toEqual([]);
-    const back = careFormFor(careFromForm({ ...f, emergencyName: 'Marie', emergencyPhone: '0611223344', emergencyLimit: '300' }, { medications: [] }));
+    expect(careFormMissing({ ...f, emergencyName: 'Marie', emergencyPhone: '+33611223344', emergencyLimit: '300' })).toEqual([]);
+    expect(careFormMissing({ ...f, emergencyName: 'Marie', emergencyPhone: '0611223344' })).toEqual(['Vérifiez le téléphone du contact d’urgence.']);
+    expect(careFormMissing({ ...f, vetPhone: '+33 0450' })).toEqual(['Vérifiez le téléphone du vétérinaire.']);
+    const back = careFormFor(careFromForm({ ...f, emergencyName: 'Marie', emergencyPhone: '+33611223344', emergencyLimit: '300' }, { medications: [] }));
     expect(back.emergencyLimit).toBe('300');
   });
 

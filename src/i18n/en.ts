@@ -2891,4 +2891,6 @@ export const EN: Dictionary = {
   "Vous pourrez en envoyer un autre demain. Pour compléter un signalement, répondez dans « Mes signalements ».": "You can send another one tomorrow. To add to a report, reply in “My reports”.",
   "Paiement": "Payment",
   "Suggestions indisponibles pour le moment.": "Suggestions unavailable right now.",
+  "Vérifiez le téléphone du vétérinaire.": "Check the vet's phone number.",
+  "Vérifiez le téléphone du contact d’urgence.": "Check the emergency contact's phone number.",
 };

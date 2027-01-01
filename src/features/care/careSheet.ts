@@ -5,6 +5,7 @@
  * server's (`sign_pet_care`): any later change of the sheet or of its prescriptions asks for a new one.
  */
 import type { CareFile, Currency, Medication, MedRoute, MedUnit, PetProfile } from '@/domain/types';
+import { isE164 } from '@/features/account/signup';
 import { formatMoney } from '@/features/pricing/pricing';
 
 /** Version of the attestation text the Owner reads before signing (kept with each proof on the server). */
@@ -124,6 +125,8 @@ export function careFormMissing(f: CareForm): string[] {
   if (f.answers.allergies && !f.allergies.trim()) out.push('Indiquez ses allergies.');
   if (f.answers.special && !f.specialCare.trim() && !f.healthConditions.trim()) out.push('Décrivez ses soins particuliers.');
   if (!!f.emergencyName.trim() !== !!f.emergencyPhone.trim()) out.push('Complétez le contact d’urgence : nom et téléphone.');
+  if (f.vetPhone.trim() && !isE164(f.vetPhone)) out.push('Vérifiez le téléphone du vétérinaire.');
+  if (f.emergencyPhone.trim() && !isE164(f.emergencyPhone)) out.push('Vérifiez le téléphone du contact d’urgence.');
   if (f.emergencyLimit.trim() && parseLimit(f.emergencyLimit) === undefined) out.push('Montant des soins urgents : un nombre entier, 10 000 au plus.');
   return out;
 }

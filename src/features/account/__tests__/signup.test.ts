@@ -1,6 +1,6 @@
 import { uniqueHandle } from '@/features/owners/handle';
 
-import { ageOn, birthDateError, defaultDialIso, dialFor, phoneExample, formatBirthInput, handleStatus, parseBirthDate, passwordError, seededRandom, toE164 } from '../signup';
+import { ageOn, birthDateError, defaultDialIso, dialFor, phoneExample, formatBirthInput, handleStatus, parseBirthDate, passwordError, seededRandom, toE164, isE164, splitPhone, phoneValue } from '../signup';
 
 const NOW = new Date('2026-12-01T12:00:00Z');
 
@@ -77,5 +77,24 @@ describe('default dialling code', () => {
       const c = dialFor(iso);
       expect(c.lengths).toContain(phoneExample(c).replace(/\D/g, '').length);
     }
+  });
+});
+
+describe('phones with a dialling code', () => {
+  it('recognises E.164 numbers', () => {
+    expect(isE164('+33612345678')).toBe(true);
+    expect(isE164('06 12 34 56 78')).toBe(false);
+    expect(isE164('+33 6')).toBe(false);
+  });
+  it('splits a stored number into its country and national part', () => {
+    expect(splitPhone('+41791234567', 'FR')).toEqual({ iso: 'CH', national: '791234567' });
+    expect(splitPhone('+352628123456', 'FR')).toEqual({ iso: 'LU', national: '628123456' });
+    expect(splitPhone('04 50 00 00 00', 'FR')).toEqual({ iso: 'FR', national: '04 50 00 00 00' });
+    expect(splitPhone('', 'CH')).toEqual({ iso: 'CH', national: '' });
+  });
+  it('stores what is typed in E.164, or as typed with its code when it does not fit', () => {
+    expect(phoneValue(dialFor('FR'), '04 50 00 00 00')).toBe('+33450000000');
+    expect(phoneValue(dialFor('FR'), '0612')).toBe('+33 0612');
+    expect(phoneValue(dialFor('FR'), '  ')).toBe('');
   });
 });

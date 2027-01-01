@@ -5,23 +5,22 @@ import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 
 import { dropDrafts, useDraft } from '@/store/drafts';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { AddressNotice } from '@/components/address/AddressNotice';
 import { AddressPicker, type PickedPlace } from '@/components/onboarding/AddressPicker';
 import { addressFromPlace } from '@/features/address/memberAddress';
 import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
 import { NameFields, useNameFields } from '@/components/onboarding/NameFields';
+import { PhoneInput } from '@/components/onboarding/PhoneInput';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { FIRST_MEMBER_STEP, SITTER_SIGNUP_STEPS } from '@/components/onboarding/ownerJourney';
 import { ActionSheet, AnimatedIcon, Button, Card, Chip, Icon, Input, RequiredMark, RevealTarget, Stepper, Switch, Tappable, Text } from '@/components/ui';
 import {
   ageOn,
   birthDateError,
-  DIAL_CODES,
   defaultDialIso,
   dialFor,
-  phoneExample,
   formatBirthInput,
   parseBirthDate,
   passwordError,
@@ -104,7 +103,6 @@ export default function SitterOnboarding() {
   const [geo] = useState(geoCountry);
   // Chosen by hand, else from the address, the visitor's country, then the language (17/12/2026).
   const [pickedDial, setDialIso] = useDraft<string | undefined>('signup:sitter:dialPicked', undefined);
-  const [dialOpen, setDialOpen] = useState(false);
   const [phone, setPhone] = useDraft('signup:sitter:phone', '');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -172,9 +170,7 @@ export default function SitterOnboarding() {
   const age = birthIso ? ageOn(birthIso) : 0;
   const dialIso = pickedDial ?? defaultDialIso({ addressCountry: place?.address?.country ?? (cityId ? getCity(cityId).country : undefined), geoCountry: geo, language });
   const dial = dialFor(dialIso);
-  const phoneHint = phoneExample(dial);
   const phoneE164 = toE164(dial, phone);
-  const phoneError = phone.replace(/\D/g, '').length >= 6 && !phoneE164 ? 'Numéro incomplet ou trop long pour ce pays' : undefined;
   const pwError = passwordError(password);
   const emailError = !social && email.trim() && !isValidEmail(email) ? 'Adresse e-mail invalide' : undefined;
   // Signed in with an e-mail account that has no profile yet (form lost on another browser): the password exists.
@@ -474,27 +470,15 @@ export default function SitterOnboarding() {
           />
         </RevealTarget>
         <RevealTarget id="phone">
-          <Input
+          <PhoneInput
             label="Téléphone principal"
             required
+            dialIso={dialIso}
+            onDialChange={setDialIso}
             value={phone}
             onChangeText={setPhone}
-            keyboardType="phone-pad"
-            autoComplete="tel"
-            placeholder={phoneHint}
-            error={phoneError}
-            leading={
-              <Tappable
-                accessibilityRole="button"
-                accessibilityLabel="Indicatif du pays"
-                onPress={() => setDialOpen(true)}
-                style={styles.dial}
-                testID="sitter-dial">
-                <Text variant="bodyStrong">{dial.dial}</Text>
-                <Icon name="chevron-down" size={14} color="textMuted" />
-              </Tappable>
-            }
             testID="sitter-phone"
+            dialTestID="sitter-dial"
           />
         </RevealTarget>
         </>
@@ -653,17 +637,6 @@ export default function SitterOnboarding() {
         </>
       ) : null}
       <ActionSheet
-        visible={dialOpen}
-        onClose={() => setDialOpen(false)}
-        title="Indicatif du pays"
-        actions={DIAL_CODES.map((c) => ({
-          label: `${c.country} (${c.dial})`,
-          icon: c.iso === dialIso ? ('check' as const) : undefined,
-          onPress: () => setDialIso(c.iso),
-          testID: `dial-${c.iso}`,
-        }))}
-      />
-      <ActionSheet
         visible={photoOpen}
         onClose={() => setPhotoOpen(false)}
         title="Photo de profil"
@@ -701,15 +674,6 @@ const styles = themedStyles(() => ({
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  dial: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 2,
-    paddingRight: spacing.sm,
-    marginRight: spacing.xs,
-    borderRightWidth: StyleSheet.hairlineWidth,
-    borderRightColor: colors.border,
   },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   gap: { gap: spacing.md },

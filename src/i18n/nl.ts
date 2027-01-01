@@ -2891,4 +2891,6 @@ export const NL: Dictionary = {
   "Vous pourrez en envoyer un autre demain. Pour compléter un signalement, répondez dans « Mes signalements ».": "Morgen kun je er nog een sturen. Om een melding aan te vullen, antwoord je in ‘Mijn meldingen’.",
   "Paiement": "Betaling",
   "Suggestions indisponibles pour le moment.": "Suggesties momenteel niet beschikbaar.",
+  "Vérifiez le téléphone du vétérinaire.": "Controleer het telefoonnummer van de dierenarts.",
+  "Vérifiez le téléphone du contact d’urgence.": "Controleer het telefoonnummer van de noodcontactpersoon.",
 };
