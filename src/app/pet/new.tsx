@@ -118,7 +118,6 @@ export default function NewPet() {
   };
   // A dog's weight is mandatory (it drives the minimum price — never explained to owners, to avoid under-declaring).
   const weightMissing = species === 'dog' && !weight.trim();
-  const nameOk = name.trim().length >= 1 && !!breedId;
   // What blocks « Continuer », with its field (founder's request of 01/01/2027: the button shows it when pressed).
   const nameMissing: [string, string] | null = !name.trim() ? ['Indiquez son nom.', 'petName'] : !breedId ? [kinds ? 'Choisissez son espèce.' : 'Choisissez sa race.', 'petBreed'] : null;
   const detailsMissing: [string, string] | null = errors.age
