@@ -73,7 +73,7 @@
       <img class="hero-bg" src="/img/street-1600.webp?v=57c384bd80" srcset="/img/street-960.webp?v=6b1e8bbed8 960w, /img/street-1600.webp?v=57c384bd80 1600w, /img/street-2400.webp?v=40b45e6957 2400w, /img/street-3200.webp?v=bc76273fa9 3200w, /img/street-4800.webp?v=d032a2b9f7 4800w" sizes="(max-width: 760px) calc(58vh * 1.78), (max-aspect-ratio: 16/9) calc(100vh * 1.78), 100vw" width="1600" height="900" alt="Una donna porta a spasso il suo golden retriever in una strada al tramonto" fetchpriority="high">
       <div class="container hero-inner">
         <h1 class="hero-h"><span class="hero-word">Pet Sitter</span> <span class="hero-sub">di fiducia, vicino a Lei</span></h1>
-        <form class="hero-bar" action="/pet-sitters" method="get">
+        <form class="hero-bar" id="search" action="/pet-sitters" method="get">
           <input type="hidden" name="lang" value="it">
           <div class="hb-f hb-svc">
             <span class="hb-i"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span>
@@ -221,7 +221,7 @@
             </div>
           </article>
         </div>
-        <div class="svc-cta"><a class="btn btn-primary" href="/onboarding/role?lang=it">Trovare il mio Pet Sitter</a></div>
+        <div class="svc-cta"><a class="btn btn-primary" href="#search" data-to-search>Trovare il mio Pet Sitter</a></div>
       </div>
     </section>
 
@@ -454,6 +454,6 @@
     </div>
   </footer>
   <script src="/address.js?v=f656d43c18" defer></script>
-  <script src="/landing.js?v=e65297575f" defer></script>
+  <script src="/landing.js?v=eb7fd59b4c" defer></script>
 </body>
 </html>

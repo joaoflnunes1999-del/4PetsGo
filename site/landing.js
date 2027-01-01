@@ -553,6 +553,7 @@ function stretchTabs(list, tabs) {
     opts.forEach(function (el) { el.setAttribute('aria-selected', el.dataset.value === select.value ? 'true' : 'false'); });
   }
   select.hidden = true;
+  select.addEventListener('change', sync);
   select.parentNode.insertBefore(pick, select);
   field.appendChild(list);
   sync();
@@ -593,6 +594,29 @@ function stretchTabs(list, tabs) {
     opts[(at + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length].focus();
   });
   document.addEventListener('pointerdown', function (e) { if (!field.contains(e.target)) close(false); });
+})();
+
+// « Trouver mon Pet Sitter » under the services (founder's request of 01/01/2027): back up to the hero search, with the
+// service of the card in front already chosen, instead of the sign-up. Without JS, the link jumps to the form.
+(function () {
+  var link = document.querySelector('a[data-to-search]');
+  var form = document.getElementById('search');
+  if (!link || !form) return;
+  link.addEventListener('click', function (e) {
+    e.preventDefault();
+    var front = document.querySelector('.svc-card[data-pos="0"]');
+    var select = form.querySelector('select[name="service"]');
+    var k = front ? Number(front.id.replace('svc-card-', '')) : NaN;
+    if (select && select.options[k] && select.selectedIndex !== k) {
+      select.selectedIndex = k;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    form.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+    // A mouse goes straight to « Où ? »; on a phone the keyboard would cover the bar before it arrives.
+    var where = form.querySelector('input[name="cp"]');
+    if (where && window.matchMedia('(pointer: fine)').matches) where.focus({ preventScroll: true });
+  });
 })();
 
 // Address of the hero search (founder's request of 30/12/2026): suggestions from the official directories while
