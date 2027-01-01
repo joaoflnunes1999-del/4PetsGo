@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { AddressMissing, AddressNotice } from '@/components/address/AddressNotice';
 import { AddToCalendar } from '@/components/calendar/AddToCalendar';
+import { ReportSheet } from '@/components/support/ReportSheet';
 import { useEffect, useState } from 'react';
 import { Platform, View } from 'react-native';
 
@@ -54,6 +55,8 @@ export default function RequestDetail() {
   const [confirmError, setConfirmError] = useState<string>();
   const hasChat = useAppStore((s) => !!s.chats[id]);
   const chatStatus = useAppStore((s) => s.chats[id]?.status);
+  const missionId = useAppStore((s) => s.chats[id]?.remote?.missionId);
+  const [reportOpen, setReportOpen] = useState(false);
   const chatTrial = useAppStore((s) => s.chats[id]?.trial);
   const [confirmMissionCancel, setConfirmMissionCancel] = useState(false);
   const isRemote = useAppStore((s) => !!s.requests.find((r) => r.id === id)?.remote);
@@ -221,6 +224,17 @@ export default function RequestDetail() {
                   otherHandle={viewer === 'owner' ? lockedSitter.handle : request.ownerName}
                   petNames={pets.length ? pets.map((p) => p.name) : (request.petSummaries ?? []).map((p) => p.name)}
                 />
+              ) : null}
+              {/* Support (31/12/2026): a problem with this mission goes to the 4PetsGo team, with its facts. */}
+              {missionId ? (
+                <>
+                  <Button label="Signaler un problème" icon="flag" variant="ghost" onPress={() => setReportOpen(true)} testID="mission-report" />
+                  <ReportSheet
+                    visible={reportOpen}
+                    onClose={() => setReportOpen(false)}
+                    mission={{ id: missionId, start: request.startDate, otherHandle: viewer === 'owner' ? lockedSitter.handle : request.ownerName }}
+                  />
+                </>
               ) : null}
             </>
           ) : viewer === 'owner' ? (

@@ -166,6 +166,8 @@ export const SERVER_ERROR_MESSAGES: Record<string, string> = {
   FORBIDDEN: 'Cette action n’est pas autorisée pour votre compte.',
   NOT_AUTHENTICATED: 'Connectez-vous pour continuer.',
   RATE_LIMITED: 'Trop de requêtes. Réessayez dans un instant.',
+  TICKET_CLOSED: 'Ce signalement est traité. Pour un nouveau problème, envoyez un autre signalement.',
+  TEXT_REQUIRED: 'Écrivez quelques mots.',
   INVALID_STATUS: 'Cette action n’est plus possible à cette étape de la mission.',
   EARLY_REASON_REQUIRED: 'Indiquez pourquoi la mission se termine plus tôt.',
   ADMIN_REQUIRED: 'Cet espace est réservé au compte administrateur de 4PetsGo.',

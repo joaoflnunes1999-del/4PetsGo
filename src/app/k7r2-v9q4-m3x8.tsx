@@ -6,6 +6,7 @@ import { View } from 'react-native';
 import { AdminTabBar, Picker } from '@/components/admin/AdminParts';
 import { AdminSubTabs, AdminTabContent, type AdminData } from '@/components/admin/AdminTabs';
 import { Button, Card, EmptyState, Input, Screen, SkeletonLines, Text } from '@/components/ui';
+import { subCounts, todoCount } from '@/features/admin/todo';
 import { accountingSheets, ADMIN_TABS, firstSub, PERIODS, reloadDelay, SUBSCRIPTION_KINDS, type AdminTabKey, type GrowthUnit } from '@/features/admin/admin';
 import { buildXlsx } from '@/features/admin/xlsx';
 import { currentLanguage, tr } from '@/i18n';
@@ -26,6 +27,7 @@ import {
   verifiedTotp,
   verifyTotp,
   watchAdminPulses,
+  fetchAdminTodo,
 } from '@/lib/admin';
 import { saveXlsx } from '@/lib/saveFile';
 import { signOutRemote } from '@/lib/remote';
@@ -155,8 +157,9 @@ export default function AdminScreen() {
 
 function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   const bp = useBreakpoint();
-  const [tab, setTab] = useState<AdminTabKey>('home');
-  const [sub, setSub] = useState('');
+  // « À faire » first (31/12/2026): what waits for the founder.
+  const [tab, setTab] = useState<AdminTabKey>('todo');
+  const [sub, setSub] = useState(firstSub('todo'));
   const [days, setDays] = useState<number | null>(30);
   const [country, setCountry] = useState<string | null>(null);
   const [unit, setUnit] = useState<GrowthUnit>('month');
@@ -178,11 +181,12 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
         fetchAdminTips(days, country),
         fetchIndividualWatch(),
         fetchAdminDocuments('pending'),
+        fetchAdminTodo(),
       ]),
     [days, country, unit],
   );
   const apply = useCallback((res: Awaited<ReturnType<typeof fetchAll>>) => {
-    const [dashboard, series, insights, growth, recent, subscriptions, marketing, tips, individuals, documents] = res;
+    const [dashboard, series, insights, growth, recent, subscriptions, marketing, tips, individuals, documents, todo] = res;
     setData((prev) => ({
       dashboard: dashboard.ok ? dashboard.value : prev.dashboard,
       series: series.ok ? series.value : prev.series,
@@ -194,6 +198,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
       tips: tips.ok ? tips.value : prev.tips,
       individuals: individuals.ok ? individuals.value : prev.individuals,
       pendingDocuments: documents.ok ? documents.value.length : prev.pendingDocuments,
+      todo: todo.ok ? todo.value : prev.todo,
     }));
     const failed = res.find((r) => !r.ok);
     setError(failed && !failed.ok ? failed.error : undefined);
@@ -230,6 +235,10 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
     };
   }, []);
 
+  const reloadTodo = useCallback(() => {
+    fetchAdminTodo().then((r) => r.ok && setData((prev) => ({ ...prev, todo: r.value })));
+  }, []);
+
   const openTab = (k: AdminTabKey) => {
     setTab(k);
     setSub(firstSub(k));
@@ -262,9 +271,10 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
   return (
     <Screen wide title="Admin">
       <View style={styles.head}>
-        <AdminTabBar value={tab} onChange={openTab} />
-        <AdminSubTabs tab={tab} subs={subs} value={sub} onChange={setSub} />
-        <View style={styles.filters}>
+        <AdminTabBar value={tab} onChange={openTab} counts={{ todo: todoCount(data.todo) }} />
+        <AdminSubTabs tab={tab} subs={subs} value={sub} onChange={setSub} counts={tab === 'todo' ? subCounts(data.todo) : undefined} />
+        {/* « À faire » is not filtered by period or country. */}
+        <View style={[styles.filters, tab === 'todo' ? styles.hidden : null]}>
           <Picker title="Période" value={days} options={PERIODS.map((p) => ({ value: p.days, label: p.label }))} onChange={setDays} testID="admin-period" />
           <Picker title="Pays" value={country} options={COUNTRY_FILTERS.map((c) => ({ value: c, label: c ?? 'Tous les pays' }))} onChange={setCountry} testID="admin-country" />
         </View>
@@ -289,6 +299,11 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
             exporting={exporting}
             exportNote={exportNote}
             onSignOut={onSignOut}
+            onTodoChanged={reloadTodo}
+            onOpen={(t, s) => {
+              setTab(t);
+              setSub(s);
+            }}
           />
         </View>
       )}
@@ -297,6 +312,7 @@ function Dashboard({ onSignOut }: { onSignOut: () => void }) {
 }
 
 const styles = themedStyles(() => ({
+  hidden: { display: 'none' },
   mfa: { gap: spacing.md, maxWidth: 520, alignSelf: 'center', width: '100%' },
   qrWrap: { alignSelf: 'center', backgroundColor: colors.surface, padding: spacing.sm, borderRadius: concentricRadius(radius.lg, spacing.lg) },
   qr: { width: 200, height: 200 },

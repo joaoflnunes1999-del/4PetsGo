@@ -18,15 +18,20 @@ import { DeepLinkGate } from '@/components/navigation/DeepLinkGate';
 import { EdgeSwipeBack } from '@/components/navigation/EdgeSwipeBack';
 import { switchTheme, themeStarted } from '@/components/system/themeSwitch';
 import { effectiveTheme, shownTheme, themeReturnTo } from '@/features/theme/themePref';
+import { captureError, installErrorCapture, setErrorScreen } from '@/lib/errorCapture';
 import { useAppStore, useHydrated } from '@/store/useAppStore';
 import { colors, themeMode } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 // Opened from the website in another language ("?lang=de"): that language from the first screen.
 applyLanguageFromUrl();
+// App errors go to the admin's « Bugs » (31/12/2026).
+installErrorCapture();
 
 /** Any screen that fails to render shows the calm "momentarily unavailable" card, with "Réessayer". */
-export function ErrorBoundary({ retry }: { error: Error; retry: () => Promise<void> }) {
+export function ErrorBoundary({ error, retry }: { error: Error; retry: () => Promise<void> }) {
+  // The admin's « Bugs » hear of it (support desk, 31/12/2026).
+  useEffect(() => captureError(error), [error]);
   return <ServiceNotice onRetry={() => void retry()} />;
 }
 
@@ -55,7 +60,10 @@ export default function RootLayout() {
   }, [ready]);
   // « Online » for the admin dashboard: the member opens a screen (at most one write every 2 minutes).
   const path = usePathname();
-  useEffect(() => noteActivity(), [path]);
+  useEffect(() => {
+    noteActivity();
+    setErrorScreen(path);
+  }, [path]);
 
   // Night mode (18/12/2026): the member's choice, or the phone's setting in automatic mode. A change remounts the
   // screens under a new key (their styles are made once per render tree), then returns to the same page.

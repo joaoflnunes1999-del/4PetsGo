@@ -7,9 +7,11 @@ import { Button, Icon, PopIn, Tappable, Text, ConcentricView } from '@/component
 import { cancellationAlerts } from '@/features/notifications/alerts';
 import { careToRead } from '@/features/care/careSheet';
 import { likeKey, unseenLikes, type LikeActivity } from '@/features/likes/likes';
+import { isUnread } from '@/features/support/support';
 import { tr, useLanguage } from '@/i18n';
 import { formatDay } from '@/lib/dates';
 import { localIdOf } from '@/store/likes';
+import { useSupportLive, useSupportStore } from '@/store/support';
 import { findSitter, useAppStore } from '@/store/useAppStore';
 import { colors, layout, radius, shadow, spacing, themedStyles } from '@/theme';
 
@@ -48,6 +50,8 @@ export function AlertsCenter() {
   const clubAlerts = useAppStore((s) => s.clubWatch?.alerts);
   const lang = useLanguage();
   const insets = useSafeAreaInsets();
+  useSupportLive();
+  const tickets = useSupportStore((s) => s.tickets);
 
   const alerts = cancellationAlerts(requests, role, dismissed ?? []);
   const alert = alerts[0];
@@ -169,6 +173,31 @@ export function AlertsCenter() {
     };
   }, [chats, role, requests, pets, dismissed, lang]);
 
+  // Support (31/12/2026): a banner and a browser notification for each new reply (not those already there at opening).
+  const supportKnown = useRef<Set<string> | null>(null);
+  const [supportBanner, setSupportBanner] = useState<{ id: string; number: number }>();
+  useEffect(() => {
+    if (!tickets) return;
+    const unread = tickets.filter(isUnread).map((t) => ({ id: t.id, number: t.number, key: `${t.id}:${t.last_support_at}` }));
+    if (!supportKnown.current) {
+      supportKnown.current = new Set(unread.map((u) => u.key));
+      return;
+    }
+    const fresh = unread.find((u) => !supportKnown.current!.has(u.key));
+    for (const u of unread) supportKnown.current.add(u.key);
+    if (!fresh) return;
+    const body = tr('Ticket n° {0} · touchez pour lire la réponse', lang).replace('{0}', String(fresh.number));
+    browserNotify(tr('Réponse du support', lang), body, `support:${fresh.key}`, false, () =>
+      router.push({ pathname: '/support/[id]', params: { id: fresh.id } }),
+    );
+    const show = setTimeout(() => setSupportBanner(fresh), 0);
+    const hide = setTimeout(() => setSupportBanner(undefined), 10000);
+    return () => {
+      clearTimeout(show);
+      clearTimeout(hide);
+    };
+  }, [tickets, lang]);
+
   if (alert) {
     return (
       <PopIn style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
@@ -203,6 +232,31 @@ export function AlertsCenter() {
             <Button label="J’ai compris" size="sm" onPress={() => useAppStore.getState().dismissAlert(alert.key)} testID="priority-alert-ok" />
           </View>
         </ConcentricView>
+      </PopIn>
+    );
+  }
+
+  if (supportBanner) {
+    return (
+      <PopIn style={[styles.wrap, { top: insets.top + spacing.sm }]} pointerEvents="box-none">
+        <Tappable
+          accessibilityRole="button"
+          onPress={() => {
+            setSupportBanner(undefined);
+            router.push({ pathname: '/support/[id]', params: { id: supportBanner.id } });
+          }}
+          style={[styles.card, styles.row]}
+          testID="support-notification">
+          <View style={[styles.icon, styles.iconCare]}>
+            <Icon name="message-circle" size={18} color="textInverse" />
+          </View>
+          <View style={styles.flex}>
+            <Text variant="bodyStrong">Réponse du support</Text>
+            <Text variant="caption" color="textMuted" numberOfLines={1} raw>
+              {tr('Ticket n° {0} · touchez pour lire la réponse', lang).replace('{0}', String(supportBanner.number))}
+            </Text>
+          </View>
+        </Tappable>
       </PopIn>
     );
   }

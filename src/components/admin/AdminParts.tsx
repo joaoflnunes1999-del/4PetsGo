@@ -21,8 +21,8 @@ import { timeAgo } from '@/features/likes/likes';
 import { useT } from '@/i18n';
 import { colors, radius, spacing, themedStyles } from '@/theme';
 
-/** The six tabs (icon above the label, the active one on a forest pill). */
-export function AdminTabBar({ value, onChange }: { value: AdminTabKey; onChange: (k: AdminTabKey) => void }) {
+/** The tabs (icon above the label, the active one on a forest pill); « À faire » carries a red count. */
+export function AdminTabBar({ value, onChange, counts }: { value: AdminTabKey; onChange: (k: AdminTabKey) => void; counts?: Partial<Record<AdminTabKey, number>> }) {
   return (
     <View style={styles.tabs} onTouchStart={blockTabSwipe}>
       {ADMIN_TABS.map((t) => {
@@ -36,7 +36,16 @@ export function AdminTabBar({ value, onChange }: { value: AdminTabKey; onChange:
             onPress={() => onChange(t.key)}
             testID={`admin-tab-${t.key}`}
             style={[styles.tab, active ? styles.tabActive : null]}>
-            <Icon name={t.icon as IconName} size={20} color={active ? 'selectedText' : 'textMuted'} />
+            <View>
+              <Icon name={t.icon as IconName} size={20} color={active ? 'selectedText' : 'textMuted'} />
+              {counts?.[t.key] ? (
+                <View style={styles.count} testID={`admin-tab-count-${t.key}`}>
+                  <Text variant="badge" color="textInverse" raw>
+                    {(counts[t.key] ?? 0) > 99 ? '99+' : String(counts[t.key])}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
             <Text variant="caption" color={active ? 'selectedText' : 'textMuted'} numberOfLines={1} style={styles.tabLabel}>
               {t.label}
             </Text>
@@ -351,6 +360,7 @@ const styles = themedStyles(() => ({
   tab: { flex: 1, alignItems: 'center', gap: 2, paddingVertical: spacing.xs, borderRadius: radius.md },
   tabLabel: { fontSize: 11, letterSpacing: -0.2 },
   tabActive: { backgroundColor: colors.primary },
+  count: { position: 'absolute', top: -6, right: -12, minWidth: 18, height: 18, borderRadius: 9, paddingHorizontal: 4, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
   picker: {
     flex: 1,
     flexDirection: 'row',

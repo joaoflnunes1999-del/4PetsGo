@@ -38,7 +38,7 @@ describe('admin dashboard', () => {
 
 describe('admin reorganized', () => {
   it('opens each tab on its first sub-tab (none on Accueil)', () => {
-    expect(ADMIN_TABS.map((t) => t.key)).toEqual(['home', 'growth', 'activity', 'finances', 'marketing', 'tools']);
+    expect(ADMIN_TABS.map((t) => t.key)).toEqual(['todo', 'home', 'growth', 'activity', 'finances', 'marketing', 'tools']);
     expect(firstSub('home')).toBe('');
     expect(firstSub('finances')).toBe('revenue');
     expect(ADMIN_TABS.find((t) => t.key === 'finances')?.subs.map((x) => x.label)).toEqual(['Revenus', 'Pourboires', 'Paiements', 'Comptabilité']);

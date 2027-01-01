@@ -517,6 +517,7 @@ as $$
 begin
   perform private.add_admin_alert('payment_failed', new.id::text, null,
     jsonb_build_object('mission_id', new.mission_id, 'kind', new.kind, 'amount_cents', new.amount_cents,
+                       'currency', (select p.currency from public.mission_payments p where p.mission_id = new.mission_id),
                        'error', left(new.last_error, 200)));
   return null;
 end;
@@ -560,7 +561,7 @@ create table private.admin_tasks (
 );
 
 -- ---- Admin functions ------------------------------------------------------------------------------------------------
--- Everything the « À faire » tab shows, in one read.
+-- Everything the « À faire » tab shows, in one read (tickets: open ones, then those waiting for the member).
 create or replace function public.admin_todo()
 returns jsonb
 language plpgsql
@@ -588,9 +589,9 @@ begin
         'id', t.id, 'number', t.number, 'kind', t.kind, 'status', t.status, 'handle', p.handle, 'role', p.role,
         'mission_start', m.start_date, 'excerpt', left(t.body, 140), 'has_screenshot', t.screenshot_path is not null,
         'include_chat', t.include_chat, 'created_at', t.created_at, 'updated_at', t.updated_at,
-        'flags', t.facts -> 'flags') order by t.updated_at desc)
+        'flags', t.facts -> 'flags') order by t.status = 'answered', t.updated_at desc)
       from public.support_tickets t join public.profiles p on p.id = t.member_id
-      left join public.missions m on m.id = t.mission_id where t.status = 'open'), '[]'::jsonb),
+      left join public.missions m on m.id = t.mission_id where t.status <> 'closed'), '[]'::jsonb),
     'answered', (select count(*) from public.support_tickets where status = 'answered'),
     'bugs', coalesce((select jsonb_agg(jsonb_build_object(
         'fingerprint', e.fingerprint, 'message', e.message, 'screen', e.screen, 'app_version', e.app_version,

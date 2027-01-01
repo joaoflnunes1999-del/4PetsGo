@@ -5,9 +5,12 @@ import * as WebBrowser from 'expo-web-browser';
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { ReportSheet } from '@/components/support/ReportSheet';
 import { ThemeChips } from '@/components/system/ThemeChoice';
 import { Button, Card, Chip, ConfirmSheet, Icon, type IconName, Screen, Sheet, Tappable, Text } from '@/components/ui';
 import { formatMoney } from '@/features/pricing/pricing';
+import { unreadCount } from '@/features/support/support';
+import { useSupportStore } from '@/store/support';
 import { getCity } from '@/features/sitters/cities';
 import { LEGAL_NOTICE_PUBLISHED } from '@/features/legal/legalNotice';
 import { LANGUAGES, currentLanguage, useLanguage } from '@/i18n';
@@ -37,7 +40,7 @@ function openLegal(page: keyof typeof LEGAL) {
   return WebBrowser.openBrowserAsync(`https://4petsgo.com${LEGAL[page][currentLanguage()] ?? LEGAL[page].fr}`);
 }
 
-function Row({ icon, label, value, onPress, children, testID }: { icon: IconName; label: string; value?: string; onPress?: () => void; children?: ReactNode; testID?: string }) {
+function Row({ icon, label, value, count, onPress, children, testID }: { icon: IconName; label: string; value?: string; count?: number; onPress?: () => void; children?: ReactNode; testID?: string }) {
   const body = (
     <>
       <View style={styles.rowTop}>
@@ -49,6 +52,13 @@ function Row({ icon, label, value, onPress, children, testID }: { icon: IconName
           <Text variant="callout" color="textMuted" numberOfLines={1} style={styles.value}>
             {value}
           </Text>
+        ) : null}
+        {count ? (
+          <View style={styles.count} testID={testID ? `${testID}-count` : undefined}>
+            <Text variant="badge" color="textInverse" raw>
+              {count > 99 ? '99+' : String(count)}
+            </Text>
+          </View>
         ) : null}
         {onPress ? <Icon name="chevron-right" size={18} color="textSubtle" /> : null}
       </View>
@@ -99,6 +109,8 @@ export default function SettingsScreen() {
   const language = useLanguage();
   const [confirmReset, setConfirmReset] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [report, setReport] = useState(false);
+  const supportUnread = useSupportStore((s) => unreadCount(s.tickets ?? []));
 
   const cityId = role === 'sitter' ? mySitter?.cityId : owner?.cityId;
   const country = cityId ? getCity(cityId).country : 'FR';
@@ -196,6 +208,20 @@ export default function SettingsScreen() {
           : 'Vos profils, photos et messages sont pour l’instant enregistrés uniquement sur cet appareil.'}
       </Text>
 
+      {/* Support (founder's request of 31/12/2026): straight to the admin's « À faire », replies in « Mes signalements ». */}
+      <Section title="Aide">
+        <Row
+          icon="inbox"
+          label="Mes signalements"
+          count={supportUnread}
+          onPress={() => router.push('/support')}
+          testID="settings-support-list"
+        />
+        <View style={styles.divider} />
+        <Row icon="flag" label="Signaler un problème" onPress={() => setReport(true)} testID="settings-report" />
+      </Section>
+      <ReportSheet visible={report} onClose={() => setReport(false)} />
+
       <Section title="À propos">
         <Row icon="info" label="Version" value={Constants.expoConfig?.version ?? '—'} />
         {/* The legal pages of 4petsgo.com (in Portuguese for a Portuguese-speaking member, in French otherwise). */}
@@ -290,6 +316,7 @@ export default function SettingsScreen() {
 const styles = themedStyles(() => ({
   flex: { flex: 1 },
   value: { flexShrink: 1, maxWidth: '55%' },
+  count: { minWidth: 20, height: 20, borderRadius: 10, paddingHorizontal: 6, backgroundColor: colors.danger, alignItems: 'center', justifyContent: 'center' },
   section: { gap: spacing.xs },
   sectionTitle: { paddingHorizontal: spacing.xs },
   card: { overflow: 'hidden' },

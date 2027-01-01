@@ -1,5 +1,7 @@
 import { View } from 'react-native';
 
+import { TodoSection } from '@/components/admin/TodoSection';
+import type { AdminTodo } from '@/features/admin/todo';
 import { Button, Chip, SegmentedTabs, Text } from '@/components/ui';
 import { DocumentsSection } from '@/components/admin/DocumentsSection';
 import { GiftsSection } from '@/components/admin/GiftsSection';
@@ -48,6 +50,7 @@ export type AdminData = {
   tips?: AdminTips;
   individuals?: IndividualWatch;
   pendingDocuments?: number;
+  todo?: AdminTodo;
 };
 
 type Props = {
@@ -61,6 +64,10 @@ type Props = {
   exporting: boolean;
   exportNote?: string;
   onSignOut: () => void;
+  /** Reads « À faire » again after an action. */
+  onTodoChanged: () => void;
+  /** Opens a tab and sub-tab (« Offrir encore » → Outils › Cadeaux). */
+  onOpen: (tab: AdminTabKey, sub: string) => void;
 };
 
 const CURRENCIES = ['EUR', 'CHF'] as const;
@@ -70,6 +77,8 @@ const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
 export function AdminTabContent(p: Props) {
   const d = p.data;
   switch (p.tab) {
+    case 'todo':
+      return <TodoSection sub={p.sub} todo={d.todo} onChanged={p.onTodoChanged} onOpenTool={(s) => p.onOpen('tools', s)} />;
     case 'home':
       return d.dashboard && d.insights ? <Home {...p} dashboard={d.dashboard} insights={d.insights} /> : null;
     case 'growth':
@@ -532,10 +541,18 @@ function Marketing({ dashboard: d, insights: i, marketing: m, sub, cols }: Props
   );
 }
 
-/** Sub-tabs of the chosen tab (none on Accueil). */
-export function AdminSubTabs({ tab, value, onChange, subs }: { tab: AdminTabKey; value: string; onChange: (k: string) => void; subs: { key: string; label: string }[] }) {
+/** Sub-tabs of the chosen tab (none on Accueil); a count after the label when given (« Alertes 3 »). */
+export function AdminSubTabs({ tab, value, onChange, subs, counts }: { tab: AdminTabKey; value: string; onChange: (k: string) => void; subs: { key: string; label: string }[]; counts?: Record<string, number> }) {
   if (!subs.length) return null;
-  return <SegmentedTabs key={tab} options={subs.map((s) => ({ value: s.key, label: s.label }))} value={value} onChange={onChange} scrollable />;
+  return (
+    <SegmentedTabs
+      key={tab}
+      options={subs.map((s) => ({ value: s.key, label: counts?.[s.key] ? `${s.label} ${counts[s.key]}` : s.label }))}
+      value={value}
+      onChange={onChange}
+      scrollable
+    />
+  );
 }
 
 const styles = themedStyles(() => ({

@@ -1183,6 +1183,54 @@ try {
     await id('profile-city').getByText('Genève').waitFor(); // country switch moves the owner to Switzerland
     await id('profile-settings').click();
   });
+  await step('support desk: report from the settings, numbered ticket, thread and reply, 2 a day', async () => {
+    // Only what is shown counts (screens left in the stack stay in the page), and the sheet's controls in its dialog.
+    const vis = (t) => page.locator(`[data-testid="${t}"]:visible`);
+    const dlg = (t) => page.getByRole('dialog').getByTestId(t);
+    // Settings are open. « Aide » : « Mes signalements » and « Signaler un problème » (founder's request of 31/12/2026).
+    await page.getByText('Aide', { exact: true }).waitFor();
+    await vis('settings-report').click();
+    await page.getByRole('dialog').getByText('Votre message arrive directement à l’équipe 4PetsGo.').waitFor();
+    if (!(await dlg('support-send').isDisabled())) throw new Error('send needs a kind and a text');
+    await dlg('support-kind-payment').click();
+    await dlg('support-body').fill('J’ai été débitée deux fois pour la même garde.');
+    await shot('support-report');
+    await dlg('support-send').click();
+    await dlg('support-sent').getByText(/n° 1001/).waitFor();
+    await shot('support-sent');
+    await dlg('support-sent-list').click();
+    await page.waitForURL(/\/support$/);
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
+    await vis('support-ticket-1001').getByText('Envoyé', { exact: true }).waitFor();
+    await vis('support-ticket-1001').click();
+    await page.waitForURL(/\/support\/.+/);
+    await vis('support-thread').getByText('J’ai été débitée deux fois pour la même garde.').waitFor();
+    await vis('support-reply').fill('Le second débit date du 28/12.');
+    await vis('support-reply-send').click();
+    await vis('support-thread').getByText('Le second débit date du 28/12.').waitFor();
+    await shot('support-thread');
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await page.waitForURL(/\/support$/);
+    // Second ticket, then the third of the day is refused with the approved sheet.
+    await vis('support-new').click();
+    await dlg('support-kind-bug').click();
+    await dlg('support-body').fill('La carte ne se charge pas.');
+    await dlg('support-send').click();
+    await dlg('support-sent').getByText(/n° 1002/).waitFor();
+    await dlg('support-sent-list').click();
+    await vis('support-ticket-1002').waitFor();
+    await vis('support-new').click();
+    await dlg('support-kind-other').click();
+    await dlg('support-body').fill('Une troisième question.');
+    await dlg('support-send').click();
+    await dlg('support-limit').getByText(/Vous pourrez en envoyer un autre demain/).waitFor();
+    await shot('support-limit');
+    await dlg('support-limit-list').click();
+    if (await vis('support-ticket-1003').count()) throw new Error('no third ticket the same day');
+    await page.getByRole('dialog').waitFor({ state: 'hidden' }); // the sheet has slid away
+    await page.getByRole('button', { name: 'Retour' }).first().click();
+    await vis('settings-support-list').waitFor();
+  });
   await step('Portuguese interface from the settings', async () => {
     const seen = [];
     const grab = async (name) => {

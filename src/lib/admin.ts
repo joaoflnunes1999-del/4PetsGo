@@ -3,6 +3,7 @@
  * server decides everything (private.admins, session aal2); the app only asks and draws.
  */
 import type { AdminDashboard, AdminEvent, AdminGrowth, AdminInsights, AdminMarketing, AdminSeries, AdminTips, GrowthUnit, MissionLine, TipLine } from '@/features/admin/admin';
+import type { AdminTicket, AdminTodo } from '@/features/admin/todo';
 import { serverErrorMessage } from '@/features/sync/requestRows';
 
 import { supabase } from './supabase';
@@ -184,5 +185,39 @@ export const adminReviewDocument = (id: string, validate: boolean, reason?: stri
 export async function adminDocumentUrl(path: string): Promise<string | undefined> {
   if (!supabase) return undefined;
   const { data } = await supabase.storage.from('pro-documents').createSignedUrl(path, 600);
+  return data?.signedUrl;
+}
+
+// ---- « À faire »: alerts, tickets, bugs, tasks (founder's request of 31/12/2026) -----------------------------
+export const fetchAdminTodo = () => adminRpc<AdminTodo>('admin_todo', {});
+export const adminResolveAlert = (id: number, status: 'done' | 'ignored', note?: string) =>
+  adminRpc<null>('admin_resolve_alert', { p_id: id, p_status: status, p_note: note ?? null });
+export const fetchAdminTicket = (id: string) => adminRpc<AdminTicket>('admin_ticket', { p_ticket: id });
+export const adminCloseTicket = (id: string, note?: string) => adminRpc<null>('admin_close_ticket', { p_ticket: id, p_note: note ?? null });
+export const adminNoteTicket = (id: string, note: string) => adminRpc<null>('admin_note_ticket', { p_ticket: id, p_note: note });
+export const adminFixError = (fingerprint: string) => adminRpc<null>('admin_fix_error', { p_fingerprint: fingerprint });
+export const adminAddTask = (title: string, due: string | null) => adminRpc<number>('admin_add_task', { p_title: title, p_due: due });
+export const adminSetTask = (id: number, done: boolean | null, remove = false) => adminRpc<null>('admin_set_task', { p_id: id, p_done: done, p_delete: remove });
+
+/** The support's reply: written by the database, then the member is e-mailed that it waits in the app. */
+export async function adminReplyTicket(id: string, body: string): Promise<{ ok: true; emailed: boolean } | { ok: false; error: string }> {
+  if (!supabase) return { ok: false, error: 'Service indisponible.' };
+  const { data, error } = await supabase.functions.invoke('support-reply', { body: { ticket: id, body } });
+  if (error) {
+    let code = '';
+    try {
+      code = ((await (error as { context?: Response }).context?.json()) as { code?: string })?.code ?? '';
+    } catch {
+      code = '';
+    }
+    return { ok: false, error: serverErrorMessage({ message: code || error.message }) };
+  }
+  return { ok: true, emailed: !!(data as { emailed?: boolean })?.emailed };
+}
+
+/** A link of 10 minutes to a ticket's screenshot. */
+export async function adminSupportFileUrl(path: string): Promise<string | undefined> {
+  if (!supabase) return undefined;
+  const { data } = await supabase.storage.from('support-files').createSignedUrl(path, 600);
   return data?.signedUrl;
 }

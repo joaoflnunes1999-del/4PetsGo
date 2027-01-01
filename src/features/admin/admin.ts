@@ -192,9 +192,21 @@ export const STATUS_LABELS: Record<string, string> = {
 // Admin reorganized (founder's approval of 19/12/2026): six tabs with sub-tabs, live numbers, growth, subscriptions,
 // marketing and tips kept apart.
 
-export type AdminTabKey = 'home' | 'growth' | 'activity' | 'finances' | 'marketing' | 'tools';
+export type AdminTabKey = 'todo' | 'home' | 'growth' | 'activity' | 'finances' | 'marketing' | 'tools';
 export type AdminTab = { key: AdminTabKey; label: string; icon: string; subs: { key: string; label: string }[] };
 export const ADMIN_TABS: AdminTab[] = [
+  // « À faire » first (founder's request of 31/12/2026): alerts, members' tickets, app errors, own tasks.
+  {
+    key: 'todo',
+    label: 'À faire',
+    icon: 'clipboard',
+    subs: [
+      { key: 'alerts', label: 'Alertes' },
+      { key: 'reports', label: 'Signalements' },
+      { key: 'bugs', label: 'Bugs' },
+      { key: 'tasks', label: 'Mes tâches' },
+    ],
+  },
   { key: 'home', label: 'Accueil', icon: 'home', subs: [] },
   {
     key: 'growth',
