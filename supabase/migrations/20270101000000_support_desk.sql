@@ -161,11 +161,9 @@ declare
   v_fp text;
   v_prev text;
 begin
-  if auth.uid() is not null then
-    perform private.hit('client_error', auth.uid()::text);
-  else
-    perform private.hit('client_error', 'ip:' || private.request_ip());
-  end if;
+  -- Members only (founder's decision of 01/01/2027): an account has passed the captcha, a robot cannot fill the list.
+  if auth.uid() is null then raise exception 'NOT_AUTHENTICATED'; end if;
+  perform private.hit('client_error', auth.uid()::text);
   if v_message is null then return; end if;
   v_fp := md5(regexp_replace(v_message, '[0-9]+', '#', 'g') || '|' || coalesce(v_screen, ''));
   select status into v_prev from private.client_errors where fingerprint = v_fp;
@@ -186,8 +184,8 @@ begin
   end if;
 end;
 $$;
-revoke all on function public.report_client_error(text, text, text, text) from public;
-grant execute on function public.report_client_error(text, text, text, text) to anon, authenticated;
+revoke all on function public.report_client_error(text, text, text, text) from public, anon;
+grant execute on function public.report_client_error(text, text, text, text) to authenticated;
 
 -- ---- Pre-analysis -------------------------------------------------------------------------------------------------
 -- Plain facts when the ticket is sent: { flags: [{level, text}], rows: [{label, value}], timeline: [{at, text}] }.

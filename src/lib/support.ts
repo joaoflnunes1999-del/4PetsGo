@@ -6,6 +6,7 @@ import { photoBytes } from '@/lib/imageBytes';
 import { isTicketLimit, type SupportKind, type TicketSummary, type TicketThread } from '@/features/support/support';
 import { serverErrorMessage } from '@/features/sync/requestRows';
 import { useSupportDemo } from '@/store/supportDemo';
+import { useAppStore } from '@/store/useAppStore';
 
 import { supabase } from './supabase';
 
@@ -83,7 +84,8 @@ export function watchSupport(uid: string, onChange: () => void): () => void {
 
 /** An app error for the admin's « Bugs » (grouped by the server, without personal data). Never throws. */
 export async function reportClientError(message: string, screen: string, version: string, platform: string): Promise<void> {
-  if (!supabase) return;
+  // Members only (01/01/2027): without an account nothing is sent, the server refuses it anyway.
+  if (!supabase || !useAppStore.getState().sync?.uid) return;
   try {
     await supabase.rpc('report_client_error', { p_message: message, p_screen: screen, p_version: version, p_platform: platform });
   } catch {

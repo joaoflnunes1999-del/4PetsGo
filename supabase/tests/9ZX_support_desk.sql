@@ -126,7 +126,11 @@ begin
   assert public.admin_ticket((v_t2 ->> 'id')::uuid) -> 'chat' = 'null'::jsonb, 'chat not joined';
   reset role;
 
-  -- App errors: no e-mail nor long number kept, grouped, a fixed one comes back open.
+  -- App errors: members only (no account: refused), no e-mail nor long number kept, grouped, a fixed one comes back open.
+  perform set_config('request.jwt.claims', '{"role":"anon"}', true); set local role anon;
+  begin perform public.report_client_error('x', 'Accueil', '1', 'web'); assert false, 'anon refused';
+  exception when insufficient_privilege then null; end;
+  reset role;
   perform pg_temp.act(v_owner); set local role authenticated;
   perform public.report_client_error('TypeError: x is undefined for ana@example.com 0612345678', 'Paiement', '20270101', 'web');
   perform public.report_client_error('TypeError: x is undefined for bob@example.com 0798765432', 'Paiement', '20270101', 'ios');
