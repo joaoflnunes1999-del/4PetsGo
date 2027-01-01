@@ -8,7 +8,7 @@ import { useCareSigning } from '@/components/care/useCareSigning';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { FIRST_PET_STEP, OWNER_JOURNEY_STEPS } from '@/components/onboarding/ownerJourney';
 import { BreedImage } from '@/components/pets/BreedImage';
-import { Button, Chip, Icon, Input, RequiredMark, Screen, Sheet, Text, Tappable } from '@/components/ui';
+import { Button, Chip, Icon, Input, RequiredMark, RevealTarget, Screen, Sheet, Text, Tappable } from '@/components/ui';
 import type { Sex, Species } from '@/domain/types';
 import { GENERIC_BREED_ID, getBreed, searchBreeds } from '@/features/pets/breeds';
 import { SPECIES, SPECIES_INFO } from '@/features/pets/species';
@@ -120,6 +120,15 @@ export default function NewPet() {
   const weightMissing = species === 'dog' && !weight.trim();
   const nameOk = name.trim().length >= 1 && !!breedId;
   const valid = nameOk && !weightMissing && !errors.weight && !errors.age;
+  // What blocks « Continuer », with its field (founder's request of 01/01/2027: the button shows it when pressed).
+  const nameMissing: [string, string] | null = !name.trim() ? ['Indiquez son nom.', 'petName'] : !breedId ? [kinds ? 'Choisissez son espèce.' : 'Choisissez sa race.', 'petBreed'] : null;
+  const detailsMissing: [string, string] | null = errors.age
+    ? [errors.age, 'petAge']
+    : weightMissing
+      ? ['Indiquez son poids.', 'petWeight']
+      : errors.weight
+        ? [errors.weight, 'petWeight']
+        : null;
 
   // Care sheet (09/12/2026): a mandatory step, signed; the pet is created at the first « Je signe ».
   const created = useRef<string | undefined>(undefined);
@@ -220,10 +229,10 @@ export default function NewPet() {
           <>
             {care.missing.length ? (
               <Text variant="caption" color="textMuted" align="center" testID="care-missing">
-                {care.missing[0]}
+                {care.missing[0][0]}
               </Text>
             ) : null}
-            <Button label="Relire et signer" disabled={care.missing.length > 0} onPress={care.review} testID="care-review" />
+            <Button label="Relire et signer" missing={care.missing[0] ?? null} onPress={care.review} testID="care-review" />
           </>
         }>
         <CareForm petName={name.trim()} form={care.form} onChange={care.setForm} files={care.files} onFilesChange={care.setFiles} />
@@ -241,13 +250,16 @@ export default function NewPet() {
         subtitle="Le Pet Sitter saura à qui il a affaire."
         hero={bubble}
         onBack={() => setStep('name')}
-        footer={<Button label="Continuer" disabled={!valid} onPress={() => setStep('care')} testID="pet-create" />}>
-        <Input label="Âge" value={age} onChangeText={setAge} placeholder="Ex. 4" keyboardType="decimal-pad" suffix="ans" error={errors.age} testID="pet-age" />
+        footer={<Button label="Continuer" missing={detailsMissing} onPress={() => setStep('care')} testID="pet-create" />}>
+        <RevealTarget id="petAge">
+          <Input label="Âge" value={age} onChangeText={setAge} placeholder="Ex. 4" keyboardType="decimal-pad" suffix="ans" error={errors.age} testID="pet-age" />
+        </RevealTarget>
         <Text variant="title">Sexe</Text>
         <View style={styles.chips}>
           <Chip label="Mâle" selected={sex === 'male'} onPress={() => setSex('male')} />
           <Chip label="Femelle" selected={sex === 'female'} onPress={() => setSex('female')} />
         </View>
+        <RevealTarget id="petWeight">
         <Input
           label="Poids"
           required={species === 'dog'}
@@ -258,6 +270,7 @@ export default function NewPet() {
           error={errors.weight}
           testID="pet-weight"
         />
+        </RevealTarget>
       </Frame>
     );
   }
@@ -270,7 +283,7 @@ export default function NewPet() {
       subtitle="Son nom et sa race, pour bien le présenter aux Pet Sitters."
       hero={bubble}
       onBack={() => setStep('species')}
-      footer={<Button label="Continuer" disabled={!nameOk} onPress={() => setStep('details')} testID="pet-next" />}>
+      footer={<Button label="Continuer" missing={nameMissing} onPress={() => setStep('details')} testID="pet-next" />}>
       {!onboarding ? (
         <Tappable accessibilityRole="button" onPress={() => setStep('species')} style={styles.backLink}>
           <Icon name="chevron-left" size={18} color="primary" />
@@ -279,8 +292,11 @@ export default function NewPet() {
           </Text>
         </Tappable>
       ) : null}
-      <Input label="Nom" required value={name} onChangeText={setName} placeholder="Ex. Pistache" autoCapitalize="words" testID="pet-name" />
+      <RevealTarget id="petName">
+        <Input label="Nom" required value={name} onChangeText={setName} placeholder="Ex. Pistache" autoCapitalize="words" testID="pet-name" />
+      </RevealTarget>
 
+      <RevealTarget id="petBreed">
       <View style={styles.field}>
         <View style={styles.labelRow}>
           <Text variant="label" color="textMuted">
@@ -311,6 +327,7 @@ export default function NewPet() {
           </Text>
         ) : null}
       </View>
+      </RevealTarget>
 
       <Sheet visible={breedOpen} onClose={() => setBreedOpen(false)} title={kinds ? 'Quelle est son espèce ?' : 'Quelle est sa race ?'}>
         <Input value={query} onChangeText={setQuery} placeholder={kinds ? 'Rechercher une espèce' : 'Rechercher une race'} autoCorrect={false} testID="breed-search" />

@@ -42,13 +42,13 @@ describe('care sheet', () => {
 
   it('needs the three answers and complete parts', () => {
     const f = careFormFor(undefined);
-    expect(careFormMissing(f)).toEqual(['Répondez aux trois questions.']);
+    expect(careFormMissing(f).map(([t]) => t)).toEqual(['Répondez aux trois questions.']);
     const none = { ...f, answers: { meds: false, allergies: false, special: false } };
     expect(careFormMissing(none)).toEqual([]);
     expect(careFormMissing({ ...none, answers: { ...none.answers, meds: true } })).toHaveLength(1);
     expect(careFormMissing({ ...none, answers: { ...none.answers, meds: true }, medications: [{ ...insulin, name: '' }] })).toHaveLength(1);
     expect(careFormMissing({ ...none, answers: { ...none.answers, meds: true }, medications: [insulin] })).toEqual([]);
-    expect(careFormMissing({ ...none, answers: { ...none.answers, allergies: true } })).toEqual(['Indiquez ses allergies.']);
+    expect(careFormMissing({ ...none, answers: { ...none.answers, allergies: true } }).map(([t]) => t)).toEqual(['Indiquez ses allergies.']);
   });
 
   it('saves « Non » as empty and drops the signature', () => {
@@ -66,10 +66,14 @@ describe('care sheet', () => {
     expect(parseLimit('12,5')).toBeUndefined();
     expect(parseLimit('20000')).toBeUndefined();
     const f = { ...careFormFor(undefined), answers: { meds: false, allergies: false, special: false } };
-    expect(careFormMissing({ ...f, emergencyName: 'Marie' })).toEqual(['Complétez le contact d’urgence : nom et téléphone.']);
+    expect(careFormMissing({ ...f, emergencyName: 'Marie' }).map(([t]) => t)).toEqual(['Complétez le contact d’urgence : nom et téléphone.']);
     expect(careFormMissing({ ...f, emergencyName: 'Marie', emergencyPhone: '+33611223344', emergencyLimit: '300' })).toEqual([]);
-    expect(careFormMissing({ ...f, emergencyName: 'Marie', emergencyPhone: '0611223344' })).toEqual(['Vérifiez le téléphone du contact d’urgence.']);
-    expect(careFormMissing({ ...f, vetPhone: '+33 0450' })).toEqual(['Vérifiez le téléphone du vétérinaire.']);
+    expect(careFormMissing({ ...f, emergencyName: 'Marie', emergencyPhone: '0611223344' }).map(([t]) => t)).toEqual(['Vérifiez le téléphone du contact d’urgence.']);
+    expect(careFormMissing({ ...f, vetPhone: '+33 0450' }).map(([t]) => t)).toEqual(['Vérifiez le téléphone du vétérinaire.']);
+    // Each missing answer points to its field (the button shows it when pressed).
+    expect(careFormMissing({ ...f, emergencyName: 'Marie' })[0][1]).toBe('careEmergencyPhone');
+    expect(careFormMissing({ ...f, emergencyPhone: '+33611223344' })[0][1]).toBe('careEmergencyName');
+    expect(careFormMissing({ ...f, emergencyLimit: 'abc' })[0][1]).toBe('careLimit');
     const back = careFormFor(careFromForm({ ...f, emergencyName: 'Marie', emergencyPhone: '+33611223344', emergencyLimit: '300' }, { medications: [] }));
     expect(back.emergencyLimit).toBe('300');
   });

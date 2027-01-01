@@ -1,8 +1,6 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useContext, useEffect, useState, type ReactNode } from 'react';
 import { Platform, TextInput, View, type TextInputProps } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
-
-import { SHAKE_OFFSETS, SHAKE_STEP_MS, shouldShake } from '@/features/motion/shake';
+import Animated from 'react-native-reanimated';
 
 import { FIELD_MAX, stripInvisible } from '@/features/security/sanitize';
 import { tr, useLanguage } from '@/i18n';
@@ -10,6 +8,8 @@ import { colors, radius, spacing, typography, themedStyles } from '@/theme';
 
 import { Text } from './Text';
 import { useConcentricRadius } from './Concentric';
+import { FlagContext } from './RevealTarget';
+import { useShake } from './useShake';
 
 type Props = TextInputProps & {
   label?: string;
@@ -31,20 +31,6 @@ type Props = TextInputProps & {
   shake?: unknown;
 };
 
-/** Motion rule 2: a short sideways shake when an error appears or changes. "Reduce motion": none (the red stays). */
-function useShake(trigger: unknown) {
-  const reduced = useReducedMotion();
-  const x = useSharedValue(0);
-  const previous = useRef(trigger);
-  useEffect(() => {
-    if (shouldShake(previous.current, trigger) && !reduced) {
-      x.set(withSequence(...SHAKE_OFFSETS.map((v) => withTiming(v, { duration: SHAKE_STEP_MS }))));
-    }
-    previous.current = trigger;
-  }, [trigger, reduced, x]);
-  return useAnimatedStyle(() => ({ transform: [{ translateX: x.get() }] }));
-}
-
 /** The red « * » of a required field (labels of `Input`, section titles of the sign-up forms). */
 export function RequiredMark({ variant = 'label' }: { variant?: 'label' | 'title' }) {
   return (
@@ -56,7 +42,13 @@ export function RequiredMark({ variant = 'label' }: { variant?: 'label' | 'title
 
 export function Input({ label, helper, error, suffix, leading, trailing, helperColor = 'textMuted', required, shake, multiline, style, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
-  const shaking = useShake(error || shake);
+  // Inside the field a continue button points to (<RevealTarget>): its short message, red and a shake at each press.
+  const flagCtx = useContext(FlagContext);
+  const claim = flagCtx?.claim;
+  useEffect(() => claim?.(), [claim]);
+  const flag = flagCtx?.field ? flagCtx.flag : null;
+  const shown = error || flag?.text;
+  const shaking = useShake(flag ? `flag-${flag.n}` : error || shake);
   const lang = useLanguage();
   // Concentric corners inside a Card or a Sheet.
   const corner = useConcentricRadius(radius.md);
@@ -77,7 +69,7 @@ export function Input({ label, helper, error, suffix, leading, trailing, helperC
           { borderRadius: corner },
           multiline ? styles.multiline : null,
           focused ? styles.focused : null,
-          error ? styles.errored : null,
+          shown ? styles.errored : null,
         ]}>
         {leading}
         <TextInput
@@ -107,9 +99,9 @@ export function Input({ label, helper, error, suffix, leading, trailing, helperC
         ) : null}
         {trailing}
       </Animated.View>
-      {error ? (
-        <Text variant="caption" color="danger">
-          {error}
+      {shown ? (
+        <Text variant="caption" color="danger" testID={flag && !error ? 'missing-flag' : undefined}>
+          {shown}
         </Text>
       ) : helper ? (
         <Text variant="caption" color={helperColor}>

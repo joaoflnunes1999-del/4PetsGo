@@ -32,6 +32,8 @@ await page.route('https://4petsgo.com/api/geo?**', async (route) => {
 page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
 
 const id = (t) => page.getByTestId(t);
+// A continue button with an answer missing (01/01/2027): it looks inactive and answers by showing the field.
+const blocked = async (t) => (await id(t).getAttribute('data-missing')) === 'true';
 // « Supprimer » must be held 1.4 s (HoldToConfirm): press, wait, release.
 const hold = async (loc) => {
   await loc.scrollIntoViewIfNeeded();
@@ -186,7 +188,7 @@ try {
     // Three slides with a progress bar (17/12/2026): first name, account, address; the pet's four follow (7 in all).
     await id('onboarding-stage-label').last().getByText('Étape 2 sur 8 · Vous').waitFor();
     // Slide 1: civility, first name, last name and username (17/12/2026).
-    if (!(await id('owner-next').isDisabled())) throw new Error('owner next enabled with an empty first slide');
+    if (!(await blocked('owner-next'))) throw new Error('owner next enabled with an empty first slide');
     await id('owner-civility-mrs').click();
     await id('owner-firstname').fill('Julie');
     await id('owner-lastname').fill('Durand');
@@ -237,7 +239,7 @@ try {
     // One question per slide, continuing the sign-up progress bar (step 6 of 8, after the species). The stack keeps
     // the role screen behind, so the label of this screen is the last one.
     await id('onboarding-stage-label').last().getByText('Étape 6 sur 8 · Son nom').waitFor();
-    if (!(await id('pet-next').isDisabled())) throw new Error('a name and a breed are needed to go on');
+    if (!(await blocked('pet-next'))) throw new Error('a name and a breed are needed to go on');
     await id('pet-name').fill('Pistache');
     if (await page.getByText('Date de naissance').count()) throw new Error('only the age is asked, no birth date');
     await id('pet-breed').click();
@@ -247,14 +249,14 @@ try {
     await id('pet-next').click();
     await id('pet-age').fill('4');
     await shot('breed-selected');
-    if (!(await id('pet-create').isDisabled())) throw new Error('a dog cannot be created without its weight');
+    if (!(await blocked('pet-create'))) throw new Error('a dog cannot be created without its weight');
     await id('pet-weight').fill('28');
     if (await page.getByText(/tarif|Catégorie/).count()) throw new Error('the weight field must not mention pricing');
     await id('pet-create').click();
   });
   await step('care sheet: three questions, explicit dose, prescription, attestation read to the end, signed', async () => {
     await page.getByText('Les soins de Pistache').first().waitFor();
-    if (!(await id('care-review').isDisabled())) throw new Error('the three questions must be answered');
+    if (!(await blocked('care-review'))) throw new Error('the three questions must be answered');
     await id('care-meds-yes').click();
     await id('care-med-0-name').fill('Insuline Caninsulin');
     await id('care-med-0-qty').fill('8 mg');
@@ -287,7 +289,7 @@ try {
     await id('care-vet-address-suggestion-0').waitFor({ state: 'detached' });
     await id('care-emergency-name').fill('Marie');
     await id('care-review').waitFor();
-    if (!(await id('care-review').isDisabled())) throw new Error('an emergency contact needs a phone');
+    if (!(await blocked('care-review'))) throw new Error('an emergency contact needs a phone');
     if (!/\+33/.test(await id('care-emergency-phone-dial').innerText())) {
       await id('care-emergency-phone-dial').click();
       await id('dial-FR').click();
@@ -1418,7 +1420,7 @@ try {
     // Seven slides with a progress bar, like the Owner (17/12/2026). 1 · Vous: username suggested from the
     // first name, editable when free (any case).
     await id('onboarding-stage-label').last().getByText('Étape 2 sur 9 · Vous').waitFor();
-    if (!(await id('sitter-next').isDisabled())) throw new Error('the first slide needs a name');
+    if (!(await blocked('sitter-next'))) throw new Error('the first slide needs a name');
     await id('sitter-civility-mr').click();
     await id('sitter-firstname').fill('Alex');
     await id('sitter-lastname').fill('Martin');
@@ -1445,10 +1447,10 @@ try {
     await id('sitter-next').click();
     // 4 · Votre statut (29/12/2026): particulier (notice and box) or professionnel with a checked SIRET / IDE / VAT number.
     await id('onboarding-stage-label').last().getByText('Étape 5 sur 9 · Votre statut').waitFor();
-    if (!(await id('sitter-next').isDisabled())) throw new Error('the status must be chosen');
+    if (!(await blocked('sitter-next'))) throw new Error('the status must be chosen');
     await id('sitter-status-individual').click();
     await id('sitter-status-notice').getByText(/DAC7/).waitFor();
-    if (!(await id('sitter-next').isDisabled())) throw new Error('the particulier box must be ticked');
+    if (!(await blocked('sitter-next'))) throw new Error('the particulier box must be ticked');
     await id('sitter-status-professional').click();
     // Another EU country: the VAT number (VIES); without one, no professional status (founder's decision, 29/12/2026).
     await id('sitter-business-country').click();
@@ -1487,7 +1489,7 @@ try {
     // 6 · Vos animaux: the daily rates, never below the 4PetsGo floor.
     const catRate = page.getByPlaceholder(/CHF.20\.20/);
     await catRate.fill('15'); // below the CH cat minimum (CHF 20.20)
-    if (!(await id('sitter-next').isDisabled())) throw new Error('going on should be blocked below the floor');
+    if (!(await blocked('sitter-next'))) throw new Error('going on should be blocked below the floor');
     await id('sitter-missing').waitFor();
     await catRate.fill('28');
     await id('sitter-next').click();
@@ -1499,17 +1501,32 @@ try {
     if (await page.locator('[data-testid="home-apartment"][aria-selected="true"], [data-testid="home-house"][aria-selected="true"], [data-testid^="garden-"][aria-selected="true"]').count()) throw new Error('no housing or garden chosen by default');
     await id('sitter-charter-open').waitFor();
     await shot('sitter-home-empty');
+    // Pressed with an answer missing (founder's request of 01/01/2027): the button answers, the first missing field
+    // turns red with its message and shakes (the phone vibrates: not testable here).
+    if (!(await blocked('sitter-submit'))) throw new Error('publishing still looks blocked');
+    await id('sitter-submit').click();
+    await id('reveal-housing').getByTestId('missing-group').waitFor();
+    await id('reveal-housing').getByTestId('missing-flag').getByText('Choisissez appartement ou maison.').waitFor();
+    await page.waitForTimeout(500);
+    await shot('sitter-missing-housing');
     await id('home-house').click();
+    await id('reveal-housing').getByTestId('missing-group').waitFor({ state: 'detached' });
+    await id('sitter-submit').click();
+    await id('reveal-surface').getByTestId('missing-flag').getByText('Indiquez la surface de votre logement.').waitFor();
+    if (await id('reveal-surface').getByTestId('missing-group').count()) throw new Error('a single field turns red itself, without the outline');
+    await page.waitForTimeout(500);
+    await shot('sitter-missing-surface');
     await id('home-surface').fill('80');
-    if (!(await id('sitter-missing').getByText('Décrivez votre logement', { exact: false }).count())) throw new Error('the garden is still missing');
+    await id('reveal-surface').getByTestId('missing-flag').waitFor({ state: 'detached' });
+    if (!(await id('sitter-missing').getByText('Choisissez votre jardin.').count())) throw new Error('the garden is still missing');
     await id('garden-fenced').click();
     // Charte du Pet Sitter (29/12/2026): publishing waits for the box, the whole charter opens in a sheet.
-    if (!(await id('sitter-submit').isDisabled())) throw new Error('publishing needs the charter');
+    if (!(await blocked('sitter-submit'))) throw new Error('publishing needs the charter');
     await id('sitter-missing').waitFor();
     await id('sitter-charter-open').click();
     await id('charter-read').click();
     await id('sitter-charter-accept').click();
-    if (await id('sitter-submit').isDisabled()) throw new Error('submit should be enabled');
+    if (await blocked('sitter-submit')) throw new Error('submit should be enabled');
     await shot('sitter-onboarding');
     await id('sitter-submit').click();
     // The 4PetsGo Plus offer (founder's request of 31/12/2026), closed with the cross, then their Accueil.

@@ -9,6 +9,7 @@ import { Glass } from './Glass';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';
 import { Tappable } from './Tappable';
+import { useMissingNudge } from './RevealTarget';
 
 type Variant = 'primary' | 'secondary' | 'outline' | 'soft' | 'ghost' | 'accent' | 'danger' | 'warm' | 'gold';
 
@@ -24,6 +25,13 @@ type Props = {
   style?: ViewStyle;
   testID?: string;
   accessibilityHint?: string;
+  /**
+   * What still blocks this button, with the field to show (founder's request of 01/01/2027). The button looks
+   * inactive but answers: each press vibrates, then the field turns red, shakes and comes into view.
+   */
+  missing?: readonly [text: string, field?: string] | null;
+  /** Pressed with `missing`, after the nudge (e.g. go back to the step of the field). */
+  onMissing?: () => void;
 };
 
 const variants = (): Record<Variant, { bg: string; bgPressed: string; fg: keyof typeof colors; border?: string }> => ({
@@ -54,13 +62,18 @@ export function Button({
   style,
   testID,
   accessibilityHint,
+  missing,
+  onMissing,
 }: Props) {
+  const nudge = useMissingNudge(missing?.[1]);
   const v = variants()[variant];
   // Concentric corners inside a Card or a Sheet (the capsule of the small size keeps its shape).
   const corner = { borderRadius: useConcentricRadius(radius.md) };
   // UX law 9: a quick answer (< 400 ms) never flashes a spinner; the label stays until the wait gets long.
   const slow = useDelayedFlag(!!loading);
   const inactive = disabled || loading;
+  const blocked = !inactive && !!missing;
+  const looksOff = inactive || blocked;
   // The primary action is the terracotta gradient with a soft glow.
   const gradient = variant === 'primary' || variant === 'warm' || variant === 'gold';
   const fillShape = [corner, size === 'sm' ? styles.pill : null, style?.borderRadius !== undefined ? { borderRadius: style.borderRadius } : null];
@@ -69,21 +82,30 @@ export function Button({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint={accessibilityHint}
-      accessibilityState={{ disabled: !!inactive, busy: !!loading }}
-      disabled={inactive}
-      haptic={gradient ? 'light' : 'selection'}
+      accessibilityHint={blocked ? 'Affiche ce qui manque' : accessibilityHint}
+      accessibilityState={{ disabled: !!looksOff, busy: !!loading }}
+      // Web: the browser only knows real disabled buttons; a blocked one says so here (and in its hint).
+      {...({ dataSet: blocked ? { missing: 'true' } : undefined } as object)}
+      disabled={!!inactive}
+      haptic={blocked ? undefined : gradient ? 'light' : 'selection'}
       glass
-      onPress={onPress}
+      onPress={
+        blocked && missing
+          ? () => {
+              nudge(missing[0], missing[1]);
+              onMissing?.();
+            }
+          : onPress
+      }
       style={({ pressed }) => [
         styles.base,
         corner,
         size === 'sm' ? styles.sm : styles.md,
-        gradient ? [styles.gradientBase, inactive ? null : shadow.action] : variant === 'secondary' ? null : { backgroundColor: pressed ? v.bgPressed : v.bg },
+        gradient ? [styles.gradientBase, looksOff ? null : shadow.action] : variant === 'secondary' ? null : { backgroundColor: pressed ? v.bgPressed : v.bg },
         gradient || variant === 'ghost' || variant === 'secondary' || variant === 'outline' || variant === 'soft' ? null : { boxShadow: variant === 'accent' ? glass.tintedRim : glass.rim },
         v.border ? { borderWidth: 1, borderColor: v.border } : null,
         fullWidth ? styles.full : styles.auto,
-        inactive ? styles.disabled : null,
+        looksOff ? styles.disabled : null,
         style,
       ]}>
       {gradient ? (

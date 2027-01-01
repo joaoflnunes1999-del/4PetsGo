@@ -15,7 +15,7 @@ import { NameFields, useNameFields } from '@/components/onboarding/NameFields';
 import { OnboardingShell } from '@/components/onboarding/OnboardingShell';
 import { FIRST_MEMBER_STEP, OWNER_JOURNEY_STEPS } from '@/components/onboarding/ownerJourney';
 import { GoogleSignupButton } from '@/components/onboarding/GoogleSignupButton';
-import { ActionSheet, AnimatedIcon, Button, Icon, Input, Tappable, Text } from '@/components/ui';
+import { ActionSheet, AnimatedIcon, Button, Icon, Input, RevealTarget, Tappable, Text } from '@/components/ui';
 import { signedInLabel } from '@/features/account/socialProfile';
 import { EmailTakenNotice } from '@/components/auth/EmailTakenNotice';
 import { useMemberRedirect } from '@/components/onboarding/useMemberRedirect';
@@ -38,6 +38,9 @@ const SLIDES = [
  * Signed in with Google (founder's decision of 01/12/2026): first name and e-mail come from the Google account;
  * the member only chooses a password (to sign in with an e-mail too) and gives the address.
  */
+/** The slide where each field of `missing` is asked. */
+const OWNER_FIELD_SLIDE: Record<string, number> = { civility: 0, firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, address: 2 };
+
 export default function OwnerOnboarding() {
   const complete = useAppStore((s) => s.completeOwnerOnboarding);
   // Already signed in with Google or Apple: the account exists, only the profile is missing.
@@ -72,6 +75,18 @@ export default function OwnerOnboarding() {
   const nameOk = names.ok;
   const valid = nameOk && accountOk && !!place;
   const canGoOn = [nameOk, accountOk, valid][slide];
+  // The first missing answer and its field, in the order of the slides (founder's request of 01/01/2027: the button
+  // shows it when pressed).
+  const missing: [string, string] | null = names.missing
+    ? names.missing
+    : emailTaken
+      ? ['Un compte existe déjà avec cette adresse e-mail.', 'email']
+      : !accountOk
+        ? ['Indiquez votre e-mail et un mot de passe valide.', social || isValidEmail(email) ? 'password' : 'email']
+        : !place
+          ? ['Indiquez votre adresse ou votre position.', 'address']
+          : null;
+  const missingSlide = missing ? OWNER_FIELD_SLIDE[missing[1]] : SLIDES.length;
   const current = SLIDES[slide];
 
   const pickPhoto = async (source: 'camera' | 'library') => {
@@ -162,13 +177,26 @@ export default function OwnerOnboarding() {
           {slide < SLIDES.length - 1 ? (
             <>
               {slide === 0 && names.missing ? <MissingHint text={names.missing[0]} target={names.missing[1]} testID="owner-missing" /> : null}
-              <Button testID="owner-next" label="Continuer" disabled={!canGoOn} onPress={() => setSlide(slide + 1)} />
+              <Button
+                testID="owner-next"
+                label="Continuer"
+                missing={canGoOn ? null : missing}
+                onMissing={missingSlide < slide ? () => setSlide(missingSlide) : undefined}
+                onPress={() => setSlide(slide + 1)}
+              />
             </>
           ) : (
             <>
               {/* Anti-bot check before the account is created (not for a Google account, already verified). */}
               {social ? null : <Captcha />}
-              <Button testID="owner-continue" label="Créer mon compte" disabled={!valid} loading={busy} onPress={submit} />
+              <Button
+                testID="owner-continue"
+                label="Créer mon compte"
+                missing={valid ? null : missing}
+                onMissing={missingSlide !== slide ? () => setSlide(missingSlide) : undefined}
+                loading={busy}
+                onPress={submit}
+              />
             </>
           )}
         </>
@@ -194,6 +222,7 @@ export default function OwnerOnboarding() {
               {signedInLabel(social)}
             </Text>
           ) : null}
+          <RevealTarget id="email">
           <Input
             label="E-mail"
             required
@@ -207,8 +236,10 @@ export default function OwnerOnboarding() {
             error={emailError}
             testID="owner-email"
           />
+          </RevealTarget>
           {emailTaken ? <EmailTakenNotice testID="owner-email-taken" /> : null}
           {askPassword ? (
+            <RevealTarget id="password">
             <Input
               label="Mot de passe"
               required
@@ -227,10 +258,15 @@ export default function OwnerOnboarding() {
               }
               testID="owner-password"
             />
+            </RevealTarget>
           ) : null}
         </>
       ) : null}
-      {slide === 2 ? <AddressPicker value={place} onChange={setPlace} /> : null}
+      {slide === 2 ? (
+        <RevealTarget id="address">
+          <AddressPicker value={place} onChange={setPlace} />
+        </RevealTarget>
+      ) : null}
       <ActionSheet
         visible={photoOpen}
         onClose={() => setPhotoOpen(false)}

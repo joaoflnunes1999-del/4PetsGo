@@ -19,10 +19,10 @@ export default function PetCare() {
         <>
           {care.missing.length ? (
             <Text variant="caption" color="textMuted" align="center" testID="care-missing">
-              {care.missing[0]}
+              {care.missing[0][0]}
             </Text>
           ) : null}
-          <Button label="Relire et signer" disabled={care.missing.length > 0} onPress={care.review} testID="care-review" />
+          <Button label="Relire et signer" missing={care.missing[0] ?? null} onPress={care.review} testID="care-review" />
         </>
       }>
       <Text variant="callout" color="textMuted">

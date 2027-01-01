@@ -1,5 +1,6 @@
 import { router, useNavigation, useScrollToTop } from 'expo-router';
 import { ElasticScrollView } from './ElasticScrollView';
+import { RevealProvider, useRevealRegistry } from './RevealTarget';
 import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -101,6 +102,8 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const atTop = useRef(true);
   useScrollToTop(scrollRef);
+  // A footer button can point to a field of the page ("go to what is missing", `Button` `missing`).
+  const reveal = useRevealRegistry(scrollRef);
   const navigation = useNavigation();
   const refreshRef = useRef(refresh);
   useEffect(() => {
@@ -130,6 +133,7 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
     </>
   );
   return (
+    <RevealProvider registry={reveal}>
     <KeyboardAvoidingView
       style={[styles.root, { paddingTop: edgeTop && !hero ? insets.top : 0 }, inTabs ? styles.clear : background ? { backgroundColor: background } : null]}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -178,6 +182,7 @@ export function Screen({ children, title, back, headerRight, scroll = true, foot
         </View>
       ) : null}
     </KeyboardAvoidingView>
+    </RevealProvider>
   );
 }
 

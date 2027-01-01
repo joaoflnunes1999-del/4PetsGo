@@ -112,22 +112,23 @@ export function careFormFor(care: PetProfile['care'] | undefined): CareForm {
   };
 }
 
-/** What still blocks « Relire et signer » (empty = ready). */
-export function careFormMissing(f: CareForm): string[] {
-  const out: string[] = [];
-  if (f.answers.meds === undefined || f.answers.allergies === undefined || f.answers.special === undefined) {
-    out.push('Répondez aux trois questions.');
-  }
+/** What still blocks « Relire et signer » (empty = ready), each with the field to show (`RevealTarget` id). */
+export function careFormMissing(f: CareForm): [string, string][] {
+  const out: [string, string][] = [];
+  const unanswered = f.answers.meds === undefined ? 'careMeds' : f.answers.allergies === undefined ? 'careAllergies' : f.answers.special === undefined ? 'careSpecial' : undefined;
+  if (unanswered) out.push(['Répondez aux trois questions.', unanswered]);
   if (f.answers.meds) {
-    if (!f.medications.length) out.push('Ajoutez au moins un médicament, ou répondez « Non, aucun ».');
-    else if (!f.medications.every(validMedication)) out.push('Complétez chaque médicament : nom, quantité, unité, comment et quand.');
+    if (!f.medications.length) out.push(['Ajoutez au moins un médicament, ou répondez « Non, aucun ».', 'careMedList']);
+    else if (!f.medications.every(validMedication)) out.push(['Complétez chaque médicament : nom, quantité, unité, comment et quand.', 'careMedList']);
   }
-  if (f.answers.allergies && !f.allergies.trim()) out.push('Indiquez ses allergies.');
-  if (f.answers.special && !f.specialCare.trim() && !f.healthConditions.trim()) out.push('Décrivez ses soins particuliers.');
-  if (!!f.emergencyName.trim() !== !!f.emergencyPhone.trim()) out.push('Complétez le contact d’urgence : nom et téléphone.');
-  if (f.vetPhone.trim() && !isE164(f.vetPhone)) out.push('Vérifiez le téléphone du vétérinaire.');
-  if (f.emergencyPhone.trim() && !isE164(f.emergencyPhone)) out.push('Vérifiez le téléphone du contact d’urgence.');
-  if (f.emergencyLimit.trim() && parseLimit(f.emergencyLimit) === undefined) out.push('Montant des soins urgents : un nombre entier, 10 000 au plus.');
+  if (f.answers.allergies && !f.allergies.trim()) out.push(['Indiquez ses allergies.', 'careAllergiesText']);
+  if (f.answers.special && !f.specialCare.trim() && !f.healthConditions.trim()) out.push(['Décrivez ses soins particuliers.', 'careSpecialText']);
+  if (!!f.emergencyName.trim() !== !!f.emergencyPhone.trim()) {
+    out.push(['Complétez le contact d’urgence : nom et téléphone.', f.emergencyName.trim() ? 'careEmergencyPhone' : 'careEmergencyName']);
+  }
+  if (f.vetPhone.trim() && !isE164(f.vetPhone)) out.push(['Vérifiez le téléphone du vétérinaire.', 'careVetPhone']);
+  if (f.emergencyPhone.trim() && !isE164(f.emergencyPhone)) out.push(['Vérifiez le téléphone du contact d’urgence.', 'careEmergencyPhone']);
+  if (f.emergencyLimit.trim() && parseLimit(f.emergencyLimit) === undefined) out.push(['Montant des soins urgents : un nombre entier, 10 000 au plus.', 'careLimit']);
   return out;
 }
 

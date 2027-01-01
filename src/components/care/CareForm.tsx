@@ -5,7 +5,7 @@ import { View } from 'react-native';
 
 import { AddressInput } from '@/components/onboarding/AddressSuggestions';
 import { PhoneInput } from '@/components/onboarding/PhoneInput';
-import { Button, Card, Chip, Icon, Input, Text, Tappable } from '@/components/ui';
+import { Button, Card, Chip, Icon, Input, RevealTarget, Text, Tappable } from '@/components/ui';
 import type { CareFile, Medication } from '@/domain/types';
 import {
   MAX_CARE_FILES,
@@ -111,7 +111,12 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
 
   return (
     <View style={styles.wrap}>
-      <Question title="Prend-il des médicaments ?" no="Non, aucun" value={form.answers.meds} onChange={answerMeds} testID="care-meds" />
+      <RevealTarget id="careMeds">
+        <Question title="Prend-il des médicaments ?" no="Non, aucun" value={form.answers.meds} onChange={answerMeds} testID="care-meds" />
+      </RevealTarget>
+      {form.answers.meds ? (
+      <RevealTarget id="careMedList">
+      <View style={styles.wrap}>
       {form.answers.meds
         ? form.medications.map((m, i) => {
             const typed = qty[m.id!] ?? '';
@@ -180,7 +185,11 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
       {form.answers.meds && form.medications.length < MAX_MEDS ? (
         <Button label="Ajouter un médicament" icon="plus" variant="secondary" onPress={addMed} testID="care-med-add" />
       ) : null}
+      </View>
+      </RevealTarget>
+      ) : null}
 
+      <RevealTarget id="careAllergies">
       <Question
         title="A-t-il des allergies ?"
         no="Non, aucune"
@@ -188,7 +197,9 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
         onChange={(v) => set({ answers: { ...form.answers, allergies: v } })}
         testID="care-allergies"
       />
+      </RevealTarget>
       {form.answers.allergies ? (
+        <RevealTarget id="careAllergiesText">
         <Input
           label="Ses allergies *"
           value={form.allergies}
@@ -198,8 +209,10 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
           multiline
           testID="care-allergies-text"
         />
+        </RevealTarget>
       ) : null}
 
+      <RevealTarget id="careSpecial">
       <Question
         title="Soins particuliers ?"
         no="Non, aucun"
@@ -207,8 +220,10 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
         onChange={(v) => set({ answers: { ...form.answers, special: v } })}
         testID="care-special"
       />
+      </RevealTarget>
       {form.answers.special ? (
-        <>
+        <RevealTarget id="careSpecialText">
+        <View style={styles.wrap}>
           <Input
             label="Soins particuliers"
             value={form.specialCare}
@@ -227,14 +242,18 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
             multiline
             testID="care-conditions-text"
           />
-        </>
+        </View>
+        </RevealTarget>
       ) : null}
 
       <View style={styles.question} testID="care-emergency">
         <Text variant="title">En cas d’urgence</Text>
         <Input label="Vétérinaire habituel" value={form.vetName} onChangeText={(t) => set({ vetName: t })} maxLength={100} testID="care-vet-name" />
-        <CarePhone label="Téléphone du vétérinaire" value={form.vetPhone} onChange={(v) => set({ vetPhone: v })} testID="care-vet-phone" />
+        <RevealTarget id="careVetPhone">
+          <CarePhone label="Téléphone du vétérinaire" value={form.vetPhone} onChange={(v) => set({ vetPhone: v })} testID="care-vet-phone" />
+        </RevealTarget>
         <AddressInput label="Adresse du vétérinaire (facultatif)" value={form.vetAddress} onChangeText={(t) => set({ vetAddress: t })} maxLength={300} testID="care-vet-address" />
+        <RevealTarget id="careEmergencyName">
         <Input
           label="Contact d’urgence (nom)"
           value={form.emergencyName}
@@ -243,7 +262,11 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
           maxLength={100}
           testID="care-emergency-name"
         />
-        <CarePhone label="Téléphone du contact d’urgence" value={form.emergencyPhone} onChange={(v) => set({ emergencyPhone: v })} testID="care-emergency-phone" />
+        </RevealTarget>
+        <RevealTarget id="careEmergencyPhone">
+          <CarePhone label="Téléphone du contact d’urgence" value={form.emergencyPhone} onChange={(v) => set({ emergencyPhone: v })} testID="care-emergency-phone" />
+        </RevealTarget>
+        <RevealTarget id="careLimit">
         <Input
           label="Soins urgents si je ne réponds pas : jusqu’à (montant)"
           value={form.emergencyLimit}
@@ -253,6 +276,7 @@ export function CareForm({ petName, form, onChange, files, onFilesChange }: Prop
           maxLength={5}
           testID="care-emergency-limit"
         />
+        </RevealTarget>
         <Text variant="caption" color="textMuted">
           Les frais vétérinaires restent à votre charge. 4PetsGo ne fournit pas d’assurance.
         </Text>

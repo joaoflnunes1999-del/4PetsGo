@@ -75,7 +75,7 @@ const SLIDES = [
   { stage: 'Votre profil', title: 'Présentez-vous', subtitle: 'Ce que les propriétaires liront sur votre profil.', photo: require('@/assets/images/signup/charter.jpg') },
 ] as const;
 /** The slide where each field of `missing` is asked. */
-const FIELD_SLIDE: Record<string, number> = { civility: 0, firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, status: 3, business: 3, statusAttest: 3, address: 4, services: 5, walk: 5, animals: 6, rates: 6, home: 7, charter: 7 };
+const FIELD_SLIDE: Record<string, number> = { civility: 0, firstname: 0, lastname: 0, handle: 0, email: 1, password: 1, birth: 2, phone: 2, status: 3, business: 3, statusAttest: 3, address: 4, services: 5, walk: 5, animals: 6, rates: 6, housing: 7, surface: 7, garden: 7, charter: 7 };
 
 function ToggleRow({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
@@ -229,8 +229,12 @@ export default function SitterOnboarding() {
                           ? ['Corrigez vos tarifs par jour (minimum 4PetsGo).', 'rates']
                           : walking && !(Number.isFinite(walkCents) && walkCents > 0)
                             ? ['Indiquez le prix d’une promenade.', 'walk']
-                            : services.includes('boarding') && !homeReady
-                              ? ['Décrivez votre logement : type, surface et jardin.', 'home']
+                            : services.includes('boarding') && !home.housing
+                              ? ['Choisissez appartement ou maison.', 'housing']
+                            : services.includes('boarding') && !(Number.isInteger(surfaceM2) && surfaceM2 > 0)
+                              ? ['Indiquez la surface de votre logement.', 'surface']
+                            : services.includes('boarding') && !home.garden
+                              ? ['Choisissez votre jardin.', 'garden']
                             : ['Acceptez la Charte du Pet Sitter 4PetsGo.', 'charter']
     : undefined;
 
@@ -383,10 +387,24 @@ export default function SitterOnboarding() {
             <>
               {/* Anti-bot check before the account is created (not for a Google account, already verified). */}
               {social ? null : <Captcha />}
-              <Button label="Publier mon profil" disabled={!valid || submitting} loading={submitting} onPress={submit} testID="sitter-submit" />
+              <Button
+                label="Publier mon profil"
+                disabled={submitting}
+                missing={valid ? null : missing}
+                onMissing={missingSlide !== slide ? () => setSlide(missingSlide) : undefined}
+                loading={submitting}
+                onPress={submit}
+                testID="sitter-submit"
+              />
             </>
           ) : (
-            <Button label="Continuer" disabled={!canGoOn} onPress={() => setSlide(slide + 1)} testID="sitter-next" />
+            <Button
+              label="Continuer"
+              missing={canGoOn ? null : missing}
+              onMissing={missingSlide < slide ? () => setSlide(missingSlide) : undefined}
+              onPress={() => setSlide(slide + 1)}
+              testID="sitter-next"
+            />
           )}
         </>
       }>
@@ -610,13 +628,15 @@ export default function SitterOnboarding() {
         <Stepper label="Années d’expérience" value={experience} onChange={setExperience} min={0} max={40} />
 
         {services.includes('boarding') ? (
-          <RevealTarget id="home">
           <Card style={styles.gap}>
             <Text variant="title">My Home & Environment</Text>
-            <View style={styles.chips}>
-              <Chip label="Appartement" selected={home.housing === 'apartment'} onPress={() => setHome({ ...home, housing: 'apartment' })} testID="home-apartment" />
-              <Chip label="Maison" selected={home.housing === 'house'} onPress={() => setHome({ ...home, housing: 'house' })} testID="home-house" />
-            </View>
+            <RevealTarget id="housing">
+              <View style={styles.chips}>
+                <Chip label="Appartement" selected={home.housing === 'apartment'} onPress={() => setHome({ ...home, housing: 'apartment' })} testID="home-apartment" />
+                <Chip label="Maison" selected={home.housing === 'house'} onPress={() => setHome({ ...home, housing: 'house' })} testID="home-house" />
+              </View>
+            </RevealTarget>
+            <RevealTarget id="surface">
             <Input
               label="Surface"
               required
@@ -628,11 +648,14 @@ export default function SitterOnboarding() {
               suffix="m²"
               testID="home-surface"
             />
-            <View style={styles.chips}>
-              {GARDEN.map((g) => (
-                <Chip key={g.value} label={g.label} selected={home.garden === g.value} onPress={() => setHome({ ...home, garden: g.value })} testID={`garden-${g.value}`} />
-              ))}
-            </View>
+            </RevealTarget>
+            <RevealTarget id="garden">
+              <View style={styles.chips}>
+                {GARDEN.map((g) => (
+                  <Chip key={g.value} label={g.label} selected={home.garden === g.value} onPress={() => setHome({ ...home, garden: g.value })} testID={`garden-${g.value}`} />
+                ))}
+              </View>
+            </RevealTarget>
             <ToggleRow label="Balcon" value={home.balcony} onChange={(v) => setHome({ ...home, balcony: v })} />
             <ToggleRow label="Enfants au domicile" value={home.children} onChange={(v) => setHome({ ...home, children: v })} />
             <ToggleRow label="Possibilité de séparer les animaux" value={home.canSeparate} onChange={(v) => setHome({ ...home, canSeparate: v })} />
@@ -643,7 +666,6 @@ export default function SitterOnboarding() {
               placeholder="Espèce, race, âge, tempérament"
             />
           </Card>
-          </RevealTarget>
         ) : null}
         <RevealTarget id="charter">
           <CharterAccept accepted={charter} onToggle={() => setCharter(!charter)} />
