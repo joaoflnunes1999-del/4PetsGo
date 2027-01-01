@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Maquette · Ce qui manque dans l'inscription</title>
+<style>
+  :root { --ink900:#2B211B; --ink500:#76655A; --ink200:#E9DFD2; --ink100:#F2EBE1; --ink25:#F7F4ED; --cocoa700:#6B3A1E; --cocoa200:#F0C89A; --red:#C8102E; --redSoft:#FDECEC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; background: #E8E2D8; color: var(--ink900); }
+  header { max-width: 1240px; margin: 0 auto; padding: 28px 24px 8px; }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  header p { margin: 0; color: var(--ink500); font-size: 14px; line-height: 1.5; max-width: 820px; }
+  .replay { margin-top: 14px; border: 0; border-radius: 999px; padding: 10px 18px; background: var(--cocoa700); color: #fff; font-weight: 600; font-size: 14px; cursor: pointer; }
+  .grid { max-width: 1240px; margin: 0 auto; padding: 18px 24px 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 28px; }
+  figure { margin: 0; }
+  figcaption { font-size: 13px; color: var(--ink500); margin-top: 10px; line-height: 1.45; }
+  figcaption b { color: var(--ink900); }
+
+  .phone { --bg: var(--ink25); --card:#fff; --text: var(--ink900); --muted: var(--ink500); --line: var(--ink200); --chip: var(--ink100); --chipOn: var(--cocoa700); --chipOnText:#fff; --danger: var(--red); --dangerSoft: var(--redSoft); --btn: var(--cocoa700); --head: linear-gradient(180deg,#F3DFC4,#F7F4ED);
+    width: 100%; max-width: 300px; aspect-ratio: 390/844; border-radius: 44px; background: var(--bg); border: 8px solid #1d1713; overflow: hidden; position: relative; display: flex; flex-direction: column; margin: 0 auto; }
+  .phone.night { --bg:#17110D; --card:#221A14; --text:#F1E6DA; --muted:#B09C8A; --line:#3A2C21; --chip:#2E231A; --chipOn:#F2C9A0; --chipOnText:#2B211B; --danger:#FF6B7A; --dangerSoft:#3A1D22; --btn:#F2C9A0; --head: linear-gradient(180deg,#3A2718,#17110D); }
+  .top { background: var(--head); padding: 14px 14px 16px; }
+  .bar { display:flex; align-items:center; gap:8px; }
+  .back { width:26px; height:26px; border-radius:50%; background: rgba(255,255,255,.55); }
+  .night .back { background: rgba(255,255,255,.08); }
+  .track { flex:1; height:6px; border-radius:6px; background: linear-gradient(90deg,#E58A6B,#C0502F); }
+  .stage { font-size: 10px; color: #B0583A; font-weight: 600; margin: 12px 0 2px; }
+  .night .stage { color: var(--cocoa200); }
+  .title { font-size: 17px; font-weight: 700; color: var(--text); }
+  .body { flex:1; padding: 0 10px; overflow: hidden; }
+  .card { background: var(--card); border-radius: 18px; padding: 12px; display:flex; flex-direction:column; gap:10px; margin-top: -4px; }
+  .h { font-size: 13px; font-weight: 700; color: var(--text); }
+  .label { font-size: 10px; color: var(--muted); font-weight: 600; }
+  .label i { color: var(--danger); font-style: normal; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; padding: 6px; margin: -6px; border-radius: 14px; border: 1.5px solid transparent; }
+  .chip { font-size: 11px; padding: 6px 11px; border-radius: 999px; background: var(--chip); color: var(--text); }
+  .chip.on { background: var(--chipOn); color: var(--chipOnText); }
+  .field { border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 12px; color: var(--muted); display:flex; justify-content:space-between; background: var(--card); }
+  .field.filled { color: var(--text); }
+  .err { font-size: 10px; color: var(--danger); font-weight: 600; display:flex; align-items:center; gap:4px; margin-top: -4px; }
+  .err::before { content:"!"; width:12px; height:12px; border-radius:50%; background: var(--danger); color: var(--card); font-size: 9px; display:inline-flex; align-items:center; justify-content:center; }
+  .bad .chips, .bad.chips { border-color: var(--danger); background: var(--dangerSoft); }
+  .bad .field, .field.bad { border-color: var(--danger); }
+  .toggle { display:flex; justify-content:space-between; align-items:center; font-size: 11px; color: var(--text); }
+  .sw { width: 30px; height: 18px; border-radius: 9px; background: var(--chip); position:relative; }
+  .sw::after { content:""; position:absolute; top:2px; left:2px; width:14px; height:14px; border-radius:50%; background:#fff; }
+  .foot { padding: 8px 12px 18px; display:flex; flex-direction:column; gap:6px; }
+  .hint { font-size: 10px; text-align:center; color: var(--chipOn); }
+  .night .hint { color: var(--cocoa200); }
+  .btn { height: 36px; border-radius: 12px; background: var(--btn); color: var(--chipOnText); font-weight: 700; font-size: 12px; display:flex; align-items:center; justify-content:center; }
+  .btn.idle { opacity: .45; }
+  .tap { position:absolute; left:50%; bottom: 28px; width: 34px; height: 34px; margin-left:-17px; border-radius:50%; background: rgba(0,0,0,.18); transform: scale(.4); opacity: 0; pointer-events:none; }
+  .night .tap { background: rgba(255,255,255,.22); }
+  .vib { position:absolute; right: 16px; bottom: 74px; font-size: 9px; font-weight: 700; color: var(--danger); background: var(--dangerSoft); padding: 3px 7px; border-radius: 999px; opacity: 0; }
+
+  .play .tap { animation: tap .5s ease-out .2s both; }
+  .play .vib { animation: vib 1.6s ease-out .45s both; }
+  .play .shake { animation: shake .36s linear .5s both; }
+  @keyframes tap { 0% { opacity:.9; transform: scale(.4); } 100% { opacity:0; transform: scale(1.6); } }
+  @keyframes vib { 0%,100% { opacity:0; } 10%,70% { opacity:1; } }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 15% { transform: translateX(-6px); } 35% { transform: translateX(6px); } 55% { transform: translateX(-4px); } 75% { transform: translateX(3px); } 90% { transform: translateX(-1px); } }
+  @media (prefers-reduced-motion: reduce) { .play .shake, .play .tap { animation: none; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Ce qui manque : le bouton montre où</h1>
+  <p>Maquette de l'app, jour et nuit. Le bouton du bas n'est plus mort : à chaque appui avec une réponse manquante, l'écran va au premier champ qui manque, le champ (ou le groupe de choix) <b>tremble 360 ms et passe en rouge</b> avec une phrase courte, et l'iPhone <b>vibre</b> (vibration « erreur » du système ; Android aussi ; pas de vibration dans Safari). Le rouge disparaît dès la réponse. « Réduire les animations » : pas de tremblement, le rouge et la vibration restent. Exemple pris : « My Home &amp; Environment » du Pet Sitter.</p>
+  <button class="replay" onclick="replay()">Rejouer l'appui sur le bouton</button>
+</header>
+<main class="grid" id="grid">
+  <figure>
+    <div class="phone day">
+      <div class="top"><div class="bar"><div class="back"></div><div class="track"></div></div><div class="stage">Étape 9 sur 9 · Votre profil</div><div class="title">Présentez-vous</div></div>
+      <div class="body"><div class="card">
+        <div class="h">My Home &amp; Environment</div>
+        <div class="chips"><span class="chip">Appartement</span><span class="chip">Maison</span></div>
+        <div class="label">Surface <i>*</i></div><div class="field">Ex. 50<span>m²</span></div>
+        <div class="chips"><span class="chip">Pas de jardin</span><span class="chip">Jardin clôturé</span><span class="chip">Partiellement clôturé</span><span class="chip">Jardin ouvert</span></div>
+        <div class="toggle">Balcon<span class="sw"></span></div>
+      </div></div>
+      <div class="foot"><div class="hint">Décrivez votre logement : type, surface et jardin. →</div><div class="btn idle">Publier mon profil</div></div>
+    </div>
+    <figcaption><b>1 · Avant.</b> Rien n'est choisi. Le bouton a l'air incomplet mais reste actif.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone day play">
+      <div class="top"><div class="bar"><div class="back"></div><div class="track"></div></div><div class="stage">Étape 9 sur 9 · Votre profil</div><div class="title">Présentez-vous</div></div>
+      <div class="body"><div class="card">
+        <div class="h">My Home &amp; Environment</div>
+        <div class="chips shake bad"><span class="chip">Appartement</span><span class="chip">Maison</span></div>
+        <div class="err">Choisissez appartement ou maison.</div>
+        <div class="label">Surface <i>*</i></div><div class="field">Ex. 50<span>m²</span></div>
+        <div class="chips"><span class="chip">Pas de jardin</span><span class="chip">Jardin clôturé</span><span class="chip">Partiellement clôturé</span><span class="chip">Jardin ouvert</span></div>
+      </div></div>
+      <div class="foot"><div class="hint">Décrivez votre logement : type, surface et jardin. →</div><div class="btn idle">Publier mon profil</div></div>
+      <div class="tap"></div><div class="vib">bzz</div>
+    </div>
+    <figcaption><b>2 · Appui sur « Publier ».</b> Le premier manque (le type de logement) tremble, passe en rouge avec sa phrase ; le téléphone vibre. Un seul manque à la fois, toujours le premier.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone day play">
+      <div class="top"><div class="bar"><div class="back"></div><div class="track"></div></div><div class="stage">Étape 9 sur 9 · Votre profil</div><div class="title">Présentez-vous</div></div>
+      <div class="body"><div class="card">
+        <div class="h">My Home &amp; Environment</div>
+        <div class="chips"><span class="chip">Appartement</span><span class="chip on">Maison</span></div>
+        <div class="label">Surface <i>*</i></div><div class="field bad shake">Ex. 50<span>m²</span></div>
+        <div class="err">Indiquez la surface.</div>
+        <div class="chips"><span class="chip">Pas de jardin</span><span class="chip">Jardin clôturé</span><span class="chip">Partiellement clôturé</span><span class="chip">Jardin ouvert</span></div>
+      </div></div>
+      <div class="foot"><div class="hint">Décrivez votre logement : type, surface et jardin. →</div><div class="btn idle">Publier mon profil</div></div>
+      <div class="tap"></div><div class="vib">bzz</div>
+    </div>
+    <figcaption><b>3 · Maison choisie, nouvel appui.</b> Le rouge du type est parti ; c'est la surface qui tremble, avec le curseur dedans.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone night play">
+      <div class="top"><div class="bar"><div class="back"></div><div class="track"></div></div><div class="stage">Étape 9 sur 9 · Votre profil</div><div class="title">Présentez-vous</div></div>
+      <div class="body"><div class="card">
+        <div class="h">My Home &amp; Environment</div>
+        <div class="chips shake bad"><span class="chip">Appartement</span><span class="chip">Maison</span></div>
+        <div class="err">Choisissez appartement ou maison.</div>
+        <div class="label">Surface <i>*</i></div><div class="field">Ex. 50<span>m²</span></div>
+        <div class="chips"><span class="chip">Pas de jardin</span><span class="chip">Jardin clôturé</span><span class="chip">Partiellement clôturé</span><span class="chip">Jardin ouvert</span></div>
+      </div></div>
+      <div class="foot"><div class="hint">Décrivez votre logement : type, surface et jardin. →</div><div class="btn idle">Publier mon profil</div></div>
+      <div class="tap"></div><div class="vib">bzz</div>
+    </div>
+    <figcaption><b>Nuit · étape 2.</b> Même chose avec le rouge et le fond rouge sombre de nuit.</figcaption>
+  </figure>
+
+  <figure>
+    <div class="phone night play">
+      <div class="top"><div class="bar"><div class="back"></div><div class="track"></div></div><div class="stage">Étape 9 sur 9 · Votre profil</div><div class="title">Présentez-vous</div></div>
+      <div class="body"><div class="card">
+        <div class="h">My Home &amp; Environment</div>
+        <div class="chips"><span class="chip">Appartement</span><span class="chip on">Maison</span></div>
+        <div class="label">Surface <i>*</i></div><div class="field bad shake">Ex. 50<span>m²</span></div>
+        <div class="err">Indiquez la surface.</div>
+        <div class="chips"><span class="chip">Pas de jardin</span><span class="chip">Jardin clôturé</span><span class="chip">Partiellement clôturé</span><span class="chip">Jardin ouvert</span></div>
+      </div></div>
+      <div class="foot"><div class="hint">Décrivez votre logement : type, surface et jardin. →</div><div class="btn idle">Publier mon profil</div></div>
+      <div class="tap"></div><div class="vib">bzz</div>
+    </div>
+    <figcaption><b>Nuit · étape 3.</b> La surface tremble.</figcaption>
+  </figure>
+</main>
+<script>
+  function replay() {
+    document.querySelectorAll('.phone.play').forEach((p) => { p.classList.remove('play'); void p.offsetWidth; p.classList.add('play'); });
+  }
+</script>
+</body>
+</html>
