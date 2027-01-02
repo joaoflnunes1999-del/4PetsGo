@@ -6,7 +6,7 @@
 // country decides EUR or CHF.
 // The subscription carries metadata { app: '4petsgo-pro', profile_id }: the webhook only ever trusts that.
 import { guard, json, readJson } from '../_shared/guard.ts';
-import { ensurePrice } from '../_shared/prices.ts';
+import { ensurePrice, PLUS_PRODUCT } from '../_shared/prices.ts';
 import { PRO_APP, PRO_PRICE_CENTS, proLookupKey, subscriptionState, type ProPlan } from '../_shared/pro.ts';
 import { safeReturnUrl, StripeError, v1, withQuery } from '../_shared/stripe.ts';
 
@@ -78,9 +78,8 @@ Deno.serve(async (req) => {
     }
     const price = await ensurePrice({
       key: proLookupKey(plan, me.country), cents: PRO_PRICE_CENTS[plan], currency: me.country === 'CH' ? 'chf' : 'eur',
-      interval: plan === 'yearly' ? 'year' : 'month', siblingKey: proLookupKey(plan === 'yearly' ? 'monthly' : 'yearly', me.country),
+      interval: plan === 'yearly' ? 'year' : 'month', product: PLUS_PRODUCT,
     });
-    if (!price) return json(503, { code: 'PRICE_MISSING' });
     const session = await v1<{ url: string }>('POST', '/v1/checkout/sessions', {
       mode: 'subscription',
       customer: customerId,

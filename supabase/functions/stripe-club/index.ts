@@ -5,7 +5,7 @@
 //       { action: 'refresh' } → reads the subscription from Stripe now (back from Checkout, before the webhook).
 // The subscription carries metadata { app: '4petsgo-club', profile_id }: the webhook only ever trusts that.
 import { guard, json, readJson } from '../_shared/guard.ts';
-import { ensurePrice } from '../_shared/prices.ts';
+import { CLUB_PRODUCT, ensurePrice } from '../_shared/prices.ts';
 import { CLUB_APP, CLUB_PRICE_CENTS, clubLookupKey, clubSubscriptionState, type ProPlan } from '../_shared/pro.ts';
 import { safeReturnUrl, StripeError, v1, withQuery } from '../_shared/stripe.ts';
 
@@ -76,9 +76,8 @@ Deno.serve(async (req) => {
     const plan: ProPlan = body.plan === 'monthly' ? 'monthly' : 'yearly';
     const price = await ensurePrice({
       key: clubLookupKey(plan, me.country), cents: CLUB_PRICE_CENTS[plan], currency: me.country === 'CH' ? 'chf' : 'eur',
-      interval: plan === 'yearly' ? 'year' : 'month', siblingKey: clubLookupKey('yearly', me.country),
+      interval: plan === 'yearly' ? 'year' : 'month', product: CLUB_PRODUCT,
     });
-    if (!price) return json(503, { code: 'PRICE_MISSING' });
     const session = await v1<{ url: string }>('POST', '/v1/checkout/sessions', {
       mode: 'subscription',
       customer: customerId,
